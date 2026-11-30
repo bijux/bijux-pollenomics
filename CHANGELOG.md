@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#596](https://github.com/bijux/bijux-pollenomics/pull/596) — Python and workflow dependencies
 
-Require PyYAML 6.0.4 and advance the scientific workflow setup-uv pin. Shared workflow action adoption is pending the accepted standards revision.
+Require PyYAML 6.0.4 and adopt setup-uv 10.4.0 and setup-ruby 1.344.0 across scientific and shared workflows.
 
 ### [#592](https://github.com/bijux/bijux-pollenomics/pull/592) — Current OpenAPI tool versions
 
