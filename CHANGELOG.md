@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#597](https://github.com/bijux/bijux-pollenomics/pull/597) — Scoped Neotoma facet provenance
+
+Project pinned publication-facet source declarations for controlled development while preserving population and scientific-admission limits.
+
 ### [#596](https://github.com/bijux/bijux-pollenomics/pull/596) — Python and workflow dependencies
 
 Require PyYAML 6.0.4 and adopt setup-uv 10.4.0 and setup-ruby 1.344.0 across scientific and shared workflows.
