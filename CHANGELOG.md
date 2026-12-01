@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#598](https://github.com/bijux/bijux-pollenomics/pull/598) — Charcoal source label regression
+
+Align the native charcoal selection test with the displayed source-reported name.
+
 ### [#597](https://github.com/bijux/bijux-pollenomics/pull/597) — Scoped Neotoma facet provenance
 
 Project pinned publication-facet source declarations for controlled development while preserving population and scientific-admission limits.
