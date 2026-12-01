@@ -187,6 +187,17 @@ identity-only captures and requires matching original and current effective role
 differing roles are refused even if both are development roles. Omitting the
 option preserves the existing batch result.
 
+The controlled-development `project_scoped_facet_provenance` function accepts a
+caller-pinned selection of up to 128 publication-facet observations and a
+separately pinned dataset-to-site population. It checks the selected identities
+and source declarations, returning provenance without publication bodies or
+citation text. It checks that both input files remain unchanged during the read.
+
+The population is supplied by the caller; it is not independent verification of
+the site relationship. In particular, an empty response cannot establish a
+publication-to-site relationship. This local result does not grant permission to
+publish metadata, establish scientific admission, or constitute an Atlas output.
+
 Selected facet and linked reads require exact observation identities. Linked
 reads additionally require the precise occurrence identity. The source witness
 must actually contain that native target at the recorded JSON pointer. A
