@@ -19,7 +19,6 @@ from bijux_pollenomics.collection.sources.neotoma.capture.resources.models impor
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
 
-
 _SCHEMA = "neotoma-facet-provenance-selection.v1"
 _PROFILE = "neotoma-scoped-facet-declarations.v1"
 _FIELDS = frozenset(
