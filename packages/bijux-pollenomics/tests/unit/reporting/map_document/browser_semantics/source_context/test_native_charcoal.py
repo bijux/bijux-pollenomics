@@ -67,7 +67,7 @@ callbacks.pollen_composition();snapshot('returned');
         assert 'data-pollen-focused-signal="matched"' in html
         assert "literal CHAR observation" in html
         assert "Basis: 1 exact native CHAR observation" in html
-        assert "Selected anchor: Charcoal" in html
+        assert "Selected anchor: source-reported name: &quot;Charcoal&quot;" in html
         assert 'data-selected-observation="true"' in html
         assert feature["observation_id"] in html
     overview = output["snapshots"]["overview"]
