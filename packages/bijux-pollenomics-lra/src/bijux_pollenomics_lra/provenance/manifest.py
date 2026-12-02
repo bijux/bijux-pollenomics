@@ -22,6 +22,8 @@ from bijux_pollenomics_lra.version import (
     __version__,
 )
 
+SEED_CONTRACT = "numpy-entropy-snapshot-v1"
+
 
 @lru_cache(maxsize=3)
 def _version_or_unknown(distribution: str) -> str:
@@ -92,12 +94,18 @@ def build_manifest(
     *,
     stochastic: bool,
     seed: int | None,
+    seed_contract: str | None = None,
 ) -> RunManifest:
     """Build a manifest with canonical hashes for each named input."""
+    manifest_parameters = _canonical(parameters)
+    if seed_contract is not None:
+        if "seed_contract" in manifest_parameters:
+            raise ValueError("seed_contract must be supplied only once")
+        manifest_parameters["seed_contract"] = seed_contract
     return RunManifest(
         algorithm=algorithm,
-        parameters=_canonical(parameters),
+        parameters=manifest_parameters,
         inputs={name: sha256_object(value) for name, value in inputs.items()},
         stochastic=bool(stochastic),
-        seed=seed,
+        seed=_canonical(seed),
     )

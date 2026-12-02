@@ -6,6 +6,7 @@ from typing import Any, cast
 
 import numpy as np
 import pytest
+import jsonschema
 
 from bijux_pollenomics_lra.models.configuration import (
     LoveConfig,
@@ -14,7 +15,9 @@ from bijux_pollenomics_lra.models.configuration import (
     RevealsConfig,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.provenance.manifest import build_manifest
 from bijux_pollenomics_lra.resources.examples import load_love_example
+from bijux_pollenomics_lra.resources.schemas import load_schema
 from bijux_pollenomics_lra.workflows.paired import run_lra
 from bijux_pollenomics_lra.workflows.regional import run_reveals
 
@@ -45,12 +48,12 @@ def test_previously_failing_seed_is_normalized_to_exact_integer(
 
 @pytest.mark.parametrize("kind", ["reveals", "love", "regional_draws", "paired"])
 @pytest.mark.parametrize("seed", [[42], (42,), np.array([42]), ["42"]])
-def test_working_singleton_sequence_preserves_seed_representation(
+def test_working_singleton_sequence_preserves_seed_entropy(
     kind: str, seed: Any
 ) -> None:
     result = config(kind, seed)
-    assert result.seed is seed
-    assert result.as_dict()["seed"] is seed
+    assert isinstance(result.seed, tuple)
+    assert result.as_dict()["seed"] == list(seed)
     np.testing.assert_array_equal(
         np.random.SeedSequence(result.seed).generate_state(8),
         np.random.SeedSequence(seed).generate_state(8),
@@ -137,13 +140,68 @@ def test_supported_seed_forms_match_integer_workflow_draws(seed: Any) -> None:
     assert actual.manifest.as_dict()["seed"] == expected_seed
 
 
-def test_mutable_legacy_seed_is_caller_owned() -> None:
-    seed = [42]
-    configuration = config("reveals", seed)
+@pytest.mark.parametrize("kind", ["reveals", "love", "regional_draws", "paired"])
+@pytest.mark.parametrize("make_seed", [list, np.array])
+def test_mutating_caller_and_exported_seed_cannot_change_configuration(
+    kind: str, make_seed: Any
+) -> None:
+    seed = make_seed([42])
+    configuration = config(kind, seed)
+    expected = np.random.SeedSequence(configuration.seed).generate_state(8)
     seed[0] = -1
-    assert configuration.seed is seed and configuration.as_dict()["seed"] == [-1]
-    with pytest.raises(ValueError):
-        np.random.SeedSequence(configuration.seed)
+    exported = configuration.as_dict()
+    exported["seed"][0] = 3
+    assert configuration.as_dict()["seed"] == [42]
+    np.testing.assert_array_equal(
+        expected, np.random.SeedSequence(configuration.seed).generate_state(8)
+    )
+
+
+def test_paired_child_seeds_and_identity_survive_caller_mutation() -> None:
+    local, regional, inputs, rings = load_love_example()
+    seed = [42]
+    configuration = config("paired", seed)
+    before = run_lra(local, regional, inputs["ppes"], rings, configuration)
+    seed[0] = -1
+    after = run_lra(local, regional, inputs["ppes"], rings, configuration)
+    assert before.manifest.scientific_identity() == after.manifest.scientific_identity()
+    assert before.regional.manifest.seed == after.regional.manifest.seed
+    assert before.local.manifest.seed == after.local.manifest.seed
+    assert before.manifest.parameters["seed_contract"] == "numpy-entropy-snapshot-v1"
+
+
+@pytest.mark.parametrize("seed", [[42], ["42"], ["4_2"], ["42\t"], 42, None])
+def test_seed_manifest_schema_accepts_the_emitted_entropy(seed: Any) -> None:
+    _, regional, inputs, _ = load_love_example()
+    result = run_reveals(regional, inputs["ppes"], config("reveals", seed))
+    jsonschema.validate(
+        result.manifest.as_dict(), load_schema("run-manifest.schema.json")
+    )
+
+
+@pytest.mark.parametrize("seed", [[-1], [1, 2], [True], [""]])
+def test_seed_manifest_schema_rejects_invalid_entropy(seed: Any) -> None:
+    _, regional, inputs, _ = load_love_example()
+    manifest = run_reveals(
+        regional, inputs["ppes"], config("reveals", 42)
+    ).manifest.as_dict()
+    manifest["seed"] = seed
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(manifest, load_schema("run-manifest.schema.json"))
+
+
+@pytest.mark.parametrize("kind", ["reveals", "love"])
+def test_configuration_export_still_roundtrips(kind: str) -> None:
+    original = config(kind, [42])
+    reconstructed = type(original)(**original.as_dict())
+    assert reconstructed.as_dict() == original.as_dict()
+
+
+def test_unseeded_manifest_preserves_parameters_without_seed_contract() -> None:
+    manifest = build_manifest(
+        "multisite", {"source": "draws"}, {}, stochastic=False, seed=None
+    )
+    assert manifest.parameters == {"source": "draws"}
 
 
 def test_fraction_and_decimal_seed_normalization_is_exact() -> None:
