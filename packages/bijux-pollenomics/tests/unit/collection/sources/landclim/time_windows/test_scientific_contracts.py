@@ -85,6 +85,78 @@ def _representative_feature() -> dict[str, object]:
     )
 
 
+def test_empty_landclim_ii_archive_is_not_an_empty_spatial_result(
+    tmp_path: Path,
+) -> None:
+    archive_path = tmp_path / "empty.zip"
+    with ZipFile(archive_path, "w"):
+        pass
+
+    with pytest.raises(ValueError, match="LandClim II.*no paired"):
+        _merge_published_pair(archive_path)
+
+
+def test_header_only_landclim_ii_pair_is_not_an_empty_spatial_result(
+    tmp_path: Path,
+) -> None:
+    archive_path = tmp_path / "header-only.zip"
+    _write_published_pair(
+        archive_path,
+        mean_headers=["LCGRID_ID", "lonDD", "latDD", "PICEA"],
+        mean_rows=[],
+    )
+
+    with pytest.raises(ValueError, match="LandClim II.*no paired"):
+        _merge_published_pair(archive_path)
+
+
+def test_header_only_window_is_refused_even_if_another_window_has_rows(
+    tmp_path: Path,
+) -> None:
+    archive_path = tmp_path / "mixed.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[
+            {"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5", "PICEA": "1"}
+        ],
+    )
+    with ZipFile(archive_path, "a") as archive:
+        archive.writestr(
+            _MEANS_MEMBER.replace("TW1.", "TW2."), _csv_payload(headers, [])
+        )
+        archive.writestr(
+            _ERRORS_MEMBER.replace("TW1.", "TW2."), _csv_payload(headers, [])
+        )
+
+    with pytest.raises(ValueError, match="LandClim II.*no paired.*100-350 BP"):
+        _merge_published_pair(archive_path)
+
+
+def test_populated_archive_may_have_no_features_in_requested_area(
+    tmp_path: Path,
+) -> None:
+    archive_path = tmp_path / "outside.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[{"LCGRID_ID": "GC001", "lonDD": "1", "latDD": "1", "PICEA": "1"}],
+    )
+    features: dict[tuple[str, str, str], dict[str, object]] = {}
+
+    _merge_landclim_ii_time_windows(
+        features,
+        archive_path,
+        quality_by_grid={},
+        bbox=NORDIC_TEST_BBOX,
+        country_boundaries=cast(dict[str, dict[str, object]], SWEDEN_BOUNDARIES),
+    )
+
+    assert features == {}
+
+
 def test_representative_feature_serialization_and_bp_interval_are_frozen() -> None:
     feature = _representative_feature()
     payload = (

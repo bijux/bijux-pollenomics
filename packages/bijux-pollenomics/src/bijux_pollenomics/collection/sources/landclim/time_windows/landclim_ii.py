@@ -160,4 +160,12 @@ def _merge_landclim_ii_time_windows(
                 "LandClim II mean/standard-error row denominators differ: "
                 f"missing={missing_rows}, unexpected={unexpected_rows}"
             )
+        empty_windows = set(mean_headers_by_window) - {
+            window for window, _ in mean_keys
+        }
+        if not mean_headers_by_window or empty_windows:
+            raise ValueError(
+                "LandClim II archive has no paired source rows for "
+                f"windows: {sorted(empty_windows)}"
+            )
         features.update(published_features)
