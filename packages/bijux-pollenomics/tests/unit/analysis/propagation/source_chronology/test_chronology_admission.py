@@ -10,8 +10,36 @@ from bijux_pollenomics.analysis.propagation.source_chronology import (
     SOURCE_NODE_CONFIG_DIGEST,
     SourceNodeContext,
 )
+from bijux_pollenomics.analysis.propagation.source_chronology.constants import (
+    NODE_PRODUCER_VERSION,
+    source_node_config_payload,
+)
 
 from .support import BUILD, SNAPSHOT, derive, source_rows
+
+
+def test_chronology_ownership_policy_has_distinct_verified_identity() -> None:
+    old_digest = (
+        "sha256:57ce0afd1fa32b02849f3121b76bac56ea9bf9520666ed076e8710b8e71d5995"
+    )
+    assert SOURCE_NODE_CONFIG_DIGEST != old_digest
+    assert source_node_config_payload()["source_ownership"] == (
+        "sample-subject-dataset-and-collection-unit-must-match"
+    )
+    assert NODE_PRODUCER_VERSION != "neotoma-source-chronology-nodes.v2"
+    with pytest.raises(ValueError, match="producer_version"):
+        SourceNodeContext(
+            config_digest=SOURCE_NODE_CONFIG_DIGEST,
+            source_snapshot_id=SNAPSHOT,
+            build_id=BUILD,
+            producer_version="neotoma-source-chronology-nodes.v2",
+        )
+    with pytest.raises(ValueError, match="config_digest"):
+        SourceNodeContext(
+            config_digest=old_digest,
+            source_snapshot_id=SNAPSHOT,
+            build_id=BUILD,
+        )
 
 
 @pytest.mark.parametrize(

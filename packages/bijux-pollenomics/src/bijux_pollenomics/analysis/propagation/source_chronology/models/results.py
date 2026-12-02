@@ -45,6 +45,10 @@ class SourceNodeContext:
             raise ValueError(
                 "config_digest does not identify source chronology node configuration"
             )
+        if self.producer_version != NODE_PRODUCER_VERSION:
+            raise ValueError(
+                "producer_version does not identify source chronology node producer"
+            )
         for field_name in ("config_digest", "source_snapshot_id", "build_id"):
             if _SHA256_ID.fullmatch(getattr(self, field_name)) is None:
                 raise ValueError(f"{field_name} must be a canonical SHA-256 identity")
