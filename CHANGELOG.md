@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#602](https://github.com/bijux/bijux-pollenomics/pull/602) — LRA random seed ownership
+
+Snapshot mutable LRA seed inputs and record the seed contract in applicable run manifests.
+
 ### [#601](https://github.com/bijux/bijux-pollenomics/pull/601) — Scientific report verification
 
 Restore report verification by qualifying retained accounts and reconciling report inventories and reviewed evidence pins.
