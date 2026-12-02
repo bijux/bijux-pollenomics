@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+import jsonschema
 import numpy as np
 import pytest
-import jsonschema
 
 from bijux_pollenomics_lra.models.configuration import (
     LoveConfig,
