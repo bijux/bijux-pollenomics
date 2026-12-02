@@ -18,6 +18,7 @@
     "reports/science/bjaresjo-context.md",
     "reports/science/chronology/abborrtjarnen-bacon/README.md",
     "reports/science/chronology/legacyage-run-inputs.md",
+    "reports/science/chronology/sead/troitski-site-3441/README.md",
     "reports/science/country-evidence-status.md",
     "reports/science/dalmutladdo-lra-input/README.md",
     "reports/science/denmark-finland-norway-author-pollen.md",
@@ -86,8 +87,7 @@
     "reports/science/synthetic-model-selection/README.md",
     "reports/science/synthetic-protocol-metrics/README.md",
     "reports/science/uppakra-landscape-source.md",
-    "reports/science/vegetation-reference.md",
-    "reports/science/chronology/sead/troitski-site-3441/README.md"
+    "reports/science/vegetation-reference.md"
   ],
   "sources": {
     "configs/ci/qualified-report-sources/abbo-age-controls.json": "e9ab75037f69c4fb5939524c3d642f49dfcaad525f61ed30d788edf9bac2e235",
@@ -2205,6 +2205,7 @@
     "reports/science/animal-entity-capability/replay.py",
     "reports/science/animal-sample-chronology.md",
     "reports/science/bjaresjo-context.md",
+    "reports/science/chronology/sead/troitski-site-3441/README.md",
     "reports/science/country-evidence-status.md",
     "reports/science/dalmutladdo-lra-input/README.md",
     "reports/science/dalmutladdo-lra-input/replay.py",
@@ -2296,8 +2297,6 @@
     "reports/science/vegetation-reference/smaland-historical-maps/coverage.py",
     "reports/science/vegetation-reference/southern-sweden-figure/compare.py",
     "reports/verify.py",
-    "uv.lock",
-    "reports/science/chronology/sead/troitski-site-3441/verification.json",
-    "reports/science/chronology/sead/troitski-site-3441/README.md"
+    "uv.lock"
   ]
 }

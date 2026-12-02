@@ -77,3 +77,12 @@ def test_malformed_limits_on_notice_are_not_ignored(
     )
     with pytest.raises(ValueError, match="markers"):
         verifier().verify_scientific_accounts(tmp_path)
+
+
+def test_current_source_lock_inventories_are_sorted_and_disjoint() -> None:
+    import json
+
+    lock = json.loads((ROOT / "reports/source-lock.json").read_bytes())
+    for key in ("reports", "maintained_paths"):
+        assert lock[key] == sorted(set(lock[key]))
+    assert not set(lock["maintained_paths"]) & set(lock["sources"])
