@@ -132,3 +132,31 @@ Credit Neotoma, the constituent databases, original investigators and the
 appropriate dataset publications when reusing source data. The
 [source guidance](../../../../../docs/public/pollenomics-data/sources/neotoma-ancillary-resources.md)
 keeps capture permissions, attribution and scientific use distinct.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The recorded capture and normalized layer retain 13 taxon details, three reference publications and 26 literal outgoing fields.
+
+**Unsupported claim.** The recorded pointers do not establish pollen morphotype equivalence, PPE applicability or vegetation accuracy.
+
+**Actual verification performed.** The account reports a closed-result review of the 39 product hashes, selected identities, receipts, pointer values and frontier; the review did not rerun source qualification or models.
+
+**Remaining input or review.** Taxonomic interpretation, source counts, chronology, geometry and independent vegetation evidence remain separately qualified inputs. Resolver: Qualified taxonomic and reconstruction reviewers. Reopen when: New source evidence and explicit interpretation are available.
+
+**Cause category.** Source interpretation and independent scientific admission.
+
+**Consequence.** The retained ancestry is source context, not a complete graph or validated reconstruction.
+
+**Precise next acceptance route.** Resolve relevant source leads and obtain qualified interpretation of the taxon panel and parameters before ecological use.
+
+**Negative or refused result.** At the recorded epoch 182 unique frontier leads remained unresolved.
+
+**Matched denominator.** The account describes 13 taxon details and three publication records, not a complete taxonomy.
+
+Retained evidence: [data/neotoma/ancillary-resources/taxon-ancestry/captures/20b13b13b7eab2cc6f932ac49fd249b0d6ea8d86b4e81824f5f7e7faf59a9009/capture-manifest.json](../../../../../data/neotoma/ancillary-resources/taxon-ancestry/captures/20b13b13b7eab2cc6f932ac49fd249b0d6ea8d86b4e81824f5f7e7faf59a9009/capture-manifest.json).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

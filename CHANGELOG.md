@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#601](https://github.com/bijux/bijux-pollenomics/pull/601) — Scientific report verification
+
+Restore report verification by qualifying retained accounts and reconciling report inventories and reviewed evidence pins.
+
 ### [#600](https://github.com/bijux/bijux-pollenomics/pull/600) — OpenAPI glob dependency security
 
 Update glob and minimatch to patched versions in the OpenAPI toolchain lockfile.

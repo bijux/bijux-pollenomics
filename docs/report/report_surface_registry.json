@@ -1,6 +1,6 @@
 {
   "schema_version": "report-surface-registry.v2",
-  "surface_count": 2267,
+  "surface_count": 2268,
   "inventory_scope": "all input files plus generated navigation pages; registry metadata excluded",
   "validation_scope": "path inventory and Markdown structure; machine outputs retain their domain manifests",
   "excluded_metadata_paths": [
@@ -11,14 +11,14 @@
   ],
   "family_counts": {
     "caveats": 10,
-    "maintenance": 1313,
+    "maintenance": 1314,
     "maps": 88,
     "portal": 2,
     "reviews": 37,
     "scopes": 817
   },
   "audience_counts": {
-    "maintainer_diagnostic": 1315,
+    "maintainer_diagnostic": 1316,
     "public_reading_surface": 826,
     "scientific_review_surface": 126
   },
@@ -28,7 +28,7 @@
     "finland": 14,
     "nordic": 539,
     "norway": 14,
-    "report_root": 1365,
+    "report_root": 1366,
     "sweden": 55,
     "world": 165
   },
@@ -22355,6 +22355,18 @@
     },
     {
       "repository_path": "docs/report/source-relations/hyde/provider-record/datacite-response.json",
+      "family": "maintenance",
+      "family_label": "Maintainer truth surfaces",
+      "audience": "maintainer_diagnostic",
+      "audience_label": "Maintainer diagnostic",
+      "format": "json",
+      "geography": "report_root",
+      "caution_level": "high",
+      "explanation": "Maintainer-facing truth or governance surface.",
+      "reader_route": "maintainer_truth"
+    },
+    {
+      "repository_path": "docs/report/source-relations/hyde/provider-record/registry-observation-2026-11-17.json",
       "family": "maintenance",
       "family_label": "Maintainer truth surfaces",
       "audience": "maintainer_diagnostic",

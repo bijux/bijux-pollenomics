@@ -14,6 +14,6 @@ layout signal does not record an actual reader or qualified scientific review.
 
 | Posture | Count |
 | --- | ---: |
-| `reader_ready` | 316 |
+| `reader_ready` | 317 |
 | `structured_reference` | 8 |
-| `thin_structure` | 9 |
+| `thin_structure` | 8 |
