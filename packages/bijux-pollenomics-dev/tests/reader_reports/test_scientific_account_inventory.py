@@ -86,3 +86,13 @@ def test_current_source_lock_inventories_are_sorted_and_disjoint() -> None:
     for key in ("reports", "maintained_paths"):
         assert lock[key] == sorted(set(lock[key]))
     assert not set(lock["maintained_paths"]) & set(lock["sources"])
+
+
+def test_current_source_lock_covers_all_report_pages() -> None:
+    import json
+
+    lock = json.loads((ROOT / "reports/source-lock.json").read_bytes())
+    actual = sorted(
+        path.relative_to(ROOT).as_posix() for path in (ROOT / "reports").rglob("*.md")
+    )
+    assert lock["reports"] == actual
