@@ -204,3 +204,31 @@ counts. Neither surface establishes survey completeness, archaeological-event
 frequency, vegetation accuracy or canonical adoption of a source release.
 Continue to [RAÄ source guidance](../../../../../docs/public/pollenomics-data/sources/raa.md)
 for the two separate source and publication contracts.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The closed publication displays conditional counts of 212,516 retained registry UUIDs across 121 original one-degree cells.
+
+**Unsupported claim.** These counts do not establish archaeological-event frequency, ancient population, vegetation accuracy, area density or survey completeness.
+
+**Actual verification performed.** The account records closed public-buffer and browser checks; the later presentation review did not reopen the national source or recompute the aggregate.
+
+**Remaining input or review.** The public buffers bind a producer profile but cannot independently reconstruct native UUID membership or the private national ledger. Resolver: Qualified registry source and spatial-method reviewers. Reopen when: The native inputs and independent membership evidence are qualified.
+
+**Cause category.** Source custody, spatial support and conditional denominator.
+
+**Consequence.** Partial display footprints retain whole-cell counts and cannot locate individual records within the visible area.
+
+**Precise next acceptance route.** Reconstruct native membership and aggregates only from separately qualified source inputs and the declared profile.
+
+**Negative or refused result.** No country assignment, ancient chronology or zero count for unoccupied cells is asserted.
+
+**Matched denominator.** 121 original cells contain 212,516 qualifying retained UUIDs; five partial display footprints contain 96 whole-cell UUIDs.
+
+Retained evidence: [reports/science/source-integrity/raa/native-registry-cells/atlas/context/raa-native-registry/publication_manifest.json](atlas/context/raa-native-registry/publication_manifest.json).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

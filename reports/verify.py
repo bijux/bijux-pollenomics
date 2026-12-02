@@ -636,6 +636,16 @@ def verify_source_lock(root: Path, lock: dict[str, object]) -> tuple[int, int]:
     return len(sources), len(maintained)
 
 
+# These are software license indexes, not scientific accounts. Keep the
+# exceptions exact so new report pages still require scientific limits.
+SOFTWARE_NOTICE_PAGES = frozenset(
+    {
+        "reports/science/source-integrity/neotoma/recorded-source-atlas/notices/README.md",
+        "reports/science/source-integrity/raa/native-registry-cells/notices/README.md",
+    }
+)
+
+
 def verify_scientific_accounts(root: Path) -> tuple[int, int]:
     """Check visible scientific statements and packaged routes without private queues."""
     from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
@@ -653,12 +663,14 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
     for directory in (root / "reports/science", root / "docs/report"):
         for path in directory.rglob("*.md"):
             raw = path.read_bytes()
-            if (
+            relative = path.relative_to(root).as_posix()
+            has_limits = b"scientific-verification-and-limits:" in raw
+            if has_limits or (
                 directory == root / "reports/science"
-                or b"scientific-verification-and-limits:" in raw
+                and relative not in SOFTWARE_NOTICE_PAGES
             ):
                 validate_embedded_report(raw)
-                accounts.add(path.relative_to(root).as_posix())
+                accounts.add(relative)
     routes = load_routes()
     for relative, route in routes.items():
         raw = (root / relative).read_bytes()

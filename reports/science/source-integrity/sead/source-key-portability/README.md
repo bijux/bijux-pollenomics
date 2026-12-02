@@ -148,3 +148,31 @@ another boundary epoch, reuse a partial destination or reinterpret an admission
 refusal to make the comparison pass. The native input reader and existing owned
 publication remain the validators; this recipe does not introduce a second
 scientific engine or qualify a different snapshot.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** Two maintained CLI observations retained identical source-key outputs before and after relocation of the exact input capsule.
+
+**Unsupported claim.** Source-key portability does not admit dated ecological events or measure scientific accuracy.
+
+**Actual verification performed.** The recorded replay compared saved outputs and source custody; the separate closed-result review did not reopen the native capsule.
+
+**Remaining input or review.** Source keys, country decisions and empty tables are not independent observations, dates or ecological events. Resolver: Qualified source and scientific reviewers. Reopen when: Compatible source and independent observation evidence is admitted.
+
+**Cause category.** Source identity, custody and scientific admission.
+
+**Consequence.** Reuse remains bounded to the recorded snapshot and its original boundary decision.
+
+**Precise next acceptance route.** Qualify the relevant source, chronology, denominators and independent observations before making ecological claims.
+
+**Negative or refused result.** The country decisions retain 103 review and 23 unassigned sites outside the assigned population.
+
+**Matched denominator.** The recorded capsule has 61 tables, 522,270 table-qualified primary keys and 2,195 country-decision sites.
+
+Retained evidence: [reports/science/source-integrity/sead/source-key-portability/summary.json](summary.json), [reports/science/source-integrity/sead/source-key-portability/source-inputs.json](source-inputs.json).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->
