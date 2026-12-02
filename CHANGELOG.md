@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#600](https://github.com/bijux/bijux-pollenomics/pull/600) — OpenAPI glob dependency security
+
+Update glob and minimatch to patched versions in the OpenAPI toolchain lockfile.
+
 ### [#598](https://github.com/bijux/bijux-pollenomics/pull/598) — Charcoal source label regression
 
 Align the native charcoal selection test with the displayed source-reported name.
