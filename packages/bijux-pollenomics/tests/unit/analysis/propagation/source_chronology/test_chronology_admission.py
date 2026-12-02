@@ -14,6 +14,42 @@ from bijux_pollenomics.analysis.propagation.source_chronology import (
 from .support import BUILD, SNAPSHOT, derive, source_rows
 
 
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("subject_type", "site"),
+        ("subject_id", "another-sample"),
+        ("dataset_id", "another-dataset"),
+        ("collection_unit_id", "another-core"),
+        ("dataset_id", None),
+    ],
+)
+def test_mismatched_chronology_ownership_refuses_node(
+    field: str, bad_value: object
+) -> None:
+    rows = source_rows()
+    rows["chronologies"][0][field] = bad_value
+
+    result = derive(rows)
+
+    assert not result.nodes
+    assert result.admission_refusals[0].reason_code == "source_relation_mismatch"
+
+
+@pytest.mark.parametrize("field", ["dataset_id", "collection_unit_id"])
+@pytest.mark.parametrize("table", ["samples", "observations"])
+def test_mismatched_sample_observation_ownership_refuses_node(
+    table: str, field: str
+) -> None:
+    rows = source_rows()
+    rows[table][0][field] = "unrelated-source"
+
+    result = derive(rows)
+
+    assert not result.nodes
+    assert result.admission_refusals[0].reason_code == "source_relation_mismatch"
+
+
 def test_context_requires_the_governed_derivation_config_identity() -> None:
     assert SOURCE_NODE_CONFIG_DIGEST.startswith("sha256:")
     assert len(SOURCE_NODE_CONFIG_DIGEST) == 71
