@@ -54,7 +54,7 @@ def feature(
                 source_snapshot_id=provenance["source_snapshot_id"],
                 build_id=provenance["build_id"],
             )
-            for field in ("sample_id", "source_record_id"):
+            for field in ("sample_id", "source_record_id", "subject_id"):
                 if field in row:
                     row[field] = sample_id
     native_ids = ids if ids is not None else [f"neotoma:variable:{taxon}"]
