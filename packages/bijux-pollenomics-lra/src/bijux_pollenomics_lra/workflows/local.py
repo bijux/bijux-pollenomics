@@ -36,6 +36,7 @@ from bijux_pollenomics_lra.reconstruction.composition import condition_love_cove
 from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
+from bijux_pollenomics_lra.workflows.love_input_capture import capture_love_inputs
 
 
 def love_compatibility_mode(config: LoveConfig | RegionalDrawLoveConfig) -> str:
@@ -100,11 +101,45 @@ def run_love(
     regional_cover_draws: object | None = None,
     local_ppe_draws: object | None = None,
     local_count_draws: object | None = None,
+    input_ownership: str = "borrowed",
     _draw_source: RegionalCoverDrawSource | None = None,
     _local_site_id: str | None = None,
     _local_sample_id: str | None = None,
 ) -> LoveResult:
     """Run analytical or optimized Python LOVE for one paired sample."""
+    if type(input_ownership) is not str or input_ownership not in {
+        "borrowed",
+        "snapshot",
+    }:
+        raise ValidationError("Unknown LOVE input ownership")
+    if input_ownership == "snapshot":
+        if any(
+            value is not None and type(value) is not str
+            for value in (_local_site_id, _local_sample_id)
+        ):
+            raise ValidationError("LOVE snapshot requires ordinary source identifiers")
+        (
+            local_pollen,
+            regional_pollen,
+            params,
+            rings,
+            config,
+            replay_candidates,
+            regional_cover_draws,
+            local_ppe_draws,
+            local_count_draws,
+        ) = capture_love_inputs(
+            local_pollen,
+            regional_pollen,
+            params,
+            rings,
+            config,
+            replay_candidates,
+            regional_cover_draws,
+            local_ppe_draws,
+            local_count_draws,
+            _draw_source,
+        )
     local_table = frame(local_pollen, "local_pollen")
     if isinstance(config, RegionalDrawLoveConfig) and _draw_source is None:
         raise ValidationError(
@@ -278,6 +313,11 @@ def run_love(
                     {
                         **config.as_dict(),
                         **(
+                            {"input_ownership": "snapshot"}
+                            if input_ownership == "snapshot"
+                            else {}
+                        ),
+                        **(
                             {
                                 "regional_input_kind": "multisite_cover_draws",
                                 "regional_draw_source": _draw_source.as_provenance(),
@@ -435,6 +475,11 @@ def run_love(
                 ),
                 {
                     **config.as_dict(),
+                    **(
+                        {"input_ownership": "snapshot"}
+                        if input_ownership == "snapshot"
+                        else {}
+                    ),
                     "optimizer_backend": (
                         "candidate-replay"
                         if replay_candidates is not None
@@ -493,6 +538,7 @@ def run_love_from_regional_draws(
     local_sample_id: str,
     local_ppe_draws: object | None = None,
     local_count_draws: object | None = None,
+    input_ownership: str = "borrowed",
 ) -> LoveResult:
     """Run named analytical LOVE from authenticated regional cover draw claims.
 
@@ -521,6 +567,7 @@ def run_love_from_regional_draws(
         regional_cover_draws=draw_source.values,
         local_ppe_draws=local_ppe_draws,
         local_count_draws=local_count_draws,
+        input_ownership=input_ownership,
         _draw_source=draw_source,
         _local_site_id=local_site_id,
         _local_sample_id=local_sample_id,

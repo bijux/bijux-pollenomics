@@ -5,7 +5,6 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import fields, replace
 
-import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import LoveConfig, LRAConfig
@@ -15,6 +14,7 @@ from bijux_pollenomics_lra.workflows.reveals_input_capture import (
     _frame,
     _immutable_scalar,
     capture_reveals_inputs,
+    reject_capture_metadata,
 )
 
 
@@ -27,26 +27,9 @@ def capture_paired_inputs(
     replay_candidates: object | None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, LRAConfig, object]:
     """Copy supported inputs in sequence; the capture is not an atomic instant."""
-    for frame in (local_pollen, regional_pollen, params, rings):
-        if type(frame) is pd.DataFrame and (
-            frame.attrs
-            or any(
-                getattr(dtype, "metadata", None) is not None
-                for dtype in (*frame.dtypes, frame.index.dtype, frame.columns.dtype)
-            )
-        ):
-            raise ValidationError("LRA snapshot refuses DataFrame or dtype metadata")
-    pending = [replay_candidates]
-    visited: set[int] = set()
-    while pending:
-        value = pending.pop()
-        if isinstance(value, np.ndarray) and value.dtype.metadata is not None:
-            raise ValidationError(
-                "LRA snapshot refuses replay candidate dtype metadata"
-            )
-        if type(value) in (list, tuple) and id(value) not in visited:
-            visited.add(id(value))
-            pending.extend(value)
+    reject_capture_metadata(
+        (local_pollen, regional_pollen, params, rings), (replay_candidates,)
+    )
     if type(config) is not LRAConfig or type(config.love) is not LoveConfig:
         raise ValidationError("LRA snapshot requires ordinary configuration types")
     if not _immutable_scalar(config.couple_regional_draws) or any(
