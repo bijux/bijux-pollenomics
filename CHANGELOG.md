@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#678](https://github.com/bijux/bijux-pollenomics/pull/678) — LandClim window column alignment
+
+Keep source time-window markers and basin labels aligned to their workbook columns.
+
 ### [#677](https://github.com/bijux/bijux-pollenomics/pull/677) — LandClim basin type windows
 
 Show basin-type source codes with their respective LandClim I windows.
