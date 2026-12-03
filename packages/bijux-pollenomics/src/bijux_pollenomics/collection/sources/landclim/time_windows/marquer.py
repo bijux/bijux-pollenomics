@@ -3,19 +3,27 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import math
 from pathlib import Path
 
 from .values import _nonzero_underflow
 
 
 def _marquer_numeric_values(headers: list[str], row: list[str]) -> dict[str, float]:
-    """Refuse numeric source values lost to zero while retaining missing cells."""
+    """Retain declared missing cells and refuse malformed source numerics."""
     from . import _numeric_values, clean_optional_text, parse_float
 
     for index in range(1, min(len(headers), len(row))):
         variable = clean_optional_text(headers[index])
         token = clean_optional_text(row[index])
-        if variable and _nonzero_underflow(token, parse_float(token)):
+        if not variable or token in {"", "No data"}:
+            continue
+        value = parse_float(token)
+        if value is None or not math.isfinite(value):
+            raise ValueError(
+                f"Marquer workbook invalid numeric token for {row[0]}: {variable}"
+            )
+        if _nonzero_underflow(token, value):
             raise ValueError(
                 f"Marquer workbook numeric underflow for {row[0]}: {variable}"
             )
