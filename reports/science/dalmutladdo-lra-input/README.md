@@ -58,6 +58,12 @@ parts. It also records the measured site-point separation, area arithmetic
 and match denominators. The paper PDF remains in the private source store;
 we publish only its citation, source hash and the derived comparison ledger.
 
+The maintained replay accepts the retained seven-asset LandClim predecessor
+through the existing byte-correspondence check against its eight-asset
+successor. This establishes the checked asset identities for a prospective
+replay; it does not establish historical execution or permission for use. The
+checked-in result remains historical evidence, not a newly executed replay.
+
 We separately tested the existing Norway-excluded **observed-pollen**
 predictions against [LegacyAge age intervals](../../../docs/report/regions/nordic/dalmutladdo-age-interval-sensitivity/README.md).
 Only two of 72 Dalmutladdo samples have a full reported 95% interval inside

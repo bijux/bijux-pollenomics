@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#650](https://github.com/bijux/bijux-pollenomics/pull/650) — Dalmutladdo replay lineage
+
+Bind sample and control identities and use the validated LandClim predecessor receipt.
+
 ### [#649](https://github.com/bijux/bijux-pollenomics/pull/649) — LRA oracle residual accounting
 
 Distinguish absent finite comparisons from zero error and refuse unrepresentable residuals.
