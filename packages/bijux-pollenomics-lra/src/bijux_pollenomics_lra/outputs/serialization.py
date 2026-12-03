@@ -140,6 +140,16 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
                         ),
                         "raw_cover_is_not_clipped": True,
                         "outlier_basis": "raw-analytical-cover",
+                        **(
+                            {
+                                "cover_conditioning": "valid-draws-per-ring",
+                                "cover_draw_status_artifact": "aux_cover_draw_status.csv",
+                                "cover_draw_accounting_artifact": "aux_cover_draw_accounting.csv",
+                            }
+                            if result.manifest.parameters.get("cover_conditioning")
+                            == "valid-draws-per-ring"
+                            else {}
+                        ),
                     }
                     if result.method == "analytical"
                     else {}

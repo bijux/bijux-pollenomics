@@ -32,7 +32,7 @@ from bijux_pollenomics_lra.optimization.solver import (
 )
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
-from bijux_pollenomics_lra.reconstruction.composition import close_love_cover
+from bijux_pollenomics_lra.reconstruction.composition import condition_love_cover
 from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
@@ -217,9 +217,33 @@ def run_love(
             auxiliary.update(
                 {f"raw_cover_{name}": value for name, value in cover.items()}
             )
-            cover_samples = close_love_cover(
+            supported_rings = analytical_raw["valid_ring"].to_numpy(dtype=bool)
+            cover_samples, draw_status = condition_love_cover(
                 raw_samples, analytical_raw["valid_ring"].to_numpy(dtype=bool)
             )
+            status_columns = [f"ring_{i + 1}" for i in range(len(supported_rings))]
+            auxiliary["cover_draw_status"] = pd.DataFrame(
+                draw_status,
+                columns=status_columns,
+                index=pd.RangeIndex(config.repeats, name="draw"),
+            )
+            accounting = pd.DataFrame(
+                {
+                    "ring": status_columns,
+                    "radius_m": analytical_raw["Mean"].index.to_numpy(dtype=float),
+                    "supported": supported_rings,
+                    "attempted": np.where(supported_rings, config.repeats, 0),
+                    "valid": (draw_status == "valid").sum(axis=0),
+                    "zero_positive_mass": (draw_status == "zero_positive_mass").sum(
+                        axis=0
+                    ),
+                    "nonfinite": (draw_status == "nonfinite").sum(axis=0),
+                }
+            )
+            accounting["failed"] = (
+                accounting["zero_positive_mass"] + accounting["nonfinite"]
+            )
+            auxiliary["cover_draw_accounting"] = accounting
             adjusted = _summary_frames(
                 cover_samples,
                 analytical_raw["Mean"].index.to_numpy(dtype=float),
@@ -270,6 +294,16 @@ def run_love(
                         "paired_local_count_draws": local_count_draws is not None,
                         "equations": ["Sugita-2007-6", "Sugita-2007-7"],
                         "source_geometry": "disqover-0.9.14",
+                        **(
+                            {
+                                "cover_conditioning": "valid-draws-per-ring",
+                                "cover_draw_accounting": accounting.to_dict(
+                                    orient="records"
+                                ),
+                            }
+                            if config.analytical_cover_policy == "clip-and-renormalize"
+                            else {}
+                        ),
                     },
                     {
                         "local_pollen": local_table,

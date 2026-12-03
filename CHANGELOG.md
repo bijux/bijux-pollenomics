@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#604](https://github.com/bijux/bijux-pollenomics/pull/604) — LOVE cover draw accounting
+
+Retain failed zero-mass draw status and condition adjusted cover summaries on valid compositions.
+
 ### [#603](https://github.com/bijux/bijux-pollenomics/pull/603) — Neotoma chronology ownership
 
 Validate sample, dataset and collection-unit ownership before admitting Neotoma chronology and version the strengthened policy.
