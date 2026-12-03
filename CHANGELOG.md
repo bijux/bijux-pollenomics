@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#664](https://github.com/bijux/bijux-pollenomics/pull/664) — LRA homogeneous vertex support
+
+Refuse homogeneous vertices when positive coefficient support disappears through underflow.
+
 ### [#663](https://github.com/bijux/bijux-pollenomics/pull/663) — SEAD relative-period age basis
 
 Retain calendar and radiocarbon source bounds separately in new relative-period projections.
