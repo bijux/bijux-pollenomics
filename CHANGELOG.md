@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#620](https://github.com/bijux/bijux-pollenomics/pull/620) — Fieldwork temporal support
+
+Distinguish declared site spans from admitted occurrence dates while retaining source-specific caveats.
+
 ### [#619](https://github.com/bijux/bijux-pollenomics/pull/619) — RAÄ ranking fixture evidence
 
 Build synthetic density and membership evidence for fieldwork ranking authority tests.
