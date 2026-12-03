@@ -1,16 +1,15 @@
 from __future__ import annotations
 
-import tempfile
-import unittest
 from collections.abc import Mapping
 from pathlib import Path
+import tempfile
 from typing import cast
+import unittest
 
 from bijux_pollenomics.collection.sources.landclim.collection import (
     build_landclim_site_records,
     landclim_i_site_records,
 )
-
 from tests.support.geography import NORDIC_TEST_BBOX, SWEDEN_BOUNDARIES
 from tests.support.workbooks import write_xlsx
 
@@ -290,3 +289,75 @@ class LandClimSiteProjectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_landclim_ii_exact_source_bounds_remain_unrounded(tmp_path: Path) -> None:
+    import json
+    from unittest.mock import patch
+
+    from bijux_pollenomics.collection.exports.context_points import (
+        write_context_points_geojson,
+    )
+    from bijux_pollenomics.collection.sources.landclim.sites import (
+        landclim_ii_site_records,
+    )
+
+    header = [
+        "SiteName",
+        "csvfilename",
+        "londd",
+        "latdd",
+        "Country",
+        "nTWs",
+        "TopBP",
+        "BotBP",
+    ]
+    cases = [
+        ("-0.4", "10", "negative_bp", None),
+        ("1.4", "10", "fractional_bp", None),
+        ("10.4", "10.2", "reversed_interval", None),
+        ("1e-999", "10", "fractional_bp", None),
+        ("9007199254740990.9", "9007199254740991", "fractional_bp", None),
+        ("9007199254740992", "9007199254740992", "unsafe_integer_bp", None),
+        ("1e999999999999999999999", "10", "invalid_source_bp", None),
+        ("0١e-999999999999999999999", "10", "invalid_source_bp", None),
+        ("0１e-999999999999999999999", "10", "invalid_source_bp", None),
+        ("NaN", "10", "non_finite", None),
+        ("bad", "10", "invalid_source_bp", None),
+        ("_10", "10", "invalid_source_bp", None),
+        ("10_", "10", "invalid_source_bp", None),
+        ("1__0", "10", "invalid_source_bp", None),
+        ("1_.0", "10", "invalid_source_bp", None),
+        ("1e_1", "10", "invalid_source_bp", None),
+        ("", "10", "partial_interval", None),
+        ("0.0", "10.0", "", (0, 10)),
+        ("1_0", "10", "", (10, 10)),
+        ("٠e-999999999999999999999", "10", "", (0, 10)),
+        ("-0e999999999999999999999", "10", "", (0, 10)),
+    ]
+    for top, bottom, reason, expected in cases:
+        row = ["Lake", "lake.csv", "17.5", "59.5", "Sweden", "1", top, bottom]
+        with patch(
+            "bijux_pollenomics.collection.sources.landclim.sites.read_xlsx_sheet_rows",
+            return_value=[header, row],
+        ):
+            [record] = landclim_ii_site_records(
+                Path("synthetic.xlsx"), NORDIC_TEST_BBOX, {}
+            )
+        actual = (
+            (record.time_start_bp, record.time_end_bp)
+            if record.time_start_bp is not None
+            else None
+        )
+        assert actual == expected
+        semantics = cast(dict[str, object], record.temporal_semantics)
+        assert semantics["refusal_reason_code"] == reason
+        assert semantics["original_labels"] == ([f"Top BP: {top}"] if top else []) + [
+            f"Bottom BP: {bottom}"
+        ]
+        destination = tmp_path / "point.geojson"
+        write_context_points_geojson(destination, [record])
+        properties = json.loads(destination.read_text())["features"][0]["properties"]
+        assert properties["time_start_bp"] == record.time_start_bp
+        assert properties["time_end_bp"] == record.time_end_bp
+        assert properties["temporal_semantics"]["refusal_reason_code"] == reason
