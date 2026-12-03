@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#630](https://github.com/bijux/bijux-pollenomics/pull/630) — SEAD site inventory identity
+
+Refuse duplicate parsed site IDs before building linked inventory data.
+
 ### [#629](https://github.com/bijux/bijux-pollenomics/pull/629) — Country animal sample identity
 
 Refuse duplicate stable sample tokens and preflight direct animal publication materialization.
