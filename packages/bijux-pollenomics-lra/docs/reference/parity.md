@@ -15,6 +15,12 @@ finite, shape-matched source, evaluation, refit and residual arrays. It refuses
 invalid tolerances or incomplete/nonfinite evidence rather than reporting a
 pass. Its JSON writer rejects nonfinite values. These checks qualify the stored
 numerical comparison only; they do not establish field accuracy or live R replay.
+The compared arrays must match the retained model bundle recorded in the
+adoption manifest (SHA-256 `b779f6fda16d370fdd6dc1ad958bf212b48c282b8bc001de149398973b7821e5`).
+This binds the comparison to the adopted local bytes, including when the cached
+arrays have changed; it does not independently establish how those bytes were
+derived from the R archive. The report's source archive SHA is declared
+reference metadata, not a verification of that derivation.
 
 ## Exact reference
 

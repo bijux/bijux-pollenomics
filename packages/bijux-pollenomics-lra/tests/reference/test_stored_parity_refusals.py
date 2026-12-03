@@ -11,6 +11,36 @@ from bijux_pollenomics_lra.models.errors import ParityError
 from .lra_oracle import stored
 
 
+@pytest.mark.parametrize("change", ["duplicate_model", "finite_reference"])
+def test_altered_finite_stored_evidence_is_refused(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    data = dict(stored._lsm_data())
+    if change == "duplicate_model":
+        for field in stored._SOURCE_SHAPES:
+            data[f"lsm_unstable_2_{field}"] = data[f"lsm_unstable_1_{field}"].copy()
+    else:
+        key = "lsm_unstable_1_r_fitted"
+        data[key] = data[key].copy()
+        data[key][0] += 1e-15
+    monkeypatch.setattr(stored, "_lsm_data", lambda: data)
+    with pytest.raises(ParityError, match="identity"):
+        stored.run_stored_parity()
+
+
+def test_altered_bundle_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    class AlteredResource:
+        def joinpath(self, *_parts: str) -> "AlteredResource":
+            return self
+
+        def read_bytes(self) -> bytes:
+            return b"altered model bundle"
+
+    monkeypatch.setattr(stored, "files", lambda _package: AlteredResource())
+    with pytest.raises(ParityError, match="bundle identity"):
+        stored.run_stored_parity()
+
+
 @pytest.mark.parametrize(
     "value", [True, -1, float("nan"), float("inf"), -float("inf"), np.array([1e-10])]
 )
@@ -51,6 +81,7 @@ def test_incomplete_or_wrong_model_population_is_refused(
 def test_nonfinite_or_broadcastable_prediction_is_refused(
     monkeypatch: pytest.MonkeyPatch, pathology: str
 ) -> None:
+    monkeypatch.setattr(stored, "_verify_source_identity", lambda data: data)
     data = dict(stored._lsm_data())
     for name, value in list(data.items()):
         if name.endswith("_r_fitted"):
@@ -91,6 +122,7 @@ def test_nonfinite_or_broadcastable_prediction_is_refused(
 
 
 def test_nonfinite_reference_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(stored, "_verify_source_identity", lambda data: data)
     data = dict(stored._lsm_data())
     key = next(key for key in data if key.endswith("_r_fitted"))
     data[key] = data[key].copy()
@@ -104,6 +136,7 @@ def test_nonfinite_reference_is_refused(monkeypatch: pytest.MonkeyPatch) -> None
 def test_incomplete_source_field_is_refused(
     monkeypatch: pytest.MonkeyPatch, field: str
 ) -> None:
+    monkeypatch.setattr(stored, "_verify_source_identity", lambda data: data)
     data = dict(stored._lsm_data())
     name = next(key[: -len("_r_fitted")] for key in data if key.endswith("_r_fitted"))
     data[f"{name}_{field}"] = data[f"{name}_{field}"][:-1]
@@ -115,6 +148,7 @@ def test_incomplete_source_field_is_refused(
 def test_large_finite_residuals_have_finite_means(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    monkeypatch.setattr(stored, "_verify_source_identity", lambda data: data)
     data = dict(stored._lsm_data())
     for name, value in list(data.items()):
         if name.endswith("_r_fitted"):
@@ -143,6 +177,7 @@ def test_large_finite_residuals_have_finite_means(
 def test_finite_predictions_with_overflowing_residual_refuse(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr(stored, "_verify_source_identity", lambda data: data)
     data = dict(stored._lsm_data())
     for name, value in list(data.items()):
         if name.endswith("_r_fitted"):

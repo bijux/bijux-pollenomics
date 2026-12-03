@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+import hashlib
+from importlib.resources import files
+from io import BytesIO
 import json
 import math
 from numbers import Real
@@ -30,6 +33,7 @@ class StoredParityReport:
     reference_package: str
     reference_version: str
     source_archive_sha256: str
+    stored_model_bundle_sha256: str
     package_version: str
     models: int
     evaluation_points: int
@@ -73,6 +77,39 @@ _SOURCE_SHAPES = {
     "span": (1,),
     "cell": (1,),
 }
+
+# The adoption manifest records this digest for the received model bundle.
+_STORED_MODEL_BUNDLE_SHA256 = (
+    "b779f6fda16d370fdd6dc1ad958bf212b48c282b8bc001de149398973b7821e5"
+)
+
+
+def _verify_source_identity(data: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    resource = files("bijux_pollenomics_lra").joinpath(
+        "resources", "data", "lsm_models.npz"
+    )
+    payload = resource.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != _STORED_MODEL_BUNDLE_SHA256:
+        raise ParityError("Stored parity bundle identity differs from adoption record")
+    with np.load(BytesIO(payload), allow_pickle=False) as retained:
+        if set(data) != set(retained.files):
+            raise ParityError(
+                "Stored parity data identity differs from retained bundle"
+            )
+        verified = {}
+        for key in retained.files:
+            actual, expected = data[key], retained[key]
+            if (
+                type(actual) is not np.ndarray
+                or actual.dtype != expected.dtype
+                or actual.shape != expected.shape
+                or actual.tobytes(order="C") != expected.tobytes(order="C")
+            ):
+                raise ParityError(
+                    "Stored parity data identity differs from retained bundle"
+                )
+            verified[key] = expected
+    return verified
 
 
 def _finite_array(
@@ -119,6 +156,7 @@ def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
         raise ParityError(
             "Stored parity model population differs from the 45-model reference"
         )
+    data = _verify_source_identity(data)
     evaluation_errors: list[np.ndarray] = []
     refit_errors: list[np.ndarray] = []
     for name in model_names:
@@ -167,6 +205,7 @@ def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
         reference_package="disqover",
         reference_version=REFERENCE_VERSION,
         source_archive_sha256=REFERENCE_ARCHIVE_SHA256,
+        stored_model_bundle_sha256=_STORED_MODEL_BUNDLE_SHA256,
         package_version=__version__,
         models=len(model_names),
         evaluation_points=len(evaluation),
