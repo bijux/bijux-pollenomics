@@ -254,3 +254,29 @@ def test_raw_count_ceiling_accepts_boundary_and_no_mask_numeric_inputs() -> None
     assert result.sites[0].total_count == 10000
     assert result.status == "nonempty"
     assert result.intersection_limits_exact[1] == "1"
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "-1e-9999",
+        "1e-9999",
+        "0.99999999999999999",
+        "١e-٩٩٩٩",
+        b"-1e-9999",
+        Decimal("0.99999999999999999"),
+        Fraction(99999999999999999, 100000000000000000),
+    ],
+)
+def test_multisite_counting_refuses_nonintegral_source_tokens(token: object) -> None:
+    counts = np.array([[token, 1], [1, 1]], dtype=object)
+    with pytest.raises(ValidationError):
+        run(counts=counts)
+
+
+@pytest.mark.parametrize(
+    "token", ["-0e-9999", "0e999999999999999999999", "١", b"1", "1_0"]
+)
+def test_multisite_counting_accepts_exact_integral_source_tokens(token: object) -> None:
+    counts = np.array([[token, 1], [1, 1]], dtype=object)
+    assert run(counts=counts).sites[0].used
