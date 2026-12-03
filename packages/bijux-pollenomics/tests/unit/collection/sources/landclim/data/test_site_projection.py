@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import csv
+import json
 from pathlib import Path
 import tempfile
 from typing import cast
 import unittest
 
+from bijux_pollenomics.collection.exports.context_points import (
+    write_context_points_csv,
+    write_context_points_geojson,
+)
 from bijux_pollenomics.collection.sources.landclim.collection import (
     build_landclim_site_records,
     landclim_i_site_records,
@@ -17,6 +23,284 @@ CountryBoundaries = Mapping[str, Mapping[str, object]]
 
 
 class LandClimSiteProjectionTests(unittest.TestCase):
+    def test_duplicate_source_boundaries_refuse(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sites.xlsx"
+            date_column = "No. of dates for model (*incl. top)"
+            write_xlsx(
+                path,
+                {
+                    "SiteData": [
+                        [
+                            "Country",
+                            "Site",
+                            "Archive",
+                            "Lat",
+                            "Lon",
+                            "Elevation",
+                            "Area",
+                            "Basin",
+                            date_column,
+                            date_column,
+                        ],
+                        ["", "", "", "", "", "", "", "0-100 cal BP"],
+                    ]
+                },
+            )
+            with self.assertRaisesRegex(ValueError, "boundary is ambiguous"):
+                landclim_i_site_records(
+                    path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+                )
+
+    def test_source_boundary_detects_unlabeled_final_window(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sites.xlsx"
+            write_xlsx(
+                path,
+                {
+                    "SiteData": [
+                        [
+                            "Country",
+                            "Site",
+                            "Archive",
+                            "Lat",
+                            "Lon",
+                            "Elevation",
+                            "Area",
+                            "Basin",
+                            "",
+                            "No. of dates for model (*incl. top)",
+                        ],
+                        ["", "", "", "", "", "", "", "0-100 cal BP"],
+                        [
+                            "SWE",
+                            "Site",
+                            "EPD",
+                            "59.00.00N",
+                            "17.00.00E",
+                            "",
+                            "",
+                            "B",
+                            "L",
+                            "4",
+                        ],
+                    ]
+                },
+            )
+            with self.assertRaisesRegex(ValueError, "unlabeled.*window"):
+                landclim_i_site_records(
+                    path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+                )
+
+    def test_window_markers_use_original_columns_and_reach_exports(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "sites.xlsx"
+            write_xlsx(
+                path,
+                {
+                    "SiteData": [
+                        [
+                            "Country",
+                            "Site",
+                            "Archive",
+                            "Lat",
+                            "Lon",
+                            "Elevation",
+                            "Area",
+                            "Basin",
+                            "",
+                            "",
+                            "No. of dates for model (*incl. top)",
+                        ],
+                        [
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "0-100 cal BP",
+                            "",
+                            "350-700 cal BP",
+                            "Date count",
+                        ],
+                        [
+                            "SWE",
+                            "Site",
+                            "EPD",
+                            "59.00.00N",
+                            "17.00.00E",
+                            "",
+                            "",
+                            "B",
+                            "",
+                            "L",
+                            "4",
+                        ],
+                    ]
+                },
+            )
+            records = landclim_i_site_records(
+                path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+            )
+            self.assertEqual(
+                dict(records[0].popup_rows)["Time windows"], "0-100 BP, 350-700 BP"
+            )
+            self.assertEqual(
+                dict(records[0].popup_rows)["Basin type by time window"],
+                "0-100 BP: B (Bog); 350-700 BP: L (Lake)",
+            )
+            self.assertEqual(
+                (
+                    records[0].time_start_bp,
+                    records[0].time_end_bp,
+                    records[0].record_count,
+                ),
+                (0, 700, 2),
+            )
+            csv_path, json_path = root / "sites.csv", root / "sites.geojson"
+            write_context_points_csv(csv_path, records)
+            write_context_points_geojson(json_path, records)
+            with csv_path.open(newline="") as stream:
+                exported = next(csv.DictReader(stream))
+            self.assertEqual(
+                (
+                    exported["time_start_bp"],
+                    exported["time_end_bp"],
+                    exported["record_count"],
+                ),
+                ("0", "700", "2"),
+            )
+            feature = json.loads(json_path.read_text())["features"][0]["properties"]
+            expected_popup = "0-100 BP: B (Bog); 350-700 BP: L (Lake)"
+            csv_popup = dict(json.loads(exported["popup_rows_json"]))
+            geo_popup = {item["label"]: item["value"] for item in feature["popup_rows"]}
+            self.assertEqual(csv_popup["Basin type by time window"], expected_popup)
+            self.assertEqual(geo_popup["Basin type by time window"], expected_popup)
+            self.assertEqual(
+                (
+                    feature["time_start_bp"],
+                    feature["time_end_bp"],
+                    feature["record_count"],
+                ),
+                (0, 700, 2),
+            )
+            self.assertEqual(
+                feature["temporal_semantics"], records[0].temporal_semantics
+            )
+
+    def test_populated_unlabeled_window_refuses(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sites.xlsx"
+            write_xlsx(
+                path,
+                {
+                    "SiteData": [
+                        [
+                            "Country",
+                            "Site",
+                            "Archive",
+                            "Lat",
+                            "Lon",
+                            "Elevation",
+                            "Area",
+                            "Basin",
+                        ],
+                        [
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "0-100 cal BP",
+                            "",
+                            "350-700 cal BP",
+                        ],
+                        [
+                            "SWE",
+                            "Site",
+                            "EPD",
+                            "59.00.00N",
+                            "17.00.00E",
+                            "",
+                            "",
+                            "",
+                            "B",
+                            "",
+                        ],
+                    ]
+                },
+            )
+            with self.assertRaisesRegex(ValueError, "unlabeled.*window"):
+                landclim_i_site_records(
+                    path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+                )
+
+    def test_duplicate_window_labels_and_missing_cells_keep_existing_semantics(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sites.xlsx"
+            write_xlsx(
+                path,
+                {
+                    "SiteData": [
+                        [
+                            "Country",
+                            "Site",
+                            "Archive",
+                            "Lat",
+                            "Lon",
+                            "Elevation",
+                            "Area",
+                            "Basin",
+                        ],
+                        [
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "",
+                            "0-100 cal BP",
+                            "0-100 cal BP",
+                            "350-700 cal BP",
+                        ],
+                        [
+                            "SWE",
+                            "Duplicate",
+                            "EPD",
+                            "59.00.00N",
+                            "17.00.00E",
+                            "",
+                            "",
+                            "B",
+                            "L",
+                        ],
+                        [
+                            "SWE",
+                            "Missing",
+                            "EPD",
+                            "59.00.00N",
+                            "17.00.00E",
+                            "",
+                            "",
+                            "B",
+                        ],
+                    ]
+                },
+            )
+            records = landclim_i_site_records(
+                path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+            )
+            self.assertEqual([record.record_count for record in records], [2, 1])
+            self.assertEqual([record.time_end_bp for record in records], [100, 100])
+
     def test_landclim_i_site_records_keep_basin_type_separate_from_time_windows(
         self,
     ) -> None:
