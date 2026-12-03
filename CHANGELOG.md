@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#634](https://github.com/bijux/bijux-pollenomics/pull/634) — Atlas chronology fixture identities
+
+Align synthetic chronology source relations with the existing admission contract.
+
 ### [#633](https://github.com/bijux/bijux-pollenomics/pull/633) — Neotoma chronology reference admission
 
 Refuse unresolved and malformed source chronology references when evidence is retained.
