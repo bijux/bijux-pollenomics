@@ -53,6 +53,7 @@ def test_package_has_small_intent_owned_modules() -> None:
         "__init__.py",
         "baseline.py",
         "comparison.py",
+        "comparison_evidence.py",
         "constants.py",
         "operations_api.py",
         "serialization.py",
