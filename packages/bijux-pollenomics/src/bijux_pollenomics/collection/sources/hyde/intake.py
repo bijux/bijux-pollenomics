@@ -193,7 +193,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 class _FloatLexeme:
-    """Retain a JSON decimal token solely for population precision checks."""
+    """Retain a JSON decimal token for source-domain and precision checks."""
 
     def __init__(self, text: str) -> None:
         self.text = text

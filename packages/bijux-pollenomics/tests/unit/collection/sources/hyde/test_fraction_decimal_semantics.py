@@ -23,19 +23,32 @@ def _load_literal(
     )
 
 
-@pytest.mark.parametrize("field", ["values", "land_fractions"])
-@pytest.mark.parametrize("literal", ["1e-400", "1.0000000000000001", "-1e-400"])
+@pytest.mark.parametrize(
+    ("field", "literal", "reason"),
+    [
+        ("values", "1e-400", "hyde_source_numeric_precision_loss"),
+        ("values", "1.0000000000000001", "hyde_value_out_of_range"),
+        ("values", "-1e-400", "hyde_value_out_of_range"),
+        ("land_fractions", "1e-400", "hyde_fraction_precision_loss"),
+        ("land_fractions", "1.0000000000000001", "hyde_land_fraction_invalid"),
+        ("land_fractions", "-1e-400", "hyde_land_fraction_invalid"),
+    ],
+)
 def test_fraction_source_domain_and_nonzero_are_preserved(
-    tmp_path: Path, declared_payload: dict[str, Any], field: str, literal: str
+    tmp_path: Path,
+    declared_payload: dict[str, Any],
+    field: str,
+    literal: str,
+    reason: str,
 ) -> None:
-    with pytest.raises(IntakeRefusal):
+    with pytest.raises(IntakeRefusal, match=reason):
         _load_literal(tmp_path, declared_payload, field, literal)
 
 
 def test_different_negative_source_token_is_not_nodata(
     tmp_path: Path, declared_payload: dict[str, Any]
 ) -> None:
-    with pytest.raises(IntakeRefusal):
+    with pytest.raises(IntakeRefusal, match="hyde_nodata_precision_loss"):
         _load_literal(tmp_path, declared_payload, "values", "-9999.0000000000001")
 
 
@@ -47,12 +60,18 @@ def test_exact_nodata_equivalent_spellings_remain_missing(
     assert layer.values[0] is None
 
 
-@pytest.mark.parametrize("literal", ["1e-400", "-1e-400"])
+@pytest.mark.parametrize(
+    ("literal", "reason"),
+    [
+        ("1e-400", "hyde_source_numeric_precision_loss"),
+        ("-1e-400", "hyde_value_out_of_range"),
+    ],
+)
 def test_area_underflow_is_not_recorded_as_zero(
-    tmp_path: Path, declared_payload: dict[str, Any], literal: str
+    tmp_path: Path, declared_payload: dict[str, Any], literal: str, reason: str
 ) -> None:
     declared_payload["variable"].update(quantity="area_km2", units="km2")
-    with pytest.raises(IntakeRefusal):
+    with pytest.raises(IntakeRefusal, match=reason):
         _load_literal(tmp_path, declared_payload, "values", literal)
 
 
@@ -60,7 +79,7 @@ def test_negative_population_underflow_is_refused(
     tmp_path: Path, declared_payload: dict[str, Any]
 ) -> None:
     declared_payload["variable"].update(quantity="population", units="persons")
-    with pytest.raises(IntakeRefusal):
+    with pytest.raises(IntakeRefusal, match="hyde_value_out_of_range"):
         _load_literal(tmp_path, declared_payload, "values", "-1e-400")
 
 
