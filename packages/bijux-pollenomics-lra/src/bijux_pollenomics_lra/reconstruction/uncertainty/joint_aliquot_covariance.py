@@ -75,6 +75,8 @@ def joint_aliquot_covariance(
     Distinct samples have independent conditional counting error, without an
     environmental or temporal independence claim. One global PPE vector is
     shared across every result. Count/PPE cross terms are declared zero.
+    Positive corrected counts must remain positive after closure; a taxon
+    cannot disappear solely through numerical underflow.
     No chronology probability, site bootstrap or interval calibration is fitted.
     """
     if (
@@ -217,6 +219,10 @@ def joint_aliquot_covariance(
                     "Joint aliquot correction is not finite and positive"
                 )
             q = w / W
+            if np.any((w > 0) & (q == 0)):
+                raise ValidationError(
+                    "Joint aliquot positive cover is not representable"
+                )
             B = np.eye(size) - q[:, None]
             derivative = B * a[None, :] / W
         cover[sl] = q
