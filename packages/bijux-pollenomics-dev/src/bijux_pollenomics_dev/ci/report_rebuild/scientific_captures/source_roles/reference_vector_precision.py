@@ -64,8 +64,9 @@ _NUMERIC_ADMISSION_EXTENSION = (
     b"    for token in values:\n"
     b'        if token in ("NaN", "NA", ""):\n'
     b"            continue\n"
-    b'        if re.fullmatch(r"[+-]?[0-9]+", token):\n'
-    b"            integer = int(token)\n"
+    b"        stripped = token.strip()\n"
+    b'        if re.fullmatch(r"[+-]?[0-9]+", stripped):\n'
+    b"            integer = int(stripped)\n"
     b"            if not -(2**63) <= integer <= 2**64 - 1:\n"
     b'                raise ValueError("R integer token exceeds supported range")\n'
     b'        if np.isinf(float(token)) and token.lstrip("+-").casefold() not in {\n'

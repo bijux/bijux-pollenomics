@@ -31,8 +31,9 @@ def numeric_vector_values(values: pd.Series) -> np.ndarray:
     for token in values:
         if token in ("NaN", "NA", ""):
             continue
-        if re.fullmatch(r"[+-]?[0-9]+", token):
-            integer = int(token)
+        stripped = token.strip()
+        if re.fullmatch(r"[+-]?[0-9]+", stripped):
+            integer = int(stripped)
             if not -(2**63) <= integer <= 2**64 - 1:
                 raise ValueError("R integer token exceeds supported range")
         if np.isinf(float(token)) and token.lstrip("+-").casefold() not in {

@@ -108,6 +108,8 @@ def test_explicit_nonfinite_missing_and_integer_positions_survive(
         "nan",
         "NAN",
         "NA ",
+        " Inf ",
+        "+ 1",
         " ",
         "0x1p1",
     ],
@@ -125,6 +127,36 @@ def test_boundary_integer_tokens_remain_accepted(
     tmp_path: Path, reader: Reader, token: str
 ) -> None:
     assert _read(tmp_path, reader, [token])[0] == float(token)
+
+
+@pytest.mark.parametrize("reader", ["shared", "live", "retained"])
+@pytest.mark.parametrize(
+    "token",
+    [
+        " 18446744073709551616",
+        "18446744073709551616 ",
+        "-9223372036854775809 ",
+    ],
+)
+@pytest.mark.parametrize("mixed", [False, True])
+def test_padded_out_of_range_integers_refuse_in_any_vector(
+    tmp_path: Path, reader: Reader, token: str, mixed: bool
+) -> None:
+    with pytest.raises(ValueError):
+        _read(tmp_path, reader, ["0.5", token] if mixed else [token])
+
+
+@pytest.mark.parametrize("reader", ["shared", "live", "retained"])
+@pytest.mark.parametrize("token", [" -9223372036854775808 ", " 18446744073709551615 "])
+def test_padded_boundary_integers_remain_accepted(
+    tmp_path: Path, reader: Reader, token: str
+) -> None:
+    assert _read(tmp_path, reader, [token])[0] == float(token)
+
+
+@pytest.mark.parametrize("reader", ["shared", "live", "retained"])
+def test_padded_fraction_remains_accepted(tmp_path: Path, reader: Reader) -> None:
+    assert _read(tmp_path, reader, [" 0.5 "])[0] == 0.5
 
 
 @pytest.mark.parametrize("reader", ["live", "retained"])
