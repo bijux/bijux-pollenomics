@@ -1,6 +1,7 @@
 """Malformed source references cannot create chronology selection."""
 
 from copy import deepcopy
+import json
 from pathlib import Path
 
 import pytest
@@ -66,6 +67,23 @@ def test_invalid_model_default_age_and_control_are_retained_without_linking(
     } <= reasons
 
 
+@pytest.mark.parametrize("bad", [False, True])
+def test_boolean_age_chronology_reference_is_retained_and_refused(bad: bool) -> None:
+    source = download_row()
+    unit = nested(source, "site", "collectionunit")
+    sample = rows(nested(unit, "dataset")["samples"])[0]
+    age = rows(sample["ages"])[0]
+    age["chronologyid"] = bad
+    sample["ages"] = [age]
+    payload = snapshot([source])
+    claim = payload["age_claims"][0]
+    assert claim["source_payload"]["chronologyid"] is bad
+    assert claim["chronology_reference_status"] == "invalid_source_reference"
+    assert select_source_chronology([claim]).refusal_reason == (
+        "invalid_source_chronology_reference"
+    )
+
+
 def test_invalid_default_cannot_select_valid_unique_alternative() -> None:
     source = download_row()
     unit = nested(source, "site", "collectionunit")
@@ -79,6 +97,33 @@ def test_invalid_default_cannot_select_valid_unique_alternative() -> None:
     assert (
         select_source_chronology([claim]).selection_posture
         == "refused_invalid_source_chronology_reference"
+    )
+
+
+def test_unresolved_source_model_survives_materialization_and_refuses_selection(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+
+    source = download_row()
+    unit = nested(source, "site", "collectionunit")
+    sample = rows(nested(unit, "dataset")["samples"])[0]
+    age = rows(sample["ages"])[0]
+    age["chronologyid"] = 999999
+    sample["ages"] = [age]
+    payload = snapshot([source])
+    output = tmp_path / "snapshot"
+    materialize_neotoma_relational_snapshot(output, payload)
+    part = json.loads(
+        (output / "surfaces/age_claims/part-00001.json").read_text(encoding="utf-8")
+    )
+    claim = part["rows"][0]
+    assert claim["source_payload"]["chronologyid"] == 999999
+    assert claim["chronology_reference_status"] == "source_chronology_not_found"
+    assert select_source_chronology([claim]).refusal_reason == (
+        "invalid_source_chronology_reference"
     )
 
 

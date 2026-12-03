@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#633](https://github.com/bijux/bijux-pollenomics/pull/633) — Neotoma chronology reference admission
+
+Refuse unresolved and malformed source chronology references when evidence is retained.
+
 ### [#632](https://github.com/bijux/bijux-pollenomics/pull/632) — Denmark sample chronology fixture
 
 Distinguish display-only locality coverage from the retained sample-owned chronology in tests.

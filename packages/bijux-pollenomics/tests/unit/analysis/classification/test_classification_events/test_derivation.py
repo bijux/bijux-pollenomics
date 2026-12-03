@@ -254,7 +254,10 @@ def test_zero_bp_is_preserved_as_a_valid_canonical_interval() -> None:
     assert all(event.younger_bp == 0 and event.older_bp == 0 for event in result.events)
 
 
-@pytest.mark.parametrize("status", ["invalid_source_reference", "unknown", None])
+@pytest.mark.parametrize(
+    "status",
+    ["invalid_source_reference", "source_chronology_not_found", "unknown", None],
+)
 def test_explicitly_selected_invalid_chronology_reference_is_refused(
     status: object,
 ) -> None:
@@ -268,6 +271,45 @@ def test_explicitly_selected_invalid_chronology_reference_is_refused(
 def test_legacy_unmarked_explicitly_selected_chronology_remains_eligible() -> None:
     result = _derive(chronologies=[_chronology()])
     assert result.events
+
+
+@pytest.mark.parametrize("status", [None, "not_recorded"])
+def test_legacy_unresolved_scalar_model_refuses_direct_event(
+    status: str | None,
+) -> None:
+    chronology = _chronology()
+    chronology.update(chronology_id=None, source_payload={"chronologyid": 99})
+    if status is not None:
+        chronology["chronology_reference_status"] = status
+    result = _derive(chronologies=[chronology])
+    assert not result.events
+    assert result.refusals[0].reason_code == "invalid_source_chronology_reference"
+
+
+@pytest.mark.parametrize("source_id", [None, "", "  ", "null"])
+def test_legacy_absent_model_reference_is_not_inferred_as_unresolved(
+    source_id: object,
+) -> None:
+    chronology = _chronology()
+    chronology.update(chronology_id=None, source_payload={"chronologyid": source_id})
+    assert _derive(chronologies=[chronology]).events
+
+
+def test_legacy_resolved_model_reference_remains_eligible() -> None:
+    chronology = _chronology()
+    chronology.update(
+        chronology_id="neotoma:chronology:99", source_payload={"chronologyid": 99}
+    )
+    assert _derive(chronologies=[chronology]).events
+
+
+@pytest.mark.parametrize("source_id", [False, True])
+def test_legacy_boolean_model_reference_refuses_direct_event(source_id: bool) -> None:
+    chronology = _chronology()
+    chronology.update(chronology_id=None, source_payload={"chronologyid": source_id})
+    result = _derive(chronologies=[chronology])
+    assert not result.events
+    assert result.refusals[0].reason_code == "invalid_source_chronology_reference"
 
 
 def test_invalid_taxon_identifier_status_refuses_explicit_classification_event() -> (
