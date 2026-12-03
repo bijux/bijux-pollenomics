@@ -88,6 +88,40 @@ class NeotomaInventoryTests(unittest.TestCase):
         self.assertEqual(observed_params[0]["datasettype"], "pollen")
 
 
+@pytest.mark.parametrize("datasets", [None, "malformed", [{"datasetid": 201}, None]])
+def test_matched_inventory_refuses_malformed_dataset_members_before_publication(
+    tmp_path: Path, datasets: object
+) -> None:
+    row = {"site": {"siteid": 20, "datasets": datasets}}
+    output = tmp_path / "neotoma"
+    with (
+        patch(
+            "bijux_pollenomics.collection.sources.neotoma.collection.fetch_neotoma_dataset_inventory_rows",
+            return_value=[row],
+        ),
+        patch(
+            "bijux_pollenomics.collection.sources.neotoma.collection.classify_neotoma_site_country",
+            return_value="Sweden",
+        ),
+        patch(
+            "bijux_pollenomics.collection.sources.neotoma.collection.fetch_neotoma_dataset_download_rows",
+        ) as download,
+        pytest.raises(ValueError, match="Neotoma.*dataset"),
+    ):
+        collect_neotoma_data(output, country_boundaries={}, bbox=(4, 54, 35, 72))
+    download.assert_not_called()
+    assert not output.exists()
+
+
+def test_explicit_empty_inventory_dataset_list_remains_empty() -> None:
+    assert extract_neotoma_dataset_ids([{"site": {"datasets": []}}]) == []
+
+
+def test_missing_inventory_dataset_field_is_not_explicit_empty() -> None:
+    with pytest.raises(ValueError, match="Neotoma.*dataset"):
+        extract_neotoma_dataset_ids([{"site": {}}])
+
+
 @pytest.mark.parametrize("after_full_page", [False, True])
 @pytest.mark.parametrize(
     "payload",
