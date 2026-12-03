@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#638](https://github.com/bijux/bijux-pollenomics/pull/638) — LRA joint aliquot cover support
+
+Refuse positive corrected cover that disappears to zero during covariance closure.
+
 ### [#637](https://github.com/bijux/bijux-pollenomics/pull/637) — Neotoma taxon identifier admission
 
 Preserve and refuse boolean taxon identifiers without treating them as absent identities.

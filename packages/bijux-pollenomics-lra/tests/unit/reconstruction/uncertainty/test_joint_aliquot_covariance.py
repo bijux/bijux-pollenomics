@@ -110,6 +110,18 @@ def test_unresolved_native_masks_refuse_and_all_false_masks_preserve_covariance(
             )
 
 
+def test_positive_count_cannot_disappear_during_aliquot_closure() -> None:
+    with pytest.raises(ValidationError, match="positive cover is not representable"):
+        evaluate((sample(counts=(1, 1)),), (result(k=(1e308, 1e-16)),))
+
+
+def test_zero_counts_and_representable_subnormal_cover_are_preserved() -> None:
+    absent = evaluate((sample(counts=(0, 1)),), (result(k=(1e308, 1e-16)),))
+    assert absent.cover[0] == 0
+    small = evaluate((sample(counts=(1, 1)),), (result(k=(1e300, 1e-10)),))
+    assert 0 < small.cover[0] < np.finfo(float).tiny
+
+
 def test_reused_sample_identical_response_zero_contrast() -> None:
     out = evaluate((sample(),), (result(), result("y")))
     D = np.concatenate([-np.eye(2), np.eye(2)], axis=1)
