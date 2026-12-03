@@ -181,3 +181,39 @@ def test_one_native_file_cannot_impersonate_two_dataset_panels(tmp_path: Path) -
         aadr.download_aadr_anno_files(tmp_path / "downloads", "v66")
     binary.assert_not_called()
     assert list(tmp_path.iterdir()) == []
+
+
+def test_requested_edition_is_not_replaced_by_newer_prefixed_edition() -> None:
+    newer = metadata(101, filename="v66.p1_HO.aadr.PUB.anno")["data"][0]
+    original = metadata(102, filename="v66.HO.aadr.PUB.anno")["data"][0]
+    source = {"data": [newer, original]}
+    result = aadr.resolve_aadr_release("v66", source)
+    assert result.dataset_version == original
+    assert result.anno_files[0].file_id == 102
+    assert aadr.resolve_aadr_release("v66.p1", source).anno_files[0].file_id == 101
+
+
+def test_unknown_edition_does_not_resolve_another_edition() -> None:
+    source = metadata(101, filename="v66.p1_HO.aadr.PUB.anno")
+    with pytest.raises(ValueError, match="No public"):
+        aadr.resolve_aadr_release("v66", source)
+
+
+@pytest.mark.parametrize(
+    ("version", "filename", "expected"),
+    [
+        ("v66", "v66.HO.aadr.PUB.anno", True),
+        ("V66", "v66.1240K.aadr.PUB.anno", True),
+        ("v62.0", "v62.0_HO_public.anno", True),
+        ("v66.p1", "v66.p1_1240K.aadr.PUB.anno", True),
+        ("v66", "v66.p1_HO.aadr.PUB.anno", False),
+        ("v66", "v66.1_HO.aadr.PUB.anno", False),
+        ("v66", "v66.other_HO.aadr.PUB.anno", False),
+    ],
+)
+def test_filename_requires_exact_edition_before_native_panel(
+    version: str, filename: str, expected: bool
+) -> None:
+    assert (
+        aadr.is_requested_anno_filename(filename=filename, version=version) is expected
+    )

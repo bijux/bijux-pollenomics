@@ -142,7 +142,10 @@ def is_requested_anno_filename(*, filename: str, version: str) -> bool:
         return False
     if "compatibility" in lowered:
         return False
-    return lowered.startswith((f"{version_prefix}_", f"{version_prefix}."))
+    return (
+        re.match(rf"^{re.escape(version_prefix)}[._](?:1240k|ho)[._-]", lowered)
+        is not None
+    )
 
 
 def validate_anno_files(files: list[AadrAnnoFile]) -> list[AadrAnnoFile]:
