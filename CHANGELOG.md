@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#607](https://github.com/bijux/bijux-pollenomics/pull/607) — Neotoma inventory dataset admission
+
+Refuse malformed dataset lists on matched Neotoma inventory rows before collection.
+
 ### [#606](https://github.com/bijux/bijux-pollenomics/pull/606) — Typed LRA input identities
 
 Record versioned typed input identities or explicit refusals while preserving historical digests.
