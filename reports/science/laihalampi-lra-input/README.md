@@ -188,6 +188,12 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
 The output directory must be absent. Compare its `report.json` byte for byte
 with the governed result beside this page. The original paper is cited for
 independent context; this machine replay does not claim paper-PDF byte parity.
+When the current receipt differs from the available predecessor, the existing
+bridge checks both named receipts and their asset identities. The replay also
+requires distinct source sample IDs and one normalized claim per sample for
+each chronology, with matching owner, snapshot and build fields. This does not
+independently authenticate each raw age-to-sample link or establish historical
+execution, analytical rights or scientific acceptance.
 
 
 <!-- scientific-verification-and-limits:begin -->
