@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#645](https://github.com/bijux/bijux-pollenomics/pull/645) — SEAD sample-group reference identity
+
+Preserve native reference and group identities and refuse duplicate source-reference IDs.
+
 ### [#644](https://github.com/bijux/bijux-pollenomics/pull/644) — LRA fixed-site covariance sensitivity
 
 Preserve closure sensitivity and refuse unrepresentable count derivatives in fixed-site covariance.

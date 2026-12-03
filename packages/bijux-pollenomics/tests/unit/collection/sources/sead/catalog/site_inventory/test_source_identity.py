@@ -13,6 +13,9 @@ from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.bibliograp
 from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.chronology_projection import (
     SeadChronologyProjection,
 )
+from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.site_projection import (
+    apply_site_inventory_projection,
+)
 from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.source_data.lookups import (
     build_lookup_index,
 )
@@ -107,6 +110,116 @@ def test_adjacent_large_citation_keys_never_attach_another_sites_reference() -> 
     assert {row["title"] for row in bibliography.bibliography_rows_by_site[2]} == {
         "second native citation"
     }
+    assert asdict(source) == before
+
+
+def test_sample_group_citations_keep_each_native_reference_identity() -> None:
+    source = _source()
+    source.sample_group_references.extend(
+        [
+            {
+                "sample_group_reference_id": identity,
+                "sample_group_id": "9007199254740992",
+                "biblio_id": "9007199254740992",
+            }
+            for identity in (901, 902)
+        ]
+    )
+    before = deepcopy(asdict(source))
+    chronology = SeadChronologyProjection(
+        **{field.name: {} for field in fields(SeadChronologyProjection)}
+    )
+    result = project_site_bibliography(
+        source, build_relation_index(source), build_lookup_index(source), chronology
+    )
+    references = [
+        row
+        for row in result.bibliography_rows_by_site[1]
+        if row["source_kind"] == "sample_group_reference"
+    ]
+    assert {row["source_record_id"] for row in references} == {901, 902}
+    assert len(references) == 2
+    assert {row["source_sample_group_id"] for row in references} == {9007199254740992}
+    sites: list[dict[str, object]] = [{"site_id": 1}]
+    apply_site_inventory_projection(
+        sites,
+        relations=build_relation_index(source),
+        lookups=build_lookup_index(source),
+        chronology=chronology,
+        bibliography=result,
+    )
+    assert sites[0]["reference_count"] == len(result.bibliography_rows_by_site[1])
+    assert sites[0]["bibliography_rows"] == result.bibliography_rows_by_site[1]
+    assert asdict(source) == before
+    source.sample_group_references.reverse()
+    reversed_result = project_site_bibliography(
+        source, build_relation_index(source), build_lookup_index(source), chronology
+    )
+    assert reversed_result.bibliography_rows_by_site == result.bibliography_rows_by_site
+
+
+@pytest.mark.parametrize("identity", [None, True, 0, "1.5"])
+def test_sample_group_citation_without_valid_reference_identity_is_refused(
+    identity: object,
+) -> None:
+    source = _source()
+    source.sample_group_references.append(
+        {
+            "sample_group_reference_id": identity,
+            "sample_group_id": "9007199254740992",
+            "biblio_id": "9007199254740992",
+        }
+    )
+    before = deepcopy(asdict(source))
+    chronology = SeadChronologyProjection(
+        **{field.name: {} for field in fields(SeadChronologyProjection)}
+    )
+    with pytest.raises(ValueError):
+        project_site_bibliography(
+            source, build_relation_index(source), build_lookup_index(source), chronology
+        )
+    assert asdict(source) == before
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("second_id", [901, "0901"])
+@pytest.mark.parametrize("same_owner", [False, True])
+def test_duplicate_sample_group_reference_identity_refuses_before_site_mutation(
+    reverse: bool, second_id: object, same_owner: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory import service
+
+    source = _source()
+    source.sample_group_references.extend(
+        [
+            {
+                "sample_group_reference_id": 901,
+                "sample_group_id": "9007199254740992",
+                "biblio_id": "9007199254740992",
+            },
+            {
+                "sample_group_reference_id": second_id,
+                "sample_group_id": "9007199254740992"
+                if same_owner
+                else "9007199254740993",
+                "biblio_id": "9007199254740992" if same_owner else "9007199254740993",
+            },
+        ]
+    )
+    if reverse:
+        source.sample_group_references.reverse()
+    before = deepcopy(asdict(source))
+    sites: list[dict[str, object]] = [{"site_id": 1}, {"site_id": 2}]
+    original_sites = deepcopy(sites)
+    monkeypatch.setattr(
+        service, "load_inventory_source_rows", lambda *_args, **_kwargs: source
+    )
+    with pytest.raises(
+        ValueError,
+        match="Duplicate SEAD tbl_sample_group_references.sample_group_reference_id: 901",
+    ):
+        service.populate_sead_site_inventory_from_reader(sites, reader=None)  # type: ignore[arg-type]
+    assert sites == original_sites
     assert asdict(source) == before
 
 

@@ -34,6 +34,15 @@ def project_site_bibliography(
     chronology: SeadChronologyProjection,
 ) -> SeadBibliographyProjection:
     """Join exact native references without substituting another site's citation."""
+    reference_ids: set[int] = set()
+    for reference in source.sample_group_references:
+        identity = required_sead_identifier(reference.get("sample_group_reference_id"))
+        if identity in reference_ids:
+            raise ValueError(
+                "Duplicate SEAD tbl_sample_group_references."
+                f"sample_group_reference_id: {identity}"
+            )
+        reference_ids.add(identity)
     reference_ids_by_site: dict[int, set[int]] = {}
     bibliography_rows_by_site: dict[int, list[Row]] = {}
     for reference in source.site_references:
@@ -77,15 +86,17 @@ def project_site_bibliography(
         biblio_id = optional_sead_identifier(reference.get("biblio_id"))
         biblio = lookup_optional_reference(lookups.bibliography_by_id, biblio_id, {})
         if site_id and biblio_id is not None and biblio:
-            bibliography_rows_by_site.setdefault(site_id, []).append(
-                _build_bibliography_row(
-                    biblio_id=biblio_id,
-                    source_kind="sample_group_reference",
-                    source_record_id=sample_group_id,
-                    source_record_label="",
-                    biblio=biblio,
-                )
+            row = _build_bibliography_row(
+                biblio_id=biblio_id,
+                source_kind="sample_group_reference",
+                source_record_id=required_sead_identifier(
+                    reference.get("sample_group_reference_id")
+                ),
+                source_record_label="",
+                biblio=biblio,
             )
+            row["source_sample_group_id"] = sample_group_id
+            bibliography_rows_by_site.setdefault(site_id, []).append(row)
     for reference in source.relative_age_references:
         relative_age_id = required_sead_identifier(reference.get("relative_age_id"))
         biblio_id = optional_sead_identifier(reference.get("biblio_id"))
@@ -114,6 +125,7 @@ def project_site_bibliography(
                 str(row.get("source_kind", "")),
                 str(row.get("title", "")),
                 str(row.get("doi", "")),
+                required_sead_identifier(row.get("source_record_id")),
             )
         )
 
