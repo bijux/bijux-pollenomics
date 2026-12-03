@@ -18,8 +18,15 @@ from .temporal import (
     _relative_interval_from_range,
     sead_dating_interval,
     sead_relative_label_has_trailing_marker,
+    sead_rounding_hides_negative_bp,
 )
 from .values import parse_optional_int
+
+
+def _source_year_value(value: object, *, age_type: str) -> object:
+    if sead_rounding_hides_negative_bp(value, age_type=age_type):
+        return value
+    return parse_optional_int(value)
 
 
 def _build_relative_period_row(
@@ -101,8 +108,12 @@ def _build_dating_range_row(
         ),
         "age_type": age_type,
         "age_type_description": age_type_description,
-        "low_value": parse_optional_int(dating_range.get("low_value")),
-        "high_value": parse_optional_int(dating_range.get("high_value")),
+        "low_value": _source_year_value(
+            dating_range.get("low_value"), age_type=age_type
+        ),
+        "high_value": _source_year_value(
+            dating_range.get("high_value"), age_type=age_type
+        ),
         "low_qualifier": clean_optional_text(dating_range.get("low_qualifier")),
         "high_qualifier": clean_optional_text(dating_range.get("high_qualifier")),
         "low_is_uncertain": bool(dating_range.get("low_is_uncertain")),
@@ -224,8 +235,12 @@ def _build_dendro_date_row(
         "dating_uncertainty_id": optional_sead_identifier(
             dendro_date.get("dating_uncertainty_id")
         ),
-        "age_older": parse_optional_int(dendro_date.get("age_older")),
-        "age_younger": parse_optional_int(dendro_date.get("age_younger")),
+        "age_older": _source_year_value(
+            dendro_date.get("age_older"), age_type=age_type
+        ),
+        "age_younger": _source_year_value(
+            dendro_date.get("age_younger"), age_type=age_type
+        ),
         "age_range": clean_optional_text(dendro_date.get("age_range")),
         "dendro_lookup_id": optional_sead_identifier(
             dendro_date.get("dendro_lookup_id")

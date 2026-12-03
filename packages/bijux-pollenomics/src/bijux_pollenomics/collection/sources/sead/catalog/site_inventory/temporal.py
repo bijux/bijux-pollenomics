@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 import re
 
 from bijux_pollenomics.core.bp_time import normalize_bp_interval
@@ -47,6 +48,11 @@ def sead_dating_interval(
     low_value = parse_optional_int(dating_range.get("low_value"))
     high_value = parse_optional_int(dating_range.get("high_value"))
     age_type_text = " ".join(age_type.casefold().split())
+    if any(
+        sead_rounding_hides_negative_bp(dating_range.get(field), age_type=age_type_text)
+        for field in ("low_value", "high_value")
+    ):
+        return None
     if age_type_text in _CALIBRATED_BP_AGE_TYPES:
         return _normalize_optional_interval(low_value, high_value)
     if _is_before_common_era_age_type(age_type_text):
@@ -90,10 +96,26 @@ def _relative_interval_from_range(
     text = " ".join(age_type.casefold().split())
     if text not in _CALIBRATED_BP_AGE_TYPES:
         return None
-    return _normalize_optional_interval(
-        parse_optional_int(dating_range.get("low_value")),
-        parse_optional_int(dating_range.get("high_value")),
-    )
+    return sead_dating_interval(dating_range, age_type=age_type)
+
+
+def sead_rounding_hides_negative_bp(value: object, *, age_type: str) -> bool:
+    """Detect source years that would lose a negative BP sign by rounding."""
+    rounded = parse_optional_int(value)
+    if rounded is None or isinstance(value, bool):
+        return False
+    try:
+        exact = Decimal(str(value).strip())
+    except InvalidOperation:
+        return False
+    if not exact.is_finite():
+        return False
+    age_type_text = " ".join(age_type.casefold().split())
+    if age_type_text in _CALIBRATED_BP_AGE_TYPES:
+        return rounded == 0 and exact < 0
+    if age_type_text in _COMMON_ERA_AGE_TYPES:
+        return rounded == BP_REFERENCE_YEAR and exact > BP_REFERENCE_YEAR
+    return False
 
 
 _RELATIVE_BP_LABEL_PATTERN = re.compile(

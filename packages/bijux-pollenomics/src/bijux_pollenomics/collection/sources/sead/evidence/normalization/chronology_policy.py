@@ -7,7 +7,10 @@ from collections.abc import Mapping
 from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
-from ...catalog.site_inventory.temporal import sead_dendro_is_open_ended
+from ...catalog.site_inventory.temporal import (
+    sead_dendro_is_open_ended,
+    sead_rounding_hides_negative_bp,
+)
 from .models import SeadAgePolicy
 
 CALIBRATED_BP_AGE_TYPES = frozenset(
@@ -83,6 +86,29 @@ def sead_claim_age_policy(
             calibration_status=calibration_status,
             comparability_status="context_only",
             reason_code="open_ended_dendro_from_uncertainty",
+            transformation_id=transformation_id,
+        )
+
+    source_fields = (
+        ("low_value", "high_value")
+        if kind == "dating_range"
+        else ("age_younger", "age_older")
+        if kind == "dendrochronology"
+        else ()
+    )
+    if any(
+        sead_rounding_hides_negative_bp(source_row.get(field), age_type="cal bp")
+        for field in ("time_start_bp", "time_end_bp")
+    ) or any(
+        sead_rounding_hides_negative_bp(source_row.get(field), age_type=source_age_type)
+        for field in source_fields
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="refused",
+            reason_code="negative_bp",
             transformation_id=transformation_id,
         )
 
