@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from .chronology import AadrChronologyEvidence, AadrNumericEvidence
+from .coordinates import _decimal_coordinate
 from .models import (
     AadrCoordinateEvidence,
     AadrSourceRow,
@@ -265,7 +266,11 @@ def _coordinate_claim(
     if evidence.status == "missing":
         return None
     if evidence.status == "admitted":
-        return ("admitted", evidence.latitude, evidence.longitude)
+        latitude = _decimal_coordinate(evidence.latitude_raw)
+        longitude = _decimal_coordinate(evidence.longitude_raw)
+        if latitude is None or longitude is None:
+            raise ValueError("AADR admitted coordinate lacks exact source numbers")
+        return ("admitted", latitude, longitude)
     return (
         evidence.status,
         evidence.latitude_raw.strip(),

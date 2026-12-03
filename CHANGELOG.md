@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#670](https://github.com/bijux/bijux-pollenomics/pull/670) — AADR coordinate source precision
+
+Check source-decimal bounds and reconcile coordinates before binary64 rounding.
+
 ### [#669](https://github.com/bijux/bijux-pollenomics/pull/669) — LRA scalar input support
 
 Refuse detectable nonzero scalar values lost to zero during binary64 conversion.

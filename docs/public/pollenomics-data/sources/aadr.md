@@ -23,6 +23,13 @@ The current runtime consumes annotation metadata. It does not process AADR
 `.geno`, `.ind`, or `.snp` genotype files and does not claim population-genetic
 analysis.
 
+Coordinate review checks the source decimal against latitude and longitude
+limits before float conversion. A nonzero coordinate that would convert to zero
+is recorded as `precision_loss`, while true zero remains a valid source value.
+Reconciliation compares exact source-decimal pairs, so distinct source values
+are not called equal merely because their floats round to the same number.
+These are syntax and representation checks, not confirmation of a location.
+
 ## Annotation Release Acquisition
 
 `collection.sources.aadr.download_aadr_anno_files` resolves native source file
