@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#671](https://github.com/bijux/bijux-pollenomics/pull/671) — Laihalampi source replay
+
+Restore the receipt-bound replay and verify per-sample chronology closure.
+
 ### [#670](https://github.com/bijux/bijux-pollenomics/pull/670) — AADR coordinate source precision
 
 Check source-decimal bounds and reconcile coordinates before binary64 rounding.

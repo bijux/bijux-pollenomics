@@ -10,13 +10,20 @@ import math
 from pathlib import Path
 from typing import Any
 
+from pyproj import Geod
+
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
 from bijux_pollenomics.collection.sources.landclim.study_inventory import (
     read_landclim_study_inventory,
     require_landclim_site_radius_metres,
 )
-from pyproj import Geod
-
+from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
+    age_temporal_posture,
+    finite_number,
+)
+from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import (
+    digest as neotoma_digest,
+)
 
 LANDCLIM_I_SHA256 = "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081"
 LANDCLIM_II_SHA256 = "2d4a0cf1401e36c2606f7761cecc85c4bbc15272460c2a4926cb1702d4565ebb"
@@ -60,6 +67,46 @@ def one(rows: list[dict[str, Any]], **fields: str) -> dict[str, Any]:
     return matches[0]
 
 
+def sample_age_identity_matches(row: dict[str, Any]) -> bool:
+    """Check the normalized claim's declared identity, not raw source custody."""
+    subject = row["subject_id"]
+    source = row["source_payload"]
+    if finite_number(source.get("age")) is None:
+        return False
+    for normalized, raw in (
+        ("source_age_type", "agetype"),
+        ("source_age_value", "age"),
+        ("source_age_younger", "ageyounger"),
+        ("source_age_older", "ageolder"),
+    ):
+        if type(row.get(normalized)) is not type(source.get(raw)) or row.get(
+            normalized
+        ) != source.get(raw):
+            return False
+    posture = age_temporal_posture(source)
+    for key in ("calibration_status", "comparability_status", "younger_bp", "older_bp"):
+        if row.get(key) != posture[key]:
+            return False
+    if row.get("admission_reason") != posture["reason_code"] or row.get(
+        "refusal_reason"
+    ) != (
+        posture["reason_code"] if posture["comparability_status"] == "refused" else None
+    ):
+        return False
+    claim_digest = neotoma_digest(
+        {
+            "sample_id": subject,
+            "dataset_id": DATASET,
+            "source_payload": row["source_payload"],
+        }
+    )[:24]
+    return (
+        row.get("chronology_claim_id") == f"neotoma:age-claim:{claim_digest}:1"
+        and row.get("source_relation_path")
+        == f"{DATASET}/{subject}/ages/{claim_digest}:1"
+    )
+
+
 def produce(repository: Path) -> dict[str, Any]:
     landclim = repository / "data/landclim/raw"
     verified(landclim / "landclim_i_land_cover_types.xlsx", LANDCLIM_I_SHA256)
@@ -72,7 +119,15 @@ def produce(repository: Path) -> dict[str, Any]:
     row_i = [r for r in source_i if len(r) > 6 and r[:2] == ["FIN", "Laihalampi"]]
     if len(row_i) != 1 or row_i[0][6] != "25.50*":
         raise ValueError("LandClim I Laihalampi area changed")
-    inventory = read_landclim_study_inventory(landclim)
+    predecessor = repository / "data/landclim/provenance/landclim-raw-predecessor.json"
+    if predecessor.is_file() and sha256(landclim / "landclim_sources.json") != sha256(
+        predecessor
+    ):
+        inventory = read_landclim_study_inventory(
+            landclim, predecessor_receipt=predecessor
+        )
+    else:
+        inventory = read_landclim_study_inventory(landclim)
     require_landclim_site_radius_metres(landclim)
     row_ii = one(
         [{v.column: v.raw for v in record.values} for record in inventory.records],
@@ -123,8 +178,10 @@ def produce(repository: Path) -> dict[str, Any]:
     dataset = one(rows["datasets"], dataset_id=DATASET)
     core = one(rows["collection_units"], collection_unit_id=CORE)
     author = one(rows["chronologies"], chronology_id=CALIBRATED)
+    radiocarbon = one(rows["chronologies"], chronology_id=RADIOCARBON)
     if (
         dataset["collection_unit_id"] != CORE
+        or dataset.get("site_id") != SITE
         or core["site_id"] != SITE
         or core["source_payload"]["handle"] != "LAIH"
     ):
@@ -138,10 +195,77 @@ def produce(repository: Path) -> dict[str, Any]:
     depths = sorted(r["source_depth"] for r in samples)
     if len(samples) != 150 or depths != list(range(1, 151)):
         raise ValueError("Neotoma 1-cm source sample series changed")
-    sample_ids = {r["sample_id"] for r in samples}
-    ages = [r for r in rows["age_claims"] if r["subject_id"] in sample_ids]
+    by_id: dict[str, dict[str, Any]] = {}
+    for sample in samples:
+        native_id = sample.get("source_sample_id")
+        sample_id = sample.get("sample_id")
+        source = sample.get("source_payload")
+        if (
+            type(native_id) is not int
+            or native_id <= 0
+            or sample_id != f"neotoma:sample:{native_id}"
+            or sample_id in by_id
+            or not isinstance(source, dict)
+            or type(source.get("sampleid")) is not int
+            or source["sampleid"] != native_id
+            or sample.get("site_id") != SITE
+            or sample.get("collection_unit_id") != CORE
+            or not isinstance(sample.get("source_snapshot_id"), str)
+            or not sample["source_snapshot_id"]
+            or not isinstance(sample.get("build_id"), str)
+            or not sample["build_id"]
+        ):
+            raise ValueError("Neotoma source sample identity or ownership changed")
+        by_id[sample_id] = sample
+    if any(
+        sample["source_snapshot_id"] != parent.get("source_snapshot_id")
+        or sample["build_id"] != parent.get("build_id")
+        for sample in samples
+        for parent in (site, dataset, core)
+    ):
+        raise ValueError("Neotoma source sample snapshot or build changed")
+    for chronology, native in ((author, 37160), (radiocarbon, 37159)):
+        if (
+            chronology.get("site_id") != SITE
+            or chronology.get("collection_unit_id") != CORE
+            or type(chronology.get("source_chronology_id")) is not int
+            or chronology["source_chronology_id"] != native
+            or any(
+                sample["source_snapshot_id"] != chronology.get("source_snapshot_id")
+                or sample["build_id"] != chronology.get("build_id")
+                for sample in samples
+            )
+        ):
+            raise ValueError("Neotoma source chronology ownership changed")
+    ages = [r for r in rows["age_claims"] if r["subject_id"] in by_id]
+    pairs = [(r["subject_id"], r["chronology_id"]) for r in ages]
     if (
         len(ages) != 300
+        or len(set(pairs)) != 300
+        or set(pairs)
+        != {
+            (sample_id, chronology)
+            for sample_id in by_id
+            for chronology in (CALIBRATED, RADIOCARBON)
+        }
+        or any(
+            r.get("subject_type") != "sample"
+            or r.get("source_family") != "neotoma"
+            or r.get("source_record_id") != r["subject_id"]
+            or r.get("site_id") != SITE
+            or r.get("dataset_id") != DATASET
+            or r.get("collection_unit_id") != CORE
+            or r.get("source_snapshot_id")
+            != by_id[r["subject_id"]]["source_snapshot_id"]
+            or r.get("provenance_record_id") != r.get("source_snapshot_id")
+            or r.get("build_id") != by_id[r["subject_id"]]["build_id"]
+            or not isinstance(r.get("source_payload"), dict)
+            or type(r["source_payload"].get("chronologyid")) is not int
+            or r["source_payload"]["chronologyid"]
+            != (37160 if r["chronology_id"] == CALIBRATED else 37159)
+            or not sample_age_identity_matches(r)
+            for r in ages
+        )
         or sum(
             r["chronology_id"] == CALIBRATED
             and r["comparability_status"] == "comparable"
