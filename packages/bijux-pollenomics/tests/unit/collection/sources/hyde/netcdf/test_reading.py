@@ -190,7 +190,7 @@ def test_rehashed_scenario_confidence_relabelling_is_refused(tmp_path: Path) -> 
 
 @pytest.mark.parametrize("value", [10**400, -(10**400)], ids=["positive", "negative"])
 @pytest.mark.parametrize("field", ["coordinate", "fill"])
-def test_extreme_native_number_refuses_instead_of_overflowing(
+def test_extreme_declaration_number_refuses_instead_of_overflowing(
     tmp_path: Path, value: int, field: str
 ) -> None:
     inputs = write_inputs(tmp_path)
