@@ -150,13 +150,43 @@ def _render_source_temporal_coverage(report: LakeEvidenceRichnessReport) -> str:
         total = _methodology_count(item, "record_count")
         numeric = _methodology_count(item, "numeric_interval_record_count")
         posture = _render_source_temporal_posture(key=key, item=item)
-        rendered.append(
-            f"{labels[key]} {numeric}/{total} numeric-interval records ({posture})"
-        )
+        if (
+            "site_span_record_count" in item
+            and "occurrence_support_record_count" in item
+        ):
+            spans = _methodology_count(item, "site_span_record_count")
+            occurrences = _methodology_count(item, "occurrence_support_record_count")
+            rendered.append(
+                f"{labels[key]} {spans}/{total} declared site spans, "
+                f"{occurrences}/{total} records with admitted occurrence support "
+                f"({posture}); site spans do not establish occurrence within the "
+                "span, and these counts may overlap"
+            )
+        else:
+            rendered.append(
+                f"{labels[key]} {numeric}/{total} numeric-interval records ({posture})"
+            )
     return ", ".join(rendered) if rendered else "no source temporal coverage summary"
 
 
 def _render_source_temporal_posture(*, key: str, item: Mapping[str, object]) -> str:
+    source_posture = _render_source_capture_posture(key=key, item=item)
+    if (
+        _methodology_count(item, "record_count") > 0
+        and _methodology_count(item, "site_span_record_count") > 0
+        and _methodology_count(item, "numeric_interval_record_count") == 0
+    ):
+        coverage = (
+            "some records have declared site spans; "
+            "no records have admitted occurrence support"
+        )
+        if source_posture != "spatial inventory only":
+            return f"{coverage}; {source_posture}"
+        return coverage
+    return source_posture
+
+
+def _render_source_capture_posture(*, key: str, item: Mapping[str, object]) -> str:
     total = _methodology_count(item, "record_count")
     numeric = _methodology_count(item, "numeric_interval_record_count")
     capture_posture = str(item.get("capture_posture", "")).strip()
