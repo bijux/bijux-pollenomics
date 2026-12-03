@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#611](https://github.com/bijux/bijux-pollenomics/pull/611) — LRA series input ownership
+
+Add opt-in sequential capture of shared inputs for LRA series reconstructions.
+
 ### [#610](https://github.com/bijux/bijux-pollenomics/pull/610) — Paired LRA input ownership
 
 Add opt-in sequential input capture for paired LRA reconstruction and provenance.
