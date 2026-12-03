@@ -231,6 +231,12 @@ def inspect_landclim_ii_archive(path: Path) -> dict[str, object]:
         {time_window_from_tw_filename(name) for name in standard_error_files},
         key=time_window_sort_key,
     )
+    if len(mean_files) != len(mean_time_windows):
+        raise ValueError("LandClim II archive mean members repeat a time window")
+    if len(standard_error_files) != len(standard_error_time_windows):
+        raise ValueError(
+            "LandClim II archive standard-error members repeat a time window"
+        )
     if mean_time_windows != expected_time_windows:
         raise ValueError(
             "LandClim II archive is missing documented mean time-window CSV files"
