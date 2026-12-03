@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#672](https://github.com/bijux/bijux-pollenomics/pull/672) — Neotoma site geometry structure
+
+Refuse malformed recognized site geometry before deriving representative points.
+
 ### [#671](https://github.com/bijux/bijux-pollenomics/pull/671) — Laihalampi source replay
 
 Restore the receipt-bound replay and verify per-sample chronology closure.
