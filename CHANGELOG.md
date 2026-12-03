@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#637](https://github.com/bijux/bijux-pollenomics/pull/637) — Neotoma taxon identifier admission
+
+Preserve and refuse boolean taxon identifiers without treating them as absent identities.
+
 ### [#636](https://github.com/bijux/bijux-pollenomics/pull/636) — LRA result bundle custody
 
 Preserve prior results by refusing reused output directories before writing a new bundle.
