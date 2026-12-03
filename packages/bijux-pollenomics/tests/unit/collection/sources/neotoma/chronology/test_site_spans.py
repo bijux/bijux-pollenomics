@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
 import unittest
+
+import pytest
 
 from bijux_pollenomics.collection.sources.neotoma.chronology import (
     AgeRangeAggregate,
@@ -12,6 +15,50 @@ from bijux_pollenomics.collection.sources.neotoma.chronology import (
     neotoma_time_label,
     numeric_age_value,
 )
+from bijux_pollenomics.collection.sources.neotoma.client import (
+    decode_neotoma_json_object,
+)
+from bijux_pollenomics.collection.sources.neotoma.site_inventory.summaries import (
+    populate_neotoma_site_summary_fields,
+)
+
+
+@pytest.mark.parametrize("age", [10**400, -(10**400)])
+@pytest.mark.parametrize("field", ["ageyoung", "ageold"])
+def test_site_summary_refuses_unrepresentable_integer_without_losing_source_age(
+    age: int, field: str
+) -> None:
+    payload = {
+        "siteid": 1,
+        "collectionunits": [
+            {
+                "collectionunitid": 2,
+                "datasets": [
+                    {
+                        "datasetid": 3,
+                        "agerange": [
+                            {
+                                "units": "Calendar years BP",
+                                "ageyoung": 0,
+                                "ageold": 1,
+                                field: age,
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+    }
+    row = decode_neotoma_json_object(json.dumps(payload).encode())
+    with pytest.raises(
+        ValueError, match="Neotoma site age exceeds finite numeric range"
+    ):
+        populate_neotoma_site_summary_fields(row)
+    assert row["collectionunits"][0]["datasets"][0]["agerange"][0][field] == age
+
+
+def test_site_age_preserves_large_representable_numeric_value() -> None:
+    assert numeric_age_value(2**1023) == float(2**1023)
 
 
 class NeotomaSiteSpanTests(unittest.TestCase):

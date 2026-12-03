@@ -77,7 +77,10 @@ def numeric_age_value(value: object) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        numeric = float(value)
+        try:
+            numeric = float(value)
+        except OverflowError as error:
+            raise ValueError("Neotoma site age exceeds finite numeric range") from error
         return numeric if isfinite(numeric) else None
     text = clean_optional_text(value)
     if not text:
