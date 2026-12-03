@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#608](https://github.com/bijux/bijux-pollenomics/pull/608) — Historical LRA cover policy context
+
+Clarify the historical signed-cover experiment and link the separate adjusted development analysis.
+
 ### [#607](https://github.com/bijux/bijux-pollenomics/pull/607) — Neotoma inventory dataset admission
 
 Refuse malformed dataset lists on matched Neotoma inventory rows before collection.
