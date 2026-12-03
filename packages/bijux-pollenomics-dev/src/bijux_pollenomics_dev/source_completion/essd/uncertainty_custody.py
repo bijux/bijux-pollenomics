@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import stat
 import tempfile
-from typing import Any
+from typing import Any, TypedDict
 
 from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
     BEGIN,
@@ -42,6 +42,12 @@ INPUTS = (
 SCOPE = "Current file byte accounting and managed route correspondence; upstream manifest and route registry are not independently authenticated. Original execution, historical raw inputs, loaded-code identity and atomic capture are not established by this manifest."
 
 
+class _ManagedReport(TypedDict):
+    presentation_file: dict[str, Any]
+    authored_body: dict[str, Any]
+    managed_route_present: bool
+
+
 def _regular(path: Path) -> Path:
     path = path.absolute()
     if any(parent.is_symlink() for parent in (path, *path.parents)) or not stat.S_ISREG(
@@ -70,7 +76,7 @@ def build_manifest(repository: Path) -> dict[str, Any]:
     """Authenticate the fixed retained profile and record current metadata only."""
     identities = {name.as_posix(): _identity(repository / name) for name in INPUTS}
     routes = parse_routes(_regular(repository / ACCOUNTS).read_text(encoding="utf-8"))
-    managed = {}
+    managed: dict[str, _ManagedReport] = {}
     for name in (TARGET / "REPORT.md", PROVENANCE / "REPORT.md"):
         raw = _regular(repository / name).read_bytes()
         if BEGIN.encode() not in raw:
