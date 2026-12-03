@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#623](https://github.com/bijux/bijux-pollenomics/pull/623) — Neotoma site-age overflow
+
+Refuse integer site ages that cannot be represented when building source summaries.
+
 ### [#622](https://github.com/bijux/bijux-pollenomics/pull/622) — LandClim source decimal admission
 
 Refuse nonzero source estimates that would silently become zero during numeric conversion.
