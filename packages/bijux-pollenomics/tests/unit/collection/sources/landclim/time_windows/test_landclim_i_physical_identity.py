@@ -8,16 +8,16 @@ from typing import Any
 
 import pytest
 
-from bijux_pollenomics.core.repository import repository_data_root
 from bijux_pollenomics.collection.sources.landclim.grid import feature_key_from_geometry
-from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_i import (
-    _landclim_i_header_index,
-    _merge_landclim_i_time_windows,
-)
 from bijux_pollenomics.collection.sources.landclim.time_windows import (
     list_xlsx_sheet_names,
     read_xlsx_sheet_rows,
 )
+from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_i import (
+    _landclim_i_header_index,
+    _merge_landclim_i_time_windows,
+)
+from bijux_pollenomics.core.repository import repository_data_root
 from bijux_pollenomics.reporting.context.polygons.external import (
     build_external_polygon_layer,
 )
