@@ -28,6 +28,18 @@ def numeric_vector_values(values: pd.Series) -> np.ndarray:
     # and obtain correctly rounded values from the original CSV tokens.
     normalized = values.mask(values.isin(["NaN", "NA"]), np.nan)
     pd.to_numeric(normalized, errors="raise")
+    for token in values:
+        if token in ("NaN", "NA", ""):
+            continue
+        if re.fullmatch(r"[+-]?[0-9]+", token):
+            integer = int(token)
+            if not -(2**63) <= integer <= 2**64 - 1:
+                raise ValueError("R integer token exceeds supported range")
+        if np.isinf(float(token)) and token.lstrip("+-").casefold() not in {
+            "inf",
+            "infinity",
+        }:
+            raise ValueError("R numeric token overflows binary64")
     return np.fromiter(
         (np.nan if value in ("NaN", "NA", "") else float(value) for value in values),
         dtype=float,

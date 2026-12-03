@@ -119,6 +119,14 @@ def test_original_lexical_refusals_are_not_broadened_by_float_conversion(
         _read(tmp_path, reader, [token])
 
 
+@pytest.mark.parametrize("reader", ["shared", "live", "retained"])
+@pytest.mark.parametrize("token", ["-9223372036854775808", "18446744073709551615"])
+def test_boundary_integer_tokens_remain_accepted(
+    tmp_path: Path, reader: Reader, token: str
+) -> None:
+    assert _read(tmp_path, reader, [token])[0] == float(token)
+
+
 @pytest.mark.parametrize("reader", ["live", "retained"])
 def test_character_vectors_preserve_source_tokens_without_numeric_interpretation(
     tmp_path: Path, reader: Reader
