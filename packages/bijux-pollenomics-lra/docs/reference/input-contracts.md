@@ -200,7 +200,16 @@ The capture is sequential, not atomic: callers must prevent mutation while it
 copies the inputs. Unsupported frames, axes, candidate objects, DataFrame attrs
 and dtype metadata are refused instead of claiming ownership of them. This mode
 does not establish source-byte custody or scientific accuracy. The separate
-series and standalone LOVE workflows do not gain a snapshot guarantee from it.
+standalone LOVE workflow does not gain a snapshot guarantee from it.
+
+`run_lra_series(..., input_ownership="snapshot")` captures the complete input
+tables and configuration once before pairing coordinates; every paired child
+then receives its own snapshot of the captured values. The series manifest
+records the full captured tables and optional replay candidates, while child
+manifests identify their selected rows and captured parameters. Borrowed remains
+the default. Capture is sequential, not atomic, and rejects the same unsupported
+metadata and values as paired capture; callers must keep inputs stable during
+capture. No independent vegetation or source-custody claim follows.
 
 ## Multisite input capture
 
