@@ -8,7 +8,7 @@ import copy
 
 from ......core.text import clean_optional_text
 from ..diagnostics import add_orphan, register_record
-from ..identifiers import digest, invalid_source_reference
+from ..identifiers import digest, invalid_source_taxon_reference
 from ..state import RelationalBuildState
 from ..variables import register_variable, unit_family, variable_id
 from .parent_refusals import native_rows
@@ -57,7 +57,7 @@ def project_observations(
             f"neotoma:observation:{sample_source_id}:"
             f"{datum_digest[:20]}:{occurrence_counts[datum_digest]}"
         )
-        invalid_taxon = invalid_source_reference(datum.get("taxonid"))
+        invalid_taxon = invalid_source_taxon_reference(datum.get("taxonid"))
         if invalid_taxon:
             add_orphan(
                 state.orphans,

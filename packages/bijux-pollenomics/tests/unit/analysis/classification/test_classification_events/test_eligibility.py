@@ -161,10 +161,12 @@ def test_exact_source_taxon_scalar_type_avoids_python_equality_collision(
     if not eligible:
         assert row["reason_code"] == "classification_source_identity_mismatch"
         event_result = _derive(observations=[observation], mappings=[mapping])
-        assert (
-            event_result.refusals[0].reason_code
-            == "classification_source_identity_mismatch"
+        reason = (
+            "invalid_source_taxon_identifier"
+            if isinstance(identity, bool)
+            else "classification_source_identity_mismatch"
         )
+        assert event_result.refusals[0].reason_code == reason
 
 
 def test_missing_review_and_extra_authorized_universe_cannot_be_bypassed() -> None:

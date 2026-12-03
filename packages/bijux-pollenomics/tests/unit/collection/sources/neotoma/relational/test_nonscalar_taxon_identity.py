@@ -1,6 +1,7 @@
 """Malformed taxon IDs remain source evidence, not inferred taxon identities."""
 
 from copy import deepcopy
+import json
 from pathlib import Path
 from typing import Any, cast
 
@@ -8,6 +9,9 @@ import pytest
 
 from bijux_pollenomics.collection.sources.neotoma.materialization import (
     materialize_neotoma_relational_snapshot,
+)
+from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
+    variable_id,
 )
 from bijux_pollenomics.evidence.sources.neotoma import (
     validate_neotoma_relational_materialization,
@@ -119,6 +123,63 @@ def test_missing_observation_still_accepts_matching_scalar_variable() -> None:
     assert any(
         n.node_level == "source_taxon" and n.source_taxon_id == "[99]"
         for n in result.nodes
+    )
+
+
+@pytest.mark.parametrize("bad", [False, True])
+def test_boolean_taxon_collision_refuses_backfill_after_materialization(
+    bad: bool, tmp_path: Path
+) -> None:
+    source = download_row()
+    sample = rows(nested(source, "site", "collectionunit", "dataset")["samples"])[0]
+    invalid = deepcopy(rows(sample["datum"])[0])
+    invalid["taxonid"] = bad
+    scalar = deepcopy(invalid)
+    scalar["taxonid"] = variable_id({**invalid, "taxonid": None}).removeprefix(
+        "neotoma:variable:"
+    )
+    sample["datum"] = [invalid, scalar]
+    payload = snapshot([source])
+    output = tmp_path / "snapshot"
+    materialize_neotoma_relational_snapshot(output, payload)
+    stored = json.loads((output / "surfaces/observations/part-00001.json").read_text())[
+        "rows"
+    ]
+    observation = next(row for row in stored if row["source_taxon_id"] is bad)
+    assert observation["source_payload"]["taxonid"] is bad
+    assert observation["source_taxon_identifier_status"] == "invalid_source_identifier"
+    assert observation["variable_id"].startswith("neotoma:invalid-variable:")
+    assert any(
+        row["reason"] == "invalid_taxon_identifier" for row in payload["orphans"]
+    )
+    variable = next(
+        row
+        for row in payload["variables"]
+        if row["variable_id"] == observation["variable_id"]
+    )
+    source = grafted_rows(observation, variable)
+    source["observations"][0]["source_taxon_identifier_status"] = observation[
+        "source_taxon_identifier_status"
+    ]
+    result = derive(source)
+    assert all(node.node_level != "source_taxon" for node in result.nodes)
+    assert any(
+        f.node_level == "source_taxon"
+        and f.reason_code == "invalid_source_taxon_identifier"
+        for f in result.facet_refusals
+    )
+
+
+@pytest.mark.parametrize("bad", [False, True])
+def test_legacy_boolean_taxon_is_not_backfilled_from_scalar_variable(bad: bool) -> None:
+    source = source_rows(taxon_id="unidentified:fixture", taxon_name="Poaceae")
+    source["observations"][0]["source_taxon_id"] = bad
+    result = derive(source)
+    assert all(node.node_level != "source_taxon" for node in result.nodes)
+    assert any(
+        f.node_level == "source_taxon"
+        and f.reason_code == "invalid_source_taxon_identifier"
+        for f in result.facet_refusals
     )
 
 
