@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 import json
+import math
+from numbers import Real
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +14,7 @@ import numpy as np
 
 from bijux_pollenomics_lra.dispersal.kernels import _lsm_data
 from bijux_pollenomics_lra.dispersal.loess import Loess1D
+from bijux_pollenomics_lra.models.errors import ParityError
 from bijux_pollenomics_lra.version import (
     REFERENCE_ARCHIVE_SHA256,
     REFERENCE_VERSION,
@@ -47,37 +50,114 @@ class StoredParityReport:
         destination = Path(path)
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(
-            json.dumps(self.as_dict(), indent=2) + "\n", encoding="utf-8"
+            json.dumps(self.as_dict(), indent=2, allow_nan=False) + "\n",
+            encoding="utf-8",
         )
         return destination
 
 
+_EXPECTED_MODELS = frozenset(
+    [
+        *(f"lsm_unstable_{i}" for i in range(1, 16)),
+        *(f"lsm_unstable_low_{i}" for i in range(1, 31)),
+    ]
+)
+_SOURCE_SHAPES = {
+    "vertices": (65,),
+    "values": (65,),
+    "derivatives": (65,),
+    "domain": (2,),
+    "x": (128,),
+    "r_fitted": (128,),
+    "raw_y": (128,),
+    "span": (1,),
+    "cell": (1,),
+}
+
+
+def _finite_array(
+    value: Any, name: str, shape: tuple[int, ...], *, floating: bool = False
+) -> np.ndarray:
+    if np.ma.isMaskedArray(value) or not isinstance(value, np.ndarray):
+        raise ParityError(f"Stored parity {name} is not an ordinary finite array")
+    if (
+        value.shape != shape
+        or value.dtype.kind not in ("f" if floating else "iuf")
+        or (floating and value.dtype.itemsize > 8)
+        or not np.isfinite(value).all()
+    ):
+        raise ParityError(f"Stored parity {name} has invalid shape or nonfinite values")
+    return value
+
+
+def _residual(actual: np.ndarray, expected: np.ndarray, name: str) -> np.ndarray:
+    with np.errstate(over="ignore", invalid="ignore"):
+        residual = np.abs(actual - expected)
+    return _finite_array(residual, name, (128,), floating=True)
+
+
+def _mean_error(values: np.ndarray) -> float:
+    largest = float(values.max())
+    return 0.0 if largest == 0 else float(np.mean(values / largest) * largest)
+
+
 def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
     """Evaluate and independently refit every stored R LSM model."""
+    if isinstance(tolerance, (bool, np.bool_)) or not isinstance(tolerance, Real):
+        raise ValueError("tolerance must be a finite nonnegative scalar")
+    try:
+        tolerance = float(tolerance)
+    except (ValueError, OverflowError) as error:
+        raise ValueError("tolerance must be a finite nonnegative scalar") from error
+    if not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("tolerance must be a finite nonnegative scalar")
     data = _lsm_data()
     model_names = sorted(
         key[: -len("_r_fitted")] for key in data if key.endswith("_r_fitted")
     )
+    if frozenset(model_names) != _EXPECTED_MODELS:
+        raise ParityError(
+            "Stored parity model population differs from the 45-model reference"
+        )
     evaluation_errors: list[np.ndarray] = []
     refit_errors: list[np.ndarray] = []
     for name in model_names:
-        x_values = data[f"{name}_x"]
-        r_fitted = data[f"{name}_r_fitted"]
-        model = Loess1D(
-            data[f"{name}_vertices"],
-            data[f"{name}_values"],
-            data[f"{name}_derivatives"],
-            tuple(data[f"{name}_domain"]),
+        try:
+            source = {
+                key: _finite_array(data[f"{name}_{key}"], f"{name}_{key}", shape)
+                for key, shape in _SOURCE_SHAPES.items()
+            }
+        except KeyError as error:
+            raise ParityError(
+                f"Stored parity model {name} has missing source fields"
+            ) from error
+        x_values = source["x"]
+        r_fitted = _finite_array(
+            source["r_fitted"], f"{name} reference", (128,), floating=True
         )
-        evaluation_errors.append(np.abs(model(x_values) - r_fitted))
+        model = Loess1D(
+            source["vertices"],
+            source["values"],
+            source["derivatives"],
+            tuple(source["domain"]),
+        )
+        evaluated = _finite_array(
+            model(x_values), f"{name} evaluation", (128,), floating=True
+        )
+        evaluation_errors.append(
+            _residual(evaluated, r_fitted, f"{name} evaluation residual")
+        )
 
         refitted = Loess1D.fit(
             x_values,
-            data[f"{name}_raw_y"],
-            span=float(data[f"{name}_span"].item()),
-            cell=float(data[f"{name}_cell"].item()),
+            source["raw_y"],
+            span=float(source["span"].item()),
+            cell=float(source["cell"].item()),
         )
-        refit_errors.append(np.abs(refitted(x_values) - r_fitted))
+        refit_values = _finite_array(
+            refitted(x_values), f"{name} refit", (128,), floating=True
+        )
+        refit_errors.append(_residual(refit_values, r_fitted, f"{name} refit residual"))
 
     evaluation = np.concatenate(evaluation_errors)
     refit = np.concatenate(refit_errors)
@@ -91,10 +171,10 @@ def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
         models=len(model_names),
         evaluation_points=len(evaluation),
         evaluation_max_abs_error=float(evaluation.max()),
-        evaluation_mean_abs_error=float(evaluation.mean()),
+        evaluation_mean_abs_error=_mean_error(evaluation),
         refit_points=len(refit),
         refit_max_abs_error=float(refit.max()),
-        refit_mean_abs_error=float(refit.mean()),
+        refit_mean_abs_error=_mean_error(refit),
         tolerance=float(tolerance),
         generated_at_utc=datetime.now(UTC).isoformat(),
         scope=(

@@ -10,6 +10,12 @@
 | Candidate replay | LOVE objective/wrapper agreement on identical candidates | Identical optimiser trajectories |
 | Supplied draw tests | Stochastic wrapper agreement on identical draws | Equal R/NumPy RNG streams |
 
+The stored-fit check requires the complete declared 45-model population and
+finite, shape-matched source, evaluation, refit and residual arrays. It refuses
+invalid tolerances or incomplete/nonfinite evidence rather than reporting a
+pass. Its JSON writer rejects nonfinite values. These checks qualify the stored
+numerical comparison only; they do not establish field accuracy or live R replay.
+
 ## Exact reference
 
 The live oracle accepts only:
