@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#617](https://github.com/bijux/bijux-pollenomics/pull/617) — HYDE declared numeric admission
+
+Refuse source decimal domain, sentinel and zero-underflow conversion errors in declared grids.
+
 ### [#616](https://github.com/bijux/bijux-pollenomics/pull/616) — Stored LRA parity evidence
 
 Refuse invalid stored parity results and verify comparison values against the adopted local bundle.
