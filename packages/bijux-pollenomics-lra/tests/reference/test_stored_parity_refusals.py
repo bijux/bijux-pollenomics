@@ -1,6 +1,7 @@
 """A stored-fit parity pass must include the complete finite comparison."""
 
 from dataclasses import replace
+import json
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +10,48 @@ import pytest
 from bijux_pollenomics_lra.models.errors import ParityError
 
 from .lra_oracle import stored
+
+
+def test_report_identifies_unverified_archive_to_bundle_derivation(
+    tmp_path: Path,
+) -> None:
+    output = stored.run_stored_parity().write(tmp_path / "report.json")
+    report = json.loads(output.read_text())
+    assert report["scope"][0] == (
+        "evaluation of 45 curves in the adopted stored LSM model bundle"
+    )
+    assert report["source_archive_provenance"] == (
+        "declared reference only; derivation of the stored model bundle "
+        "from this archive has not been verified"
+    )
+    assert (
+        "derivation of the stored model bundle from the reference archive"
+        in report["excluded_claims"]
+    )
+    assert "live execution of the R package" in report["excluded_claims"]
+
+
+def test_model_bundle_pin_matches_adoption_record(project_root: Path) -> None:
+    manifest = json.loads((project_root / "docs/adoption-manifest.json").read_text())
+    entries = [
+        entry
+        for entry in manifest["files"]
+        if entry["source"] == "src/bijux_pollenomics_lra/data/lsm_models.npz"
+    ]
+    assert len(entries) == 1
+    assert entries[0]["sha256"] == stored._STORED_MODEL_BUNDLE_SHA256
+
+
+def test_in_place_cached_model_mutation_is_refused() -> None:
+    data = stored._lsm_data()
+    values = data["lsm_unstable_1_r_fitted"]
+    original = values[0].copy()
+    try:
+        values[0] += 1e-15
+        with pytest.raises(ParityError, match="identity"):
+            stored.run_stored_parity()
+    finally:
+        values[0] = original
 
 
 @pytest.mark.parametrize("change", ["duplicate_model", "finite_reference"])

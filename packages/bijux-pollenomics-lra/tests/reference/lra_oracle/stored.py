@@ -1,4 +1,4 @@
-"""Parity checks against R-fitted LSM responses embedded with the package."""
+"""Parity checks against retained LSM responses embedded with the package."""
 
 from __future__ import annotations
 
@@ -27,12 +27,13 @@ from bijux_pollenomics_lra.version import (
 
 @dataclass(frozen=True, slots=True)
 class StoredParityReport:
-    """Measured parity status for all saved R LSM fits."""
+    """Measured parity status for the adopted stored LSM fits."""
 
     status: str
     reference_package: str
     reference_version: str
     source_archive_sha256: str
+    source_archive_provenance: str
     stored_model_bundle_sha256: str
     package_version: str
     models: int
@@ -139,7 +140,7 @@ def _mean_error(values: np.ndarray) -> float:
 
 
 def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
-    """Evaluate and independently refit every stored R LSM model."""
+    """Evaluate and independently refit every adopted stored LSM model."""
     if isinstance(tolerance, (bool, np.bool_)) or not isinstance(tolerance, Real):
         raise ValueError("tolerance must be a finite nonnegative scalar")
     try:
@@ -205,6 +206,10 @@ def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
         reference_package="disqover",
         reference_version=REFERENCE_VERSION,
         source_archive_sha256=REFERENCE_ARCHIVE_SHA256,
+        source_archive_provenance=(
+            "declared reference only; derivation of the stored model bundle "
+            "from this archive has not been verified"
+        ),
         stored_model_bundle_sha256=_STORED_MODEL_BUNDLE_SHA256,
         package_version=__version__,
         models=len(model_names),
@@ -217,10 +222,11 @@ def run_stored_parity(tolerance: float = 3e-13) -> StoredParityReport:
         tolerance=float(tolerance),
         generated_at_utc=datetime.now(UTC).isoformat(),
         scope=(
-            "evaluation of 45 serialized R-fitted LSM curves",
+            "evaluation of 45 curves in the adopted stored LSM model bundle",
             "independent native LOESS refit from saved raw x/y and fit settings",
         ),
         excluded_claims=(
+            "derivation of the stored model bundle from the reference archive",
             "live execution of the R package",
             "identity of NumPy and R random-number streams",
             "identity of SciPy and RcppDE/DEoptim optimizer trajectories",
