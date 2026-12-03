@@ -116,18 +116,29 @@ def load_declared_grid(
         if nodata >= 0:
             raise IntakeRefusal("hyde_nodata_overlaps_valid_domain", str(nodata))
     raw_values = _matrix(document["values"], grid, "values", allow_null=True)
+    land = _matrix(document["land_fractions"], grid, "land_fractions", allow_null=False)
+    lexical = json.loads(
+        content, object_pairs_hook=_unique_object, parse_float=_FloatLexeme
+    )
+    value_tokens = tuple(item for row in lexical["values"] for item in row)
+    land_tokens = tuple(item for row in lexical["land_fractions"] for item in row)
+    if variable.quantity == "population":
+        _check_population_integral(nodata, lexical["nodata_value"])
+    _validate_source_numbers(
+        raw_values,
+        value_tokens,
+        land,
+        land_tokens,
+        nodata,
+        lexical["nodata_value"],
+        variable.quantity,
+    )
     population_integral_cells = None
     if variable.quantity == "population":
-        lexical = json.loads(
-            content, object_pairs_hook=_unique_object, parse_float=_FloatLexeme
-        )
-        _check_population_integral(nodata, lexical["nodata_value"])
-        tokens = (item for row in lexical["values"] for item in row)
         population_integral_cells = tuple(
             _check_population_integral(value, token)
-            for value, token in zip(raw_values, tokens, strict=True)
+            for value, token in zip(raw_values, value_tokens, strict=True)
         )
-    land = _matrix(document["land_fractions"], grid, "land_fractions", allow_null=False)
     return DeclaredGridLayer(
         interchange_sha256=actual,
         source_kind=source["kind"],
@@ -186,6 +197,53 @@ class _FloatLexeme:
 
     def __init__(self, text: str) -> None:
         self.text = text
+
+
+def _exact_number(token: object) -> Decimal:
+    try:
+        if type(token) is int:
+            return Decimal(token)
+        if isinstance(token, _FloatLexeme):
+            return Decimal(token.text)
+    except InvalidOperation as exc:
+        raise IntakeRefusal("hyde_source_numeric_precision_loss", "decimal") from exc
+    raise IntakeRefusal("hyde_source_numeric_precision_loss", "numeric token")
+
+
+def _validate_source_numbers(
+    values: tuple[int | float | None, ...],
+    value_tokens: tuple[object, ...],
+    land: tuple[int | float | None, ...],
+    land_tokens: tuple[object, ...],
+    nodata: float | None,
+    nodata_token: object,
+    quantity: str,
+) -> None:
+    for index, (value, token) in enumerate(zip(values, value_tokens, strict=True)):
+        if value is None:
+            continue
+        if nodata is not None and value == nodata:
+            if _exact_number(token) != _exact_number(nodata_token):
+                raise IntakeRefusal("hyde_nodata_precision_loss", str(index))
+            continue
+        if quantity == "population" and value == 0 and isinstance(token, _FloatLexeme):
+            mantissa = token.text.lower().split("e", 1)[0]
+            if mantissa.startswith("-") and any(
+                digit in "123456789" for digit in mantissa
+            ):
+                raise IntakeRefusal("hyde_value_out_of_range", str(index))
+        if quantity in {"land_fraction", "area_km2"}:
+            exact = _exact_number(token)
+            if exact < 0 or (quantity == "land_fraction" and exact > 1):
+                raise IntakeRefusal("hyde_value_out_of_range", str(index))
+            if value == 0 and exact != 0:
+                raise IntakeRefusal("hyde_source_numeric_precision_loss", str(index))
+    for index, (value, token) in enumerate(zip(land, land_tokens, strict=True)):
+        exact = _exact_number(token)
+        if exact < 0 or exact > 1:
+            raise IntakeRefusal("hyde_land_fraction_invalid", str(index))
+        if value == 0 and exact != 0:
+            raise IntakeRefusal("hyde_fraction_precision_loss", str(index))
 
 
 def _check_population_integral(value: int | float | None, token: object) -> bool:
