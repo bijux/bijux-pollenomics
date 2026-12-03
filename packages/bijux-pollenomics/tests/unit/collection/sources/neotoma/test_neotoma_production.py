@@ -223,6 +223,44 @@ class NeotomaProductionTests(unittest.TestCase):
                 second_manifest["materialization_sha256"],
             )
 
+    def test_rejects_missing_swapped_and_reordered_raw_parts_before_publication(
+        self,
+    ) -> None:
+        for case, expected in (
+            ("missing", "Input member is absent from the closed namespace"),
+            ("swapped", "Raw part SHA-256 mismatch: part-001.json"),
+            ("reordered", "raw part 1 filename mismatch"),
+        ):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                raw_root, boundary_root, approved_parent = self._fixture(
+                    Path(temporary)
+                )
+                first = raw_root / "part-001.json"
+                second = raw_root / "part-002.json"
+                if case == "missing":
+                    first.unlink()
+                elif case == "swapped":
+                    first_bytes, second_bytes = first.read_bytes(), second.read_bytes()
+                    first.write_bytes(second_bytes)
+                    second.write_bytes(first_bytes)
+                else:
+                    manifest_path = raw_root / "manifest.json"
+                    manifest = json.loads(manifest_path.read_text())
+                    manifest["parts"][0], manifest["parts"][1] = (
+                        manifest["parts"][1],
+                        manifest["parts"][0],
+                    )
+                    _write_json(manifest_path, manifest)
+                output = approved_parent / "output"
+                with self.assertRaisesRegex(ValueError, expected):
+                    run_neotoma_relational_production(
+                        raw_archive_root=raw_root,
+                        boundary_root=boundary_root,
+                        output_root=output,
+                        approved_output_parent=approved_parent,
+                    )
+                self.assertFalse(output.exists())
+
     def test_rejects_raw_hash_count_and_boundary_tampering(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             workspace = Path(temporary_directory)
