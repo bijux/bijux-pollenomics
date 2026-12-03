@@ -20,6 +20,10 @@ from bijux_pollenomics.collection.sources.landclim.study_inventory import (
     read_landclim_study_inventory,
     require_landclim_site_radius_metres,
 )
+from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import (
+    invalid_source_reference,
+    optional_source_id,
+)
 
 PAPER_SHA256 = "6c7a3c0deb6c38ee487f16e78a48e8be7ce9d5803e78f90bfd945b73e5b46121"
 LANDCLIM_I_SHA256 = "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081"
@@ -190,10 +194,60 @@ def produce(
     samples = [r for r in rows["samples"] if r["dataset_id"] == DATASET_ID]
     if len(samples) != 72 or {r["collection_unit_id"] for r in samples} != {CORE_ID}:
         raise ValueError("Neotoma Dalmutladdo sample identity changed")
+    for sample in samples:
+        sample_id = sample.get("sample_id")
+        source_id = sample.get("source_sample_id")
+        native = (
+            None
+            if invalid_source_reference(source_id)
+            else optional_source_id(source_id)
+        )
+        if (
+            not isinstance(sample_id, str)
+            or not sample_id
+            or sample_id != sample_id.strip()
+            or native is None
+            or sample_id != f"neotoma:sample:{native}"
+            or sample.get("site_id") != SITE_ID
+            or any(
+                not isinstance(sample.get(field), str)
+                or not sample[field]
+                or sample[field] != sample[field].strip()
+                for field in ("source_snapshot_id", "build_id")
+            )
+        ):
+            raise ValueError("Neotoma Dalmutladdo sample identity is invalid")
     sample_ids = {r["sample_id"] for r in samples}
     if len(sample_ids) != 72:
         raise ValueError("Neotoma Dalmutladdo sample identities are not unique")
-    ages = [r for r in rows["age_claims"] if r["subject_id"] in sample_ids]
+    ages = [
+        r
+        for r in rows["age_claims"]
+        if any(
+            isinstance(r.get(field), str) and r[field] in sample_ids
+            for field in ("subject_id", "source_record_id")
+        )
+    ]
+    samples_by_id = {sample["sample_id"]: sample for sample in samples}
+    for age in ages:
+        subject_id = age.get("subject_id")
+        sample = samples_by_id.get(subject_id) if isinstance(subject_id, str) else None
+        if (
+            sample is None
+            or age.get("subject_type") != "sample"
+            or age.get("source_record_id") != subject_id
+            or any(
+                age.get(field) != sample.get(field)
+                for field in (
+                    "site_id",
+                    "dataset_id",
+                    "collection_unit_id",
+                    "source_snapshot_id",
+                    "build_id",
+                )
+            )
+        ):
+            raise ValueError("Neotoma Dalmutladdo age-claim source relation changed")
     if (
         len(ages) != 144
         or sum(
@@ -231,8 +285,10 @@ def produce(
     by_lab = {}
     for control in controls:
         lab = control["geochron"]["labnumber"]
-        if not lab:
+        if lab is None or lab == "":
             continue
+        if not isinstance(lab, str) or lab != lab.strip():
+            raise ValueError("Neotoma author chronology lab control is invalid")
         if lab in by_lab:
             raise ValueError(f"Neotoma author chronology repeats lab control: {lab}")
         by_lab[lab] = control
@@ -240,7 +296,7 @@ def produce(
         raise ValueError("Neotoma author chronology control count changed")
     compared = []
     for source in paper_controls:
-        retained = by_lab[source["lab"]]
+        retained = by_lab[cast(str, source["lab"])]
         geochron = retained["geochron"]
         source_fields_match = (
             source["depth_cm"] == retained["depth"]
