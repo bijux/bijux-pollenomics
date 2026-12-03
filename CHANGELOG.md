@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#622](https://github.com/bijux/bijux-pollenomics/pull/622) — LandClim source decimal admission
+
+Refuse nonzero source estimates that would silently become zero during numeric conversion.
+
 ### [#621](https://github.com/bijux/bijux-pollenomics/pull/621) — Retained reader source correspondence
 
 Recognize the pinned workspace metadata change while reconstructing the captured historical reader.

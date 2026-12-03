@@ -13,6 +13,9 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics.collection.sources.landclim import time_windows
+from bijux_pollenomics.collection.sources.landclim.published_inventory.source_rows import (
+    _read_source_table,
+)
 from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_ii import (
     _merge_landclim_ii_time_windows,
 )
@@ -385,7 +388,22 @@ def test_landclim_ii_refuses_partial_or_unrecognized_missing_coordinates(
 
 @pytest.mark.parametrize(
     ("mean_token", "error_token"),
-    [("", ""), ("not-a-number", "0.1"), ("1", "-0.1")],
+    [
+        ("", ""),
+        ("not-a-number", "0.1"),
+        ("1", "-0.1"),
+        ("1", "-1e-400"),
+        ("1", "1e-400"),
+        ("-1e-400", "0.1"),
+        ("1e-400", "0.1"),
+        ("1", "-١e-400"),
+        ("1", "١e-400"),
+        ("-١e-400", "0.1"),
+        ("١e-400", "0.1"),
+        ("1", "١_٠e-٤٠٠"),
+        ("1", "-०.०१e-٤٠٠"),
+        ("１e-４００", "0.1"),
+    ],
 )
 def test_landclim_ii_refuses_missing_or_invalid_paired_tokens(
     tmp_path: Path, mean_token: str, error_token: str
@@ -430,6 +448,110 @@ def test_landclim_ii_preserves_finite_published_negative_mean(
     properties = cast(dict[str, object], feature["properties"])
     assert properties["reconstruction_values"] == {"PICEA": -0.0117533696932253}
     assert properties["standard_errors"] == {"PICEA": 0.1}
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "0",
+        "-0.0",
+        "0e-400",
+        "٠e-400",
+        "٠_٠e-999999999999999999999",
+        "0e+99999999999999999999",
+        "5e-324",
+        "+٥e-٣٢٤",
+    ],
+)
+def test_landclim_ii_accepts_zero_and_representable_small_errors(
+    tmp_path: Path, token: str
+) -> None:
+    archive_path = tmp_path / "representable-error.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    identity = {"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5"}
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[{**identity, "PICEA": "0.25"}],
+        error_rows=[{**identity, "PICEA": token}],
+    )
+    features: dict[tuple[str, str, str], dict[str, object]] = {}
+    _merge_landclim_ii_time_windows(
+        features,
+        archive_path,
+        quality_by_grid={"GC001": {"0-100 BP": "high"}},
+        bbox=NORDIC_TEST_BBOX,
+        country_boundaries=cast(dict[str, dict[str, object]], SWEDEN_BOUNDARIES),
+    )
+    [feature] = features.values()
+    properties = cast(dict[str, object], feature["properties"])
+    assert properties["standard_errors"] == {"PICEA": float(token)}
+
+
+@pytest.mark.parametrize("kind", ["mean", "standard_error"])
+@pytest.mark.parametrize("token", ["١e-400", "-١e-400"])
+def test_published_inventory_source_rows_refuse_unicode_underflow(
+    tmp_path: Path, kind: str, token: str
+) -> None:
+    archive_path = tmp_path / "inventory-underflow.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    identity = {"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5"}
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[{**identity, "PICEA": token if kind == "mean" else "0.25"}],
+        error_rows=[
+            {**identity, "PICEA": token if kind == "standard_error" else "0.1"}
+        ],
+    )
+    prefix = (
+        _MEANS_MEMBER.rsplit("/", 1)[0] + "/"
+        if kind == "mean"
+        else _ERRORS_MEMBER.rsplit("/", 1)[0] + "/"
+    )
+    with (
+        ZipFile(archive_path) as archive,
+        pytest.raises(ValueError, match="tokens are missing or invalid"),
+    ):
+        _read_source_table(
+            archive,
+            prefix=prefix,
+            value_kind=kind,
+            require_nonnegative=kind == "standard_error",
+        )
+
+
+@pytest.mark.parametrize("kind", ["mean", "standard_error"])
+@pytest.mark.parametrize("token", ["٠e-400", "٠_٠e-999999999999999999999", "+٥e-٣٢٤"])
+def test_published_inventory_retains_representable_unicode_tokens(
+    tmp_path: Path, kind: str, token: str
+) -> None:
+    archive_path = tmp_path / "inventory-representable.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    identity = {"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5"}
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[{**identity, "PICEA": token if kind == "mean" else "0.25"}],
+        error_rows=[
+            {**identity, "PICEA": token if kind == "standard_error" else "0.1"}
+        ],
+    )
+    prefix = (
+        _MEANS_MEMBER.rsplit("/", 1)[0] + "/"
+        if kind == "mean"
+        else _ERRORS_MEMBER.rsplit("/", 1)[0] + "/"
+    )
+    with ZipFile(archive_path) as archive:
+        table = _read_source_table(
+            archive,
+            prefix=prefix,
+            value_kind=kind,
+            require_nonnegative=kind == "standard_error",
+        )
+    [row] = table.rows.values()
+    assert row.value_tokens == (token,)
+    assert row.parsed_values["PICEA"] == float(token)
 
 
 def test_landclim_ii_refuses_unpaired_row_denominators(tmp_path: Path) -> None:

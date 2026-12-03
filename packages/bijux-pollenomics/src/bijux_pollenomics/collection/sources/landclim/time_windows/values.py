@@ -49,9 +49,14 @@ def _required_numeric_mapping(
     for variable in variables:
         token = clean_optional_text(row.get(variable))
         value = parse_float(token)
+        mantissa = token.lower().split("e", 1)[0]
+        underflow = value == 0 and any(
+            digit.isdecimal() and int(digit) != 0 for digit in mantissa
+        )
         if (
             value is None
             or not math.isfinite(value)
+            or underflow
             or (require_nonnegative and value < 0)
         ):
             invalid.append(variable)
