@@ -385,7 +385,15 @@ def test_landclim_ii_refuses_partial_or_unrecognized_missing_coordinates(
 
 @pytest.mark.parametrize(
     ("mean_token", "error_token"),
-    [("", ""), ("not-a-number", "0.1"), ("1", "-0.1")],
+    [
+        ("", ""),
+        ("not-a-number", "0.1"),
+        ("1", "-0.1"),
+        ("1", "-1e-400"),
+        ("1", "1e-400"),
+        ("-1e-400", "0.1"),
+        ("1e-400", "0.1"),
+    ],
 )
 def test_landclim_ii_refuses_missing_or_invalid_paired_tokens(
     tmp_path: Path, mean_token: str, error_token: str
@@ -430,6 +438,32 @@ def test_landclim_ii_preserves_finite_published_negative_mean(
     properties = cast(dict[str, object], feature["properties"])
     assert properties["reconstruction_values"] == {"PICEA": -0.0117533696932253}
     assert properties["standard_errors"] == {"PICEA": 0.1}
+
+
+@pytest.mark.parametrize("token", ["0", "-0.0", "0e-400", "5e-324"])
+def test_landclim_ii_accepts_zero_and_representable_small_errors(
+    tmp_path: Path, token: str
+) -> None:
+    archive_path = tmp_path / "representable-error.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    identity = {"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5"}
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[{**identity, "PICEA": "0.25"}],
+        error_rows=[{**identity, "PICEA": token}],
+    )
+    features: dict[tuple[str, str, str], dict[str, object]] = {}
+    _merge_landclim_ii_time_windows(
+        features,
+        archive_path,
+        quality_by_grid={"GC001": {"0-100 BP": "high"}},
+        bbox=NORDIC_TEST_BBOX,
+        country_boundaries=cast(dict[str, dict[str, object]], SWEDEN_BOUNDARIES),
+    )
+    [feature] = features.values()
+    properties = cast(dict[str, object], feature["properties"])
+    assert properties["standard_errors"] == {"PICEA": float(token)}
 
 
 def test_landclim_ii_refuses_unpaired_row_denominators(tmp_path: Path) -> None:
