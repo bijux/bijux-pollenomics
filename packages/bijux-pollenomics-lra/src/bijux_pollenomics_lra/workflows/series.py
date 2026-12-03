@@ -23,6 +23,7 @@ from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.local import love_compatibility_mode
 from bijux_pollenomics_lra.workflows.paired import _seed_from_sequence, run_lra
+from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
 
 
 def _pairing_coordinates(values: pd.Series) -> np.ndarray:
@@ -66,6 +67,7 @@ def run_lra_series(
     config: LRAConfig,
     *,
     replay_candidates: object | None = None,
+    input_ownership: str = "borrowed",
 ) -> LRASeriesResult:
     """Run paired LRA reconstructions for all exactly matching coordinates.
 
@@ -73,6 +75,17 @@ def run_lra_series(
     missing counterparts, and differing taxon order are rejected rather than
     implicitly interpolated or re-ordered.
     """
+    if type(input_ownership) is not str or input_ownership not in {
+        "borrowed",
+        "snapshot",
+    }:
+        raise ValidationError("Unknown LRA series input ownership")
+    if input_ownership == "snapshot":
+        local_pollen, regional_pollen, params, rings, config, replay_candidates = (
+            capture_paired_inputs(
+                local_pollen, regional_pollen, params, rings, config, replay_candidates
+            )
+        )
     local = frame(local_pollen, "local_pollen")
     regional = frame(regional_pollen, "regional_pollen")
     if list(map(str, local.columns[1:])) != list(map(str, regional.columns[1:])):
@@ -119,6 +132,9 @@ def run_lra_series(
             rings,
             child_config,
             replay_candidates=replay_candidates,
+            **(
+                {"input_ownership": "snapshot"} if input_ownership == "snapshot" else {}
+            ),
         )
 
     manifest = replace(
@@ -127,6 +143,11 @@ def run_lra_series(
             {
                 **config.as_dict(),
                 "coordinates": list(runs),
+                **(
+                    {"input_ownership": "snapshot"}
+                    if input_ownership == "snapshot"
+                    else {}
+                ),
                 "run_manifest_sha256": {
                     key: sha256_object(run.manifest.scientific_identity())
                     for key, run in runs.items()
@@ -137,6 +158,11 @@ def run_lra_series(
                 "regional_pollen": regional,
                 "params": params,
                 "rings": rings,
+                **(
+                    {"replay_candidates": replay_candidates}
+                    if input_ownership == "snapshot" and replay_candidates is not None
+                    else {}
+                ),
             },
             stochastic=bool(config.reveals.stochastic or config.love.stochastic),
             seed=config.seed,
