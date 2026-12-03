@@ -98,6 +98,40 @@ def test_projection_preserves_real_zero_values_in_available_rows() -> None:
     )
 
 
+@pytest.mark.parametrize("quality", [" no_pollen_data ", "no_pollen_data\t"])
+@pytest.mark.parametrize("consumer", ["manifest", "projection", "map"])
+def test_noncanonical_no_pollen_status_is_refused_by_all_consumers(
+    quality: str, consumer: str
+) -> None:
+    layer = _repository_layer()
+    properties = next(
+        cast(dict[str, object], feature["properties"])
+        for feature in _features(layer)
+        if cast(dict[str, object], feature["properties"]).get("dataset_id") == "937075"
+        and cast(dict[str, object], feature["properties"]).get("quality_class")
+        == "no_pollen_data"
+    )
+    properties["quality_class"] = quality
+    with pytest.raises(ModeledContextContractError, match="quality class"):
+        if consumer == "manifest":
+            build_modeled_context_manifest([layer])
+        elif consumer == "projection":
+            project_modeled_context_layers([layer])
+        else:
+            build_map_document_payload(
+                title="Nordic",
+                version="modeled-projection-test",
+                generated_on="2026-09-07",
+                countries=("Denmark", "Finland", "Norway", "Sweden"),
+                policy=resolve_map_scope_policy(None),
+                point_layers=[],
+                polygon_layers=[layer],
+                asset_base_path="assets",
+                escape_html_fn=lambda value: value,
+            )
+    assert properties["quality_class"] == quality
+
+
 def test_canonical_roundtrip_preserves_native_and_published_manifest() -> None:
     native = _repository_layer()
     original = deepcopy(native)
