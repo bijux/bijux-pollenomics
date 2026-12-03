@@ -159,7 +159,6 @@ def _merge_marquer_time_windows(
 def _marquer_cell_geometries(path: Path) -> dict[str, dict[str, object]]:
     """Use parseable site coordinates; refuse unsupported values, skip missing."""
     from ..sites import _parse_marquer_coordinate
-
     from . import (
         _marquer_grid_floor,
         clean_optional_text,
