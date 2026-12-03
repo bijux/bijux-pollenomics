@@ -77,6 +77,20 @@ def sead_claim_age_policy(
             reason_code="age_type_not_governed",
         )
 
+    if (
+        kind == "dendrochronology"
+        and source_row.get("uncertainty_reference_status")
+        == "source_reference_not_found"
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="unresolved",
+            reason_code="dating_uncertainty_reference_not_found",
+            transformation_id=transformation_id,
+        )
+
     if kind == "dendrochronology" and sead_dendro_is_open_ended(
         source_row.get("uncertainty_label")
     ):

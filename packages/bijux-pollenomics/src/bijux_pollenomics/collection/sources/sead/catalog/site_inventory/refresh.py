@@ -79,6 +79,8 @@ def refresh_sead_repository_rows(rows: list[dict[str, object]]) -> None:
             if (
                 interval is not None
                 and sead_interval_is_canonical(interval)
+                and dendro_date_row.get("uncertainty_reference_status")
+                != "source_reference_not_found"
                 and not sead_dendro_is_open_ended(
                     dendro_date_row.get("uncertainty_label")
                 )

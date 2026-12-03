@@ -128,23 +128,32 @@ def project_site_chronology(
         interval = _dendro_date_interval(dendro_date, age_type=age_type)
         if not site_id:
             continue
-        dendro_date_rows_by_site.setdefault(site_id, []).append(
-            _build_dendro_date_row(
-                dendro_date,
-                age_type=age_type,
-                interval=interval,
-                uncertainty=uncertainty,
-                relation_identity=_analysis_entity_relation_identity(
-                    analysis_entity_id,
-                    physical_sample_id_by_analysis_entity_id=relations.physical_sample_by_analysis_entity,
-                    sample_group_id_by_physical_sample_id=relations.sample_group_by_physical_sample,
-                    dataset_id_by_analysis_entity_id=relations.dataset_by_analysis_entity,
-                ),
-            )
+        projected = _build_dendro_date_row(
+            dendro_date,
+            age_type=age_type,
+            interval=interval,
+            uncertainty=uncertainty,
+            relation_identity=_analysis_entity_relation_identity(
+                analysis_entity_id,
+                physical_sample_id_by_analysis_entity_id=relations.physical_sample_by_analysis_entity,
+                sample_group_id_by_physical_sample_id=relations.sample_group_by_physical_sample,
+                dataset_id_by_analysis_entity_id=relations.dataset_by_analysis_entity,
+            ),
         )
+        uncertainty_id = optional_sead_identifier(
+            dendro_date.get("dating_uncertainty_id")
+        )
+        uncertainty_missing = (
+            uncertainty_id is not None
+            and uncertainty_id not in lookups.uncertainty_by_id
+        )
+        if uncertainty_missing:
+            projected["uncertainty_reference_status"] = "source_reference_not_found"
+        dendro_date_rows_by_site.setdefault(site_id, []).append(projected)
         if (
             interval is not None
             and sead_interval_is_canonical(interval)
+            and not uncertainty_missing
             and not sead_dendro_is_open_ended(uncertainty.get("label"))
         ):
             numeric_dating_intervals_by_site.setdefault(site_id, []).append(interval)
