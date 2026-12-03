@@ -232,5 +232,8 @@ def rewrite_headers(inputs: dict[str, object], mutate: Any) -> None:
 
     def bind(value: dict[str, Any]) -> None:
         value["inputs"][0]["sha256"] = header_sha
+        header = inputs["header_inventory_path"]
+        assert isinstance(header, Path)
+        value["inputs"][0]["bytes"] = header.stat().st_size
 
     rewrite_json(inputs, "conflict_report", bind)
