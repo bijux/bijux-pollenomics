@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#666](https://github.com/bijux/bijux-pollenomics/pull/666) — HYDE declared grid correspondence
+
+Check declared grid cell consistency and identify aggregate digests as assertions.
+
 ### [#665](https://github.com/bijux/bijux-pollenomics/pull/665) — LRA homogeneous mixture support
 
 Preserve representable positive mixture shares during normalization and refuse lost support.
