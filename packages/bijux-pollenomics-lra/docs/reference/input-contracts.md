@@ -161,6 +161,20 @@ and do not broaden these facade contracts.
 
 ## Owned REVEALS inputs
 
+New run manifests preserve the existing `inputs` digests and also record
+`parameters.typed_input_identity`, including a version, per-input typed digests
+and explicit refusals for unsupported values. Typed identity distinguishes
+scalar types, signed zero, container kinds, array shapes and dtypes, and
+DataFrame/Series axes; it does not attest original source bytes or an atomic
+multi-input capture. Numeric array byte order is normalized: the identity tracks
+typed values rather than their platform-specific byte layout. Arrays with
+dtype metadata and pandas objects with nonempty `attrs` are refused rather
+than silently omitting metadata such as units. Unsupported objects never
+receive a typed digest. The legacy borrowed path remains available and can
+yield a typed-identity refusal;
+that refusal is not evidence that the input was uniquely identified. Historical
+manifests retain their original hash interpretation and are not rewritten.
+
 `run_reveals(..., input_ownership="snapshot")` captures a bounded set of inputs
 before reconstruction. It copies ordinary DataFrames with plain or range axes,
 immutable scalar labels and cells, ordinary numeric arrays or scalar sequences

@@ -13,6 +13,11 @@ import platform
 from typing import Any
 
 from bijux_pollenomics_lra.provenance.identity import _canonical, sha256_object
+from bijux_pollenomics_lra.provenance.typed_identity import (
+    TYPED_IDENTITY_VERSION,
+    TypedIdentityError,
+    typed_sha256_object,
+)
 from bijux_pollenomics_lra.version import (
     COMPATIBILITY_MODE,
     NUMERICAL_BACKEND,
@@ -98,6 +103,21 @@ def build_manifest(
 ) -> RunManifest:
     """Build a manifest with canonical hashes for each named input."""
     manifest_parameters = _canonical(parameters)
+    if inputs:
+        if "typed_input_identity" in manifest_parameters:
+            raise ValueError("typed_input_identity is reserved for manifest generation")
+        digests: dict[str, str] = {}
+        refusals: dict[str, str] = {}
+        for name, value in inputs.items():
+            try:
+                digests[name] = typed_sha256_object(value)
+            except TypedIdentityError as error:
+                refusals[name] = str(error)
+        manifest_parameters["typed_input_identity"] = {
+            "version": TYPED_IDENTITY_VERSION,
+            "digests": digests,
+            "refusals": refusals,
+        }
     if seed_contract is not None:
         if "seed_contract" in manifest_parameters:
             raise ValueError("seed_contract must be supplied only once")
