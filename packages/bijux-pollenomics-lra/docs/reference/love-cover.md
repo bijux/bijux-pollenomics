@@ -18,9 +18,15 @@ Apply the rule separately to each replicate and supported ring before computing
 means, marginal quantiles and sample standard deviations. The mean composition
 therefore totals one. Marginal quantiles and standard deviations are summaries
 of those adjusted draws; they are not themselves compositions and are not
-renormalized. Unsupported rings remain missing. A supported nonfinite draw or
-zero surviving positive mass raises an explicit numerical refusal; neither
-becomes an invented composition.
+renormalized. Unsupported rings remain missing. A supported draw with no
+surviving positive mass is explicitly marked as failed for that ring; its
+complete taxon vector is omitted from all adjusted summaries for that ring.
+Other rings can have different valid draw populations. A supported ring with no
+valid draws, or any supported nonfinite draw, raises `LoveCoverDrawError`,
+including per-draw statuses and zero-based empty-ring indices. This conservative
+nonfinite refusal avoids publishing raw outlier diagnostics with misleading
+missing-value counts. Failures earlier in the analytical equations also refuse
+the whole run and are not part of this cover-policy accounting.
 
 The assumption is a pragmatic interpretation of otherwise impossible cover,
 not a new physical equation or evidence of ecological accuracy. It changes the
@@ -37,6 +43,14 @@ the existing auxiliary tables and sample archive. Manifests identify
 `analytical_cover_policy`, algorithm `LOVE-analytical-clip-and-renormalize` and
 compatibility mode `analytical-love-clip-and-renormalize`; result contracts
 identify the same assumption and diagnostic basis.
+
+`auxiliary['cover_draw_status']` records the status of every draw and ring,
+including unsupported rings; `auxiliary['cover_draw_accounting']` records each
+ring's attempted, valid, nonfinite, zero-positive-mass and total failed counts.
+Both tables are written even when samples are not retained. Manifests contain
+the same per-ring totals and identify the per-ring conditioning population.
+No cross-ring covariance or independent ecological coverage is implied by these
+summaries. Sample SD is undefined when only one valid draw survives.
 
 For explicit historical source replay, set
 `analytical_cover_policy='source-raw'` on `LoveConfig` or
