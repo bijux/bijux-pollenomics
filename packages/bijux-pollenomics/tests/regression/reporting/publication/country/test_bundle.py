@@ -8,6 +8,7 @@ import unittest
 
 import pytest
 
+from bijux_pollenomics.adna.domain.locality import mapping_sample_intervals
 from bijux_pollenomics.reporting import (
     generate_country_report,
 )
@@ -61,7 +62,42 @@ class CountryReportTests(unittest.TestCase):
                 locality_rows = list(csv.DictReader(handle))
             self.assertEqual(locality_rows[0]["time_start_bp"], "2450")
             self.assertEqual(locality_rows[0]["time_end_bp"], "2550")
-            self.assertEqual(locality_rows[0]["time_label"], "2450-2550 BP")
+            self.assertEqual(
+                locality_rows[0]["time_label"],
+                "Sample coverage hull (display only): 2450-2550 BP",
+            )
+            self.assertEqual(
+                locality_rows[0]["chronology_role"], "locality_sample_coverage_hull"
+            )
+            sample_chronologies = json.loads(locality_rows[0]["sample_chronologies"])
+            self.assertEqual(
+                {
+                    row["sample_id"]: (
+                        row["chronology"]["time_start_bp"],
+                        row["chronology"]["time_end_bp"],
+                    )
+                    for row in sample_chronologies
+                },
+                {"SE1": (2450, 2450), "SE2": (2550, 2550)},
+            )
+            supports = mapping_sample_intervals(
+                {
+                    "sample_ids": locality_rows[0]["sample_ids"].split(";"),
+                    "sample_chronologies": sample_chronologies,
+                    "source_family": locality_rows[0]["source_family"],
+                }
+            )
+            self.assertEqual(len(supports), 2)
+            self.assertEqual(
+                {(interval.younger_bp, interval.older_bp) for _, interval in supports},
+                {(2450, 2450), (2550, 2550)},
+            )
+            self.assertFalse(
+                any(
+                    interval.younger_bp <= 2500 <= interval.older_bp
+                    for _, interval in supports
+                )
+            )
 
             geojson = json.loads(
                 (output / "sweden_aadr_v62.0_samples.geojson").read_text(
