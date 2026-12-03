@@ -50,7 +50,9 @@ def _required_numeric_mapping(
         token = clean_optional_text(row.get(variable))
         value = parse_float(token)
         mantissa = token.lower().split("e", 1)[0]
-        underflow = value == 0 and any(digit in "123456789" for digit in mantissa)
+        underflow = value == 0 and any(
+            digit.isdecimal() and int(digit) != 0 for digit in mantissa
+        )
         if (
             value is None
             or not math.isfinite(value)
