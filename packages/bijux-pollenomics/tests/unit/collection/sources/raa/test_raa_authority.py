@@ -44,7 +44,7 @@ def test_raa_density_authority_requires_every_governing_surface() -> None:
 
 def test_raa_density_authority_admits_reconciled_human_reviewed_surface() -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
+        root = Path(tmp).resolve()
         _write_reconciled_fixture(root)
 
         decision = assess_raa_density_authority(root)
@@ -60,7 +60,7 @@ def test_raa_density_authority_admits_reconciled_human_reviewed_surface() -> Non
 
 def test_raa_density_authority_refuses_count_conflict_and_missing_reviewer() -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
+        root = Path(tmp).resolve()
         _write_reconciled_fixture(root, reviewer_id="")
         density_path = root / "raa/normalized/sweden_archaeology_density.geojson"
         _write_json(

@@ -11,6 +11,7 @@ from bijux_pollenomics.analysis import (
     write_lake_evidence_richness_geojson,
     write_lake_evidence_richness_registry_csv,
 )
+from bijux_pollenomics.collection.sources.raa import assess_raa_density_authority
 from tests.unit.analysis.fieldwork.payload_views import require_mapping, require_string
 
 from .support import (
@@ -25,7 +26,7 @@ from .support import (
 
 def test_build_sweden_lake_evidence_richness_report_ranks_multi_signal_lakes() -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
+        root = Path(tmp).resolve()
         _write_json(
             root / "neotoma" / "normalized" / "nordic_pollen_sites.geojson",
             {
@@ -189,6 +190,12 @@ def test_build_sweden_lake_evidence_richness_report_ranks_multi_signal_lakes() -
             ]
             is False
         )
+        assert (
+            "missing_density_membership"
+            in require_mapping(refused_report.methodology["raa_density_authority"])[
+                "reason_codes"
+            ]
+        )
         assert "RAÄ density is excluded" in require_string(
             refused_report.methodology["archaeology_note"]
         )
@@ -200,6 +207,7 @@ def test_build_sweden_lake_evidence_richness_report_ranks_multi_signal_lakes() -
         assert refused_report.assessments[0].band_scores[0].archaeology_signal > 0
 
         _admit_raa_density_fixture(root, heritage_site_count=15)
+        assert assess_raa_density_authority(root).admitted
         report = build_sweden_lake_evidence_richness_report(
             context_root=root,
             human_localities=(
