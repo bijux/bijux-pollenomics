@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#612](https://github.com/bijux/bijux-pollenomics/pull/612) — Unmasked LRA input value identity
+
+Preserve typed value identity for accepted all-unmasked arrays while refusing unsupported masks and metadata.
+
 ### [#611](https://github.com/bijux/bijux-pollenomics/pull/611) — LRA series input ownership
 
 Add opt-in sequential capture of shared inputs for LRA series reconstructions.

@@ -75,7 +75,11 @@ def _typed(value: Any, active: set[int]) -> Any:
     if type(value) is bytes:
         return ["bytes", value.hex()]
     if np.ma.isMaskedArray(value):
-        raise TypedIdentityError("unsupported typed identity masked array")
+        if type(value) is not np.ma.MaskedArray or np.ma.is_masked(value):
+            raise TypedIdentityError("unsupported typed identity masked array")
+        # Numeric consumers accept an entirely clear mask as the same values;
+        # array subtype and fill metadata are not source-byte custody evidence.
+        return _typed(np.asarray(value), active)
     if type(value) not in (
         list,
         tuple,
