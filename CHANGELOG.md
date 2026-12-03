@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#610](https://github.com/bijux/bijux-pollenomics/pull/610) — Paired LRA input ownership
+
+Add opt-in sequential input capture for paired LRA reconstruction and provenance.
+
 ### [#609](https://github.com/bijux/bijux-pollenomics/pull/609) — LandClim archive exclusion lineage
 
 Trace coordinate refusals and signed mean/uncertainty values to paired LandClim archive rows.
