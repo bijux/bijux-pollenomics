@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#613](https://github.com/bijux/bijux-pollenomics/pull/613) — Standalone LOVE input ownership
+
+Add opt-in sequential capture for standalone LOVE inputs and authenticated draw sources.
+
 ### [#612](https://github.com/bijux/bijux-pollenomics/pull/612) — Unmasked LRA input value identity
 
 Preserve typed value identity for accepted all-unmasked arrays while refusing unsupported masks and metadata.
