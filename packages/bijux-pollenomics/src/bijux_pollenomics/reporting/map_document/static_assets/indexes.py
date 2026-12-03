@@ -4,7 +4,7 @@ from collections.abc import Sequence
 import math
 
 from ....core.geospatial.geojson import JsonObject
-from ..coordinates import point_coordinate_pair
+from ..browser_coordinates import browser_coordinate_pair
 from ..temporal_admission import (
     calendar_profile_metadata,
     feature_interval,
@@ -45,7 +45,7 @@ def build_indexes(
             countries.setdefault(country, {}).setdefault(layer_key, []).append(
                 feature_index
             )
-            coordinate_pair = point_coordinate_pair(feature)
+            coordinate_pair = browser_coordinate_pair(feature)
             if coordinate_pair is not None:
                 latitude, longitude = coordinate_pair
                 cell = f"{math.floor(latitude)}:{math.floor(longitude)}"

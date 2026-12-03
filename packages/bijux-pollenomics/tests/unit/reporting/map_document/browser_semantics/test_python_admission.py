@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+import json
+import subprocess
+
+from bijux_pollenomics.reporting.map_document.browser_coordinates import (
+    browser_coordinate_pair,
+)
 from bijux_pollenomics.reporting.map_document.coordinates import point_coordinate_pair
 from bijux_pollenomics.reporting.map_document.evidence import normalize_atlas_evidence
 from bijux_pollenomics.reporting.map_document.state import build_map_document_state
@@ -7,6 +13,7 @@ from bijux_pollenomics.reporting.map_document.static_assets.indexes import build
 from bijux_pollenomics.reporting.map_document.static_assets.nodes import (
     node_asset_selection,
 )
+from bijux_pollenomics.reporting.map_document.template import MAP_DOCUMENT_TEMPLATE
 from bijux_pollenomics.reporting.map_document.temporal_admission import (
     feature_interval,
     feature_temporal_admission,
@@ -87,6 +94,23 @@ def test_bounds_use_only_complete_admitted_coordinate_pairs() -> None:
     assert zero_state.bounds == [[0.0, 0.0], [20.0, 20.0]]
 
 
+def test_initial_fit_uses_browser_coordinate_grammar_without_changing_native_admission() -> (
+    None
+):
+    visible = {"latitude": "0x28", "longitude": "0x32"}
+    malformed = {"latitude": "8_0", "longitude": "1_5_0"}
+    state = build_map_document_state(
+        policy=_policy(),
+        point_layers=[{"features": [visible, malformed]}],
+        polygon_layers=[],
+    )
+    assert state.bounds == [[10.0, 10.0], [40.0, 50.0]]
+    assert visible == {"latitude": "0x28", "longitude": "0x32"}
+    assert malformed == {"latitude": "8_0", "longitude": "1_5_0"}
+    assert point_coordinate_pair(visible) is None
+    assert point_coordinate_pair(malformed) == (80.0, 150.0)
+
+
 def test_spatial_indexes_and_chunk_bounds_exclude_impossible_coordinates() -> None:
     features = [
         {"latitude": 0, "longitude": 0, "country": "Sweden"},
@@ -106,6 +130,60 @@ def test_spatial_indexes_and_chunk_bounds_exclude_impossible_coordinates() -> No
 
     assert indexes["spatial_degree_feature_indexes"] == {"0:0": {"sites": [0]}}
     assert selection["bounds"] == [0.0, 0.0, 0.0, 0.0]
+
+
+def test_spatial_metadata_covers_browser_numeric_string_coordinates() -> None:
+    features = [
+        {"latitude": 1, "longitude": 1, "country": "Sweden"},
+        {"latitude": "0x2", "longitude": "0b10", "country": "Sweden"},
+    ]
+    indexes = build_indexes([{"key": "sites", "features": features}])
+    selection = node_asset_selection(
+        {
+            "layer_kind": "point",
+            "layer_index": 0,
+            "layer_key": "sites",
+            "country_keys": ["Sweden"],
+            "features": features,
+        }
+    )
+    assert indexes["spatial_degree_feature_indexes"]["2:2"] == {"sites": [1]}
+    assert selection["bounds"] == [1.0, 1.0, 2.0, 2.0]
+    start = MAP_DOCUMENT_TEMPLATE.index("function staticAtlasViewportNeeded")
+    end = MAP_DOCUMENT_TEMPLATE.index("function staticAtlasNodeSelectionNeeded", start)
+    script = (
+        "const map={_loaded:true,getBounds:()=>({getSouth:()=>1.9,"
+        "getWest:()=>1.9,getNorth:()=>2.1,getEast:()=>2.1})};"
+        + MAP_DOCUMENT_TEMPLATE[start:end]
+        + "console.log(JSON.stringify(staticAtlasViewportNeeded("
+        + json.dumps(selection)
+        + ")));"
+    )
+    browser = subprocess.run(
+        ["node", "-e", script], capture_output=True, text=True, check=True
+    )
+    assert json.loads(browser.stdout) is True
+
+
+def test_python_coordinate_admission_matches_browser_string_grammar() -> None:
+    values = ["0x2", "0b10", "0o2", "\ufeff 2.0 ", "1_0", "٢", "+0x2", "\u00852", " "]
+    start = MAP_DOCUMENT_TEMPLATE.index("function finiteCoordinateValue")
+    end = MAP_DOCUMENT_TEMPLATE.index("function featureCoordinatePair", start)
+    script = MAP_DOCUMENT_TEMPLATE[start:end] + (
+        "console.log(JSON.stringify("
+        + json.dumps(values)
+        + ".map(value => finiteCoordinateValue(value, -90, 90))));"
+    )
+    browser = json.loads(
+        subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        ).stdout
+    )
+    admitted = [
+        browser_coordinate_pair({"latitude": value, "longitude": 1}) for value in values
+    ]
+    assert [pair[0] if pair is not None else None for pair in admitted] == browser
+    assert browser == [2, 2, 2, 2, None, None, None, None, None]
 
 
 def test_null_interval_uses_valid_mean_age_across_state_and_static_metadata() -> None:

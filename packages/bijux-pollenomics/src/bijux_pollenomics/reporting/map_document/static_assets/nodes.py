@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from ....core.geospatial.geojson import JsonObject
-from ..coordinates import finite_coordinate, point_coordinate_pair
+from ..browser_coordinates import browser_coordinate, browser_coordinate_pair
 from ..temporal_admission import calendar_profile_metadata, read_calendar_profile
 from .budgets import (
     ATLAS_CHUNK_MAX_BYTES,
@@ -238,7 +238,7 @@ def _node_feature_bounds(
     coordinates: list[tuple[float, float]] = []
     for feature in features:
         if layer_kind == "point":
-            if (coordinate_pair := point_coordinate_pair(feature)) is not None:
+            if (coordinate_pair := browser_coordinate_pair(feature)) is not None:
                 coordinates.append(coordinate_pair)
             continue
         geometry = feature.get("geometry")
@@ -257,8 +257,8 @@ def _collect_geojson_coordinates(
     if not isinstance(value, list):
         return
     if len(value) >= 2:
-        longitude = finite_coordinate(value[0], minimum=-180, maximum=180)
-        latitude = finite_coordinate(value[1], minimum=-90, maximum=90)
+        longitude = browser_coordinate(value[0], minimum=-180, maximum=180)
+        latitude = browser_coordinate(value[1], minimum=-90, maximum=90)
         if longitude is not None and latitude is not None:
             coordinates.append((latitude, longitude))
             return

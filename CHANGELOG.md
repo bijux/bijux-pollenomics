@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#646](https://github.com/bijux/bijux-pollenomics/pull/646) — Atlas browser coordinate presentation
+
+Align static selection and initial map-fit bounds with browser coordinate parsing.
+
 ### [#645](https://github.com/bijux/bijux-pollenomics/pull/645) — SEAD sample-group reference identity
 
 Preserve native reference and group identities and refuse duplicate source-reference IDs.

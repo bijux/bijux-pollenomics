@@ -6,7 +6,7 @@ import math
 
 from ...core.geospatial.geojson import JsonObject, as_mapping, feature_list
 from ..map_publication import MapScopePolicy
-from .coordinates import point_coordinate_pair
+from .browser_coordinates import browser_coordinate_pair
 from .temporal_admission import calendar_profile_metadata, feature_interval
 
 
@@ -95,7 +95,7 @@ def build_map_document_state(
         coordinate_pairs = [
             pair
             for feature in map_points
-            if (pair := point_coordinate_pair(feature)) is not None
+            if (pair := browser_coordinate_pair(feature)) is not None
         ]
         if coordinate_pairs:
             latitude_values = [latitude for latitude, _longitude in coordinate_pairs]
