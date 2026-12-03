@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from fractions import Fraction
 from pathlib import Path
+from typing import Literal
 import unittest
+from unittest.mock import patch
 
 import pytest
 
@@ -32,6 +34,83 @@ class LandClimCoordinateNormalizationTests(unittest.TestCase):
         self.assertEqual(parse_coordinate("59.30.00s"), -59.5)
         self.assertIsNone(parse_coordinate("59.30N"))
         self.assertIsNone(parse_coordinate(""))
+
+
+@pytest.mark.parametrize("token", ["10.30.00X", "10.30.00Q"])
+def test_unknown_dms_hemisphere_is_refused(token: str) -> None:
+    with pytest.raises(ValueError, match="hemisphere"):
+        parse_coordinate(token)
+
+
+@pytest.mark.parametrize(
+    ("token", "axis"),
+    [
+        ("10.30.00E", "latitude"),
+        ("59.30.00N", "longitude"),
+        ("91", "latitude"),
+        ("181", "longitude"),
+        ("nan", "latitude"),
+    ],
+)
+def test_recognized_coordinate_must_match_its_axis(
+    token: str, axis: Literal["latitude", "longitude"]
+) -> None:
+    with pytest.raises(ValueError, match="coordinate"):
+        parse_coordinate(token, axis=axis)
+
+
+def test_retained_source_conventions_and_missing_values_stay_unchanged() -> None:
+    assert parse_coordinate("9. 50.60E", axis="longitude") == pytest.approx(9.85)
+    assert parse_coordinate("-17.30.00W", axis="longitude") == 17.5
+    assert parse_coordinate("", axis="latitude") is None
+    assert parse_coordinate("56.20.56.17N", axis="latitude") is None
+
+
+@pytest.mark.parametrize("invalid", ["10.30.00X", "10.30.0.1E", "10..30.00E"])
+def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> None:
+    from bijux_pollenomics.collection.sources.landclim import sites, time_windows
+    from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
+        _marquer_cell_geometries,
+    )
+
+    rows = [
+        ["header"],
+        ["Grid 1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
+        ["", "site 2", "", "59.30.00N", invalid, "", "", "L"],
+    ]
+    with patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows):
+        with pytest.raises(ValueError, match="coordinate"):
+            _marquer_cell_geometries(Path("synthetic.xlsx"))
+    with (
+        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
+        patch.object(sites, "classify_country", return_value="Denmark"),
+    ):
+        with pytest.raises(ValueError, match="coordinate"):
+            sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {})
+
+
+@pytest.mark.parametrize("missing", ["", "null", "None"])
+def test_missing_marquer_coordinate_retains_existing_omission(missing: str) -> None:
+    from bijux_pollenomics.collection.sources.landclim import sites, time_windows
+    from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
+        _marquer_cell_geometries,
+    )
+
+    rows = [
+        ["header"],
+        ["Grid 1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
+        ["", "site 2", "", "59.30.00N", missing, "", "", "L"],
+    ]
+    with patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows):
+        assert set(_marquer_cell_geometries(Path("synthetic.xlsx"))) == {"1"}
+    with (
+        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
+        patch.object(sites, "classify_country", return_value="Denmark"),
+    ):
+        assert (
+            len(sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {}))
+            == 1
+        )
 
 
 @pytest.mark.parametrize(

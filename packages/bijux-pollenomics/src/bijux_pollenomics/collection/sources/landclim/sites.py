@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import math
 from pathlib import Path
+from typing import Literal
 
 from ....core.bp_time import (
     build_bp_interval_label,
@@ -86,7 +88,7 @@ def marquer_site_records(
     bbox: tuple[float, float, float, float],
     country_boundaries: Mapping[str, Mapping[str, object]],
 ) -> list[ContextPointRecord]:
-    """Parse the Marquer et al. site metadata sheet into context points."""
+    """Parse Marquer sites; omit missing coordinates and refuse unsupported ones."""
     rows = read_xlsx_sheet_rows(path, "Metadata")
     records: list[ContextPointRecord] = []
     current_grid_group = ""
@@ -95,8 +97,8 @@ def marquer_site_records(
             continue
         if row[0]:
             current_grid_group = row[0].replace("-", "").strip()
-        latitude = parse_coordinate(row[3])
-        longitude = parse_coordinate(row[4])
+        latitude = _parse_marquer_coordinate(row[3], axis="latitude")
+        longitude = _parse_marquer_coordinate(row[4], axis="longitude")
         if (
             latitude is None
             or longitude is None
@@ -170,8 +172,8 @@ def landclim_i_site_records(
     for row in rows[2:]:
         if len(row) < 8 or not clean_optional_text(row[1]):
             continue
-        latitude = parse_coordinate(row[3])
-        longitude = parse_coordinate(row[4])
+        latitude = parse_coordinate(row[3], axis="latitude")
+        longitude = parse_coordinate(row[4], axis="longitude")
         if (
             latitude is None
             or longitude is None
@@ -390,15 +392,23 @@ def normalize_landclim_country_hint(value: object) -> str:
     return LANDCLIM_COUNTRY_HINTS.get(normalized, "")
 
 
-def parse_coordinate(value: str) -> float | None:
-    """Parse either decimal degrees or `46.00.26N` DMS coordinates."""
+def parse_coordinate(
+    value: str, *, axis: Literal["latitude", "longitude"] | None = None
+) -> float | None:
+    """Parse decimal or source DMS coordinates, checking a supplied axis.
+
+    Unsupported spellings return None. Recognized DMS with an invalid hemisphere
+    and recognized coordinates outside a supplied axis are refused.
+    """
     text = clean_optional_text(value)
     if not text:
         return None
     try:
-        return float(text)
+        decimal = float(text)
     except ValueError:
-        pass
+        decimal = None
+    if decimal is not None:
+        return _coordinate_on_axis(decimal, axis)
     hemisphere = text[-1].upper()
     core = text[:-1]
     parts = [part for part in core.split(".") if part]
@@ -408,13 +418,44 @@ def parse_coordinate(value: str) -> float | None:
         degrees, minutes, seconds = (float(part) for part in parts)
     except ValueError:
         return None
+    if hemisphere not in {"N", "S", "E", "W"}:
+        raise ValueError("LandClim coordinate hemisphere is invalid")
+    if (axis == "latitude" and hemisphere not in {"N", "S"}) or (
+        axis == "longitude" and hemisphere not in {"E", "W"}
+    ):
+        raise ValueError("LandClim coordinate hemisphere does not match axis")
     if parts[0].lstrip().startswith("-"):
         decimal = degrees - minutes / 60 - seconds / 3600
     else:
         decimal = degrees + minutes / 60 + seconds / 3600
     if hemisphere in {"S", "W"}:
         decimal *= -1
-    return decimal
+    return _coordinate_on_axis(decimal, axis)
+
+
+def _coordinate_on_axis(
+    value: float, axis: Literal["latitude", "longitude"] | None
+) -> float:
+    if axis is not None and (
+        not math.isfinite(value) or abs(value) > (90 if axis == "latitude" else 180)
+    ):
+        raise ValueError(f"LandClim {axis} coordinate is outside geographic support")
+    return value
+
+
+def _parse_marquer_coordinate(
+    value: str, *, axis: Literal["latitude", "longitude"]
+) -> float | None:
+    """Refuse nonmissing unsupported Marquer coordinates instead of dropping sites."""
+    text = clean_optional_text(value)
+    if text and text[-1].upper() in {"N", "S", "E", "W"}:
+        parts = text[:-1].split(".")
+        if len(parts) != 3 or any(not part.strip() for part in parts):
+            raise ValueError(f"Marquer {axis} coordinate is unsupported")
+    result = parse_coordinate(value, axis=axis)
+    if result is None and clean_optional_text(value):
+        raise ValueError(f"Marquer {axis} coordinate is unsupported")
+    return result
 
 
 def basin_type_label(value: str) -> str:

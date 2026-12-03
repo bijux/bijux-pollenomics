@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#661](https://github.com/bijux/bijux-pollenomics/pull/661) — LandClim coordinate admission
+
+Refuse invalid axis and hemisphere values and unsupported Marquer coordinates.
+
 ### [#660](https://github.com/bijux/bijux-pollenomics/pull/660) — Nordic nominal publication correspondence
 
 Verify the preserved and source-locked nominal maps differ only in reader metadata.

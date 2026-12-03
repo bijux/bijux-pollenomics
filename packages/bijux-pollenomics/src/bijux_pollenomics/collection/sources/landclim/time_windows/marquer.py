@@ -157,12 +157,13 @@ def _merge_marquer_time_windows(
 
 
 def _marquer_cell_geometries(path: Path) -> dict[str, dict[str, object]]:
+    """Use parseable site coordinates; refuse unsupported values, skip missing."""
+    from ..sites import _parse_marquer_coordinate
     from . import (
         _marquer_grid_floor,
         clean_optional_text,
         grid_geometry_from_center,
         math,
-        parse_coordinate,
         re,
         read_xlsx_sheet_rows,
     )
@@ -172,18 +173,16 @@ def _marquer_cell_geometries(path: Path) -> dict[str, dict[str, object]]:
     for row in read_xlsx_sheet_rows(path, "Metadata")[1:]:
         if row and clean_optional_text(row[0]):
             cell_key = re.sub(r"\D", "", clean_optional_text(row[0]))
-        latitude = parse_coordinate(row[3]) if len(row) > 3 else None
-        longitude = parse_coordinate(row[4]) if len(row) > 4 else None
+        try:
+            latitude = _parse_marquer_coordinate(
+                row[3] if len(row) > 3 else "", axis="latitude"
+            )
+            longitude = _parse_marquer_coordinate(
+                row[4] if len(row) > 4 else "", axis="longitude"
+            )
+        except ValueError as error:
+            raise ValueError(f"Marquer grid {cell_key} coordinates: {error}") from error
         if cell_key and latitude is not None and longitude is not None:
-            if (
-                not math.isfinite(longitude)
-                or not math.isfinite(latitude)
-                or not -180 <= longitude <= 180
-                or not -90 <= latitude <= 90
-            ):
-                raise ValueError(
-                    f"Marquer grid {cell_key} coordinates exceed geographic support"
-                )
             grouped_coordinates.setdefault(cell_key, []).append((longitude, latitude))
 
     geometries: dict[str, dict[str, object]] = {}
