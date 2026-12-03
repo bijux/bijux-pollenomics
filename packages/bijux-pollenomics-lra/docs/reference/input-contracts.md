@@ -189,6 +189,19 @@ external execution attestation. The legacy canonical hashes still stringify
 labels and do not attest original source bytes or typed label identity. The
 default `input_ownership="borrowed"` retains the existing behavior.
 
+## Owned paired inputs
+
+`run_lra(..., input_ownership="snapshot")` copies supported local and regional
+pollen, parameters, rings, configuration and optional replay candidates before
+either numerical stage. Both stages and the parent manifest use that captured
+set, and the parent and child manifests identify the ownership mode. Candidate
+replay is included in the parent input hashes. The default remains borrowed.
+The capture is sequential, not atomic: callers must prevent mutation while it
+copies the inputs. Unsupported frames, axes, candidate objects, DataFrame attrs
+and dtype metadata are refused instead of claiming ownership of them. This mode
+does not establish source-byte custody or scientific accuracy. The separate
+series and standalone LOVE workflows do not gain a snapshot guarantee from it.
+
 ## Multisite input capture
 
 The historical multisite REVEALS workflow revalidates and copies its standard
