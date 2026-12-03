@@ -31,6 +31,11 @@ def invalid_source_taxon_reference(value: object) -> bool:
     return isinstance(value, bool) or invalid_source_reference(value)
 
 
+def invalid_default_chronology_reference(value: object) -> bool:
+    """Distinguish an explicit invalid default from an absent source reference."""
+    return isinstance(value, bool) or invalid_source_reference(value)
+
+
 def source_reference_matches(source_id: object, reference: object) -> bool:
     """Require an identified source entity before matching its native reference."""
     if invalid_source_reference(source_id) or invalid_source_reference(reference):

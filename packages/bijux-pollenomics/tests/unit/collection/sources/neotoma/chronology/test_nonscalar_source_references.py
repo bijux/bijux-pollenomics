@@ -100,6 +100,53 @@ def test_invalid_default_cannot_select_valid_unique_alternative() -> None:
     )
 
 
+@pytest.mark.parametrize("default", [False, True, None])
+def test_boolean_default_is_refused_but_absent_default_keeps_alternative(
+    default: bool | None,
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from tests.unit.analysis.classification.test_classification_events.support import (
+        _chronology,
+        _derive,
+    )
+
+    source = download_row()
+    unit = nested(source, "site", "collectionunit")
+    unit["defaultchronology"] = default
+    sample = rows(nested(unit, "dataset")["samples"])[0]
+    sample["ages"] = [rows(sample["ages"])[0]]
+    payload = snapshot([source])
+    output = tmp_path / "snapshot"
+    materialize_neotoma_relational_snapshot(output, payload)
+    part = json.loads(
+        (output / "surfaces/age_claims/part-00001.json").read_text(encoding="utf-8")
+    )
+    claim = part["rows"][0]
+    selection = select_source_chronology([claim])
+    # Graft the producer's claim onto the independently valid event identities.
+    event_claim = {**claim, **_chronology()}
+    result = _derive(chronologies=[event_claim])
+    orphan = [
+        row
+        for row in payload["orphans"]
+        if row["reason"] == "invalid_default_chronology_reference"
+    ]
+    assert unit["defaultchronology"] is default
+    if default is None:
+        assert not orphan
+        assert selection.selection_posture == "selected_unique_nondefault"
+        assert result.events
+    else:
+        assert len(orphan) == 1 and orphan[0]["source_value"] is default
+        assert claim["chronology_reference_status"] == "invalid_source_reference"
+        assert selection.refusal_reason == "invalid_source_chronology_reference"
+        assert not result.events
+        assert result.refusals[0].reason_code == "invalid_source_chronology_reference"
+
+
 def test_unresolved_source_model_survives_materialization_and_refuses_selection(
     tmp_path: Path,
 ) -> None:

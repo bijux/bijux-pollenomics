@@ -8,6 +8,7 @@ import copy
 from ..diagnostics import add_conflict, add_orphan, register_record
 from ..identifiers import (
     digest,
+    invalid_default_chronology_reference,
     invalid_source_reference,
     optional_source_id,
     source_reference_matches,
@@ -27,7 +28,9 @@ def project_chronologies(
     site_id: str,
     country_code: str,
 ) -> tuple[str | None, dict[str, str]]:
-    invalid_default = invalid_source_reference(unit.get("defaultchronology"))
+    invalid_default = invalid_default_chronology_reference(
+        unit.get("defaultchronology")
+    )
     default_source_id = (
         None if invalid_default else optional_source_id(unit.get("defaultchronology"))
     )
