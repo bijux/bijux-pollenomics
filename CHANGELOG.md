@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#643](https://github.com/bijux/bijux-pollenomics/pull/643) — AADR annotation source selection
+
+Bind supported annotation editions, literal filenames and explicit access restrictions before download.
+
 ### [#642](https://github.com/bijux/bijux-pollenomics/pull/642) — Neotoma default chronology identity
 
 Preserve and refuse boolean default chronology references before selecting age evidence.
