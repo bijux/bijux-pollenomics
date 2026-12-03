@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 import numpy as np
 from scipy.optimize import brentq
@@ -12,6 +13,7 @@ from bijux_pollenomics_lra.models.validation import finite_number, integer, vect
 
 PROFILE = "homogeneous-fixed-input-likelihood-v1"
 CLOSURE_TOLERANCE = 1e-12
+MAX_EXACT_MIXTURE_AXES = 4096
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,13 +98,55 @@ def homogeneous_vertices(
 def homogeneous_cover_to_mixture(
     cover: object, local_coefficients: object, regional_deposition: object
 ) -> np.ndarray:
-    """Apply the closed-composition change of variables without mutating inputs."""
+    """Apply the change of variables while retaining positive representable shares.
+
+    A scaled fallback handles lost intermediate products. Subnormal final shares
+    are resolved from binary64 cover and computed denominators using bounded
+    exact work; positive shares that round to zero are refused. Other values are
+    not certified precision bounds.
+    """
     v = _composition(cover, "cover")
     _, d = homogeneous_vertices(local_coefficients, regional_deposition)
     if v.shape != d.shape:
         raise ValidationError("Cover and coefficient dimensions must match")
-    mixture = v * d
-    return np.asarray(mixture / _mass(mixture, "mixture"))
+    with np.errstate(under="ignore"):
+        mixture = v * d
+    active = v > 0
+    if not np.any(active & (mixture < np.finfo(mixture.dtype).tiny)):
+        with np.errstate(under="ignore"):
+            result = mixture / _mass(mixture, "mixture")
+        if not np.any(active & (result < np.finfo(result.dtype).tiny)):
+            return np.asarray(result)
+
+    # Divide by the largest product before materializing any tiny products.
+    # Normalizing the mantissa keeps every relative weight at most one.
+    v_mantissa, v_exponent = np.frexp(v[active])
+    d_mantissa, d_exponent = np.frexp(d[active])
+    mantissa, shift = np.frexp(v_mantissa * d_mantissa)
+    exponent = v_exponent + d_exponent + shift
+    largest_exponent = int(exponent.max())
+    largest_mantissa = float(mantissa[exponent == largest_exponent].max())
+    with np.errstate(under="ignore"):
+        scaled = np.ldexp(mantissa / largest_mantissa, exponent - largest_exponent)
+        result = np.zeros_like(v)
+        relative = mantissa / largest_mantissa
+        result[active] = np.ldexp(
+            relative / _mass(scaled, "scaled mixture"), exponent - largest_exponent
+        )
+    unresolved = active & (result < np.finfo(result.dtype).tiny)
+    if np.any(unresolved):
+        if v.size > MAX_EXACT_MIXTURE_AXES:
+            raise ValidationError("Exact mixture support exceeds its axis budget")
+        weights = [
+            Fraction.from_float(float(value)) * Fraction.from_float(float(denom))
+            for value, denom in zip(v, d, strict=True)
+        ]
+        total = sum(weights, Fraction(0))
+        for index in np.flatnonzero(unresolved):
+            result[index] = float(weights[index] / total)
+        if np.any(active & (result == 0)):
+            raise ValidationError("Positive cover has unrepresentable mixture share")
+    return result
 
 
 def _cover(mixture: np.ndarray, denominators: np.ndarray) -> np.ndarray:

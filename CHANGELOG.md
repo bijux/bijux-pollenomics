@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#665](https://github.com/bijux/bijux-pollenomics/pull/665) — LRA homogeneous mixture support
+
+Preserve representable positive mixture shares during normalization and refuse lost support.
+
 ### [#664](https://github.com/bijux/bijux-pollenomics/pull/664) — LRA homogeneous vertex support
 
 Refuse homogeneous vertices when positive coefficient support disappears through underflow.
