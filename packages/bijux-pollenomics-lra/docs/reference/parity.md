@@ -34,6 +34,14 @@ The live oracle accepts only:
 The isolated R installation receives a `SOURCE_SHA256` marker. The oracle checks
 both package version and marker before any comparison.
 
+The shared R-vector reader uses pandas for lexical validation. It separately
+refuses integer-form tokens without a decimal point or exponent outside the
+supported signed/unsigned 64-bit range, and
+non-infinity tokens that convert to infinity. Pandas versions can differ on
+other edge spellings, including zero with extreme positive exponents and decimal
+tokens that round to the largest finite binary64 value. An accepted token is
+rounded from its original text; matching across pandas versions is not claimed.
+
 ## Commands
 
 ```bash

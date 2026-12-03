@@ -159,6 +159,41 @@ def test_padded_fraction_remains_accepted(tmp_path: Path, reader: Reader) -> Non
     assert _read(tmp_path, reader, [" 0.5 "])[0] == 0.5
 
 
+@pytest.mark.parametrize("reader", ["shared", "live", "retained"])
+@pytest.mark.parametrize("mixed", [False, True])
+@pytest.mark.parametrize("token", ["0e9999", "1.7976931348623158e308"])
+def test_extreme_finite_tokens_are_refused_or_remain_finite(
+    tmp_path: Path, reader: Reader, mixed: bool, token: str
+) -> None:
+    inputs = ["0.5", token] if mixed else [token]
+    try:
+        actual = _read(tmp_path, reader, inputs)[-1]
+    except ValueError:
+        return
+    assert np.isfinite(actual)
+    assert actual == float(token)
+
+
+@pytest.mark.parametrize("reader", ["shared", "live", "retained"])
+@pytest.mark.parametrize("mixed", [False, True])
+@pytest.mark.parametrize(
+    "token",
+    [
+        "0.0e309",
+        "0e-9999",
+        "1.79769313486231579e308",
+        "18446744073709551616e0",
+        "+18446744073709551616.",
+    ],
+)
+def test_legacy_boundary_forms_remain_accepted(
+    tmp_path: Path, reader: Reader, mixed: bool, token: str
+) -> None:
+    assert _read(tmp_path, reader, ["0.5", token] if mixed else [token])[-1] == float(
+        token
+    )
+
+
 @pytest.mark.parametrize("reader", ["live", "retained"])
 def test_character_vectors_preserve_source_tokens_without_numeric_interpretation(
     tmp_path: Path, reader: Reader

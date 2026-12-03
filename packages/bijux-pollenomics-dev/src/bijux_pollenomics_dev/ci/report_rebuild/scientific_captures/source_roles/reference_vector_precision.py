@@ -77,6 +77,16 @@ _NUMERIC_ADMISSION_EXTENSION = (
 )
 _LEGACY_REPLAY_SPANS = _REFERENCE_VECTOR_SPANS[_REFERENCE_REPLAY]
 _parser_previous, _parser_inserted = _LEGACY_REPLAY_SPANS[0]
+_parser_inserted = _parser_inserted.replace(
+    b'    """Validate the established R lexical contract, then round original decimals."""\n'
+    b"    # Pandas' numeric conversion can lose binary64 precision. Retain its\n"
+    b"    # existing refusals (including underscores and overflow) as validation,\n"
+    b"    # and obtain correctly rounded values from the original CSV tokens.\n",
+    b'    """Validate R vector tokens and round original decimals to binary64."""\n'
+    b"    # Pandas validates the lexical grammar, which can vary with its version.\n"
+    b"    # Additional checks refuse out-of-range integer-form tokens and conversions to\n"
+    b"    # infinity from non-infinity tokens; original decimals determine rounding.\n",
+)
 _numeric_validation = b'    pd.to_numeric(normalized, errors="raise")\n'
 _REFERENCE_VECTOR_SPANS[_REFERENCE_REPLAY] = (
     (

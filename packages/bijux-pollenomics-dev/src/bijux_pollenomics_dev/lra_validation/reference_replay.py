@@ -22,10 +22,10 @@ CERTIFICATE_SHA256 = "881c1f65b62c890fbb583c499493c21318f21857960998ca662fbb1cf2
 
 
 def numeric_vector_values(values: pd.Series) -> np.ndarray:
-    """Validate the established R lexical contract, then round original decimals."""
-    # Pandas' numeric conversion can lose binary64 precision. Retain its
-    # existing refusals (including underscores and overflow) as validation,
-    # and obtain correctly rounded values from the original CSV tokens.
+    """Validate R vector tokens and round original decimals to binary64."""
+    # Pandas validates the lexical grammar, which can vary with its version.
+    # Additional checks refuse out-of-range integer-form tokens and conversions to
+    # infinity from non-infinity tokens; original decimals determine rounding.
     normalized = values.mask(values.isin(["NaN", "NA"]), np.nan)
     pd.to_numeric(normalized, errors="raise")
     for token in values:
