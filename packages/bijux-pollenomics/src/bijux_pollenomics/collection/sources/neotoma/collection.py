@@ -221,10 +221,13 @@ def extract_neotoma_dataset_ids(rows: Iterable[dict[str, object]]) -> list[int]:
     for item in rows:
         site = item.get("site")
         if not isinstance(site, dict):
-            continue
-        for dataset in site.get("datasets", []):
+            raise ValueError("Neotoma inventory dataset owner is missing or invalid")
+        datasets = site.get("datasets")
+        if not isinstance(datasets, list):
+            raise ValueError("Neotoma inventory datasets must be an explicit list")
+        for dataset in datasets:
             if not isinstance(dataset, dict):
-                continue
+                raise ValueError("Neotoma inventory dataset entry must be an object")
             dataset_ids.add(positive_native_id(dataset.get("datasetid")))
     return sorted(dataset_ids)
 
