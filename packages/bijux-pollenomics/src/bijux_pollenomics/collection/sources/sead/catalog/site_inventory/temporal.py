@@ -11,6 +11,41 @@ from bijux_pollenomics.core.text import clean_optional_text
 
 from .values import parse_optional_int
 
+RELATIVE_AGE_BOUND_FIELDS = (
+    "cal_age_younger",
+    "cal_age_older",
+    "c14_age_younger",
+    "c14_age_older",
+)
+
+
+def relative_age_bounds_status(bounds: Mapping[str, object]) -> str:
+    """Distinguish native calendar and C14 bounds without converting scales."""
+    if set(bounds) - set(RELATIVE_AGE_BOUND_FIELDS):
+        return "invalid"
+    values = {name: bounds.get(name) for name in RELATIVE_AGE_BOUND_FIELDS}
+    if any(
+        value is not None and parse_optional_int(value) is None
+        for value in values.values()
+    ):
+        return "invalid"
+    calendar = [values["cal_age_younger"], values["cal_age_older"]]
+    radiocarbon = [values["c14_age_younger"], values["c14_age_older"]]
+    if any(
+        sead_rounding_hides_negative_bp(value, age_type="cal bp") for value in calendar
+    ):
+        return "negative_calendar_precision_loss"
+    has_calendar = any(value is not None for value in calendar)
+    has_radiocarbon = any(value is not None for value in radiocarbon)
+    if has_calendar and has_radiocarbon and any(value is None for value in calendar):
+        return "mixed_incomplete_calendar"
+    if has_calendar:
+        return "calendar"
+    if has_radiocarbon:
+        return "radiocarbon_only"
+    return "missing"
+
+
 BP_REFERENCE_YEAR = 1950
 _CALIBRATED_BP_AGE_TYPES = frozenset(
     {"cal bp", "calibrated years bp", "calendar years before present"}

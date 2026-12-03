@@ -15,6 +15,7 @@ from .temporal import (
     _relative_interval_from_range,
     _uncertainty_labels,
     merge_sead_intervals,
+    relative_age_bounds_status,
     sead_dating_interval,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
@@ -90,15 +91,40 @@ def refresh_sead_repository_rows(rows: list[dict[str, object]]) -> None:
         for relative_row in relative_rows:
             label = clean_optional_text(relative_row.get("relative_age_label"))
             trailing_marker = sead_relative_label_has_trailing_marker(label)
-            if trailing_marker:
+            status = relative_row.get("source_age_bounds_status")
+            bounds = relative_row.get("source_age_bounds")
+            has_source = (
+                "source_age_bounds_status" in relative_row
+                or "source_age_bounds" in relative_row
+            )
+            if has_source and (
+                not isinstance(bounds, dict)
+                or relative_age_bounds_status(bounds) != status
+            ):
+                raise ValueError("SEAD relative age bounds status differs from source")
+            unresolved_basis = status in {
+                "radiocarbon_only",
+                "mixed_incomplete_calendar",
+                "invalid",
+                "negative_calendar_precision_loss",
+            }
+            if trailing_marker or unresolved_basis:
                 interval = None
                 relative_row["interval_source"] = "unresolved"
+            elif has_source:
+                assert isinstance(bounds, dict)
+                interval = _normalize_optional_interval(
+                    parse_optional_int(bounds.get("cal_age_younger")),
+                    parse_optional_int(bounds.get("cal_age_older")),
+                )
+                if interval is not None:
+                    relative_row["interval_source"] = "relative_age_bounds"
             else:
                 interval = _normalize_optional_interval(
                     parse_optional_int(relative_row.get("time_start_bp")),
                     parse_optional_int(relative_row.get("time_end_bp")),
                 )
-            if interval is None and not trailing_marker:
+            if interval is None and not trailing_marker and not unresolved_basis:
                 interval = _interval_from_relative_age_label(label)
                 if interval is not None:
                     relative_row["interval_source"] = "encoded_relative_age_label"

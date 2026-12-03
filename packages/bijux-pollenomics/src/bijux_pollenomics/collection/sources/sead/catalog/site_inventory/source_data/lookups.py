@@ -12,7 +12,6 @@ from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
 )
 from bijux_pollenomics.core.text import clean_optional_text
 
-from ..values import parse_optional_int
 from .source_tables import SeadInventorySourceRows
 
 _ReferenceValue = TypeVar("_ReferenceValue")
@@ -77,10 +76,10 @@ def build_lookup_index(source: SeadInventorySourceRows) -> SeadLookupIndex:
             "label": clean_optional_text(row.get("relative_age_name")),
             "description": clean_optional_text(row.get("description")),
             "abbreviation": clean_optional_text(row.get("abbreviation")),
-            "cal_age_older": parse_optional_int(row.get("cal_age_older")),
-            "cal_age_younger": parse_optional_int(row.get("cal_age_younger")),
-            "c14_age_older": parse_optional_int(row.get("c14_age_older")),
-            "c14_age_younger": parse_optional_int(row.get("c14_age_younger")),
+            "cal_age_older": row.get("cal_age_older"),
+            "cal_age_younger": row.get("cal_age_younger"),
+            "c14_age_older": row.get("c14_age_older"),
+            "c14_age_younger": row.get("c14_age_younger"),
         }
         for row in source.relative_ages
         if row.get("relative_age_id") is not None
