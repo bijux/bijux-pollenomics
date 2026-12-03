@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#675](https://github.com/bijux/bijux-pollenomics/pull/675) — Country sample coverage export
+
+Test sample-owned date support separately from the display-only locality hull.
+
 ### [#674](https://github.com/bijux/bijux-pollenomics/pull/674) — HYDE provider date evidence
 
 Distinguish dataset update dates from DataCite registry update timestamps.
