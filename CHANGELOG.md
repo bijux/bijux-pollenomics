@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#614](https://github.com/bijux/bijux-pollenomics/pull/614) — Exact LRA integer controls
+
+Validate integer controls without silently rounding fractional or large exact values.
+
 ### [#613](https://github.com/bijux/bijux-pollenomics/pull/613) — Standalone LOVE input ownership
 
 Add opt-in sequential capture for standalone LOVE inputs and authenticated draw sources.
