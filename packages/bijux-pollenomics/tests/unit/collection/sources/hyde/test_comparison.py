@@ -70,6 +70,34 @@ def test_zero_land_is_not_an_unrepresentable_cell(
     assert result.value is None
 
 
+@pytest.mark.parametrize("stage", ["support", "weighted_value"])
+def test_positive_fraction_support_cannot_underflow_to_zero(
+    tmp_path: Path, declared_payload: dict[str, Any], stage: str
+) -> None:
+    declared_payload["grid"].update(columns=1, rows=1)
+    declared_payload["land_fractions"] = [[5e-324]]
+    if stage == "support":
+        declared_payload["grid"].update(
+            west=0, south=0, longitude_step=0.0001, latitude_step=0.0001
+        )
+        declared_payload["values"] = [[1]]
+    else:
+        declared_payload["values"] = [[5e-324]]
+    layer = write_layer(tmp_path, declared_payload)
+    with pytest.raises(IntakeRefusal, match="hyde_aggregate_precision_loss"):
+        aggregate_layer(layer, layer.grid.bounds)
+
+
+def test_positive_weighted_fraction_cannot_underflow_on_division(
+    tmp_path: Path, declared_payload: dict[str, Any]
+) -> None:
+    declared_payload["values"] = [[0.0002, 0], [None, 0]]
+    declared_payload["land_fractions"] = [[5e-324, 1], [0, 0]]
+    layer = write_layer(tmp_path, declared_payload)
+    with pytest.raises(IntakeRefusal, match="hyde_aggregate_precision_loss"):
+        aggregate_layer(layer, layer.grid.bounds)
+
+
 def test_sum_of_exact_population_cells_cannot_silently_lose_integer_mass(
     tmp_path: Path, declared_payload: dict[str, Any]
 ) -> None:
