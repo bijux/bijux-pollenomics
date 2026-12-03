@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#616](https://github.com/bijux/bijux-pollenomics/pull/616) — Stored LRA parity evidence
+
+Refuse invalid stored parity results and verify comparison values against the adopted local bundle.
+
 ### [#615](https://github.com/bijux/bijux-pollenomics/pull/615) — HYDE NetCDF declaration admission
 
 Refuse overflowing declaration numbers and verify mutated header size and digest before semantic checks.
