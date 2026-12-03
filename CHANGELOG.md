@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#606](https://github.com/bijux/bijux-pollenomics/pull/606) — Typed LRA input identities
+
+Record versioned typed input identities or explicit refusals while preserving historical digests.
+
 ### [#605](https://github.com/bijux/bijux-pollenomics/pull/605) — LandClim temporal archive completeness
 
 Refuse empty LandClim II temporal source windows while preserving valid empty geographic selections.
