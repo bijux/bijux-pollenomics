@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#660](https://github.com/bijux/bijux-pollenomics/pull/660) — Nordic nominal publication correspondence
+
+Verify the preserved and source-locked nominal maps differ only in reader metadata.
+
 ### [#659](https://github.com/bijux/bijux-pollenomics/pull/659) — LandClim uncertainty report custody
 
 Separate current presentation identity from the retained historical authored report.
