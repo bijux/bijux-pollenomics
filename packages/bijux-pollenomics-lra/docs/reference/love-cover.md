@@ -75,3 +75,9 @@ borrowed. Capture is sequential, not atomic, so callers must keep all inputs
 stable during copying. Unsupported objects, masks, DataFrame attrs and dtype
 metadata are refused for snapshot mode. Source identity is not proof of source
 custody or independent ecological validity.
+
+Result bundle writers require an absent or empty destination and refuse an
+existing nonempty directory or destination symlink before writing. Use a new
+directory for each run so retained draws, failure accounting and manifests
+cannot be mixed with a prior result. This preflight is not an atomic or
+concurrent-writer guarantee; keep the destination stable while writing.
