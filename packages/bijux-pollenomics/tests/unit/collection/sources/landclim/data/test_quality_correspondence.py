@@ -64,6 +64,7 @@ def test_quality_coordinates_must_match_the_physical_result_cell(
     write_landclim_ii_zip(
         path,
         [{"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5", "PICEA": "0.12"}],
+        time_window_count=1,
     )
     quality = _quality(tmp_path / "quality.xlsx", "18.5", "60.5")
     with pytest.raises(ValueError, match="quality physical cell differs"):
@@ -78,6 +79,7 @@ def test_decimal_spelling_aliases_preserve_the_same_source_cell(
     write_landclim_ii_zip(
         path,
         [{"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5", "PICEA": "0.12"}],
+        time_window_count=1,
     )
     quality = _quality(tmp_path / "quality.xlsx", "17.5000", "5.95e1")
     features = _project(path, quality, projection)

@@ -46,6 +46,7 @@ def _archive(
                 "PICEA": "0.12",
             }
         ],
+        time_window_count=1,
     )
     with ZipFile(original) as source, ZipFile(result, "w") as target:
         for name in source.namelist():

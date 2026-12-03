@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#605](https://github.com/bijux/bijux-pollenomics/pull/605) — LandClim temporal archive completeness
+
+Refuse empty LandClim II temporal source windows while preserving valid empty geographic selections.
+
 ### [#604](https://github.com/bijux/bijux-pollenomics/pull/604) — LOVE cover draw accounting
 
 Retain failed zero-mass draw status and condition adjusted cover summaries on valid compositions.
