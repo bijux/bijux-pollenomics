@@ -54,8 +54,12 @@ The adapter retains per-cell lexical integrality for this check. The added
 earlier integer-type-only aggregation rule; caller-provided flags are not an
 authenticated statement about source tokens. Decimal and exponent spellings
 receive the same check as integer spellings. Fractional quantities retain
-floating-point semantics, including possible rounding and underflow. These are
-interchange checks and do not qualify a native HYDE source.
+floating-point semantics and can round. The declared-grid adapter refuses
+positive source values and land fractions that
+underflow to zero, as well as source-domain and nodata collisions caused by
+conversion. Other arithmetic can still round or underflow; no general numerical
+error bound is established. These are interchange checks and do not qualify a
+native HYDE source.
 
 ## Documented licence reference
 
