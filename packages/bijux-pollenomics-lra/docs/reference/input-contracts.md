@@ -21,6 +21,12 @@ distance or diameter shape; this does not change the scientific domain of a resu
 GPM parameters are normalized as scalars: singleton array parameters no longer
 produce array-shaped results, and scalar numeric strings may be accepted.
 
+Shared finite scalar validation refuses a nonzero numeric text, Decimal,
+Fraction, or native Python/NumPy scalar that rounds to zero in binary64. True
+zeros and representable subnormals remain valid when the caller's bounds allow
+them. A value already rounded before entry, or an unknown custom float-convertible
+object, cannot establish the original value's zero/nonzero status.
+
 Discrete integer controls, including iteration counts, ring counts and optimizer
 budgets, are validated without first rounding to binary64. Supported integral
 integer, floating-point, decimal, rational and numeric-text forms retain their
