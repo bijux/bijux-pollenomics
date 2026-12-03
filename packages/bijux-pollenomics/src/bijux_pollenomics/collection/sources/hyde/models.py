@@ -44,7 +44,11 @@ class VariableSpec:
 
 @dataclass(frozen=True)
 class DeclaredGridLayer:
-    """Hash-bound internal interchange whose source admission remains unverified."""
+    """Internal grid with an asserted interchange digest and unverified admission.
+
+    Direct construction or replacement cannot authenticate the digest against
+    source bytes. The value correspondence check is internal consistency only.
+    """
 
     interchange_sha256: str
     source_kind: Literal["synthetic_fixture", "pre_normalized_candidate"]
@@ -82,6 +86,20 @@ class DeclaredGridLayer:
             and self.release_claim != "3.5"
         ):
             raise IntakeRefusal("hyde_release_claim_unsupported", self.release_claim)
+        if any(
+            type(cells) is not tuple
+            for cells in (self.values, self.source_values, self.land_fractions)
+        ):
+            raise IntakeRefusal(
+                "hyde_cell_sequence_invalid", "Immutable tuples required"
+            )
+        if (
+            self.nodata_value is not None
+            and finite_number(self.nodata_value, "nodata_value") >= 0
+        ):
+            raise IntakeRefusal(
+                "hyde_nodata_overlaps_valid_domain", str(self.nodata_value)
+            )
         count = self.grid.rows * self.grid.columns
         if not (
             len(self.values)
@@ -90,6 +108,26 @@ class DeclaredGridLayer:
             == count
         ):
             raise IntakeRefusal("hyde_cell_count_mismatch", str(count))
+        for index, (value, source) in enumerate(
+            zip(self.values, self.source_values, strict=True)
+        ):
+            source_number = (
+                None
+                if source is None
+                else finite_number(source, f"source_value[{index}]")
+            )
+            expected = (
+                None
+                if source is None
+                or (self.nodata_value is not None and source == self.nodata_value)
+                else source_number
+            )
+            if (value is None) != (expected is None) or (
+                value is not None
+                and expected is not None
+                and finite_number(value, f"value[{index}]") != expected
+            ):
+                raise IntakeRefusal("hyde_value_source_mismatch", str(index))
         if self.population_integral_cells is not None and (
             type(self.population_integral_cells) is not tuple
             or self.variable.quantity != "population"

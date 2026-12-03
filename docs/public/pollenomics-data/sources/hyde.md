@@ -45,6 +45,16 @@ bounds can be passed to `aggregate_layer` or `compare_layers`; arbitrary numeric
 bounds are still checked strictly and partial-cell transfers are refused. This
 helper does not snap coordinates or establish native HYDE grid semantics.
 
+The declared-grid constructor requires each normalized value to match its parsed
+source value or declared missing sentinel. This is an internal consistency
+check; the cell sequences must be immutable tuples. `load_declared_grid` checks
+its input bytes against the supplied digest,
+but direct construction or replacement can change values, grid or metadata
+without that digest being reverified. Aggregate `source_sha256` repeats the
+input object's digest assertion, and `source_digest_scope` states that
+aggregation does not reverify it. Paired edits to normalized and source values
+can remain consistent without matching those original bytes.
+
 For population grids loaded through the declared-grid adapter, mathematically
 integral JSON values and nodata sentinels must survive float conversion exactly;
 aggregation also refuses a lost integer total across integral source cells.

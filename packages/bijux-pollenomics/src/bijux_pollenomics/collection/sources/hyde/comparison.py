@@ -13,7 +13,10 @@ from .time import TimeSupport
 
 @dataclass(frozen=True)
 class LandUseAggregate:
-    """Both full land support and retained-data denominator accompany each value."""
+    """Land denominators and the input object's asserted source digest accompany each value.
+
+    The digest is not a reauthentication of this object's current content.
+    """
 
     source_sha256: str
     target: Bounds
@@ -30,6 +33,9 @@ class LandUseAggregate:
     observed_cell_count: int
     total: float | None
     value: float | None
+    source_digest_scope: str = field(
+        default="input_digest_asserted_not_reverified_by_aggregation", init=False
+    )
     evidence_role: str = field(default="modeled_comparison_only", init=False)
     public_release_allowed: bool = field(default=False, init=False)
 
