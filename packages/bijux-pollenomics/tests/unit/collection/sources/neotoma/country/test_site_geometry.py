@@ -102,8 +102,14 @@ def test_malformed_recognized_geometries_do_not_supply_source_points(
 def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
     for geography, expected in [
         ('{"type":"Point","coordinates":[1,2]}', (1.0, 2.0, "Point")),
-        ('{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2],[0,0]]]}', (1.0, 1.0, "Polygon")),
-        ('{"type":"MultiPolygon","coordinates":[[[[0,0],[2,0],[2,2],[0,2],[0,0]]]]}', (1.0, 1.0, "MultiPolygon")),
+        (
+            '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2],[0,0]]]}',
+            (1.0, 1.0, "Polygon"),
+        ),
+        (
+            '{"type":"MultiPolygon","coordinates":[[[[0,0],[2,0],[2,2],[0,2],[0,0]]]]}',
+            (1.0, 1.0, "MultiPolygon"),
+        ),
         ('{"type":"LineString","coordinates":[[0,0],[2,2]]}', (1.0, 1.0, "LineString")),
     ]:
         assert neotoma_site_representative_point({"geography": geography}) == expected
