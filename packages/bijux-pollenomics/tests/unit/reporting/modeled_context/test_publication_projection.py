@@ -3,12 +3,19 @@ from __future__ import annotations
 from collections.abc import Mapping
 from copy import deepcopy
 import json
+from pathlib import Path
 from typing import cast
 
 import pytest
 
 from bijux_pollenomics.reporting.context.polygons import build_external_polygon_layer
 from bijux_pollenomics.reporting.map_document.payload import build_map_document_payload
+from bijux_pollenomics.reporting.map_document.static_assets import (
+    write_static_atlas_assets,
+)
+from bijux_pollenomics.reporting.map_document.static_assets.serialization import (
+    decode_chunk_script,
+)
 from bijux_pollenomics.reporting.map_publication import resolve_map_scope_policy
 from bijux_pollenomics.reporting.modeled_context import (
     ModeledContextContractError,
@@ -18,6 +25,9 @@ from bijux_pollenomics.reporting.modeled_context.publication_projection import (
     project_modeled_context_layers,
 )
 from tests.support.repository import REPOSITORY_ROOT
+from tests.unit.reporting.atlas.static_assets.fixtures.layers import (
+    build_polygon_layers,
+)
 
 
 def _repository_layer() -> dict[str, object]:
@@ -130,6 +140,88 @@ def test_noncanonical_no_pollen_status_is_refused_by_all_consumers(
                 escape_html_fn=lambda value: value,
             )
     assert properties["quality_class"] == quality
+
+
+def test_direct_static_writer_refuses_noncanonical_quality(tmp_path: Path) -> None:
+    layers = build_polygon_layers()
+    properties = cast(dict[str, object], _features(layers[0])[0]["properties"])
+    properties.update(
+        dataset_id="937075",
+        quality_class=" no_pollen_data ",
+        reconstruction_values={"Picea": 12},
+        standard_errors={"Picea": 0},
+    )
+    with pytest.raises(ModeledContextContractError, match="quality class"):
+        write_static_atlas_assets(
+            tmp_path,
+            slug="nordic",
+            version="test",
+            point_layers=[],
+            polygon_layers=layers,
+        )
+    assert properties["reconstruction_values"] == {"Picea": 12}
+    assert not list(tmp_path.iterdir())
+
+
+def test_direct_static_writer_projects_unavailable_without_mutating_source(
+    tmp_path: Path,
+) -> None:
+    layers = build_polygon_layers()
+    feature = _features(layers[0])[0]
+    cast(dict[str, object], feature["properties"]).update(
+        dataset_id="937075",
+        quality_class="no_pollen_data",
+        reconstruction_values={"Picea": 12},
+        standard_errors={"Picea": 0},
+    )
+    available = deepcopy(feature)
+    cast(dict[str, object], available["properties"]).update(
+        quality_class="high", reconstruction_values={"Picea": 0}
+    )
+    unrelated = deepcopy(feature)
+    cast(dict[str, object], unrelated["properties"]).update(dataset_id="other")
+    _features(layers[0]).extend([available, unrelated])
+    original = deepcopy(layers)
+    assets = write_static_atlas_assets(
+        tmp_path, slug="nordic", version="test", point_layers=[], polygon_layers=layers
+    )
+    node_path = next(
+        path for path in assets.asset_paths if ".atlas-nodes." in path.name
+    )
+    script = node_path.read_bytes()
+    envelope = json.loads(script.decode().split(".push(", 1)[1][:-3])
+    payload = decode_chunk_script(
+        script,
+        expected_asset_key=envelope["asset_key"],
+        expected_payload_sha256=envelope["payload_sha256"],
+        expected_payload_encoding=envelope["payload_encoding"],
+    )
+    rows = cast(list[dict[str, object]], payload["features"])
+    assert cast(dict[str, object], rows[0]["properties"])["reconstruction_values"] == {
+        "Picea": None
+    }
+    assert cast(dict[str, object], rows[1]["properties"])["reconstruction_values"] == {
+        "Picea": 0
+    }
+    assert cast(dict[str, object], rows[2]["properties"])["reconstruction_values"] == {
+        "Picea": 12
+    }
+    assert layers == original
+    projected = project_modeled_context_layers(layers)
+    assert project_modeled_context_layers(projected) == projected
+    second_root = tmp_path / "preprojected"
+    second_root.mkdir()
+    second = write_static_atlas_assets(
+        second_root,
+        slug="nordic",
+        version="test",
+        point_layers=[],
+        polygon_layers=projected,
+    )
+    assert assets.manifest == second.manifest
+    assert [path.read_bytes() for path in assets.asset_paths] == [
+        path.read_bytes() for path in second.asset_paths
+    ]
 
 
 def test_canonical_roundtrip_preserves_native_and_published_manifest() -> None:
