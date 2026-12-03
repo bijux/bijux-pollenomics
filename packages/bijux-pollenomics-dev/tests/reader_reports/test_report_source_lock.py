@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -17,6 +18,38 @@ from bijux_pollenomics_dev.lra_validation.native_reference import (
 )
 
 ROOT = Path(__file__).resolve().parents[4]
+
+
+def test_krageholm_development_record_and_retained_sidecars_are_pinned() -> None:
+    directory = Path(
+        "reports/science/pollen-reconstruction/krageholm-regional-coupled/"
+        "nonnegative-cover"
+    )
+    names = (
+        "development-result.json",
+        "matched-scores.json",
+        "all-window-uncertainty-protocol.json",
+        "independent-verification.json",
+        "installed-verification.json",
+    )
+    lock = json.loads((ROOT / "reports/source-lock.json").read_text())
+    for name in names:
+        relative = directory / name
+        digest = hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        assert lock["sources"][relative.as_posix()] == digest
+    record = json.loads((ROOT / directory / names[0]).read_text())
+    sidecars = (
+        record["nominal_scores"],
+        record["uncertainty"]["protocol"],
+        record["independent_verification"],
+        record["installed_verification"],
+    )
+    for entry, name in zip(sidecars, names[1:], strict=True):
+        relative = directory / name
+        content = (ROOT / relative).read_bytes()
+        assert entry["path"] == relative.as_posix()
+        assert entry["bytes"] == len(content)
+        assert entry["sha256"] == hashlib.sha256(content).hexdigest()
 
 
 @pytest.fixture
