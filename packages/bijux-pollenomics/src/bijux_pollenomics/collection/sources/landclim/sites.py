@@ -168,11 +168,23 @@ def landclim_i_site_records(
 ) -> list[ContextPointRecord]:
     """Parse the LandClim I site metadata sheet into context points."""
     rows = read_landclim_i_site_rows(path)
+    boundary_label = "No. of dates for model (*incl. top)"
+    boundaries = [
+        index
+        for index, value in enumerate(rows[0])
+        if index > 7 and clean_optional_text(value) == boundary_label
+    ]
+    if len(boundaries) > 1:
+        raise ValueError("LandClim I site window boundary is ambiguous")
     time_windows = [
         clean_optional_text(value).replace(" cal ", " ")
-        for value in rows[1][7:]
-        if clean_optional_text(value)
+        for value in rows[1][7 : boundaries[0] if boundaries else None]
     ]
+    if boundaries:
+        time_windows.extend([""] * (boundaries[0] - 7 - len(time_windows)))
+    else:
+        while time_windows and not time_windows[-1]:
+            time_windows.pop()
     records: list[ContextPointRecord] = []
     for row in rows[2:]:
         if len(row) < 8 or not clean_optional_text(row[1]):
@@ -193,11 +205,16 @@ def landclim_i_site_records(
         )
         if not country:
             continue
-        available_windows = [
-            time_windows[index]
-            for index, marker in enumerate(row[7 : 7 + len(time_windows)])
-            if index < len(time_windows) and clean_optional_text(marker)
-        ]
+        available_windows = []
+        for label, marker in zip(
+            time_windows, row[7 : 7 + len(time_windows)], strict=False
+        ):
+            if clean_optional_text(marker):
+                if not label:
+                    raise ValueError(
+                        f"LandClim I site {row[1]} has an unlabeled time window"
+                    )
+                available_windows.append(label)
         time_interval = landclim_time_windows_interval(available_windows)
         site_name = clean_optional_text(row[1])
         popup_rows = [
@@ -206,8 +223,7 @@ def landclim_i_site_records(
             ("Country", country),
         ]
         basin_windows = []
-        for column, raw_label in enumerate(rows[1][7:], start=7):
-            label = clean_optional_text(raw_label).replace(" cal ", " ")
+        for column, label in enumerate(time_windows, start=7):
             if not label:
                 continue
             code = row[column] if column < len(row) else ""
