@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 import re
 
 import numpy as np
@@ -77,6 +78,10 @@ def joint_aliquot_covariance(
     shared across every result. Count/PPE cross terms are declared zero.
     Positive corrected counts must remain positive after closure; a taxon
     cannot disappear solely through numerical underflow.
+    Vanished nonzero count derivatives are retried with division first and
+    refused if that evaluation cannot represent the derivative.
+    A closure diagonal rounded to zero is recovered from the other positive
+    shares when they remain representable.
     No chronology probability, site bootstrap or interval calibration is fitted.
     """
     if (
@@ -224,7 +229,23 @@ def joint_aliquot_covariance(
                     "Joint aliquot positive cover is not representable"
                 )
             B = np.eye(size) - q[:, None]
-            derivative = B * a[None, :] / W
+            for axis in range(size):
+                if B[axis, axis] == 0:
+                    B[axis, axis] = math.fsum(
+                        float(q[other]) for other in range(size) if other != axis
+                    )
+            product = B * a[None, :]
+            derivative = product / W
+            vanished = (B != 0) & (derivative == 0)
+            if np.any(vanished):
+                retried = B * (a[None, :] / W)
+                if np.any(~np.isfinite(retried[vanished])) or np.any(
+                    retried[vanished] == 0
+                ):
+                    raise ValidationError(
+                        "Joint aliquot count derivative is not representable"
+                    )
+                derivative[vanished] = retried[vanished]
         cover[sl] = q
         with np.errstate(
             over="ignore", under="ignore", divide="ignore", invalid="ignore"

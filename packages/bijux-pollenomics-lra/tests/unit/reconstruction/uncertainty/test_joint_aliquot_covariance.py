@@ -1,6 +1,7 @@
 """Shared native sample support and conditional multinomial derivative contracts."""
 
 from dataclasses import replace
+from decimal import Decimal, localcontext
 from typing import cast
 import warnings
 
@@ -116,10 +117,91 @@ def test_positive_count_cannot_disappear_during_aliquot_closure() -> None:
 
 
 def test_zero_counts_and_representable_subnormal_cover_are_preserved() -> None:
-    absent = evaluate((sample(counts=(0, 1)),), (result(k=(1e308, 1e-16)),))
+    absent = evaluate((sample(counts=(0, 1)),), (result(),))
     assert absent.cover[0] == 0
     small = evaluate((sample(counts=(1, 1)),), (result(k=(1e300, 1e-10)),))
     assert 0 < small.cover[0] < np.finfo(float).tiny
+
+
+def test_zero_count_still_refuses_unrepresentable_count_derivative() -> None:
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        evaluate((sample(counts=(0, 1)),), (result(k=(1e308, 1e-16)),))
+
+
+def test_aliquot_derivative_preserves_representable_small_cross_term() -> None:
+    count = 2**52
+    out = api.joint_aliquot_covariance(
+        (sample(counts=(1, count)),),
+        (result(k=(1.7e308, 1.7e308)),),
+        parameter_ids=AXIS,
+        ppe=np.ones(2),
+        ppe_covariance=np.zeros((2, 2)),
+        assume_distinct_aliquot_count_independence=True,
+        assume_count_ppe_independence=True,
+    )
+    with localcontext() as context:
+        context.prec = 80
+        reference = float(-Decimal(1) / Decimal(1 + count) ** 2)
+    assert reference != 0
+    assert out.count_jacobian[0, 1] == pytest.approx(reference, rel=1e-12, abs=0)
+
+
+def test_aliquot_refuses_unrepresentable_vanished_derivative_product() -> None:
+    axis = ("a", "b", "c")
+    observation = api.AliquotCountInput(
+        "sample", 1, 2, 1, "a" * 64, axis, np.array([1, 1, 0]), np.ones(3, dtype=bool)
+    )
+    response = api.AliquotResultInput(
+        "result", ("sample",), axis, np.array([1e30, 1.0, 1e308])
+    )
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        api.joint_aliquot_covariance(
+            (observation,),
+            (response,),
+            parameter_ids=axis,
+            ppe=np.ones(3),
+            ppe_covariance=np.zeros((3, 3)),
+            assume_distinct_aliquot_count_independence=True,
+            assume_count_ppe_independence=True,
+        )
+
+
+def test_aliquot_refuses_derivative_lost_in_final_division() -> None:
+    axis = ("a", "b", "c")
+    observation = api.AliquotCountInput(
+        "sample", 1, 2, 1, "a" * 64, axis, np.array([1, 1, 0]), np.ones(3, dtype=bool)
+    )
+    response = api.AliquotResultInput(
+        "result", ("sample",), axis, np.array([1e10, 1e-300, 1.0])
+    )
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        api.joint_aliquot_covariance(
+            (observation,),
+            (response,),
+            parameter_ids=axis,
+            ppe=np.ones(3),
+            ppe_covariance=np.zeros((3, 3)),
+            assume_distinct_aliquot_count_independence=True,
+            assume_count_ppe_independence=True,
+        )
+
+
+def test_aliquot_derivative_preserves_small_diagonal_after_closure_rounding() -> None:
+    out = api.joint_aliquot_covariance(
+        (sample(counts=(1, 1)),),
+        (result(k=(1e30, 1.0)),),
+        parameter_ids=AXIS,
+        ppe=np.ones(2),
+        ppe_covariance=np.zeros((2, 2)),
+        assume_distinct_aliquot_count_independence=True,
+        assume_count_ppe_independence=True,
+    )
+    with localcontext() as context:
+        context.prec = 80
+        small = Decimal(1) / Decimal.from_float(1e30)
+        expected = float(small / (small + 1) ** 2)
+    assert out.count_jacobian[1, 1] == pytest.approx(expected, rel=1e-12, abs=0)
+    assert out.ppe_jacobian[1, 1] == pytest.approx(-expected, rel=1e-12, abs=0)
 
 
 def test_reused_sample_identical_response_zero_contrast() -> None:
