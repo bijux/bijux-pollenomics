@@ -135,3 +135,121 @@ def test_source_masks_are_checked_before_numeric_or_measurement_coercion(
             np.testing.assert_array_equal(
                 getattr(actual, name), getattr(expected, name)
             )
+
+
+def test_positive_draw_cover_that_rounds_to_zero_refuses_the_joint_result() -> None:
+    counts = np.ones((2, 2))
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.broadcast_to(counts, (2, 2, 2))
+    ppe = np.array([[1.0, 1.0], [1e200, 1e-200]])
+    with pytest.raises(ValidationError, match="positive.*cover") as error:
+        joint_site_cover_draws(
+            counts,
+            np.ones_like(counts),
+            indices,
+            draws,
+            ppe,
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
+    assert error.value.reason_code == "joint_draw_positive_support_unresolved"
+
+
+def test_zero_count_in_selected_sites_remains_a_true_zero() -> None:
+    counts = np.ones((2, 2))
+    indices = np.zeros((2, 2), dtype=int)
+    draws = np.tile([[0, 2], [1, 1]], (2, 1, 1))
+    result = joint_site_cover_draws(
+        counts,
+        np.ones_like(counts),
+        indices,
+        draws,
+        np.ones((2, 2)),
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    np.testing.assert_array_equal(result.cover_draws[:, 0], 0)
+
+
+def test_smallest_subnormal_cover_remains_admitted() -> None:
+    counts = np.ones((2, 2))
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.broadcast_to(counts, (2, 2, 2))
+    deposition = np.tile([4e15, 1.0], (2, 1))
+    ppe = np.tile([1e308, 1.0], (2, 1))
+    result = joint_site_cover_draws(
+        counts,
+        deposition,
+        indices,
+        draws,
+        ppe,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    np.testing.assert_array_equal(result.cover_draws[:, 0], np.nextafter(0.0, 1.0))
+
+
+def test_positive_draw_mean_that_rounds_to_zero_refuses_the_joint_result() -> None:
+    counts = np.ones((2, 2))
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.array([[[1, 1], [1, 1]], [[0, 2], [0, 2]]])
+    deposition = np.tile([4e15, 1.0], (2, 1))
+    ppe = np.tile([1e308, 1.0], (2, 1))
+    with pytest.raises(ValidationError, match="positive.*mean") as error:
+        joint_site_cover_draws(
+            counts,
+            deposition,
+            indices,
+            draws,
+            ppe,
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
+    assert error.value.reason_code == "joint_draw_positive_support_unresolved"
+
+
+def test_distinct_draws_with_zero_rounded_variance_refuse_result() -> None:
+    counts = np.ones((2, 2))
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.broadcast_to(counts, (2, 2, 2))
+    ppe = np.array([[1e200, 1.0], [5e199, 1.0]])
+    with pytest.raises(ValidationError, match="distinct.*variance") as error:
+        joint_site_cover_draws(
+            counts,
+            np.ones_like(counts),
+            indices,
+            draws,
+            ppe,
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
+    assert error.value.reason_code == "joint_draw_variance_unresolved"
+
+
+def test_identical_draws_remain_valid_zero_variance() -> None:
+    counts = np.ones((2, 2))
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.broadcast_to(counts, (2, 2, 2))
+    ppe = np.tile([1e200, 1.0], (2, 1))
+    result = joint_site_cover_draws(
+        counts,
+        np.ones_like(counts),
+        indices,
+        draws,
+        ppe,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    assert result.covariance[0, 0] == 0
+    assert result.standard_error[0] == 0
+
+
+def test_nonzero_subnormal_variance_remains_admitted() -> None:
+    counts = np.ones((2, 2))
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.broadcast_to(counts, (2, 2, 2))
+    ppe = np.array([[1e162, 1.0], [2e161, 1.0]])
+    result = joint_site_cover_draws(
+        counts,
+        np.ones_like(counts),
+        indices,
+        draws,
+        ppe,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    assert 0 < result.covariance[0, 0] < np.finfo(float).tiny
+    assert result.standard_error[0] > 0

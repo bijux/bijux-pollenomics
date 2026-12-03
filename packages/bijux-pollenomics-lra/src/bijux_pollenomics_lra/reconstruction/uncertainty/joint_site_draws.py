@@ -63,6 +63,11 @@ def _closed_joint_draws(
         closed.sum(axis=1), 1, rtol=0, atol=tolerance
     ):
         raise ValidationError("Joint REVEALS corrected draw is numerically unresolved")
+    if np.any(np.any(sampled_counts > 0, axis=1) & (closed == 0)):
+        raise ValidationError(
+            "Joint REVEALS positive-count cover rounded to zero",
+            reason_code="joint_draw_positive_support_unresolved",
+        )
     return np.asarray(closed)
 
 
@@ -82,7 +87,11 @@ def joint_site_cover_draws(
     count draw twice. One PPE vector is shared across all sites in a replicate.
     The producer of draws owns their stochastic model and provenance; this
     calculation neither infers a random seed nor treats site rows as independent
-    when the same site was selected twice.
+    when the same site was selected twice. If any positive-count taxon closes
+    to zero in any replicate, the entire result is refused. Exact zero-count taxa
+    remain valid. A positive draw mean or a variance of distinct draw values
+    that rounds to zero is also refused; nonzero floating-point results do not
+    certify their precision.
     """
     for value, name in (
         (counts, "counts"),
@@ -155,7 +164,17 @@ def joint_site_cover_draws(
     rows = np.arange(indices.shape[0])[:, None]
     closed = _closed_joint_draws(sampled[rows, indices], k[indices], ppe)
     mean = closed.mean(axis=0)
+    if np.any(np.any(closed > 0, axis=0) & (mean == 0)):
+        raise ValidationError(
+            "Joint REVEALS positive draw mean rounded to zero",
+            reason_code="joint_draw_positive_support_unresolved",
+        )
     covariance = np.cov(closed, rowvar=False, ddof=1)
+    if np.any(np.any(closed != closed[0], axis=0) & (np.diag(covariance) == 0)):
+        raise ValidationError(
+            "Joint REVEALS distinct draw variance rounded to zero",
+            reason_code="joint_draw_variance_unresolved",
+        )
     standard_error = np.sqrt(np.maximum(np.diag(covariance), 0))
     for value in (closed, mean, covariance, standard_error):
         value.setflags(write=False)
