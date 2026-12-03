@@ -5,6 +5,22 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
+from .values import _nonzero_underflow
+
+
+def _marquer_numeric_values(headers: list[str], row: list[str]) -> dict[str, float]:
+    """Refuse numeric source values lost to zero while retaining missing cells."""
+    from . import _numeric_values, clean_optional_text, parse_float
+
+    for index in range(1, min(len(headers), len(row))):
+        variable = clean_optional_text(headers[index])
+        token = clean_optional_text(row[index])
+        if variable and _nonzero_underflow(token, parse_float(token)):
+            raise ValueError(
+                f"Marquer workbook numeric underflow for {row[0]}: {variable}"
+            )
+    return _numeric_values(headers, row, start_index=1)
+
 
 def _merge_marquer_time_windows(
     features: dict[tuple[str, str, str], dict[str, object]],
@@ -16,7 +32,6 @@ def _merge_marquer_time_windows(
     from . import (
         _MARQUER_GRID_WINDOW_PATTERN,
         _marquer_cell_geometries,
-        _numeric_values,
         _polygon_center,
         _properties,
         _require_uncertainty_pair,
@@ -72,7 +87,7 @@ def _merge_marquer_time_windows(
                     "beyond declared headers"
                 )
     standard_errors = {
-        clean_optional_text(row[0]): _numeric_values(headers, row, start_index=1)
+        clean_optional_text(row[0]): _marquer_numeric_values(headers, row)
         for row in error_rows[1:]
         if row and clean_optional_text(row[0])
     }
@@ -96,7 +111,7 @@ def _merge_marquer_time_windows(
         )
         if not country:
             continue
-        estimates = _numeric_values(headers, row, start_index=1)
+        estimates = _marquer_numeric_values(headers, row)
         if not estimates:
             continue
         cell_id = f"GC{match.group('cell')}"

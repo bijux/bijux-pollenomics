@@ -18,6 +18,14 @@ def _numeric_values(
     }
 
 
+def _nonzero_underflow(token: str, value: float | None) -> bool:
+    """Detect a parsed zero with a nonzero decimal mantissa before float conversion."""
+    mantissa = token.lower().split("e", 1)[0]
+    return value == 0 and any(
+        digit.isdecimal() and int(digit) != 0 for digit in mantissa
+    )
+
+
 def _numeric_mapping(
     row: Mapping[str, object], *, excluded: set[str]
 ) -> dict[str, float]:
@@ -49,10 +57,7 @@ def _required_numeric_mapping(
     for variable in variables:
         token = clean_optional_text(row.get(variable))
         value = parse_float(token)
-        mantissa = token.lower().split("e", 1)[0]
-        underflow = value == 0 and any(
-            digit.isdecimal() and int(digit) != 0 for digit in mantissa
-        )
+        underflow = _nonzero_underflow(token, value)
         if (
             value is None
             or not math.isfinite(value)
