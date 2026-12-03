@@ -57,19 +57,31 @@ def homogeneous_vertices(
     binds a_i=PPE_i*sum_r(K_ri*terrestrial_fraction_r), fixed b_i, and their
     common units and taxon order. Each ring has the same local cover.
     Common coefficient scaling leaves pollen fractions and cover unchanged.
+    A positive coefficient lost to zero in scaling, or positive vertex support
+    lost to zero in division, is refused; nonzero values are not a certificate
+    of numerical precision.
     """
     a = vector(local_coefficients, "local_coefficients", positive=True).copy()
     b = vector(regional_deposition, "regional_deposition", nonnegative=True).copy()
     if a.shape != b.shape:
         raise ValidationError("Local and regional coefficients must match taxa")
     scale = max(float(a.max()), float(b.max()))
-    a /= scale
-    b /= scale
+    positive_regional = b > 0
+    with np.errstate(under="ignore"):
+        a /= scale
+        b /= scale
     if np.any(a <= 0):
         raise ValidationError("Local coefficients underflow under common scaling")
+    if np.any(positive_regional & (b == 0)):
+        raise ValidationError("Regional coefficients underflow under common scaling")
     background = float(b.sum())
     d = a + background
-    y = (np.diag(a) + b[:, None]) / d[None, :]
+    with np.errstate(under="ignore"):
+        y = (np.diag(a) + b[:, None]) / d[None, :]
+    if np.any(np.diag(y) == 0) or any(
+        np.any(y[index] == 0) for index in np.flatnonzero(positive_regional)
+    ):
+        raise ValidationError("Positive homogeneous vertex support rounded to zero")
     if (
         not np.isfinite(d).all()
         or np.any(d <= 0)
