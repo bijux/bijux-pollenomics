@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#621](https://github.com/bijux/bijux-pollenomics/pull/621) — Retained reader source correspondence
+
+Recognize the pinned workspace metadata change while reconstructing the captured historical reader.
+
 ### [#620](https://github.com/bijux/bijux-pollenomics/pull/620) — Fieldwork temporal support
 
 Distinguish declared site spans from admitted occurrence dates while retaining source-specific caveats.
