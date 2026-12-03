@@ -15,7 +15,7 @@ from bijux_pollenomics.reporting.adna.country_outputs.service import (
 pytestmark = pytest.mark.generated_artifacts
 
 
-def test_denmark_keeps_caveated_aurochs_chronology_out_of_domesticated_scope() -> None:
+def test_denmark_retains_aurochs_sample_chronology_as_wild_context() -> None:
     bundle = build_country_animal_output_bundle(
         data_root=repository_data_root(__file__),
         country="Denmark",
@@ -75,4 +75,4 @@ def test_denmark_keeps_caveated_aurochs_chronology_out_of_domesticated_scope() -
         if row["species_latin_name"] == "Bos taurus"
         and row["animal_scope"] == "domesticated_core"
     ]
-    assert all(row["oldest_signal_bp"] != 8173 for row in domesticated)
+    assert domesticated == []
