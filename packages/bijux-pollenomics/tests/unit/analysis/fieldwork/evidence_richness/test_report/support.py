@@ -147,10 +147,18 @@ def _raa_feature(
 
 
 def _admit_raa_density_fixture(root: Path, *, heritage_site_count: int) -> None:
-    raw_features = [
+    """Generate governed synthetic cells from their actual member locations."""
+    from tests.support.context_data.raa import geometry, write_authority_fixture
+
+    if heritage_site_count != 15:
+        raise ValueError("This fixture defines twelve Alpha and three Gamma sites")
+    features = [
         {
             "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [14.0, 57.0]},
+            "geometry": {
+                "type": "Point",
+                "coordinates": [14.1, 57.1] if ordinal < 12 else [16.1, 60.1],
+            },
             "properties": {
                 "lamningsnummer": f"synthetic-heritage-{ordinal}",
                 "antikvariskbedomningtyp_namn": "Fornlämning",
@@ -158,38 +166,24 @@ def _admit_raa_density_fixture(root: Path, *, heritage_site_count: int) -> None:
         }
         for ordinal in range(heritage_site_count)
     ]
-    _write_json(
-        root / "raa" / "raw" / "publicerade_lamningar_centrumpunkt.geojson",
-        {
+    write_authority_fixture(
+        root,
+        source={
             "type": "FeatureCollection",
-            "features": raw_features,
-            "numberMatched": heritage_site_count,
+            "features": features,
+            "numberMatched": len(features),
         },
-    )
-    _write_json(
-        root / "raa" / "raw" / "publicerade_lamningar_centrumpunkt_summary.json",
-        {
-            "number_matched": heritage_site_count,
-            "identified_feature_count": heritage_site_count,
-            "heritage_or_possible_site_count": heritage_site_count,
-            "archived_feature_count": heritage_site_count,
-            "heritage_site_count": heritage_site_count,
+        boundary={
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {"ADM0_A3": "SWE"},
+                    "geometry": geometry(13, 56, 18, 62),
+                }
+            ],
         },
-    )
-    _write_json(
-        root / "raa" / "normalized" / "sweden_archaeology_layer.json",
-        {
-            "counts": {
-                "fornlamning": heritage_site_count,
-                "all_published_sites": heritage_site_count,
-                "fornlamning_or_possible": heritage_site_count,
-            },
-            "density_feature_count": 2,
-        },
-    )
-    _write_json(
-        root / "raa" / "review" / "spatiotemporal_review.json",
-        {"release_status": "accepted", "reviewer_id": "test-reviewer"},
+        reviewer_id="test-reviewer",
     )
 
 
