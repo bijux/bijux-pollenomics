@@ -39,10 +39,10 @@ For passing numeric cases, newly generated live-oracle reports record
 no finite pairs, the maximum is `null`; matching nonfinite positions can still
 pass their own comparison. Earlier retained reports used `0.0` in that situation
 and remain unchanged historical evidence rather than a measured zero residual.
-A finite input pair does not guarantee a finite binary64 difference: extreme
-values can overflow the subtraction. The reference evidence validator refuses
-nonfinite residual metadata; the runner itself can still emit it in that edge
-case.
+A finite input pair does not guarantee a finite binary64 difference. If the
+absolute difference overflows binary64, the runner marks that case as failed
+instead of publishing a nonfinite residual. The reference evidence validator
+also refuses nonfinite residual metadata.
 
 The shared R-vector reader uses pandas for lexical validation. It separately
 refuses integer-form tokens without a decimal point or exponent outside the

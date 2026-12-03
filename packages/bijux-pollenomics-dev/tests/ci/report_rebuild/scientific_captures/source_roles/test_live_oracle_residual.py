@@ -74,6 +74,7 @@ def test_receipt_discloses_changed_reporting_and_no_historical_execution(
         root, {"path": subject.RUNNER, **identity}, logical, capsule
     )
     assert role["current_zero_finite_pair_reporting_changed"] is True
+    assert role["current_unrepresentable_finite_residual_refused"] is True
     assert role["historical_execution_performed_by_reconstruction"] is False
     assert role["historical_outputs_regenerated"] is False
     target.write_bytes(new + b"# extra\n")
