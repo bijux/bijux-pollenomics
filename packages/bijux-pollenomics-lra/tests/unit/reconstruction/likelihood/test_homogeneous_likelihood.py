@@ -270,3 +270,41 @@ def test_inactive_coefficient_preserves_common_deposition_units(scale: float) ->
     np.testing.assert_allclose(fit.cover, [0.0, 2 / 3, 1 / 3], rtol=0, atol=1e-15)
     assert fit.converged and fit.exact_composition_fit and fit.steps == 0
     assert fit.vertex_condition_number == 1
+
+
+def test_positive_regional_source_lost_in_common_scaling_is_refused() -> None:
+    from fractions import Fraction
+
+    local = [1e308, 1e-15]
+    regional = [1e-16, 0.0]
+    b = Fraction.from_float(regional[0])
+    a = Fraction.from_float(local[1])
+    assert float(b / (a + b)) == pytest.approx(1 / 11)
+    with (
+        np.errstate(under="raise"),
+        pytest.raises(ValidationError, match="Regional.*underflow"),
+    ):
+        homogeneous_vertices(local, regional)
+
+
+def test_zero_regional_and_positive_scaled_subnormal_remain_admitted() -> None:
+    y, _ = homogeneous_vertices([1.0, 1e-320], [1e-320, 0.0])
+    assert np.isfinite(y).all()
+    np.testing.assert_allclose(y.sum(axis=0), 1.0)
+
+
+def test_positive_vertex_support_lost_during_division_is_refused() -> None:
+    smallest = np.nextafter(0.0, 1.0)
+    with (
+        np.errstate(under="raise"),
+        pytest.raises(ValidationError, match="Positive.*vertex"),
+    ):
+        homogeneous_vertices([1.0, 1.0], [smallest, 1.0])
+
+
+def test_vertex_accepts_true_zero_and_smallest_positive_support() -> None:
+    smallest = np.nextafter(0.0, 1.0)
+    y, _ = homogeneous_vertices([1.0, 1.0], [0.0, 1.0])
+    assert y[0, 1] == 0
+    y, _ = homogeneous_vertices([1.0, 1.0], [smallest, 0.0])
+    assert y[0, 1] == smallest
