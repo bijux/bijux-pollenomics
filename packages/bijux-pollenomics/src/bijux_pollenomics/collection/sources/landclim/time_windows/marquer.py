@@ -10,7 +10,12 @@ from .values import _nonzero_underflow
 
 
 def _marquer_numeric_values(headers: list[str], row: list[str]) -> dict[str, float]:
-    """Retain declared missing cells and refuse malformed source numerics."""
+    """Keep legacy optional-text omissions and refuse malformed numeric tokens.
+
+    The shared normalizer omits blank, ``null`` and ``None`` text; ``No data``
+    is also omitted by the existing numeric parser. These are parser behaviors,
+    not claims that each spelling has a native workbook meaning.
+    """
     from . import _numeric_values, clean_optional_text, parse_float
 
     for index in range(1, min(len(headers), len(row))):

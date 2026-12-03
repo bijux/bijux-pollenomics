@@ -39,7 +39,9 @@ def _read(path: Path, mean: str, error: str, *, latitude: str = "59.5") -> dict:
     return features
 
 
-@pytest.mark.parametrize("token", ["bad-value", "n/a", "NaN", "Infinity"])
+@pytest.mark.parametrize(
+    "token", ["bad-value", "n/a", "NaN", "Infinity", "NULL", "none"]
+)
 @pytest.mark.parametrize("kind", ["mean", "error", "both"])
 def test_bad_selected_token_refuses_without_replacing_prior_features(
     tmp_path: Path, token: str, kind: str
@@ -50,8 +52,12 @@ def test_bad_selected_token_refuses_without_replacing_prior_features(
         _read(tmp_path / "source.xlsx", mean, error)
 
 
-@pytest.mark.parametrize("token", ["", "No data", "  No data  "])
-def test_declared_missing_tokens_remain_omitted(tmp_path: Path, token: str) -> None:
+@pytest.mark.parametrize(
+    "token", ["", "No data", "  No data  ", "null", "None", " null ", " None "]
+)
+def test_legacy_optional_text_omissions_remain_omitted(
+    tmp_path: Path, token: str
+) -> None:
     features = _read(tmp_path / "source.xlsx", token, token)
     properties = features[("900966", "GC1", "0-100 BP")]["properties"]
     assert properties["reconstruction_values"] == {"Pinus": 0.75}
