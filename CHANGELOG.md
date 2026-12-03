@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#625](https://github.com/bijux/bijux-pollenomics/pull/625) — SEAD fractional chronology values
+
+Preserve distinguishable fractional ages for the existing SEAD chronology refusal policy.
+
 ### [#624](https://github.com/bijux/bijux-pollenomics/pull/624) — LRA reference vector numeric admission
 
 Guard integer-form bounds and implicit infinity when reading retained reference vectors.
