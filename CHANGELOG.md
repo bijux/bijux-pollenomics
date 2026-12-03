@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#679](https://github.com/bijux/bijux-pollenomics/pull/679) — Neotoma archive part integrity
+
+Test missing, swapped and reordered raw archive-part refusals.
+
 ### [#678](https://github.com/bijux/bijux-pollenomics/pull/678) — LandClim window column alignment
 
 Keep source time-window markers and basin labels aligned to their workbook columns.
