@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#674](https://github.com/bijux/bijux-pollenomics/pull/674) — HYDE provider date evidence
+
+Distinguish dataset update dates from DataCite registry update timestamps.
+
 ### [#673](https://github.com/bijux/bijux-pollenomics/pull/673) — LandClim site sequence bounds
 
 Admit site-sequence BP bounds from exact source decimals and preserve their labels.
