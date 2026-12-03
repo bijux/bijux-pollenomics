@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#677](https://github.com/bijux/bijux-pollenomics/pull/677) — LandClim basin type windows
+
+Show basin-type source codes with their respective LandClim I windows.
+
 ### [#676](https://github.com/bijux/bijux-pollenomics/pull/676) — Animal chronology source admission
 
 Isolate chronology admission policy and declare its producer dependency.
