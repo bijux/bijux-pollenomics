@@ -30,6 +30,7 @@ from .reconciliation import (
 )
 
 _RECONCILIATION_STATUSES = ("exact", "complementary", "conflict")
+# Additional observed refusal statuses are counted without changing historical zero keys.
 _COORDINATE_EVIDENCE_STATUSES = (
     "admitted",
     "missing",

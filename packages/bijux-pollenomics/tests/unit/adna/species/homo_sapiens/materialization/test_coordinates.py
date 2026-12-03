@@ -28,6 +28,15 @@ def test_zero_coordinates_remain_admitted_zero_values() -> None:
         ("nan", "18", "non_finite"),
         ("91", "18", "out_of_range"),
         ("59", "181", "out_of_range"),
+        ("90.00000000000000001", "18", "out_of_range"),
+        ("-90.00000000000000001", "18", "out_of_range"),
+        ("59", "180.00000000000000001", "out_of_range"),
+        ("59", "-180.00000000000000001", "out_of_range"),
+        ("1e-999", "18", "precision_loss"),
+        ("1e-999999999999999999999", "18", "precision_loss"),
+        ("0١e-999999999999999999999", "18", "precision_loss"),
+        ("0１e-999999999999999999999", "18", "precision_loss"),
+        ("59", "-1e-999", "precision_loss"),
     ],
 )
 def test_unusable_coordinate_tokens_are_preserved_without_fabricated_points(
@@ -43,3 +52,20 @@ def test_unusable_coordinate_tokens_are_preserved_without_fabricated_points(
     assert evidence.latitude_raw == latitude_raw
     assert evidence.longitude_raw == longitude_raw
     assert not evidence.admitted
+
+
+@pytest.mark.parametrize(
+    ("latitude", "longitude"),
+    [
+        ("90", "180"),
+        ("-90", "-180"),
+        ("0e-999", "-0.0"),
+        ("0e-999999999999999999999", "18"),
+        ("٠e-999999999999999999999", "18"),
+        ("1e-323", "18"),
+    ],
+)
+def test_exact_limits_and_true_zero_remain_admitted(
+    latitude: str, longitude: str
+) -> None:
+    assert parse_aadr_coordinates(latitude, longitude).status == "admitted"

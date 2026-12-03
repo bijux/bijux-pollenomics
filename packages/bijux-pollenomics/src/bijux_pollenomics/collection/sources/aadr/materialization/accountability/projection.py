@@ -39,6 +39,7 @@ from .political_entities import (
 )
 from .validation import validate_aadr_source_accountability_receipt
 
+# Additional observed refusal statuses are counted without changing historical zero keys.
 _COORDINATE_EVIDENCE_STATUSES = (
     "admitted",
     "missing",

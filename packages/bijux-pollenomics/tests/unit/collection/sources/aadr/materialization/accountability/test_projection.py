@@ -36,6 +36,24 @@ def _partitions(receipt: dict[str, object]) -> dict[str, dict[str, object]]:
     }
 
 
+def test_underflow_coordinate_is_visible_as_refused_in_country_accountability(
+    tmp_path: Path,
+) -> None:
+    table = source_table(
+        tmp_path,
+        "ho",
+        (("ID-1", "Sweden", "Direct", "100", "10", "", "1e-999", "18", "source"),),
+    )
+    receipt = build_aadr_source_accountability_receipt(
+        reconcile_aadr_panels((table,)), release_manifest=release_manifest_identity()
+    )
+    review = cast(dict[str, object], _partitions(receipt)["SE"]["coordinate_review"])
+    counts = cast(dict[str, int], review["source_parse_status_counts"])
+    assert counts["precision_loss"] == 1
+    assert review["map_admitted"] is False
+    validate_aadr_source_accountability_receipt(receipt)
+
+
 def test_receipt_reconciles_every_row_id_and_country_disposition(
     tmp_path: Path,
 ) -> None:

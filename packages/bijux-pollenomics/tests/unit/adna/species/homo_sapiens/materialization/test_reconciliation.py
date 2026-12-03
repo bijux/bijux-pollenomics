@@ -1,6 +1,9 @@
 """Adversarial AADR panel-reconciliation tests."""
 
 from pathlib import Path
+from typing import Any, cast
+
+import pytest
 
 from bijux_pollenomics.adna.species.homo_sapiens.materialization import (
     AadrSourceTable,
@@ -93,6 +96,58 @@ def test_semantically_equal_evidence_is_exact_without_discarding_raw_variants(
         "100",
         "100.0",
     }
+
+
+def test_exact_decimal_coordinate_conflicts_survive_float_rounding(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.adna.species.homo_sapiens.materialization.projection import (
+        build_aadr_accountability_summary,
+    )
+
+    one = _table(
+        tmp_path,
+        "ho",
+        [("ID-1", "Direct", "100", "10", "", "59.0000000000000001", "18")],
+    )
+    two = _table(
+        tmp_path,
+        "1240k",
+        [("ID-1", "Direct", "100", "10", "", "59.0000000000000002", "18.0")],
+    )
+    reconciliation = reconcile_aadr_panels((one, two))
+    [record] = reconciliation.records
+    assert record.coordinate_status == "conflict"
+    assert {group.evidence.latitude_raw for group in record.coordinate_groups} == {
+        "59.0000000000000001",
+        "59.0000000000000002",
+    }
+    assert (
+        build_aadr_accountability_summary(reconciliation)["record_kind"]
+        == "accountability_summary"
+    )
+
+
+@pytest.mark.parametrize(
+    "token", ["1e-999", "0١e-999999999999999999999", "0１e-999999999999999999999"]
+)
+def test_underflow_coordinate_refusal_is_counted_and_source_token_retained(
+    tmp_path: Path,
+    token: str,
+) -> None:
+    from bijux_pollenomics.adna.species.homo_sapiens.materialization.projection import (
+        build_aadr_accountability_summary,
+    )
+
+    table = _table(tmp_path, "ho", [("ID-1", "Direct", "100", "10", "", token, "18")])
+    reconciliation = reconcile_aadr_panels((table,))
+    [record] = reconciliation.records
+    [group] = record.coordinate_groups
+    assert group.evidence.status == "precision_loss"
+    assert group.evidence.latitude_raw == token
+    assert group.evidence.latitude is None
+    summary = cast(dict[str, Any], build_aadr_accountability_summary(reconciliation))
+    assert summary["status_counts"]["coordinate_evidence"]["precision_loss"] == 1
 
 
 def test_complementary_evidence_remains_separate_and_is_never_synthesized(

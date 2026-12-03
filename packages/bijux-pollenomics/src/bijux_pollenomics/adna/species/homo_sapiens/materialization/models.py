@@ -17,6 +17,7 @@ CoordinateStatus = Literal[
     "invalid_numeric",
     "non_finite",
     "out_of_range",
+    "precision_loss",
 ]
 TaxonScopeStatus = Literal["not_asserted_by_source"]
 
