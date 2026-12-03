@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#627](https://github.com/bijux/bijux-pollenomics/pull/627) — Atlas modeled quality admission
+
+Require canonical modeled quality and apply the publication projection before writing static assets.
+
 ### [#626](https://github.com/bijux/bijux-pollenomics/pull/626) — HYDE weighted support underflow
 
 Refuse positive declared-grid support and weighted results that round completely to zero.
