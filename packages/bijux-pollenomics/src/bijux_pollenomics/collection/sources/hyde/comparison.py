@@ -66,7 +66,11 @@ def _selected_cells(
             raise IntakeRefusal(
                 "hyde_partial_cell_transfer_requires_land_overlay", str(index)
             )
-        selected.append((index, cell.area_km2 * layer.land_fractions[index]))
+        land = layer.land_fractions[index]
+        area = cell.area_km2 * land
+        if land > 0 and area == 0:
+            raise IntakeRefusal("hyde_aggregate_precision_loss", str(index))
+        selected.append((index, area))
     return tuple(selected)
 
 
@@ -91,9 +95,12 @@ def _aggregate(
     for index, area in observed:
         value = layer.values[index]
         assert value is not None
-        contributions.append(
+        contribution = (
             value * area if layer.variable.quantity == "land_fraction" else value
         )
+        if value > 0 and area > 0 and contribution == 0:
+            raise IntakeRefusal("hyde_aggregate_precision_loss", str(index))
+        contributions.append(contribution)
     try:
         total = fsum(contributions) if observed_area > 0 else None
     except OverflowError as exc:
@@ -119,6 +126,8 @@ def _aggregate(
     value = total
     if layer.variable.quantity == "land_fraction" and total is not None:
         value = total / observed_area
+        if total > 0 and value == 0:
+            raise IntakeRefusal("hyde_aggregate_precision_loss", "weighted fraction")
     return LandUseAggregate(
         source_sha256=layer.interchange_sha256,
         target=target,
