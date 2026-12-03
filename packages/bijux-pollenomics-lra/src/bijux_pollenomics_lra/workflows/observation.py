@@ -13,6 +13,7 @@ import scipy
 from scipy.stats import binom
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.observation_intervals import _exact_cdf_at_least
 from bijux_pollenomics_lra.models.observation import (
     PROFILE,
     PollenObservationDraws,
@@ -86,7 +87,7 @@ def _exact_cdf(k: int, n: int, p: float) -> Fraction:
     return Fraction(numerator, b**n)
 
 
-def _quantile(q: float, n: int, p: float) -> int:
+def _quantile(q: Fraction, n: int, p: float) -> int:
     """Check a discrete binomial quantile against resolvable CDF boundaries.
 
     Supports up to 256 trials with exact rational boundary checks; larger
@@ -96,17 +97,27 @@ def _quantile(q: float, n: int, p: float) -> int:
         return 0
     if p == 1:
         return n
-    value = float(binom.ppf(q, n, p))
+    value = float(binom.ppf(float(q), n, p))
     if not isfinite(value) or value != int(value) or not 0 <= value <= n:
         raise ValidationError("Binomial quantile provider returned an invalid count")
     k = int(value)
     if n <= 256:
         # Finite binary64 probabilities are exact rationals. Check both discrete
         # boundaries without inheriting provider rounding at a probability tie.
-        target = Fraction.from_float(q)
-        while k > 0 and _exact_cdf(k - 1, n, p) >= target:
+        if float(q) == 1.0:
+            # A rounded endpoint can place the provider seed arbitrarily far
+            # from the exact target. Bound the search over the finite support.
+            low, high = 0, n
+            while low < high:
+                mid = (low + high) // 2
+                if _exact_cdf_at_least(mid, n, p, q):
+                    high = mid
+                else:
+                    low = mid + 1
+            return low
+        while k > 0 and _exact_cdf(k - 1, n, p) >= q:
             k -= 1
-        while k < n and _exact_cdf(k, n, p) < target:
+        while k < n and _exact_cdf(k, n, p) < q:
             k += 1
         return k
     below, above = float(binom.cdf(k - 1, n, p)), float(binom.cdf(k, n, p))
@@ -116,8 +127,8 @@ def _quantile(q: float, n: int, p: float) -> int:
         not isfinite(below)
         or not isfinite(above)
         or not below <= above
-        or q - below <= 1e-12
-        or above - q <= 1e-12
+        or q - Fraction.from_float(below) <= Fraction.from_float(1e-12)
+        or Fraction.from_float(above) - q <= Fraction.from_float(1e-12)
     ):
         raise ValidationError(
             "Large-support binomial quantile boundary is numerically unresolved",
@@ -162,6 +173,9 @@ def sample_pollen_observations(
     alpha = (1 - level) / 2
     if not isfinite(level) or not 0 < alpha < 0.5 or not 0 < level < 1:
         raise ValidationError("Coverage must lie strictly between zero and one")
+    exact_coverage = Fraction.from_float(level)
+    lower_target = (1 - exact_coverage) / 2
+    upper_target = (1 + exact_coverage) / 2
     prediction_sha256 = _digest(prediction_sha256, "prediction_sha256")
     effort_evidence_sha256 = _digest(effort_evidence_sha256, "effort_evidence_sha256")
     taxa, original = _probabilities(pollen_fraction)
@@ -197,10 +211,10 @@ def sample_pollen_observations(
     generator = np.random.Generator(np.random.PCG64(seed))
     counts = generator.multinomial(effort, effective, size=repeats)[:, restored]
     lower = np.asarray(
-        [_quantile(alpha, effort, float(p)) for p in probabilities], dtype=float
+        [_quantile(lower_target, effort, float(p)) for p in probabilities], dtype=float
     )
     upper = np.asarray(
-        [_quantile(1 - alpha, effort, float(p)) for p in probabilities], dtype=float
+        [_quantile(upper_target, effort, float(p)) for p in probabilities], dtype=float
     )
     if (
         not np.isfinite(lower).all()

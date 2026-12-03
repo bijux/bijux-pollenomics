@@ -208,3 +208,27 @@ def test_huge_numeric_inputs_refuse_without_overflow_exception() -> None:
 def test_large_support_with_separated_probability_boundaries() -> None:
     result = run(effort=1000, repeats=2, coverage=0.9)
     assert result["interval_numeric_profile"] == "scipy-cdf-separated-boundary-v1"
+
+
+def test_extreme_tail_search_has_logarithmic_exact_comparison_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fractions import Fraction
+
+    from bijux_pollenomics_lra.workflows import observation
+
+    original = observation._exact_cdf_at_least
+    calls = 0
+
+    def count_comparison(k: int, n: int, p: float, q: Fraction) -> bool:
+        nonlocal calls
+        calls += 1
+        return original(k, n, p, q)
+
+    monkeypatch.setattr(observation, "_exact_cdf_at_least", count_comparison)
+    target = (1 + Fraction.from_float(float.fromhex("0x1.fffffffffffffp-1"))) / 2
+    assert (
+        observation._quantile(target, 256, float.fromhex("0x0.0000000000001p-1022"))
+        == 0
+    )
+    assert calls <= 9
