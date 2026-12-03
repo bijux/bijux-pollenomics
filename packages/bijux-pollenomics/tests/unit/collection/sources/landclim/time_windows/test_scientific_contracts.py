@@ -509,14 +509,16 @@ def test_published_inventory_source_rows_refuse_unicode_underflow(
         if kind == "mean"
         else _ERRORS_MEMBER.rsplit("/", 1)[0] + "/"
     )
-    with ZipFile(archive_path) as archive:
-        with pytest.raises(ValueError, match="tokens are missing or invalid"):
-            _read_source_table(
-                archive,
-                prefix=prefix,
-                value_kind=kind,
-                require_nonnegative=kind == "standard_error",
-            )
+    with (
+        ZipFile(archive_path) as archive,
+        pytest.raises(ValueError, match="tokens are missing or invalid"),
+    ):
+        _read_source_table(
+            archive,
+            prefix=prefix,
+            value_kind=kind,
+            require_nonnegative=kind == "standard_error",
+        )
 
 
 @pytest.mark.parametrize("kind", ["mean", "standard_error"])
