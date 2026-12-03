@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -37,6 +38,15 @@ _PERIOD_LABEL_PATTERNS = (
 def sead_dendro_is_open_ended(uncertainty_label: object) -> bool:
     """Recognize the source From qualifier without rewriting its retained label."""
     return clean_optional_text(uncertainty_label).casefold() == "from"
+
+
+def sead_dendro_uncertainty_reference_reason(row: Mapping[str, object]) -> str | None:
+    """Preserve unmarked legacy rows while refusing every explicit unknown status."""
+    if "uncertainty_reference_status" not in row:
+        return None
+    if row["uncertainty_reference_status"] == "source_reference_not_found":
+        return "dating_uncertainty_reference_not_found"
+    return "invalid_dating_uncertainty_reference_status"
 
 
 def sead_dating_interval(

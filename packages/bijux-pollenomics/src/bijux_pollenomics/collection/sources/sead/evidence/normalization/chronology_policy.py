@@ -9,6 +9,7 @@ from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import (
     sead_dendro_is_open_ended,
+    sead_dendro_uncertainty_reference_reason,
     sead_rounding_hides_negative_bp,
 )
 from .models import SeadAgePolicy
@@ -77,17 +78,18 @@ def sead_claim_age_policy(
             reason_code="age_type_not_governed",
         )
 
-    if (
-        kind == "dendrochronology"
-        and source_row.get("uncertainty_reference_status")
-        == "source_reference_not_found"
-    ):
+    uncertainty_reason = (
+        sead_dendro_uncertainty_reference_reason(source_row)
+        if kind == "dendrochronology"
+        else None
+    )
+    if uncertainty_reason is not None:
         return non_comparable_age_policy(
             source_age_type=source_age_type,
             source_age_unit=source_age_unit,
             calibration_status=calibration_status,
             comparability_status="unresolved",
-            reason_code="dating_uncertainty_reference_not_found",
+            reason_code=uncertainty_reason,
             transformation_id=transformation_id,
         )
 
