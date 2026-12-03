@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#642](https://github.com/bijux/bijux-pollenomics/pull/642) — Neotoma default chronology identity
+
+Preserve and refuse boolean default chronology references before selecting age evidence.
+
 ### [#641](https://github.com/bijux/bijux-pollenomics/pull/641) — LRA joint covariance derivatives
 
 Preserve representable count derivatives and refuse unrepresentable sensitivities in joint covariance.
