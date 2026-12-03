@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#632](https://github.com/bijux/bijux-pollenomics/pull/632) — Denmark sample chronology fixture
+
+Distinguish display-only locality coverage from the retained sample-owned chronology in tests.
+
 ### [#631](https://github.com/bijux/bijux-pollenomics/pull/631) — Swedish source-overlap ownership
 
 Bind the maintained source-overlap derivation to its declared local inputs and execution lanes.
