@@ -58,6 +58,22 @@ _REFERENCE_VECTOR_SPANS = {
 
 REFERENCE_VECTOR_PRECISION_SOURCES = frozenset(_REFERENCE_VECTOR_IDENTITIES)
 
+_RETAINED_COMPARISON = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+    "lra_validation/retained_reference/comparison.py"
+)
+_WORKSPACE_POSTIMAGE = (
+    12261,
+    "d58c7d40dbcec8a88e51d04eebdf33f45ce87b4308be1e827883ac7a361bedcb",
+)
+_WORKSPACE_RUNTIME_ANCHOR = (
+    b'            for name in (\n                "bijux-pollenomics-dev",\n'
+)
+_WORKSPACE_RUNTIME_PREIMAGE = (
+    b'            for name in (\n                "bijux-pollenomics-repository",\n'
+    b'                "bijux-pollenomics-dev",\n'
+)
+
 _REFERENCE_VECTOR_CAPTURES = {
     "data/method-certification/author-optimizer-diagnostic-source-capture": (
         "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
@@ -70,10 +86,18 @@ _REFERENCE_VECTOR_CAPTURES = {
 }
 
 
+def _workspace_postimage(name: str, current: bytes) -> bool:
+    return (
+        name == _RETAINED_COMPARISON
+        and len(current) == _WORKSPACE_POSTIMAGE[0]
+        and hashlib.sha256(current).hexdigest() == _WORKSPACE_POSTIMAGE[1]
+    )
+
+
 def reference_vector_precision_matches(
     name: str, historical: bytes, current: bytes
 ) -> bool:
-    """Reverse only the original parser spans, then the existing finite IO law."""
+    """Reconstruct the captured bytes without asserting historical execution."""
     identity = _REFERENCE_VECTOR_IDENTITIES.get(name)
     spans = _REFERENCE_VECTOR_SPANS.get(name)
     if (
@@ -85,6 +109,12 @@ def reference_vector_precision_matches(
     ):
         return False
     restored = current
+    if _workspace_postimage(name, current):
+        if restored.count(_WORKSPACE_RUNTIME_ANCHOR) != 1:
+            return False
+        restored = restored.replace(
+            _WORKSPACE_RUNTIME_ANCHOR, _WORKSPACE_RUNTIME_PREIMAGE, 1
+        )
     for previous, inserted in spans:
         if restored.count(inserted) != 1:
             return False
@@ -138,7 +168,9 @@ def validated_reference_vector_precision_source(
         )
     current = current_file.read_bytes()
     if not reference_vector_precision_matches(name, captured, current):
-        raise ReportRebuildError("Reference vector source differs beyond token parsing")
+        raise ReportRebuildError(
+            "Reference vector source differs beyond reviewed changes"
+        )
     source_buffer.fresh()
     again = _regular_confined_file(repository, name, "current reference vector reader")
     after = again.stat()
@@ -168,6 +200,10 @@ def validated_reference_vector_precision_source(
         "current_regular_single_link_and_stable": True,
         "current_numeric_parser_changes_binary64_coordinates": True,
         "current_csv_token_lexical_controls_required": True,
+        "current_root_distribution_runtime_entry_removed": _workspace_postimage(
+            name, current
+        ),
+        "historical_runtime_executed_by_reconstruction": False,
         "historical_native_outputs_equal_current_claimed": False,
         "historical_outputs_regenerated": False,
     }

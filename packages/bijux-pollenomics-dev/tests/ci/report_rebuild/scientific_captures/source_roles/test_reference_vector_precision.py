@@ -171,9 +171,35 @@ def test_parser_spans_bind_both_contexts_and_three_paths_without_native_equality
     assert result["whole_old_module_reconstructed"] is True
     assert result["current_numeric_parser_changes_binary64_coordinates"] is True
     assert result["current_csv_token_lexical_controls_required"] is True
+    assert result["current_root_distribution_runtime_entry_removed"] is False
+    assert result["historical_runtime_executed_by_reconstruction"] is False
     assert result["historical_native_outputs_equal_current_claimed"] is False
     assert result["historical_outputs_regenerated"] is False
     assert not (case.consumer.repository / prefix / case.logical).exists()
+
+
+def test_receipt_discloses_exact_workspace_postimage_without_claiming_execution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    name = _ROOT + "retained_reference/comparison.py"
+    case = _case(tmp_path / "repository", monkeypatch, _LINUX, name)
+    anchor = b"# runtime entry absent"
+    preimage = b"# optional flag"
+    assert _CURRENT.count(preimage) == 1
+    current = _CURRENT.replace(preimage, anchor, 1)
+    case.target.write_bytes(current)
+    monkeypatch.setattr(
+        subject,
+        "_WORKSPACE_POSTIMAGE",
+        (len(current), hashlib.sha256(current).hexdigest()),
+    )
+    monkeypatch.setattr(subject, "_WORKSPACE_RUNTIME_ANCHOR", anchor)
+    monkeypatch.setattr(subject, "_WORKSPACE_RUNTIME_PREIMAGE", preimage)
+    result = case.admit()
+    assert result["current_root_distribution_runtime_entry_removed"] is True
+    assert result["whole_old_module_reconstructed"] is True
+    assert result["historical_runtime_executed_by_reconstruction"] is False
+    assert result["historical_outputs_regenerated"] is False
 
 
 @pytest.mark.parametrize(
@@ -359,6 +385,43 @@ def _actual_old_and_current(name: str) -> tuple[bytes, bytes]:
         ),
     )
     return captured, (root / name).read_bytes()
+
+
+def test_retained_comparison_accepts_only_the_recorded_workspace_postimage() -> None:
+    name = _ROOT + "retained_reference/comparison.py"
+    historical, current = _actual_old_and_current(name)
+    root = next(
+        parent
+        for parent in Path(__file__).parents
+        if (parent / "configs/pytest.ini").is_file()
+    )
+    previous = _git(root, "show", "5def4c512^:" + name)
+    postimage = _git(root, "show", "5def4c512:" + name)
+    line = b'                "bijux-pollenomics-repository",\n'
+    assert previous.count(line) == 1
+    assert previous.replace(line, b"", 1) == postimage == current
+    assert subject.reference_vector_precision_matches(name, historical, previous)
+    assert subject.reference_vector_precision_matches(name, historical, postimage)
+
+
+@pytest.mark.parametrize(
+    "damage", ["one_byte", "extra", "missing_line", "duplicate_line"]
+)
+def test_retained_workspace_postimage_refuses_other_changes(damage: str) -> None:
+    name = _ROOT + "retained_reference/comparison.py"
+    historical, current = _actual_old_and_current(name)
+    anchor = b'                "bijux-pollenomics-dev",\n'
+    assert current.count(anchor) == 1
+    if damage == "one_byte":
+        assert current.count(b"import json") == 1
+        current = current.replace(b"import json", b"import jsoN", 1)
+    elif damage == "extra":
+        current += b"# unrelated change\n"
+    elif damage == "missing_line":
+        current = current.replace(anchor, b"", 1)
+    else:
+        current = current.replace(anchor, anchor + anchor, 1)
+    assert not subject.reference_vector_precision_matches(name, historical, current)
 
 
 @pytest.mark.parametrize("name", _SOURCES)
