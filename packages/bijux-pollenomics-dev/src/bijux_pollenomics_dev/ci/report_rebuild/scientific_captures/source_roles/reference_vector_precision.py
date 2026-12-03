@@ -202,9 +202,10 @@ def reference_vector_precision_matches(
         return False
     restored = current
     if _replay_identity_postimage(name, current):
-        restored = _restore_replay_identity_preimage(current)
-        if restored is None:
+        preimage = _restore_replay_identity_preimage(current)
+        if preimage is None:
             return False
+        restored = preimage
     if _workspace_postimage(name, current):
         if restored.count(_WORKSPACE_RUNTIME_ANCHOR) != 1:
             return False
