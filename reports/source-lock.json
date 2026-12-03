@@ -1329,7 +1329,12 @@
     "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/report.json": "9c84f5e2225d31d796a0a65d6ca0008915c840699048b6e80314af3accceae41",
     "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/source-cases/manifest.json": "4fe9582b664aa6d4e26cd5f0868e788e4f095a96e851bc6126e2ddd65258321e",
     "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/verification.json": "3146817c9bcb7e1f91bff0446c2c49eb482074ec4d71fa1f5eed162d87d164cb",
-    "reports/science/chronology/sead/troitski-site-3441/verification.json": "157db05517b6abc7620a67f19214d444cdfaa17c9ca9ff43a01e470e1a9894a6"
+    "reports/science/chronology/sead/troitski-site-3441/verification.json": "157db05517b6abc7620a67f19214d444cdfaa17c9ca9ff43a01e470e1a9894a6",
+    "reports/science/pollen-reconstruction/krageholm-regional-coupled/nonnegative-cover/development-result.json": "e2214bc0e2507218c7b1889386a3497995c2d0667b4d17c0bd1c5c0104843f6e",
+    "reports/science/pollen-reconstruction/krageholm-regional-coupled/nonnegative-cover/matched-scores.json": "4295dd8fc89cbf20d93b17ae4caa7c3da6148feb46c58b99fdf64ea3142d1e83",
+    "reports/science/pollen-reconstruction/krageholm-regional-coupled/nonnegative-cover/all-window-uncertainty-protocol.json": "8efb7d98c5f1f487dff7f76cfd936b718f1857373644c6d2fae7749d175eefd3",
+    "reports/science/pollen-reconstruction/krageholm-regional-coupled/nonnegative-cover/independent-verification.json": "cb8624f2b95e9cb5c674e6b08af5ae97c99b82defc77f8ff99aeaaeebd137609",
+    "reports/science/pollen-reconstruction/krageholm-regional-coupled/nonnegative-cover/installed-verification.json": "5d44874452032fa829a4f41988115e65126d3e12e6d788c366a4a6289975f0a7"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
