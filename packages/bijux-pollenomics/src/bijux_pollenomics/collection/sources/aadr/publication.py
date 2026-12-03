@@ -134,7 +134,11 @@ def release_namespace(root: Path, names: set[str], max_asset_bytes: int) -> None
 
 
 def _prior_owned(
-    prior: BoundedInputTree, version: str, names: set[str], access_schema: str | None
+    prior: BoundedInputTree,
+    version: str,
+    names: set[str],
+    access_schema: str | None,
+    size_schema: str | None,
 ) -> None:
     manifest = json_document(
         prior.read(prior.root / "release_manifest.json", max_bytes=MANIFEST_MAX_BYTES)
@@ -147,6 +151,10 @@ def _prior_owned(
     if manifest.get("access_evidence_schema") != access_schema:
         raise ValueError(
             "AADR release manifest schema migration requires a fresh destination"
+        )
+    if manifest.get("size_evidence_schema") != size_schema:
+        raise ValueError(
+            "AADR size evidence schema migration requires a fresh destination"
         )
     recorded = manifest.get("downloaded_files")
     entries = manifest.get("anno_files")
@@ -201,6 +209,7 @@ def publish_release(
     build: Callable[[OwnedTreeWriter, ManifestOutput], None],
     validate: Callable[[Path], None],
     access_schema: str | None = None,
+    size_schema: str | None = None,
 ) -> None:
     """Stage all members and attach only a closed, validated source release.
 
@@ -227,7 +236,7 @@ def publish_release(
                     },
                 )
             )
-            _prior_owned(prior, version, names, access_schema)
+            _prior_owned(prior, version, names, access_schema, size_schema)
         storage_path = resolve_publication_workspace_parent(
             output_root, namespace="aadr-release-publication"
         )

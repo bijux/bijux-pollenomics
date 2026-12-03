@@ -41,6 +41,7 @@ def validate_release_manifest_identity(
             release_dir=release_dir,
             index=index,
             identities=identities,
+            observed_size=payload.get("size_evidence_schema") is not None,
         )
         if declared_path is None:
             all_rows_name_files = False
@@ -57,6 +58,7 @@ def _validate_anno_file_row(
     release_dir: Path,
     index: int,
     identities: set[tuple[str, str]],
+    observed_size: bool,
 ) -> Path | None:
     if not isinstance(raw_row, dict):
         raise ValueError(f"AADR anno_files[{index}] must be an object")
@@ -75,14 +77,19 @@ def _validate_anno_file_row(
     path = release_dir / dataset_name / filename
     if not path.is_file():
         raise ValueError(f"AADR release manifest file is missing: {path}")
-    _validate_file_metadata(raw_row, path, index)
+    _validate_file_metadata(raw_row, path, index, observed_size=observed_size)
     return path.resolve()
 
 
 def _validate_file_metadata(
-    raw_row: Mapping[str, object], path: Path, index: int
+    raw_row: Mapping[str, object], path: Path, index: int, *, observed_size: bool
 ) -> None:
     expected_size = raw_row.get("filesize")
+    if observed_size:
+        evidence = raw_row.get("size_evidence")
+        if not isinstance(evidence, dict):
+            raise ValueError("AADR size evidence is missing")
+        expected_size = evidence.get("observed_bytes")
     if expected_size is not None and (
         isinstance(expected_size, bool)
         or not isinstance(expected_size, int)

@@ -31,6 +31,17 @@ publishing a complete release. Annotation files retain the 256 MiB per-member
 ceiling; unknown sizes use the existing binary transport limit. The JSON release
 manifest has a separate 16 MiB control profile.
 
+Fresh destinations can opt into `access_evidence=True, size_evidence=True`.
+This profile records whether the selected metadata entry omitted its size,
+contained null, or declared an integer, separately from the bytes observed in
+staging. It requires and checks the entry's MD5; a declared size, including
+zero, must match the observed length. An absent or null size is unknown, not
+an assertion that the provider declared the observed length. The canonical
+selected-entry snapshot and its digest provide internal consistency, not an
+authenticated provider response or a rights determination. Existing legacy
+and access-only releases are not automatically migrated or overwritten by
+this profile, and existing legacy validation remains unchanged.
+
 Release resolution refuses an annotation member explicitly marked restricted
 and refuses malformed restriction flags. A missing flag remains unknown; it
 does not establish access rights. Legacy release manifests do not record

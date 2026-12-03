@@ -5,8 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 import hashlib
 import json
+import re
 
 ACCESS_EVIDENCE_SCHEMA = "aadr-selected-file-access-v1"
+SIZE_EVIDENCE_SCHEMA = "aadr-selected-file-size-v1"
 
 
 def canonical_entry(value: object) -> str:
@@ -45,6 +47,7 @@ def validate_access_evidence(manifest: Mapping[str, object]) -> None:
             isinstance(row, dict) and "access_evidence" in row for row in rows
         ):
             raise ValueError("AADR access evidence requires a known schema")
+        _validate_size_evidence(manifest, rows)
         return
     if schema != ACCESS_EVIDENCE_SCHEMA:
         raise ValueError("Unknown AADR access evidence schema")
@@ -108,3 +111,52 @@ def validate_access_evidence(manifest: Mapping[str, object]) -> None:
             or evidence.get("snapshot_sha256") != digest
         ):
             raise ValueError("AADR access evidence status or snapshot mismatch")
+    _validate_size_evidence(manifest, rows)
+
+
+def _validate_size_evidence(manifest: Mapping[str, object], rows: list[object]) -> None:
+    schema = manifest.get("size_evidence_schema")
+    if schema is None:
+        if "size_evidence_schema" in manifest or any(
+            isinstance(row, dict) and "size_evidence" in row for row in rows
+        ):
+            raise ValueError("AADR size evidence requires a known schema")
+        return
+    if (
+        schema != SIZE_EVIDENCE_SCHEMA
+        or manifest.get("access_evidence_schema") != ACCESS_EVIDENCE_SCHEMA
+    ):
+        raise ValueError("AADR size evidence requires the known access schema")
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("size_evidence"), dict):
+            raise ValueError("AADR size evidence is missing")
+        size = row["size_evidence"]
+        access = row.get("access_evidence")
+        if not isinstance(access, dict) or not isinstance(
+            access.get("selected_entry"), dict
+        ):
+            raise ValueError("AADR size evidence requires a selected entry")
+        entry = access["selected_entry"].get("dataFile")
+        if not isinstance(entry, dict):
+            raise ValueError("AADR size evidence selected entry is invalid")
+        state = (
+            "absent"
+            if "filesize" not in entry
+            else "null"
+            if entry["filesize"] is None
+            else "declared"
+        )
+        observed = size.get("observed_bytes")
+        md5 = row.get("md5")
+        if (
+            set(size) != {"source_status", "observed_bytes"}
+            or size.get("source_status") != state
+            or type(observed) is not int
+            or observed < 0
+            or not isinstance(md5, str)
+            or re.fullmatch(r"[0-9a-fA-F]{32}", md5) is None
+            or (state == "declared" and observed != entry["filesize"])
+        ):
+            raise ValueError(
+                "AADR size evidence differs from the selected entry or observed bytes"
+            )

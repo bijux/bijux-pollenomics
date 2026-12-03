@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import re
 
 from ....core.filesystem import BoundedInputTree, OwnedTreeWriter
 from ....core.http import BINARY_MAX_BYTES
 from .access_evidence import (
     ACCESS_EVIDENCE_SCHEMA,
+    SIZE_EVIDENCE_SCHEMA,
     validate_access_evidence,
 )
 from .access_evidence import (
@@ -43,12 +46,15 @@ def download_aadr_anno_files(
     fetch_release_history_metadata_fn: Callable[[], dict[str, object]],
     write_json_fn: Callable[[Path, object], None],
     access_evidence: bool = False,
+    size_evidence: bool = False,
 ) -> AadrAnnoDownloadReport:
     """Download public .anno files after preflighting the operational byte ceiling."""
     output_root = Path(output_root)
     version_dir = output_root / validate_release_version(version)
-    if type(access_evidence) is not bool:
+    if type(access_evidence) is not bool or type(size_evidence) is not bool:
         raise ValueError("AADR access evidence option must be a boolean")
+    if size_evidence and not access_evidence:
+        raise ValueError("AADR size evidence requires selected-entry access evidence")
 
     resolution = resolve_aadr_release(
         version=version,
@@ -62,6 +68,14 @@ def download_aadr_anno_files(
             raise ValueError(
                 f"AADR anno operational byte ceiling exceeded for {anno_file.filename}: "
                 f"{anno_file.filesize} > {AADR_ANNO_MAX_BYTES}"
+            )
+        if size_evidence and (
+            not isinstance(anno_file.md5, str)
+            or re.fullmatch(r"[0-9a-fA-F]{32}", anno_file.md5) is None
+            or anno_file.selected_entry_json is None
+        ):
+            raise ValueError(
+                "AADR size evidence requires selected metadata and valid MD5"
             )
     downloaded_files = [
         version_dir / file.dataset_name / file.filename
@@ -88,6 +102,7 @@ def download_aadr_anno_files(
         raise ValueError("AADR release manifest exceeds its operational byte ceiling")
 
     def build(writer: OwnedTreeWriter, control: ManifestOutput) -> None:
+        sizes = []
         for anno_file in resolution.anno_files:
             payload = fetch_binary_fn(
                 AADR_DOWNLOAD_URL_TEMPLATE.format(file_id=anno_file.file_id),
@@ -96,6 +111,19 @@ def download_aadr_anno_files(
                 max_bytes=anno_file.filesize or BINARY_MAX_BYTES,
             )
             validate_downloaded_anno_payload(anno_file, payload)
+            if size_evidence:
+                assert anno_file.selected_entry_json is not None
+                entry = json.loads(anno_file.selected_entry_json)["dataFile"]
+                state = (
+                    "absent"
+                    if "filesize" not in entry
+                    else "null"
+                    if entry["filesize"] is None
+                    else "declared"
+                )
+                if state == "declared" and len(payload) != entry["filesize"]:
+                    raise ValueError("Downloaded AADR source-declared size differs")
+                sizes.append({"source_status": state, "observed_bytes": len(payload)})
             if len(payload) > (anno_file.filesize or BINARY_MAX_BYTES):
                 raise ValueError(
                     "Downloaded AADR payload exceeds its operational bound"
@@ -103,7 +131,14 @@ def download_aadr_anno_files(
             writer.write_bytes(
                 anno_file.dataset_name + "/" + anno_file.filename, payload
             )
-        raw = control.capture(write_json_fn, manifest)
+        if size_evidence:
+            manifest["size_evidence_schema"] = SIZE_EVIDENCE_SCHEMA
+            rows = manifest["anno_files"]
+            assert isinstance(rows, list)
+            for row, size in zip(rows, sizes, strict=True):
+                row["size_evidence"] = size
+            validate_access_evidence(manifest)
+        raw = control.capture(write_json_fn, deepcopy(manifest))
         writer.write_bytes("release_manifest.json", raw)
 
     def validate(root: Path) -> None:
@@ -114,12 +149,17 @@ def download_aadr_anno_files(
             max_files=len(names) + 1,
             member_limits={"release_manifest.json": MANIFEST_MAX_BYTES},
         ) as tree:
-            for anno_file in resolution.anno_files:
+            for index, anno_file in enumerate(resolution.anno_files):
                 raw = tree.read(
                     root / anno_file.dataset_name / anno_file.filename,
                     max_bytes=anno_file.filesize or BINARY_MAX_BYTES,
                 )
                 validate_downloaded_anno_payload(anno_file, raw)
+                if size_evidence:
+                    rows = manifest["anno_files"]
+                    assert isinstance(rows, list)
+                    if len(raw) != rows[index]["size_evidence"]["observed_bytes"]:
+                        raise ValueError("AADR staged observed size differs")
             actual = json_document(
                 tree.read(root / "release_manifest.json", max_bytes=MANIFEST_MAX_BYTES)
             )
@@ -139,6 +179,7 @@ def download_aadr_anno_files(
         build=build,
         validate=validate,
         access_schema=ACCESS_EVIDENCE_SCHEMA if access_evidence else None,
+        size_schema=SIZE_EVIDENCE_SCHEMA if size_evidence else None,
     )
 
     return AadrAnnoDownloadReport(
