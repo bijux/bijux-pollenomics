@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#603](https://github.com/bijux/bijux-pollenomics/pull/603) — Neotoma chronology ownership
+
+Validate sample, dataset and collection-unit ownership before admitting Neotoma chronology and version the strengthened policy.
+
 ### [#602](https://github.com/bijux/bijux-pollenomics/pull/602) — LRA random seed ownership
 
 Snapshot mutable LRA seed inputs and record the seed contract in applicable run manifests.

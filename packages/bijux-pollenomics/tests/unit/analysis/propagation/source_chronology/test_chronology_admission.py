@@ -10,8 +10,72 @@ from bijux_pollenomics.analysis.propagation.source_chronology import (
     SOURCE_NODE_CONFIG_DIGEST,
     SourceNodeContext,
 )
+from bijux_pollenomics.analysis.propagation.source_chronology.constants import (
+    NODE_PRODUCER_VERSION,
+    source_node_config_payload,
+)
 
 from .support import BUILD, SNAPSHOT, derive, source_rows
+
+
+def test_chronology_ownership_policy_has_distinct_verified_identity() -> None:
+    old_digest = (
+        "sha256:57ce0afd1fa32b02849f3121b76bac56ea9bf9520666ed076e8710b8e71d5995"
+    )
+    assert old_digest != SOURCE_NODE_CONFIG_DIGEST
+    assert source_node_config_payload()["source_ownership"] == (
+        "sample-subject-dataset-and-collection-unit-must-match"
+    )
+    assert NODE_PRODUCER_VERSION != "neotoma-source-chronology-nodes.v2"
+    with pytest.raises(ValueError, match="producer_version"):
+        SourceNodeContext(
+            config_digest=SOURCE_NODE_CONFIG_DIGEST,
+            source_snapshot_id=SNAPSHOT,
+            build_id=BUILD,
+            producer_version="neotoma-source-chronology-nodes.v2",
+        )
+    with pytest.raises(ValueError, match="config_digest"):
+        SourceNodeContext(
+            config_digest=old_digest,
+            source_snapshot_id=SNAPSHOT,
+            build_id=BUILD,
+        )
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("subject_type", "site"),
+        ("subject_id", "another-sample"),
+        ("dataset_id", "another-dataset"),
+        ("collection_unit_id", "another-core"),
+        ("dataset_id", None),
+    ],
+)
+def test_mismatched_chronology_ownership_refuses_node(
+    field: str, bad_value: object
+) -> None:
+    rows = source_rows()
+    rows["chronologies"][0][field] = bad_value
+
+    result = derive(rows)
+
+    assert not result.nodes
+    assert result.admission_refusals[0].reason_code == "source_relation_mismatch"
+
+
+@pytest.mark.parametrize("field", ["dataset_id", "collection_unit_id"])
+@pytest.mark.parametrize("table", ["samples", "observations"])
+def test_mismatched_sample_observation_ownership_refuses_node(
+    table: str, field: str
+) -> None:
+    rows = source_rows()
+    rows[table][0][field] = "unrelated-source"
+
+    result = derive(rows)
+
+    assert not result.nodes
+    assert result.admission_refusals[0].reason_code == "source_relation_mismatch"
 
 
 def test_context_requires_the_governed_derivation_config_identity() -> None:

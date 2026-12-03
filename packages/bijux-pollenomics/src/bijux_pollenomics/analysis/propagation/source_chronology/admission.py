@@ -117,6 +117,10 @@ def source_observation_refusal_reason(
         or site_id != optional_text(site.get("site_id"))
     ):
         return "source_relation_mismatch"
+    for field_name in ("dataset_id", "collection_unit_id"):
+        identity = optional_text(observation.get(field_name))
+        if identity is None or identity != optional_text(sample.get(field_name)):
+            return "source_relation_mismatch"
     country = optional_text(observation.get("country_code"))
     if any(optional_text(row.get("country_code")) != country for row in (sample, site)):
         return "source_lineage_mismatch"
@@ -151,10 +155,20 @@ def source_chronology_refusal_reason(
     country = optional_text(observation.get("country_code"))
     if (
         sample_id != optional_text(claim.get("source_record_id"))
+        or sample_id != optional_text(claim.get("subject_id"))
+        or claim.get("subject_type") != "sample"
         or site_id != optional_text(claim.get("site_id"))
         or optional_text(claim.get("country_code")) != country
     ):
         return "source_relation_mismatch", None
+    for field_name in ("dataset_id", "collection_unit_id"):
+        expected = optional_text(observation.get(field_name))
+        if (
+            expected is None
+            or optional_text(sample.get(field_name)) != expected
+            or optional_text(claim.get(field_name)) != expected
+        ):
+            return "source_relation_mismatch", None
     for field_name in ("source_snapshot_id", "build_id"):
         expected = optional_text(observation.get(field_name))
         if optional_text(claim.get(field_name)) != expected:

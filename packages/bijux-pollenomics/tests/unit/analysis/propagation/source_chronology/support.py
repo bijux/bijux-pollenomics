@@ -34,10 +34,14 @@ def source_rows(
 ) -> dict[str, list[dict[str, object]]]:
     site_id = f"site-{country}"
     sample_id = f"sample-{country}"
+    dataset_id = f"dataset-{country}"
+    collection_unit_id = f"core-{country}"
     variable_id = f"variable-{taxon_id}"
     observation: dict[str, object] = {
         "observation_id": observation_id,
         "sample_id": sample_id,
+        "dataset_id": dataset_id,
+        "collection_unit_id": collection_unit_id,
         "site_id": site_id,
         "variable_id": variable_id,
         "country_code": country,
@@ -76,6 +80,8 @@ def source_rows(
     }
     sample: dict[str, object] = {
         "sample_id": sample_id,
+        "dataset_id": dataset_id,
+        "collection_unit_id": collection_unit_id,
         "site_id": site_id,
         "country_code": country,
         "source_snapshot_id": SNAPSHOT,
@@ -84,6 +90,10 @@ def source_rows(
     claim: dict[str, object] = {
         "chronology_claim_id": f"claim-{country}-{observation_id}",
         "source_record_id": sample_id,
+        "subject_type": "sample",
+        "subject_id": sample_id,
+        "dataset_id": dataset_id,
+        "collection_unit_id": collection_unit_id,
         "site_id": site_id,
         "country_code": country,
         "source_snapshot_id": SNAPSHOT,
