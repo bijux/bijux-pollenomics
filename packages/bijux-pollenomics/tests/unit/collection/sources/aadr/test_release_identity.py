@@ -210,6 +210,25 @@ def test_requested_edition_is_not_replaced_by_newer_prefixed_edition() -> None:
     assert aadr.resolve_aadr_release("v66.p1", source).anno_files[0].file_id == 101
 
 
+def test_other_edition_restriction_does_not_hide_requested_release() -> None:
+    newer = metadata(101, filename="v66.p1_HO.aadr.PUB.anno")["data"][0]
+    newer["files"][0]["restricted"] = True
+    original = metadata(102, filename="v66.HO.aadr.PUB.anno")["data"][0]
+    source = {"data": [newer, original]}
+    assert aadr.resolve_aadr_release("v66", source).anno_files[0].file_id == 102
+    with pytest.raises(ValueError, match="restricted"):
+        aadr.resolve_aadr_release("v66.p1", source)
+
+
+def test_whitespace_on_other_edition_does_not_hide_requested_release() -> None:
+    newer = metadata(101, filename=" v66.p1_HO.aadr.PUB.anno ")["data"][0]
+    original = metadata(102, filename="v66.HO.aadr.PUB.anno")["data"][0]
+    source = {"data": [newer, original]}
+    assert aadr.resolve_aadr_release("v66", source).anno_files[0].file_id == 102
+    with pytest.raises(ValueError, match="filename|member"):
+        aadr.resolve_aadr_release("v66.p1", source)
+
+
 def test_unknown_edition_does_not_resolve_another_edition() -> None:
     source = metadata(101, filename="v66.p1_HO.aadr.PUB.anno")
     with pytest.raises(ValueError, match="No public"):
