@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import inspect
+import json
 from pathlib import Path
 from typing import Any
 
@@ -137,17 +138,17 @@ def _wrong_scenario(rows: list[dict[str, Any]]) -> None:
 
 
 @pytest.mark.parametrize(
-    "mutation",
+    ("mutation", "reason"),
     [
-        _wrong_file_identity,
-        _wrong_dimension,
-        _wrong_data_order,
-        _wrong_axis_order,
-        _wrong_unit,
-        _wrong_fill,
-        _wrong_calendar,
-        _wrong_release,
-        _wrong_scenario,
+        (_wrong_file_identity, "hyde_netcdf_file_identity_invalid"),
+        (_wrong_dimension, "hyde_netcdf_axis_dimensions_invalid"),
+        (_wrong_data_order, "hyde_netcdf_data_dimensions_invalid"),
+        (_wrong_axis_order, "hyde_netcdf_axis_order_invalid"),
+        (_wrong_unit, "hyde_netcdf_variable_declaration_invalid"),
+        (_wrong_fill, "hyde_netcdf_variable_declaration_invalid"),
+        (_wrong_calendar, "hyde_netcdf_axis_identity_invalid"),
+        (_wrong_release, "hyde_netcdf_header_claim_invalid"),
+        (_wrong_scenario, "hyde_netcdf_variable_closure_invalid"),
     ],
     ids=[
         "identity",
@@ -162,11 +163,17 @@ def _wrong_scenario(rows: list[dict[str, Any]]) -> None:
     ],
 )
 def test_rehashed_semantic_mutations_are_refused(
-    tmp_path: Path, mutation: Callable[[list[dict[str, Any]]], None]
+    tmp_path: Path, mutation: Callable[[list[dict[str, Any]]], None], reason: str
 ) -> None:
     inputs = write_inputs(tmp_path)
     rewrite_headers(inputs, mutation)
-    with pytest.raises(IntakeRefusal):
+    header = inputs["header_inventory_path"]
+    conflict = inputs["conflict_report_path"]
+    assert isinstance(header, Path) and isinstance(conflict, Path)
+    assert (
+        json.loads(conflict.read_bytes())["inputs"][0]["bytes"] == header.stat().st_size
+    )
+    with pytest.raises(IntakeRefusal, match=reason):
         _read(inputs)
 
 
