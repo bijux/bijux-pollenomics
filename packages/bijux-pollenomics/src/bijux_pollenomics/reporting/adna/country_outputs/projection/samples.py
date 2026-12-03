@@ -148,7 +148,7 @@ def build_sample_rows(
 def load_country_sample_lookup(data_root: Path) -> dict[str, dict[str, object]]:
     lookup: dict[str, dict[str, object]] = {}
     species_root = adna_species_dir(Path(data_root))
-    for sample_path in species_root.glob("*/normalized/sample_records.json"):
+    for sample_path in sorted(species_root.glob("*/normalized/sample_records.json")):
         payload = json.loads(sample_path.read_text(encoding="utf-8"))
         rows = payload.get("samples", [])
         if not isinstance(rows, list):
@@ -159,6 +159,10 @@ def load_country_sample_lookup(data_root: Path) -> dict[str, dict[str, object]]:
             identity = _as_mapping(row.get("identity"))
             stable_token = str(identity.get("stable_token", "")).strip()
             if stable_token:
+                if stable_token in lookup:
+                    raise ValueError(
+                        f"duplicate animal sample stable token: {stable_token}"
+                    )
                 lookup[stable_token] = row
     return lookup
 
