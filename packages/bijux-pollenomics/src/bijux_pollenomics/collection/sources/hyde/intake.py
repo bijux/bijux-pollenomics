@@ -228,10 +228,10 @@ def _validate_source_numbers(
             continue
         if quantity == "population" and value == 0 and isinstance(token, _FloatLexeme):
             mantissa = token.text.lower().split("e", 1)[0]
-            if mantissa.startswith("-") and any(
-                digit in "123456789" for digit in mantissa
-            ):
-                raise IntakeRefusal("hyde_value_out_of_range", str(index))
+            if any(digit in "123456789" for digit in mantissa):
+                if mantissa.startswith("-"):
+                    raise IntakeRefusal("hyde_value_out_of_range", str(index))
+                raise IntakeRefusal("hyde_population_precision_loss", str(index))
         if quantity in {"land_fraction", "area_km2"}:
             exact = _exact_number(token)
             if exact < 0 or (quantity == "land_fraction" and exact > 1):
