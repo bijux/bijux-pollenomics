@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#673](https://github.com/bijux/bijux-pollenomics/pull/673) — LandClim site sequence bounds
+
+Admit site-sequence BP bounds from exact source decimals and preserve their labels.
+
 ### [#672](https://github.com/bijux/bijux-pollenomics/pull/672) — Neotoma site geometry structure
 
 Refuse malformed recognized site geometry before deriving representative points.

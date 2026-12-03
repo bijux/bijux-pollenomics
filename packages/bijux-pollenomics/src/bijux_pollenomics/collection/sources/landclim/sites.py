@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 import math
 from pathlib import Path
 from typing import Literal
@@ -11,7 +12,11 @@ from ....core.bp_time import (
     merge_bp_intervals,
     parse_bp_window_label,
 )
-from ....core.temporal_semantics import admit_bp_interval, build_temporal_semantics
+from ....core.temporal_semantics import (
+    BpIntervalAdmission,
+    admit_bp_interval,
+    build_temporal_semantics,
+)
 from ....core.text import clean_optional_text
 from ...contracts.models import ContextPointRecord
 from ...intake.workbooks import read_xlsx_sheet_rows
@@ -274,17 +279,15 @@ def landclim_ii_site_records(
         )
         if not country:
             continue
-        source_top_bp = parse_int(value_from_row(row, index, "TopBP"))
-        source_bottom_bp = parse_int(value_from_row(row, index, "BotBP"))
-        time_admission = admit_bp_interval(source_top_bp, source_bottom_bp)
+        source_top_bp = value_from_row(row, index, "TopBP")
+        source_bottom_bp = value_from_row(row, index, "BotBP")
+        time_admission = _admit_landclim_ii_bounds(source_top_bp, source_bottom_bp)
         time_interval = time_admission.as_tuple()
         source_interval_labels = tuple(
             label
             for label in (
-                f"Top BP: {source_top_bp}" if source_top_bp is not None else "",
-                f"Bottom BP: {source_bottom_bp}"
-                if source_bottom_bp is not None
-                else "",
+                f"Top BP: {source_top_bp}" if source_top_bp else "",
+                f"Bottom BP: {source_bottom_bp}" if source_bottom_bp else "",
             )
             if label
         )
@@ -356,6 +359,51 @@ def landclim_ii_site_records(
             )
         )
     return records
+
+
+def _admit_landclim_ii_bounds(top: str, bottom: str) -> BpIntervalAdmission:
+    """Admit exact source decimals before integer-year projection."""
+    texts = (top, bottom)
+    present = [text not in ("", "No data") for text in texts]
+    if not any(present):
+        return admit_bp_interval(None, None)
+    if not all(present):
+        return BpIntervalAdmission(None, "partial_interval")
+    values = tuple(_landclim_decimal(text) for text in texts)
+    if any(value is None for value in values):
+        return BpIntervalAdmission(None, "invalid_source_bp")
+    younger, older = values
+    assert younger is not None and older is not None
+    if not younger.is_finite() or not older.is_finite():
+        return BpIntervalAdmission(None, "non_finite")
+    if younger < 0 or older < 0:
+        return BpIntervalAdmission(None, "negative_bp")
+    if younger > 2**53 - 1 or older > 2**53 - 1:
+        return BpIntervalAdmission(None, "unsafe_integer_bp")
+    if younger > older:
+        return BpIntervalAdmission(None, "reversed_interval")
+    if younger != younger.to_integral_value() or older != older.to_integral_value():
+        return BpIntervalAdmission(None, "fractional_bp")
+    return admit_bp_interval(int(younger), int(older))
+
+
+def _landclim_decimal(text: str) -> Decimal | None:
+    # Preserve the prior float parser's token grammar without using its value
+    # for interval decisions.
+    try:
+        float(text)
+    except (ValueError, OverflowError):
+        return None
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        # Decimal limits exponent size; retain true zero when the token is
+        # otherwise numeric without turning an underflowing value into zero.
+        mantissa = text.lower().split("e", 1)[0]
+        digits = [int(character) for character in mantissa if character.isdecimal()]
+        if digits and all(digit == 0 for digit in digits) and float(text) == 0:
+            return Decimal(0)
+        return None
 
 
 def read_landclim_i_site_rows(path: Path) -> list[list[str]]:
