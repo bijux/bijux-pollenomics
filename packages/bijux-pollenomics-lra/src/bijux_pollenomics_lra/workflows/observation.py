@@ -13,12 +13,12 @@ import scipy
 from scipy.stats import binom
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.observation_intervals import _exact_cdf_at_least
 from bijux_pollenomics_lra.models.observation import (
     PROFILE,
     PollenObservationDraws,
     _probability_closure,
 )
+from bijux_pollenomics_lra.models.observation_intervals import _exact_cdf_at_least
 from bijux_pollenomics_lra.models.validation import integer
 from bijux_pollenomics_lra.provenance.identity import canonical_json, sha256_object
 from bijux_pollenomics_lra.version import NUMERICAL_BACKEND, __version__
