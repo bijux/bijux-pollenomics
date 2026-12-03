@@ -9,7 +9,8 @@ was retrieved on 2026-09-29 and retained byte for byte as
 `522de6f01689dd8913d8dcde79d7f0f26917ec942bf823bad0f95e63500582d5`
 (10,590 bytes). It gives the title *HYDE data for the Global Carbon Budget
 (2025)*, publisher Utrecht University, version 1.0, issue timestamp
-2025-06-11T11:42:01 and update timestamp 2026-09-28T13:11:36. Its current
+2025-06-11T11:42:01 and dataset Updated timestamp 2026-09-28T13:11:36. Its
+separate registry `updated` timestamp is 2026-09-28T11:12:11Z. Its captured
 rights list includes open retrieval and CC BY 4.0.
 
 The local HYDE 3.5 package's `yoda-metadata[1749214948].json` instead declares
