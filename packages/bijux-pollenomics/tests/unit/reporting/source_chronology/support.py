@@ -31,11 +31,15 @@ def source_result(
     """Derive all three publication levels from one admitted observation."""
     sample_id = "sample-SE"
     variable_id = "variable-1"
+    dataset_id = "dataset-SE"
+    collection_unit_id = "core-SE"
     return derive_neotoma_source_chronology_nodes(
         observations=[
             {
                 "observation_id": "observation-1",
                 "sample_id": sample_id,
+                "dataset_id": dataset_id,
+                "collection_unit_id": collection_unit_id,
                 "site_id": SITE_ID,
                 "variable_id": variable_id,
                 "country_code": "SE",
@@ -53,6 +57,8 @@ def source_result(
         samples=[
             {
                 "sample_id": sample_id,
+                "dataset_id": dataset_id,
+                "collection_unit_id": collection_unit_id,
                 "site_id": SITE_ID,
                 "country_code": "SE",
                 "source_snapshot_id": SNAPSHOT,
@@ -92,6 +98,10 @@ def source_result(
             {
                 "chronology_claim_id": "claim-SE",
                 "source_record_id": sample_id,
+                "subject_type": "sample",
+                "subject_id": sample_id,
+                "dataset_id": dataset_id,
+                "collection_unit_id": collection_unit_id,
                 "site_id": SITE_ID,
                 "country_code": "SE",
                 "source_snapshot_id": SNAPSHOT,
