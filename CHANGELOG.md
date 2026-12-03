@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#656](https://github.com/bijux/bijux-pollenomics/pull/656) — LRA joint-site draw support
+
+Refuse joint results when positive cover or nonzero variance disappears through underflow.
+
 ### [#655](https://github.com/bijux/bijux-pollenomics/pull/655) — LandClim matched time-window wording
 
 Clarify the exact TW 2 age interval in the scientific account and rendered routes.
