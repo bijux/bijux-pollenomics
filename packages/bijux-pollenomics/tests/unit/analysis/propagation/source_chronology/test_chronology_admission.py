@@ -22,7 +22,7 @@ def test_chronology_ownership_policy_has_distinct_verified_identity() -> None:
     old_digest = (
         "sha256:57ce0afd1fa32b02849f3121b76bac56ea9bf9520666ed076e8710b8e71d5995"
     )
-    assert SOURCE_NODE_CONFIG_DIGEST != old_digest
+    assert old_digest != SOURCE_NODE_CONFIG_DIGEST
     assert source_node_config_payload()["source_ownership"] == (
         "sample-subject-dataset-and-collection-unit-must-match"
     )
