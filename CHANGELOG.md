@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#654](https://github.com/bijux/bijux-pollenomics/pull/654) — LRA development evidence identity
+
+Bind the retained development record and sidecars to the report source lock.
+
 ### [#653](https://github.com/bijux/bijux-pollenomics/pull/653) — LandClim metadata verifier evidence
 
 Bind report claims and denominators to the retained lock and ledgers with explicit limits.
