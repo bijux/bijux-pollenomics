@@ -91,7 +91,8 @@ def joint_site_cover_draws(
     to zero in any replicate, the entire result is refused. Exact zero-count taxa
     remain valid. A positive draw mean or a variance of distinct draw values
     that rounds to zero is also refused; nonzero floating-point results do not
-    certify their precision.
+    certify their precision. Numeric inputs reject explicit Boolean values;
+    a Boolean already converted upstream to a number cannot be distinguished.
     """
     for value, name in (
         (counts, "counts"),
@@ -102,6 +103,21 @@ def joint_site_cover_draws(
         (taxon_measured, "taxon_measured"),
     ):
         _reject_masked_values(value, name)
+    for value, name in (
+        (counts, "counts"),
+        (deposition, "deposition"),
+        (site_indices, "site_indices"),
+        (count_draws, "count_draws"),
+        (ppe_draws, "ppe_draws"),
+    ):
+        if isinstance(value, np.ndarray) and value.dtype.kind not in "Ob":
+            continue
+        try:
+            original = np.asarray(value, dtype=object)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValidationError(f"{name} must be a numeric array") from error
+        if any(isinstance(item, (bool, np.bool_)) for item in original.flat):
+            raise ValidationError(f"{name} cannot contain Boolean values")
     raw = [
         np.asarray(value)
         for value in (counts, deposition, site_indices, count_draws, ppe_draws)
