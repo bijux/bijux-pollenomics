@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#618](https://github.com/bijux/bijux-pollenomics/pull/618) — Adjusted LRA comparison evidence
+
+Connect the conditional adjusted pollen comparison to its results and scientific limitations.
+
 ### [#617](https://github.com/bijux/bijux-pollenomics/pull/617) — HYDE declared numeric admission
 
 Refuse source decimal domain, sentinel and zero-underflow conversion errors in declared grids.
