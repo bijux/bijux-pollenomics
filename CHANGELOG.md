@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#647](https://github.com/bijux/bijux-pollenomics/pull/647) — AADR access metadata evidence
+
+Offer opt-in, internally consistent access-status evidence without replacing legacy receipts.
+
 ### [#646](https://github.com/bijux/bijux-pollenomics/pull/646) — Atlas browser coordinate presentation
 
 Align static selection and initial map-fit bounds with browser coordinate parsing.
