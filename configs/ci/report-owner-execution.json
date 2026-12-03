@@ -490,6 +490,17 @@
       "timeout_seconds": 180
     },
     {
+      "module": "bijux_pollenomics_dev.source_completion.neotoma.swedish_overlap_owner",
+      "output_mode": "directory",
+      "output_subdirectory": "source-products",
+      "owner_id": "pollen-reconstruction/swedish-native-sequences/source-overlap",
+      "source_arguments": [],
+      "source_paths": {
+        "source-products/report.json": "docs/report/pollen-reconstruction/swedish-native-sequences/source-overlap.json"
+      },
+      "timeout_seconds": 180
+    },
+    {
       "module": "bijux_pollenomics_dev.source_completion.neotoma.swedish_native_sequences",
       "output_mode": "directory",
       "output_subdirectory": "source-products",
