@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pytest
 
@@ -253,3 +255,32 @@ def test_nonzero_subnormal_variance_remains_admitted() -> None:
     )
     assert 0 < result.covariance[0, 0] < np.finfo(float).tiny
     assert result.standard_error[0] > 0
+
+
+@pytest.mark.parametrize(
+    "field", ["counts", "deposition", "site_indices", "count_draws", "ppe_draws"]
+)
+def test_mixed_boolean_and_numeric_source_values_are_refused(field: str) -> None:
+    names = ("counts", "deposition", "site_indices", "count_draws", "ppe_draws")
+    values: dict[str, Any] = dict(zip(names, _inputs(), strict=True))
+    values["taxon_measured"] = np.ones_like(values["counts"], dtype=bool)
+    source = values[field].astype(object)
+    expected_value = 0 if field == "site_indices" else 1
+    position = np.flatnonzero(source == expected_value)[0]
+    source.flat[position] = bool(expected_value)
+    values[field] = source.tolist()
+    with pytest.raises(ValidationError, match="Boolean"):
+        joint_site_cover_draws(**values)
+
+
+@pytest.mark.parametrize(
+    "field", ["counts", "deposition", "site_indices", "count_draws", "ppe_draws"]
+)
+def test_numeric_nested_lists_remain_admitted(field: str) -> None:
+    names = ("counts", "deposition", "site_indices", "count_draws", "ppe_draws")
+    values: dict[str, Any] = dict(zip(names, _inputs(), strict=True))
+    values["taxon_measured"] = np.ones_like(values["counts"], dtype=bool)
+    expected = joint_site_cover_draws(**values)
+    values[field] = values[field].tolist()
+    actual = joint_site_cover_draws(**values)
+    np.testing.assert_array_equal(actual.cover_draws, expected.cover_draws)
