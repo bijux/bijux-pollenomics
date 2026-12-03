@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#651](https://github.com/bijux/bijux-pollenomics/pull/651) — Marquer workbook token admission
+
+Refuse malformed and nonfinite numeric cells instead of silently omitting taxa.
+
 ### [#650](https://github.com/bijux/bijux-pollenomics/pull/650) — Dalmutladdo replay lineage
 
 Bind sample and control identities and use the validated LandClim predecessor receipt.
