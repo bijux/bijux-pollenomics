@@ -9,9 +9,15 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics.collection.sources.landclim.grid import feature_key_from_geometry
+from bijux_pollenomics.collection.sources.landclim.time_windows import (
+    list_xlsx_sheet_names,
+    read_xlsx_sheet_rows,
+)
 from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_i import (
+    _landclim_i_header_index,
     _merge_landclim_i_time_windows,
 )
+from bijux_pollenomics.core.repository import repository_data_root
 from bijux_pollenomics.reporting.context.polygons.external import (
     build_external_polygon_layer,
 )
@@ -73,6 +79,50 @@ def _by_geometry(features: dict) -> dict[str, dict[str, Any]]:
         feature_key_from_geometry(feature["geometry"]): feature["properties"]
         for feature in features.values()
     }
+
+
+@pytest.mark.parametrize("repeated_in", ["means", "errors", "both"])
+def test_repeated_numeric_headers_refuse_before_publication(
+    tmp_path: Path, repeated_in: str
+) -> None:
+    duplicate = [*HEADER[:4], "fixture-a", " fixture-a "]
+    mean_headers = duplicate if repeated_in in {"means", "both"} else HEADER
+    error_headers = duplicate if repeated_in in {"errors", "both"} else HEADER
+    path = tmp_path / "duplicate-headers.xlsx"
+    write_xlsx(
+        path,
+        {
+            "2700-3200BPmeanLC": [["Means"], mean_headers, NORTH],
+            "2700-3200BPSE": [["Errors"], error_headers, [*NORTH[:4], "0.03", "0.04"]],
+        },
+    )
+    features: dict = {("existing", "cell", "window"): {"sentinel": "preserved"}}
+    before = deepcopy(features)
+    with pytest.raises(ValueError, match="LandClim I.*repeat.*header"):
+        _merge_landclim_i_time_windows(
+            features,
+            path,
+            value_group="land_cover_types",
+            bbox=(5, 49, 8, 55),
+            country_boundaries=BOUNDARIES,
+        )
+    assert features == before
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["landclim_i_land_cover_types.xlsx", "landclim_i_plant_functional_types.xlsx"],
+)
+def test_retained_mean_and_error_headers_remain_accepted(filename: str) -> None:
+    path = repository_data_root(__file__) / "landclim" / "raw" / filename
+    if not path.is_file():
+        pytest.skip("retained LandClim I workbook is unavailable")
+    sheets = [
+        name for name in list_xlsx_sheet_names(path) if name.endswith(("meanLC", "SE"))
+    ]
+    assert len(sheets) == 10
+    for name in sheets:
+        _landclim_i_header_index(read_xlsx_sheet_rows(path, name))
 
 
 @pytest.mark.parametrize("reverse", [False, True])

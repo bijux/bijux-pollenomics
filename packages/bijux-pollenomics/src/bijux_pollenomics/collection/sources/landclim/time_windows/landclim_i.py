@@ -117,5 +117,10 @@ def _landclim_i_header_index(rows: list[list[str]]) -> int:
 
     for index, row in enumerate(rows[:3]):
         if len(row) > 2 and clean_optional_text(row[2]) in {"Cell", "Grid cell"}:
+            numeric_headers = [
+                value for item in row[4:] if (value := clean_optional_text(item))
+            ]
+            if len(numeric_headers) != len(set(numeric_headers)):
+                raise ValueError("LandClim I workbook repeats numeric headers")
             return index
     raise ValueError("LandClim I time-window sheet is missing its cell header")

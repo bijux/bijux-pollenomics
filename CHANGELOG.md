@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#640](https://github.com/bijux/bijux-pollenomics/pull/640) — LandClim I workbook header identity
+
+Refuse duplicate value headers before workbook data can overwrite earlier columns.
+
 ### [#639](https://github.com/bijux/bijux-pollenomics/pull/639) — HYDE licence metadata evidence
 
 Distinguish unverified licence mentions from structured declarations in metadata reviews.
