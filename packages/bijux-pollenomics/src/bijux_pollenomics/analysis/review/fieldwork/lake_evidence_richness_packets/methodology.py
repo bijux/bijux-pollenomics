@@ -150,9 +150,22 @@ def _render_source_temporal_coverage(report: LakeEvidenceRichnessReport) -> str:
         total = _methodology_count(item, "record_count")
         numeric = _methodology_count(item, "numeric_interval_record_count")
         posture = _render_source_temporal_posture(key=key, item=item)
-        rendered.append(
-            f"{labels[key]} {numeric}/{total} numeric-interval records ({posture})"
-        )
+        if (
+            "site_span_record_count" in item
+            and "occurrence_support_record_count" in item
+        ):
+            spans = _methodology_count(item, "site_span_record_count")
+            occurrences = _methodology_count(item, "occurrence_support_record_count")
+            rendered.append(
+                f"{labels[key]} {spans}/{total} declared site spans, "
+                f"{occurrences}/{total} records with admitted occurrence support "
+                f"({posture}); site spans do not establish occurrence within the "
+                "span, and these counts may overlap"
+            )
+        else:
+            rendered.append(
+                f"{labels[key]} {numeric}/{total} numeric-interval records ({posture})"
+            )
     return ", ".join(rendered) if rendered else "no source temporal coverage summary"
 
 
@@ -164,6 +177,8 @@ def _render_source_temporal_posture(*, key: str, item: Mapping[str, object]) -> 
     distance_scoring_note = str(item.get("distance_scoring_note", "")).strip()
     if total == 0:
         return "no checked-in records"
+    if _methodology_count(item, "site_span_record_count") and numeric == 0:
+        return "site-level temporal coverage only; no admitted occurrence support"
     if key == "neotoma_pollen":
         if (
             capture_posture

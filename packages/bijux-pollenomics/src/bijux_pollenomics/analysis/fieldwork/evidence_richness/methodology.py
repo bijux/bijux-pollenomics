@@ -10,6 +10,11 @@ from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
     occurrence_support_interval,
 )
+from bijux_pollenomics.core.temporal_semantics import (
+    InvalidBpIntervalError,
+    canonical_bp_interval,
+    temporal_semantics_has_numeric_interval,
+)
 
 from .inputs import (
     _load_review_payload,
@@ -340,13 +345,44 @@ def _temporal_coverage_summary(
     numeric_interval_records = sum(
         1 for point in materialized_points if _context_point_has_numeric_interval(point)
     )
+    site_span_records = sum(1 for point in materialized_points if _has_site_span(point))
     return {
         "record_count": total_records,
+        # Retain the current legacy field meaning; older reports may count spans.
         "numeric_interval_record_count": numeric_interval_records,
         "numeric_interval_share": round(numeric_interval_records / total_records, 4)
         if total_records
         else 0.0,
+        "occurrence_support_record_count": numeric_interval_records,
+        "site_span_record_count": site_span_records,
+        "count_semantics": "site-spans-and-occurrence-support.v1",
+        "legacy_numeric_interval_meaning": (
+            "In this producer numeric_interval_record_count counts records with "
+            "admitted occurrence support; historical reports may count site spans."
+        ),
     }
+
+
+def _has_site_span(point: ContextPointRecord) -> bool:
+    """Count declared site coverage without treating the span as an occurrence."""
+    semantics = point.temporal_semantics
+    if not isinstance(semantics, dict) or semantics.get("precision_posture") not in {
+        "site_sequence_interval",
+        "site_interval",
+        "site_interval_with_uncertainty",
+        "site_interval_with_context",
+        "site_extrema_without_continuity",
+    }:
+        return False
+    if not temporal_semantics_has_numeric_interval(semantics) or (
+        semantics.get("time_start_bp") != point.time_start_bp
+        or semantics.get("time_end_bp") != point.time_end_bp
+    ):
+        return False
+    try:
+        return canonical_bp_interval(point.time_start_bp, point.time_end_bp) is not None
+    except InvalidBpIntervalError:
+        return False
 
 
 def _merge_source_temporal_review(
