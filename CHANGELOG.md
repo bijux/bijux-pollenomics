@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#652](https://github.com/bijux/bijux-pollenomics/pull/652) — Neotoma inventory dataset identity
+
+Refuse duplicate or invalid dataset rows before site inventory can lose sample payloads.
+
 ### [#651](https://github.com/bijux/bijux-pollenomics/pull/651) — Marquer workbook token admission
 
 Refuse malformed and nonfinite numeric cells instead of silently omitting taxa.
