@@ -139,7 +139,12 @@ def finite_number(
     maximum: float | None = None,
     strict_minimum: bool = False,
 ) -> float:
-    """Validate a finite numeric scalar and optional bounds."""
+    """Validate a finite scalar and reject known nonzero values rounded to zero.
+
+    Numeric text, Decimal, Fraction and native Python/NumPy scalars retain
+    their zero/nonzero distinction. Unknown custom float-convertible objects
+    cannot be assessed for source precision by this check.
+    """
     value = scalar(value, name)
     if isinstance(value, (bool, np.bool_)):
         raise ValidationError(f"{name} must be a finite number, excluding booleans")
@@ -150,6 +155,20 @@ def finite_number(
         raise ValidationError(f"{name} must be a finite number") from exc
     if not np.isfinite(numeric):
         raise ValidationError(f"{name} must be a finite number")
+    if numeric == 0.0:
+        nonzero = False
+        if isinstance(value, (str, bytes)):
+            text = value.decode("ascii") if isinstance(value, bytes) else value
+            mantissa = text.strip().split("e", 1)[0].split("E", 1)[0]
+            nonzero = any(
+                character.isdecimal() and int(character) != 0 for character in mantissa
+            )
+        elif type(value) in (Decimal, Fraction, int, float) or isinstance(
+            value, (np.integer, np.floating)
+        ):
+            nonzero = bool(value != 0)
+        if nonzero:
+            raise ValidationError(f"{name} nonzero value rounded to zero")
     if minimum is not None:
         invalid = numeric <= minimum if strict_minimum else numeric < minimum
         if invalid:
