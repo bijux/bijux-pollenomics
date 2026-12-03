@@ -104,13 +104,21 @@ def extract_anno_files_from_release(
         data_file = file_entry.get("dataFile", {})
         if not isinstance(data_file, dict):
             continue
-        filename = str(data_file.get("filename", "")).strip()
-        if not is_requested_anno_filename(filename=filename, version=version):
+        filename = data_file.get("filename")
+        if not isinstance(filename, str) or not is_requested_anno_filename(
+            filename=filename.strip(), version=version
+        ):
             continue
         _literal_component(filename, field="source filename")
         dataset_name = dataset_directory_name(filename)
         if dataset_name not in CANONICAL_AADR_DATASETS:
             continue
+        if "restricted" in file_entry:
+            restricted = file_entry["restricted"]
+            if type(restricted) is not bool:
+                raise ValueError("AADR file restriction must be a boolean")
+            if restricted:
+                raise ValueError("AADR annotation file is restricted")
         filesize = data_file.get("filesize")
         if filesize is None:
             filesize = 0
@@ -136,7 +144,10 @@ def is_requested_anno_filename(*, filename: str, version: str) -> bool:
         return False
     if "compatibility" in lowered:
         return False
-    return lowered.startswith((f"{version_prefix}_", f"{version_prefix}."))
+    return (
+        re.match(rf"^{re.escape(version_prefix)}[._](?:1240k|ho)[._-]", lowered)
+        is not None
+    )
 
 
 def validate_anno_files(files: list[AadrAnnoFile]) -> list[AadrAnnoFile]:
