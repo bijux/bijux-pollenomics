@@ -13,7 +13,7 @@ from typing import Any
 from ...quarantine import IntakeRefusal
 from .contracts import checked_path, digest, encode, sha256
 
-SCHEMA = "hyde-native-metadata-review.v1"
+SCHEMA = "hyde-native-metadata-review.v2"
 _TEXT_LIMIT = 64 * 1024
 _CUSTODY_LIMIT = 64 * 1024
 _CUSTODY_FILES_LIMIT = 512 * 1024
@@ -119,9 +119,9 @@ def review_hyde_native_metadata(
     separate authorities. The historical custody receipt binds the external
     release identity, while retained NetCDF headers expose native declarations.
     Conflicts are reported, never resolved by precedence or majority vote.
-    The v1 claim shape is unchanged, but new reviews label substring matches
-    as license mentions, not declarations; their canonical bytes therefore
-    differ from earlier reviews. Existing captured reports are not rewritten.
+    Version 2 labels substring matches as mentions and records their review
+    requirement separately from declaration conflicts. Existing version 1
+    captured reports are not rewritten.
     """
     contents = {
         "provider_license": _read_pinned(
@@ -197,24 +197,17 @@ def _evidence_conflicts(
     values: dict[str, set[str]] = {}
     for claim in claims:
         value = claim.value
-        topic = claim.topic
-        if topic == "license_mention":
-            # Keep existing conflict gates conservative; a lexical mention
-            # does not establish the text's legal meaning or applicability.
-            topic = "license"
-            value = {
-                "Attribution-NonCommercial 4.0 International": "CC-BY-NC-4.0",
-                "CC BY 3.0": "CC-BY-3.0",
-            }.get(value, value)
         if claim.topic == "release":
             match = re.search(r"[0-9]+(?:\.[0-9]+)+", value)
             value = match[0] if match is not None else value.casefold()
-        values.setdefault(topic, set()).add(value)
+        values.setdefault(claim.topic, set()).add(value)
     conflicts: set[str] = set()
     if len(values.get("coverage_end_year", set())) > 1:
         conflicts.add("coverage_end_year_conflict")
     if len(values.get("license", set())) > 1:
         conflicts.add("license_declaration_conflict")
+    if values.get("license_mention"):
+        conflicts.add("license_mention_requires_review")
     if len(values.get("release", set())) > 1:
         conflicts.add("release_identity_conflict")
     if values.get("calendar") or values.get("calendar_units"):

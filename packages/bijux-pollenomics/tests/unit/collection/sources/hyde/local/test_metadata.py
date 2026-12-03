@@ -273,7 +273,8 @@ def test_conflict_labels_follow_attributed_claim_values() -> None:
         ],
         (),
     )
-    assert "license_declaration_conflict" in mention_conflicts
+    assert "license_mention_requires_review" in mention_conflicts
+    assert "license_declaration_conflict" not in mention_conflicts
     claims.extend(
         (
             MetadataClaim("release", "yoda", "3.5", "Description"),
