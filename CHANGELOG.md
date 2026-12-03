@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#644](https://github.com/bijux/bijux-pollenomics/pull/644) — LRA fixed-site covariance sensitivity
+
+Preserve closure sensitivity and refuse unrepresentable count derivatives in fixed-site covariance.
+
 ### [#643](https://github.com/bijux/bijux-pollenomics/pull/643) — AADR annotation source selection
 
 Bind supported annotation editions, literal filenames and explicit access restrictions before download.

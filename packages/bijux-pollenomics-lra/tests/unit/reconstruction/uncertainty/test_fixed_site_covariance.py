@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, localcontext
+
 import numpy as np
 import pytest
 
@@ -11,6 +13,70 @@ from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     PROFILE,
     fixed_site_cover_covariance,
 )
+
+
+@pytest.mark.parametrize("sites", [1, 2])
+def test_ppe_covariance_preserves_rounded_dominant_cover_diagonal(sites: int) -> None:
+    counts = np.tile([1, 1], (sites, 1))
+    deposition = np.tile([1e30, 1.0], (sites, 1))
+    result = fixed_site_cover_covariance(
+        counts,
+        deposition,
+        np.ones(2),
+        np.diag([0.0, 1.0]),
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    with localcontext() as context:
+        context.prec = 100
+        small = Decimal(1) / Decimal.from_float(1e30)
+        variance = float((small / (1 + small) ** 2) ** 2)
+    np.testing.assert_allclose(
+        result.ppe_covariance,
+        np.array([[variance, -variance], [-variance, variance]]),
+        rtol=1e-12,
+        atol=0,
+    )
+
+
+def test_fixed_site_refuses_nonzero_count_derivative_lost_in_division() -> None:
+    counts = np.array([[1, 1, 0]])
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        fixed_site_cover_covariance(
+            counts,
+            np.array([[1e10, 1e-300, 1.0]]),
+            np.ones(3),
+            np.zeros((3, 3)),
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
+
+
+def test_fixed_site_zero_counts_and_subnormal_cover_controls() -> None:
+    zero = np.array([[0, 1]])
+    absent = fixed_site_cover_covariance(
+        zero,
+        np.ones((1, 2)),
+        np.ones(2),
+        np.zeros((2, 2)),
+        taxon_measured=np.ones_like(zero, dtype=bool),
+    )
+    assert absent.cover[0] == 0
+    counts = np.array([[1, 1]])
+    small = fixed_site_cover_covariance(
+        counts,
+        np.array([[1e300, 1e-10]]),
+        np.ones(2),
+        np.zeros((2, 2)),
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    assert 0 < small.cover[0] < np.finfo(float).tiny
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        fixed_site_cover_covariance(
+            zero,
+            np.array([[1e308, 1e-16]]),
+            np.ones(2),
+            np.zeros((2, 2)),
+            taxon_measured=np.ones_like(zero, dtype=bool),
+        )
 
 
 def test_two_sites_reduce_to_conditional_binomial_variance() -> None:
