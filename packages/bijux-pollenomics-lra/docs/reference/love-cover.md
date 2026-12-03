@@ -62,3 +62,16 @@ saved results keep the assumptions under which they were produced.
 Optimized LOVE retains its existing nonnegative constrained estimator. This
 cover assumption does not alter counts, PPE draws, kernels, variances, physical
 source admission, historical sample identity or held-out validation criteria.
+
+## Standalone input ownership
+
+`run_love(..., input_ownership="snapshot")` copies supported local and regional
+pollen, parameters, rings, configuration and supplied draw or replay arrays
+before calculation. `run_love_from_regional_draws` accepts the same option;
+it keeps the authenticated source's bytes-backed immutable tensor linked to its
+source object rather than replacing it with a detached copy. The manifest names
+the ownership mode and hashes the values actually captured. The default remains
+borrowed. Capture is sequential, not atomic, so callers must keep all inputs
+stable during copying. Unsupported objects, masks, DataFrame attrs and dtype
+metadata are refused for snapshot mode. Source identity is not proof of source
+custody or independent ecological validity.

@@ -76,6 +76,30 @@ def _copy_value(value: Any, active: set[int] | None = None) -> Any:
     raise ValidationError("REVEALS snapshot requires supported input values")
 
 
+def reject_capture_metadata(
+    frames: tuple[object, ...], values: tuple[object, ...]
+) -> None:
+    """Refuse metadata whose owned, lossless copy is outside the snapshot contract."""
+    for frame in frames:
+        if type(frame) is pd.DataFrame and (
+            frame.attrs
+            or any(
+                getattr(dtype, "metadata", None) is not None
+                for dtype in (*frame.dtypes, frame.index.dtype, frame.columns.dtype)
+            )
+        ):
+            raise ValidationError("LRA snapshot refuses DataFrame or dtype metadata")
+    pending = list(values)
+    visited: set[int] = set()
+    while pending:
+        value = pending.pop()
+        if isinstance(value, np.ndarray) and value.dtype.metadata is not None:
+            raise ValidationError("LRA snapshot refuses array dtype metadata")
+        if type(value) in (list, tuple) and id(value) not in visited:
+            visited.add(id(value))
+            pending.extend(value)
+
+
 def capture_reveals_inputs(
     pollen: pd.DataFrame,
     params: pd.DataFrame,
