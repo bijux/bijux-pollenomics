@@ -204,8 +204,24 @@ def landclim_i_site_records(
             ("Dataset", LANDCLIM_DATASET_METADATA["897303"]["label"]),
             ("DOI", LANDCLIM_DATASET_METADATA["897303"]["doi"]),
             ("Country", country),
-            ("Site type", basin_type_label(row[7])),
         ]
+        basin_windows = []
+        for column, raw_label in enumerate(rows[1][7:], start=7):
+            label = clean_optional_text(raw_label).replace(" cal ", " ")
+            if not label:
+                continue
+            code = row[column] if column < len(row) else ""
+            category = LANDCLIM_BASIN_TYPE_LABELS.get(code)
+            value = (
+                "blank"
+                if not code
+                else f"{code} ({category})"
+                if category
+                else f"{code} (unrecognized code)"
+            )
+            basin_windows.append(f"{label}: {value}")
+        if basin_windows:
+            popup_rows.append(("Basin type by time window", "; ".join(basin_windows)))
         if clean_optional_text(row[0]):
             popup_rows.append(("Reported country", clean_optional_text(row[0])))
         if clean_optional_text(row[2]):

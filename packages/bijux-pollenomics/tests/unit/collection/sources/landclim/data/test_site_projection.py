@@ -82,7 +82,12 @@ class LandClimSiteProjectionTests(unittest.TestCase):
 
             self.assertEqual(len(records), 1)
             popup = dict(records[0].popup_rows)
-            self.assertEqual(popup["Site type"], "Lake")
+            self.assertNotIn("Site type", popup)
+            self.assertEqual(
+                popup["Basin type by time window"],
+                "0-100 BP: L (Lake); 100-350 BP: blank; "
+                "350-700 BP: L (Lake); 2700-3200 BP: blank; 5700-6200 BP: blank",
+            )
             self.assertEqual(popup["Time windows"], "0-100 BP, 350-700 BP")
             self.assertEqual(records[0].time_start_bp, 0)
             self.assertEqual(records[0].time_end_bp, 700)
@@ -361,3 +366,94 @@ def test_landclim_ii_exact_source_bounds_remain_unrounded(tmp_path: Path) -> Non
         assert properties["time_start_bp"] == record.time_start_bp
         assert properties["time_end_bp"] == record.time_end_bp
         assert properties["temporal_semantics"]["refusal_reason_code"] == reason
+
+
+def test_landclim_i_basin_codes_remain_attached_to_source_windows(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    from bijux_pollenomics.collection.exports.context_points import (
+        write_context_points_geojson,
+    )
+
+    path = tmp_path / "site-metadata.xlsx"
+    header = [
+        "Country",
+        "Site name",
+        "Database",
+        "Lat",
+        "Lon",
+        "Elevation",
+        "Area",
+        "Basin",
+        "",
+        "",
+        "",
+        "",
+        "Dates",
+    ]
+    labels = [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0-100 cal BP",
+        "100-350 cal BP",
+        "350-700 cal BP",
+        "2700-3200 cal BP",
+        "5700-6200 cal BP",
+    ]
+
+    def row(name: str, codes: list[str]) -> list[str]:
+        return ["SWE", name, "EPD", "59.00.00N", "17.00.00E", "", "", *codes, ""]
+
+    write_xlsx(
+        path,
+        {
+            "SiteData": [
+                header,
+                labels,
+                row("Mixed", ["B", "B", "", "L", ""]),
+                row("Missing", ["", "B", "L", "", ""]),
+                row("Unknown", ["L", "X", "null", "", ""]),
+            ]
+        },
+    )
+    records = {
+        record.name: record
+        for record in landclim_i_site_records(
+            path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+        )
+    }
+    mixed = dict(records["Mixed"].popup_rows)
+    assert (
+        mixed["Basin type by time window"]
+        == "0-100 BP: B (Bog); 100-350 BP: B (Bog); 350-700 BP: blank; 2700-3200 BP: L (Lake); 5700-6200 BP: blank"
+    )
+    assert mixed["Time windows"] == "0-100 BP, 100-350 BP, 2700-3200 BP"
+    missing = dict(records["Missing"].popup_rows)
+    assert missing["Basin type by time window"].startswith(
+        "0-100 BP: blank; 100-350 BP: B (Bog); 350-700 BP: L (Lake)"
+    )
+    unknown = dict(records["Unknown"].popup_rows)
+    assert "100-350 BP: X (unrecognized code)" in unknown["Basin type by time window"]
+    assert (
+        "350-700 BP: null (unrecognized code)" in unknown["Basin type by time window"]
+    )
+    assert unknown["Time windows"] == "0-100 BP, 100-350 BP"
+    assert all(
+        "Site type" not in dict(record.popup_rows) for record in records.values()
+    )
+    destination = tmp_path / "points.geojson"
+    write_context_points_geojson(destination, records.values())
+    features = json.loads(destination.read_text())["features"]
+    mapped = next(
+        f["properties"] for f in features if f["properties"]["name"] == "Unknown"
+    )
+    assert {row["label"]: row["value"] for row in mapped["popup_rows"]}[
+        "Basin type by time window"
+    ] == unknown["Basin type by time window"]
