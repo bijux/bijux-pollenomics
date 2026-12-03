@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#619](https://github.com/bijux/bijux-pollenomics/pull/619) — RAÄ ranking fixture evidence
+
+Build synthetic density and membership evidence for fieldwork ranking authority tests.
+
 ### [#618](https://github.com/bijux/bijux-pollenomics/pull/618) — Adjusted LRA comparison evidence
 
 Connect the conditional adjusted pollen comparison to its results and scientific limitations.
