@@ -31,6 +31,12 @@ publishing a complete release. Annotation files retain the 256 MiB per-member
 ceiling; unknown sizes use the existing binary transport limit. The JSON release
 manifest has a separate 16 MiB control profile.
 
+Release resolution refuses an annotation member explicitly marked restricted
+and refuses malformed restriction flags. A missing flag remains unknown; it
+does not establish access rights. The current release manifest does not record
+the distinction between a missing flag and an explicit `false` flag. Recording
+that distinction requires a versioned manifest contract.
+
 All selected annotation members and the manifest are staged and validated before
 the release directory is attached. Existing destinations require the exact
 ordinary release namespace and an AADR manifest declaring the same version and

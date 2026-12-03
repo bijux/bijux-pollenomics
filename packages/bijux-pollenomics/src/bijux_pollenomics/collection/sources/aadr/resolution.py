@@ -111,6 +111,12 @@ def extract_anno_files_from_release(
         dataset_name = dataset_directory_name(filename)
         if dataset_name not in CANONICAL_AADR_DATASETS:
             continue
+        if "restricted" in file_entry:
+            restricted = file_entry["restricted"]
+            if type(restricted) is not bool:
+                raise ValueError("AADR file restriction must be a boolean")
+            if restricted:
+                raise ValueError("AADR annotation file is restricted")
         filesize = data_file.get("filesize")
         if filesize is None:
             filesize = 0
