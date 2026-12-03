@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#635](https://github.com/bijux/bijux-pollenomics/pull/635) — LandClim archive window identity
+
+Refuse duplicate mean or standard-error members for the same archive time window.
+
 ### [#634](https://github.com/bijux/bijux-pollenomics/pull/634) — Atlas chronology fixture identities
 
 Align synthetic chronology source relations with the existing admission contract.
