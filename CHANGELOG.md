@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#631](https://github.com/bijux/bijux-pollenomics/pull/631) — Swedish source-overlap ownership
+
+Bind the maintained source-overlap derivation to its declared local inputs and execution lanes.
+
 ### [#630](https://github.com/bijux/bijux-pollenomics/pull/630) — SEAD site inventory identity
 
 Refuse duplicate parsed site IDs before building linked inventory data.

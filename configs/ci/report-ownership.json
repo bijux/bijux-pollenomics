@@ -28991,7 +28991,6 @@
         "docs/report/pollen-reconstruction/scope.json",
         "docs/report/pollen-reconstruction/scores.csv",
         "docs/report/pollen-reconstruction/swedish-native-sequences/index.html",
-        "docs/report/pollen-reconstruction/swedish-native-sequences/source-overlap.json",
         "docs/report/pollen-reconstruction/swedish-source-questions.csv"
       ],
       "producer_inputs": [],
@@ -30285,6 +30284,22 @@
         "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/scientific_accounts.json"
       ],
       "verification": "Explain complete125slot source-bound native chronology contrast, original two-taxon conditional estimand and same-core source/model identities, differing cohorts/refusals and missing joint covariance; no chronology/vegetation accuracy claim. Scientific wrapper prose has a shared generated terminal account-route block. After the domain producer or authored body is prepared, use the maintained render_route(raw_bytes, load_routes()[logical_docs_report_path]) for each declared Markdown reader, or publish_scientific_routes(report_tree_root) for a complete layout; the actual portal publisher applies the same postprocessor before path inventory and layout validation. Retain original authored/scientific body bytes and domain machine manifests. Validate declared canonical account paths and complete embedded scientific fields with the maintained scientific_routes and scientific_limits validators; routing is not biological or source-rights admission. The reader-route resource and focused test_scientific_routes.py guard the contract. Each scientific wrapper now has an individual nine-field qualification bound to its exact authored body and public retained evidence in scientific_accounts.json. The maintained postprocessor refuses changed authored/evidence identities, empty/self/cross-wrapper rendered-hash evidence and incomplete fields. Validate the complete candidate through validate_reader_routes(require_individual_qualifications=True); its source/boundary guards are test_scientific_qualifications.py, test_scientific_routes.py and test_runtime_isolation.py. This qualifies the current prose/retained-source account, with zero new model or R runs and no qualified human decision. Preserve negative/scientific/rights/denominator limits; review changed source facts before replacing qualification pins. When comparing generated prose to a tracked wrapper, use verified_authored_reader with the exact authority so malformed, altered or arbitrary trailing HTML cannot be peeled silently. Domain reference/replay and numerical authority remain separate from the shared postprocessor receipt."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-native-sequences/source-overlap",
+      "role": "generated_owner",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-native-sequences/source-overlap.json"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/swedish_overlap_owner.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_pollen_overlap.py"
+      ],
+      "producer_inputs": [
+        "data/landclim/normalized/nordic_pollen_site_sequences.csv",
+        "docs/report/pollen-reconstruction/swedish-native-sequences/sites.json"
+      ],
+      "verification": "Reproduce the exact source-overlap report in two configured lanes from the retained local site table and LandClim metadata; compare output bytes. The eight name and coordinate matches are possible lineage leads, not independent corroboration or same-core identification. Input identity checks are before and after execution, not an atomic read or loaded-code attestation. This local derivation does not authenticate original source capture, establish permission, or admit scientific accuracy."
     },
     {
       "owner_id": "pollen-reconstruction/swedish-native-sequences/source-tables",
