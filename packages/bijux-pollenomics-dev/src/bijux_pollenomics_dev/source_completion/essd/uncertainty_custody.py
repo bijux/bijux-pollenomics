@@ -9,7 +9,13 @@ import os
 from pathlib import Path
 import stat
 import tempfile
-from typing import Any
+from typing import Any, TypedDict
+
+from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
+    BEGIN,
+    parse_routes,
+    verified_authored_reader,
+)
 
 TARGET = Path("docs/report/publication-replay/landclim-published-window-uncertainty")
 PROVENANCE = Path("docs/report/publication-replay/landclim-published-window-provenance")
@@ -21,15 +27,25 @@ CORE = Path(
 WRITER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/essd/uncertainty_custody.py"
 )
+ACCOUNTS = Path(
+    "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/scientific_accounts.json"
+)
 OUTPUTS = ("REPORT.md", "report.json", "taxon-envelopes.csv")
 PROVENANCE_OUTPUTS = ("REPORT.md", "report.json", "paper-correspondence.csv")
 INPUTS = (
     CORE,
     HISTORY,
+    ACCOUNTS,
     *(PROVENANCE / name for name in (*PROVENANCE_OUTPUTS, "manifest.json")),
     *(TARGET / name for name in OUTPUTS),
 )
-SCOPE = "Current input/output byte accounting; original execution and historical raw inputs not established by this manifest."
+SCOPE = "Current file byte accounting and managed route correspondence; upstream manifest and route registry are not independently authenticated. Original execution, historical raw inputs, loaded-code identity and atomic capture are not established by this manifest."
+
+
+class _ManagedReport(TypedDict):
+    presentation_file: dict[str, Any]
+    authored_body: dict[str, Any]
+    managed_route_present: bool
 
 
 def _regular(path: Path) -> Path:
@@ -59,6 +75,21 @@ def _entry(value: object, actual: dict[str, Any]) -> None:
 def build_manifest(repository: Path) -> dict[str, Any]:
     """Authenticate the fixed retained profile and record current metadata only."""
     identities = {name.as_posix(): _identity(repository / name) for name in INPUTS}
+    routes = parse_routes(_regular(repository / ACCOUNTS).read_text(encoding="utf-8"))
+    managed: dict[str, _ManagedReport] = {}
+    for name in (TARGET / "REPORT.md", PROVENANCE / "REPORT.md"):
+        raw = _regular(repository / name).read_bytes()
+        if BEGIN.encode() not in raw:
+            raise ValueError("Managed scientific report route is missing")
+        body = verified_authored_reader(raw, routes[name.as_posix()])
+        managed[name.as_posix()] = {
+            "presentation_file": identities[name.as_posix()],
+            "authored_body": {
+                "bytes": len(body),
+                "sha256": hashlib.sha256(body).hexdigest(),
+            },
+            "managed_route_present": BEGIN.encode() in raw,
+        }
     if identities[HISTORY.as_posix()]["sha256"] != HISTORY_SHA256:
         raise ValueError("Retained historical custody capsule differs")
     history = json.loads((repository / HISTORY).read_bytes())
@@ -78,7 +109,11 @@ def build_manifest(repository: Path) -> dict[str, Any]:
         if name != CORE.as_posix():
             _entry(expected, identities[name])
     for name, expected in history["outputs"].items():
-        _entry(expected, identities[(TARGET / name).as_posix()])
+        path = (TARGET / name).as_posix()
+        _entry(
+            expected,
+            managed[path]["authored_body"] if name == "REPORT.md" else identities[path],
+        )
     provenance = json.loads((repository / PROVENANCE / "manifest.json").read_bytes())
     if provenance.get(
         "schema_version"
@@ -87,12 +122,18 @@ def build_manifest(repository: Path) -> dict[str, Any]:
     ) != set(PROVENANCE_OUTPUTS):
         raise ValueError("Unsupported provenance custody population")
     for name, expected in provenance["outputs"].items():
-        _entry(expected, identities[(PROVENANCE / name).as_posix()])
+        path = (PROVENANCE / name).as_posix()
+        _entry(
+            expected,
+            managed[path]["authored_body"] if name == "REPORT.md" else identities[path],
+        )
     return {
-        "schema_version": "landclim-published-window-uncertainty-custody.v1",
+        "schema_version": "landclim-published-window-uncertainty-custody.v2",
         "inputs": identities,
         "outputs": {name: identities[(TARGET / name).as_posix()] for name in OUTPUTS},
+        "managed_report_correspondence": managed,
         "historical_comparison": history["historical_comparison"],
+        "historical_comparison_scope": "Historical Markdown comparison concerns the pinned authored body, not the current appended managed route.",
         "historical_producer_identity": {
             "path": CORE.as_posix(),
             **history["inputs"][CORE.as_posix()],

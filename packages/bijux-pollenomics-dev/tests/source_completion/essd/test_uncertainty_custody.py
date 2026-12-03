@@ -6,10 +6,60 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 
 import pytest
 
+from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
+    parse_routes,
+    render_route,
+)
 from bijux_pollenomics_dev.source_completion.essd import uncertainty_custody as subject
+
+
+def test_retained_profiles_verify_managed_routes(tmp_path: Path) -> None:
+    """Record full presentation identities separately from retained report bodies."""
+    source = Path(__file__).resolve().parents[5]
+    repository = tmp_path / "repository"
+    for relative in (*subject.INPUTS, subject.WRITER, subject.ACCOUNTS):
+        target = repository / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / relative, target)
+    result = subject.build_manifest(repository)
+    assert (
+        result["schema_version"] == "landclim-published-window-uncertainty-custody.v2"
+    )
+    for relative, count in (
+        (subject.TARGET / "REPORT.md", 810),
+        (subject.PROVENANCE / "REPORT.md", 2002),
+    ):
+        row = result["managed_report_correspondence"][relative.as_posix()]
+        assert row["authored_body"]["bytes"] == count
+        assert row["presentation_file"] == identity(repository / relative)
+        report = repository / relative
+        original = report.read_bytes()
+        report.write_bytes(
+            original.replace(b"Scientific verification", b"Scientific alteration")
+        )
+        with pytest.raises(ValueError):
+            subject.build_manifest(repository)
+        report.write_bytes(original)
+        report.write_bytes(original[:count])
+        with pytest.raises(ValueError, match="route is missing"):
+            subject.build_manifest(repository)
+        report.write_bytes(b"X" + original[1:])
+        with pytest.raises(ValueError, match="digest mismatch"):
+            subject.build_manifest(repository)
+        report.write_bytes(original)
+    registry = repository / subject.ACCOUNTS
+    original_registry = registry.read_bytes()
+    registry.write_bytes(
+        original_registry.replace(
+            b"No envelopes are disjoint", b"No envelopes are altered"
+        )
+    )
+    with pytest.raises(ValueError, match="differs from its source authority"):
+        subject.build_manifest(repository)
 
 
 def write_json(path: Path, value: object) -> None:
@@ -33,6 +83,10 @@ def case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
         path = repository / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(relative.name.encode() + b"\n")
+    shutil.copyfile(
+        Path(__file__).resolve().parents[5] / subject.ACCOUNTS,
+        repository / subject.ACCOUNTS,
+    )
     upstream_outputs = {
         name: identity(repository / subject.PROVENANCE / name)
         for name in subject.PROVENANCE_OUTPUTS
@@ -68,6 +122,12 @@ def case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     monkeypatch.setattr(
         subject, "HISTORY_SHA256", identity(repository / subject.HISTORY)["sha256"]
     )
+    routes = parse_routes((repository / subject.ACCOUNTS).read_text())
+    for relative in (subject.TARGET / "REPORT.md", subject.PROVENANCE / "REPORT.md"):
+        report = repository / relative
+        report.write_bytes(
+            render_route(report.read_bytes(), routes[relative.as_posix()])
+        )
     return repository, repository / "artifacts/owner/products"
 
 
