@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#628](https://github.com/bijux/bijux-pollenomics/pull/628) — Retained replay engine identity
+
+Check installed LRA engine source and resource identity during retained replay.
+
 ### [#627](https://github.com/bijux/bijux-pollenomics/pull/627) — Atlas modeled quality admission
 
 Require canonical modeled quality and apply the publication projection before writing static assets.

@@ -172,6 +172,7 @@ def test_parser_spans_bind_both_contexts_and_three_paths_without_native_equality
     assert result["current_numeric_parser_changes_binary64_coordinates"] is True
     assert result["current_csv_token_lexical_controls_required"] is True
     assert result["current_root_distribution_runtime_entry_removed"] is False
+    assert result["current_replay_engine_identity_guard_added"] is False
     assert result["historical_runtime_executed_by_reconstruction"] is False
     assert result["historical_native_outputs_equal_current_claimed"] is False
     assert result["historical_outputs_regenerated"] is False
@@ -197,6 +198,50 @@ def test_receipt_discloses_exact_workspace_postimage_without_claiming_execution(
     monkeypatch.setattr(subject, "_WORKSPACE_RUNTIME_PREIMAGE", preimage)
     result = case.admit()
     assert result["current_root_distribution_runtime_entry_removed"] is True
+    assert result["whole_old_module_reconstructed"] is True
+    assert result["historical_runtime_executed_by_reconstruction"] is False
+    assert result["historical_outputs_regenerated"] is False
+
+
+def test_receipt_discloses_replay_identity_guard_without_execution_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = _case(tmp_path / "repository", monkeypatch, _LINUX, _SOURCE)
+    preimage = _CURRENT + b"\n\ndef _replay_source_hashes(\n"
+    helpers = b"\n\ndef _require_installed_engine_sources(\n    pass\n"
+    calls = b"    _require_installed_engine_sources(repository)\n    _require_loaded_oracle_sources(repository)\n"
+    scope = (
+        b'        "runtime_source_identity_scope": (\n'
+        b'            "before-and-after on-disk source and engine/oracle module path checks; "\n'
+        b'            "loaded code and bytecode caches are not attested; capture is not atomic"\n'
+        b"        ),\n"
+    )
+    current = (
+        preimage.replace(
+            b"\n\ndef _replay_source_hashes(",
+            helpers + b"\n\ndef _replay_source_hashes(",
+        )
+        + calls
+        + scope
+    )
+    case.target.write_bytes(current)
+    monkeypatch.setitem(
+        subject._REFERENCE_VECTOR_SPANS,
+        _SOURCE,
+        (*_PAIRS, (b"", b"\n\ndef _replay_source_hashes(\n")),
+    )
+    monkeypatch.setattr(
+        subject,
+        "_REPLAY_IDENTITY_POSTIMAGE",
+        (len(current), hashlib.sha256(current).hexdigest()),
+    )
+    monkeypatch.setattr(
+        subject,
+        "_REPLAY_IDENTITY_PREIMAGE",
+        (len(preimage), hashlib.sha256(preimage).hexdigest()),
+    )
+    result = case.admit()
+    assert result["current_replay_engine_identity_guard_added"] is True
     assert result["whole_old_module_reconstructed"] is True
     assert result["historical_runtime_executed_by_reconstruction"] is False
     assert result["historical_outputs_regenerated"] is False
@@ -435,6 +480,38 @@ def test_actual_three_reader_sources_reconstruct_whole_original_bytes(
         len(old),
         hashlib.sha256(old).hexdigest(),
     ) == subject._REFERENCE_VECTOR_IDENTITIES[name]
+
+
+def test_replay_identity_guard_preserves_full_historical_correspondence() -> None:
+    historical, current = _actual_old_and_current(_SOURCE)
+    root = next(
+        parent
+        for parent in Path(__file__).parents
+        if (parent / "configs/pytest.ini").is_file()
+    )
+    previous = _git(root, "show", "0bcb1b3bca59b91757933541b9dd12a5b9aa577f:" + _SOURCE)
+    assert subject.reference_vector_precision_matches(_SOURCE, historical, previous)
+    assert subject.reference_vector_precision_matches(_SOURCE, historical, current)
+    assert not subject.reference_vector_precision_matches(
+        _SOURCE, historical + b"\n", current
+    )
+    for altered in (
+        current + b"# extra\n",
+        current.replace(
+            b"def _require_installed_engine_sources",
+            b"def _require_installed_engine_sourceS",
+            1,
+        ),
+        current.replace(b"    _require_loaded_oracle_sources(repository)\n", b"", 1),
+        current.replace(
+            b"    _require_loaded_oracle_sources(repository)\n",
+            b"    _require_loaded_oracle_sources(repository)\n" * 2,
+            1,
+        ),
+    ):
+        assert not subject.reference_vector_precision_matches(
+            _SOURCE, historical, altered
+        )
 
 
 def test_numeric_admission_extension_keeps_exact_source_boundary(
