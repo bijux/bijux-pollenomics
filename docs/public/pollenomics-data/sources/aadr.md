@@ -33,9 +33,18 @@ manifest has a separate 16 MiB control profile.
 
 Release resolution refuses an annotation member explicitly marked restricted
 and refuses malformed restriction flags. A missing flag remains unknown; it
-does not establish access rights. The current release manifest does not record
-the distinction between a missing flag and an explicit `false` flag. Recording
-that distinction requires a versioned manifest contract.
+does not establish access rights. Legacy release manifests do not record
+the distinction between a missing flag and an explicit `false` flag.
+
+For a fresh destination, callers may opt into `access_evidence=True`. Its
+versioned manifest stores each selected parsed file-entry snapshot, a canonical
+JSON digest, and either `explicit_false` or `unknown`. Readers check the
+snapshot against the selected file identity and status. This is an internal
+consistency record, not the original response bytes, provider authentication,
+current access permission, or a licence. Legacy unversioned manifests remain
+unknown. Publication refuses to replace a legacy release with the versioned
+format or downgrade a versioned release; use a fresh destination so existing
+manifest-bound receipts are not silently invalidated.
 
 All selected annotation members and the manifest are staged and validated before
 the release directory is attached. Existing destinations require the exact

@@ -14,6 +14,11 @@ def validate_release_manifest_identity(
     payload: Mapping[str, object], release_dir: Path
 ) -> None:
     """Reject copied release identity and contradictory file lineage metadata."""
+    from bijux_pollenomics.collection.sources.aadr.access_evidence import (
+        validate_access_evidence,
+    )
+
+    validate_access_evidence(payload)
     source = clean_text(str(payload.get("source", "")))
     requested_version = clean_text(str(payload.get("requested_version", "")))
     if source != "AADR":
