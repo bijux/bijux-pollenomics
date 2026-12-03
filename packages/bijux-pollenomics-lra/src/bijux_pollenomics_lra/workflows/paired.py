@@ -18,6 +18,7 @@ from bijux_pollenomics_lra.models.results import (
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.local import love_compatibility_mode, run_love
+from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
 from bijux_pollenomics_lra.workflows.regional import run_reveals
 
 
@@ -33,8 +34,20 @@ def run_lra(
     config: LRAConfig,
     *,
     replay_candidates: object | None = None,
+    input_ownership: str = "borrowed",
 ) -> LRAResult:
     """Run the complete regional REVEALS then local LOVE workflow."""
+    if type(input_ownership) is not str or input_ownership not in {
+        "borrowed",
+        "snapshot",
+    }:
+        raise ValidationError("Unknown LRA input ownership")
+    if input_ownership == "snapshot":
+        local_pollen, regional_pollen, params, rings, config, replay_candidates = (
+            capture_paired_inputs(
+                local_pollen, regional_pollen, params, rings, config, replay_candidates
+            )
+        )
     reveals_config = config.reveals
     love_config = config.love
     if config.seed is not None:
@@ -54,6 +67,14 @@ def run_lra(
         else reveals_config
     )
     regional_result = run_reveals(regional_pollen, params, internal_reveals_config)
+    if input_ownership == "snapshot":
+        regional_result.manifest = replace(
+            regional_result.manifest,
+            parameters={
+                **regional_result.manifest.parameters,
+                "input_ownership": "parent-snapshot",
+            },
+        )
     regional_draws = None
     if config.couple_regional_draws:
         if regional_result.samples is None or regional_result.samples.shape[0] != 1:
@@ -99,6 +120,11 @@ def run_lra(
         parameters={
             **local_result.manifest.parameters,
             "effective_regional_extent": extent,
+            **(
+                {"input_ownership": "parent-snapshot"}
+                if input_ownership == "snapshot"
+                else {}
+            ),
         },
     )
     if not reveals_config.retain_samples:
@@ -110,6 +136,11 @@ def run_lra(
                 **config.as_dict(),
                 "stage_order": ["REVEALS", f"LOVE-{love_config.method}"],
                 "regional_draw_handoff": config.couple_regional_draws,
+                **(
+                    {"input_ownership": "snapshot"}
+                    if input_ownership == "snapshot"
+                    else {}
+                ),
                 "effective_regional_extent": extent,
                 "regional_child_manifest_sha256": sha256_object(
                     regional_result.manifest.scientific_identity()
@@ -123,6 +154,11 @@ def run_lra(
                 "regional_pollen": regional_pollen,
                 "params": params,
                 "rings": rings,
+                **(
+                    {"replay_candidates": replay_candidates}
+                    if input_ownership == "snapshot" and replay_candidates is not None
+                    else {}
+                ),
             },
             stochastic=bool(reveals_config.stochastic or love_config.stochastic),
             seed=config.seed,
