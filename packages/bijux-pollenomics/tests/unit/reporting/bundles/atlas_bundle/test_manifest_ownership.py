@@ -59,7 +59,7 @@ def test_prepare_layers_refuses_a_manifest_outside_bundle_ownership(
     assert not expected_manifest.exists()
 
 
-def test_prepare_layers_sends_null_publication_values_to_static_writer(
+def test_prepare_layers_passes_native_values_to_static_writer(
     tmp_path: Path,
 ) -> None:
     manifest_path = tmp_path / "atlas-map-assets.json"
@@ -127,6 +127,6 @@ def test_prepare_layers_sends_null_publication_values_to_static_writer(
     written_geojson = cast(dict[str, object], written_layers[0]["geojson"])
     written_features = cast(list[dict[str, object]], written_geojson["features"])
     written_properties = cast(dict[str, object], written_features[0]["properties"])
-    assert written_properties["reconstruction_values"] == {"OL": None}
-    assert written_properties["standard_errors"] == {"OL": None}
+    assert written_properties["reconstruction_values"] == {"OL": 17.5}
+    assert written_properties["standard_errors"] == {"OL": 2.5}
     assert source_properties["reconstruction_values"] == {"OL": 17.5}

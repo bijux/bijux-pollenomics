@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from ....core.geospatial.geojson import JsonObject
+from ...modeled_context.publication_projection import project_modeled_context_layers
 from ..evidence import normalize_atlas_evidence, validate_feature_signal_references
 from ..native_lra import bind_native_view, validate_native_layers
 from ..source_resources import AtlasResourceCatalogue
@@ -93,6 +94,7 @@ def write_static_atlas_assets(
     if not slug or Path(slug).name != slug or not slug.replace("-", "").isalnum():
         raise ValueError("static atlas slug must be a safe filename component")
     validate_atlas_release_id(version)
+    projected_polygon_layers = project_modeled_context_layers(polygon_layers)
 
     evidence = normalize_atlas_evidence(
         detail_records=detail_records,
@@ -106,7 +108,7 @@ def write_static_atlas_assets(
         slug=slug,
         version=version,
         point_layers=point_layers,
-        polygon_layers=polygon_layers,
+        polygon_layers=projected_polygon_layers,
         temporal_profile=temporal_profile,
     )
     endpoint_nodes = {

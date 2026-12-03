@@ -31,7 +31,6 @@ from ...map_document.source_resources import (
     AtlasResourceCatalogueInput,
     load_atlas_resource_catalogue,
 )
-from ...modeled_context.publication_projection import project_modeled_context_layers
 from ..sweden_lake_inputs import SwedenLakeInputs
 from .context.animal_inputs import (
     _ANIMAL_CHRONOLOGY_CONTEXT,
@@ -187,7 +186,7 @@ def prepare_layers(
         slug=report.slug,
         version=version,
         point_layers=point_layers,
-        polygon_layers=project_modeled_context_layers(polygon_layers),
+        polygon_layers=polygon_layers,
         detail_records=atlas_detail_records,
         scientific_signals=atlas_scientific_signals,
         edge_records=atlas_edge_records,

@@ -24,6 +24,15 @@ class ModeledContextContractError(ValueError):
     """Raised when purported PANGAEA model rows violate the display contract."""
 
 
+def require_quality_class(value: object, *, record_id: str) -> str:
+    """Require the exact quality token shared by validation and publication."""
+    if not isinstance(value, str) or value not in PANGAEA_QUALITY_CLASSES:
+        raise ModeledContextContractError(
+            f"{record_id} has an unsupported or missing quality class"
+        )
+    return value
+
+
 @dataclass(frozen=True)
 class ModeledContextFeature:
     """One governed model row paired with the geometry it describes."""
@@ -377,11 +386,7 @@ def validate_model_row(
         raise ModeledContextContractError(f"{record_id} has the wrong PANGAEA DOI")
     if row.get("value_unit") != OPEN_LAND_VALUE_UNIT:
         raise ModeledContextContractError(f"{record_id} has the wrong value unit")
-    quality_class = str(row.get("quality_class", "")).strip()
-    if quality_class not in PANGAEA_QUALITY_CLASSES:
-        raise ModeledContextContractError(
-            f"{record_id} has an unsupported or missing quality class"
-        )
+    quality_class = require_quality_class(row.get("quality_class"), record_id=record_id)
     if row.get("temporal_comparability_posture") != "numeric_interval_with_caveat":
         raise ModeledContextContractError(f"{record_id} lacks modeled-time caveats")
     bibliography = row.get("bibliography_reference_keys")
