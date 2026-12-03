@@ -12,7 +12,7 @@ import copy
 
 from .....core.text import clean_optional_text
 from .diagnostics import merge_conflict_variants
-from .identifiers import digest, invalid_source_reference, optional_source_id
+from .identifiers import digest, invalid_source_taxon_reference, optional_source_id
 
 
 def is_native_pollen(element: object, element_type: object) -> bool:
@@ -68,7 +68,7 @@ def register_variable(
             "source_snapshot_id": source_snapshot_id,
             "build_id": build_id,
         }
-        if invalid_source_reference(datum.get("taxonid")):
+        if invalid_source_taxon_reference(datum.get("taxonid")):
             variables[variable_id]["source_taxon_identifier_status"] = (
                 "invalid_source_identifier"
             )
@@ -106,7 +106,7 @@ def finalize_variables(variables: list[dict[str, object]]) -> None:
 def variable_id(datum: Mapping[str, object]) -> str:
     """Use the native taxon key or an explicit unidentified-name key."""
     name = clean_optional_text(datum.get("variablename"))
-    if invalid_source_reference(datum.get("taxonid")):
+    if invalid_source_taxon_reference(datum.get("taxonid")):
         token = digest({"invalid_taxon_id": datum.get("taxonid"), "source_name": name})[
             :20
         ]

@@ -312,6 +312,14 @@ def test_legacy_boolean_model_reference_refuses_direct_event(source_id: bool) ->
     assert result.refusals[0].reason_code == "invalid_source_chronology_reference"
 
 
+@pytest.mark.parametrize("source_id", [False, True])
+def test_legacy_boolean_taxon_identifier_refuses_direct_event(source_id: bool) -> None:
+    observation = _observation("observation:1", source_taxon_id=source_id)
+    result = _derive(observations=[observation])
+    assert not result.events
+    assert result.refusals[0].reason_code == "invalid_source_taxon_identifier"
+
+
 def test_invalid_taxon_identifier_status_refuses_explicit_classification_event() -> (
     None
 ):

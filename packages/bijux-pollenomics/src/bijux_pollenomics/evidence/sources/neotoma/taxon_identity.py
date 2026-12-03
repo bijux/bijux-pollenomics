@@ -12,9 +12,9 @@ def invalid_source_taxon_identifier(row: Mapping[str, object]) -> bool:
         and row["source_taxon_identifier_status"] != "not_recorded"
     ):
         return True
-    if isinstance(row.get("source_taxon_id"), (Mapping, list)):
+    if isinstance(row.get("source_taxon_id"), (bool, Mapping, list)):
         return True
     payload = row.get("source_payload")
     return isinstance(payload, Mapping) and isinstance(
-        payload.get("taxonid"), (Mapping, list)
+        payload.get("taxonid"), (bool, Mapping, list)
     )
