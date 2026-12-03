@@ -104,8 +104,10 @@ def extract_anno_files_from_release(
         data_file = file_entry.get("dataFile", {})
         if not isinstance(data_file, dict):
             continue
-        filename = str(data_file.get("filename", "")).strip()
-        if not is_requested_anno_filename(filename=filename, version=version):
+        filename = data_file.get("filename")
+        if not isinstance(filename, str) or not is_requested_anno_filename(
+            filename=filename.strip(), version=version
+        ):
             continue
         _literal_component(filename, field="source filename")
         dataset_name = dataset_directory_name(filename)

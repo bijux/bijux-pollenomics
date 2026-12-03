@@ -168,6 +168,23 @@ def test_restriction_of_unrelated_file_does_not_block_selected_file() -> None:
     assert aadr.resolve_aadr_release("v66", source).anno_files[0].file_id == 12
 
 
+@pytest.mark.parametrize("filename", [" v66.HO.aadr.PUB.anno", "v66.HO.aadr.PUB.anno "])
+def test_selected_filename_whitespace_refuses_before_download(
+    tmp_path: Path, filename: str
+) -> None:
+    source = metadata(12, filename=filename)
+    original = deepcopy(source)
+    with (
+        patch.object(aadr, "fetch_release_history_metadata", return_value=source),
+        patch.object(aadr, "fetch_binary", return_value=b"abc") as binary,
+        pytest.raises(ValueError, match="filename|member"),
+    ):
+        aadr.download_aadr_anno_files(tmp_path / "downloads", "v66")
+    binary.assert_not_called()
+    assert list(tmp_path.iterdir()) == []
+    assert source == original
+
+
 def test_one_native_file_cannot_impersonate_two_dataset_panels(tmp_path: Path) -> None:
     source = metadata(12)
     source["data"][0]["files"].append(
