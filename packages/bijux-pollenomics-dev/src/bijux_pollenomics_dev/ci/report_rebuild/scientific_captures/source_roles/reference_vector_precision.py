@@ -117,6 +117,55 @@ _WORKSPACE_RUNTIME_PREIMAGE = (
     b'                "bijux-pollenomics-dev",\n'
 )
 
+_REPLAY_IDENTITY_POSTIMAGE = (
+    16672,
+    "d7ee110586b0bb1a97fa3484c4e39bda2dc410cbe37727f93f33da3ddbd98093",
+)
+_REPLAY_IDENTITY_PREIMAGE = (
+    13465,
+    "eeb269bd6c16e2c916d1664886a2f18a3937e4d5e13aa60771279509e572d717",
+)
+
+
+def _replay_identity_postimage(name: str, current: bytes) -> bool:
+    return (
+        name == _REFERENCE_REPLAY
+        and len(current) == _REPLAY_IDENTITY_POSTIMAGE[0]
+        and hashlib.sha256(current).hexdigest() == _REPLAY_IDENTITY_POSTIMAGE[1]
+    )
+
+
+def _restore_replay_identity_preimage(current: bytes) -> bytes | None:
+    start = b"\n\ndef _require_installed_engine_sources("
+    end = b"\n\ndef _replay_source_hashes("
+    calls = (
+        b"    _require_installed_engine_sources(repository)\n"
+        b"    _require_loaded_oracle_sources(repository)\n"
+    )
+    scope = (
+        b'        "runtime_source_identity_scope": (\n'
+        b'            "before-and-after on-disk source and engine/oracle module path checks; "\n'
+        b'            "loaded code and bytecode caches are not attested; capture is not atomic"\n'
+        b"        ),\n"
+    )
+    if any(current.count(part) != 1 for part in (start, end, calls, scope)):
+        return None
+    begin, finish = current.index(start), current.index(end)
+    if begin >= finish:
+        return None
+    restored = (
+        (current[:begin] + current[finish:])
+        .replace(calls, b"", 1)
+        .replace(scope, b"", 1)
+    )
+    if (
+        len(restored),
+        hashlib.sha256(restored).hexdigest(),
+    ) != _REPLAY_IDENTITY_PREIMAGE:
+        return None
+    return restored
+
+
 _REFERENCE_VECTOR_CAPTURES = {
     "data/method-certification/author-optimizer-diagnostic-source-capture": (
         "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
@@ -152,6 +201,10 @@ def reference_vector_precision_matches(
     ):
         return False
     restored = current
+    if _replay_identity_postimage(name, current):
+        restored = _restore_replay_identity_preimage(current)
+        if restored is None:
+            return False
     if _workspace_postimage(name, current):
         if restored.count(_WORKSPACE_RUNTIME_ANCHOR) != 1:
             return False
@@ -250,6 +303,9 @@ def validated_reference_vector_precision_source(
         "current_numeric_parser_changes_binary64_coordinates": True,
         "current_csv_token_lexical_controls_required": True,
         "current_root_distribution_runtime_entry_removed": _workspace_postimage(
+            name, current
+        ),
+        "current_replay_engine_identity_guard_added": _replay_identity_postimage(
             name, current
         ),
         "historical_runtime_executed_by_reconstruction": False,
