@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#653](https://github.com/bijux/bijux-pollenomics/pull/653) — LandClim metadata verifier evidence
+
+Bind report claims and denominators to the retained lock and ledgers with explicit limits.
+
 ### [#652](https://github.com/bijux/bijux-pollenomics/pull/652) — Neotoma inventory dataset identity
 
 Refuse duplicate or invalid dataset rows before site inventory can lose sample payloads.
