@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#663](https://github.com/bijux/bijux-pollenomics/pull/663) — SEAD relative-period age basis
+
+Retain calendar and radiocarbon source bounds separately in new relative-period projections.
+
 ### [#662](https://github.com/bijux/bijux-pollenomics/pull/662) — LRA observation interval tails
 
 Compute and validate equal-tail count boundaries from the declared coverage.

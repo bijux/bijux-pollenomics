@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import copy
 
 from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
     optional_sead_identifier,
@@ -12,10 +13,12 @@ from bijux_pollenomics.core.bp_time import normalize_bp_interval
 from bijux_pollenomics.core.text import clean_optional_text
 
 from .temporal import (
+    RELATIVE_AGE_BOUND_FIELDS,
     _interval_from_relative_age_label,
     _normalize_optional_interval,
     _normalized_period_label,
     _relative_interval_from_range,
+    relative_age_bounds_status,
     sead_dating_interval,
     sead_relative_label_has_trailing_marker,
     sead_rounding_hides_negative_bp,
@@ -40,16 +43,25 @@ def _build_relative_period_row(
 ) -> dict[str, object]:
     label = str(relative_age.get("label", "")).strip()
     description = str(relative_age.get("description", "")).strip()
-    cal_younger = parse_optional_int(relative_age.get("cal_age_younger"))
-    cal_older = parse_optional_int(relative_age.get("cal_age_older"))
-    c14_younger = parse_optional_int(relative_age.get("c14_age_younger"))
-    c14_older = parse_optional_int(relative_age.get("c14_age_older"))
+    bounds = {
+        name: copy.deepcopy(relative_age[name])
+        for name in RELATIVE_AGE_BOUND_FIELDS
+        if name in relative_age
+    }
+    bounds_status = relative_age_bounds_status(bounds)
+    cal_younger = parse_optional_int(bounds.get("cal_age_younger"))
+    cal_older = parse_optional_int(bounds.get("cal_age_older"))
     interval = _normalize_optional_interval(
-        cal_younger if cal_younger is not None else c14_younger,
-        cal_older if cal_older is not None else c14_older,
+        cal_younger,
+        cal_older,
     )
     interval_source = "relative_age_bounds"
-    if sead_relative_label_has_trailing_marker(label):
+    if bounds_status in {
+        "radiocarbon_only",
+        "mixed_incomplete_calendar",
+        "invalid",
+        "negative_calendar_precision_loss",
+    } or sead_relative_label_has_trailing_marker(label):
         interval = None
         interval_source = "unresolved"
     elif interval is None:
@@ -78,6 +90,8 @@ def _build_relative_period_row(
         "uncertainty_description": str(uncertainty.get("description", "")).strip(),
         "notes": clean_optional_text(relative_date.get("notes")),
         "interval_source": interval_source,
+        "source_age_bounds": bounds,
+        "source_age_bounds_status": bounds_status,
         "time_start_bp": interval[0] if interval is not None else None,
         "time_end_bp": interval[1] if interval is not None else None,
     }

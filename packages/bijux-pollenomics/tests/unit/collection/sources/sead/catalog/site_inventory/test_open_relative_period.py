@@ -34,6 +34,140 @@ def _row(label: str, younger: int | None, older: int | None) -> dict[str, Any]:
     )
 
 
+@pytest.mark.parametrize(
+    ("bounds", "expected_status"),
+    [
+        ({"c14_age_younger": 7000.5, "c14_age_older": 10000.5}, "radiocarbon_only"),
+        ({"cal_age_younger": 1000, "c14_age_older": 2000}, "mixed_incomplete_calendar"),
+        ({"cal_age_younger": "not-a-year", "cal_age_older": 2000}, "invalid"),
+        (
+            {"cal_age_younger": -0.4, "cal_age_older": -0.2},
+            "negative_calendar_precision_loss",
+        ),
+    ],
+)
+def test_relative_period_with_unresolved_source_basis_never_creates_calendar_span(
+    bounds: dict[str, object], expected_status: str
+) -> None:
+    source = {"label": "CAL_1200-1250_AD", **bounds}
+    row = _build_relative_period_row(
+        {"relative_date_id": 1},
+        site_id=1,
+        relative_age=source,
+        method={},
+        uncertainty={},
+        relation_identity={},
+    )
+    assert row["source_age_bounds"] == bounds
+    assert row["source_age_bounds_status"] == expected_status
+    assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+    site = {
+        "site_id": 1,
+        "relative_period_rows": [row],
+        "dating_range_rows": [],
+        "bibliography_rows": [],
+    }
+    for _ in range(2):
+        refresh_sead_repository_rows([site])
+        assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+        assert (site["contextual_time_start_bp"], site["contextual_time_end_bp"]) == (
+            None,
+            None,
+        )
+
+
+def test_relative_period_calendar_bounds_do_not_mix_with_c14() -> None:
+    bounds = {
+        "cal_age_younger": 1000,
+        "cal_age_older": 1500,
+        "c14_age_younger": 900,
+        "c14_age_older": 1400,
+    }
+    row = _build_relative_period_row(
+        {"relative_date_id": 1},
+        site_id=1,
+        relative_age={"label": "Example", **bounds},
+        method={},
+        uncertainty={},
+        relation_identity={},
+    )
+    assert row["source_age_bounds"] == bounds
+    assert row["source_age_bounds_status"] == "calendar"
+    assert (row["time_start_bp"], row["time_end_bp"]) == (1000, 1500)
+
+
+def test_relative_calendar_true_zero_and_positive_fraction_keep_existing_policy() -> (
+    None
+):
+    row = _build_relative_period_row(
+        {"relative_date_id": 1},
+        site_id=1,
+        relative_age={"label": "Example", "cal_age_younger": 0, "cal_age_older": 0.4},
+        method={},
+        uncertainty={},
+        relation_identity={},
+    )
+    assert row["source_age_bounds_status"] == "calendar"
+    assert (row["time_start_bp"], row["time_end_bp"]) == (0, 0)
+
+
+def test_refresh_sets_calendar_interval_source_from_preserved_bounds() -> None:
+    row = _row("CAL_1200-1250_AD", 700, 750)
+    row.update(
+        interval_source="encoded_relative_age_label", time_start_bp=1, time_end_bp=2
+    )
+    refresh_sead_repository_rows([{"relative_period_rows": [row]}])
+    assert (row["time_start_bp"], row["time_end_bp"]) == (700, 750)
+    assert row["interval_source"] == "relative_age_bounds"
+
+
+def test_relative_scale_survives_native_lookup_and_claim_projection() -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.service import (
+        populate_sead_site_inventory_from_reader,
+    )
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.source_data.table_readers import (
+        MappingSeadTableReader,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+    from tests.unit.collection.sources.sead.evidence.test_native_rows import _tables
+
+    tables = _tables()
+    tables["tbl_relative_ages"][0].update(
+        c14_age_younger=7000.25, c14_age_older=10000.75
+    )
+    before = deepcopy(tables)
+    sites: list[dict[str, Any]] = deepcopy(tables["tbl_sites"])
+    populate_sead_site_inventory_from_reader(
+        sites, reader=MappingSeadTableReader(tables)
+    )
+    row = sites[0]["relative_period_rows"][0]
+    assert row["source_age_bounds"]["c14_age_younger"] == 7000.25
+    assert row["source_age_bounds"]["c14_age_older"] == 10000.75
+    assert row["source_age_bounds_status"] == "radiocarbon_only"
+    assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+    claims = normalize_sead_chronology_claims(
+        sites, provenance_record_id="synthetic", build_id="test"
+    )
+    claim = next(item for item in claims if item["claim_type"] == "relative_period")
+    assert claim["source_age_value"]["source_age_bounds"] == row["source_age_bounds"]
+    assert claim["chronology_eligibility"] == "refused"
+    assert tables == before
+
+
+def test_refresh_rejects_mismatched_or_partial_new_basis_metadata() -> None:
+    updates: tuple[dict[str, Any], ...] = (
+        {"source_age_bounds_status": "radiocarbon_only"},
+        {"source_age_bounds_status": None, "source_age_bounds": {}},
+    )
+    for update in updates:
+        row = _row("CAL_1200-1250_AD", 700, 750)
+        row.update(update)
+        with pytest.raises(ValueError, match="bounds status"):
+            refresh_sead_repository_rows([{"relative_period_rows": [row]}])
+
+
 def test_retained_source_shaped_open_relative_period_keeps_context_without_closed_point() -> (
     None
 ):

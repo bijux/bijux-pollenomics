@@ -93,6 +93,20 @@ An explicitly selected versioned overlay can reconcile the witnessed `From`
 point-to-unresolved transition while retaining the source evidence, but no
 updated historical replay or published product is implied.
 
+The site-inventory reader retains the native relative-age calendar and C14
+bounds separately after source parsing; this does not preserve source number
+spellings or authenticate source bytes. It does not use a C14 bound to fill a
+missing calendar bound or place a C14-only period in a calendar-BP site span. The
+[SEAD database schema](https://sead.se/downloads/SEAD_structure_1224b_database_schema.html)
+distinguishes these age fields. Calendar bounds whose negative sign would be
+lost by integer rounding remain unresolved rather than becoming zero BP.
+Relative-period claims remain context-only; no calibration or ecological-event
+admission follows from this distinction.
+Older projected rows without the source-bound fields do not establish which
+age scale supplied their interval. The checked-in products retain their prior
+bytes and require a source-bound rebuild and reconciliation before any updated
+interpretation. Existing historical overlay rules do not authorize this change.
+
 The site-inventory reader preserves a radiometric `>` qualifier as a one-sided
 source age and does not turn it into a closed numeric interval. This does not
 interpret possible source pairs or admit the date for comparison. The retained
