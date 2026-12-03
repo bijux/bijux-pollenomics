@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#669](https://github.com/bijux/bijux-pollenomics/pull/669) — LRA scalar input support
+
+Refuse detectable nonzero scalar values lost to zero during binary64 conversion.
+
 ### [#668](https://github.com/bijux/bijux-pollenomics/pull/668) — AADR source and observed size evidence
 
 Record source size state separately from staged bytes in an opt-in evidence profile.
