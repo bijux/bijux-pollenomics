@@ -73,6 +73,9 @@ def load_aadr_release_inputs(data_root: Path, version: str) -> AadrReleaseInputs
         label="AADR release manifest",
     )
     manifest_payload = _decode_manifest(manifest_bytes)
+    from ..access_evidence import validate_access_evidence
+
+    validate_access_evidence(manifest_payload)
 
     panel_inventory = _validated_panel_inventory(
         manifest_payload,
@@ -197,6 +200,11 @@ def _validated_panel_inventory(
         if not isinstance(dataset_name, str) or not isinstance(filename, str):
             raise ValueError("AADR panel identity must contain text names")
         expected_byte_count = item.get("filesize")
+        if manifest.get("size_evidence_schema") is not None:
+            size = item.get("size_evidence")
+            if not isinstance(size, dict):
+                raise ValueError("AADR size evidence is missing")
+            expected_byte_count = size.get("observed_bytes")
         if (
             isinstance(expected_byte_count, bool)
             or not isinstance(expected_byte_count, int)
