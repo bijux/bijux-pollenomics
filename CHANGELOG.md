@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#649](https://github.com/bijux/bijux-pollenomics/pull/649) — LRA oracle residual accounting
+
+Distinguish absent finite comparisons from zero error and refuse unrepresentable residuals.
+
 ### [#648](https://github.com/bijux/bijux-pollenomics/pull/648) — Marquer workbook numeric admission
 
 Refuse nonzero workbook values lost to floating-point zero during parsing.

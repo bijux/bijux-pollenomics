@@ -77,6 +77,8 @@ def test_declared_native_transport_retains_dated_execution(bound_case: Case) -> 
     assert role["classification"] == "finite_native_reference_transport_extension"
     assert role["whole_old_module_reconstructed"] is True
     assert role["native_math_runtime_and_count_predicates_preserved"] is True
+    assert role["current_optional_oracle_residual_validation_added"] is False
+    assert role["historical_execution_performed_by_reconstruction"] is False
     assert role["historical_native_execution_equal_current_claimed"] is False
     assert role["historical_outputs_regenerated"] is False
 
@@ -196,3 +198,67 @@ def test_unknown_programme_cannot_borrow_transport_role() -> None:
     assert not source.native_reference_transport_extension_matches(
         "packages/unknown.py", OLD, NEW
     )
+
+
+def test_actual_oracle_metadata_postimage_keeps_exact_capture_boundary() -> None:
+    """Bind the optional current residual validation without replacing original bytes."""
+    import subprocess
+
+    name = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/lra_reference/evidence.py"
+    root = next(
+        p for p in Path(__file__).parents if (p / "configs/pytest.ini").is_file()
+    )
+    historical = subprocess.check_output(
+        ["git", "show", "794cb962ada617915cc633cb53176cae9a5d90fe:" + name], cwd=root
+    )
+    previous = subprocess.check_output(
+        ["git", "show", "3954bd46d2b24aa2e90587ee9a949bf8e1b577f5:" + name], cwd=root
+    )
+    current = (root / name).read_bytes()
+    assert source.native_reference_transport_extension_matches(
+        name, historical, previous
+    )
+    assert source.native_reference_transport_extension_matches(
+        name, historical, current
+    )
+    for damaged in (
+        current + b"# extra\n",
+        current.replace(b'"finite_pairs"', b'"finite_pairS"', 1),
+        current.replace(
+            b'        elif "max_abs_error" in row and row["max_abs_error"] is None:\n',
+            b"",
+            1,
+        ),
+    ):
+        assert not source.native_reference_transport_extension_matches(
+            name, historical, damaged
+        )
+    assert not source.native_reference_transport_extension_matches(
+        name, historical + b"\n", current
+    )
+
+
+def test_residual_metadata_receipt_discloses_new_predicates(
+    bound_case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, identity, logical, resolver, target = bound_case
+    addition = b"# residual admission\n"
+    current = NEW + addition
+    target.write_bytes(current)
+    monkeypatch.setattr(source, "_ORACLE_RESIDUAL_SOURCE", NAME)
+    monkeypatch.setattr(source, "_ORACLE_RESIDUAL_ADMISSION", addition)
+    monkeypatch.setattr(
+        source,
+        "_ORACLE_RESIDUAL_POSTIMAGE",
+        (len(current), hashlib.sha256(current).hexdigest()),
+    )
+    monkeypatch.setattr(
+        source, "_ORACLE_RESIDUAL_PREIMAGE", (len(NEW), hashlib.sha256(NEW).hexdigest())
+    )
+    role = router.validated_current_scientific_source(root, identity, logical, resolver)
+    assert role is not None
+    assert role["current_optional_oracle_residual_validation_added"] is True
+    assert role["native_math_runtime_and_count_predicates_preserved"] is False
+    assert role["historical_execution_performed_by_reconstruction"] is False
+    assert role["historical_native_execution_equal_current_claimed"] is False
+    assert role["historical_outputs_regenerated"] is False

@@ -349,3 +349,92 @@ def test_historical_version_role_does_not_read_or_replace_current_metadata(
             {"sha256": linux.VERSION_SHA256, "bytes": linux.VERSION_BYTES},
             historical,
         )
+
+
+def test_linux_runner_role_accounts_for_prospective_residual_reporting(
+    tmp_path: Path,
+) -> None:
+    """Keep exact captured runner distinct from the prospective reporting change."""
+    import subprocess
+
+    root = next(
+        p for p in Path(__file__).parents if (p / "configs/pytest.ini").is_file()
+    )
+    name = "packages/bijux-pollenomics-lra/tests/reference/lra_oracle/run_live_r.py"
+    old = subprocess.check_output(
+        ["git", "show", "794cb962ada617915cc633cb53176cae9a5d90fe:" + name], cwd=root
+    )
+    current = (root / name).read_bytes()
+    repository = tmp_path.resolve()
+    target = repository / name
+    target.parent.mkdir(parents=True)
+    target.write_bytes(old)
+    identity = {
+        "relative_path": name,
+        "sha256": hashlib.sha256(old).hexdigest(),
+        "bytes": len(old),
+    }
+    logical = "source/" + name
+    descriptor = SimpleNamespace(
+        capture={"sha256": linux.CAPTURE_SHA256},
+        members={logical: {"sha256": identity["sha256"], "bytes": len(old)}},
+        groups=[{"resolved_paths": [(logical, name)]}],
+    )
+    capsule: Any = SimpleNamespace(
+        repository=repository,
+        prefix=str(Path(linux.CAPTURE).parent),
+        descriptor=descriptor,
+        detached=frozenset({logical}),
+        read_source=lambda _: old,
+        fresh=lambda: None,
+    )
+    assert (
+        linux._require_scientific_projection(
+            repository, name, identity, old, source_buffer=capsule
+        )
+        is None
+    )
+    target.write_bytes(current)
+    role = linux._require_scientific_projection(
+        repository, name, identity, old, source_buffer=capsule
+    )
+    assert (
+        role is not None
+        and role["classification"] == "live_oracle_residual_reporting_extension"
+    )
+    assert role["historical_execution_performed_by_reconstruction"] is False
+    target.write_bytes(current + b"# extra\n")
+    with pytest.raises(ReportRebuildError):
+        linux._require_scientific_projection(
+            repository, name, identity, old, source_buffer=capsule
+        )
+
+
+def test_oracle_residual_role_is_not_counted_as_byte_exact(
+    constructed_reader: Fixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, tracked, owners, _ = constructed_reader
+    original = linux._require_scientific_projection
+    role = {
+        "path": "fixture",
+        "classification": "live_oracle_residual_reporting_extension",
+    }
+
+    def inspect(
+        repository: Path,
+        name: str,
+        identity: dict[str, Any],
+        historical: bytes,
+        *,
+        source_buffer: Any = None,
+    ) -> dict[str, Any] | None:
+        if name.endswith("reader_fixture_0.py"):
+            return role
+        return original(
+            repository, name, identity, historical, source_buffer=source_buffer
+        )
+
+    monkeypatch.setattr(linux, "_require_scientific_projection", inspect)
+    _, evidence = linux.validated_linux_r_reference_capture(root, tracked, owners)
+    assert evidence["historical_oracle_residual_source_correspondences"] == [role]
+    assert evidence["ordinary_current_byte_exact_members"] == 119

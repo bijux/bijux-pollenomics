@@ -262,18 +262,24 @@ def main(argv: list[str] | None = None) -> int:
                     np.testing.assert_array_equal(actual[exact], expected[exact])
                 approximate = np.ones(len(expected), dtype=bool)
                 approximate[exact] = False
-                if approximate.any():
-                    np.testing.assert_allclose(
-                        actual[approximate],
-                        expected[approximate],
-                        rtol=case.rtol,
-                        atol=case.atol,
-                        equal_nan=True,
+                with np.errstate(over="ignore", invalid="ignore"):
+                    if approximate.any():
+                        np.testing.assert_allclose(
+                            actual[approximate],
+                            expected[approximate],
+                            rtol=case.rtol,
+                            atol=case.atol,
+                            equal_nan=True,
+                        )
+                    finite = np.isfinite(actual) & np.isfinite(case.expected)
+                    errors = np.abs(actual[finite] - case.expected[finite])
+                if not np.isfinite(errors).all():
+                    raise AssertionError(
+                        "finite-pair absolute error exceeds binary64 range"
                     )
-                finite = np.isfinite(actual) & np.isfinite(case.expected)
-                errors = np.abs(actual[finite] - case.expected[finite])
+                case_result["finite_pairs"] = int(finite.sum())
                 case_result["max_abs_error"] = (
-                    float(errors.max()) if errors.size else 0.0
+                    float(errors.max()) if errors.size else None
                 )
             case_result["status"] = "passed"
             passed_cases += 1

@@ -1531,6 +1531,43 @@ def _canonical_reference_reader_basis(name: str, current: bytes) -> bytes:
     return body
 
 
+_ORACLE_RESIDUAL_SOURCE = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+    "ci/lra_reference/evidence.py"
+)
+_ORACLE_RESIDUAL_POSTIMAGE = (
+    21538,
+    "4eb76df518f1552710b9c3e217aa9e483e82e7a547b9ef2e968a64f25a0aee28",
+)
+_ORACLE_RESIDUAL_PREIMAGE = (
+    20546,
+    "ec59fa13520a364f370713500ca1685cc0d47abc4872bed4253e676a46da0f1e",
+)
+_ORACLE_RESIDUAL_ADMISSION = b'        if "finite_pairs" in row:\n            finite_pairs = row["finite_pairs"]\n            maximum = row.get("max_abs_error")\n            if (\n                type(finite_pairs) is not int\n                or not 0 <= finite_pairs <= expected["values"]\n                or "max_abs_error" not in row\n                or (finite_pairs == 0 and maximum is not None)\n                or (\n                    finite_pairs > 0\n                    and (\n                        type(maximum) not in (int, float)\n                        or (type(maximum) is float and not math.isfinite(maximum))\n                        or maximum < 0\n                        or maximum > float.fromhex("0x1.fffffffffffffp+1023")\n                    )\n                )\n            ):\n                raise ReferenceRefusal("Oracle residual metadata differs")\n        elif "max_abs_error" in row and row["max_abs_error"] is None:\n            raise ReferenceRefusal("Oracle residual metadata lacks finite-pair count")\n'
+
+
+def _oracle_residual_postimage(name: str, current: bytes) -> bool:
+    return (
+        name == _ORACLE_RESIDUAL_SOURCE
+        and (len(current), hashlib.sha256(current).hexdigest())
+        == _ORACLE_RESIDUAL_POSTIMAGE
+    )
+
+
+def _oracle_residual_basis(name: str, current: bytes) -> bytes:
+    if not _oracle_residual_postimage(name, current):
+        return current
+    if current.count(_ORACLE_RESIDUAL_ADMISSION) != 1:
+        return current
+    restored = current.replace(_ORACLE_RESIDUAL_ADMISSION, b"", 1)
+    if (
+        len(restored),
+        hashlib.sha256(restored).hexdigest(),
+    ) != _ORACLE_RESIDUAL_PREIMAGE:
+        return current
+    return restored
+
+
 def native_reference_transport_extension_matches(
     name: str, historical: bytes, current: bytes
 ) -> bool:
@@ -1545,7 +1582,9 @@ def native_reference_transport_extension_matches(
         or not 0 < len(current) <= 128 * 1024
     ):
         return False
-    restored = _canonical_reference_reader_basis(name, current)
+    restored = _canonical_reference_reader_basis(
+        name, _oracle_residual_basis(name, current)
+    )
     for old, new in spans:
         if historical.count(old) != 1 or restored.count(new) != 1:
             return False
@@ -1632,7 +1671,13 @@ def validated_native_reference_transport_source(
         "original_bytes": size,
         "whole_old_module_reconstructed": True,
         "current_regular_single_link_and_stable": True,
-        "native_math_runtime_and_count_predicates_preserved": True,
+        "native_math_runtime_and_count_predicates_preserved": not _oracle_residual_postimage(
+            name, current
+        ),
+        "current_optional_oracle_residual_validation_added": _oracle_residual_postimage(
+            name, current
+        ),
+        "historical_execution_performed_by_reconstruction": False,
         "historical_native_execution_equal_current_claimed": False,
         "historical_outputs_regenerated": False,
     }
