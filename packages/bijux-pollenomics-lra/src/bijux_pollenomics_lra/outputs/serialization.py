@@ -40,10 +40,21 @@ def _write_series(series: pd.Series, path: Path) -> None:
     )
 
 
+def _prepare_result_directory(directory: str | Path) -> Path:
+    """Refuse existing bundle members before writing any result files."""
+    destination = Path(directory)
+    if destination.is_symlink() or (
+        destination.exists()
+        and (not destination.is_dir() or any(destination.iterdir()))
+    ):
+        raise FileExistsError(f"Refusing to replace an existing bundle: {destination}")
+    destination.mkdir(parents=True, exist_ok=True)
+    return destination
+
+
 def write_reveals_result(result: RevealsResult, directory: str | Path) -> Path:
     """Write REVEALS table, K factors, samples, provenance, and checksums."""
-    destination = Path(directory)
-    destination.mkdir(parents=True, exist_ok=True)
+    destination = _prepare_result_directory(directory)
     result.table.to_csv(destination / "reconstruction.csv", index=False)
     _write_series(result.deposition, destination / "deposition_factors.csv")
     if result.samples is not None:
@@ -71,8 +82,7 @@ def write_reveals_result(result: RevealsResult, directory: str | Path) -> Path:
 
 def write_love_result(result: LoveResult, directory: str | Path) -> Path:
     """Write all local reconstruction summaries and diagnostics."""
-    destination = Path(directory)
-    destination.mkdir(parents=True, exist_ok=True)
+    destination = _prepare_result_directory(directory)
     for statistic, frame in result.cover.items():
         _write_frame(frame, destination / f"cover_{_safe_name(statistic)}.csv")
     for statistic, frame in result.pollen_percentages.items():
@@ -166,8 +176,7 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
 
 def write_lra_result(result: LRAResult, directory: str | Path) -> Path:
     """Write one complete two-stage LRA result tree."""
-    destination = Path(directory)
-    destination.mkdir(parents=True, exist_ok=True)
+    destination = _prepare_result_directory(directory)
     write_reveals_result(result.regional, destination / "regional_reveals")
     write_love_result(result.local, destination / "local_love")
     result.manifest.write(destination / "run_manifest.json")
@@ -209,8 +218,7 @@ def write_lra_result(result: LRAResult, directory: str | Path) -> Path:
 
 def write_lra_series_result(result: LRASeriesResult, directory: str | Path) -> Path:
     """Write one directory per coordinate plus a series index."""
-    destination = Path(directory)
-    destination.mkdir(parents=True, exist_ok=True)
+    destination = _prepare_result_directory(directory)
     index: list[dict[str, Any]] = []
     for coordinate, run in result.runs.items():
         relative = Path("samples") / _safe_name(coordinate)

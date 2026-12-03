@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#636](https://github.com/bijux/bijux-pollenomics/pull/636) — LRA result bundle custody
+
+Preserve prior results by refusing reused output directories before writing a new bundle.
+
 ### [#635](https://github.com/bijux/bijux-pollenomics/pull/635) — LandClim archive window identity
 
 Refuse duplicate mean or standard-error members for the same archive time window.
