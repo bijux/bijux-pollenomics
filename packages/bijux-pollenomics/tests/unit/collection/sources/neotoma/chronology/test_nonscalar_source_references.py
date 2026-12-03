@@ -67,6 +67,23 @@ def test_invalid_model_default_age_and_control_are_retained_without_linking(
     } <= reasons
 
 
+@pytest.mark.parametrize("bad", [False, True])
+def test_boolean_age_chronology_reference_is_retained_and_refused(bad: bool) -> None:
+    source = download_row()
+    unit = nested(source, "site", "collectionunit")
+    sample = rows(nested(unit, "dataset")["samples"])[0]
+    age = rows(sample["ages"])[0]
+    age["chronologyid"] = bad
+    sample["ages"] = [age]
+    payload = snapshot([source])
+    claim = payload["age_claims"][0]
+    assert claim["source_payload"]["chronologyid"] is bad
+    assert claim["chronology_reference_status"] == "invalid_source_reference"
+    assert select_source_chronology([claim]).refusal_reason == (
+        "invalid_source_chronology_reference"
+    )
+
+
 def test_invalid_default_cannot_select_valid_unique_alternative() -> None:
     source = download_row()
     unit = nested(source, "site", "collectionunit")

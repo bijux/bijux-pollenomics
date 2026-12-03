@@ -52,6 +52,14 @@ def test_unresolved_source_model_is_refused_after_claim_serialization(
     assert [row.reason_code for row in result.admission_refusals] == [
         "invalid_source_chronology_reference"
     ]
+    legacy = dict(rows["chronologies"][0])
+    del legacy["chronology_reference_status"]
+    rows["chronologies"] = [legacy]
+    legacy_result = derive(rows)
+    assert not legacy_result.nodes
+    assert [row.reason_code for row in legacy_result.admission_refusals] == [
+        "invalid_source_chronology_reference"
+    ]
 
 
 @pytest.mark.parametrize("model_reference", [None, 99])

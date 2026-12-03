@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from bijux_pollenomics.core.text import clean_optional_text
+
 
 def invalid_chronology_reference(claim: Mapping[str, object]) -> bool:
     """Refuse recorded invalid or malformed source reference evidence."""
@@ -13,6 +15,13 @@ def invalid_chronology_reference(claim: Mapping[str, object]) -> bool:
     ):
         return True
     payload = claim.get("source_payload")
-    return isinstance(payload, Mapping) and isinstance(
-        payload.get("chronologyid"), (Mapping, list)
+    if not isinstance(payload, Mapping):
+        return False
+    source_id = payload.get("chronologyid")
+    if isinstance(source_id, (bool, Mapping, list)):
+        return True
+    return (
+        "chronology_id" in claim
+        and claim["chronology_id"] is None
+        and bool(clean_optional_text(source_id))
     )

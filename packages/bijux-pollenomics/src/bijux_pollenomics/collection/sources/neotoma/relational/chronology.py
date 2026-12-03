@@ -26,7 +26,9 @@ def build_age_claim(
     build_id: str,
     orphans: list[dict[str, object]],
 ) -> dict[str, object]:
-    invalid_reference = invalid_source_reference(age.get("chronologyid"))
+    invalid_reference = isinstance(age.get("chronologyid"), bool) or (
+        invalid_source_reference(age.get("chronologyid"))
+    )
     chronology_source_id = (
         None if invalid_reference else optional_source_id(age.get("chronologyid"))
     )
