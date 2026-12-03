@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#624](https://github.com/bijux/bijux-pollenomics/pull/624) — LRA reference vector numeric admission
+
+Guard integer-form bounds and implicit infinity when reading retained reference vectors.
+
 ### [#623](https://github.com/bijux/bijux-pollenomics/pull/623) — Neotoma site-age overflow
 
 Refuse integer site ages that cannot be represented when building source summaries.
