@@ -272,6 +272,72 @@ def test_inactive_coefficient_preserves_common_deposition_units(scale: float) ->
     assert fit.vertex_condition_number == 1
 
 
+def test_forward_mixture_recovers_positive_representable_share_after_product_underflow() -> (
+    None
+):
+    from fractions import Fraction
+
+    cover = np.array([1e-320, 1.0, 0.0])
+    coefficients = np.array([1e-10, 1e-320, 1.0])
+    with np.errstate(under="raise"):
+        result = homogeneous_cover_to_mixture(cover, coefficients, [0.0, 0.0, 0.0])
+    weights = [
+        Fraction.from_float(float(v)) * Fraction.from_float(float(a))
+        for v, a in zip(cover, coefficients, strict=True)
+    ]
+    expected = np.array([float(w / sum(weights)) for w in weights])
+    np.testing.assert_allclose(result, expected, rtol=1e-14, atol=0)
+    assert result[0] > 0 and result[2] == 0
+
+
+def test_forward_mixture_refuses_unrepresentable_positive_share() -> None:
+    smallest = np.nextafter(0.0, 1.0)
+    with pytest.raises(ValidationError, match="Positive.*mixture"):
+        homogeneous_cover_to_mixture(
+            [smallest, 1.0, 0.0], [smallest, 1.0, 1.0], [0.0, 0.0, 0.0]
+        )
+
+
+def test_forward_mixture_admits_representable_subnormal_and_true_zero() -> None:
+    smallest = np.nextafter(0.0, 1.0)
+    result = homogeneous_cover_to_mixture(
+        [smallest, 1.0, 0.0], [1.0, 1.0, 1.0], [0.0, 0.0, 0.0]
+    )
+    np.testing.assert_array_equal(result, [smallest, 1.0, 0.0])
+
+
+def test_forward_mixture_scales_nonzero_subnormal_intermediate() -> None:
+    from fractions import Fraction
+
+    cover = np.array([1e-320, 1.0, 0.0])
+    coefficients = np.array([1e-3, 1e-320, 1.0])
+    weights = [
+        Fraction.from_float(float(v)) * Fraction.from_float(float(a))
+        for v, a in zip(cover, coefficients, strict=True)
+    ]
+    expected = np.array([float(w / sum(weights)) for w in weights])
+    result = homogeneous_cover_to_mixture(cover, coefficients, [0.0, 0.0, 0.0])
+    np.testing.assert_allclose(result, expected, rtol=1e-14, atol=0)
+
+
+@pytest.mark.parametrize("coefficient", [0.7, 1.3, 1.4, 2.6])
+def test_forward_mixture_avoids_subnormal_double_rounding(coefficient: float) -> None:
+    from fractions import Fraction
+
+    smallest = np.nextafter(0.0, 1.0)
+    cover = np.array([smallest, 0.5, 0.5])
+    coefficients = np.array([coefficient, 1.0, 1.0])
+    _, denominators = homogeneous_vertices(coefficients, [0.0, 0.0, 0.0])
+    weights = [
+        Fraction.from_float(float(v)) * Fraction.from_float(float(d))
+        for v, d in zip(cover, denominators, strict=True)
+    ]
+    expected = np.array([float(w / sum(weights)) for w in weights])
+    actual = homogeneous_cover_to_mixture(cover, coefficients, [0.0, 0.0, 0.0])
+    assert expected[0] > 0
+    assert actual[0] == expected[0]
+
+
 def test_positive_regional_source_lost_in_common_scaling_is_refused() -> None:
     from fractions import Fraction
 
@@ -291,6 +357,42 @@ def test_zero_regional_and_positive_scaled_subnormal_remain_admitted() -> None:
     y, _ = homogeneous_vertices([1.0, 1e-320], [1e-320, 0.0])
     assert np.isfinite(y).all()
     np.testing.assert_allclose(y.sum(axis=0), 1.0)
+
+
+def test_exact_subnormal_mixture_work_respects_axis_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.likelihood import homogeneous_likelihood
+
+    size = homogeneous_likelihood.MAX_EXACT_MIXTURE_AXES + 1
+    cover = np.zeros(size)
+    cover[0] = np.nextafter(0.0, 1.0)
+    cover[1] = 1.0
+    monkeypatch.setattr(
+        homogeneous_likelihood,
+        "homogeneous_vertices",
+        lambda *_: (np.empty((0, 0)), np.ones(size)),
+    )
+    with pytest.raises(ValidationError, match="axis budget"):
+        homogeneous_cover_to_mixture(cover, None, None)
+
+
+def test_normal_products_with_subnormal_share_ignore_global_underflow_mode() -> None:
+    from fractions import Fraction
+
+    cover = np.array([1.5000000000000013e-308, 1.0])
+    local = [1.0, 2.0]
+    regional = [2.0, 0.0]
+    _, denominators = homogeneous_vertices(local, regional)
+    weights = [
+        Fraction.from_float(float(v)) * Fraction.from_float(float(d))
+        for v, d in zip(cover, denominators, strict=True)
+    ]
+    expected = float(weights[0] / sum(weights))
+    with np.errstate(under="raise"):
+        actual = homogeneous_cover_to_mixture(cover, local, regional)
+    assert 0 < actual[0] < np.finfo(float).tiny
+    assert actual[0] == expected
 
 
 def test_positive_vertex_support_lost_during_division_is_refused() -> None:
