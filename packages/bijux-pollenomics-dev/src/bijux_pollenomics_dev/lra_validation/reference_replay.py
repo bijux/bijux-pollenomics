@@ -157,8 +157,74 @@ def _require_installed_replay_sources(repository: Path) -> None:
             raise ValueError(f"Installed R validator source differs: {relative}")
 
 
+def _require_installed_engine_sources(repository: Path) -> None:
+    engine = importlib.import_module("bijux_pollenomics_lra")
+    package_paths = tuple(engine.__path__)
+    if len(package_paths) != 1:
+        raise ValueError("Installed LRA engine package path is ambiguous")
+    installed = Path(package_paths[0]).absolute()
+    source = repository / "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra"
+
+    def members(root: Path) -> set[Path]:
+        return {
+            path.relative_to(root)
+            for path in root.rglob("*")
+            if (path.is_file() or path.is_symlink())
+            and path.suffix in {".py", ".json", ".npz"}
+            and "__pycache__" not in path.parts
+            and path.relative_to(root) != Path("_build_version.py")
+        }
+
+    installed_paths, source_paths = members(installed), members(source)
+    if not source_paths or installed_paths != source_paths:
+        raise ValueError("Installed LRA engine source differs from repository")
+    for relative in sorted(source_paths):
+        if _source_digest(installed / relative, installed) != _source_digest(
+            source / relative, source
+        ):
+            raise ValueError(f"Installed LRA engine source differs: {relative}")
+    for name, loaded in tuple(sys.modules.items()):
+        if name != "bijux_pollenomics_lra" and not name.startswith(
+            "bijux_pollenomics_lra."
+        ):
+            continue
+        filename = getattr(loaded, "__file__", None)
+        if filename is None:
+            raise ValueError(f"Loaded LRA engine module has no source path: {name}")
+        try:
+            relative = Path(filename).absolute().relative_to(installed)
+        except ValueError as error:
+            raise ValueError(
+                f"Loaded LRA engine module is outside package: {name}"
+            ) from error
+        if relative != Path("_build_version.py") and relative not in installed_paths:
+            raise ValueError(f"Loaded LRA engine module has unexpected source: {name}")
+
+
+def _require_loaded_oracle_sources(repository: Path) -> None:
+    root = repository / "packages/bijux-pollenomics-lra/tests/reference/lra_oracle"
+    for name, loaded in tuple(sys.modules.items()):
+        if name != "lra_oracle" and not name.startswith("lra_oracle."):
+            continue
+        filename = getattr(loaded, "__file__", None)
+        if filename is None:
+            raise ValueError(f"Loaded oracle module has no source path: {name}")
+        try:
+            path = Path(filename).absolute()
+            path.relative_to(root)
+        except ValueError as error:
+            raise ValueError(
+                f"Loaded oracle module is outside repository: {name}"
+            ) from error
+        if path.suffix != ".py":
+            raise ValueError(f"Loaded oracle module is not Python source: {name}")
+        _source_digest(path, root)
+
+
 def _replay_source_hashes(repository: Path) -> dict[str, str]:
     _require_installed_replay_sources(repository)
+    _require_installed_engine_sources(repository)
+    _require_loaded_oracle_sources(repository)
     lra = repository / "packages/bijux-pollenomics-lra/src"
     oracle = repository / "packages/bijux-pollenomics-lra/tests/reference/lra_oracle"
     development = (
@@ -301,6 +367,10 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
             "reference"
         ]["sha256"],
         "current_inputs_sha256": hashes,
+        "runtime_source_identity_scope": (
+            "before-and-after on-disk source and engine/oracle module path checks; "
+            "loaded code and bytecode caches are not attested; capture is not atomic"
+        ),
         "cases": results,
         "matched_shared_setup": shared_setup,
         "current_core_cases_without_retained_R": missing,

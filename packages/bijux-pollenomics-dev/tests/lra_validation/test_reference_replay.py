@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+from types import ModuleType
 
 import numpy as np
 import pytest
@@ -68,6 +74,47 @@ def test_certificate_tampering_refuses_before_output(tmp_path: Path) -> None:
     assert not output.exists()
 
 
+def test_replay_report_qualifies_runtime_source_identity(tmp_path: Path) -> None:
+    repository = Path(__file__).resolve().parents[4]
+    environment = dict(os.environ)
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["PYTHONPATH"] = os.pathsep.join(
+        str(repository / path)
+        for path in (
+            "packages/bijux-pollenomics-dev/src",
+            "packages/bijux-pollenomics-lra/src",
+            "packages/bijux-pollenomics/src",
+        )
+    )
+    output = tmp_path / "report"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bijux_pollenomics_dev.lra_validation.reference_replay",
+            "--repository",
+            str(repository),
+            "--bundle",
+            str(
+                repository
+                / "docs/report/method-certification/original-r-reference/reference-bundle"
+            ),
+            "--output",
+            str(output),
+        ],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    report = json.loads((output / "report.json").read_text())
+    assert report["runtime_source_identity_scope"] == (
+        "before-and-after on-disk source and engine/oracle module path checks; "
+        "loaded code and bytecode caches are not attested; capture is not atomic"
+    )
+
+
 def _installed_replay(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[Path, Path]:
@@ -131,6 +178,95 @@ def test_noneditable_replay_records_only_the_original_repository_source_closure(
     assert not installed.is_relative_to(repository)
     assert set(module._replay_source_hashes(repository)) == original
     assert all(not name.startswith("/") for name in original)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["dispersal/loess.py", "resources/data/lsm_models.npz"],
+)
+def test_replay_refuses_repository_engine_different_from_imported_engine(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import reference_replay as module
+
+    repository, _ = _installed_replay(tmp_path, monkeypatch)
+    source = (
+        repository
+        / "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra"
+        / relative
+    )
+    source.write_bytes(source.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="engine source differs"):
+        module._replay_source_hashes(repository)
+
+
+@pytest.mark.parametrize(
+    "changed", [None, "dispersal/loess.py", "resources/data/lsm_models.npz"]
+)
+def test_noneditable_engine_matches_repository_or_refuses_foreign_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str | None
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import reference_replay as module
+
+    development_source = Path(module.__file__).resolve().parents[2]
+    repository, _ = _installed_replay(tmp_path, monkeypatch)
+    source = repository / "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra"
+    site = tmp_path / "engine-site"
+    engine = site / "bijux_pollenomics_lra"
+    shutil.copytree(source, engine)
+    (engine / "_build_version.py").write_text("# generated wheel version\n")
+    if changed:
+        target = engine / changed
+        target.write_bytes(target.read_bytes() + b"\n")
+    environment = dict(os.environ)
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["PYTHONPATH"] = os.pathsep.join((str(site), str(development_source)))
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from pathlib import Path; import sys; "
+            "from bijux_pollenomics_dev.lra_validation.reference_replay "
+            "import _require_installed_engine_sources; "
+            "_require_installed_engine_sources(Path(sys.argv[1]))",
+            str(repository),
+        ],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if changed is None:
+        assert result.returncode == 0, result.stderr
+    else:
+        assert result.returncode != 0
+        assert "engine source differs" in result.stderr
+
+
+def test_replay_refuses_loaded_engine_module_from_another_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import reference_replay as module
+
+    repository, _ = _installed_replay(tmp_path, monkeypatch)
+    foreign = ModuleType("bijux_pollenomics_lra.foreign")
+    foreign.__file__ = str(tmp_path / "foreign.py")
+    monkeypatch.setitem(sys.modules, foreign.__name__, foreign)
+    with pytest.raises(ValueError, match="outside package"):
+        module._replay_source_hashes(repository)
+
+
+def test_replay_refuses_cached_oracle_from_another_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import reference_replay as module
+
+    repository, _ = _installed_replay(tmp_path, monkeypatch)
+    foreign = ModuleType("lra_oracle.foreign")
+    foreign.__file__ = str(tmp_path / "foreign.py")
+    monkeypatch.setitem(sys.modules, foreign.__name__, foreign)
+    with pytest.raises(ValueError, match="oracle module is outside"):
+        module._replay_source_hashes(repository)
 
 
 @pytest.mark.parametrize(

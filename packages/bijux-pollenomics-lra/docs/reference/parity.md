@@ -60,6 +60,13 @@ compares current Python to authenticated retained R vectors. Live R preparation
 and execution are separate source-locked operations described by the
 [local Linux oracle](../../../../docs/report/method-certification/linux-r-oracle/README.md).
 The engine installs no console script; the host owns its LRA commands.
+The retained-reference replay checks the imported engine's installed source
+and bundled numerical resources against the named repository and checks loaded
+engine module paths before and after comparison. The build-generated version
+file is excluded from that byte comparison. These checks do not attest code
+already loaded in a long-lived process or the contents of Python bytecode
+caches. Use a fresh process and an isolated environment with absent or
+source-verified bytecode caches, including any configured cache prefix.
 The host's `bijux-pollenomics validate-lra-input REQUEST --input-root ROOT`
 validates the evidence and configuration. Its
 `bijux-pollenomics run-lra REQUEST --input-root ROOT --output DIR` writes a new
