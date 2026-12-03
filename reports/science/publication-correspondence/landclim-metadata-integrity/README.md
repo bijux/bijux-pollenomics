@@ -9,7 +9,10 @@ generations. All five result hashes still match the [governed
 files](../../../../docs/report/publication-replay/landclim-study-inputs/README.md).
 The independent checks ran against the source revision identified in the
 machine result; current output identity does not prove current reader-code
-identity or repeat those nine adversarial executions.
+identity or repeat those nine adversarial executions. The standalone verifier
+checks the current source lock and retained product/ledger consistency. It does
+not independently authenticate the historical check identities; a coherent
+change to both the result and source lock can change the recorded evidence.
 
 The result's verdict is `pass_scoped_metadata_bundle`. Its source boundary
 explicitly reports zero authenticated historical pollen counts, zero historical
