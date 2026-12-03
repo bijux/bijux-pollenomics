@@ -4,6 +4,7 @@ from collections.abc import Sequence
 import math
 
 from ....core.geospatial.geojson import JsonObject
+from ..browser_coordinates import browser_coordinate_pair
 from ..temporal_admission import (
     calendar_profile_metadata,
     feature_interval,
@@ -11,7 +12,6 @@ from ..temporal_admission import (
     feature_temporal_admission,
     finite_number,
 )
-from .coordinates import browser_coordinate_pair
 from .search import SEARCH_ABI, SEARCH_KIND, build_search_index
 
 

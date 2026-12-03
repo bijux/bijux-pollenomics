@@ -3,13 +3,13 @@
 from collections.abc import Sequence
 
 from ....core.geospatial.geojson import JsonObject
+from ..browser_coordinates import browser_coordinate, browser_coordinate_pair
 from ..temporal_admission import calendar_profile_metadata, read_calendar_profile
 from .budgets import (
     ATLAS_CHUNK_MAX_BYTES,
     ATLAS_CHUNK_TARGET_BYTES,
     ATLAS_COMPRESSED_CHUNK_TARGET_BYTES,
 )
-from .coordinates import browser_coordinate, browser_coordinate_pair
 from .indexes import feature_temporal_admission
 from .serialization import canonical_json
 from .source_facets import order_source_features

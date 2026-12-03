@@ -3,12 +3,12 @@ from __future__ import annotations
 import json
 import subprocess
 
+from bijux_pollenomics.reporting.map_document.browser_coordinates import (
+    browser_coordinate_pair,
+)
 from bijux_pollenomics.reporting.map_document.coordinates import point_coordinate_pair
 from bijux_pollenomics.reporting.map_document.evidence import normalize_atlas_evidence
 from bijux_pollenomics.reporting.map_document.state import build_map_document_state
-from bijux_pollenomics.reporting.map_document.static_assets.coordinates import (
-    browser_coordinate_pair,
-)
 from bijux_pollenomics.reporting.map_document.static_assets.indexes import build_indexes
 from bijux_pollenomics.reporting.map_document.static_assets.nodes import (
     node_asset_selection,
@@ -92,6 +92,23 @@ def test_bounds_use_only_complete_admitted_coordinate_pairs() -> None:
 
     assert invalid_state.bounds == [[10.0, 10.0], [20.0, 20.0]]
     assert zero_state.bounds == [[0.0, 0.0], [20.0, 20.0]]
+
+
+def test_initial_fit_uses_browser_coordinate_grammar_without_changing_native_admission() -> (
+    None
+):
+    visible = {"latitude": "0x28", "longitude": "0x32"}
+    malformed = {"latitude": "8_0", "longitude": "1_5_0"}
+    state = build_map_document_state(
+        policy=_policy(),
+        point_layers=[{"features": [visible, malformed]}],
+        polygon_layers=[],
+    )
+    assert state.bounds == [[10.0, 10.0], [40.0, 50.0]]
+    assert visible == {"latitude": "0x28", "longitude": "0x32"}
+    assert malformed == {"latitude": "8_0", "longitude": "1_5_0"}
+    assert point_coordinate_pair(visible) is None
+    assert point_coordinate_pair(malformed) == (80.0, 150.0)
 
 
 def test_spatial_indexes_and_chunk_bounds_exclude_impossible_coordinates() -> None:
