@@ -27,6 +27,9 @@ from ....adna.projects.sample_master.models import (
     ADNA_SAMPLE_IDENTITY_RESOLUTIONS,
     ADNA_SOURCE_NATIVE_IDENTITY_KINDS,
 )
+from .admission import MAPPABLE_POSTURE as _MAPPABLE_POSTURE
+from .admission import REFUSAL_ORDER as _REFUSAL_ORDER
+from .admission import refusal_reason as _refusal_reason
 from .captured_inputs import AnimalChronologyInputs
 from .contracts import (
     AnimalSampleChronologyCorpus,
@@ -44,7 +47,6 @@ _SURFACE_SCHEMAS = {
 }
 _CHRONOLOGY_STATUSES = set(ADNA_CHRONOLOGY_NORMALIZATION_STATUSES)
 _IDENTITY_STATUSES = set(ADNA_SAMPLE_IDENTITY_RESOLUTIONS)
-_MAPPABLE_POSTURE = "mappable_point"
 _MAPPABLE_COORDINATE_BASES = {
     "archive_coordinates",
     "direct_published_coordinates",
@@ -64,15 +66,6 @@ _NUMERIC_CHRONOLOGY_PRECISION_POSTURES = {
     "sample_precise_interval",
     "sample_precise_point",
 }
-_REFUSAL_ORDER = (
-    "sequencing_experiment_identity",
-    "sample_identity_not_final",
-    "source_chronology_not_comparable",
-    "source_coordinate_not_mappable",
-    "sample_provenance_unavailable",
-    "chronology_provenance_unavailable",
-    "site_provenance_unavailable",
-)
 
 _SampleKey = tuple[str, str]
 
@@ -452,48 +445,6 @@ def _validate_coordinate_claim(
     _coordinate(master.get("longitude_text"), -180.0, 180.0, key, "longitude")
 
 
-def _refusal_reason(
-    master: Mapping[str, object],
-    chronology: Mapping[str, object],
-    site: Mapping[str, object],
-) -> str | None:
-    if master.get("sample_identity_resolution") != "final":
-        return "sample_identity_not_final"
-    if chronology.get("chronology_normalization_status") not in {
-        "normalized_interval",
-        "normalized_point",
-    }:
-        return "source_chronology_not_comparable"
-    if site.get("coordinate_mapping_posture") != _MAPPABLE_POSTURE:
-        return "source_coordinate_not_mappable"
-    if not _has_text(master, _SAMPLE_PROVENANCE_FIELDS):
-        return "sample_provenance_unavailable"
-    if not _has_text(chronology, _CHRONOLOGY_PROVENANCE_FIELDS):
-        return "chronology_provenance_unavailable"
-    if not _has_text(site, _SITE_PROVENANCE_FIELDS):
-        return "site_provenance_unavailable"
-    return None
-
-
-_SAMPLE_PROVENANCE_FIELDS = (
-    "sample_lineage_path",
-    "sample_lineage_locator",
-    "sample_lineage_excerpt",
-)
-_CHRONOLOGY_PROVENANCE_FIELDS = (
-    "chronology_provenance_path",
-    "chronology_provenance_kind",
-    "chronology_provenance_locator",
-    "chronology_provenance_text",
-)
-_SITE_PROVENANCE_FIELDS = (
-    "location_evidence_artifact_path",
-    "location_evidence_artifact_kind",
-    "location_evidence_locator",
-    "location_evidence_text",
-)
-
-
 def _required_text(row: Mapping[str, object], field: str) -> str:
     value = row.get(field)
     if not isinstance(value, str) or not value.strip():
@@ -517,12 +468,6 @@ def _coordinate(
     if not lower <= coordinate <= upper:
         raise ValueError(f"mappable {label} is outside WGS84 bounds for {key!r}")
     return coordinate
-
-
-def _has_text(row: Mapping[str, object], fields: tuple[str, ...]) -> bool:
-    return all(
-        isinstance(row.get(field), str) and str(row[field]).strip() for field in fields
-    )
 
 
 def _require_equal(observed: object, expected: object, label: str) -> None:
