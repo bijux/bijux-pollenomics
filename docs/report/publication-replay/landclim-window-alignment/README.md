@@ -32,9 +32,9 @@ governed outputs byte for byte.
 
 Published-product versus released-author-example correspondence, not authenticated original input reconstruction.
 
-**Supported claim.** All 25 author time intervals are compared by sharedTW index with documented archive filename bounds; onlyTW 2100–350 BP matches both endpoints exactly.
+**Supported claim.** All 25 author time intervals are compared by shared TW index with documented archive filename bounds; only TW 2 (100–350 BP) matches both endpoints exactly.
 
-**Unsupported claim.** A sharedTW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.
+**Unsupported claim.** A shared TW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.
 
 **Actual verification performed.** The narrative and 25-row ledger/source report were inspected. The retained source-bound replay reproduces its three products with LF CSV. This qualification repeats no axis consumer, archive payload reconstruction, model or R execution.
 
@@ -44,11 +44,11 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Consequence.** Permit direct same-window numerical correspondence only for the exact shared interval. Keep 25 window comparisons distinct from numerical cover/SE agreement and from historical data identity.
 
-**Precise next acceptance route.** Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. PreserveTW 2 exact support without generalizing to all 25 labels.
+**Precise next acceptance route.** Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. Preserve TW 2 exact support without generalizing to all 25 labels.
 
-**Negative or refused result.** Twenty-four of 25 intervals differ: TW 1 starts−65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.
+**Negative or refused result.** Twenty-four of 25 intervals differ: TW 1 starts at −65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.
 
-**Matched denominator.** 25 interval pairs and 50 endpoint comparisons; one exact pair(TW2),24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check.
+**Matched denominator.** 25 interval pairs and 50 endpoint comparisons; one exact pair (TW 2), 24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-window-alignment/report.json](report.json) (SHA-256 `5b2892b1972934e484d2530078e9b7c844b6ebc0bcd1aeb08d167d8b7f7bd8f6`).
 

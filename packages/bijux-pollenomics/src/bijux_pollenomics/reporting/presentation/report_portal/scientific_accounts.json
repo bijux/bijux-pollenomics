@@ -5681,15 +5681,15 @@
       "scope_reason": "Published-product versus released-author-example correspondence, not authenticated original input reconstruction.",
       "qualification": {
         "fields": {
-          "supported_claim": "All 25 author time intervals are compared by sharedTW index with documented archive filename bounds; onlyTW 2100–350 BP matches both endpoints exactly.",
-          "unsupported_claim": "A sharedTW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.",
+          "supported_claim": "All 25 author time intervals are compared by shared TW index with documented archive filename bounds; only TW 2 (100–350 BP) matches both endpoints exactly.",
+          "unsupported_claim": "A shared TW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.",
           "actual_verification_performed": "The narrative and 25-row ledger/source report were inspected. The retained source-bound replay reproduces its three products with LF CSV. This qualification repeats no axis consumer, archive payload reconstruction, model or R execution.",
           "remaining_input_or_review": "Original selected chronologies and historical raw cohorts remain unauthenticated. Other 24 intervals need a separately declared common-support strategy and source data; endpoint relabeling or subtracting 50 years cannot recover those observations.",
           "cause_category": "data | comparability | assumption",
           "consequence": "Permit direct same-window numerical correspondence only for the exact shared interval. Keep 25 window comparisons distinct from numerical cover/SE agreement and from historical data identity.",
-          "precise_next_acceptance_route": "Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. PreserveTW 2 exact support without generalizing to all 25 labels.",
-          "negative_or_refused_result": "Twenty-four of 25 intervals differ: TW 1 starts−65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.",
-          "matched_denominator": "25 interval pairs and 50 endpoint comparisons; one exact pair(TW2),24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check."
+          "precise_next_acceptance_route": "Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. Preserve TW 2 exact support without generalizing to all 25 labels.",
+          "negative_or_refused_result": "Twenty-four of 25 intervals differ: TW 1 starts at −65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.",
+          "matched_denominator": "25 interval pairs and 50 endpoint comparisons; one exact pair (TW 2), 24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check."
         },
         "evidence_pins": [
           {
@@ -5713,15 +5713,15 @@
       "scope_reason": "Published-product versus released-author-example correspondence, not authenticated original input reconstruction.",
       "qualification": {
         "fields": {
-          "supported_claim": "All 25 author time intervals are compared by sharedTW index with documented archive filename bounds; onlyTW 2100–350 BP matches both endpoints exactly.",
-          "unsupported_claim": "A sharedTW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.",
+          "supported_claim": "All 25 author time intervals are compared by shared TW index with documented archive filename bounds; only TW 2 (100–350 BP) matches both endpoints exactly.",
+          "unsupported_claim": "A shared TW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.",
           "actual_verification_performed": "The generated complete 25-row endpoint table was inspected against its ledger and exact-window report. The retained source-bound replay reproduces its three products with LF CSV. This qualification repeats no axis consumer, archive payload reconstruction, model or R execution.",
           "remaining_input_or_review": "Original selected chronologies and historical raw cohorts remain unauthenticated. Other 24 intervals need a separately declared common-support strategy and source data; endpoint relabeling or subtracting 50 years cannot recover those observations.",
           "cause_category": "data | comparability | assumption",
           "consequence": "Permit direct same-window numerical correspondence only for the exact shared interval. Keep 25 window comparisons distinct from numerical cover/SE agreement and from historical data identity.",
-          "precise_next_acceptance_route": "Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. PreserveTW 2 exact support without generalizing to all 25 labels.",
-          "negative_or_refused_result": "Twenty-four of 25 intervals differ: TW 1 starts−65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.",
-          "matched_denominator": "25 interval pairs and 50 endpoint comparisons; one exact pair(TW2),24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check."
+          "precise_next_acceptance_route": "Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. Preserve TW 2 exact support without generalizing to all 25 labels.",
+          "negative_or_refused_result": "Twenty-four of 25 intervals differ: TW 1 starts at −65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.",
+          "matched_denominator": "25 interval pairs and 50 endpoint comparisons; one exact pair (TW 2), 24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check."
         },
         "evidence_pins": [
           {
