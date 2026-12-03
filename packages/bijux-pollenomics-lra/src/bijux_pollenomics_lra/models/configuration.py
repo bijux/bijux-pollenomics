@@ -73,7 +73,7 @@ def _cover_policy(value: str) -> None:
 
 
 def _normalized_seed(value: Any) -> Any:
-    """Keep working NumPy entropy representations; normalize only failing scalars."""
+    """Capture supported entropy without retaining mutable caller-owned sequences."""
     if value is None:
         return None
     integer(value, "seed", minimum=0)
@@ -91,7 +91,14 @@ def _normalized_seed(value: Any) -> Any:
                 "seed must represent an exact nonnegative integer"
             ) from error
         return normalized
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return tuple(value)
     return value
+
+
+def _seed_for_export(seed: Any) -> Any:
+    """Keep the legacy JSON sequence representation without exposing config state."""
+    return list(seed) if isinstance(seed, tuple) else seed
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,7 +152,7 @@ class RevealsConfig:
             "iterations": self.iterations,
             "region_cutoff_m": self.region_cutoff_m,
             "stochastic": self.stochastic,
-            "seed": self.seed,
+            "seed": _seed_for_export(self.seed),
             "retain_samples": self.retain_samples,
             "fall_speed_profile": self.fall_speed_profile,
         }
@@ -267,7 +274,7 @@ class LoveConfig:
             "fall_speed_profile": self.fall_speed_profile,
             "repeats": self.repeats,
             "stochastic": self.stochastic,
-            "seed": self.seed,
+            "seed": _seed_for_export(self.seed),
             "retain_samples": self.retain_samples,
             "ppe_error": self.ppe_error,
             "optimizer_iterations": self.optimizer_iterations,
@@ -334,7 +341,7 @@ class RegionalDrawLoveConfig:
             "fall_speed_profile": self.fall_speed_profile,
             "repeats": self.repeats,
             "stochastic": self.stochastic,
-            "seed": self.seed,
+            "seed": _seed_for_export(self.seed),
             "retain_samples": self.retain_samples,
             "ppe_error": self.ppe_error,
         }
@@ -386,7 +393,7 @@ class LRAConfig:
         return {
             "reveals": self.reveals.as_dict(),
             "love": self.love.as_dict(),
-            "seed": self.seed,
+            "seed": _seed_for_export(self.seed),
             "couple_regional_draws": self.couple_regional_draws,
         }
 

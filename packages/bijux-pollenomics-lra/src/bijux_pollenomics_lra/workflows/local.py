@@ -30,7 +30,7 @@ from bijux_pollenomics_lra.optimization.solver import (
     ReplayOptimizer,
     SimplexSLSQPOptimizer,
 )
-from bijux_pollenomics_lra.provenance.manifest import build_manifest
+from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
 from bijux_pollenomics_lra.reconstruction.composition import close_love_cover
 from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
@@ -303,6 +303,7 @@ def run_love(
                     },
                     stochastic=config.stochastic,
                     seed=config.seed,
+                    seed_contract=SEED_CONTRACT,
                 ),
                 compatibility_mode=love_compatibility_mode(config),
             ),
@@ -440,6 +441,7 @@ def run_love(
                 },
                 stochastic=config.stochastic,
                 seed=config.seed,
+                seed_contract=SEED_CONTRACT,
             ),
             compatibility_mode=love_compatibility_mode(config),
         ),

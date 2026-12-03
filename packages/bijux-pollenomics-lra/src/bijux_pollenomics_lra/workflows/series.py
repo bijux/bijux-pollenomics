@@ -20,7 +20,7 @@ from bijux_pollenomics_lra.models.validation import (
     frame,
 )
 from bijux_pollenomics_lra.provenance.identity import sha256_object
-from bijux_pollenomics_lra.provenance.manifest import build_manifest
+from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.local import love_compatibility_mode
 from bijux_pollenomics_lra.workflows.paired import _seed_from_sequence, run_lra
 
@@ -140,6 +140,7 @@ def run_lra_series(
             },
             stochastic=bool(config.reveals.stochastic or config.love.stochastic),
             seed=config.seed,
+            seed_contract=SEED_CONTRACT,
         ),
         compatibility_mode=love_compatibility_mode(config.love),
     )

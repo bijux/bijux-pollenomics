@@ -18,7 +18,7 @@ from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     fall_speed_bounds,
 )
-from bijux_pollenomics_lra.provenance.manifest import build_manifest
+from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
 from bijux_pollenomics_lra.workflows.reveals_input_capture import capture_reveals_inputs
 
@@ -81,6 +81,7 @@ def run_reveals(
         },
         stochastic=config.stochastic,
         seed=config.seed,
+        seed_contract=SEED_CONTRACT,
     )
     if config.fall_speed_profile == LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE:
         manifest = replace(

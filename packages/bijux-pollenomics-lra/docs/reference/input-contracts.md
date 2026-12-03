@@ -147,9 +147,11 @@ not consume them. Analytical LOVE refuses optimizer candidates. Supplied arrays
 are hashed in run provenance; seeds control NumPy streams and do not reproduce R
 streams. The four seeded configuration types preserve accepted integer seeds
 exactly, including values above the binary64 exact-integer range. Existing
-singleton seed sequences accepted by NumPy retain their representation and
-provenance. A mutable sequence remains caller-owned; changing it after config
-construction changes the later entropy and can make it invalid. Previously
+singleton seed sequences accepted by NumPy are captured as immutable tuples;
+exported settings retain their JSON sequence representation. Changing the
+original input or exported settings cannot change the configured entropy. New
+run manifests record `numpy-entropy-snapshot-v1` as the seed contract;
+historical manifests retain their original meaning. Previously
 accepted integral float, numeric-string, or singleton values that NumPy could not use are normalized to their exact nonnegative
 integer value at construction; a string whose exact value is fractional is
 refused even if binary64 rounding would hide the fraction. This normalization

@@ -18,7 +18,19 @@
       "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
     },
     "stochastic": {"type": "boolean"},
-    "seed": {"type": ["integer", "null"], "minimum": 0},
+    "seed": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "integer", "minimum": 0},
+        {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"anyOf": [
+            {"type": "integer", "minimum": 0},
+            {"type": "string", "minLength": 1, "description": "NumPy and configuration validation determine whether the string is valid entropy."}
+          ]}
+        }
+      ]
+    },
     "compatibility_mode": {"type": "string", "minLength": 1},
     "package": {"const": "bijux-pollenomics-lra"},
     "package_version": {"type": "string", "minLength": 1},
