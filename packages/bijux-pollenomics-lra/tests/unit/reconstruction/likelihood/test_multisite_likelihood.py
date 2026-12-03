@@ -438,3 +438,64 @@ def test_nested_source_row_masks_preserve_public_likelihood_contract(
                 assert not observed.flags.writeable
             else:
                 assert observed == baseline
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "-1e-9999",
+        "1e-9999",
+        "0.99999999999999999",
+        "  ١e-٩٩٩٩  ",
+        b"-1e-9999",
+        Decimal("0.99999999999999999"),
+        Fraction(99999999999999999, 100000000000000000),
+    ],
+)
+def test_exact_nonintegral_count_tokens_refuse_before_float_coercion(
+    token: object,
+) -> None:
+    counts = np.array([[token, 1], [1, 1]], dtype=object)
+    with pytest.raises(ValidationError):
+        fit(counts, [[1.0, 2.0], [2.0, 1.0]])
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "0",
+        "-0e-9999",
+        "0e999999999999999999999",
+        "١",
+        b"1",
+        "1_0",
+        Decimal("1.0"),
+        Fraction(1, 1),
+    ],
+)
+def test_exact_integral_count_tokens_remain_supported(token: object) -> None:
+    counts = np.array([[token, 1], [1, 1]], dtype=object)
+    result = fit(counts, [[1.0, 2.0], [2.0, 1.0]])
+    assert result.converged
+
+
+@pytest.mark.parametrize("kind", ["nested", "unicode_array", "bytes_array"])
+def test_fractional_count_text_refuses_across_input_containers(kind: str) -> None:
+    counts: Any = [["0.99999999999999999", "1"], ["1", "1"]]
+    if kind == "unicode_array":
+        counts = np.asarray(counts, dtype="U")
+    elif kind == "bytes_array":
+        counts = np.asarray(counts, dtype="S")
+    with pytest.raises(ValidationError):
+        fit(counts, [[1.0, 2.0], [2.0, 1.0]])
+
+
+@pytest.mark.skipif(
+    np.finfo(np.longdouble).eps >= np.finfo(float).eps,
+    reason="Host longdouble does not preserve more precision than binary64",
+)
+def test_fractional_extended_float_count_refuses_before_binary64_rounding() -> None:
+    counts = np.array([["0.99999999999999999", "1"], ["1", "1"]], dtype=np.longdouble)
+    assert counts[0, 0] != np.floor(counts[0, 0]) and float(counts[0, 0]) == 1.0
+    with pytest.raises(ValidationError):
+        fit(counts, [[1.0, 2.0], [2.0, 1.0]])

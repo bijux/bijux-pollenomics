@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#667](https://github.com/bijux/bijux-pollenomics/pull/667) — LRA multisite count identity
+
+Validate exact multisite count inputs before binary64 conversion.
+
 ### [#666](https://github.com/bijux/bijux-pollenomics/pull/666) — HYDE declared grid correspondence
 
 Check declared grid cell consistency and identify aggregate digests as assertions.

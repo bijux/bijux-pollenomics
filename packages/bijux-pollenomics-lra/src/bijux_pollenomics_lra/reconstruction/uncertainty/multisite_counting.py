@@ -12,6 +12,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.reconstruction.likelihood.multisite_likelihood import (
     _input_matrix,
     _measured,
+    _require_exact_count_tokens,
     _require_unmasked,
 )
 from bijux_pollenomics_lra.reconstruction.uncertainty.regional_counting import (
@@ -99,6 +100,7 @@ def multisite_two_taxon_counting_set(
     be silently replaced by an exact product of its unrounded factors.
     No point estimate, convergence claim or MLE-containment rule is supplied.
     """
+    _require_exact_count_tokens(counts)
     n = _input_matrix(counts, "counts", nonnegative=True)
     a = _input_matrix(responses, "responses")
     if n.shape != (2, 2) or a.shape != n.shape:
