@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#657](https://github.com/bijux/bijux-pollenomics/pull/657) — SEAD dendro uncertainty identity
+
+Retain unresolved uncertainty references and refuse their closed chronology claims.
+
 ### [#656](https://github.com/bijux/bijux-pollenomics/pull/656) — LRA joint-site draw support
 
 Refuse joint results when positive cover or nonzero variance disappears through underflow.

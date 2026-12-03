@@ -17,6 +17,7 @@ from .temporal import (
     merge_sead_intervals,
     sead_dating_interval,
     sead_dendro_is_open_ended,
+    sead_dendro_uncertainty_reference_reason,
     sead_interval_is_canonical,
     sead_relative_label_has_trailing_marker,
 )
@@ -79,6 +80,7 @@ def refresh_sead_repository_rows(rows: list[dict[str, object]]) -> None:
             if (
                 interval is not None
                 and sead_interval_is_canonical(interval)
+                and sead_dendro_uncertainty_reference_reason(dendro_date_row) is None
                 and not sead_dendro_is_open_ended(
                     dendro_date_row.get("uncertainty_label")
                 )

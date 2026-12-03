@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from typing import Any
 
 import pytest
@@ -154,3 +155,97 @@ def test_refresh_retains_other_finite_dendro_interval() -> None:
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (250, 250)
     refresh_sead_repository_rows(sites)
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (250, 250)
+
+
+@pytest.mark.parametrize("route", ["api", "mapping"])
+def test_missing_referenced_uncertainty_is_not_a_closed_date(route: str) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+
+    tables = source_tables("From", dated=True)
+    tables["tbl_dating_uncertainty"] = []
+    site, summary = enrich(tables, route)
+    row = site["dendro_date_rows"][0]
+    assert row["dating_uncertainty_id"] == 2
+    assert row["uncertainty_reference_status"] == "source_reference_not_found"
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
+    assert summary["numeric_interval_row_count"] == 0
+    policy = sead_claim_age_policy("dendrochronology", row)
+    assert policy["comparability_status"] == "unresolved"
+    assert policy["reason_codes"] == ("dating_uncertainty_reference_not_found",)
+    site = json.loads(json.dumps(site))
+    claims = normalize_sead_chronology_claims(
+        [site], provenance_record_id="synthetic", build_id="test"
+    )
+    claim = next(item for item in claims if item["claim_type"] == "dendrochronology")
+    assert claim["chronology_eligibility"] == "refused"
+    assert claim["source_age_value"]["dating_uncertainty_id"] == 2
+    assert "dating_uncertainty_reference_not_found" in claim["reason_codes"]
+    refresh_sead_repository_rows([site])
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
+    assert (
+        site["dendro_date_rows"][0]["uncertainty_reference_status"]
+        == "source_reference_not_found"
+    )
+
+
+@pytest.mark.parametrize("present_blank", [False, True])
+def test_absent_reference_and_resolved_blank_remain_distinct(
+    present_blank: bool,
+) -> None:
+    tables = source_tables(None, dated=True)
+    if not present_blank:
+        tables["tbl_dendro_dates"][0]["dating_uncertainty_id"] = None
+    site, summary = enrich(tables, "mapping")
+    row = site["dendro_date_rows"][0]
+    assert "uncertainty_reference_status" not in row
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (196, 196)
+    assert summary["numeric_interval_row_count"] == 1
+    assert (
+        sead_claim_age_policy("dendrochronology", row)["comparability_status"]
+        == "comparable"
+    )
+
+
+def test_legacy_unmarked_blank_label_cannot_recover_reference_outcome() -> None:
+    tables = source_tables("From", dated=True)
+    tables["tbl_dating_uncertainty"] = []
+    site, _ = enrich(tables, "mapping")
+    row = site["dendro_date_rows"][0]
+    del row["uncertainty_reference_status"]
+    assert row["dating_uncertainty_id"] == 2 and row["uncertainty_label"] == ""
+    assert (
+        sead_claim_age_policy("dendrochronology", row)["comparability_status"]
+        == "comparable"
+    )
+
+
+@pytest.mark.parametrize("status", ["unknown", "", None, True, False, {}, [], 1])
+def test_unrecognized_explicit_uncertainty_status_refuses_after_roundtrip(
+    status: object,
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+
+    tables = source_tables("From", dated=True)
+    tables["tbl_dating_uncertainty"] = []
+    site, _ = enrich(tables, "mapping")
+    site["dendro_date_rows"][0]["uncertainty_reference_status"] = status
+    site = json.loads(json.dumps(site))
+    claim = next(
+        row
+        for row in normalize_sead_chronology_claims(
+            [site], provenance_record_id="synthetic", build_id="test"
+        )
+        if row["claim_type"] == "dendrochronology"
+    )
+    assert claim["comparability_status"] == "unresolved"
+    assert claim["chronology_eligibility"] == "refused"
+    assert "invalid_dating_uncertainty_reference_status" in claim["reason_codes"]
+    assert claim["source_age_value"]["uncertainty_reference_status"] == status
+    assert claim["source_age_value"]["dating_uncertainty_id"] == 2
+    refresh_sead_repository_rows([site])
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
+    assert site["dendro_date_rows"][0]["uncertainty_reference_status"] == status
