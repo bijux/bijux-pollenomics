@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#609](https://github.com/bijux/bijux-pollenomics/pull/609) — LandClim archive exclusion lineage
+
+Trace coordinate refusals and signed mean/uncertainty values to paired LandClim archive rows.
+
 ### [#608](https://github.com/bijux/bijux-pollenomics/pull/608) — Historical LRA cover policy context
 
 Clarify the historical signed-cover experiment and link the separate adjusted development analysis.
