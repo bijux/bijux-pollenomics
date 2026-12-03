@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#659](https://github.com/bijux/bijux-pollenomics/pull/659) — LandClim uncertainty report custody
+
+Separate current presentation identity from the retained historical authored report.
+
 ### [#658](https://github.com/bijux/bijux-pollenomics/pull/658) — LRA joint-site numeric input identity
 
 Refuse explicit Boolean values in joint-site numeric inputs before dtype coercion.
