@@ -48,9 +48,15 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src \
   --repository . --output artifacts/jobs/landclim-uncertainty-custody/products
 ```
 
-The metadata writer authenticates the fixed retained envelope bytes and every
-upstream provenance product, refuses changed inputs or aliases, and publishes
-only an absent artifact manifest. Its historical producer record remains
+The metadata writer checks the fixed retained envelope bytes and every upstream
+provenance product, refuses changed inputs or aliases, and publishes only an
+absent artifact manifest. Its prospective v2 receipt records the current full
+Markdown files separately from the historically pinned authored bodies. It
+checks their terminal scientific-account routes against the local registry;
+neither that registry nor the upstream provenance manifest is independently
+authenticated by this writer. Input reads and
+the before/after checks are not an atomic snapshot and do not attest loaded code.
+The historical v1 receipt is unchanged. Its historical producer record remains
 separate from current physical code. The separately verified current envelope replay supplies the current-execution
 evidence. This custody metadata remains byte accounting and supplies neither
 that execution evidence nor scientific admission.
