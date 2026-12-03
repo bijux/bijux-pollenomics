@@ -21,6 +21,15 @@ distance or diameter shape; this does not change the scientific domain of a resu
 GPM parameters are normalized as scalars: singleton array parameters no longer
 produce array-shaped results, and scalar numeric strings may be accepted.
 
+Discrete integer controls, including iteration counts, ring counts and optimizer
+budgets, are validated without first rounding to binary64. Supported integral
+integer, floating-point, decimal, rational and numeric-text forms retain their
+represented integer; fractional, nonfinite, boolean, complex and unresolved
+masked values are refused. A floating-point value already rounded before entry
+cannot reveal its original source digits. Integer magnitudes above 1024 bits
+are refused as a conversion safety bound, not a scientific or computational
+feasibility guarantee. Float-only custom coercion is not an exact input form.
+
 Local and regional LOVE require one row each with identical taxon names/order.
 Series require unique finite numeric coordinates and exact counterpart matching;
 no implicit time interpolation or nearest-age pairing occurs. Dataframe index

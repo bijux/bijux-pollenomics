@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -81,18 +83,52 @@ def parameter_value(params: Mapping[str, Any], key: str, default: Any = None) ->
 
 
 def integer(value: Any, name: str, minimum: int = 1) -> int:
-    """Validate an integer scalar."""
+    """Validate an exact integer scalar without a binary64 rounding step."""
     value = scalar(value, name)
     if isinstance(value, (bool, np.bool_)):
         raise ValidationError(f"{name} must be an integer >= {minimum}")
     _reject_complex_values(value, name)
     try:
-        numeric = float(value)
-    except (TypeError, ValueError, OverflowError) as exc:
+        if isinstance(value, np.integer):
+            if type(value) is not value.dtype.type:
+                raise TypeError("unsupported integer subtype")
+            value = int(value)
+        if isinstance(value, (np.str_, np.bytes_)):
+            value = value.item()
+        if type(value) is bytes:
+            value = value.decode("ascii")
+        if type(value) is str:
+            value = Decimal(value)
+        if isinstance(value, int):
+            numeric = int.__int__(value)
+        elif type(value) is Decimal:
+            if not value.is_finite() or (
+                not value.is_zero() and value.adjusted() > 308
+            ):
+                raise ValueError("integer magnitude exceeds supported conversion")
+            if value != value.to_integral_value():
+                raise ValueError("fractional value")
+            numeric = int(value)
+        elif type(value) is Fraction:
+            if value.denominator != 1:
+                raise ValueError("fractional value")
+            numeric = value.numerator
+        elif type(value) is float or (
+            isinstance(value, np.floating) and type(value) is value.dtype.type
+        ):
+            if not np.isfinite(value):
+                raise ValueError("nonfinite value")
+            numerator, denominator = value.as_integer_ratio()
+            if denominator != 1:
+                raise ValueError("fractional value")
+            numeric = numerator
+        else:
+            raise TypeError("unsupported integer type")
+    except (InvalidOperation, TypeError, ValueError, OverflowError) as exc:
         raise ValidationError(f"{name} must be an integer >= {minimum}") from exc
-    if not np.isfinite(numeric) or numeric != int(numeric) or numeric < minimum:
+    if numeric < minimum or numeric.bit_length() > 1024:
         raise ValidationError(f"{name} must be an integer >= {minimum}")
-    return int(numeric)
+    return numeric
 
 
 def finite_number(
