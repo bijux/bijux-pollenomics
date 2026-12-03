@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import build_manifest
 from bijux_pollenomics_lra.provenance.typed_identity import typed_sha256_object
 
@@ -68,6 +69,47 @@ def test_byte_order_is_value_normalized_and_bytes_are_distinct_from_text() -> No
     assert typed_sha256_object(np.array([b"a"], dtype="S1")) != typed_sha256_object(
         np.array(["a"], dtype="U1")
     )
+
+
+@pytest.mark.parametrize("mask", [np.ma.nomask, False, [False, False]])
+def test_all_false_mask_has_same_typed_value_identity(mask: object) -> None:
+    values = np.array([1.0, -0.0], dtype=np.float64)
+    masked = np.ma.array(values, mask=mask, fill_value=99.0)
+    np.testing.assert_array_equal(np.asarray(masked), values)
+    assert sha256_object(masked) == sha256_object(values)
+    assert typed_sha256_object(masked) == typed_sha256_object(values)
+    masked.fill_value = -99.0
+    assert typed_sha256_object(masked) == typed_sha256_object(values)
+    assert typed_sha256_object([masked]) == typed_sha256_object([values])
+
+
+def test_unmasked_zero_dimensional_array_retains_array_shape_identity() -> None:
+    scalar_array = np.array(42)
+    assert typed_sha256_object(
+        np.ma.array(scalar_array, mask=False)
+    ) == typed_sha256_object(scalar_array)
+    assert typed_sha256_object(scalar_array) != typed_sha256_object(42)
+
+
+def test_true_mask_and_masked_subclass_are_refused() -> None:
+    class CustomMaskedArray(np.ma.MaskedArray):
+        pass
+
+    values = np.array([1.0, 2.0])
+    with pytest.raises(TypeError, match="masked"):
+        typed_sha256_object(np.ma.array(values, mask=[False, True]))
+    with pytest.raises(TypeError, match="masked"):
+        typed_sha256_object([np.ma.array(values, mask=[False, True])])
+    with pytest.raises(TypeError, match="masked"):
+        typed_sha256_object(np.ma.masked)
+    with pytest.raises(TypeError, match="masked"):
+        typed_sha256_object(np.ma.array(values, mask=False).view(CustomMaskedArray))
+
+
+def test_all_false_mask_does_not_erase_dtype_metadata() -> None:
+    values = np.array([1.0], dtype=np.dtype("f8", metadata={"unit": "m"}))
+    with pytest.raises(TypeError, match="dtype"):
+        typed_sha256_object(np.ma.array(values, mask=False))
 
 
 def test_dtype_metadata_is_refused_instead_of_losing_units() -> None:

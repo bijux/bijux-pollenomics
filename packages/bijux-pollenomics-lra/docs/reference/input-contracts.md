@@ -84,11 +84,11 @@ labels, Series index labels and names, and mapping keys are converted to strings
 for that representation. Consequently, distinct source labels with the same
 string form, such as integer `0` and string `"0"` as DataFrame index labels,
 can have the same input hash. This does not imply that their source records are
-identical. Preserve and authenticate original source bytes separately when label
-types matter; do not use the engine input digest alone as evidence of typed label
-identity. The current run manifest does not provide a typed-label hash profile.
-Introducing one requires an explicitly versioned identity contract and continued
-interpretation of historical manifests under their original representation.
+identical. Preserve and authenticate original source bytes separately; do not
+use the legacy input digest alone as evidence of typed label identity. New run
+manifests also carry the separately versioned typed identity described below,
+with explicit refusals for inputs it cannot represent. Historical manifests
+retain their original interpretation.
 
 The [generated R control](../../tests/reference/regional_profiles/landclim_gpm_neutral.R)
 and [retained expectations](../../tests/reference/regional_profiles/landclim_gpm_neutral.json)
@@ -174,6 +174,13 @@ receive a typed digest. The legacy borrowed path remains available and can
 yield a typed-identity refusal;
 that refusal is not evidence that the input was uniquely identified. Historical
 manifests retain their original hash interpretation and are not rewritten.
+
+For typed value identity, an ordinary NumPy masked array with no masked entries
+is equivalent to an ndarray with the same values, shape and dtype. Container
+kind and fill value are not identified by this normalization. An array with any
+masked entry, a masked-array subclass or unsupported dtype metadata is refused;
+source-byte custody remains separate. Snapshot input ownership has its own
+stricter masked-array refusal, including all-false masks.
 
 `run_reveals(..., input_ownership="snapshot")` captures a bounded set of inputs
 before reconstruction. It copies ordinary DataFrames with plain or range axes,
