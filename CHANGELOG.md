@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#626](https://github.com/bijux/bijux-pollenomics/pull/626) — HYDE weighted support underflow
+
+Refuse positive declared-grid support and weighted results that round completely to zero.
+
 ### [#625](https://github.com/bijux/bijux-pollenomics/pull/625) — SEAD fractional chronology values
 
 Preserve distinguishable fractional ages for the existing SEAD chronology refusal policy.
