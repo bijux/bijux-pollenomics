@@ -1,7 +1,17 @@
-"""Verify one retained PPE nominal-map correspondence without replaying science."""
+"""Verify one retained PPE nominal-map correspondence without replaying science.
+
+Run explicitly with the repository and preserved-store paths::
+
+    python -m bijux_pollenomics_dev.essd_reproduction.nordic_coupled.nominal_publication_correspondence --repository REPOSITORY --archive PRESERVED_STORE
+
+This check does not authenticate the source lock, loaded runtime, reader content,
+historical execution, scientific acceptance, or redistribution rights. Reads are
+not atomic. It does not modify the receipt, archive or report outputs.
+"""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -86,3 +96,17 @@ def verify_nominal_publication_correspondence(
         "scientific_acceptance_verified": False,
         "redistribution_rights_verified": False,
     }
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the optional read-only byte correspondence check."""
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--repository", type=Path, required=True)
+    parser.add_argument("--archive", type=Path, required=True)
+    args = parser.parse_args(argv)
+    result = verify_nominal_publication_correspondence(args.repository, args.archive)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

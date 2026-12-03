@@ -124,3 +124,16 @@ def test_symlinked_archive_object_is_refused(example: tuple[Path, Path]) -> None
     obj.symlink_to(real)
     with pytest.raises(ValueError, match="unsafe"):
         correspondence.verify_nominal_publication_correspondence(repository, archive)
+
+
+def test_opt_in_command_reports_bounded_result(
+    example: tuple[Path, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    repository, archive = example
+    correspondence.main(["--repository", str(repository), "--archive", str(archive)])
+    result = json.loads(capsys.readouterr().out)
+    assert result["changed_fields"] == ["public_reader.sha256", "public_reader.bytes"]
+    assert result["reader_content_verified"] is False
+    assert result["historical_execution_verified"] is False
+    assert result["redistribution_rights_verified"] is False
+    assert result["scientific_acceptance_verified"] is False

@@ -79,3 +79,19 @@ and optional LRA engine are suitable. The
 [public scientific pages](../docs/public/pollenomics/science/index.md) provide
 rights-safe summaries, while the [three PDF briefings](../presentation/README.md)
 serve distinct audiences and lock their cited report versions.
+
+## Optional Nordic nominal-map correspondence
+
+If the preserved object store is available locally, run the following from an
+installed development environment, replacing both paths with local values:
+
+```sh
+python -m bijux_pollenomics_dev.essd_reproduction.nordic_coupled.nominal_publication_correspondence \
+  --repository REPOSITORY --archive PRESERVED_STORE
+```
+
+The check compares the archived nominal publication identified by the PPE
+sensitivity receipt with the current source-locked publication map. It admits
+only the two recorded reader-metadata differences. It does not authenticate the
+source lock, loaded runtime or reader contents; its reads are not atomic. It does
+not establish historical execution, redistribution rights or scientific acceptance.
