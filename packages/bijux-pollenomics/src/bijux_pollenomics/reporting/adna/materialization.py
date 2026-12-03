@@ -15,10 +15,12 @@ from bijux_pollenomics.core.tabular import render_csv_rows
 
 from .atlas_evidence_rows import build_tracked_animal_atlas_evidence_rows
 from .country_outputs import build_country_animal_output_bundle
+from .country_outputs.projection.samples import load_country_sample_lookup
 
 
 def materialize_animal_publication_artifacts(data_root: Path) -> None:
     """Write final atlas and country indexes from normalized animal evidence."""
+    load_country_sample_lookup(Path(data_root))
     final_root = adna_final_root(data_root)
     atlas_root = final_root / "atlas"
     countries_root = final_root / "countries"

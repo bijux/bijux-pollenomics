@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#629](https://github.com/bijux/bijux-pollenomics/pull/629) — Country animal sample identity
+
+Refuse duplicate stable sample tokens and preflight direct animal publication materialization.
+
 ### [#628](https://github.com/bijux/bijux-pollenomics/pull/628) — Retained replay engine identity
 
 Check installed LRA engine source and resource identity during retained replay.

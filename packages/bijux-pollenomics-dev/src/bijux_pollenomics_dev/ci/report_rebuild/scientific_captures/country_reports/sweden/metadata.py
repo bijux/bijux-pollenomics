@@ -679,6 +679,42 @@ def _composed_atlas_source_role(
     return None
 
 
+def _animal_sample_identity_refusal_matches(
+    name: str, historical: bytes, current: bytes
+) -> bool:
+    """Bind the current duplicate refusal without claiming historical execution."""
+    if (
+        name
+        != "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/country_outputs/projection/samples.py"
+        or len(historical) != 7981
+        or hashlib.sha256(historical).hexdigest()
+        != "c8f27377ac86ae21cb8a36f5c9c3b4f527c191b829c0d46e2a4eb0f6d45f7a67"
+        or len(current) != 8172
+        or hashlib.sha256(current).hexdigest()
+        != "839c09dd9261cc9402998079bdea1e8d585f7c711638a5a625656a529044efd2"
+    ):
+        return False
+    changes = (
+        (
+            b'    for sample_path in species_root.glob("*/normalized/sample_records.json"):\n',
+            b'    for sample_path in sorted(species_root.glob("*/normalized/sample_records.json")):\n',
+        ),
+        (
+            b"",
+            b"                if stable_token in lookup:\n"
+            b"                    raise ValueError(\n"
+            b'                        f"duplicate animal sample stable token: {stable_token}"\n'
+            b"                    )\n",
+        ),
+    )
+    restored = current
+    for previous, inserted in changes:
+        if restored.count(inserted) != 1:
+            return False
+        restored = restored.replace(inserted, previous, 1)
+    return restored == historical
+
+
 def validate_recorded_source_contracts(
     repository: Path, rows: list[dict[str, Any]], resolver: SourceCapsule
 ) -> dict[str, Any]:
@@ -703,6 +739,7 @@ def validate_recorded_source_contracts(
     rendered: list[str] = []
     extended: list[str] = []
     composed: list[dict[str, Any]] = []
+    identity_refusals: list[dict[str, Any]] = []
     resolver.fresh()
     for row in rows:
         name = row["path"]
@@ -754,6 +791,17 @@ def validate_recorded_source_contracts(
             rendered.append(name)
         elif _documented_source_matches(name, captured, value):
             documented.append(name)
+        elif logical in resolver.detached and _animal_sample_identity_refusal_matches(
+            name, captured, value
+        ):
+            identity_refusals.append(
+                {
+                    "path": name,
+                    "classification": "current_duplicate_animal_sample_refusal",
+                    "whole_original_source_reconstructed": True,
+                    "historical_execution_or_current_output_equivalence_claimed": False,
+                }
+            )
         elif logical in resolver.detached and atlas_extension_matches(
             name, captured, value
         ):
@@ -785,6 +833,8 @@ def validate_recorded_source_contracts(
     }
     if composed:
         result["finite_composed_atlas_source_correspondences"] = composed
+    if identity_refusals:
+        result["finite_sample_identity_source_correspondences"] = identity_refusals
     return result
 
 
