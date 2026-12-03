@@ -27,6 +27,14 @@ cell IDs and exact time-window labels are in `report.json`. A coordinate
 refusal concerns spatial use of that published row, not the presence of its
 modeled mean/SE values.
 
+The [exclusion lineage](exclusion-lineage.json) identifies each of the 150
+coordinate-refused grid/window rows and each of the three negative means,
+including paired mean and standard-error source row locators. It retains the
+published coordinate and numeric tokens. These are modeled estimates, not
+measured vegetation. The cited [PANGAEA 937075 deposit](https://doi.org/10.1594/PANGAEA.937075)
+is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+that deposit's terms do not establish rights for separately supplied inputs.
+
 These checks authenticate the released product's row structure and current
 reader correspondence. They do not recover the original 1,128 pollen inputs,
 selected chronologies, historical basin geometry, archive-producing PFT
@@ -40,10 +48,18 @@ Reproduce the governed account from the repository root and compare bytes:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   reports/science/publication-correspondence/published-inventory/replay.py \
-  --output artifacts/jobs/published-inventory-source-account/replay.json
+  --predecessor-receipt data/landclim/provenance/landclim-raw-predecessor.json \
+  --output artifacts/jobs/published-inventory-source-account/replay.json \
+  --exclusion-ledger artifacts/jobs/published-inventory-source-account/exclusion-lineage.json
 cmp artifacts/jobs/published-inventory-source-account/replay.json \
   reports/science/publication-correspondence/published-inventory/report.json
+cmp artifacts/jobs/published-inventory-source-account/exclusion-lineage.json \
+  reports/science/publication-correspondence/published-inventory/exclusion-lineage.json
 ```
+
+The explicit predecessor receipt preserves the original seven-asset identity.
+The reader checks it against the current eight-asset receipt and verifies the
+unchanged historical assets before replaying this account.
 
 
 <!-- scientific-verification-and-limits:begin -->
