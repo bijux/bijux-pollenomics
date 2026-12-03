@@ -276,3 +276,8 @@ not authenticate a provider build. Degenerate zero/one probabilities are checked
 exactly without SciPy. The host coverage readers require this verification; an
 older engine without the method cannot qualify their intervals. Verification does
 not authenticate the result, replay random draws, or establish empirical coverage.
+
+Equal-tail targets are exact rational values derived from the declared binary64
+coverage. Earlier results can contain endpoints chosen using rounded tail targets;
+explicit validation now refuses those endpoints when they differ from the exact
+targets. This does not alter saved results or establish their provenance.

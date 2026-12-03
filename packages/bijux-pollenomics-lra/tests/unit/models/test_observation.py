@@ -264,3 +264,71 @@ def test_small_support_threshold_matches_random_exact_cdf() -> None:
         assert _exact_cdf_at_least(k, n, p, q) == (
             _exact_cdf(k, n, p) >= Fraction.from_float(q)
         )
+
+
+def test_extreme_coverage_uses_exact_declared_upper_tail_target() -> None:
+    from fractions import Fraction
+
+    import numpy as np
+
+    from bijux_pollenomics_lra import PollenObservationDraws
+    from bijux_pollenomics_lra.provenance.identity import canonical_json, sha256_object
+
+    coverage = float(np.nextafter(1.0, 0.0))
+    result = sample_pollen_observations(
+        {"a": 1e-10, "b": 1 - 1e-10},
+        effort=2,
+        repeats=2,
+        seed=1,
+        coverage=coverage,
+        prediction_sha256="a" * 64,
+        effort_evidence_sha256="b" * 64,
+    )
+    payload = result.as_dict()
+    p = Fraction.from_float(payload["declaration"]["effective_pollen_fraction"]["a"])
+    target = (1 + Fraction.from_float(coverage)) / 2
+    assert (1 - p) ** 2 < target <= 1 - p**2
+    assert payload["marginal_predictive_intervals"]["a"]["upper_count"] == 1
+    result.validate_predictive_intervals()
+    payload["marginal_predictive_intervals"]["a"].update(
+        upper_count=2, upper_fraction=1.0
+    )
+    with pytest.raises(ValidationError, match="equal-tail"):
+        PollenObservationDraws(
+            canonical_json(payload), sha256_object(payload)
+        ).validate_predictive_intervals()
+
+
+def test_ordinary_coverage_boundary_uses_exact_binary64_level() -> None:
+    from fractions import Fraction
+
+    from bijux_pollenomics_lra import PollenObservationDraws
+    from bijux_pollenomics_lra.provenance.identity import canonical_json, sha256_object
+
+    coverage = 0.9
+    p = 1.0 - 0.95
+    result = sample_pollen_observations(
+        {"a": p, "b": 1 - p},
+        effort=1,
+        repeats=2,
+        seed=1,
+        coverage=coverage,
+        prediction_sha256="a" * 64,
+        effort_evidence_sha256="b" * 64,
+    )
+    payload = result.as_dict()
+    effective = Fraction.from_float(
+        payload["declaration"]["effective_pollen_fraction"]["a"]
+    )
+    target = (1 + Fraction.from_float(coverage)) / 2
+    assert 1 - effective == Fraction.from_float(1 - (1 - coverage) / 2)
+    assert 1 - effective < target
+    assert payload["marginal_predictive_intervals"]["a"]["upper_count"] == 1
+    result.validate_predictive_intervals()
+    payload["marginal_predictive_intervals"]["a"].update(
+        upper_count=0, upper_fraction=0.0
+    )
+    with pytest.raises(ValidationError, match="equal-tail"):
+        PollenObservationDraws(
+            canonical_json(payload), sha256_object(payload)
+        ).validate_predictive_intervals()

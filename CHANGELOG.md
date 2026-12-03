@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#662](https://github.com/bijux/bijux-pollenomics/pull/662) — LRA observation interval tails
+
+Compute and validate equal-tail count boundaries from the declared coverage.
+
 ### [#661](https://github.com/bijux/bijux-pollenomics/pull/661) — LandClim coordinate admission
 
 Refuse invalid axis and hemisphere values and unsupported Marquer coordinates.

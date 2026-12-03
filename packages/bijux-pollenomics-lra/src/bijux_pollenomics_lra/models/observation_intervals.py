@@ -13,7 +13,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 
 
 @lru_cache(maxsize=4096)
-def _exact_cdf_at_least(k: int, n: int, p: float, q: float) -> bool:
+def _exact_cdf_at_least(k: int, n: int, p: float, q: float | Fraction) -> bool:
     """Compare the exact binary64 binomial CDF with q, stopping once decided."""
     if q <= 0:
         return True
@@ -27,7 +27,7 @@ def _exact_cdf_at_least(k: int, n: int, p: float, q: float) -> bool:
         return False
     a, b = p.as_integer_ratio()
     c = b - a
-    target = Fraction.from_float(q)
+    target = Fraction(q)
     threshold = target.numerator * b**n
     term = c**n
     total = term
@@ -59,7 +59,10 @@ def validate_interval(
         if lower != expected or upper != expected:
             raise ValidationError("Observation interval contradicts its probability")
         return
-    for endpoint, q in ((lower, alpha), (upper, 1 - alpha)):
+    exact_coverage = Fraction.from_float(coverage)
+    lower_target = (1 - exact_coverage) / 2
+    upper_target = (1 + exact_coverage) / 2
+    for endpoint, q in ((lower, lower_target), (upper, upper_target)):
         if effort <= 256:
             if _exact_cdf_at_least(
                 endpoint - 1, effort, probability, q
@@ -78,8 +81,8 @@ def validate_interval(
                 not isfinite(below)
                 or not isfinite(above)
                 or not below <= above
-                or q - below <= 1e-12
-                or above - q <= 1e-12
+                or q - Fraction.from_float(below) <= Fraction.from_float(1e-12)
+                or Fraction.from_float(above) - q <= Fraction.from_float(1e-12)
             ):
                 raise ValidationError(
                     "Observation interval boundary is unresolved or differs"
