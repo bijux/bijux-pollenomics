@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#676](https://github.com/bijux/bijux-pollenomics/pull/676) — Animal chronology source admission
+
+Isolate chronology admission policy and declare its producer dependency.
+
 ### [#675](https://github.com/bijux/bijux-pollenomics/pull/675) — Country sample coverage export
 
 Test sample-owned date support separately from the display-only locality hull.

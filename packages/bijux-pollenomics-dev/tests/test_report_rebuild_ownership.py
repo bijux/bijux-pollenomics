@@ -317,3 +317,16 @@ def test_rejects_invalid_owner_role_or_source(
     _write_inventory(repository, payload)
     with pytest.raises(ReportOwnershipError, match=message):
         check_report_ownership(repository)
+
+
+def test_animal_chronology_admission_is_declared_with_its_repository_owner() -> None:
+    """Bound producer inputs include the chronology policy imported by the reader."""
+    root = Path(__file__).resolve().parents[3]
+    inventory = json.loads((root / "configs/ci/report-ownership.json").read_text())
+    prefix = "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/sample_chronology_context/"
+    reader, policy = prefix + "repository.py", prefix + "admission.py"
+    owners = [row for row in inventory["owners"] if reader in row["producer_paths"]]
+    assert "countries/sweden/land-use-replay/historical-comparison" in {
+        row["owner_id"] for row in owners
+    }
+    assert all(policy in row["producer_paths"] for row in owners)
