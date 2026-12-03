@@ -7,6 +7,12 @@ from bijux_pollenomics.collection.spatial import (
     geometry_to_representative_point,
     point_in_bbox,
 )
+from bijux_pollenomics.core.geospatial.geojson import (
+    Polygon,
+    parse_multipolygon,
+    parse_polygon,
+    parse_position,
+)
 from bijux_pollenomics.core.text import clean_optional_text
 
 from ..client import decode_neotoma_json_object
@@ -38,4 +44,22 @@ def neotoma_site_representative_point(
         geography = decode_neotoma_json_object(geography_text)
     except ValueError:
         return None
+    # Refuse malformed structures before the generic subset fallback. Ring
+    # shape checks do not establish polygon topology or geographic accuracy.
+    geometry_type = str(geography.get("type", "")).strip()
+    coordinates = geography.get("coordinates")
+    if geometry_type == "Point" and parse_position(coordinates) is None:
+        return None
+    if geometry_type == "Polygon" and not _usable_polygon(parse_polygon(coordinates)):
+        return None
+    if geometry_type == "MultiPolygon":
+        polygons = parse_multipolygon(coordinates)
+        if not polygons or not all(_usable_polygon(polygon) for polygon in polygons):
+            return None
     return geometry_to_representative_point(geography)
+
+
+def _usable_polygon(polygon: Polygon | None) -> bool:
+    if not polygon:
+        return False
+    return all(len(ring) >= 4 and ring[0] == ring[-1] for ring in polygon)
