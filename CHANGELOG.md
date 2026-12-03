@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#641](https://github.com/bijux/bijux-pollenomics/pull/641) — LRA joint covariance derivatives
+
+Preserve representable count derivatives and refuse unrepresentable sensitivities in joint covariance.
+
 ### [#640](https://github.com/bijux/bijux-pollenomics/pull/640) — LandClim I workbook header identity
 
 Refuse duplicate value headers before workbook data can overwrite earlier columns.
