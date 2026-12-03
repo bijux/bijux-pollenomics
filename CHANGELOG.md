@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#615](https://github.com/bijux/bijux-pollenomics/pull/615) — HYDE NetCDF declaration admission
+
+Refuse overflowing declaration numbers and verify mutated header size and digest before semantic checks.
+
 ### [#614](https://github.com/bijux/bijux-pollenomics/pull/614) — Exact LRA integer controls
 
 Validate integer controls without silently rounding fractional or large exact values.
