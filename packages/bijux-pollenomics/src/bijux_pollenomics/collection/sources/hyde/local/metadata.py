@@ -119,6 +119,9 @@ def review_hyde_native_metadata(
     separate authorities. The historical custody receipt binds the external
     release identity, while retained NetCDF headers expose native declarations.
     Conflicts are reported, never resolved by precedence or majority vote.
+    The v1 claim shape is unchanged, but new reviews label substring matches
+    as license mentions, not declarations; their canonical bytes therefore
+    differ from earlier reviews. Existing captured reports are not rewritten.
     """
     contents = {
         "provider_license": _read_pinned(
@@ -194,10 +197,19 @@ def _evidence_conflicts(
     values: dict[str, set[str]] = {}
     for claim in claims:
         value = claim.value
+        topic = claim.topic
+        if topic == "license_mention":
+            # Keep existing conflict gates conservative; a lexical mention
+            # does not establish the text's legal meaning or applicability.
+            topic = "license"
+            value = {
+                "Attribution-NonCommercial 4.0 International": "CC-BY-NC-4.0",
+                "CC BY 3.0": "CC-BY-3.0",
+            }.get(value, value)
         if claim.topic == "release":
             match = re.search(r"[0-9]+(?:\.[0-9]+)+", value)
             value = match[0] if match is not None else value.casefold()
-        values.setdefault(claim.topic, set()).add(value)
+        values.setdefault(topic, set()).add(value)
     conflicts: set[str] = set()
     if len(values.get("coverage_end_year", set())) > 1:
         conflicts.add("coverage_end_year_conflict")
@@ -309,12 +321,17 @@ def _provider_claims(
     )
     claims = [
         MetadataClaim(
-            "license",
+            "license_mention",
             "provider_license",
-            "CC-BY-NC-4.0",
-            "full supplied license text",
+            "Attribution-NonCommercial 4.0 International",
+            "literal substring; not a license determination",
         ),
-        MetadataClaim("license", "provider_readme", "CC-BY-3.0", "disclaimer"),
+        MetadataClaim(
+            "license_mention",
+            "provider_readme",
+            "CC BY 3.0",
+            "literal substring; not a license determination",
+        ),
         MetadataClaim("license", "provider_yoda", yoda_license, "License"),
         MetadataClaim("release", "provider_readme", readme_release, "title"),
         MetadataClaim(

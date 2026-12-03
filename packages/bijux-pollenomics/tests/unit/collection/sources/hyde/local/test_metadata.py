@@ -139,10 +139,12 @@ def test_conflicting_declarations_remain_attributed_and_refused(tmp_path: Path) 
     claims = payload["claims"]
     assert isinstance(claims, list)
     assert {row["value"] for row in claims if row["topic"] == "license"} == {
-        "CC-BY-3.0",
-        "CC-BY-NC-4.0",
         "Creative Commons Attribution-NonCommercial 4.0 International Public License",
         "The Creative Commons License (CC BY 3.0)",
+    }
+    assert {row["value"] for row in claims if row["topic"] == "license_mention"} == {
+        "Attribution-NonCommercial 4.0 International",
+        "CC BY 3.0",
     }
     assert {row["value"] for row in claims if row["topic"] == "coverage_end_year"} == {
         "2023",
@@ -159,6 +161,40 @@ def test_conflicting_declarations_remain_attributed_and_refused(tmp_path: Path) 
         "calendar_mapping_unresolved",
         "zero_ad_calendar_interpretation_unresolved",
     }.issubset(set(conflicts))
+
+
+def test_negated_license_mentions_are_not_reported_as_declarations(
+    tmp_path: Path,
+) -> None:
+    inputs = _inputs(tmp_path)
+    license_path = inputs["license_path"]
+    readme_path = inputs["readme_path"]
+    assert isinstance(license_path, Path) and isinstance(readme_path, Path)
+    license_path.write_text(
+        "Attribution-NonCommercial 4.0 International is not this dataset's licence.\n"
+    )
+    readme_path.write_text(
+        readme_path.read_text().replace(
+            "The Creative Commons License (CC BY 3.0) applies to all HYDE data.",
+            "The CC BY 3.0 licence does not apply to this data.",
+        )
+    )
+    inputs["license_sha256"] = hashlib.sha256(license_path.read_bytes()).hexdigest()
+    inputs["readme_sha256"] = hashlib.sha256(readme_path.read_bytes()).hexdigest()
+    review = review_hyde_native_metadata(**inputs)  # type: ignore[arg-type]
+    claims = review.payload()["claims"]
+    assert isinstance(claims, list)
+    for source in ("provider_license", "provider_readme"):
+        selected = [
+            row
+            for row in claims
+            if row["source"] == source and row["topic"].startswith("license")
+        ]
+        assert len(selected) == 1
+        assert selected[0]["topic"] == "license_mention"
+        assert "not a license determination" in selected[0]["context"]
+    assert "license_declaration_conflict" in review.conflicts
+    assert review.payload()["admission"]["public_release_allowed"] is False
 
 
 def test_scenarios_are_not_relabelled_confidence_bounds(tmp_path: Path) -> None:
@@ -224,6 +260,20 @@ def test_conflict_labels_follow_attributed_claim_values() -> None:
         "scenario_uncertainty_semantics_unresolved",
         "zero_ad_calendar_interpretation_unresolved",
     }
+
+    mention_conflicts = _evidence_conflicts(
+        [
+            MetadataClaim("license", "yoda", "CC-BY-3.0", "License"),
+            MetadataClaim(
+                "license_mention",
+                "provider_license",
+                "Attribution-NonCommercial 4.0 International",
+                "literal substring; not a license determination",
+            ),
+        ],
+        (),
+    )
+    assert "license_declaration_conflict" in mention_conflicts
     claims.extend(
         (
             MetadataClaim("release", "yoda", "3.5", "Description"),
