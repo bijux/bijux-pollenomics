@@ -26,6 +26,95 @@ def _read(inputs: dict[str, object]) -> object:
     return _read_hyde_netcdf_declaration_inventory(**inputs)  # type: ignore[arg-type]
 
 
+def test_v2_mention_review_is_preserved_without_migrating_v1(tmp_path: Path) -> None:
+    inputs = write_inputs(tmp_path)
+    legacy = _read_hyde_netcdf_declaration_inventory(**inputs)  # type: ignore[arg-type]
+    assert "license_mention_requires_review" not in legacy.conflicts
+
+    def upgrade(value: dict[str, Any]) -> None:
+        value["schema_version"] = "hyde-native-metadata-review.v2"
+        value["conflicts"].append("license_mention_requires_review")
+        value["claims"].extend(
+            [
+                {
+                    "topic": "license_mention",
+                    "source": "provider_license",
+                    "value": "Attribution-NonCommercial 4.0 International",
+                    "context": "literal substring; not a license determination",
+                },
+                {
+                    "topic": "license_mention",
+                    "source": "provider_readme",
+                    "value": "CC BY 3.0",
+                    "context": "literal substring; not a license determination",
+                },
+                {
+                    "topic": "license",
+                    "source": "provider_yoda",
+                    "value": "different license text",
+                    "context": "License",
+                },
+            ]
+        )
+
+    rewrite_json(inputs, "conflict_report", upgrade)
+    updated = _read_hyde_netcdf_declaration_inventory(**inputs)  # type: ignore[arg-type]
+    assert set(updated.conflicts) == set(legacy.conflicts) | {
+        "license_mention_requires_review"
+    }
+    assert updated.publication_allowed is False and updated.rights_cleared is False
+
+    def equate_declarations(value: dict[str, Any]) -> None:
+        header = next(
+            row
+            for row in value["claims"]
+            if row["source"] == "netcdf_headers" and row["topic"] == "license"
+        )
+        yoda = next(
+            row
+            for row in value["claims"]
+            if row["source"] == "provider_yoda" and row["topic"] == "license"
+        )
+        yoda["value"] = header["value"]
+
+    rewrite_json(inputs, "conflict_report", equate_declarations)
+    with pytest.raises(IntakeRefusal, match="hyde_netcdf_conflicts_invalid"):
+        _read(inputs)
+
+    def restore_declaration(value: dict[str, Any]) -> None:
+        yoda = next(
+            row
+            for row in value["claims"]
+            if row["source"] == "provider_yoda" and row["topic"] == "license"
+        )
+        yoda["value"] = "different license text"
+
+    rewrite_json(inputs, "conflict_report", restore_declaration)
+
+    def remove_mention(value: dict[str, Any]) -> None:
+        value["claims"] = [
+            claim for claim in value["claims"] if claim["source"] != "provider_readme"
+        ]
+
+    rewrite_json(inputs, "conflict_report", remove_mention)
+    with pytest.raises(IntakeRefusal, match="hyde_netcdf_license_mentions_invalid"):
+        _read(inputs)
+
+
+@pytest.mark.parametrize("schema", ["v1", "v2"])
+def test_wrong_versioned_conflict_set_is_refused(tmp_path: Path, schema: str) -> None:
+    inputs = write_inputs(tmp_path)
+
+    def alter(value: dict[str, Any]) -> None:
+        value["schema_version"] = f"hyde-native-metadata-review.{schema}"
+        if schema == "v1":
+            value["conflicts"].append("license_mention_requires_review")
+
+    rewrite_json(inputs, "conflict_report", alter)
+    with pytest.raises(IntakeRefusal, match="hyde_netcdf_conflicts_invalid"):
+        _read(inputs)
+
+
 def test_retains_exact_declaration_closure_without_admission(tmp_path: Path) -> None:
     product = _read_hyde_netcdf_declaration_inventory(
         **write_inputs(tmp_path)  # type: ignore[arg-type]

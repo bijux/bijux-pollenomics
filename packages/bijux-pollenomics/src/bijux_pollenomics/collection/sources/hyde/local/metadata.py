@@ -13,7 +13,7 @@ from typing import Any
 from ...quarantine import IntakeRefusal
 from .contracts import checked_path, digest, encode, sha256
 
-SCHEMA = "hyde-native-metadata-review.v1"
+SCHEMA = "hyde-native-metadata-review.v2"
 _TEXT_LIMIT = 64 * 1024
 _CUSTODY_LIMIT = 64 * 1024
 _CUSTODY_FILES_LIMIT = 512 * 1024
@@ -119,6 +119,9 @@ def review_hyde_native_metadata(
     separate authorities. The historical custody receipt binds the external
     release identity, while retained NetCDF headers expose native declarations.
     Conflicts are reported, never resolved by precedence or majority vote.
+    Version 2 labels substring matches as mentions and records their review
+    requirement separately from declaration conflicts. Existing version 1
+    captured reports are not rewritten.
     """
     contents = {
         "provider_license": _read_pinned(
@@ -203,6 +206,8 @@ def _evidence_conflicts(
         conflicts.add("coverage_end_year_conflict")
     if len(values.get("license", set())) > 1:
         conflicts.add("license_declaration_conflict")
+    if values.get("license_mention"):
+        conflicts.add("license_mention_requires_review")
     if len(values.get("release", set())) > 1:
         conflicts.add("release_identity_conflict")
     if values.get("calendar") or values.get("calendar_units"):
@@ -309,12 +314,17 @@ def _provider_claims(
     )
     claims = [
         MetadataClaim(
-            "license",
+            "license_mention",
             "provider_license",
-            "CC-BY-NC-4.0",
-            "full supplied license text",
+            "Attribution-NonCommercial 4.0 International",
+            "literal substring; not a license determination",
         ),
-        MetadataClaim("license", "provider_readme", "CC-BY-3.0", "disclaimer"),
+        MetadataClaim(
+            "license_mention",
+            "provider_readme",
+            "CC BY 3.0",
+            "literal substring; not a license determination",
+        ),
         MetadataClaim("license", "provider_yoda", yoda_license, "License"),
         MetadataClaim("release", "provider_readme", readme_release, "title"),
         MetadataClaim(

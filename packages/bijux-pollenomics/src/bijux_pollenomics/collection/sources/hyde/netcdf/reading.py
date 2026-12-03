@@ -76,6 +76,11 @@ _REQUIRED_CONFLICTS = {
     "scenario_uncertainty_semantics_unresolved",
     "zero_ad_calendar_interpretation_unresolved",
 }
+_REQUIRED_CONFLICTS_BY_SCHEMA = {
+    "hyde-native-metadata-review.v1": _REQUIRED_CONFLICTS,
+    "hyde-native-metadata-review.v2": _REQUIRED_CONFLICTS
+    | {"license_mention_requires_review"},
+}
 _REQUIRED_REVIEWS = [
     "qualified_release_identity",
     "qualified_release_specific_rights",
@@ -186,7 +191,7 @@ def _read_hyde_netcdf_declaration_inventory(
         dataset_byte_count=integer(report["byte_count"], "byte_count"),
         axes=axes,
         files=declarations,
-        conflicts=tuple(sorted(_REQUIRED_CONFLICTS)),
+        conflicts=tuple(sorted(cast(set[str], conflict["conflicts"]))),
     )
 
 
@@ -236,7 +241,8 @@ def _conflict_report(content: bytes, report: dict[str, object]) -> dict[str, obj
         _CONFLICT_FIELDS,
         "conflict report",
     )
-    if source["schema_version"] != "hyde-native-metadata-review.v1":
+    schema = source["schema_version"]
+    if not isinstance(schema, str) or schema not in _REQUIRED_CONFLICTS_BY_SCHEMA:
         raise IntakeRefusal("hyde_netcdf_conflict_identity_invalid", "schema")
     custody = obj(
         source["custody"],
@@ -293,8 +299,44 @@ def _conflict_report(content: bytes, report: dict[str, object]) -> dict[str, obj
     conflicts = {
         text(value, "conflict") for value in array(source["conflicts"], "conflicts")
     }
-    if conflicts != _REQUIRED_CONFLICTS:
+    if conflicts != _REQUIRED_CONFLICTS_BY_SCHEMA[schema]:
         raise IntakeRefusal("hyde_netcdf_conflicts_invalid", "conflict report")
+    if schema == "hyde-native-metadata-review.v2":
+        claims = [
+            obj(value, {"topic", "source", "value", "context"}, "claim")
+            for value in array(source["claims"], "claims")
+        ]
+        mentions = [row for row in claims if row["topic"] == "license_mention"]
+        expected_mentions = [
+            {
+                "topic": "license_mention",
+                "source": "provider_license",
+                "value": "Attribution-NonCommercial 4.0 International",
+                "context": "literal substring; not a license determination",
+            },
+            {
+                "topic": "license_mention",
+                "source": "provider_readme",
+                "value": "CC BY 3.0",
+                "context": "literal substring; not a license determination",
+            },
+        ]
+        if len(mentions) != len(expected_mentions) or any(
+            row not in mentions for row in expected_mentions
+        ):
+            raise IntakeRefusal("hyde_netcdf_license_mentions_invalid", "claims")
+        structured_licenses = [
+            [
+                text(row["value"], "license value")
+                for row in claims
+                if row["topic"] == "license" and row["source"] == name
+            ]
+            for name in ("provider_yoda", "netcdf_headers")
+        ]
+        if any(len(values) != 1 for values in structured_licenses) or (
+            structured_licenses[0] == structured_licenses[1]
+        ):
+            raise IntakeRefusal("hyde_netcdf_conflicts_invalid", "license claims")
     admission = obj(
         source["admission"],
         {
@@ -326,6 +368,7 @@ def _conflict_report(content: bytes, report: dict[str, object]) -> dict[str, obj
     header_bytes = integer(header_inputs[0]["bytes"], "header input bytes")
     return {
         "claims": source["claims"],
+        "conflicts": conflicts,
         "custody_manifest_sha256": custody["manifest_sha256"],
         "dataset_inventory_sha256": custody["dataset_inventory_sha256"],
         "header_sha256": digest(header_inputs[0]["sha256"]),

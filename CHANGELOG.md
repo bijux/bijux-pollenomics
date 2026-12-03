@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#639](https://github.com/bijux/bijux-pollenomics/pull/639) — HYDE licence metadata evidence
+
+Distinguish unverified licence mentions from structured declarations in metadata reviews.
+
 ### [#638](https://github.com/bijux/bijux-pollenomics/pull/638) — LRA joint aliquot cover support
 
 Refuse positive corrected cover that disappears to zero during covariance closure.
