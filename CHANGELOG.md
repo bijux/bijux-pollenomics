@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#655](https://github.com/bijux/bijux-pollenomics/pull/655) — LandClim matched time-window wording
+
+Clarify the exact TW 2 age interval in the scientific account and rendered routes.
+
 ### [#654](https://github.com/bijux/bijux-pollenomics/pull/654) — LRA development evidence identity
 
 Bind the retained development record and sidecars to the report source lock.
