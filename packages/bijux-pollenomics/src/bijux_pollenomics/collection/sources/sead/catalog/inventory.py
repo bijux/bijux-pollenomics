@@ -41,14 +41,15 @@ def build_sead_site_inventory(
         ),
         order_by=("site_id",),
     )
-    deduplicated: dict[int, dict[str, object]] = {}
+    seen: set[int] = set()
     for row in rows:
-        deduplicated[required_sead_identifier(row.get("site_id"))] = row
-    deduplicated_rows = sorted(
-        deduplicated.values(),
+        site_id = required_sead_identifier(row.get("site_id"))
+        if site_id in seen:
+            raise ValueError(f"Duplicate SEAD tbl_sites.site_id: {site_id}")
+        seen.add(site_id)
+    ordered_rows = sorted(
+        rows,
         key=lambda item: required_sead_identifier(item.get("site_id")),
     )
-    inventory_summary = populate_inventory_fields_fn(deduplicated_rows)
-    return SeadSiteFetchResult(
-        rows=deduplicated_rows, inventory_summary=inventory_summary
-    )
+    inventory_summary = populate_inventory_fields_fn(ordered_rows)
+    return SeadSiteFetchResult(rows=ordered_rows, inventory_summary=inventory_summary)
