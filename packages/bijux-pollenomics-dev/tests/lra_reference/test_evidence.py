@@ -38,6 +38,62 @@ def test_prospective_contract_requires_all_declared_cases() -> None:
         validate_oracle(report, manifest, digest)
 
 
+def test_oracle_contract_accepts_no_finite_pair_residual_metadata() -> None:
+    report, manifest = oracle_fixture(extended=True)
+    row = next(
+        case for case in report["cases"] if case["mode"] == "prospective_nonfinite"
+    )
+    row.update(finite_pairs=0, max_abs_error=None)
+    assert validate_oracle(report, manifest, report["source_archive_sha256"]) == 43
+
+
+@pytest.mark.parametrize(
+    ("finite_pairs", "maximum"),
+    [
+        (-1, 0.0),
+        (True, 0.0),
+        (2, 0.0),
+        (0, 0.0),
+        (1, None),
+        (1, "bad"),
+        (1, -1.0),
+        (1, float("inf")),
+        (1, 10**400),
+    ],
+)
+def test_oracle_contract_refuses_invalid_new_residual_metadata(
+    finite_pairs: object, maximum: object
+) -> None:
+    report, manifest = oracle_fixture(extended=True)
+    row = next(
+        case for case in report["cases"] if case["mode"] == "prospective_nonfinite"
+    )
+    row.update(finite_pairs=finite_pairs, max_abs_error=maximum)
+    with pytest.raises(ReferenceRefusal, match="residual"):
+        validate_oracle(report, manifest, report["source_archive_sha256"])
+
+
+def test_oracle_contract_retains_legacy_zero_without_finite_count() -> None:
+    report, manifest = oracle_fixture(extended=True)
+    row = next(
+        case for case in report["cases"] if case["mode"] == "prospective_nonfinite"
+    )
+    row["max_abs_error"] = 0.0
+    assert validate_oracle(report, manifest, report["source_archive_sha256"]) == 43
+
+
+@pytest.mark.parametrize("missing", ["finite_pairs", "max_abs_error"])
+def test_oracle_contract_refuses_incomplete_new_residual_metadata(missing: str) -> None:
+    report, manifest = oracle_fixture(extended=True)
+    row = next(
+        case for case in report["cases"] if case["mode"] == "prospective_nonfinite"
+    )
+    row.update(finite_pairs=0, max_abs_error=None)
+    del row[missing]
+    with pytest.raises(ReferenceRefusal, match="residual"):
+        validate_oracle(report, manifest, report["source_archive_sha256"])
+
+
 def test_prospective_case_contract_rejects_missing_exact_replay_coordinate() -> None:
     report, manifest = oracle_fixture(extended=True)
     manifest[28]["exact_indices"] = []

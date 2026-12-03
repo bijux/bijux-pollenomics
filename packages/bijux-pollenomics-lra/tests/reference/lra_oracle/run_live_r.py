@@ -272,8 +272,9 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 finite = np.isfinite(actual) & np.isfinite(case.expected)
                 errors = np.abs(actual[finite] - case.expected[finite])
+                case_result["finite_pairs"] = int(finite.sum())
                 case_result["max_abs_error"] = (
-                    float(errors.max()) if errors.size else 0.0
+                    float(errors.max()) if errors.size else None
                 )
             case_result["status"] = "passed"
             passed_cases += 1

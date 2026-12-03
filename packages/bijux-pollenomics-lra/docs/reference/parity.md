@@ -34,6 +34,16 @@ The live oracle accepts only:
 The isolated R installation receives a `SOURCE_SHA256` marker. The oracle checks
 both package version and marker before any comparison.
 
+For passing numeric cases, newly generated live-oracle reports record
+`finite_pairs` and the maximum absolute error over those pairs. When there are
+no finite pairs, the maximum is `null`; matching nonfinite positions can still
+pass their own comparison. Earlier retained reports used `0.0` in that situation
+and remain unchanged historical evidence rather than a measured zero residual.
+A finite input pair does not guarantee a finite binary64 difference: extreme
+values can overflow the subtraction. The reference evidence validator refuses
+nonfinite residual metadata; the runner itself can still emit it in that edge
+case.
+
 The shared R-vector reader uses pandas for lexical validation. It separately
 refuses integer-form tokens without a decimal point or exponent outside the
 supported signed/unsigned 64-bit range, and

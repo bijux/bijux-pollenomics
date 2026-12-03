@@ -196,6 +196,27 @@ def validate_oracle(
                 raise ReferenceRefusal("Invalid numerical comparison tolerance")
         if type(expected.get("values")) is not int or expected["values"] < 1:
             raise ReferenceRefusal("Oracle value denominator is missing")
+        if "finite_pairs" in row:
+            finite_pairs = row["finite_pairs"]
+            maximum = row.get("max_abs_error")
+            if (
+                type(finite_pairs) is not int
+                or not 0 <= finite_pairs <= expected["values"]
+                or "max_abs_error" not in row
+                or (finite_pairs == 0 and maximum is not None)
+                or (
+                    finite_pairs > 0
+                    and (
+                        type(maximum) not in (int, float)
+                        or (type(maximum) is float and not math.isfinite(maximum))
+                        or maximum < 0
+                        or maximum > float.fromhex("0x1.fffffffffffffp+1023")
+                    )
+                )
+            ):
+                raise ReferenceRefusal("Oracle residual metadata differs")
+        elif "max_abs_error" in row and row["max_abs_error"] is None:
+            raise ReferenceRefusal("Oracle residual metadata lacks finite-pair count")
     if count == 43:
         _validate_prospective_oracle(report, manifest)
     return count
