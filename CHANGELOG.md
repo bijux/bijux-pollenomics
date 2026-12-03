@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#658](https://github.com/bijux/bijux-pollenomics/pull/658) — LRA joint-site numeric input identity
+
+Refuse explicit Boolean values in joint-site numeric inputs before dtype coercion.
+
 ### [#657](https://github.com/bijux/bijux-pollenomics/pull/657) — SEAD dendro uncertainty identity
 
 Retain unresolved uncertainty references and refuse their closed chronology claims.
