@@ -1,5 +1,6 @@
 """Require bounded output from the local Swedish source-overlap owner."""
 
+import importlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -33,10 +34,8 @@ def test_owner_refuses_foreign_producer_before_output(
 ) -> None:
     from types import SimpleNamespace
 
-    from bijux_pollenomics_dev.source_completion.neotoma import swedish_overlap_owner
-
     monkeypatch.setattr(
-        swedish_overlap_owner.importlib,
+        importlib,
         "import_module",
         lambda _name: SimpleNamespace(__file__="/foreign/producer.py"),
     )
