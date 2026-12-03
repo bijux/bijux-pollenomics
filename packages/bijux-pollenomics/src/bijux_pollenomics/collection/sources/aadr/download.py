@@ -9,6 +9,13 @@ from pathlib import Path
 
 from ....core.filesystem import BoundedInputTree, OwnedTreeWriter
 from ....core.http import BINARY_MAX_BYTES
+from .access_evidence import (
+    ACCESS_EVIDENCE_SCHEMA,
+    validate_access_evidence,
+)
+from .access_evidence import (
+    access_evidence as build_access_evidence,
+)
 from .constants import (
     AADR_DATAVERSE_PERSISTENT_ID,
     AADR_DOWNLOAD_URL_TEMPLATE,
@@ -35,13 +42,18 @@ def download_aadr_anno_files(
     fetch_binary_fn: Callable[..., bytes],
     fetch_release_history_metadata_fn: Callable[[], dict[str, object]],
     write_json_fn: Callable[[Path, object], None],
+    access_evidence: bool = False,
 ) -> AadrAnnoDownloadReport:
     """Download public .anno files after preflighting the operational byte ceiling."""
     output_root = Path(output_root)
     version_dir = output_root / validate_release_version(version)
+    if type(access_evidence) is not bool:
+        raise ValueError("AADR access evidence option must be a boolean")
 
     resolution = resolve_aadr_release(
-        version=version, metadata=fetch_release_history_metadata_fn()
+        version=version,
+        metadata=fetch_release_history_metadata_fn(),
+        capture_access_evidence=access_evidence,
     )
     for anno_file in resolution.anno_files:
         if type(anno_file.filesize) is not int or anno_file.filesize < 0:
@@ -61,6 +73,7 @@ def download_aadr_anno_files(
         version=version,
         resolution=resolution,
         downloaded_files=downloaded_files,
+        include_access_evidence=access_evidence,
     )
     names = {path.relative_to(version_dir).as_posix() for path in downloaded_files}
 
@@ -125,6 +138,7 @@ def download_aadr_anno_files(
         max_asset_bytes=AADR_ANNO_MAX_BYTES,
         build=build,
         validate=validate,
+        access_schema=ACCESS_EVIDENCE_SCHEMA if access_evidence else None,
     )
 
     return AadrAnnoDownloadReport(
@@ -175,9 +189,10 @@ def _release_manifest_payload(
     version: str,
     resolution: AadrReleaseResolution,
     downloaded_files: list[Path],
+    include_access_evidence: bool = False,
 ) -> dict[str, object]:
     dataset_version = resolution.dataset_version
-    return {
+    manifest: dict[str, object] = {
         "source": "AADR",
         "persistent_id": AADR_DATAVERSE_PERSISTENT_ID,
         "requested_version": version,
@@ -199,6 +214,18 @@ def _release_manifest_payload(
             for file in resolution.anno_files
         ],
     }
+    if include_access_evidence:
+        rows = manifest["anno_files"]
+        assert isinstance(rows, list)
+        manifest["access_evidence_schema"] = ACCESS_EVIDENCE_SCHEMA
+        for row, file in zip(rows, resolution.anno_files, strict=True):
+            if file.selected_entry_json is None:
+                raise ValueError(
+                    "AADR access evidence selected-entry snapshot is missing"
+                )
+            row["access_evidence"] = build_access_evidence(file.selected_entry_json)
+        validate_access_evidence(manifest)
+    return manifest
 
 
 __all__ = [

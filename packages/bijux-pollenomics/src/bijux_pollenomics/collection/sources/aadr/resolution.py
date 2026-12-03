@@ -55,13 +55,18 @@ def resolve_anno_files(
 
 
 def resolve_aadr_release(
-    version: str, metadata: Mapping[str, object]
+    version: str,
+    metadata: Mapping[str, object],
+    *,
+    capture_access_evidence: bool = False,
 ) -> AadrReleaseResolution:
     """Resolve one requested AADR release from the Dataverse version history."""
     validate_release_version(version)
     for dataset_version in iter_release_versions(metadata):
         matched_files = extract_anno_files_from_release(
-            dataset_version, version=version
+            dataset_version,
+            version=version,
+            capture_access_evidence=capture_access_evidence,
         )
         if matched_files:
             return AadrReleaseResolution(
@@ -90,6 +95,7 @@ def extract_anno_files_from_release(
     dataset_version: dict[str, object],
     *,
     version: str,
+    capture_access_evidence: bool = False,
 ) -> list[AadrAnnoFile]:
     """Extract public `.anno` files, retaining missing/None sizes as unknown zero."""
     validate_release_version(version)
@@ -131,6 +137,17 @@ def extract_anno_files_from_release(
                 dataset_name=dataset_name,
                 md5=str(data_file.get("md5", "")).strip(),
                 filesize=filesize,
+                selected_entry_json=(
+                    json.dumps(
+                        file_entry,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        ensure_ascii=False,
+                        allow_nan=False,
+                    )
+                    if capture_access_evidence
+                    else None
+                ),
             )
         )
     return matched_files

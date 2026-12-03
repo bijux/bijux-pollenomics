@@ -1,0 +1,110 @@
+"""Validate bounded selected-entry access evidence in release manifests."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+import hashlib
+import json
+
+ACCESS_EVIDENCE_SCHEMA = "aadr-selected-file-access-v1"
+
+
+def canonical_entry(value: object) -> str:
+    """Canonicalize a selected parsed JSON entry, not original response bytes."""
+    return json.dumps(
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
+
+
+def access_evidence(snapshot: str) -> dict[str, object]:
+    entry = json.loads(snapshot)
+    status = (
+        "explicit_false"
+        if isinstance(entry, dict) and entry.get("restricted") is False
+        else "unknown"
+    )
+    return {
+        "selected_entry": entry,
+        "snapshot_sha256": hashlib.sha256(snapshot.encode("utf-8")).hexdigest(),
+        "status": status,
+    }
+
+
+def validate_access_evidence(manifest: Mapping[str, object]) -> None:
+    """Require internally consistent selected-entry evidence for a known schema."""
+    schema = manifest.get("access_evidence_schema")
+    rows = manifest.get("anno_files")
+    if not isinstance(rows, list):
+        raise ValueError("AADR access evidence requires anno_files")
+    if schema is None:
+        if "access_evidence_schema" in manifest or any(
+            isinstance(row, dict) and "access_evidence" in row for row in rows
+        ):
+            raise ValueError("AADR access evidence requires a known schema")
+        return
+    if schema != ACCESS_EVIDENCE_SCHEMA:
+        raise ValueError("Unknown AADR access evidence schema")
+    from .resolution import dataset_directory_name, is_requested_anno_filename
+
+    version = manifest.get("requested_version")
+    if not isinstance(version, str):
+        raise ValueError("AADR access evidence requires a release version")
+    identities: set[int] = set()
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(
+            row.get("access_evidence"), dict
+        ):
+            raise ValueError("AADR access evidence missing selected entry")
+        evidence = row["access_evidence"]
+        entry = evidence.get("selected_entry")
+        if not isinstance(entry, dict) or not isinstance(entry.get("dataFile"), dict):
+            raise ValueError("AADR access evidence selected entry is invalid")
+        data_file = entry["dataFile"]
+        raw_id = data_file.get("id")
+        if isinstance(raw_id, str) and raw_id.isascii() and raw_id.isdecimal():
+            raw_id = int(raw_id)
+        if (
+            type(raw_id) is not int
+            or raw_id <= 0
+            or type(row.get("file_id")) is not int
+            or raw_id != row["file_id"]
+            or data_file.get("filename") != row.get("filename")
+        ):
+            raise ValueError("AADR access evidence identity mismatch")
+        filename = data_file.get("filename")
+        if (
+            raw_id in identities
+            or not isinstance(filename, str)
+            or filename != filename.strip()
+            or not is_requested_anno_filename(filename=filename, version=version)
+            or row.get("dataset_name") != dataset_directory_name(filename)
+        ):
+            raise ValueError("AADR access evidence identity mismatch")
+        identities.add(raw_id)
+        source_size = data_file.get("filesize")
+        if source_size is None:
+            source_size = 0
+        if (
+            type(source_size) is not int
+            or source_size < 0
+            or type(row.get("filesize")) is not int
+            or row["filesize"] != source_size
+            or row.get("md5") != str(data_file.get("md5", "")).strip()
+        ):
+            raise ValueError("AADR access evidence file metadata mismatch")
+        if "restricted" in entry and entry["restricted"] is not False:
+            raise ValueError("AADR access evidence is restricted or malformed")
+        status = "explicit_false" if "restricted" in entry else "unknown"
+        try:
+            digest = hashlib.sha256(canonical_entry(entry).encode("utf-8")).hexdigest()
+        except (TypeError, ValueError) as error:
+            raise ValueError("AADR access evidence snapshot is invalid") from error
+        if (
+            evidence.get("status") != status
+            or evidence.get("snapshot_sha256") != digest
+        ):
+            raise ValueError("AADR access evidence status or snapshot mismatch")

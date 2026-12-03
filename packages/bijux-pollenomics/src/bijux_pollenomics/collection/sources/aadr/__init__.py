@@ -55,7 +55,9 @@ def write_release_manifest(
     )
 
 
-def download_aadr_anno_files(output_root: Path, version: str) -> AadrAnnoDownloadReport:
+def download_aadr_anno_files(
+    output_root: Path, version: str, *, access_evidence: bool = False
+) -> AadrAnnoDownloadReport:
     """Download the public AADR .anno files for one release version."""
     return _download_aadr_anno_files(
         output_root,
@@ -63,6 +65,7 @@ def download_aadr_anno_files(output_root: Path, version: str) -> AadrAnnoDownloa
         fetch_binary_fn=fetch_binary,
         fetch_release_history_metadata_fn=fetch_release_history_metadata,
         write_json_fn=write_json,
+        access_evidence=access_evidence,
     )
 
 

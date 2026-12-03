@@ -15,6 +15,7 @@ class AadrAnnoFile:
     dataset_name: str
     md5: str
     filesize: int
+    selected_entry_json: str | None = None
 
 
 @dataclass(frozen=True)
