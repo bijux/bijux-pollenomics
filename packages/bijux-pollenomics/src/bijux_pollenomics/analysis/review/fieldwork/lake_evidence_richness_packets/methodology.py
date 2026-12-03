@@ -170,6 +170,23 @@ def _render_source_temporal_coverage(report: LakeEvidenceRichnessReport) -> str:
 
 
 def _render_source_temporal_posture(*, key: str, item: Mapping[str, object]) -> str:
+    source_posture = _render_source_capture_posture(key=key, item=item)
+    if (
+        _methodology_count(item, "record_count") > 0
+        and _methodology_count(item, "site_span_record_count") > 0
+        and _methodology_count(item, "numeric_interval_record_count") == 0
+    ):
+        coverage = (
+            "some records have declared site spans; "
+            "no records have admitted occurrence support"
+        )
+        if source_posture != "spatial inventory only":
+            return f"{coverage}; {source_posture}"
+        return coverage
+    return source_posture
+
+
+def _render_source_capture_posture(*, key: str, item: Mapping[str, object]) -> str:
     total = _methodology_count(item, "record_count")
     numeric = _methodology_count(item, "numeric_interval_record_count")
     capture_posture = str(item.get("capture_posture", "")).strip()
@@ -177,8 +194,6 @@ def _render_source_temporal_posture(*, key: str, item: Mapping[str, object]) -> 
     distance_scoring_note = str(item.get("distance_scoring_note", "")).strip()
     if total == 0:
         return "no checked-in records"
-    if _methodology_count(item, "site_span_record_count") and numeric == 0:
-        return "site-level temporal coverage only; no admitted occurrence support"
     if key == "neotoma_pollen":
         if (
             capture_posture
