@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 import re
 
 import numpy as np
@@ -121,6 +122,9 @@ def joint_fixed_site_covariance(
     working independence assumption; that relationship is not observed.
     Endogenous or count-correlated PPE requires cross terms not supplied by
     this conditional profile.
+    Nonzero count derivatives lost to intermediate underflow are retried with
+    division first and refused if that evaluation cannot represent them.
+    Closure diagonals rounded to zero are recovered from other positive shares.
     """
     if (
         not isinstance(results, (tuple, list))
@@ -220,7 +224,20 @@ def joint_fixed_site_covariance(
         with np.errstate(
             over="ignore", under="ignore", divide="ignore", invalid="ignore"
         ):
+            for axis in range(size):
+                if B[axis, axis] == 0:
+                    B[axis, axis] = math.fsum(
+                        float(cover[other]) for other in range(size) if other != axis
+                    )
             J = B * a[None, :] / W
+            vanished = (B != 0) & (J == 0)
+            if np.any(vanished):
+                retried = B * (a[None, :] / W)
+                if np.any(~np.isfinite(retried[vanished])) or np.any(
+                    retried[vanished] == 0
+                ):
+                    raise ValidationError("Joint count derivative is not representable")
+                J[vanished] = retried[vanished]
             H = -B * (cover / p[columns])[None, :]
         if not np.isfinite(J).all() or not np.isfinite(H).all():
             raise ValidationError("Joint conditional derivatives are not finite")

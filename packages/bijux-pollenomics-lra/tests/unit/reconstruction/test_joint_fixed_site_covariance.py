@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from decimal import Decimal, localcontext
 from typing import Any, cast
 
 import numpy as np
@@ -50,6 +51,65 @@ def evaluate(
         assume_disjoint_window_count_independence=windows,
         assume_distinct_unit_count_independence=units,
     )
+
+
+def test_joint_derivative_survives_underflowing_intermediate_product() -> None:
+    count = 2**52
+    row = replace(
+        observation(deposition=(1.7e308, 1.7e308)),
+        counts=np.array([1, count]),
+    )
+    out = evaluate(
+        row,
+        replace(row, result_id="repeat"),
+        ppe=(1.0, 1.0),
+        covariance=np.zeros((2, 2)),
+    )
+    with localcontext() as context:
+        context.prec = 80
+        expected = float(-Decimal(1) / Decimal(1 + count) ** 2)
+    assert out.count_jacobian[0, 1] == pytest.approx(expected, rel=1e-12, abs=0)
+    assert out.count_jacobian[2, 1] == pytest.approx(expected, rel=1e-12, abs=0)
+    assert out.distinct_count_supports == 1
+
+
+def test_joint_derivatives_preserve_small_diagonal_after_closure_rounding() -> None:
+    row = replace(observation(deposition=(1e30, 1.0)), counts=np.array([1, 1]))
+    out = evaluate(row, ppe=(1.0, 1.0), covariance=np.zeros((2, 2)))
+    with localcontext() as context:
+        context.prec = 80
+        small = Decimal(1) / Decimal.from_float(1e30)
+        expected = float(small / (1 + small) ** 2)
+    assert out.count_jacobian[1, 1] == pytest.approx(expected, rel=1e-12, abs=0)
+    assert out.ppe_jacobian[1, 1] == pytest.approx(-expected, rel=1e-12, abs=0)
+
+
+def test_joint_refuses_nonzero_derivative_lost_in_final_division() -> None:
+    axis = ("a", "b", "c")
+    row = ConditionalResultInput(
+        "result",
+        CountSupport(1, 2, 3, 0, 100, "a" * 64),
+        axis,
+        np.array([1, 1, 0]),
+        np.array([1e10, 1e-300, 1.0]),
+        np.ones(3, dtype=bool),
+    )
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        evaluate(row, parameters=axis, ppe=(1, 1, 1), covariance=np.zeros((3, 3)))
+
+
+def test_joint_true_zero_and_representable_subnormal_cover_remain_supported() -> None:
+    zero = replace(observation(), counts=np.array([0, 1]))
+    assert evaluate(zero, covariance=np.zeros((2, 2))).cover[0] == 0
+    small = replace(observation(deposition=(1e300, 1e-10)), counts=np.array([1, 1]))
+    result = evaluate(small, covariance=np.zeros((2, 2)))
+    assert 0 < result.cover[0] < np.finfo(float).tiny
+
+
+def test_joint_zero_count_refuses_unrepresentable_count_sensitivity() -> None:
+    row = replace(observation(deposition=(1e308, 1e-16)), counts=np.array([0, 1]))
+    with pytest.raises(ValidationError, match="count derivative is not representable"):
+        evaluate(row, covariance=np.zeros((2, 2)))
 
 
 @pytest.mark.parametrize(
