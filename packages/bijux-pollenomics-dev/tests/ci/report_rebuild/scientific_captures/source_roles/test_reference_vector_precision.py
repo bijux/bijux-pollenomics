@@ -437,6 +437,33 @@ def test_actual_three_reader_sources_reconstruct_whole_original_bytes(
     ) == subject._REFERENCE_VECTOR_IDENTITIES[name]
 
 
+def test_numeric_admission_extension_keeps_exact_source_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = b"historical source\n"
+    legacy_parser = subject._LEGACY_REPLAY_SPANS[0][1]
+    current_parser = subject._CURRENT_REPLAY_SPANS[0][1]
+    legacy = original + legacy_parser
+    current = original + current_parser
+    monkeypatch.setitem(
+        subject._REFERENCE_VECTOR_IDENTITIES,
+        _SOURCE,
+        (len(original), hashlib.sha256(original).hexdigest()),
+    )
+    monkeypatch.setattr(subject, "_LEGACY_REPLAY_SPANS", ((b"", legacy_parser),))
+    spans = ((b"", current_parser),)
+    monkeypatch.setattr(subject, "_CURRENT_REPLAY_SPANS", spans)
+    monkeypatch.setitem(subject._REFERENCE_VECTOR_SPANS, _SOURCE, spans)
+    assert subject.reference_vector_precision_matches(_SOURCE, original, legacy)
+    assert subject.reference_vector_precision_matches(_SOURCE, original, current)
+    assert not subject.reference_vector_precision_matches(
+        _SOURCE, original, current.replace(b"2**64 - 1", b"2**64 - 2", 1)
+    )
+    assert not subject.reference_vector_precision_matches(
+        _SOURCE, original, current + subject._NUMERIC_ADMISSION_EXTENSION
+    )
+
+
 @pytest.mark.parametrize("name", _SOURCES)
 @pytest.mark.parametrize(
     "damage",

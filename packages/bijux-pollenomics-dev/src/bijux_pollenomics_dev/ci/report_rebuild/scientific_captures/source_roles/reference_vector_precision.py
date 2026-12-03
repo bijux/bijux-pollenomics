@@ -56,6 +56,49 @@ _REFERENCE_VECTOR_SPANS = {
     ),
 }
 
+_REFERENCE_REPLAY = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+    "lra_validation/reference_replay.py"
+)
+_NUMERIC_ADMISSION_EXTENSION = (
+    b"    for token in values:\n"
+    b'        if token in ("NaN", "NA", ""):\n'
+    b"            continue\n"
+    b"        stripped = token.strip()\n"
+    b'        if re.fullmatch(r"[+-]?[0-9]+", stripped):\n'
+    b"            integer = int(stripped)\n"
+    b"            if not -(2**63) <= integer <= 2**64 - 1:\n"
+    b'                raise ValueError("R integer token exceeds supported range")\n'
+    b'        if np.isinf(float(token)) and token.lstrip("+-").casefold() not in {\n'
+    b'            "inf",\n'
+    b'            "infinity",\n'
+    b"        }:\n"
+    b'            raise ValueError("R numeric token overflows binary64")\n'
+)
+_LEGACY_REPLAY_SPANS = _REFERENCE_VECTOR_SPANS[_REFERENCE_REPLAY]
+_parser_previous, _parser_inserted = _LEGACY_REPLAY_SPANS[0]
+_parser_inserted = _parser_inserted.replace(
+    b'    """Validate the established R lexical contract, then round original decimals."""\n'
+    b"    # Pandas' numeric conversion can lose binary64 precision. Retain its\n"
+    b"    # existing refusals (including underscores and overflow) as validation,\n"
+    b"    # and obtain correctly rounded values from the original CSV tokens.\n",
+    b'    """Validate R vector tokens and round original decimals to binary64."""\n'
+    b"    # Pandas validates the lexical grammar, which can vary with its version.\n"
+    b"    # Additional checks refuse out-of-range integer-form tokens and conversions to\n"
+    b"    # infinity from non-infinity tokens; original decimals determine rounding.\n",
+)
+_numeric_validation = b'    pd.to_numeric(normalized, errors="raise")\n'
+_REFERENCE_VECTOR_SPANS[_REFERENCE_REPLAY] = (
+    (
+        _parser_previous,
+        _parser_inserted.replace(
+            _numeric_validation, _numeric_validation + _NUMERIC_ADMISSION_EXTENSION
+        ),
+    ),
+    *_LEGACY_REPLAY_SPANS[1:],
+)
+_CURRENT_REPLAY_SPANS = _REFERENCE_VECTOR_SPANS[_REFERENCE_REPLAY]
+
 REFERENCE_VECTOR_PRECISION_SOURCES = frozenset(_REFERENCE_VECTOR_IDENTITIES)
 
 _RETAINED_COMPARISON = (
@@ -115,6 +158,12 @@ def reference_vector_precision_matches(
         restored = restored.replace(
             _WORKSPACE_RUNTIME_ANCHOR, _WORKSPACE_RUNTIME_PREIMAGE, 1
         )
+    if (
+        name == _REFERENCE_REPLAY
+        and spans == _CURRENT_REPLAY_SPANS
+        and restored.count(_NUMERIC_ADMISSION_EXTENSION) == 0
+    ):
+        spans = _LEGACY_REPLAY_SPANS
     for previous, inserted in spans:
         if restored.count(inserted) != 1:
             return False
