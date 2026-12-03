@@ -97,6 +97,66 @@ def _rewrite_surface(repo: Path, surface: str, mutate: Any) -> None:
     manifest_path.write_text(json.dumps(manifest))
 
 
+def test_replay_uses_retained_predecessor_receipt_for_current_assets(
+    synthetic_replay: tuple[Any, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.landclim.study_inventory import (
+        read_landclim_study_inventory,
+    )
+
+    replay, root = synthetic_replay
+    monkeypatch.setattr(
+        replay, "read_landclim_study_inventory", read_landclim_study_inventory
+    )
+    controls, report = replay.produce(root, root / "synthetic-paper.pdf")
+    assert len(controls) == 11
+    assert report["neotoma_source_samples"] == 72
+
+
+def test_replay_keeps_seven_asset_legacy_input_route(
+    synthetic_replay: tuple[Any, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.landclim.study_inventory import (
+        read_landclim_study_inventory,
+    )
+
+    replay, root = synthetic_replay
+    monkeypatch.setattr(
+        replay, "read_landclim_study_inventory", read_landclim_study_inventory
+    )
+    old = root / "data/landclim/provenance/landclim-raw-predecessor.json"
+    raw = root / "data/landclim/raw"
+    shutil.copyfile(old, raw / "landclim_sources.json")
+    (raw / "landclim_ii_contributors.xlsx").unlink()
+    old.unlink()
+    controls, report = replay.produce(root, root / "synthetic-paper.pdf")
+    assert len(controls) == 11 and report["neotoma_source_samples"] == 72
+
+
+@pytest.mark.parametrize("changed", ["predecessor", "successor", "other_asset"])
+def test_replay_refuses_changed_landclim_custody_inputs(
+    synthetic_replay: tuple[Any, Path], monkeypatch: pytest.MonkeyPatch, changed: str
+) -> None:
+    from bijux_pollenomics.collection.sources.landclim.study_inventory import (
+        read_landclim_study_inventory,
+    )
+
+    replay, root = synthetic_replay
+    monkeypatch.setattr(
+        replay, "read_landclim_study_inventory", read_landclim_study_inventory
+    )
+    paths = {
+        "predecessor": root / "data/landclim/provenance/landclim-raw-predecessor.json",
+        "successor": root / "data/landclim/raw/landclim_sources.json",
+        "other_asset": root
+        / "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+    }
+    with paths[changed].open("ab") as stream:
+        stream.write(b"changed")
+    with pytest.raises(ValueError):
+        replay.produce(root, root / "synthetic-paper.pdf")
+
+
 @pytest.mark.parametrize("chronology", ["AUTHOR_CHRONOLOGY", "EPD_CHRONOLOGY"])
 def test_age_substitution_cannot_fake_one_claim_per_sample(
     synthetic_replay: tuple[Any, Path], chronology: str

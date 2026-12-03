@@ -123,7 +123,15 @@ def produce(
     if len(paper_controls) != 11 or len({r["lab"] for r in paper_controls}) != 11:
         raise ValueError("Published Table 2 control rows changed")
 
-    inventory = read_landclim_study_inventory(landclim)
+    predecessor = repository / "data/landclim/provenance/landclim-raw-predecessor.json"
+    if predecessor.is_file() and digest(landclim / "landclim_sources.json") != digest(
+        predecessor
+    ):
+        inventory = read_landclim_study_inventory(
+            landclim, predecessor_receipt=predecessor
+        )
+    else:
+        inventory = read_landclim_study_inventory(landclim)
     require_landclim_site_radius_metres(landclim)
     ii = unique(
         [{v.column: v.raw for v in record.values} for record in inventory.records],
