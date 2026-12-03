@@ -188,6 +188,25 @@ def test_rehashed_scenario_confidence_relabelling_is_refused(tmp_path: Path) -> 
         _read(inputs)
 
 
+@pytest.mark.parametrize("value", [10**400, -(10**400)], ids=["positive", "negative"])
+@pytest.mark.parametrize("field", ["coordinate", "fill"])
+def test_extreme_native_number_refuses_instead_of_overflowing(
+    tmp_path: Path, value: int, field: str
+) -> None:
+    inputs = write_inputs(tmp_path)
+
+    def mutate(rows: list[dict[str, Any]]) -> None:
+        if field == "coordinate":
+            rows[0]["variables"]["lon"]["coordinate_values"][0] = value
+        else:
+            variable = Path(rows[0]["path"]).stem
+            rows[0]["variables"][variable]["attributes"]["_FillValue"] = value
+
+    rewrite_headers(inputs, mutate)
+    with pytest.raises(IntakeRefusal, match="hyde_netcdf_number_invalid"):
+        _read(inputs)
+
+
 def test_digest_mismatch_refuses_before_parsing(tmp_path: Path) -> None:
     inputs = write_inputs(tmp_path)
     inputs["expected_header_inventory_sha256"] = "f" * 64

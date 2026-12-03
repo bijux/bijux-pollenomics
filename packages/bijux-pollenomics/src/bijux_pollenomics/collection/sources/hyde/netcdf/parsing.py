@@ -111,7 +111,10 @@ def boolean(value: object, label: str) -> bool:
 def number(value: object, label: str) -> float:
     if type(value) not in {int, float}:
         raise IntakeRefusal("hyde_netcdf_number_invalid", label)
-    result = float(cast(float, value))
+    try:
+        result = float(cast(float, value))
+    except OverflowError as exc:
+        raise IntakeRefusal("hyde_netcdf_number_invalid", label) from exc
     if result != result or result in {float("inf"), float("-inf")}:
         raise IntakeRefusal("hyde_netcdf_number_invalid", label)
     return result
