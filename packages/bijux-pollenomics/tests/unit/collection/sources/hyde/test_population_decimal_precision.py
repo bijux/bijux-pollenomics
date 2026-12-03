@@ -61,8 +61,10 @@ def test_integral_float_and_mixed_population_mass_refuses_rounding(
         ("1.0", 1.0),
         ("1e0", 1.0),
         ("0.1", 0.1),
-        ("1e-1000", 0.0),
-        ("1e-999999999999999999999", 0.0),
+        ("5e-324", 5e-324),
+        ("0.0", 0.0),
+        ("-0.0", 0.0),
+        ("0e-999999999999999999999", 0.0),
     ],
 )
 def test_existing_exact_and_fractional_population_forms_are_retained(
@@ -72,6 +74,25 @@ def test_existing_exact_and_fractional_population_forms_are_retained(
     assert layer.source_values[0] == expected
     assert type(layer.source_values[0]) is float
     assert aggregate_layer(layer, layer.grid.bounds).total == expected
+
+
+@pytest.mark.parametrize("literal", ["1e-400", "1e-999999999999999999999"])
+@pytest.mark.parametrize("land", [0, 1], ids=["water", "land"])
+def test_population_underflow_cannot_be_admitted_or_aggregated_as_zero(
+    tmp_path: Path, declared_payload: dict[str, Any], literal: str, land: int
+) -> None:
+    declared_payload["land_fractions"][0][0] = land
+    with pytest.raises(IntakeRefusal, match="population_precision_loss"):
+        layer = _population(tmp_path, declared_payload, literal)
+        aggregate_layer(layer, layer.grid.bounds)
+
+
+def test_population_nodata_remains_missing(
+    tmp_path: Path, declared_payload: dict[str, Any]
+) -> None:
+    layer = _population(tmp_path, declared_payload, "-9.999e3")
+    assert layer.values[0] is None
+    assert aggregate_layer(layer, layer.grid.bounds).total == 0
 
 
 @pytest.mark.parametrize(
