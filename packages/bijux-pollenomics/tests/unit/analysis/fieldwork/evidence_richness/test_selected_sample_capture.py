@@ -171,23 +171,51 @@ def test_selected_shared_locality_token_uses_project_identity(
         assert "sample-a" in lookup
 
 
+@pytest.mark.parametrize(
+    ("sample_project", "locality_projects"),
+    [(42, ["42"]), ("42", [42]), ("A", ["A", "  "]), (" ", ["A"])],
+)
+def test_selected_projects_require_nonblank_string_identities(
+    tmp_path: Path, sample_project: object, locality_projects: list[object]
+) -> None:
+    animal = next(
+        x for x in build_species_support_matrix() if x.latin_name != "Homo sapiens"
+    )
+    sample: dict[str, object] = {
+        "identity": {"stable_token": "sample-a"},
+        "locality_identity": {"stable_token": "site-a"},
+        "project_accession": sample_project,
+        "inclusion_status": "site_curated",
+    }
+    locality: dict[str, object] = {
+        "identity": {"stable_token": "site-a"},
+        "project_accessions": locality_projects,
+    }
+    snapshot, _ = _snapshot(
+        tmp_path, {animal.slug: [sample]}, {animal.slug: [locality]}
+    )
+    with pytest.raises(ValueError, match="project.*invalid"):
+        load_selected_animal_sample_lookup(snapshot)
+
+
+@pytest.mark.parametrize(("project", "declared"), [("A", "A"), ("42", 42)])
 def test_atlas_owner_selects_shared_locality_by_project(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, project: str, declared: object
 ) -> None:
     (tmp_path / "adna/species/example").mkdir(parents=True)
     localities = [
         {
             "identity": {"stable_token": "site"},
-            "project_accessions": [project],
+            "project_accessions": [value],
             "locality": "lake",
             "coordinates": {"latitude": 59.0, "longitude": 17.0},
         }
-        for project in ("A", "B")
+        for value in (declared, "B")
     ]
     sample = {
         "identity": {"stable_token": "sample"},
         "locality_identity": {"stable_token": "site"},
-        "project_accession": "A",
+        "project_accession": project,
         "inclusion_status": "site_curated",
     }
     monkeypatch.setattr(
@@ -237,7 +265,7 @@ def test_atlas_owner_selects_shared_locality_by_project(
         ),
     )
     rows = atlas_service.build_tracked_animal_atlas_evidence_rows(tmp_path)
-    assert [row.primary_project_accession for row in rows] == ["A"]
+    assert [row.primary_project_accession for row in rows] == [project]
 
 
 def test_selected_lookup_keeps_held_bytes_and_ignores_later_species(
