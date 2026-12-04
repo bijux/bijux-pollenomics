@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#708](https://github.com/bijux/bijux-pollenomics/pull/708) — Current modeled panel browser profile
+
+Reconcile current zero-mass atlas projections with retained modeled source records.
+
 ### [#707](https://github.com/bijux/bijux-pollenomics/pull/707) — Neotoma site count availability
 
 Preserve unavailable site counts and refuse incomplete unversioned collection outputs.
