@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.governance.repository_truth.metrics.claims import (
+    _build_claim_freeze_reasons,
+)
 from bijux_pollenomics.governance.repository_truth.metrics.counts import (
     _build_core_counts,
     _require_surface_count,
@@ -15,6 +19,98 @@ from bijux_pollenomics.governance.repository_truth.metrics.counts import (
 from bijux_pollenomics.governance.repository_truth.metrics.filesystem import (
     _format_metric_map,
 )
+from bijux_pollenomics.governance.repository_truth.sources.acquisition import (
+    build_repository_source_acquisition_queue,
+)
+from bijux_pollenomics.governance.repository_truth.sources.scientific_progress import (
+    build_repository_scientific_progress_audit,
+)
+
+
+def test_missing_collection_summary_is_reported_as_unavailable(tmp_path: Path) -> None:
+    data, docs, report = tmp_path / "data", tmp_path / "docs", tmp_path / "report"
+    counts = _build_core_counts(data, docs, report)
+    assert counts["collection_summary_available"] is False
+    assert counts["zero_collection_summary_surfaces"] == []
+    assert "collection summary is unavailable" in _build_claim_freeze_reasons(counts)
+    queue = build_repository_source_acquisition_queue(
+        data_root=data, docs_root=docs, report_root=report
+    )
+    assert any(
+        row["current_gap"] == "collection summary is unavailable"
+        for row in cast(Any, queue["rows"])
+    )
+    progress = build_repository_scientific_progress_audit(
+        data_root=data, docs_root=docs, report_root=report
+    )
+    assert "collection summary is unavailable" in cast(Any, progress["findings"])
+
+
+def test_valid_collection_summary_retains_zero_reporting(tmp_path: Path) -> None:
+    data, docs, report = tmp_path / "data", tmp_path / "docs", tmp_path / "report"
+    data.mkdir()
+    summary = {
+        "landclim_site_count": 1,
+        "landclim_grid_cell_count": 2,
+        "neotoma_point_count": 0,
+        "sead_point_count": 4,
+        "raa_total_site_count": 5,
+        "raa_heritage_site_count": 6,
+    }
+    (data / "collection_summary.json").write_text(json.dumps(summary))
+    counts = _build_core_counts(data, docs, report)
+    assert counts["collection_summary_available"] is True
+    assert counts["zero_collection_summary_surfaces"] == ["neotoma_point_count"]
+    assert (
+        "collection summary reports zero counts that need source reconciliation"
+        in _build_claim_freeze_reasons(counts)
+    )
+    queue = build_repository_source_acquisition_queue(
+        data_root=data, docs_root=docs, report_root=report
+    )
+    row = next(
+        row
+        for row in cast(Any, queue["rows"])
+        if row["queue_key"] == "neotoma_point_count_collection_summary_repair"
+    )
+    assert (
+        row["current_gap"] == "collection summary reports `neotoma_point_count` as zero"
+    )
+    assert row["required_outcome"] == (
+        "compare the summary count with source evidence before deciding whether it needs correction"
+    )
+    progress = build_repository_scientific_progress_audit(
+        data_root=data, docs_root=docs, report_root=report
+    )
+    assert (
+        "collection_summary still reports zero counts for neotoma_point_count"
+        in cast(Any, progress["findings"])
+    )
+
+
+@pytest.mark.parametrize("value", [None, False, "0", -1])
+def test_invalid_collection_summary_counts_are_refused(
+    tmp_path: Path, value: object
+) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "collection_summary.json").write_text(
+        json.dumps({"landclim_site_count": value})
+    )
+    with pytest.raises(ValueError, match="landclim_site_count.*nonnegative integer"):
+        _build_core_counts(data, tmp_path / "docs", tmp_path / "report")
+
+
+def test_incomplete_collection_summary_is_refused(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "collection_summary.json").write_text(
+        json.dumps({"landclim_site_count": 1})
+    )
+    with pytest.raises(
+        ValueError, match="landclim_grid_cell_count.*nonnegative integer"
+    ):
+        _build_core_counts(data, tmp_path / "docs", tmp_path / "report")
 
 
 def test_available_surface_counts_fail_closed() -> None:

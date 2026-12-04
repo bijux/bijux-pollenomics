@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#697](https://github.com/bijux/bijux-pollenomics/pull/697) — Collection summary availability
+
+Distinguish unavailable collection summaries from reported zero counts in repository truth reviews.
+
 ### [#696](https://github.com/bijux/bijux-pollenomics/pull/696) — Matched cereal components
 
 Compare modeled rye and pooled non-rye cereal changes on matched cells.

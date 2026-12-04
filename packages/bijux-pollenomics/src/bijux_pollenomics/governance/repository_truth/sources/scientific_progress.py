@@ -62,7 +62,9 @@ def build_repository_scientific_progress_audit(
                 else "animal sample and coordinate-provenance deficits cannot be quantified until both accounting surfaces are available"
             ),
             (
-                "collection_summary still reports zero counts for "
+                "collection summary is unavailable"
+                if not counts["collection_summary_available"]
+                else "collection_summary still reports zero counts for "
                 + ", ".join(zero_collection_surfaces)
                 if zero_collection_surfaces
                 else "collection_summary keeps non-aDNA counts visible"

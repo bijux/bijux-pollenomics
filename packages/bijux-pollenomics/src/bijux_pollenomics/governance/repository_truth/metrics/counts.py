@@ -62,9 +62,9 @@ def _build_core_counts(
         sample_database_review_path,
         {"counts": {}},
     )
-    collection_summary = _load_json_or_default(
-        data_root / "collection_summary.json", {}
-    )
+    collection_summary_path = data_root / "collection_summary.json"
+    collection_summary_available = collection_summary_path.is_file()
+    collection_summary = _load_json_or_default(collection_summary_path, {})
     landclim_summary = _load_json_or_default(
         data_root / "landclim" / "normalized" / "landclim_summary.json",
         {"site_count": 0, "grid_cell_count": 0},
@@ -109,7 +109,8 @@ def _build_core_counts(
             "raa_total_site_count",
             "raa_heritage_site_count",
         )
-        if int(cast(Any, collection_summary.get(key, 0))) == 0
+        if collection_summary_available
+        and _surface_count(collection_summary, key, available=True) == 0
     ]
     sample_counts = cast(Mapping[str, object], sample_database_review.get("counts", {}))
     map_readiness_available = map_readiness_path.is_file()
@@ -329,6 +330,7 @@ def _build_core_counts(
                 docs_root / "public" / "nordic-atlas" / "index.md",
             )
         ),
+        "collection_summary_available": collection_summary_available,
         "zero_collection_summary_surfaces": zero_collection_surfaces,
     }
 

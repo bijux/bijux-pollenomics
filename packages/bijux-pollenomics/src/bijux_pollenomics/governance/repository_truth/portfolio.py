@@ -333,6 +333,8 @@ def render_repository_claim_audit_markdown(payload: dict[str, object]) -> str:
         "| Check | Passed | Finding count |",
         "| --- | --- | ---: |",
     ]
+    if counts.get("collection_summary_available") is False:
+        lines.insert(3, "- Collection summary is unavailable")
     for row in checks:
         lines.append(
             f"| {row['check_id']} | `{str(row['passed']).lower()}` | {row['finding_count']} |"

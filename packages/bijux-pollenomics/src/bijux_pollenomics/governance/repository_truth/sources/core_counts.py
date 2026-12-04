@@ -39,6 +39,7 @@ class _SourceAssessmentCounts(TypedDict):
     raa_density_reason_codes: list[str]
     tracked_boundary_feature_count: int
     fieldwork_page_count: int
+    collection_summary_available: bool
     zero_collection_summary_surfaces: list[str]
 
 

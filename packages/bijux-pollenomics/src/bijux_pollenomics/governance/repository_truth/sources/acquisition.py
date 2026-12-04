@@ -68,6 +68,17 @@ def build_repository_source_acquisition_queue(
     rows = [
         animal_gap_row,
     ]
+    if not counts["collection_summary_available"]:
+        rows.append(
+            {
+                "queue_key": "collection_summary_unavailable",
+                "source_family": "source_collection",
+                "priority": "medium",
+                "current_gap": "collection summary is unavailable",
+                "required_outcome": "materialize the collection summary to assess public cross-domain counts",
+                "evidence_anchor": "data/collection_summary.json",
+            }
+        )
     surface_to_source = {
         "landclim_site_count": "landclim",
         "landclim_grid_cell_count": "landclim",
@@ -82,8 +93,8 @@ def build_repository_source_acquisition_queue(
                 "queue_key": f"{surface}_collection_summary_repair",
                 "source_family": surface_to_source.get(surface, "source_collection"),
                 "priority": "medium",
-                "current_gap": f"collection summary still reports `{surface}` as zero",
-                "required_outcome": "rebuild the collection summary so public cross-domain counts stop understating the tracked source family",
+                "current_gap": f"collection summary reports `{surface}` as zero",
+                "required_outcome": "compare the summary count with source evidence before deciding whether it needs correction",
                 "evidence_anchor": "data/collection_summary.json",
             }
         )
