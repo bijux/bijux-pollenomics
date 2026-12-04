@@ -13,9 +13,8 @@ from pathlib import Path
 import re
 from typing import Any
 
-from . import _require_uncertainty_pair
+from . import _require_uncertainty_pair, marquer
 from . import read_xlsx_sheet_rows as read_xlsx_sheet_rows
-from . import marquer
 
 _WORKBOOK_SHA256 = "d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05"
 _OWNER_SHA256 = "405b57e9e6279447973a8c913cbd347602dace0c0b08b4ed674b006426cfb108"

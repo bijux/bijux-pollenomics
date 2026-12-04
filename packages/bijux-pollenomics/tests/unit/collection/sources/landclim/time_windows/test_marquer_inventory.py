@@ -1,15 +1,17 @@
 """The source inventory retains records when one grid support is refused."""
 
-from pathlib import Path
 import os
+from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.landclim.time_windows import (
+    marquer,
+    marquer_inventory,
+)
 from bijux_pollenomics.collection.sources.landclim.time_windows.marquer_inventory import (
     inventory_marquer_workbook,
 )
-from bijux_pollenomics.collection.sources.landclim.time_windows import marquer
-from bijux_pollenomics.collection.sources.landclim.time_windows import marquer_inventory
 
 ROOT = Path(
     os.environ.get(
