@@ -28,6 +28,7 @@ from .assessment import ASSESSMENT_FIELDS, QUALIFIED_STATUSES, assess_http
 from .models import (
     DEFAULT_RESOURCE_LIMITS,
     DEVELOPMENT_ROLES,
+    LEGACY_RESOURCE_SCHEMA,
     RESOURCE_SCHEMA,
     NeotomaResourceCapture,
     NeotomaResourceLimits,
@@ -35,7 +36,7 @@ from .models import (
     NeotomaRetainedSource,
 )
 from .protocol import identity, request_for, resource_key, validate_plan
-from .replay import replay_neotoma_resource_capture
+from .replay import _capture_schema, replay_neotoma_resource_capture
 from .retained import read_retained_source
 
 
@@ -81,9 +82,19 @@ def capture_neotoma_resources(
             retained_sources=retained_sources,
             limits=limits,
         )
+        source_schema = _capture_schema(source, digest)
         if not any(row["resource_key"] in requested_keys for row in result.resources):
             raise ValueError("Selected Neotoma input capture has no requested resource")
         for row in result.resources:
+            if (
+                RESOURCE_SCHEMA != LEGACY_RESOURCE_SCHEMA
+                and source_schema == LEGACY_RESOURCE_SCHEMA
+                and row["resource_key"] in requested_keys
+                and row["terminal_status"] in QUALIFIED_STATUSES
+            ):
+                raise ValueError(
+                    "legacy qualified resource requires strict source reclassification"
+                )
             if row["resource_key"] in previous:
                 raise ValueError("Ambiguous prior Neotoma resource result")
             previous[row["resource_key"]] = (digest, row)
@@ -142,6 +153,7 @@ def capture_neotoma_resources(
                             version,
                             retained[key],
                             limits.max_response_bytes,
+                            require_datum=RESOURCE_SCHEMA != LEGACY_RESOURCE_SCHEMA,
                         )
                         entry.update(
                             terminal_status="reused_qualified_native",
@@ -223,6 +235,8 @@ def capture_neotoma_resources(
                                     request,
                                     response.body,
                                     bound,
+                                    require_datum=RESOURCE_SCHEMA
+                                    != LEGACY_RESOURCE_SCHEMA,
                                 )
                             )
                             transient = (

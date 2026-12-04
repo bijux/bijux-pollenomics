@@ -25,7 +25,11 @@ _TYPES = {
 
 
 def classify_body(
-    resource: NeotomaResourceSpec, version: str, body: bytes
+    resource: NeotomaResourceSpec,
+    version: str,
+    body: bytes,
+    *,
+    require_datum: bool = False,
 ) -> tuple[str, dict[str, Any]]:
     if version == "doi_frozen":
         return "unresolved_frozen_schema", {
@@ -97,6 +101,8 @@ def classify_body(
             identified += int(
                 type(sample.get("sampleid")) is int and sample["sampleid"] > 0
             )
+            if require_datum and "datum" not in sample:
+                raise ValueError("Native datum population is missing")
             datums = sample.get("datum", [])
             if not isinstance(datums, list):
                 raise ValueError("Native datum population malformed")
