@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#716](https://github.com/bijux/bijux-pollenomics/pull/716) — Neotoma source identity correspondence
+
+Check embedded taxon and ecological identity under an in-memory source-node policy.
+
 ### [#715](https://github.com/bijux/bijux-pollenomics/pull/715) — Bounded SEAD fieldwork sensitivity
 
 Compare Swedish fieldwork context counts with bounded chronology and explicit boundary ambiguity.

@@ -1,6 +1,8 @@
 """Source-native chronology nodes without scientific event claims."""
 
 from .constants import (
+    IDENTITY_NODE_PRODUCER_VERSION,
+    IDENTITY_SOURCE_NODE_CONFIG_DIGEST,
     SOURCE_NODE_CONFIG_DIGEST,
     SPECIMEN_NODE_PRODUCER_VERSION,
     SPECIMEN_SOURCE_NODE_CONFIG_DIGEST,
@@ -21,6 +23,8 @@ from .publication import materialize_source_chronology_nodes
 
 __all__ = [
     "CountrySourceNodeReconciliation",
+    "IDENTITY_NODE_PRODUCER_VERSION",
+    "IDENTITY_SOURCE_NODE_CONFIG_DIGEST",
     "SOURCE_NODE_CONFIG_DIGEST",
     "SPECIMEN_NODE_PRODUCER_VERSION",
     "SPECIMEN_SOURCE_NODE_CONFIG_DIGEST",

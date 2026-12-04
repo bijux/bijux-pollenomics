@@ -27,7 +27,7 @@ def validate_source_chronology_atlas_projection(
     *,
     detail_record_ids: Collection[str],
 ) -> None:
-    """Verify lossless node publication with no event or edge promotion."""
+    """Verify caller-trusted v4 projection without authenticating its source."""
     result.validate_for_publication()
     if len(projection.point_layers) != 3:
         raise ValueError("source chronology projection requires exactly three layers")

@@ -69,7 +69,11 @@ def materialize_source_chronology_nodes(
     output_root: Path,
     allowed_output_parent: Path,
 ) -> SourceNodeMaterializationResult:
-    """Publish supported nodes; specimen-correspondence results remain in memory."""
+    """Publish caller-trusted v4 nodes after internal correspondence checks.
+
+    Source and execution authenticity are not established here. Stricter
+    policy results remain in memory.
+    """
     output_root = Path(output_root)
     allowed_output_parent = Path(allowed_output_parent)
     _validate_output_location(output_root, allowed_output_parent)

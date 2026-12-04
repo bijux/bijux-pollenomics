@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import re
 
 from ..constants import (
+    IDENTITY_NODE_PRODUCER_VERSION,
+    IDENTITY_SOURCE_NODE_CONFIG_DIGEST,
     NODE_PRODUCER_VERSION,
     SOURCE_NODE_CONFIG_DIGEST,
     SPECIMEN_NODE_PRODUCER_VERSION,
@@ -50,6 +52,7 @@ class SourceNodeContext:
         policy_digests = {
             NODE_PRODUCER_VERSION: SOURCE_NODE_CONFIG_DIGEST,
             SPECIMEN_NODE_PRODUCER_VERSION: SPECIMEN_SOURCE_NODE_CONFIG_DIGEST,
+            IDENTITY_NODE_PRODUCER_VERSION: IDENTITY_SOURCE_NODE_CONFIG_DIGEST,
         }
         if self.producer_version not in policy_digests:
             raise ValueError(
@@ -121,7 +124,11 @@ class SourceNodeDerivationResult:
             raise ValueError("source chronology result digest differs")
 
     def validate_for_publication(self) -> None:
-        """Refuse policy epochs without a verified publication contract."""
+        """Allow v4 after internal checks; callers own source and execution custody.
+
+        A matching context and digest do not prove which policy produced the
+        result. Stricter policy epochs remain in-memory-only.
+        """
         if self.context.producer_version != NODE_PRODUCER_VERSION:
             raise ValueError("source chronology policy is in-memory-only")
         self.validate_integrity()

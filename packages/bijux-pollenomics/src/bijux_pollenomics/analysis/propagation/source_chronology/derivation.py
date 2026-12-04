@@ -8,7 +8,7 @@ from .admission import (
     source_chronology_refusal_reason,
     source_observation_refusal_reason,
 )
-from .constants import SPECIMEN_NODE_PRODUCER_VERSION
+from .constants import IDENTITY_NODE_PRODUCER_VERSION, NODE_PRODUCER_VERSION
 from .construction import build_source_chronology_nodes
 from .identity import digest, observation_index, optional_text, unique_index
 from .indexing import select_source_chronology, source_chronologies
@@ -36,7 +36,7 @@ def derive_neotoma_source_chronology_nodes(
     and exact source-taxon levels. They are not reviewed pollen-sum events,
     ecological classifications, or propagation candidates.
 
-    The specimen-correspondence policy is in-memory-only until a verified
+    The specimen and identity policies are in-memory-only until a verified
     source and execution contract supports publication.
     """
     observation_rows, duplicate_ids, duplicate_row_count = observation_index(
@@ -82,7 +82,9 @@ def derive_neotoma_source_chronology_nodes(
                 sample,
                 site,
                 require_specimen_correspondence=context.producer_version
-                == SPECIMEN_NODE_PRODUCER_VERSION,
+                != NODE_PRODUCER_VERSION,
+                require_identity_correspondence=context.producer_version
+                == IDENTITY_NODE_PRODUCER_VERSION,
             )
         enriched_observation = dict(observation)
         if reason is None and variable is None:

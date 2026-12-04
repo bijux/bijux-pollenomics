@@ -6,7 +6,10 @@ from ..identity import canonical
 
 
 def source_payload_is_consistent(
-    observation: Mapping[str, object], *, require_specimen: bool
+    observation: Mapping[str, object],
+    *,
+    require_specimen: bool,
+    require_identity: bool = False,
 ) -> bool:
     """Check correspondence only; the embedded payload is not authenticated here."""
     if "source_payload" not in observation:
@@ -38,6 +41,18 @@ def source_payload_is_consistent(
             for source_field, projection_field in (
                 ("element", "source_element"),
                 ("elementtype", "source_element_type"),
+            )
+        ):
+            return False
+        if require_identity and any(
+            source_field not in payload
+            or projection_field not in observation
+            or canonical(payload[source_field])
+            != canonical(observation[projection_field])
+            for source_field, projection_field in (
+                ("taxonid", "source_taxon_id"),
+                ("variablename", "source_reported_name"),
+                ("ecologicalgroup", "source_ecological_group"),
             )
         ):
             return False
