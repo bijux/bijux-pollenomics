@@ -28,6 +28,13 @@ nonfinite refusal avoids publishing raw outlier diagnostics with misleading
 missing-value counts. Failures earlier in the analytical equations also refuse
 the whole run and are not part of this cover-policy accounting.
 
+If a surviving positive component rounds to zero during closure, the run is
+refused with `positive_love_cover_unresolved`. The error retains the attempted
+draw statuses and identifies affected draws as `support_unresolved`; this keeps
+numerical loss distinct from a zero produced by clipping. This conservative
+refusal can also occur when a differently ordered exact calculation would round
+to a representable positive value.
+
 The assumption is a pragmatic interpretation of otherwise impossible cover,
 not a new physical equation or evidence of ecological accuracy. It changes the
 estimand and uncertainty summaries. Negative raw values still identify tension
