@@ -1,19 +1,104 @@
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
+import pytest
+
 from bijux_pollenomics.collection.contracts.summary import (
     validate_collection_summary_file,
     validate_collection_summary_payload,
 )
+from bijux_pollenomics.collection.workflow.materialization.reports import (
+    initialize_source_counts,
+)
+from bijux_pollenomics.command_line.runtime.handlers import (
+    run_validate_collection_summary,
+)
+from bijux_pollenomics.governance.repository_truth.metrics.counts import (
+    _build_core_counts,
+)
+
+
+def _summary_with_counts() -> dict[str, object]:
+    return {
+        "generated_on": "2026-05-01",
+        "output_root": "data",
+        "version": "v62.0",
+        "collected_sources": [],
+        "source_output_roots": {},
+        "source_metadata": {},
+        "source_hashes": {},
+        "source_provenance": {},
+        "source_replacement_rules": {},
+        "source_traceability": {},
+        "contract_artifacts": {
+            "source_family_contracts": "data/source_family_contracts.json",
+            "source_family_evidence_stage_matrix": "data/source_family_evidence_stage_matrix.json",
+            "source_spatiotemporal_posture_registry": "data/source_spatiotemporal_posture_registry.json",
+            "source_fact_ownership_registry": "data/source_fact_ownership_registry.json",
+            "evidence_artifact_contracts": "data/evidence_artifact_contracts.json",
+        },
+        "source_family_state_rows": [],
+        "summary_path": "data/collection_summary.json",
+        **initialize_source_counts(),
+    }
+
+
+@pytest.mark.parametrize("value", [None, False, "0", -1])
+def test_cli_rejects_counts_rejected_by_truth_consumer(
+    tmp_path: Path, value: object
+) -> None:
+    payload = _summary_with_counts()
+    payload["landclim_site_count"] = value
+    data = tmp_path / "data"
+    data.mkdir()
+    summary_path = data / "collection_summary.json"
+    summary_path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="landclim_site_count.*nonnegative integer"):
+        run_validate_collection_summary(argparse.Namespace(summary_path=summary_path))
+    with pytest.raises(ValueError, match="landclim_site_count.*nonnegative integer"):
+        _build_core_counts(data, tmp_path / "docs", tmp_path / "report")
+
+
+@pytest.mark.parametrize("field", sorted(initialize_source_counts()))
+def test_validator_rejects_missing_producer_count(field: str) -> None:
+    payload = _summary_with_counts()
+    del payload[field]
+    with pytest.raises(ValueError, match=field):
+        validate_collection_summary_payload(payload)
+
+
+@pytest.mark.parametrize("field", sorted(initialize_source_counts()))
+def test_validator_rejects_invalid_producer_count(field: str) -> None:
+    payload = _summary_with_counts()
+    payload[field] = "0"
+    with pytest.raises(ValueError, match=field):
+        validate_collection_summary_payload(payload)
+
+
+def test_validator_accepts_producer_counts(tmp_path: Path) -> None:
+    payload = _summary_with_counts()
+    validate_collection_summary_payload(payload)
+    data = tmp_path / "data"
+    data.mkdir()
+    summary_path = data / "collection_summary.json"
+    summary_path.write_text(json.dumps(payload), encoding="utf-8")
+    assert (
+        run_validate_collection_summary(argparse.Namespace(summary_path=summary_path))
+        == 0
+    )
+    counts = _build_core_counts(data, tmp_path / "docs", tmp_path / "report")
+    assert counts["collection_summary_available"] is True
 
 
 class CollectionSummarySchemaUnitTests(unittest.TestCase):
     def test_validate_collection_summary_payload_accepts_complete_payload(self) -> None:
         payload: dict[str, object] = {
+            **initialize_source_counts(),
             "generated_on": "2026-05-01",
             "output_root": "data",
             "version": "v62.0",
@@ -64,6 +149,7 @@ class CollectionSummarySchemaUnitTests(unittest.TestCase):
         self,
     ) -> None:
         payload: dict[str, object] = {
+            **initialize_source_counts(),
             "generated_on": "2026-05-01",
             "output_root": "data",
             "version": "v62.0",
@@ -103,6 +189,7 @@ class CollectionSummarySchemaUnitTests(unittest.TestCase):
 
     def test_validate_collection_summary_file_reads_json_payload(self) -> None:
         payload: dict[str, object] = {
+            **initialize_source_counts(),
             "generated_on": "2026-05-01",
             "output_root": "data",
             "version": "v62.0",
