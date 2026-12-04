@@ -17,7 +17,8 @@ from bijux_pollenomics.evidence.sources.neotoma.chronology import (
 )
 
 from .constants import COUNTRY_CODES
-from .identity import canonical, finite_number, optional_text
+from .identity import finite_number, optional_text
+from .source_validation.payload import source_payload_is_consistent
 
 
 def source_coordinate(
@@ -91,32 +92,14 @@ def source_observation_refusal_reason(
     observation: Mapping[str, object],
     sample: Mapping[str, object] | None,
     site: Mapping[str, object] | None,
+    *,
+    require_specimen_correspondence: bool = False,
 ) -> str | None:
     """Refuse ineligible source observations before chronology selection."""
-    if "source_payload" in observation:
-        payload = observation["source_payload"]
-        if not isinstance(payload, Mapping):
-            return "inconsistent_source_projection"
-        status = (
-            "not_provided_by_source"
-            if "value" not in payload
-            else "source_null"
-            if payload["value"] is None
-            else "reported_value"
-        )
-        try:
-            if (
-                "source_value" not in observation
-                or "source_unit" not in observation
-                or canonical(observation["source_value"])
-                != canonical(payload.get("value"))
-                or canonical(observation["source_unit"])
-                != canonical(payload.get("units"))
-                or observation.get("detection_status") != status
-            ):
-                return "inconsistent_source_projection"
-        except (TypeError, ValueError):
-            return "inconsistent_source_projection"
+    if not source_payload_is_consistent(
+        observation, require_specimen=require_specimen_correspondence
+    ):
+        return "inconsistent_source_projection"
     if optional_text(observation.get("country_code")) not in COUNTRY_CODES:
         return "ungoverned_country"
     if optional_text(observation.get("source_element_type")) != "pollen":

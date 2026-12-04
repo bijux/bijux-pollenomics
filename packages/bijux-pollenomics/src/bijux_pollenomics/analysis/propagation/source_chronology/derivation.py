@@ -8,6 +8,7 @@ from .admission import (
     source_chronology_refusal_reason,
     source_observation_refusal_reason,
 )
+from .constants import SPECIMEN_NODE_PRODUCER_VERSION
 from .construction import build_source_chronology_nodes
 from .identity import digest, observation_index, optional_text, unique_index
 from .indexing import select_source_chronology, source_chronologies
@@ -73,7 +74,13 @@ def derive_neotoma_source_chronology_nodes(
         if reason is None and variable_id in variable_conflicts:
             reason = "conflicting_variable"
         if reason is None:
-            reason = source_observation_refusal_reason(observation, sample, site)
+            reason = source_observation_refusal_reason(
+                observation,
+                sample,
+                site,
+                require_specimen_correspondence=context.producer_version
+                == SPECIMEN_NODE_PRODUCER_VERSION,
+            )
         enriched_observation = dict(observation)
         if reason is None and variable is None:
             reason = "missing_variable"
