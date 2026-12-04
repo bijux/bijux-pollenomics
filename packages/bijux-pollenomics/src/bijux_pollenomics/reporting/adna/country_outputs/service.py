@@ -3,9 +3,15 @@ from __future__ import annotations
 from copy import deepcopy
 from pathlib import Path
 
+from ....adna.governance.atlas_candidates.accounting import (
+    CapturedAtlasLocalityAccounting,
+)
 from ....adna.governance.atlas_candidates.point_inputs import (
     AnimalPointInputs,
     selected_point_inputs,
+)
+from ....adna.governance.atlas_candidates.service import (
+    build_captured_atlas_locality_accounting,
 )
 from ..atlas_evidence_rows import build_tracked_animal_atlas_evidence_rows
 from .models import CountryAnimalOutputBundle
@@ -35,22 +41,71 @@ def build_country_animal_output_bundle(
     _selected_sample_inputs: AnimalPointInputs | None = None,
 ) -> CountryAnimalOutputBundle:
     """Assign tracked animal atlas evidence rows into one governed country bundle."""
-    if _selected_sample_inputs is None:
+    bundle, _ = _build_country_animal_output_bundle(
+        data_root=data_root,
+        country=country,
+        version=version,
+        generated_on=generated_on,
+        selected_inputs=_selected_sample_inputs,
+        account_localities=False,
+    )
+    return bundle
+
+
+def build_selected_country_animal_output_bundle(
+    *,
+    data_root: Path,
+    country: str,
+    version: str,
+    generated_on: str,
+    inputs: AnimalPointInputs,
+) -> tuple[CountryAnimalOutputBundle, CapturedAtlasLocalityAccounting]:
+    """Project country rows from the same selected-input atlas accounting."""
+    bundle, accounting = _build_country_animal_output_bundle(
+        data_root=data_root,
+        country=country,
+        version=version,
+        generated_on=generated_on,
+        selected_inputs=inputs,
+        account_localities=True,
+    )
+    if accounting is None:
+        raise ValueError("selected animal locality accounting is unavailable")
+    return bundle, accounting
+
+
+def _build_country_animal_output_bundle(
+    *,
+    data_root: Path,
+    country: str,
+    version: str,
+    generated_on: str,
+    selected_inputs: AnimalPointInputs | None,
+    account_localities: bool,
+) -> tuple[CountryAnimalOutputBundle, CapturedAtlasLocalityAccounting | None]:
+    accounting = None
+    if selected_inputs is None:
         evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
         sample_lookup = load_country_sample_lookup(Path(data_root))
         selected_owners = None
     else:
         if (
-            selected_point_inputs() is not _selected_sample_inputs
-            or Path(data_root).absolute() != _selected_sample_inputs.context_root
+            selected_point_inputs() is not selected_inputs
+            or Path(data_root).absolute() != selected_inputs.context_root
         ):
             raise ValueError(
                 "selected animal sample capture is not active for this root"
             )
         sample_lookup, selected_owners = load_selected_animal_sample_lookup(
-            _selected_sample_inputs
+            selected_inputs
         )
-        evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
+        if account_localities:
+            accounting = build_captured_atlas_locality_accounting(
+                data_root, selected_inputs
+            )
+            evidence_rows = accounting.rows
+        else:
+            evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
     locality_rows: list[dict[str, object]] = []
     sample_supports: dict[str, tuple[list[str], list[dict[str, object]]]] = {}
     for row in evidence_rows:
@@ -191,7 +246,7 @@ def build_country_animal_output_bundle(
         sample_rows=sample_rows,
         locality_rows=locality_rows,
     )
-    return CountryAnimalOutputBundle(
+    bundle = CountryAnimalOutputBundle(
         country=country,
         version=version,
         generated_on=generated_on,
@@ -213,3 +268,4 @@ def build_country_animal_output_bundle(
         evidence_quality_summary=evidence_quality_summary,
         traceability_summary=traceability_summary,
     )
+    return bundle, accounting

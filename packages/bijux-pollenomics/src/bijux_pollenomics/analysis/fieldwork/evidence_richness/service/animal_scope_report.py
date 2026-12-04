@@ -11,7 +11,11 @@ from bijux_pollenomics.reporting.adna.country_outputs.models import (
 )
 
 from ..models import DEFAULT_LAKE_EVIDENCE_RADII_KM
-from .animal_scope import require_selected_radii, select_animal_scope
+from .animal_scope import (
+    SelectedAtlasLocalitySummary,
+    require_selected_radii,
+    select_animal_scope,
+)
 from .orchestration import build_sweden_lake_evidence_richness_report
 
 
@@ -26,6 +30,7 @@ class SelectedAnimalScopeReport:
     report_schema: str
     source_inventory: dict[str, object]
     scope_counts: dict[str, dict[str, int]]
+    atlas_locality_accounting: SelectedAtlasLocalitySummary
     context_methodology: dict[str, object]
     radii_km: tuple[int, ...]
     candidate_count: int
@@ -60,6 +65,7 @@ def build_selected_animal_scope_report(
         report_schema="sweden-lake-evidence-richness-selected-animal.v1",
         source_inventory=selected.source_inventory,
         scope_counts=selected.scope_counts,
+        atlas_locality_accounting=selected.atlas_locality_accounting,
         context_methodology=report.methodology,
         radii_km=report.radii_km,
         candidate_count=report.candidate_count,

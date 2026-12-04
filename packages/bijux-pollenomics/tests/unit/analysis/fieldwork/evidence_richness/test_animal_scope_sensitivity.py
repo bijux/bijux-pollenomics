@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import replace
 from functools import lru_cache
 from hashlib import sha256
@@ -12,6 +13,9 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.adna.governance.atlas_candidates.accounting import (
+    CapturedAtlasLocalityAccounting,
+)
 from bijux_pollenomics.adna.governance.atlas_candidates.point_inputs import (
     ANIMAL_POINT_PATHS,
 )
@@ -28,6 +32,7 @@ from bijux_pollenomics.reporting.adna.country_outputs.models import (
 )
 from bijux_pollenomics.reporting.adna.country_outputs.service import (
     build_country_animal_output_bundle,
+    build_selected_country_animal_output_bundle,
 )
 
 from ..lake_fieldwork_preparation.support import _candidate
@@ -58,6 +63,22 @@ def _bundle() -> CountryAnimalOutputBundle:
         pytest.skip("retained animal source data is unavailable")
     return build_country_animal_output_bundle(
         data_root=root, country="Sweden", version="test", generated_on="1970-01-01"
+    )
+
+
+def _replace_selected_country_bundle(
+    monkeypatch: pytest.MonkeyPatch, bundle: CountryAnimalOutputBundle
+) -> None:
+    original = build_selected_country_animal_output_bundle
+
+    def replacement(
+        **kwargs: Any,
+    ) -> tuple[CountryAnimalOutputBundle, CapturedAtlasLocalityAccounting]:
+        _, accounting = original(**kwargs)
+        return bundle, accounting
+
+    monkeypatch.setattr(
+        animal_scope, "build_selected_country_animal_output_bundle", replacement
     )
 
 
@@ -167,7 +188,11 @@ def test_real_wild_scope_changes_existing_score_without_source_excerpts() -> Non
     assert result["domesticated_only"][0]["bands"][0]["score"] == 0.1468
     serialized = json.dumps(result)
     assert "Nevishög" not in serialized
-    assert "provenance" not in serialized
+    scrubbed = deepcopy(result)
+    del scrubbed["atlas_locality_accounting"]["first_decision_counts"][
+        "coordinate_provenance_unavailable"
+    ]
+    assert "provenance" not in json.dumps(scrubbed)
     assert "SAMEA" not in serialized
 
 
@@ -182,9 +207,7 @@ def test_missing_scope_is_held_and_support_drift_refused(
     changed = replace(
         bundle, localities=tuple(localities), fieldwork_localities=tuple(fieldwork)
     )
-    monkeypatch.setattr(
-        animal_scope, "build_country_animal_output_bundle", lambda **_: changed
-    )
+    _replace_selected_country_bundle(monkeypatch, changed)
     assert _run(changed)["scope_counts"]["unknown"]["localities"] == 1
     bad = dict(fieldwork[0], sample_ids=["forged"])
     bad_bundle = replace(changed, fieldwork_localities=(bad, *fieldwork[1:]))
@@ -239,9 +262,7 @@ def test_comparator_is_not_unknown_or_domestic(monkeypatch: pytest.MonkeyPatch) 
     changed = replace(
         bundle, localities=tuple(originals), fieldwork_localities=tuple(fieldwork)
     )
-    monkeypatch.setattr(
-        animal_scope, "build_country_animal_output_bundle", lambda **_: changed
-    )
+    _replace_selected_country_bundle(monkeypatch, changed)
     result = _run(changed)
     assert result["scope_counts"]["comparator"]["localities"] == 1
     assert result["scope_counts"]["unknown"]["localities"] == 0
@@ -303,8 +324,6 @@ def test_source_population_and_ownership_drift_is_refused(
     changed = replace(
         bundle, localities=tuple(originals), fieldwork_localities=tuple(fieldwork)
     )
-    monkeypatch.setattr(
-        animal_scope, "build_country_animal_output_bundle", lambda **_: changed
-    )
+    _replace_selected_country_bundle(monkeypatch, changed)
     with pytest.raises(ValueError):
         _run(changed)
