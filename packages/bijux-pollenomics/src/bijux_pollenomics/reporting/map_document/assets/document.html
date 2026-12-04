@@ -3900,13 +3900,13 @@ __URL_STATE_CONTROLLER__
         return typeof value === 'number' && Number.isFinite(value) ? value : null;
       }
       function modeledContextEstimate(properties) {
-        if (!properties || properties.quality_class === 'no_pollen_data') return null;
+        if (!properties || properties.quality_class === 'no_pollen_data' || properties.publication_value_posture === 'invalid_zero_mass_replaced_with_null') return null;
         const values = modeledContextRecord(properties.reconstruction_values);
         const value = values ? modeledContextNumber(values[modeledContextMetricKey]) : null;
         return value !== null && value >= 0 && value <= 100 ? value : null;
       }
       function modeledContextStandardError(properties) {
-        if (!properties || properties.quality_class === 'no_pollen_data') return null;
+        if (!properties || properties.quality_class === 'no_pollen_data' || properties.publication_value_posture === 'invalid_zero_mass_replaced_with_null') return null;
         const values = modeledContextRecord(properties.standard_errors);
         const value = values ? modeledContextNumber(values[modeledContextMetricKey]) : null;
         return value !== null && value >= 0 ? value : null;
@@ -4060,6 +4060,11 @@ __URL_STATE_CONTROLLER__
         });
         return counts;
       }
+      function modeledContextFrameZeroMassCount() {
+        return modeledContextFrameFeatures().filter((feature) =>
+          feature.properties?.publication_value_posture === 'invalid_zero_mass_replaced_with_null'
+        ).length;
+      }
       function downloadModeledContextFrame() {
         if (!modeledContextActive) return;
         const payload = modeledContextFrameGeoJson();
@@ -4097,14 +4102,14 @@ __URL_STATE_CONTROLLER__
         const visibleCellCount = modeledContextFrameFeatures().length;
         modeledContextSummary.textContent = modeledContextActive && sourceWindow ? `${metric.key} · ${sourceWindow.label}` : `PANGAEA 937075 · ${metric.key}`;
         const modeledContextStateText = modeledContextActive && sourceWindow
-          ? `${visibleCellCount} visible cells · ${frameQuality.no_pollen_data}/${visibleCellCount} explicitly have no pollen data and render as unavailable, never zero · ${metric.source_label} (${metric.key}) percentage cover with source standard error · ${MODELED_CONTEXT.metric_count} source metrics reconciled · context only · no interpolation or propagation`
+          ? `${visibleCellCount} visible cells · ${frameQuality.no_pollen_data}/${visibleCellCount} explicitly have no pollen data and render as unavailable, never zero · ${modeledContextFrameZeroMassCount()}/${visibleCellCount} have zero total source taxon mass and render as unavailable · ${metric.source_label} (${metric.key}) percentage cover with source standard error · ${MODELED_CONTEXT.metric_count} source metrics reconciled · context only · no interpolation or propagation`
           : 'Context mode is off. Select Show modeled metric to inspect exact published windows.';
         modeledContextState.textContent = reducedMotionQuery.matches
           ? `${modeledContextStateText} Automatic source-window playback is disabled by the reduced-motion preference; manual window selection and frame download remain available.`
           : modeledContextStateText;
         modeledContextLegend.hidden = !modeledContextActive;
         modeledContextLegend.innerHTML = modeledContextActive && sourceWindow
-          ? `<div class="legend-group-label">${escapeHtml(sourceWindow.label)} · ${escapeHtml(metric.source_label)} (${escapeHtml(metric.key)}) · ${escapeHtml(MODELED_CONTEXT.value_unit)}</div>${MODELED_CONTEXT_PALETTE.map((entry) => `<div class="legend-item legend-item--compact"><span class="legend-swatch" style="background:${escapeHtml(entry.color)};border-color:#334155;"></span><span>${escapeHtml(entry.label)}</span></div>`).join('')}<div class="legend-item legend-item--compact"><span class="legend-swatch" style="background:#cbd5e1;border-color:#334155;"></span><span>No pollen data · N/A, not 0</span></div>`
+          ? `<div class="legend-group-label">${escapeHtml(sourceWindow.label)} · ${escapeHtml(metric.source_label)} (${escapeHtml(metric.key)}) · ${escapeHtml(MODELED_CONTEXT.value_unit)}</div>${MODELED_CONTEXT_PALETTE.map((entry) => `<div class="legend-item legend-item--compact"><span class="legend-swatch" style="background:${escapeHtml(entry.color)};border-color:#334155;"></span><span>${escapeHtml(entry.label)}</span></div>`).join('')}<div class="legend-item legend-item--compact"><span class="legend-swatch" style="background:#cbd5e1;border-color:#334155;"></span><span>No pollen data or zero total source taxon mass · N/A, not 0</span></div>`
           : '';
       }
       const SOURCE_CHRONOLOGY_LEVEL_ORDER = Object.freeze([
@@ -6516,7 +6521,7 @@ __URL_STATE_CONTROLLER__
         const estimate = modeledContextEstimate(properties);
         const standardError = modeledContextStandardError(properties);
         const modeledRows = isPublishedModel && metric
-          ? `<div><strong>Selected source metric</strong> ${escapeHtml(metric.source_label)} (${escapeHtml(metric.key)})</div><div><strong>Estimate</strong> ${estimate === null ? 'Unavailable' : `${escapeHtml(estimate.toFixed(2))}%`}</div><div><strong>Source standard error</strong> ${standardError === null ? 'Unavailable' : `${escapeHtml(standardError.toFixed(2))} percentage points`}</div><div><strong>Metric definition</strong> ${escapeHtml(metric.definition || 'Unavailable in the companion source mapping table')}</div><div><strong>Evidence role</strong> Context only; not a pollen observation or propagation input</div><div><strong>Interpolation</strong> Not allowed between published windows</div><div><strong>Method</strong> <a href="${escapeHtml(MODELED_CONTEXT.method_doi)}" target="_blank" rel="noreferrer">${escapeHtml(MODELED_CONTEXT.method_citation)}</a></div><div><strong>Quality class</strong> ${escapeHtml(properties.quality_class === 'no_pollen_data' ? 'No pollen data — modeled values are N/A, not zero' : properties.quality_class || 'Unavailable in normalized row')}</div>`
+          ? `<div><strong>Selected source metric</strong> ${escapeHtml(metric.source_label)} (${escapeHtml(metric.key)})</div><div><strong>Estimate</strong> ${estimate === null ? 'Unavailable' : `${escapeHtml(estimate.toFixed(2))}%`}</div><div><strong>Source standard error</strong> ${standardError === null ? 'Unavailable' : `${escapeHtml(standardError.toFixed(2))} percentage points`}</div><div><strong>Metric definition</strong> ${escapeHtml(metric.definition || 'Unavailable in the companion source mapping table')}</div>${properties.publication_value_posture === 'invalid_zero_mass_replaced_with_null' ? '<div><strong>Composition</strong> Unavailable: zero total source taxon mass</div>' : ''}<div><strong>Evidence role</strong> Context only; not a pollen observation or propagation input</div><div><strong>Interpolation</strong> Not allowed between published windows</div><div><strong>Method</strong> <a href="${escapeHtml(MODELED_CONTEXT.method_doi)}" target="_blank" rel="noreferrer">${escapeHtml(MODELED_CONTEXT.method_citation)}</a></div><div><strong>Quality class</strong> ${escapeHtml(properties.quality_class === 'no_pollen_data' ? 'No pollen data — modeled values are N/A, not zero' : properties.quality_class || 'Unavailable in normalized row')}</div>`
           : '';
         return `<div class="popup-grid"><div><strong>Layer</strong> ${escapeHtml(layer.label)}</div><div><strong>Name</strong> ${escapeHtml(properties.name || '')}</div><div><strong>Type</strong> ${escapeHtml(properties.category || properties.geometry_type || '')}</div>${rowHtml}${modeledRows}${properties.source_url ? `<div><strong>Source</strong> <a href="${escapeHtml(properties.source_url)}" target="_blank" rel="noreferrer">Open</a></div>` : ''}</div>`;
       }
@@ -8007,7 +8012,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
           : 'PANGAEA 937075 modeled context';
         const keyItems = [
           ...MODELED_CONTEXT_PALETTE.map((entry) => ({ label: entry.label, cue: 'area', fill: entry.color, stroke: '#334155' })),
-          { label: 'no pollen data · N/A, not 0', cue: 'area', fill: '#cbd5e1', stroke: '#334155' },
+          { label: 'no pollen data or zero total source taxon mass · N/A, not 0', cue: 'area', fill: '#cbd5e1', stroke: '#334155' },
           { label: 'country boundary', cue: 'line', fill: null, stroke: '#64748b' },
         ];
         commitAtlasCapturePresentation({
@@ -8015,7 +8020,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
           role_label: 'Modeled context · published source window',
           title,
           time_label: timeLabel,
-          counts_label: `${snapshot.visible_modeled_context_feature_count}/${modeledContextPublishedCellCountLabel(snapshot)} published cells visible · ${qualityCounts.no_pollen_data} explicitly have no pollen data · ${sourceWindow?.label || 'source window unavailable'}`,
+          counts_label: `${snapshot.visible_modeled_context_feature_count}/${modeledContextPublishedCellCountLabel(snapshot)} published cells visible · ${qualityCounts.no_pollen_data} explicitly have no pollen data · ${modeledContextFrameZeroMassCount()} have zero total source taxon mass · ${sourceWindow?.label || 'source window unavailable'}`,
           caveat: 'Published modeled cells are context only, not an observed pollen trajectory · no atlas interpolation, flow, propagation, migration, or causation inference.',
         }, keyItems);
       }
