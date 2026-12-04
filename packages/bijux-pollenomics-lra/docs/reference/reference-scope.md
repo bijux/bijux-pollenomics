@@ -31,6 +31,26 @@ It remains a distinct profile from DISQOVER's `REVEALSinR` and from
 LOVE input still requires an explicitly selected regional pollen sample or
 qualified regional cover draws.
 
+### Precision of the historical multisite bootstrap
+
+For bins with multiple sites, `run_reveals_multisite` requires 1,000 supplied
+site-index rows and exposes the resulting closed regional cover draws in
+`regional_cover_draws`; cover and standard error are fractions. The reported
+standard error follows the historical source variance calculation, including
+its subtraction of squared sums and clamp at zero. When draws are nearly equal,
+cancellation can make its square (in fraction squared) differ from the sample
+variance of the retained closed draws, including reporting zero for varying
+draws. A synthetic public-workflow control with fixed deposition coefficients
+demonstrates this possibility; its prevalence in published or other native data
+has not been established.
+
+A centered sample variance of the retained draws can help diagnose this
+numerical sensitivity. It is not a replacement source-profile result or a
+complete uncertainty estimate: the source bootstrap does not propagate PPE
+covariance. It does not establish R parity, independent vegetation accuracy, or
+replay of any historical inputs. Single-site bins do not expose bootstrap
+regional cover draws.
+
 ## Why the distinction matters
 
 The name “REVEALS” covers related implementations with different input shapes,
