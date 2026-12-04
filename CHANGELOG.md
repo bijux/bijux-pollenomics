@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#728](https://github.com/bijux/bijux-pollenomics/pull/728) — SEAD source dating limits
+
+Prepare a separately identified in-memory chronology comparison that preserves source dating limits.
+
 ### [#727](https://github.com/bijux/bijux-pollenomics/pull/727) — Neotoma fallback geometry
 
 Refuse incomplete fallback coordinate trees before deriving Neotoma site points.
