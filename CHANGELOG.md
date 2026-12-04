@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#721](https://github.com/bijux/bijux-pollenomics/pull/721) — Captured atlas locality accounting
+
+Record in-memory atlas selection decisions for each locality in caller-selected captured inputs.
+
 ### [#720](https://github.com/bijux/bijux-pollenomics/pull/720) — Selected animal sample capture
 
 Bind selected fieldwork sample lookup and source relationships to held animal inputs.
