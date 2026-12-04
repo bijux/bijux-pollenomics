@@ -1,0 +1,270 @@
+"""Matched-cell sensitivity of retained Swedish modeled cover.
+
+Run with ``python -m bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity``.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import csv
+import hashlib
+import json
+from math import fsum, isclose
+from pathlib import Path
+import sys
+from typing import Any
+
+from .aggregation import BAND_COUNTS, band_index, cell_area_km2
+from .classification import CLOSURE_TOLERANCE_PP, METRIC_KEYS, classify_means
+from .indicators.analysis import derive_rows
+from .indicators.inputs import BASE_CSV, BASE_SHA256, BaseRow, read_base_rows
+from .inputs import SOURCE, CellWindow, load_cells
+
+DISPOSITIONS = "reports/science/swedish-landscape-history/cell-dispositions.csv"
+SOURCE_READER = "reports/science/swedish-landscape-history/README.md"
+INDEPENDENT_CHECK = "reports/science/swedish-landscape-history/independent-check.json"
+PINS = {
+    SOURCE: "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    BASE_CSV: BASE_SHA256,
+    DISPOSITIONS: "6c454e2f6729380f07d235bb6d03637e2388d2661f0f946c3b1b17db54acf92d",
+    SOURCE_READER: "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
+    INDEPENDENT_CHECK: "98fb8d33c65093242f40b4dca3befeb50b07164a30f69a8c9dd9b3bc175d3782",
+}
+OLDER = (100, 350)
+YOUNGER = (0, 100)
+CALCULATION_MODULES = (
+    "bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity",
+    "bijux_pollenomics_dev.landscape_history.landclim.aggregation",
+    "bijux_pollenomics_dev.landscape_history.landclim.classification",
+    "bijux_pollenomics_dev.landscape_history.landclim.inputs",
+    "bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis",
+    "bijux_pollenomics_dev.landscape_history.landclim.indicators.inputs",
+    "bijux_pollenomics.reporting.modeled_context.contracts",
+    "bijux_pollenomics.reporting.modeled_context.metric_families",
+)
+
+
+def _reconcile(
+    cells: tuple[CellWindow, ...], dispositions: list[dict[str, str]]
+) -> None:
+    expected = {(c.grid_id, c.younger_bp, c.older_bp): c for c in cells}
+    if len(expected) != len(cells) or len(dispositions) != len(expected):
+        raise ValueError("Duplicate or missing cell/window")
+    seen = set()
+    for row in dispositions:
+        key = (row["grid_id"], int(row["younger_bp"]), int(row["older_bp"]))
+        if key in seen or key not in expected:
+            raise ValueError("Duplicate or unexpected disposition key")
+        seen.add(key)
+        c = expected[key]
+        if (row["quality"], row["status"], row["reason"]) != (
+            c.quality,
+            c.status,
+            c.reason,
+        ):
+            raise ValueError("Disposition mask changed")
+        if (
+            float(row["longitude"]) != c.longitude
+            or float(row["latitude"]) != c.latitude
+        ):
+            raise ValueError("Disposition coordinates changed")
+        values = (
+            classify_means(c.estimates)
+            if c.status == "eligible"
+            else dict.fromkeys(METRIC_KEYS)
+        )
+        for metric, value in values.items():
+            raw = row[metric]
+            if value is None:
+                if raw != "":
+                    raise ValueError("Unavailable disposition has a value")
+            elif not raw or not isclose(
+                float(raw), value, rel_tol=0, abs_tol=CLOSURE_TOLERANCE_PP
+            ):
+                raise ValueError("Disposition modeled value changed")
+    if seen != set(expected):
+        raise ValueError("Missing disposition key")
+
+
+def analyze(
+    cells: tuple[CellWindow, ...],
+    base_rows: list[BaseRow],
+    dispositions: list[dict[str, str]],
+) -> list[dict[str, Any]]:
+    """Reconcile frozen inputs, then compare common and changing cell support."""
+    _reconcile(cells, dispositions)
+    rows = derive_rows(cells, base_rows)
+    lookup = {
+        (
+            r["band_count"],
+            r["band_index"],
+            (r["younger_bp"], r["older_bp"]),
+            r["policy"],
+        ): r
+        for r in rows
+        if r["weighting"] == "area"
+    }
+    if len(lookup) != sum(r["weighting"] == "area" for r in rows):
+        raise ValueError("Duplicate baseline cohort")
+    by_key = {(c.grid_id, (c.younger_bp, c.older_bp)): c for c in cells}
+    results = []
+    for n in BAND_COUNTS:
+        for i in range(n):
+            older = lookup[n, i, OLDER, "available"]
+            younger = lookup[n, i, YOUNGER, "available"]
+            fixed_old = lookup[n, i, OLDER, "fixed_recent"]
+            fixed_new = lookup[n, i, YOUNGER, "fixed_recent"]
+            if (
+                fixed_old["grid_ids"] != fixed_new["grid_ids"]
+                or fixed_old["status"] != fixed_new["status"]
+            ):
+                raise ValueError("Fixed cohort differs between recent windows")
+            ids = sorted(set(older["grid_ids"]) & set(younger["grid_ids"]))
+            pairs = [(by_key[g, OLDER], by_key[g, YOUNGER]) for g in ids]
+            if any(
+                a.latitude != b.latitude or band_index(a.latitude, n) != i
+                for a, b in pairs
+            ):
+                raise ValueError("Matched cell location changed")
+            quality = Counter(
+                "high" if a.quality == b.quality == "high" else "low" for a, b in pairs
+            )
+            metrics = {}
+            for metric in ("source_OL", "cereals"):
+
+                def value(c: CellWindow, name: str = metric) -> float:
+                    result = classify_means(c.estimates)[name]
+                    if result is None:
+                        raise ValueError("Selected modeled value unavailable")
+                    return result
+
+                weights = [cell_area_km2(a.latitude) for a, _ in pairs]
+                changes = [value(b) - value(a) for a, b in pairs]
+
+                def mean(ws: list[float], vs: list[float]) -> float | None:
+                    return (
+                        fsum(w * v for w, v in zip(ws, vs, strict=True)) / fsum(ws)
+                        if ws
+                        else None
+                    )
+
+                loo = (
+                    [
+                        mean(
+                            weights[:j] + weights[j + 1 :],
+                            changes[:j] + changes[j + 1 :],
+                        )
+                        for j in range(len(ids))
+                    ]
+                    if len(ids) > 1
+                    else []
+                )
+                if any(value is None for value in loo):
+                    raise ValueError("Leave-one-out support unexpectedly empty")
+                finite_loo = [value for value in loo if value is not None]
+                before, after = (
+                    older["metrics"][metric]["mean"],
+                    younger["metrics"][metric]["mean"],
+                )
+                metrics[metric] = {
+                    "matched_older_mean": mean(weights, [value(a) for a, _ in pairs]),
+                    "matched_younger_mean": mean(weights, [value(b) for _, b in pairs]),
+                    "available_older_mean": before,
+                    "available_younger_mean": after,
+                    "fixed_recent_older_mean": fixed_old["metrics"][metric]["mean"],
+                    "fixed_recent_younger_mean": fixed_new["metrics"][metric]["mean"],
+                    "matched_change_pp": mean(weights, changes),
+                    "available_change_pp": after - before
+                    if after is not None and before is not None
+                    else None,
+                    "cell_changes_pp": dict(zip(ids, changes, strict=True)),
+                    "sign_counts": {
+                        "negative": sum(x < 0 for x in changes),
+                        "zero": sum(x == 0 for x in changes),
+                        "positive": sum(x > 0 for x in changes),
+                    },
+                    "leave_one_out_change_pp": dict(zip(ids, finite_loo, strict=True))
+                    if finite_loo
+                    else {},
+                    "leave_one_out_range_pp": [min(finite_loo), max(finite_loo)]
+                    if finite_loo
+                    else None,
+                }
+            results.append(
+                {
+                    "band_count": n,
+                    "band_index": i,
+                    "south_latitude": older["south_latitude"],
+                    "north_latitude": older["north_latitude"],
+                    "older_available_grid_ids": older["grid_ids"],
+                    "younger_available_grid_ids": younger["grid_ids"],
+                    "matched_grid_ids": ids,
+                    "matched_quality": {"high": quality["high"], "low": quality["low"]},
+                    "fixed_recent_grid_ids": fixed_old["grid_ids"],
+                    "fixed_recent_status": fixed_old["status"],
+                    "metrics": metrics,
+                }
+            )
+    return results
+
+
+def _pins(repository: Path) -> dict[str, str]:
+    return {
+        name: hashlib.sha256((repository / name).read_bytes()).hexdigest()
+        for name in PINS
+    }
+
+
+def _calculation_pins() -> dict[str, str]:
+    pins = {}
+    for name in CALCULATION_MODULES:
+        module = (
+            sys.modules["__main__"]
+            if name.endswith(".paired_sensitivity") and __name__ == "__main__"
+            else sys.modules[name]
+        )
+        if module.__file__ is None:
+            raise ValueError("Calculation source path unavailable")
+        pins[name] = hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+    return pins
+
+
+def diagnostic(repository: Path) -> dict[str, Any]:
+    """Return a source-pinned diagnostic without publishing a file."""
+    repository = repository.resolve()
+    if _pins(repository) != PINS:
+        raise ValueError("Retained input identity changed")
+    calculation_pins = _calculation_pins()
+    cells = load_cells(repository)
+    rows = read_base_rows(repository / BASE_CSV)
+    with (repository / DISPOSITIONS).open(newline="", encoding="utf-8") as stream:
+        dispositions = list(csv.DictReader(stream))
+    results = analyze(cells, rows, dispositions)
+    if _pins(repository) != PINS or _calculation_pins() != calculation_pins:
+        raise ValueError("Input or calculation identity changed during analysis")
+    return {
+        "schema_version": "swedish-landclim-paired-sensitivity.v1",
+        "scope": "Modeled whole-cell percentage cover; not independent observations, acquisition authentication, or new reconstruction. Spatial ranges and leave-one-out values are not confidence intervals.",
+        "source_attribution": "Fyfe et al. (2021), PANGAEA 937075, https://doi.org/10.1594/PANGAEA.937075, CC BY 4.0, as recorded in the pinned retained source reader. Derived modeled cover; original ZIP/XLSX and historical execution were not replayed.",
+        "independent_check_scope": "Pinned retained check is historical; this calculation is not an independent rerun of it.",
+        "input_identity_scope": "Input and calculation hashes are checked before and after the run; they do not bind every read to a single opened file or authenticate concurrent changes.",
+        "older_bp": OLDER,
+        "younger_bp": YOUNGER,
+        "weighting": "spherical whole-cell area proportional to cosine of center latitude",
+        "input_sha256": PINS,
+        "calculation_sha256": calculation_pins,
+        "bands": results,
+    }
+
+
+def main() -> None:
+    """Print the source-pinned diagnostic as JSON."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", type=Path, required=True)
+    args = parser.parse_args()
+    print(json.dumps(diagnostic(args.repository), indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
