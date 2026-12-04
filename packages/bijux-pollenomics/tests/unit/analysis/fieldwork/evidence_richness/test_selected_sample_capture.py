@@ -77,7 +77,9 @@ def test_selected_bundle_refuses_conflicting_referenced_species(
 
 
 def _snapshot(
-    root: Path, rows: dict[str, list[dict[str, object]]]
+    root: Path,
+    rows: dict[str, list[dict[str, object]]],
+    locality_rows: dict[str, list[dict[str, object]]] | None = None,
 ) -> tuple[AnimalPointInputs, dict[str, str]]:
     species = {
         x.slug: x.latin_name
@@ -92,8 +94,48 @@ def _snapshot(
         path.write_bytes(body)
         pins: dict[str, str | None] = dict.fromkeys(ANIMAL_POINT_PATHS)
         pins["normalized/sample_records.json"] = sha256(body).hexdigest()
+        if locality_rows is not None and slug in locality_rows:
+            localities = path.with_name("locality_summaries.json")
+            localities_body = json.dumps({"localities": locality_rows[slug]}).encode()
+            localities.write_bytes(localities_body)
+            pins["normalized/locality_summaries.json"] = sha256(
+                localities_body
+            ).hexdigest()
         inventory[slug] = pins
     return capture_animal_point_inputs(root, inventory), species
+
+
+@pytest.mark.parametrize("case", ["matched", "wrong_project", "missing_locality"])
+def test_selected_curated_sample_requires_captured_locality_project(
+    tmp_path: Path, case: str
+) -> None:
+    animal = next(
+        x for x in build_species_support_matrix() if x.latin_name != "Homo sapiens"
+    )
+    curated: dict[str, object] = {
+        "identity": {"stable_token": "curated"},
+        "locality_identity": {"stable_token": "site-a"},
+        "project_accession": "project-b" if case == "wrong_project" else "project-a",
+        "species_latin_name": animal.latin_name,
+        "inclusion_status": "site_curated",
+    }
+    blocked: dict[str, object] = {
+        "identity": {"stable_token": "blocked"},
+        "project_accession": "unrelated",
+        "inclusion_status": "sample_context_blocked",
+    }
+    locality: dict[str, object] = {
+        "identity": {"stable_token": "site-a"},
+        "project_accessions": ["project-a"],
+    }
+    localities = None if case == "missing_locality" else {animal.slug: [locality]}
+    snapshot, _ = _snapshot(tmp_path, {animal.slug: [curated, blocked]}, localities)
+    if case == "matched":
+        lookup, _ = load_selected_animal_sample_lookup(snapshot)
+        assert set(lookup) == {"curated", "blocked"}
+    else:
+        with pytest.raises(ValueError, match="locality|project"):
+            load_selected_animal_sample_lookup(snapshot)
 
 
 def test_selected_lookup_keeps_held_bytes_and_ignores_later_species(
@@ -173,6 +215,8 @@ def test_selected_owners_require_literal_species_on_referenced_rows(
     )
     required: dict[str, object] = {
         "identity": {"stable_token": "required"},
+        "locality_identity": {"stable_token": "site-a"},
+        "project_accession": "project-a",
         "species_latin_name": "Unrelated taxon",
         "inclusion_status": "site_curated",
     }
@@ -181,7 +225,18 @@ def test_selected_owners_require_literal_species_on_referenced_rows(
         "species_latin_name": "Unrelated taxon",
         "inclusion_status": "sample_context_blocked",
     }
-    snapshot, _ = _snapshot(tmp_path, {animal.slug: [required, blocked]})
+    snapshot, _ = _snapshot(
+        tmp_path,
+        {animal.slug: [required, blocked]},
+        {
+            animal.slug: [
+                {
+                    "identity": {"stable_token": "site-a"},
+                    "project_accessions": ["project-a"],
+                }
+            ]
+        },
+    )
     lookup, owners = load_selected_animal_sample_lookup(snapshot)
     locality: list[dict[str, object]] = [
         {"species_latin_name": animal.latin_name, "sample_record_ids": ["required"]}

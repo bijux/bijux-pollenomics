@@ -5,6 +5,10 @@ import json
 from pathlib import Path
 
 from .....adna.governance.atlas_candidates.point_inputs import AnimalPointInputs
+from .....adna.governance.atlas_candidates.sample_support import (
+    _atlas_admitted_sample_rows,
+    _sample_locality_token,
+)
 from .....adna.species.definitions import build_species_support_matrix
 from .....adna.workflow.paths import adna_species_dir
 
@@ -191,9 +195,11 @@ def load_selected_animal_sample_lookup(
             payload.get("samples"), list
         ):
             raise ValueError("selected animal sample inventory is malformed")
-        for row in payload["samples"]:
-            if not isinstance(row, dict):
-                raise ValueError("selected animal sample row is malformed")
+        sample_rows = payload["samples"]
+        if any(not isinstance(row, dict) for row in sample_rows):
+            raise ValueError("selected animal sample row is malformed")
+        _require_selected_locality_projects(inputs, slug, sample_rows)
+        for row in sample_rows:
             identity = row.get("identity")
             token = identity.get("stable_token") if isinstance(identity, dict) else None
             if (
@@ -209,6 +215,42 @@ def load_selected_animal_sample_lookup(
             lookup[token] = row
             owners[token] = species[slug]
     return lookup, owners
+
+
+def _require_selected_locality_projects(
+    inputs: AnimalPointInputs, slug: str, sample_rows: list[dict[str, object]]
+) -> None:
+    """Reconcile locality/project identities for atlas-eligible status rows."""
+    admitted = _atlas_admitted_sample_rows(tuple(sample_rows))
+    if not admitted:
+        return
+    body = inputs.read(slug, "normalized/locality_summaries.json")
+    if body is None:
+        raise ValueError("selected animal locality source is unavailable")
+    document = json.loads(body)
+    if not isinstance(document, dict) or not isinstance(
+        document.get("localities"), list
+    ):
+        raise ValueError("selected animal locality inventory is malformed")
+    localities: dict[str, list[dict[str, object]]] = {}
+    for row in document["localities"]:
+        if not isinstance(row, dict):
+            raise ValueError("selected animal locality row is malformed")
+        identity = row.get("identity")
+        token = identity.get("stable_token") if isinstance(identity, dict) else None
+        if isinstance(token, str) and token.strip():
+            localities.setdefault(token.strip(), []).append(row)
+    for sample in admitted:
+        token = _sample_locality_token(sample)
+        candidates = localities.get(token, [])
+        if len(candidates) != 1:
+            raise ValueError(
+                "selected animal locality identity is unresolved or ambiguous"
+            )
+        project = str(sample.get("project_accession", "")).strip()
+        declared = candidates[0].get("project_accessions")
+        if not project or not isinstance(declared, list) or project not in declared:
+            raise ValueError("selected animal locality project identity differs")
 
 
 def require_selected_sample_owners(
