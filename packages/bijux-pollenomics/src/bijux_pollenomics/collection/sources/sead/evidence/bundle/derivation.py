@@ -59,6 +59,28 @@ def build_sead_source_native_evidence_bundle(
     expected_identity: SeadAdmissionExpectedIdentity,
 ) -> dict[str, dict[str, object]]:
     """Build complete observation, relation, chronology, and refusal surfaces."""
+    return _build_source_native_evidence_bundle(
+        acquisition_root, expected_identity=expected_identity, bounded=False
+    )
+
+
+def build_bounded_linked_comparison(
+    acquisition_root: Path,
+    *,
+    expected_identity: SeadAdmissionExpectedIdentity,
+) -> dict[str, dict[str, object]]:
+    """Derive an unaccepted in-memory comparison; no publication is implied."""
+    return _build_source_native_evidence_bundle(
+        acquisition_root, expected_identity=expected_identity, bounded=True
+    )
+
+
+def _build_source_native_evidence_bundle(
+    acquisition_root: Path,
+    *,
+    expected_identity: SeadAdmissionExpectedIdentity,
+    bounded: bool,
+) -> dict[str, dict[str, object]]:
     snapshot = read_materialized_sead_full_evidence_admission(
         acquisition_root, expected_identity=expected_identity
     )
@@ -76,7 +98,7 @@ def build_sead_source_native_evidence_bundle(
     build_id = _required_text(admission, "build_id")
     run_id = _required_text(admission, "run_id")
     claim_bundle = build_sead_chronology_claim_bundle_from_snapshot(
-        snapshot, chronology_policy="existing-v1"
+        snapshot, chronology_policy="bounded-v2" if bounded else "existing-v1"
     )
     claim_bundle["propagation_reason_code"] = "source_classification_not_accepted"
 
@@ -213,7 +235,9 @@ def build_sead_source_native_evidence_bundle(
             reasons = sorted(reasons)
             observations.append(
                 {
-                    "schema_version": OBSERVATION_SCHEMA_VERSION,
+                    "schema_version": "sead-source-native-observation.v2"
+                    if bounded
+                    else OBSERVATION_SCHEMA_VERSION,
                     "observation_id": observation_id,
                     "source_family": "sead",
                     "source_table": table,
@@ -295,8 +319,10 @@ def build_sead_source_native_evidence_bundle(
                 else "source_native_observation_unavailable_at_analysis_entity"
             )
         ]
-    relation_index = {
-        "schema_version": RELATION_INDEX_SCHEMA_VERSION,
+    relation_index: dict[str, object] = {
+        "schema_version": "sead-evidence-relation-index.v2"
+        if bounded
+        else RELATION_INDEX_SCHEMA_VERSION,
         "source_family": "sead",
         "source_run_id": run_id,
         "build_id": build_id,
@@ -327,8 +353,10 @@ def build_sead_source_native_evidence_bundle(
             "value_qualifiers": len(tables["tbl_value_qualifiers"]),
         },
     }
-    observation_bundle = {
-        "schema_version": EVIDENCE_BUNDLE_SCHEMA_VERSION,
+    observation_bundle: dict[str, object] = {
+        "schema_version": "sead-source-native-evidence-bundle.v2"
+        if bounded
+        else EVIDENCE_BUNDLE_SCHEMA_VERSION,
         "source_family": "sead",
         "source_run_id": run_id,
         "source_scope_id": _required_text(admission, "scope_id"),
@@ -359,8 +387,10 @@ def build_sead_source_native_evidence_bundle(
         },
         "observations": observations,
     }
-    event_bundle = {
-        "schema_version": EVENT_BUNDLE_SCHEMA_VERSION,
+    event_bundle: dict[str, object] = {
+        "schema_version": "sead-evidence-event-bundle.v2"
+        if bounded
+        else EVENT_BUNDLE_SCHEMA_VERSION,
         "source_family": "sead",
         "source_run_id": run_id,
         "build_id": build_id,
@@ -381,6 +411,31 @@ def build_sead_source_native_evidence_bundle(
             "propagation": "refused",
         },
     }
+    if bounded:
+        for document in (
+            claim_bundle,
+            relation_index,
+            observation_bundle,
+            event_bundle,
+        ):
+            document.update(
+                {
+                    "chronology_policy": "bounded-v2",
+                    "interpretation_status": "unaccepted_comparison",
+                    "producer_code_identity": "external_execution_receipt_required",
+                    "country_authority_id": expected_identity.country_authority_id,
+                    "country_authority_artifact_digest": expected_identity.country_authority_artifact_digest,
+                    "acquisition_bundle_sha256": _required_text(
+                        admission, "acquisition_bundle_sha256"
+                    ),
+                    "parent_admission_sha256": _required_sha256(
+                        admission, "parent_admission_sha256"
+                    ),
+                    "country_decisions_sha256": _copied_file_sha256(
+                        admission, "country-decisions.json"
+                    ),
+                }
+            )
     return {
         "chronology_claims.json": claim_bundle,
         "source_native_observations.json": observation_bundle,
