@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 
 from ..atlas_evidence_rows import build_tracked_animal_atlas_evidence_rows
@@ -27,10 +28,30 @@ def build_country_animal_output_bundle(
     evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
     sample_lookup = load_country_sample_lookup(Path(data_root))
     locality_rows: list[dict[str, object]] = []
+    sample_supports: dict[str, tuple[list[str], list[dict[str, object]]]] = {}
     for row in evidence_rows:
         assignment = assign_evidence_row_to_country(row, country)
         if assignment is None:
             continue
+        if row.evidence_row_id in sample_supports:
+            raise ValueError("duplicate animal evidence row identity")
+        sample_supports[row.evidence_row_id] = (
+            list(row.sample_ids),
+            [
+                {
+                    key: value
+                    for key, value in support.as_dict().items()
+                    if key
+                    not in {
+                        "provenance_path",
+                        "provenance_locator",
+                        "provenance_excerpt",
+                        "conflict_note",
+                    }
+                }
+                for support in row.sample_chronologies
+            ],
+        )
         temporal_semantics = row.chronology.as_temporal_semantics(
             source_family="animal_adna",
             provenance_path=row.source_artifact_path,
@@ -151,6 +172,16 @@ def build_country_animal_output_bundle(
         sample_rows=tuple(sample_rows),
         species_rows=tuple(species_rows),
         localities=tuple(locality_rows),
+        fieldwork_localities=tuple(
+            {
+                **deepcopy(locality),
+                "sample_ids": sample_supports[str(locality["evidence_row_id"])][0],
+                "sample_chronologies": sample_supports[
+                    str(locality["evidence_row_id"])
+                ][1],
+            }
+            for locality in locality_rows
+        ),
         citations=tuple(citations),
         warnings=tuple(warnings),
         evidence_quality_summary=evidence_quality_summary,

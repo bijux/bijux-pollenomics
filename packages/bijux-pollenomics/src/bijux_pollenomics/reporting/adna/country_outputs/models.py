@@ -17,6 +17,7 @@ class CountryAnimalOutputBundle:
     warnings: tuple[dict[str, str], ...]
     evidence_quality_summary: dict[str, object]
     traceability_summary: dict[str, object]
+    fieldwork_localities: tuple[dict[str, object], ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         return {
