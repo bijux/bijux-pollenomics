@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#682](https://github.com/bijux/bijux-pollenomics/pull/682) — Analytical LOVE ring arithmetic
+
+Check signed ring results against rational synthetic controls.
+
 ### [#681](https://github.com/bijux/bijux-pollenomics/pull/681) — Neotoma observation payload consistency
 
 Refuse contradictory native observation payloads before deriving source-chronology nodes.
