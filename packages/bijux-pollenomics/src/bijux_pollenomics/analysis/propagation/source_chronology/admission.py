@@ -94,10 +94,13 @@ def source_observation_refusal_reason(
     site: Mapping[str, object] | None,
     *,
     require_specimen_correspondence: bool = False,
+    require_identity_correspondence: bool = False,
 ) -> str | None:
     """Refuse ineligible source observations before chronology selection."""
     if not source_payload_is_consistent(
-        observation, require_specimen=require_specimen_correspondence
+        observation,
+        require_specimen=require_specimen_correspondence,
+        require_identity=require_identity_correspondence,
     ):
         return "inconsistent_source_projection"
     if optional_text(observation.get("country_code")) not in COUNTRY_CODES:

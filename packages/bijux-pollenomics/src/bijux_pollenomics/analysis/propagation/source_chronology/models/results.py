@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import re
 
 from ..constants import (
+    IDENTITY_NODE_PRODUCER_VERSION,
+    IDENTITY_SOURCE_NODE_CONFIG_DIGEST,
     NODE_PRODUCER_VERSION,
     SOURCE_NODE_CONFIG_DIGEST,
     SPECIMEN_NODE_PRODUCER_VERSION,
@@ -50,6 +52,7 @@ class SourceNodeContext:
         policy_digests = {
             NODE_PRODUCER_VERSION: SOURCE_NODE_CONFIG_DIGEST,
             SPECIMEN_NODE_PRODUCER_VERSION: SPECIMEN_SOURCE_NODE_CONFIG_DIGEST,
+            IDENTITY_NODE_PRODUCER_VERSION: IDENTITY_SOURCE_NODE_CONFIG_DIGEST,
         }
         if self.producer_version not in policy_digests:
             raise ValueError(

@@ -10,6 +10,8 @@ import bijux_pollenomics.analysis.propagation.source_chronology as facade
 def test_facade_exports_only_the_governed_source_node_surface() -> None:
     assert facade.__all__ == [
         "CountrySourceNodeReconciliation",
+        "IDENTITY_NODE_PRODUCER_VERSION",
+        "IDENTITY_SOURCE_NODE_CONFIG_DIGEST",
         "SOURCE_NODE_CONFIG_DIGEST",
         "SPECIMEN_NODE_PRODUCER_VERSION",
         "SPECIMEN_SOURCE_NODE_CONFIG_DIGEST",
