@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from importlib import metadata
 from pathlib import Path
 import re
 import tomllib
-from collections.abc import Callable
 from typing import Any
 
 

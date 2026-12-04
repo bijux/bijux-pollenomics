@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import subprocess
-import tarfile
 import sys
+import tarfile
 from zipfile import ZipFile
 
 
@@ -67,8 +67,8 @@ def test_sdist_wheel_resolves_members_without_checkout_and_refuses_missing_metad
     standalone = tmp_path / "standalone"
     installed = standalone / "src"
     installed.mkdir(parents=True)
-    with ZipFile(wheel) as archive:
-        archive.extractall(installed)
+    with ZipFile(wheel) as wheel_archive:
+        wheel_archive.extractall(installed)
     assert run(installed).returncode == 0
     snapshot = standalone / "_workspace"
     snapshot.mkdir()
@@ -119,8 +119,8 @@ def test_sdist_wheel_resolves_members_without_checkout_and_refuses_missing_metad
     archive = next(tmp_path.glob("*.tar.gz"))
     extraction = tmp_path / "unpacked"
     extraction.mkdir()
-    with tarfile.open(archive) as source:
-        source.extractall(extraction, filter="data")
+    with tarfile.open(archive) as source_archive:
+        source_archive.extractall(extraction, filter="data")
     unpacked = next(extraction.iterdir())
     archive_source = run(unpacked / "src")
     assert archive_source.returncode == 0, archive_source.stderr

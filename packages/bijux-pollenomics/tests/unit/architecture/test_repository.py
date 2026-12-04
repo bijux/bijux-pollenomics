@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from bijux_pollenomics.architecture import build_repository_architecture_contract
 
 
@@ -74,6 +76,7 @@ def test_repository_contract_includes_optional_lra_distribution() -> None:
 
 def test_workspace_membership_rejects_duplicate_and_path_escape() -> None:
     import pytest
+
     from bijux_pollenomics.architecture.workspace_metadata import project_members
 
     for names in ('["host", "host"]', '["../outside"]'):
@@ -83,7 +86,9 @@ def test_workspace_membership_rejects_duplicate_and_path_escape() -> None:
 
 def test_workspace_roles_reject_missing_or_ambiguous_markers() -> None:
     from pathlib import Path
+
     import pytest
+
     from bijux_pollenomics.architecture.workspace_metadata import (
         ownerships,
         project_members,
@@ -121,8 +126,11 @@ def test_workspace_roles_reject_missing_or_ambiguous_markers() -> None:
             ownerships(root, changed.__getitem__)
 
 
-def test_source_membership_refuses_undeclared_and_symbolic_owners(tmp_path) -> None:
+def test_source_membership_refuses_undeclared_and_symbolic_owners(
+    tmp_path: Path,
+) -> None:
     import pytest
+
     from bijux_pollenomics.architecture.workspace_metadata import (
         validate_source_members,
     )
@@ -144,9 +152,10 @@ def test_source_membership_refuses_undeclared_and_symbolic_owners(tmp_path) -> N
 
 
 def test_workspace_snapshot_marker_refuses_invalid_and_ambiguous_states(
-    tmp_path,
+    tmp_path: Path,
 ) -> None:
     import pytest
+
     from bijux_pollenomics.architecture.workspace_metadata import source_workspace
 
     package = tmp_path / "packages/bijux-pollenomics"
@@ -183,8 +192,9 @@ def test_workspace_snapshot_marker_refuses_invalid_and_ambiguous_states(
     assert source_workspace(package) == (snapshot, False)
 
 
-def test_workspace_snapshot_owner_must_be_a_physical_directory(tmp_path) -> None:
+def test_workspace_snapshot_owner_must_be_a_physical_directory(tmp_path: Path) -> None:
     import pytest
+
     from bijux_pollenomics.architecture.workspace_metadata import source_workspace
 
     package = tmp_path / "packages/bijux-pollenomics"
