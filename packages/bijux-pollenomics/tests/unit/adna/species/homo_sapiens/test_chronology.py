@@ -66,6 +66,17 @@ def test_duplicate_refusal_does_not_expose_a_numeric_interval(
     from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
 
     valid = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
+    valid = replace(
+        valid,
+        chronology=replace(
+            valid.chronology,
+            date_stddev_bp="30",
+            source_mean_bp_text="1000",
+            evidence_class="direct_numeric_sample_date",
+            precision_posture="sample_precise_interval",
+            original_text="900-1100 BP",
+        ),
+    )
     rejected = human_sample(dataset="ho")
     rejected = replace(
         rejected,
@@ -74,6 +85,9 @@ def test_duplicate_refusal_does_not_expose_a_numeric_interval(
             refusal_reason_code="invalid_standard_deviation",
             precision_posture="unresolved",
             date_stddev_bp="bad",
+            source_mean_bp_text="2000",
+            evidence_class="unresolved",
+            original_text="invalid source date",
         ),
     )
     query = AdnaSampleQuery(time_start_bp=900, time_end_bp=1100).normalized()
@@ -86,3 +100,8 @@ def test_duplicate_refusal_does_not_expose_a_numeric_interval(
             None,
         )
         assert not sample_matches_query(merged, query)
+        assert merged.chronology.date_stddev_bp == "bad"
+        assert merged.chronology.source_mean_bp_text == "2000"
+        assert merged.chronology.precision_posture == "unresolved"
+        assert merged.chronology.evidence_class == "unresolved"
+        assert merged.chronology.original_text == "invalid source date"

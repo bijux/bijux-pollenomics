@@ -89,7 +89,7 @@ def sample_time_uncertainty_reason(
 ) -> str:
     """Hold explicitly invalid deviations without interpreting them as zero."""
     raw = (schema_value(row, schema, "date_stddev_bp") or "").strip()
-    if not raw:
+    if not raw or raw == "..":
         return ""
     try:
         value = Decimal(raw.replace(",", ""))
@@ -114,21 +114,20 @@ def sample_time_input_reason(
     if reason:
         return reason
     raw = (schema_value(row, schema, "date_mean_bp") or "").strip()
-    if not raw:
+    if not raw or raw == "..":
         return ""
     try:
         value = Decimal(raw.replace(",", ""))
-        converted = float(value)
+        converted = float(raw.replace(",", ""))
         if (
             not value.is_finite()
             or (value != 0 and converted == 0)
             or not math.isfinite(converted * 2)
         ):
             return "invalid_mean_bp"
-    except InvalidOperation:
-        # Existing parser already treats a malformed mean as unavailable.
-        return ""
-    except (OverflowError, ValueError):
+        if value < 0:
+            return "negative_bp"
+    except (InvalidOperation, OverflowError, ValueError):
         return "invalid_mean_bp"
     return ""
 

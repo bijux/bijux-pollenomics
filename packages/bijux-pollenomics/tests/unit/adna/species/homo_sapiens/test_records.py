@@ -114,6 +114,7 @@ def test_invalid_source_deviation_cannot_become_a_point_date(
     ("stddev", "expected"),
     [
         ("", (1000, 1000)),
+        ("..", (1000, 1000)),
         ("0", (1000, 1000)),
         ("0.4", (1000, 1000)),
         ("30", (940, 1060)),
@@ -133,7 +134,7 @@ def test_existing_missing_zero_and_positive_deviation_behaviour(
 
 
 @pytest.mark.parametrize(
-    "mean", ["inf", "-inf", "1e309", "-1e309", "1e-400", "-1e-400", "1e308"]
+    "mean", ["inf", "-inf", "1e309", "-1e309", "1e-400", "-1e-400", "1e308", "bad", "1_", "1__2"]
 )
 def test_unrepresentable_mean_is_held_without_aborting_rows(
     tmp_path: Path, mean: str
@@ -148,3 +149,15 @@ def test_unrepresentable_mean_is_held_without_aborting_rows(
     assert sample.time_start_bp is None and sample.time_end_bp is None
     assert sample.date_mean_bp == mean
     assert sample.chronology.refusal_reason_code == "invalid_mean_bp"
+
+
+def test_fractional_negative_mean_cannot_round_into_present(tmp_path: Path) -> None:
+    path = tmp_path / "ho" / "test.anno"
+    write_anno_file(
+        path,
+        ["S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t-0.4\tAG\tU\t0"],
+        header=AADR_HEADER + "\tDate standard deviation in BP",
+    )
+    [sample] = _parse(path)
+    assert sample.time_start_bp is None
+    assert sample.chronology.refusal_reason_code == "negative_bp"

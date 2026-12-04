@@ -21,6 +21,13 @@ def merge_duplicate_samples(
     refusal_reason = pick_value(
         existing.chronology.refusal_reason_code, sample.chronology.refusal_reason_code
     )
+    refused = (
+        existing.chronology
+        if existing.chronology.refusal_reason_code
+        else sample.chronology
+        if sample.chronology.refusal_reason_code
+        else None
+    )
     merged_interval = (
         None if refusal_reason else merge_sample_time_interval(existing, sample)
     )
@@ -60,7 +67,11 @@ def merge_duplicate_samples(
         ),
         full_date=pick_value(existing.full_date, sample.full_date),
         chronology=AdnaChronology(
-            original_text=pick_time_label(existing, sample, merged_interval),
+            original_text=(
+                refused.original_text
+                if refused is not None
+                else pick_time_label(existing, sample, merged_interval)
+            ),
             time_start_bp=merged_interval[0] if merged_interval is not None else None,
             time_end_bp=merged_interval[1] if merged_interval is not None else None,
             time_mean_bp=(
@@ -68,19 +79,38 @@ def merge_duplicate_samples(
                 if refusal_reason
                 else mean_bp_from_samples(existing, sample, merged_interval)
             ),
-            date_stddev_bp=pick_value(existing.date_stddev_bp, sample.date_stddev_bp),
-            source_mean_bp_text=pick_value(
-                existing.chronology.source_mean_bp_text,
-                sample.chronology.source_mean_bp_text,
+            date_stddev_bp=(
+                refused.date_stddev_bp
+                if refused is not None
+                else pick_value(existing.date_stddev_bp, sample.date_stddev_bp)
             ),
-            dating_basis=pick_value(existing.dating_basis, sample.dating_basis)
-            or "unknown",
-            evidence_class=pick_value(
-                existing.chronology.evidence_class, sample.chronology.evidence_class
+            source_mean_bp_text=(
+                refused.source_mean_bp_text
+                if refused is not None
+                else pick_value(
+                    existing.chronology.source_mean_bp_text,
+                    sample.chronology.source_mean_bp_text,
+                )
             ),
-            precision_posture=pick_value(
-                existing.chronology.precision_posture,
-                sample.chronology.precision_posture,
+            dating_basis=(
+                refused.dating_basis
+                if refused is not None
+                else pick_value(existing.dating_basis, sample.dating_basis) or "unknown"
+            ),
+            evidence_class=(
+                refused.evidence_class
+                if refused is not None
+                else pick_value(
+                    existing.chronology.evidence_class, sample.chronology.evidence_class
+                )
+            ),
+            precision_posture=(
+                refused.precision_posture
+                if refused is not None
+                else pick_value(
+                    existing.chronology.precision_posture,
+                    sample.chronology.precision_posture,
+                )
             ),
             refusal_reason_code=refusal_reason,
         ),
