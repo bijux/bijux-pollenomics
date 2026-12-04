@@ -259,6 +259,7 @@ def diagnostic(repository: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Print the source-pinned diagnostic as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     args = parser.parse_args()
