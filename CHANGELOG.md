@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#727](https://github.com/bijux/bijux-pollenomics/pull/727) — Neotoma fallback geometry
+
+Refuse incomplete fallback coordinate trees before deriving Neotoma site points.
+
 ### [#726](https://github.com/bijux/bijux-pollenomics/pull/726) — Swedish figure grid cohorts
 
 Check declared grid identities and fixed-recent cohort consistency before figure export.
