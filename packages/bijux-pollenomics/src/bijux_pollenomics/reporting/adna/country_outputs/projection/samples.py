@@ -4,6 +4,12 @@ from collections.abc import Mapping
 import json
 from pathlib import Path
 
+from .....adna.governance.atlas_candidates.point_inputs import AnimalPointInputs
+from .....adna.governance.atlas_candidates.sample_support import (
+    _atlas_admitted_sample_rows,
+    _sample_locality_token,
+)
+from .....adna.species.definitions import build_species_support_matrix
 from .....adna.workflow.paths import adna_species_dir
 
 
@@ -165,6 +171,129 @@ def load_country_sample_lookup(data_root: Path) -> dict[str, dict[str, object]]:
                     )
                 lookup[stable_token] = row
     return lookup
+
+
+def load_selected_animal_sample_lookup(
+    inputs: AnimalPointInputs,
+) -> tuple[dict[str, dict[str, object]], dict[str, str]]:
+    """Use held animal-species bytes; do not claim global sample completeness."""
+    species = {
+        item.slug: item.latin_name
+        for item in build_species_support_matrix()
+        if item.latin_name != "Homo sapiens"
+    }
+    if set(species) != set(inputs.buffers):
+        raise ValueError("selected animal sample species inventory differs")
+    lookup: dict[str, dict[str, object]] = {}
+    owners: dict[str, str] = {}
+    for slug in sorted(species):
+        body = inputs.read(slug, "normalized/sample_records.json")
+        if body is None:
+            continue
+        payload = json.loads(body)
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("samples"), list
+        ):
+            raise ValueError("selected animal sample inventory is malformed")
+        sample_rows = payload["samples"]
+        if any(not isinstance(row, dict) for row in sample_rows):
+            raise ValueError("selected animal sample row is malformed")
+        _require_selected_locality_projects(inputs, slug, sample_rows)
+        for row in sample_rows:
+            identity = row.get("identity")
+            token = identity.get("stable_token") if isinstance(identity, dict) else None
+            if (
+                not isinstance(token, str)
+                or not token.strip()
+                or token != token.strip()
+            ):
+                raise ValueError(
+                    "selected animal sample identity is missing or invalid"
+                )
+            if token in lookup:
+                raise ValueError("selected animal sample identity is duplicated")
+            lookup[token] = row
+            owners[token] = species[slug]
+    return lookup, owners
+
+
+def _require_selected_locality_projects(
+    inputs: AnimalPointInputs, slug: str, sample_rows: list[dict[str, object]]
+) -> None:
+    """Reconcile locality/project identities for atlas-eligible status rows."""
+    admitted = _atlas_admitted_sample_rows(tuple(sample_rows))
+    if not admitted:
+        return
+    body = inputs.read(slug, "normalized/locality_summaries.json")
+    if body is None:
+        raise ValueError("selected animal locality source is unavailable")
+    document = json.loads(body)
+    if not isinstance(document, dict) or not isinstance(
+        document.get("localities"), list
+    ):
+        raise ValueError("selected animal locality inventory is malformed")
+    localities: dict[str, list[dict[str, object]]] = {}
+    for row in document["localities"]:
+        if not isinstance(row, dict):
+            raise ValueError("selected animal locality row is malformed")
+        identity = row.get("identity")
+        token = identity.get("stable_token") if isinstance(identity, dict) else None
+        if isinstance(token, str) and token.strip():
+            localities.setdefault(token.strip(), []).append(row)
+    for sample in admitted:
+        token = _sample_locality_token(sample)
+        candidates = localities.get(token, [])
+        if not candidates:
+            raise ValueError("selected animal locality identity is unresolved")
+        source_project = sample.get("project_accession")
+        if not isinstance(source_project, str) or not source_project.strip():
+            raise ValueError("selected animal sample project identity is invalid")
+        project = source_project.strip()
+        for row in candidates:
+            declared = row.get("project_accessions")
+            if (
+                not isinstance(declared, list)
+                or not declared
+                or any(
+                    not isinstance(item, str) or not item.strip() for item in declared
+                )
+            ):
+                raise ValueError(
+                    "selected animal locality project identities are invalid"
+                )
+        matches = [
+            row
+            for row in candidates
+            if isinstance(declared := row.get("project_accessions"), list)
+            and project in declared
+        ]
+        if not matches:
+            raise ValueError("selected animal locality project identity differs")
+        if len(matches) != 1:
+            raise ValueError("selected animal locality project identity is ambiguous")
+
+
+def require_selected_sample_owners(
+    localities: list[dict[str, object]],
+    owners: Mapping[str, str],
+    lookup: Mapping[str, dict[str, object]],
+) -> None:
+    """Refuse missing or cross-species identities before fallback projection."""
+    for locality in localities:
+        species = locality.get("species_latin_name")
+        ids = locality.get("sample_record_ids")
+        if not isinstance(species, str) or not isinstance(ids, list) or not ids:
+            raise ValueError("selected animal locality ownership is missing")
+        for token in ids:
+            if not isinstance(token, str) or owners.get(token) != species:
+                raise ValueError("selected animal sample ownership is unresolved")
+            sample = lookup.get(token)
+            if sample is not None and str(
+                sample.get("inclusion_status", "")
+            ).strip() == ("sample_context_blocked"):
+                raise ValueError("selected animal sample context is blocked")
+            if sample is None or sample.get("species_latin_name") != species:
+                raise ValueError("selected animal sample species identity differs")
 
 
 def _as_mapping(value: object) -> Mapping[str, object]:

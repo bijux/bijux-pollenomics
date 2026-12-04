@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#720](https://github.com/bijux/bijux-pollenomics/pull/720) — Selected animal sample capture
+
+Bind selected fieldwork sample lookup and source relationships to held animal inputs.
+
 ### [#719](https://github.com/bijux/bijux-pollenomics/pull/719) — Selected animal scope scoring
 
 Compare selected animal scope in memory and protect existing lake report writers from unsupported inputs.

@@ -78,6 +78,7 @@ def select_animal_scope(
             country=animal_bundle.country,
             version=animal_bundle.version,
             generated_on=animal_bundle.generated_on,
+            _selected_sample_inputs=captured,
         )
     if animal_bundle != canonical:
         raise ValueError("animal bundle differs from selected source")
@@ -147,6 +148,8 @@ def select_animal_scope(
 
     source_inventory = {
         "posture": "caller_declared_selected_point_inputs_only",
+        "sample_lookup_scope": "captured_animal_species_only",
+        "global_sample_uniqueness": "not_checked",
         "species_present": sum(rows is not None for rows in captured.buffers.values()),
         "species_absent": sum(rows is None for rows in captured.buffers.values()),
         "files_present": sum(
