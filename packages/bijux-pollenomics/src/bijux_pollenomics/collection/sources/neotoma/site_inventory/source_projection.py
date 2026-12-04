@@ -1,8 +1,31 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 import copy
 
 from ..client import positive_native_id
+
+
+def require_download_chronology_populations(download_rows: Iterable[object]) -> None:
+    """Refuse missing or malformed native chronology arrays for live publication.
+
+    This conservative shape check does not interpret an empty array or a
+    provider-supplied placeholder as a scientific chronology conclusion.
+    """
+    for row in download_rows:
+        site = row.get("site") if isinstance(row, dict) else None
+        if not isinstance(site, dict):
+            raise ValueError("Neotoma chronology population is unavailable")
+        unit = site.get("collectionunit")
+        chronologies = unit.get("chronologies") if isinstance(unit, dict) else None
+        if chronologies is None:
+            chronologies = site.get("chronologies")
+        if not isinstance(chronologies, list) or any(
+            not isinstance(item, dict) for item in chronologies
+        ):
+            raise ValueError(
+                "Neotoma chronology population is unavailable or malformed"
+            )
 
 
 def build_neotoma_site_row_from_download(

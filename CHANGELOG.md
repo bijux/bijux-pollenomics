@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#723](https://github.com/bijux/bijux-pollenomics/pull/723) — Neotoma chronology population presence
+
+Refuse unavailable or malformed chronology populations before publishing a live Neotoma collection.
+
 ### [#722](https://github.com/bijux/bijux-pollenomics/pull/722) — Selected fieldwork locality accounting
 
 Expose selected atlas locality decision counts alongside in-memory fieldwork comparisons.
