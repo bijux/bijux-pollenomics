@@ -6588,6 +6588,11 @@ __URL_STATE_CONTROLLER__
           return view;
         });
       }
+      function isSequenceCoverageContext(feature) {
+        const schema = feature?.schema_version;
+        const owned = typeof schema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>schema.startsWith(prefix));
+        return feature?.temporal_semantics?.evidence_class === 'pollen_site_sequence_coverage' && !owned && !Object.prototype.hasOwnProperty.call(feature,'sample_chronology') && !Object.prototype.hasOwnProperty.call(feature,'sample_chronologies');
+      }
       function featureTimeAdmission(feature) {
         if (typeof signedNativeTime !== 'undefined' && signedNativeTime !== null) {
           try {
@@ -6633,8 +6638,7 @@ __URL_STATE_CONTROLLER__
         if (posture === 'refused' || refusalReason) return {status:'refused',window:null};
         const exportSchema = feature.schema_version;
         const reservedExport = typeof exportSchema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>exportSchema.startsWith(prefix));
-        // A sequence coverage hull can contain gaps between source windows.
-        if (semantics?.evidence_class === 'pollen_site_sequence_coverage' && !reservedExport && !Object.prototype.hasOwnProperty.call(feature,'sample_chronology') && !Object.prototype.hasOwnProperty.call(feature,'sample_chronologies')) return {status:'contextual',window:null};
+        const sequenceCoverage = isSequenceCoverageContext(feature);
         const hasSampleChronologies = Object.prototype.hasOwnProperty.call(feature,'sample_chronologies');
         if (hasSampleChronologies && feature.chronology_role !== 'locality_sample_coverage_hull') return {status:'refused',window:null};
         const ownedLocality = hasSampleChronologies && feature.chronology_role === 'locality_sample_coverage_hull' && (!reservedExport || exportSchema === 'adna-locality-summary-export.v2');
@@ -6728,6 +6732,11 @@ __URL_STATE_CONTROLLER__
             const start = finiteTimeValue(rawStart);
             const end = finiteTimeValue(rawEnd);
             if (start === null || end === null || start > end) return { status: 'refused', window: null };
+            if (sequenceCoverage) {
+              const declaredStart = semantics.time_start_bp, declaredEnd = semantics.time_end_bp;
+              if ((declaredStart != null || declaredEnd != null) && (finiteTimeValue(declaredStart) !== start || finiteTimeValue(declaredEnd) !== end)) return {status:'refused',window:null};
+              return {status:'contextual',window:null};
+            }
             if (!['numeric_interval', 'numeric_interval_with_caveat', 'mixed_interval_and_context'].includes(posture)) return { status: 'contextual', window: null };
             return { status: 'valid', window: { start, end } };
           }
@@ -6738,6 +6747,14 @@ __URL_STATE_CONTROLLER__
           if (rawValue === null || rawValue === undefined) continue;
           const value = finiteTimeValue(rawValue);
           if (value === null) return { status: 'refused', window: null };
+          if (sequenceCoverage) {
+            const declaredStart = semantics.time_start_bp, declaredEnd = semantics.time_end_bp;
+            if (declaredStart != null || declaredEnd != null) {
+              const lower = finiteTimeValue(declaredStart), upper = finiteTimeValue(declaredEnd);
+              if (lower === null || upper === null || lower > upper || value < lower || value > upper) return {status:'refused',window:null};
+            }
+            return {status:'contextual',window:null};
+          }
           if (!['numeric_interval', 'numeric_interval_with_caveat', 'mixed_interval_and_context'].includes(posture)) return { status: 'contextual', window: null };
           return { status: 'valid', window: { start: value, end: value } };
         }
@@ -6754,6 +6771,7 @@ __URL_STATE_CONTROLLER__
         const admission = featureTimeAdmission(feature);
         if (admission.status === 'refused') return false;
         if (['absent', 'contextual'].includes(admission.status) && layer.semantic_role === 'source_chronology_context') return false;
+        if (admission.status === 'contextual' && isSequenceCoverageContext(feature)) return true;
         if (!layer.applies_time_filter || !TIME_HAS_DATA) return true;
         if (['absent', 'contextual'].includes(admission.status)) {
           return timeFilterUsesFullExtent();

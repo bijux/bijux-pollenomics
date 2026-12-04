@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from typing import Any, cast
 
 import pytest
@@ -23,7 +24,7 @@ from bijux_pollenomics.reporting.rendering.record_exports import (
 )
 
 from ...rendering.test_sample_chronology_exports import _source_sample
-from .support import _browser, _collection, _record
+from .support import _browser, _collection, _record, run_node_json, template_block
 
 
 @pytest.mark.parametrize(
@@ -384,3 +385,54 @@ def test_sequence_coverage_label_cannot_bypass_owned_sample_validation() -> None
     }
     assert feature_temporal_admission(record) == ("refused", None)
     assert _browser([record])[0]["status"] == "refused"
+
+
+@pytest.mark.parametrize(
+    ("bounds", "declared"),
+    [
+        ((6200, 0), {}),
+        ((100, None), {}),
+        (("invalid", 6200), {}),
+        ((0, 6200), {"time_start_bp": 100, "time_end_bp": 200}),
+    ],
+)
+def test_sequence_coverage_rejects_invalid_bounds(
+    bounds: tuple[object, object], declared: dict[str, object]
+) -> None:
+    record: dict[str, Any] = {
+        "time_start_bp": bounds[0],
+        "time_end_bp": bounds[1],
+        "temporal_semantics": {
+            "schema_version": "temporal-semantics.v1",
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "numeric_interval",
+            "refusal_reason_code": "",
+            **declared,
+        },
+    }
+    assert feature_temporal_admission(record) == ("refused", None)
+    assert _browser([record])[0]["status"] == "refused"
+
+
+def test_sequence_context_visibility_does_not_depend_on_other_dated_features() -> None:
+    record = {
+        "time_start_bp": 0,
+        "time_end_bp": 6200,
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "numeric_interval",
+        },
+    }
+    source = template_block("function finiteTimeValue", "function pointFeatureInTimeWindow")
+    script = (
+        "const TIME_HAS_DATA=true; let timeStartBp=1500; "
+        "function timeWindowEndBp(){return 1600;} "
+        "function timeFilterUsesFullExtent(){return false;}\n"
+        + source
+        + "\nconst record="
+        + json.dumps(record)
+        + ";console.log(JSON.stringify([featureInTimeWindow({applies_time_filter:false},record),"
+        + "featureInTimeWindow({applies_time_filter:true},record),"
+        + "featureInTimeWindow({applies_time_filter:false,semantic_role:'source_chronology_context'},record)]));"
+    )
+    assert run_node_json(script) == [True, True, False]

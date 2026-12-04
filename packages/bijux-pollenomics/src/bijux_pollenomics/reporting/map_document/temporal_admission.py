@@ -73,14 +73,6 @@ def feature_temporal_admission(
         return ("refused", None)
     if posture == "refused" or refusal_reason:
         return ("refused", None)
-    # A sequence's coverage hull can contain gaps between source windows.
-    if isinstance(temporal_semantics, Mapping) and (
-        temporal_semantics.get("evidence_class") == "pollen_site_sequence_coverage"
-        and not is_public_chronology_export(feature)
-        and "sample_chronology" not in feature
-        and "sample_chronologies" not in feature
-    ):
-        return ("contextual", None)
     exported_semantics = exported_record_semantics(feature)
     owned_locality = (
         "sample_chronologies" in feature
@@ -180,6 +172,14 @@ def feature_temporal_admission(
     if declaration_status == "refused":
         return ("refused", None)
     if declaration_status == "admitted":
+        # A validated sequence coverage hull can contain gaps between windows.
+        if isinstance(temporal_semantics, Mapping) and (
+            temporal_semantics.get("evidence_class") == "pollen_site_sequence_coverage"
+            and not is_public_chronology_export(feature)
+            and "sample_chronology" not in feature
+            and "sample_chronologies" not in feature
+        ):
+            return ("contextual", None)
         if posture not in {
             "numeric_interval",
             "numeric_interval_with_caveat",
