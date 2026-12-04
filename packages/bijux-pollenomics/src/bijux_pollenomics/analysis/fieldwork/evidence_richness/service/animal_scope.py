@@ -47,6 +47,20 @@ class SelectedAnimalScope:
     source_inventory: dict[str, object]
 
 
+def require_selected_radii(radii_km: Sequence[int]) -> tuple[int, ...]:
+    """Require ordered, unique, supported integer radii for selected scoring."""
+    radii = tuple(radii_km)
+    if not radii:
+        raise ValueError("selected scoring requires at least one radius")
+    if any(
+        type(r) is not int or r not in _SVAR_AGGREGATE_RADIUS_WEIGHTS for r in radii
+    ):
+        raise ValueError("unsupported SVAR radius")
+    if any(left >= right for left, right in zip(radii, radii[1:], strict=False)):
+        raise ValueError("SVAR radii must be unique and ordered")
+    return radii
+
+
 def select_animal_scope(
     *,
     animal_bundle: CountryAnimalOutputBundle,
@@ -174,19 +188,14 @@ def score_animal_scope_sensitivity(
     inventory is not complete source authentication; the country sample lookup
     reads outside the capture, so source rereads are not atomic.
     """
+    radii_km = require_selected_radii(radii_km)
     selection = select_animal_scope(
         animal_bundle=animal_bundle,
         source_data_root=source_data_root,
         point_input_inventory=point_input_inventory,
     )
-    if not candidates or not radii_km or len(set(radii_km)) != len(radii_km):
-        raise ValueError("candidate population and unique radii are required")
-    if any(
-        type(r) is not int or r not in _SVAR_AGGREGATE_RADIUS_WEIGHTS for r in radii_km
-    ):
-        raise ValueError("unsupported SVAR radius")
-    if radii_km != tuple(sorted(radii_km)):
-        raise ValueError("SVAR radii must be ordered")
+    if not candidates:
+        raise ValueError("candidate population is required")
     tokens = [candidate.lake_token for candidate in candidates]
     if any(not token for token in tokens) or len(set(tokens)) != len(tokens):
         raise ValueError("candidate identities must be unique")

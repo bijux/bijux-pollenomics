@@ -11,7 +11,7 @@ from bijux_pollenomics.reporting.adna.country_outputs.models import (
 )
 
 from ..models import DEFAULT_LAKE_EVIDENCE_RADII_KM
-from .animal_scope import select_animal_scope
+from .animal_scope import require_selected_radii, select_animal_scope
 from .orchestration import build_sweden_lake_evidence_richness_report
 
 
@@ -44,6 +44,7 @@ def build_selected_animal_scope_report(
     """Score only declared domestic animals for selected inputs in memory."""
     if animal_bundle.country.strip().casefold() != "sweden":
         raise ValueError("selected animal report requires a Sweden bundle")
+    radii = require_selected_radii(radii_km)
     selected = select_animal_scope(
         animal_bundle=animal_bundle,
         source_data_root=source_data_root,
@@ -53,7 +54,7 @@ def build_selected_animal_scope_report(
         context_root=context_root,
         human_localities=human_localities,
         animal_localities=selected.domestic,
-        radii_km=radii_km,
+        radii_km=radii,
     )
     return SelectedAnimalScopeReport(
         report_schema="sweden-lake-evidence-richness-selected-animal.v1",

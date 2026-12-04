@@ -16,6 +16,9 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness.service import (
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.service.animal_scope_report import (
     build_selected_animal_scope_report,
 )
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.service.orchestration import (
+    build_sweden_lake_evidence_richness_report,
+)
 from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.csv_exports import (
     write_lake_evidence_richness_band_csv,
     write_lake_evidence_richness_registry_csv,
@@ -147,3 +150,39 @@ def test_foreign_country_is_refused(tmp_path: Path) -> None:
             point_input_inventory=_inventory(root),
             human_localities=(),
         )
+
+
+@pytest.mark.parametrize("radii", [(20.9,), (True,), (20, 20), (20, 10), (), (15,)])
+def test_selected_report_refuses_unqualified_radii(
+    tmp_path: Path, radii: tuple[object, ...]
+) -> None:
+    root = Path(os.environ.get("BIJUX_TEST_DATA_ROOT", "data"))
+    with pytest.raises(ValueError):
+        build_selected_animal_scope_report(
+            context_root=tmp_path,
+            source_data_root=root,
+            animal_bundle=_bundle(),
+            point_input_inventory=_inventory(root),
+            human_localities=(),
+            radii_km=cast(Any, radii),
+        )
+
+
+def test_valid_selected_radii_and_legacy_normalization(tmp_path: Path) -> None:
+    root = Path(os.environ.get("BIJUX_TEST_DATA_ROOT", "data"))
+    selected = build_selected_animal_scope_report(
+        context_root=tmp_path,
+        source_data_root=root,
+        animal_bundle=_bundle(),
+        point_input_inventory=_inventory(root),
+        human_localities=(),
+        radii_km=(10, 20),
+    )
+    assert selected.radii_km == (10, 20)
+    legacy = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=(),
+        animal_localities=(),
+        radii_km=cast(Any, (20.9, True, 20)),
+    )
+    assert legacy.radii_km == (1, 20)
