@@ -83,3 +83,7 @@ include = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pollenomics"]
+
+[tool.bijux_pollenomics.architecture]
+responsibility = "compatibility alias for the canonical runtime package"
+forbidden_ownership = ["independent scientific logic", "independent data collection", "independent publication logic"]

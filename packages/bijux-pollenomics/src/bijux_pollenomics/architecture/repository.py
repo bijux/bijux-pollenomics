@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .workspace_metadata import workspace_ownerships
+
 __all__ = [
     "ArchitectureStage",
     "CrossTreeSurfaceContract",
@@ -226,36 +228,14 @@ def build_repository_architecture_contract() -> RepositoryArchitectureContract:
             downstream_stage_keys=(),
         ),
     )
-    package_split = (
+    package_split = tuple(
         PackageOwnershipContract(
-            distribution_name="bijux-pollenomics",
-            owner_package="bijux_pollenomics",
-            responsibility=(
-                "canonical runtime, scientific logic, and publication behavior"
-            ),
-            forbidden_ownership=(),
-        ),
-        PackageOwnershipContract(
-            distribution_name="bijux-pollenomics-dev",
-            owner_package="bijux_pollenomics_dev",
-            responsibility="maintainer checks, docs integrity, release support",
-            forbidden_ownership=(
-                "project intake",
-                "source collection",
-                "species normalization",
-                "atlas publication logic",
-            ),
-        ),
-        PackageOwnershipContract(
-            distribution_name="pollenomics",
-            owner_package="pollenomics",
-            responsibility="compatibility alias for the canonical runtime package",
-            forbidden_ownership=(
-                "independent scientific logic",
-                "independent data collection",
-                "independent publication logic",
-            ),
-        ),
+            distribution_name=row["distribution_name"],
+            owner_package=row["owner_package"],
+            responsibility=row["responsibility"],
+            forbidden_ownership=row["forbidden_ownership"],
+        )
+        for row in workspace_ownerships()
     )
     cross_tree_surfaces = (
         CrossTreeSurfaceContract(
