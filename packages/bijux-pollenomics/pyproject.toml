@@ -70,8 +70,12 @@ include = [
     "src/bijux_pollenomics/**",
 ]
 
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
 [tool.hatch.build.targets.sdist]
 only-include = [
+    "hatch_build.py",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
@@ -88,3 +92,7 @@ verbose = 0
 ignore-init-method = true
 ignore-private = true
 ignore-semiprivate = true
+
+[tool.bijux_pollenomics.architecture]
+responsibility = "canonical runtime, scientific logic, and publication behavior"
+forbidden_ownership = []

@@ -93,3 +93,7 @@ raw-options = { git_describe_command = "git describe --dirty --tags --long --mat
 # Preserve literal EMB matrix keys and Khodzal basin codes from retained sources.
 # ND denotes N*D in the receiver-angle denominator.
 ignore-words-list = "ISTS,dokument,composit,larg,smal,burnin,nd"
+
+[tool.bijux_pollenomics.architecture]
+responsibility = "maintainer checks, docs integrity, release support"
+forbidden_ownership = ["project intake", "source collection", "species normalization", "atlas publication logic"]
