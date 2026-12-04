@@ -3,7 +3,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 import json
 from pathlib import Path
-from typing import cast
+from typing import cast, get_type_hints
+
+from .cardinality import require_nonnegative_count
+from .models import DataCollectionSummary
 
 __all__ = [
     "validate_collection_summary_file",
@@ -25,6 +28,11 @@ _REQUIRED_TOP_LEVEL_KEYS = (
     "source_family_state_rows",
     "summary_path",
 )
+_SUMMARY_COUNT_FIELDS = tuple(
+    name
+    for name, annotation in get_type_hints(DataCollectionSummary).items()
+    if name.endswith("_count") and annotation is int
+)
 
 
 def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
@@ -32,6 +40,11 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
     for key in _REQUIRED_TOP_LEVEL_KEYS:
         if key not in payload:
             raise ValueError(f"collection summary missing required field: {key}")
+
+    for key in _SUMMARY_COUNT_FIELDS:
+        if key not in payload:
+            raise ValueError(f"collection summary missing required field: {key}")
+        require_nonnegative_count(payload[key], field=f"collection summary {key}")
 
     collected_sources = payload["collected_sources"]
     if not isinstance(collected_sources, list):
