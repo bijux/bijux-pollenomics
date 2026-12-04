@@ -42,6 +42,7 @@ def normalize_sead_chronology_claims(
     *,
     provenance_record_id: str,
     build_id: str,
+    bounded: bool = False,
 ) -> list[SeadChronologyClaim]:
     """Build one typed, source-owned claim for every captured SEAD chronology row."""
     if not provenance_record_id.strip():
@@ -79,7 +80,7 @@ def normalize_sead_chronology_claims(
                     analysis_entity_id=analysis_entity_id,
                     source_record_id=stable_source_record_id,
                 )
-                age_policy = sead_claim_age_policy(kind, source_row)
+                age_policy = sead_claim_age_policy(kind, source_row, bounded=bounded)
                 reason_codes = list(age_policy["reason_codes"])
                 if not source_record_id:
                     reason_codes.append("missing_source_record_id")

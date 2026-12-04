@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#710](https://github.com/bijux/bijux-pollenomics/pull/710) — Bounded SEAD chronology evidence
+
+Offer opt-in bounded chronology claims with explicit policy and source correspondence.
+
 ### [#709](https://github.com/bijux/bijux-pollenomics/pull/709) — Marquer source support inventory
 
 Expose paired modeled values and qualified grid support without changing strict map publication.

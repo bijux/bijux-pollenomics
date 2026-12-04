@@ -26,10 +26,17 @@ from .temporal import (
 from .values import parse_optional_int
 
 
-def _source_year_value(value: object, *, age_type: str) -> object:
+def _source_year_value(
+    value: object, *, age_type: str, bounded: bool = False
+) -> object:
     if sead_rounding_hides_negative_bp(value, age_type=age_type):
         return value
-    return parse_optional_int(value)
+    parsed = parse_optional_int(value)
+    return (
+        copy.deepcopy(value)
+        if bounded and value is not None and parsed is None
+        else parsed
+    )
 
 
 def _build_relative_period_row(
@@ -104,9 +111,12 @@ def _build_dating_range_row(
     age_type_description: str,
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
 ) -> dict[str, object]:
-    interval = sead_dating_interval(dating_range, age_type=age_type) or (
-        _relative_interval_from_range(dating_range, age_type=age_type)
+    interval = sead_dating_interval(
+        dating_range, age_type=age_type, bounded=bounded
+    ) or (
+        _relative_interval_from_range(dating_range, age_type=age_type, bounded=bounded)
     )
     return {
         **relation_identity,
@@ -123,10 +133,10 @@ def _build_dating_range_row(
         "age_type": age_type,
         "age_type_description": age_type_description,
         "low_value": _source_year_value(
-            dating_range.get("low_value"), age_type=age_type
+            dating_range.get("low_value"), age_type=age_type, bounded=bounded
         ),
         "high_value": _source_year_value(
-            dating_range.get("high_value"), age_type=age_type
+            dating_range.get("high_value"), age_type=age_type, bounded=bounded
         ),
         "low_qualifier": clean_optional_text(dating_range.get("low_qualifier")),
         "high_qualifier": clean_optional_text(dating_range.get("high_qualifier")),
@@ -220,6 +230,7 @@ def _dendro_date_interval(
     dendro_date: dict[str, object],
     *,
     age_type: str,
+    bounded: bool = False,
 ) -> tuple[int, int] | None:
     return sead_dating_interval(
         {
@@ -227,6 +238,7 @@ def _dendro_date_interval(
             "high_value": dendro_date.get("age_older"),
         },
         age_type=age_type,
+        bounded=bounded,
     )
 
 
@@ -237,6 +249,7 @@ def _build_dendro_date_row(
     interval: tuple[int, int] | None,
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
 ) -> dict[str, object]:
     return {
         **relation_identity,
@@ -250,10 +263,10 @@ def _build_dendro_date_row(
             dendro_date.get("dating_uncertainty_id")
         ),
         "age_older": _source_year_value(
-            dendro_date.get("age_older"), age_type=age_type
+            dendro_date.get("age_older"), age_type=age_type, bounded=bounded
         ),
         "age_younger": _source_year_value(
-            dendro_date.get("age_younger"), age_type=age_type
+            dendro_date.get("age_younger"), age_type=age_type, bounded=bounded
         ),
         "age_range": clean_optional_text(dendro_date.get("age_range")),
         "dendro_lookup_id": optional_sead_identifier(

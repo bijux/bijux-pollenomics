@@ -283,7 +283,9 @@ def build_historical_chronology_overlay(
     validate_chronology_lineage(
         lineage_bytes, claim_bytes, snapshot.admission, lineage_sha256
     )
-    computed = build_sead_chronology_claim_bundle_from_snapshot(snapshot)
+    computed = build_sead_chronology_claim_bundle_from_snapshot(
+        snapshot, chronology_policy="existing-v1"
+    )
     try:
         recorded = json.loads(claim_bytes)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:

@@ -8,6 +8,8 @@ from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import (
+    sead_dating_has_qualified_single_bound,
+    sead_dating_interval,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
     sead_rounding_hides_negative_bp,
@@ -28,6 +30,8 @@ CALENDAR_BCE_AGE_TYPES = frozenset({"bc", "bce", "before christ", "before common
 def sead_claim_age_policy(
     kind: str,
     source_row: Mapping[str, object],
+    *,
+    bounded: bool = False,
 ) -> SeadAgePolicy:
     """Classify a source chronology without silently combining age systems."""
     source_age_type = clean_optional_text(source_row.get("age_type"))
@@ -76,6 +80,20 @@ def sead_claim_age_policy(
             calibration_status="unknown",
             comparability_status="unresolved",
             reason_code="age_type_not_governed",
+        )
+
+    if (
+        bounded
+        and kind == "dating_range"
+        and sead_dating_has_qualified_single_bound(source_row)
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="context_only",
+            reason_code="qualified_one_sided_interval",
+            transformation_id=transformation_id,
         )
 
     uncertainty_reason = (
@@ -137,6 +155,19 @@ def sead_claim_age_policy(
             reason_code="negative_bp",
             transformation_id=transformation_id,
         )
+    if bounded and any(
+        source_row.get(field) is not None
+        and parse_optional_int(source_row.get(field)) is None
+        for field in source_fields
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="refused",
+            reason_code="invalid_native_interval",
+            transformation_id=transformation_id,
+        )
     if interval is None:
         return non_comparable_age_policy(
             source_age_type=source_age_type,
@@ -146,6 +177,29 @@ def sead_claim_age_policy(
             reason_code="missing_or_invalid_canonical_interval",
             transformation_id=transformation_id,
         )
+    # Check correspondence where native bounds are supplied; provenance custody
+    # remains the responsibility of the source acquisition boundary.
+    if (
+        bounded
+        and source_fields
+        and any(field in source_row for field in source_fields)
+    ):
+        native_bounds = {
+            "low_value": source_row.get(source_fields[0]),
+            "high_value": source_row.get(source_fields[1]),
+        }
+        native_interval = sead_dating_interval(
+            native_bounds, age_type=source_age_type, bounded=True
+        )
+        if native_interval != interval:
+            return non_comparable_age_policy(
+                source_age_type=source_age_type,
+                source_age_unit=source_age_unit,
+                calibration_status=calibration_status,
+                comparability_status="refused",
+                reason_code="canonical_interval_mismatch",
+                transformation_id=transformation_id,
+            )
     return {
         "source_age_type": source_age_type,
         "source_age_unit": source_age_unit,

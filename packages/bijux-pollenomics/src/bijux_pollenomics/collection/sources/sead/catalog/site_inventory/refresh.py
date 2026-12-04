@@ -31,7 +31,9 @@ def _dict_rows(value: object) -> list[dict[str, object]]:
     return [item for item in value if isinstance(item, dict)]
 
 
-def refresh_sead_repository_rows(rows: list[dict[str, object]]) -> None:
+def refresh_sead_repository_rows(
+    rows: list[dict[str, object]], *, bounded: bool = False
+) -> None:
     """Backfill repository-owned derived SEAD fields from checked-in linked rows."""
     for row in rows:
         relative_rows = _dict_rows(row.get("relative_period_rows"))
@@ -45,9 +47,11 @@ def refresh_sead_repository_rows(rows: list[dict[str, object]]) -> None:
             interval = sead_dating_interval(
                 dating_row,
                 age_type=clean_optional_text(dating_row.get("age_type")),
+                bounded=bounded,
             ) or _relative_interval_from_range(
                 dating_row,
                 age_type=clean_optional_text(dating_row.get("age_type")),
+                bounded=bounded,
             )
             dating_row["time_start_bp"] = interval[0] if interval is not None else None
             dating_row["time_end_bp"] = interval[1] if interval is not None else None
@@ -71,6 +75,7 @@ def refresh_sead_repository_rows(rows: list[dict[str, object]]) -> None:
             interval = _dendro_date_interval(
                 dendro_date_row,
                 age_type=clean_optional_text(dendro_date_row.get("age_type")),
+                bounded=bounded,
             )
             dendro_date_row["time_start_bp"] = (
                 interval[0] if interval is not None else None
