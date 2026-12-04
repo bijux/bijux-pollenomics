@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#709](https://github.com/bijux/bijux-pollenomics/pull/709) — Marquer source support inventory
+
+Expose paired modeled values and qualified grid support without changing strict map publication.
+
 ### [#708](https://github.com/bijux/bijux-pollenomics/pull/708) — Current modeled panel browser profile
 
 Reconcile current zero-mass atlas projections with retained modeled source records.
