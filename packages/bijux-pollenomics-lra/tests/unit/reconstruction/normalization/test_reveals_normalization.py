@@ -170,15 +170,31 @@ def test_unrepresentable_positive_cover_refuses_before_rounding() -> None:
     ppe = [1e308, 1e-308]
     assert Fraction(100) / (Fraction(ppe[0]) / Fraction(ppe[1]) + 1) > 0
     for digits in (None, 3):
-        with pytest.raises(ValidationError, match="positive cover.*underflow"):
+        with pytest.raises(ValidationError, match="positive cover.*underflow") as error:
             reveals_cover(counts, ppe, [1.0, 1.0], round_digits=digits)
+        assert error.value.reason_code == "positive_reveals_cover_unresolved"
 
 
 def test_batch_refuses_when_one_draw_loses_positive_cover() -> None:
     pollen = np.array([[1.0, 1.0], [1.0, 1.0]])
     ppe = np.array([[1.0, 1.0], [1e308, 1e-308]])
-    with pytest.raises(ValidationError, match="positive cover.*underflow"):
+    with pytest.raises(ValidationError, match="positive cover.*underflow") as error:
         _reveals_cover_batch(pollen, ppe, np.ones(2))
+    assert error.value.reason_code == "positive_reveals_cover_unresolved"
+
+
+def test_reveals_preserves_support_refusal_for_supplied_draws() -> None:
+    params = pd.DataFrame({"ppe": [1.0, 1.0], "ppe.error": [0.0, 0.0]})
+    with pytest.raises(ValidationError, match="positive cover.*underflow") as error:
+        REVEALS(
+            [1500.0, 1.0, 1.0],
+            2,
+            params,
+            deposition=[1.0, 1.0],
+            pollen_draws=np.ones((2, 2)),
+            ppe_draws=np.array([[1.0, 1.0], [1e308, 1e-308]]),
+        )
+    assert error.value.reason_code == "positive_reveals_cover_unresolved"
 
 
 def test_zero_count_and_requested_rounding_remain_distinct() -> None:
