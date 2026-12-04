@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 import pytest
 
 from bijux_pollenomics.core.repository import repository_data_root
@@ -11,8 +14,34 @@ from bijux_pollenomics.reporting.adna.country_outputs.projection.samples import 
 from bijux_pollenomics.reporting.adna.country_outputs.service import (
     build_country_animal_output_bundle,
 )
+from bijux_pollenomics.adna.domain.locality import mapping_sample_intervals
 
 pytestmark = pytest.mark.generated_artifacts
+
+
+def test_fieldwork_context_retains_owned_sample_chronology() -> None:
+    bundle = build_country_animal_output_bundle(
+        data_root=Path(os.environ["BIJUX_TEST_DATA_ROOT"])
+        if "BIJUX_TEST_DATA_ROOT" in os.environ
+        else repository_data_root(__file__),
+        country="Sweden",
+        version="test",
+        generated_on="1970-01-01",
+    )
+    source = next(row for row in bundle.localities if row["locality"] == "Nevishög")
+    context = next(
+        row for row in bundle.fieldwork_localities if row["locality"] == "Nevishög"
+    )
+    assert "sample_chronologies" not in source
+    public_localities = bundle.as_dict()["localities"]
+    assert isinstance(public_localities, list)
+    assert all("sample_chronologies" not in row for row in public_localities)
+    supports = mapping_sample_intervals(context)
+    assert len(supports) == 1
+    assert (supports[0][1].younger_bp, supports[0][1].older_bp) == (9133, 9536)
+    assert not supports[0][0].provenance_path
+    assert not supports[0][0].provenance_locator
+    assert not supports[0][0].provenance_excerpt
 
 
 def test_denmark_retains_aurochs_sample_chronology_as_wild_context() -> None:
