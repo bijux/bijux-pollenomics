@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -57,10 +58,17 @@ def _numbers(raw: Any) -> dict[str, float]:
     return {str(k): float(v) for k, v in raw.items()}
 
 
+def _finite_coordinate(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 def load_cells(repository: Path) -> tuple[CellWindow, ...]:
     """Retain all26x25 Swedish-center rows and their exact refusal reasons."""
-    from math import isfinite
-
     source = json.loads((repository / SOURCE).read_text())
     cells: dict[tuple[str, int, int], CellWindow] = {}
     locations: dict[str, tuple[float, float]] = {}
@@ -80,14 +88,26 @@ def load_cells(repository: Path) -> tuple[CellWindow, ...]:
             raise ValueError("Published source window changed")
         if p["time_label"] != f"{younger}-{older} BP":
             raise ValueError("Published window label disagrees with numeric support")
-        geometry = feature["geometry"]
-        ring = geometry["coordinates"][0]
+        geometry = feature.get("geometry")
         if (
-            geometry["type"] != "Polygon"
+            not isinstance(geometry, dict)
+            or geometry.get("type") != "Polygon"
+            or not isinstance(geometry.get("coordinates"), list)
             or len(geometry["coordinates"]) != 1
-            or len(ring) != 5
         ):
             raise ValueError("One-degree source-cell geometry required")
+        ring = geometry["coordinates"][0]
+        if (
+            not isinstance(ring, list)
+            or len(ring) != 5
+            or any(
+                not isinstance(vertex, list)
+                or len(vertex) != 2
+                or any(not _finite_coordinate(value) for value in vertex)
+                for vertex in ring
+            )
+        ):
+            raise ValueError("Invalid source-cell geometry vertices")
         x, y = float(ring[0][0]), float(ring[0][1])
         expected = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]
         if (
