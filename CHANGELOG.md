@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#690](https://github.com/bijux/bijux-pollenomics/pull/690) — LOVE positive cover support
+
+Refuse conditioned draws when numerical closure loses surviving positive support.
+
 ### [#689](https://github.com/bijux/bijux-pollenomics/pull/689) — Packaged workspace ownership
 
 Bind workspace ownership to package metadata across source and installed builds.
