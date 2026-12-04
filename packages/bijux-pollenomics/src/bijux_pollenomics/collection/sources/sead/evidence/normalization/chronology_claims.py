@@ -9,6 +9,7 @@ from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
 )
 
 from ......core.text import clean_optional_text
+from ...catalog.site_inventory.temporal import require_source_limit_epoch
 from .chronology_policy import sead_claim_age_policy, source_interval_orientation
 from .models import SeadChronologyClaim, SeadRelationStep
 from .values import parse_optional_float
@@ -43,8 +44,10 @@ def normalize_sead_chronology_claims(
     provenance_record_id: str,
     build_id: str,
     bounded: bool = False,
+    source_limits: bool = False,
 ) -> list[SeadChronologyClaim]:
     """Build one typed, source-owned claim for every captured SEAD chronology row."""
+    require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     if not provenance_record_id.strip():
         raise ValueError("SEAD chronology claims require a provenance record ID")
     if not build_id.strip():
@@ -80,7 +83,9 @@ def normalize_sead_chronology_claims(
                     analysis_entity_id=analysis_entity_id,
                     source_record_id=stable_source_record_id,
                 )
-                age_policy = sead_claim_age_policy(kind, source_row, bounded=bounded)
+                age_policy = sead_claim_age_policy(
+                    kind, source_row, bounded=bounded, source_limits=source_limits
+                )
                 reason_codes = list(age_policy["reason_codes"])
                 if not source_record_id:
                     reason_codes.append("missing_source_record_id")

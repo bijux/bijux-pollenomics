@@ -43,6 +43,8 @@ TEMPORAL_KIND_LABELS = {
 def normalize_sead_temporal_evidence(
     rows: Iterable[dict[str, object]],
     country_boundaries: Mapping[str, Mapping[str, object]],
+    *,
+    source_limits: bool = False,
 ) -> list[ContextPointRecord]:
     """Publish linked SEAD chronology as record-level time-filterable points."""
     records: list[ContextPointRecord] = []
@@ -69,7 +71,7 @@ def normalize_sead_temporal_evidence(
         bibliography_count = (
             len(bibliography_rows) if isinstance(bibliography_rows, list) else 0
         )
-        for group in group_site_temporal_rows(site_row):
+        for group in group_site_temporal_rows(site_row, source_limits=source_limits):
             kind = str(group["kind"])
             interval = group["interval"]
             label = str(group["label"])
@@ -178,7 +180,9 @@ def normalize_sead_temporal_evidence(
     )
 
 
-def group_site_temporal_rows(site_row: Mapping[str, object]) -> list[TemporalRowGroup]:
+def group_site_temporal_rows(
+    site_row: Mapping[str, object], *, source_limits: bool = False
+) -> list[TemporalRowGroup]:
     """Group equivalent comparable chronology rows without widening intervals."""
     groups: dict[tuple[str, int, int, str, tuple[str, ...]], list[int]] = {}
     for row_key, kind, id_key in TEMPORAL_ROW_SPECS:
@@ -192,7 +196,9 @@ def group_site_temporal_rows(site_row: Mapping[str, object]) -> list[TemporalRow
                 value.get("analysis_entity_id")
             )
             source_record_id = optional_sead_identifier(value.get(id_key))
-            age_policy = sead_claim_age_policy(kind, value)
+            age_policy = sead_claim_age_policy(
+                kind, value, bounded=source_limits, source_limits=source_limits
+            )
             if age_policy["comparability_status"] != "comparable":
                 continue
             if analysis_entity_id is None or source_record_id is None:

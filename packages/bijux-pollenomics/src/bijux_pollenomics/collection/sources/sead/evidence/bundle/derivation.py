@@ -75,11 +75,26 @@ def build_bounded_linked_comparison(
     )
 
 
+def build_source_limit_linked_comparison(
+    acquisition_root: Path,
+    *,
+    expected_identity: SeadAdmissionExpectedIdentity,
+) -> dict[str, dict[str, object]]:
+    """Derive a non-published linked comparison under source-limit policy."""
+    return _build_source_native_evidence_bundle(
+        acquisition_root,
+        expected_identity=expected_identity,
+        bounded=True,
+        source_limits=True,
+    )
+
+
 def _build_source_native_evidence_bundle(
     acquisition_root: Path,
     *,
     expected_identity: SeadAdmissionExpectedIdentity,
     bounded: bool,
+    source_limits: bool = False,
 ) -> dict[str, dict[str, object]]:
     snapshot = read_materialized_sead_full_evidence_admission(
         acquisition_root, expected_identity=expected_identity
@@ -98,7 +113,12 @@ def _build_source_native_evidence_bundle(
     build_id = _required_text(admission, "build_id")
     run_id = _required_text(admission, "run_id")
     claim_bundle = build_sead_chronology_claim_bundle_from_snapshot(
-        snapshot, chronology_policy="bounded-v2" if bounded else "existing-v1"
+        snapshot,
+        chronology_policy="source-limits-v3"
+        if source_limits
+        else "bounded-v2"
+        if bounded
+        else "existing-v1",
     )
     claim_bundle["propagation_reason_code"] = "source_classification_not_accepted"
 
@@ -235,7 +255,9 @@ def _build_source_native_evidence_bundle(
             reasons = sorted(reasons)
             observations.append(
                 {
-                    "schema_version": "sead-source-native-observation.v2"
+                    "schema_version": "sead-source-native-observation.v3"
+                    if source_limits
+                    else "sead-source-native-observation.v2"
                     if bounded
                     else OBSERVATION_SCHEMA_VERSION,
                     "observation_id": observation_id,
@@ -320,7 +342,9 @@ def _build_source_native_evidence_bundle(
             )
         ]
     relation_index: dict[str, object] = {
-        "schema_version": "sead-evidence-relation-index.v2"
+        "schema_version": "sead-evidence-relation-index.v3"
+        if source_limits
+        else "sead-evidence-relation-index.v2"
         if bounded
         else RELATION_INDEX_SCHEMA_VERSION,
         "source_family": "sead",
@@ -354,7 +378,9 @@ def _build_source_native_evidence_bundle(
         },
     }
     observation_bundle: dict[str, object] = {
-        "schema_version": "sead-source-native-evidence-bundle.v2"
+        "schema_version": "sead-source-native-evidence-bundle.v3"
+        if source_limits
+        else "sead-source-native-evidence-bundle.v2"
         if bounded
         else EVIDENCE_BUNDLE_SCHEMA_VERSION,
         "source_family": "sead",
@@ -388,7 +414,9 @@ def _build_source_native_evidence_bundle(
         "observations": observations,
     }
     event_bundle: dict[str, object] = {
-        "schema_version": "sead-evidence-event-bundle.v2"
+        "schema_version": "sead-evidence-event-bundle.v3"
+        if source_limits
+        else "sead-evidence-event-bundle.v2"
         if bounded
         else EVENT_BUNDLE_SCHEMA_VERSION,
         "source_family": "sead",
@@ -420,7 +448,9 @@ def _build_source_native_evidence_bundle(
         ):
             document.update(
                 {
-                    "chronology_policy": "bounded-v2",
+                    "chronology_policy": "source-limits-v3"
+                    if source_limits
+                    else "bounded-v2",
                     "interpretation_status": "unaccepted_comparison",
                     "producer_code_identity": "external_execution_receipt_required",
                     "country_authority_id": expected_identity.country_authority_id,

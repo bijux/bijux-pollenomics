@@ -38,16 +38,41 @@ def validate_bounded_chronology_product(
         raise ValueError("SEAD bounded chronology manifest does not match claims")
 
 
-def _manifest(claims: dict[str, object]) -> dict[str, object]:
-    if (
-        claims.get("schema_version") != "sead-chronology-claim-bundle.v2"
-        or claims.get("chronology_policy") != "bounded-v2"
+def build_source_limit_chronology_product(
+    snapshot: SeadMaterializedAdmissionSnapshot,
+) -> tuple[dict[str, object], dict[str, object]]:
+    """Build the explicit source-limit epoch without promoting public output."""
+    claims = build_sead_chronology_claim_bundle_from_snapshot(
+        snapshot, chronology_policy="source-limits-v3"
+    )
+    return _manifest(claims, source_limits=True), claims
+
+
+def validate_source_limit_chronology_product(
+    manifest: dict[str, object], claims: dict[str, object]
+) -> None:
+    """Check the source-limit epoch without claiming producer authentication."""
+    if manifest != _manifest(claims, source_limits=True):
+        raise ValueError("SEAD source-limit chronology manifest does not match claims")
+
+
+def _manifest(
+    claims: dict[str, object], *, source_limits: bool = False
+) -> dict[str, object]:
+    if claims.get("schema_version") != (
+        "sead-chronology-claim-bundle.v3"
+        if source_limits
+        else "sead-chronology-claim-bundle.v2"
+    ) or claims.get("chronology_policy") != (
+        "source-limits-v3" if source_limits else "bounded-v2"
     ):
         raise ValueError("SEAD bounded chronology policy or schema is unsupported")
-    _validate_claims(claims)
+    _validate_claims(claims, source_limits=source_limits)
     manifest: dict[str, object] = {
-        "schema_version": "sead-bounded-chronology-manifest.v1",
-        "chronology_policy": "bounded-v2",
+        "schema_version": "sead-source-limit-chronology-manifest.v1"
+        if source_limits
+        else "sead-bounded-chronology-manifest.v1",
+        "chronology_policy": "source-limits-v3" if source_limits else "bounded-v2",
         "claim_bundle_schema": claims["schema_version"],
         "claim_count": claims["claim_count"],
         "claim_bundle_sha256": _digest(claims),
@@ -60,7 +85,7 @@ def _manifest(claims: dict[str, object]) -> dict[str, object]:
     return manifest
 
 
-def _validate_claims(bundle: dict[str, object]) -> None:
+def _validate_claims(bundle: dict[str, object], *, source_limits: bool = False) -> None:
     rows = bundle.get("claims")
     count = bundle.get("claim_count")
     if not isinstance(rows, list) or type(count) is not int or count != len(rows):
@@ -106,7 +131,12 @@ def _validate_claims(bundle: dict[str, object]) -> None:
             raise ValueError("SEAD bounded chronology claim identity is invalid")
         identities.add(identity)
         if (
-            row.get("schema_version") != "sead-chronology-claim.v2"
+            row.get("schema_version")
+            != (
+                "sead-chronology-claim.v3"
+                if source_limits
+                else "sead-chronology-claim.v2"
+            )
             or not isinstance(kind, str)
             or kind not in types
             or row.get("source_table") != types[kind]
@@ -149,6 +179,7 @@ def _validate_claims(bundle: dict[str, object]) -> None:
             provenance_record_id="bounded-product-validation",
             build_id="bounded-product-validation",
             bounded=True,
+            source_limits=source_limits,
         )
         if len(rebuilt) != 1:
             raise ValueError("SEAD bounded chronology source row cannot be rebuilt")

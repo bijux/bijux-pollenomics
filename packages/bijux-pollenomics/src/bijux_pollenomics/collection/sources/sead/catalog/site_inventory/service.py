@@ -19,6 +19,7 @@ from .source_data.table_readers import (
     MappingSeadTableReader,
     SeadTableReader,
 )
+from .temporal import require_source_limit_epoch
 
 _REQUIRED_ACQUISITION_TABLES = frozenset(
     {
@@ -49,8 +50,10 @@ def build_sead_site_rows_from_acquisition_tables(
     rows_by_table: Mapping[str, Sequence[Mapping[str, object]]],
     *,
     bounded: bool = False,
+    source_limits: bool = False,
 ) -> tuple[list[dict[str, object]], dict[str, int | str]]:
     """Rebuild linked site rows solely from one admitted acquisition snapshot."""
+    require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     if frozenset(rows_by_table) != _REQUIRED_ACQUISITION_TABLES:
         raise ValueError("SEAD chronology materialization requires the exact table set")
     sites = [dict(row) for row in rows_by_table["tbl_sites"]]
@@ -58,6 +61,7 @@ def build_sead_site_rows_from_acquisition_tables(
         sites,
         reader=MappingSeadTableReader(rows_by_table),
         bounded=bounded,
+        source_limits=source_limits,
     )
     return sites, summary
 
@@ -74,13 +78,20 @@ def populate_sead_site_inventory_fields(
 
 
 def populate_sead_site_inventory_from_reader(
-    rows: list[dict[str, object]], *, reader: SeadTableReader, bounded: bool = False
+    rows: list[dict[str, object]],
+    *,
+    reader: SeadTableReader,
+    bounded: bool = False,
+    source_limits: bool = False,
 ) -> dict[str, int | str]:
+    require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     site_ids = [required_sead_identifier(row.get("site_id")) for row in rows]
     source = load_inventory_source_rows(site_ids, reader=reader)
     relations = build_relation_index(source)
     lookups = build_lookup_index(source)
-    chronology = project_site_chronology(source, relations, lookups, bounded=bounded)
+    chronology = project_site_chronology(
+        source, relations, lookups, bounded=bounded, source_limits=source_limits
+    )
     bibliography = project_site_bibliography(
         source,
         relations,

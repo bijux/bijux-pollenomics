@@ -8,8 +8,10 @@ from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import (
+    require_source_limit_epoch,
     sead_dating_has_qualified_single_bound,
     sead_dating_interval,
+    sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
     sead_rounding_hides_negative_bp,
@@ -32,8 +34,10 @@ def sead_claim_age_policy(
     source_row: Mapping[str, object],
     *,
     bounded: bool = False,
+    source_limits: bool = False,
 ) -> SeadAgePolicy:
     """Classify a source chronology without silently combining age systems."""
+    require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     source_age_type = clean_optional_text(source_row.get("age_type"))
     normalized_age_type = " ".join(source_age_type.casefold().split())
     interval = normalize_bp_interval(
@@ -80,6 +84,21 @@ def sead_claim_age_policy(
             calibration_status="unknown",
             comparability_status="unresolved",
             reason_code="age_type_not_governed",
+        )
+
+    source_uncertainty_reason = (
+        sead_dating_uncertainty_reason(source_row)
+        if source_limits and kind == "dating_range"
+        else None
+    )
+    if source_uncertainty_reason is not None:
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="context_only",
+            reason_code=source_uncertainty_reason,
+            transformation_id=transformation_id,
         )
 
     if (
