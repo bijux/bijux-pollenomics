@@ -11,6 +11,7 @@ from ..constants import (
     SPECIMEN_NODE_PRODUCER_VERSION,
     SPECIMEN_SOURCE_NODE_CONFIG_DIGEST,
 )
+from ..identity import digest
 from .nodes import SourceChronologyNode
 from .reconciliation import SourceNodeReconciliation
 
@@ -103,6 +104,21 @@ class SourceNodeDerivationResult:
     reconciliation: SourceNodeReconciliation
     derivation_status: str
     result_digest: str
+
+    def validate_integrity(self) -> None:
+        """Check node/context correspondence and the recorded result digest."""
+        for node in self.nodes:
+            if (
+                node.config_digest != self.context.config_digest
+                or node.producer_version != self.context.producer_version
+                or node.source_snapshot_id != self.context.source_snapshot_id
+                or node.build_id != self.context.build_id
+            ):
+                raise ValueError("source chronology node context differs from result")
+        content = self.as_dict()
+        del content["result_digest"]
+        if digest(content) != self.result_digest:
+            raise ValueError("source chronology result digest differs")
 
     def as_dict(self) -> dict[str, object]:
         return {

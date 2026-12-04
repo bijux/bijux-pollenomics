@@ -18,6 +18,7 @@ from .models import SourceNodeDerivationResult, SourceNodeMaterializationResult
 
 
 def _payloads(result: SourceNodeDerivationResult) -> dict[str, bytes]:
+    result.validate_integrity()
     identity = {
         "source_snapshot_id": result.context.source_snapshot_id,
         "build_id": result.context.build_id,

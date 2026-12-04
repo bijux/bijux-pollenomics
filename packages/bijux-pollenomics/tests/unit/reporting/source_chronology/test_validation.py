@@ -8,6 +8,7 @@ from typing import cast
 
 import pytest
 
+from bijux_pollenomics.analysis.propagation.source_chronology.identity import digest
 from bijux_pollenomics.reporting.source_chronology import (
     SourceChronologyAtlasProjection,
     build_source_chronology_atlas_projection,
@@ -100,6 +101,9 @@ def test_projection_rejects_observation_reuse_across_same_level_nodes() -> None:
     taxon = next(node for node in result.nodes if node.node_level == "source_taxon")
     duplicate_observation = replace(taxon, node_id=taxon.node_id + ":other")
     tampered = replace(result, nodes=(*result.nodes, duplicate_observation))
+    content = tampered.as_dict()
+    del content["result_digest"]
+    tampered = replace(tampered, result_digest=digest(content))
 
     with pytest.raises(ValueError, match="duplicate observation identity"):
         build_source_chronology_atlas_projection(

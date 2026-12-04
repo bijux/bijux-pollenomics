@@ -1,6 +1,7 @@
 """Specimen labels in an embedded source payload must match the projection."""
 
 from copy import deepcopy
+from dataclasses import replace
 import json
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,9 @@ from bijux_pollenomics.analysis.propagation.source_chronology import (
     SourceNodeContext,
     constants,
     derive_neotoma_source_chronology_nodes,
+    materialize_source_chronology_nodes,
 )
+from bijux_pollenomics.analysis.propagation.source_chronology.identity import digest
 from bijux_pollenomics.analysis.propagation.source_chronology.publication import (
     _payloads,
 )
@@ -24,6 +27,10 @@ from bijux_pollenomics.collection.sources.neotoma.relational import (
 )
 from bijux_pollenomics.evidence.sources.neotoma import (
     validate_neotoma_relational_materialization,
+)
+from bijux_pollenomics.reporting.source_chronology import (
+    build_source_chronology_atlas_projection,
+    validate_source_chronology_atlas_projection,
 )
 from tests.support.neotoma import country_decisions, download_row
 
@@ -173,3 +180,58 @@ def test_rehashed_relational_materialization_cannot_hide_native_specimen_mismatc
         item.reason_code == "inconsistent_source_projection"
         for item in result.admission_refusals
     )
+
+
+@pytest.mark.parametrize("rehash", [False, True])
+def test_materialization_refuses_v4_nodes_relabelled_as_v5(
+    tmp_path: Path, rehash: bool
+) -> None:
+    rows = source_rows()
+    rows["observations"][0].update(
+        source_element="pollen",
+        source_payload={
+            "value": 3,
+            "units": "NISP",
+            "element": "charcoal",
+            "elementtype": "charcoal",
+        },
+    )
+    legacy = derive(rows)
+    atlas = build_source_chronology_atlas_projection(
+        legacy, detail_record_ids={"neotoma:site:site-SE"}
+    )
+    v5 = SourceNodeContext(
+        config_digest=constants.SPECIMEN_SOURCE_NODE_CONFIG_DIGEST,
+        producer_version=constants.SPECIMEN_NODE_PRODUCER_VERSION,
+        source_snapshot_id=SNAPSHOT,
+        build_id=BUILD,
+    )
+    forged = replace(legacy, context=v5)
+    if rehash:
+        content = forged.as_dict()
+        del content["result_digest"]
+        forged = replace(forged, result_digest=digest(content))
+    destination = tmp_path / "unpublished"
+    with pytest.raises(ValueError):
+        materialize_source_chronology_nodes(
+            forged, output_root=destination, allowed_output_parent=tmp_path
+        )
+    assert not destination.exists()
+    with pytest.raises(ValueError):
+        build_source_chronology_atlas_projection(
+            forged, detail_record_ids={"neotoma:site:site-SE"}
+        )
+    with pytest.raises(ValueError):
+        validate_source_chronology_atlas_projection(
+            forged, atlas, detail_record_ids={"neotoma:site:site-SE"}
+        )
+
+
+def test_materialization_refuses_changed_result_digest(tmp_path: Path) -> None:
+    result = replace(_derive_v5(source_rows()), result_digest="0" * 64)
+    destination = tmp_path / "unpublished"
+    with pytest.raises(ValueError):
+        materialize_source_chronology_nodes(
+            result, output_root=destination, allowed_output_parent=tmp_path
+        )
+    assert not destination.exists()
