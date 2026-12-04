@@ -8,9 +8,11 @@ Twenty-four shared indices have different time support; TW3 already ends at
 [generated report](REPORT.md), [summary](report.json) and [manifest](manifest.json)
 retain all intervals, source identities and output hashes.
 
-This axis check permits the separately reported exact-TW2 numerical
-correspondence. It does not authenticate the historical raw-input cohorts or
-reproduce other published windows. Run the producer from the repository root
+The separately reported TW2 numerical comparison uses these equal recorded
+bounds. Equal bounds do not establish matching endpoint inclusion or sample
+membership. The retained generated report predates this qualification and
+does not establish those additional properties. This axis check
+does not authenticate historical raw-input cohorts or reproduce other windows. Run the producer from the repository root
 into a new artifact directory:
 
 ```sh
@@ -34,7 +36,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Supported claim.** All 25 author time intervals are compared by shared TW index with documented archive filename bounds; only TW 2 (100–350 BP) matches both endpoints exactly.
 
-**Unsupported claim.** A shared TW label does not authenticate matching temporal support, raw sample/chronology cohort, archived output values, historical reconstruction or measured vegetation accuracy.
+**Unsupported claim.** Equal bounds do not establish matching endpoint inclusion, sample membership, selected chronology, archived values, historical reconstruction or measured vegetation accuracy.
 
 **Actual verification performed.** The narrative and 25-row ledger/source report were inspected. The retained source-bound replay reproduces its three products with LF CSV. This qualification repeats no axis consumer, archive payload reconstruction, model or R execution.
 
@@ -42,13 +44,13 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Cause category.** data | comparability | assumption
 
-**Consequence.** Permit direct same-window numerical correspondence only for the exact shared interval. Keep 25 window comparisons distinct from numerical cover/SE agreement and from historical data identity.
+**Consequence.** Compare numerical results under the recorded TW2 labels and equal bounds; do not infer identical endpoint inclusion or sample membership. The 25 axis comparisons do not establish cover/SE agreement or historical data identity.
 
-**Precise next acceptance route.** Authenticate historical chronology/sample selection and define a justified rebinning consumer from native observations before comparing nonmatching intervals. Preserve TW 2 exact support without generalizing to all 25 labels.
+**Precise next acceptance route.** Authenticate historical chronology, endpoint inclusion and sample selection before claiming common temporal support; define a justified rebinning consumer for the other intervals.
 
 **Negative or refused result.** Twenty-four of 25 intervals differ: TW 1 starts at −65 versus 0 BP, TW 3 ends 750 versus 700 BP, later author endpoints are 50 years older. These remain nonmatches; no window or age is silently relabeled.
 
-**Matched denominator.** 25 interval pairs and 50 endpoint comparisons; one exact pair (TW 2), 24 nonexact. The numerical two-grid 31 taxon correspondence is a separate 124-value shared-window population, not produced by this axis check.
+**Matched denominator.** 25 interval pairs and 50 endpoint comparisons; only TW2 has equal recorded bounds. The separate two-grid, 31-taxon comparison contains 124 TW2-labeled values; common endpoint inclusion and sample membership are not established.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-window-alignment/report.json](report.json) (SHA-256 `5b2892b1972934e484d2530078e9b7c844b6ebc0bcd1aeb08d167d8b7f7bd8f6`).
 
