@@ -399,6 +399,29 @@ The source paper distinguishes cereal type excluding rye from rye; separate
 wheat, barley, oat, flax, hemp and buckwheat curves are unavailable.
 
 
+The LandClim I value-lineage inspector reads Gaillard's (2019)
+[PANGAEA 897303](https://doi.org/10.1594/PANGAEA.897303) dataset (CC BY 4.0)
+workbooks through the existing Nordic cell extractor and prints the paired
+mean and standard-error sheet, row and variable-column locators for a selected
+physical cell and window. For example, from a complete repository checkout
+with the project dependencies installed in the active Python environment:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src \
+  python -m bijux_pollenomics.collection.sources.landclim.time_windows.value_lineage \
+  --repository . --physical-cell '18.000000,68.000000,19.000000,69.000000' \
+  --source-grid-id 1434 --window '0-100 BP'
+```
+
+The example joins row 15 of each 0–100 BP mean and SE sheet in the land-cover
+and plant-functional-type workbooks. It reports modeled source values and the
+existing Nordic selection, not an authoritative country assignment. The two
+workbook and two extractor-file hashes are checked, but separate reads do not
+provide an atomic source snapshot or authenticate the loaded runtime and other
+dependencies. The dataset license does not establish rights to underlying
+pollen inputs. The command prints JSON to standard output and does not modify
+retained maps, reports or source files.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
