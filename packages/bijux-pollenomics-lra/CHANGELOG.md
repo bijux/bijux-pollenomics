@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Refuse REVEALS realizations that lose positive cover to numerical underflow
+  before display rounding ([#701](https://github.com/bijux/bijux-pollenomics/pull/701)).
+
 - Reject unresolved masks, complex values and booleans in direct GPM inputs and
   dispersal-factor basin diameters before numeric conversion.
 

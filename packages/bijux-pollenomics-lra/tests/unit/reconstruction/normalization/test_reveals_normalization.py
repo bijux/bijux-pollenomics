@@ -10,7 +10,11 @@ import pandas as pd
 import pytest
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.reconstruction.regional import REVEALS, reveals_cover
+from bijux_pollenomics_lra.reconstruction.regional import (
+    REVEALS,
+    _reveals_cover_batch,
+    reveals_cover,
+)
 
 
 def _exact_percentages(
@@ -159,3 +163,29 @@ def test_smallest_count_has_a_representable_positive_percentage(
     # verifies the independently rounded rational percentage survives.
     np.testing.assert_array_equal(actual, expected)
     assert actual.sum() == 100.0
+
+
+def test_unrepresentable_positive_cover_refuses_before_rounding() -> None:
+    counts = [1.0, 1.0]
+    ppe = [1e308, 1e-308]
+    assert Fraction(100) / (Fraction(ppe[0]) / Fraction(ppe[1]) + 1) > 0
+    for digits in (None, 3):
+        with pytest.raises(ValidationError, match="positive cover.*underflow"):
+            reveals_cover(counts, ppe, [1.0, 1.0], round_digits=digits)
+
+
+def test_batch_refuses_when_one_draw_loses_positive_cover() -> None:
+    pollen = np.array([[1.0, 1.0], [1.0, 1.0]])
+    ppe = np.array([[1.0, 1.0], [1e308, 1e-308]])
+    with pytest.raises(ValidationError, match="positive cover.*underflow"):
+        _reveals_cover_batch(pollen, ppe, np.ones(2))
+
+
+def test_zero_count_and_requested_rounding_remain_distinct() -> None:
+    np.testing.assert_array_equal(
+        reveals_cover([0, 1], [1, 1], [1, 1], round_digits=None), [0, 100]
+    )
+    unrounded = reveals_cover([1, 1], [1e7, 1], [1, 1], round_digits=None)
+    rounded = reveals_cover([1, 1], [1e7, 1], [1, 1], round_digits=3)
+    assert unrounded[0] > 0
+    assert rounded[0] == 0
