@@ -3,11 +3,20 @@ from __future__ import annotations
 from copy import deepcopy
 from pathlib import Path
 
+from ....adna.governance.atlas_candidates.point_inputs import (
+    AnimalPointInputs,
+    selected_point_inputs,
+)
 from ..atlas_evidence_rows import build_tracked_animal_atlas_evidence_rows
 from .models import CountryAnimalOutputBundle
 from .projection.assignment import assign_evidence_row_to_country, assignment_sort_key
 from .projection.citations import build_citation_rows
-from .projection.samples import build_sample_rows, load_country_sample_lookup
+from .projection.samples import (
+    build_sample_rows,
+    load_country_sample_lookup,
+    load_selected_animal_sample_lookup,
+    require_selected_sample_owners,
+)
 from .projection.species import build_species_rows
 from .projection.summaries import (
     build_evidence_quality_summary,
@@ -23,10 +32,25 @@ def build_country_animal_output_bundle(
     country: str,
     version: str,
     generated_on: str,
+    _selected_sample_inputs: AnimalPointInputs | None = None,
 ) -> CountryAnimalOutputBundle:
     """Assign tracked animal atlas evidence rows into one governed country bundle."""
-    evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
-    sample_lookup = load_country_sample_lookup(Path(data_root))
+    if _selected_sample_inputs is None:
+        evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
+        sample_lookup = load_country_sample_lookup(Path(data_root))
+        selected_owners = None
+    else:
+        if (
+            selected_point_inputs() is not _selected_sample_inputs
+            or Path(data_root).absolute() != _selected_sample_inputs.context_root
+        ):
+            raise ValueError(
+                "selected animal sample capture is not active for this root"
+            )
+        sample_lookup, selected_owners = load_selected_animal_sample_lookup(
+            _selected_sample_inputs
+        )
+        evidence_rows = build_tracked_animal_atlas_evidence_rows(data_root)
     locality_rows: list[dict[str, object]] = []
     sample_supports: dict[str, tuple[list[str], list[dict[str, object]]]] = {}
     for row in evidence_rows:
@@ -153,6 +177,8 @@ def build_country_animal_output_bundle(
             str(row["locality"]),
         )
     )
+    if selected_owners is not None:
+        require_selected_sample_owners(locality_rows, selected_owners)
     sample_rows = build_sample_rows(country, locality_rows, sample_lookup)
     species_rows = build_species_rows(country, locality_rows, sample_rows)
     citations = build_citation_rows(country, locality_rows, sample_rows)

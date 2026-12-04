@@ -1,0 +1,159 @@
+"""Selected animal scoring must not reread the live global sample lookup."""
+
+from __future__ import annotations
+
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics.adna.governance.atlas_candidates.point_inputs import (
+    ANIMAL_POINT_PATHS,
+    capture_animal_point_inputs,
+    use_animal_point_inputs,
+)
+from bijux_pollenomics.adna.species.definitions import build_species_support_matrix
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.service.animal_scope import (
+    select_animal_scope,
+)
+from bijux_pollenomics.reporting.adna.country_outputs import service
+from bijux_pollenomics.reporting.adna.country_outputs.projection.samples import (
+    load_country_sample_lookup,
+    load_selected_animal_sample_lookup,
+    require_selected_sample_owners,
+)
+
+from .test_animal_scope_sensitivity import _bundle, _inventory
+
+
+def test_selected_bundle_uses_held_sample_inputs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(os.environ.get("BIJUX_TEST_DATA_ROOT", "data"))
+    bundle = _bundle()
+    inventory = _inventory(root)
+
+    def forbidden(_: Path) -> object:
+        raise AssertionError("selected scoring reread the global sample lookup")
+
+    monkeypatch.setattr(service, "load_country_sample_lookup", forbidden)
+    selected = select_animal_scope(
+        animal_bundle=bundle,
+        source_data_root=root,
+        point_input_inventory=inventory,
+    )
+    assert (
+        selected.source_inventory["sample_lookup_scope"]
+        == "captured_animal_species_only"
+    )
+    assert selected.source_inventory["global_sample_uniqueness"] == "not_checked"
+
+
+def _snapshot(root: Path, rows: dict[str, list[dict[str, object]]]):
+    species = {
+        x.slug: x.latin_name
+        for x in build_species_support_matrix()
+        if x.latin_name != "Homo sapiens"
+    }
+    inventory = dict.fromkeys(species)
+    for slug, samples in rows.items():
+        path = root / "adna" / "species" / slug / "normalized" / "sample_records.json"
+        path.parent.mkdir(parents=True)
+        body = json.dumps({"samples": samples}).encode()
+        path.write_bytes(body)
+        pins = dict.fromkeys(ANIMAL_POINT_PATHS)
+        pins["normalized/sample_records.json"] = sha256(body).hexdigest()
+        inventory[slug] = pins
+    return capture_animal_point_inputs(root, inventory), species
+
+
+def test_selected_lookup_keeps_held_bytes_and_ignores_later_species(
+    tmp_path: Path,
+) -> None:
+    animal = next(
+        x for x in build_species_support_matrix() if x.latin_name != "Homo sapiens"
+    )
+    original = {"identity": {"stable_token": "sample-a"}, "value": "captured"}
+    snapshot, species = _snapshot(tmp_path, {animal.slug: [original]})
+    file = (
+        tmp_path
+        / "adna"
+        / "species"
+        / animal.slug
+        / "normalized"
+        / "sample_records.json"
+    )
+    file.write_text(json.dumps({"samples": [{**original, "value": "replaced"}]}))
+    extra = (
+        tmp_path
+        / "adna"
+        / "species"
+        / "outside_capture"
+        / "normalized"
+        / "sample_records.json"
+    )
+    extra.parent.mkdir(parents=True)
+    extra.write_text(json.dumps({"samples": [{"identity": {"stable_token": "other"}}]}))
+    with use_animal_point_inputs(snapshot, tmp_path):
+        selected, owners = load_selected_animal_sample_lookup(snapshot)
+        assert selected["sample-a"]["value"] == "captured"
+        assert set(selected) == {"sample-a"}
+        assert owners == {"sample-a": species[animal.slug]}
+        assert load_country_sample_lookup(tmp_path)["sample-a"]["value"] == "replaced"
+        file.unlink()
+        assert load_selected_animal_sample_lookup(snapshot)[0] == selected
+        assert set(load_country_sample_lookup(tmp_path)) == {"other"}
+
+
+def test_selected_lookup_refuses_duplicate_and_missing_owners(tmp_path: Path) -> None:
+    animals = [
+        x for x in build_species_support_matrix() if x.latin_name != "Homo sapiens"
+    ][:2]
+    sample = {"identity": {"stable_token": "sample-a"}}
+    snapshot, _ = _snapshot(tmp_path, {x.slug: [sample] for x in animals})
+    with pytest.raises(ValueError, match="duplicated"):
+        load_selected_animal_sample_lookup(snapshot)
+    for owners in ({}, {"sample-a": "other species"}):
+        with pytest.raises(ValueError, match="ownership"):
+            require_selected_sample_owners(
+                [
+                    {
+                        "species_latin_name": animals[0].latin_name,
+                        "sample_record_ids": ["sample-a"],
+                    }
+                ],
+                owners,
+            )
+    with pytest.raises(ValueError, match="ownership"):
+        require_selected_sample_owners(
+            [{"species_latin_name": animals[0].latin_name, "sample_record_ids": []}],
+            {},
+        )
+
+
+def test_selected_capture_must_be_active_for_the_matching_root(tmp_path: Path) -> None:
+    animal = next(
+        x for x in build_species_support_matrix() if x.latin_name != "Homo sapiens"
+    )
+    snapshot, _ = _snapshot(tmp_path, {animal.slug: []})
+    with pytest.raises(ValueError, match="capture is not active"):
+        service.build_country_animal_output_bundle(
+            data_root=tmp_path,
+            country="Sweden",
+            version="test",
+            generated_on="1970-01-01",
+            _selected_sample_inputs=snapshot,
+        )
+    with (
+        use_animal_point_inputs(snapshot, tmp_path),
+        pytest.raises(ValueError, match="capture is not active"),
+    ):
+        service.build_country_animal_output_bundle(
+            data_root=tmp_path / "other",
+            country="Sweden",
+            version="test",
+            generated_on="1970-01-01",
+            _selected_sample_inputs=snapshot,
+        )

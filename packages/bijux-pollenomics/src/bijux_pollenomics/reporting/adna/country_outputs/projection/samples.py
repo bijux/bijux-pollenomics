@@ -4,6 +4,8 @@ from collections.abc import Mapping
 import json
 from pathlib import Path
 
+from .....adna.governance.atlas_candidates.point_inputs import AnimalPointInputs
+from .....adna.species.definitions import build_species_support_matrix
 from .....adna.workflow.paths import adna_species_dir
 
 
@@ -165,6 +167,62 @@ def load_country_sample_lookup(data_root: Path) -> dict[str, dict[str, object]]:
                     )
                 lookup[stable_token] = row
     return lookup
+
+
+def load_selected_animal_sample_lookup(
+    inputs: AnimalPointInputs,
+) -> tuple[dict[str, dict[str, object]], dict[str, str]]:
+    """Use held animal-species bytes; do not claim global sample completeness."""
+    species = {
+        item.slug: item.latin_name
+        for item in build_species_support_matrix()
+        if item.latin_name != "Homo sapiens"
+    }
+    if set(species) != set(inputs.buffers):
+        raise ValueError("selected animal sample species inventory differs")
+    lookup: dict[str, dict[str, object]] = {}
+    owners: dict[str, str] = {}
+    for slug in sorted(species):
+        body = inputs.read(slug, "normalized/sample_records.json")
+        if body is None:
+            continue
+        payload = json.loads(body)
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("samples"), list
+        ):
+            raise ValueError("selected animal sample inventory is malformed")
+        for row in payload["samples"]:
+            if not isinstance(row, dict):
+                raise ValueError("selected animal sample row is malformed")
+            identity = row.get("identity")
+            token = identity.get("stable_token") if isinstance(identity, dict) else None
+            if (
+                not isinstance(token, str)
+                or not token.strip()
+                or token != token.strip()
+            ):
+                raise ValueError(
+                    "selected animal sample identity is missing or invalid"
+                )
+            if token in lookup:
+                raise ValueError("selected animal sample identity is duplicated")
+            lookup[token] = row
+            owners[token] = species[slug]
+    return lookup, owners
+
+
+def require_selected_sample_owners(
+    localities: list[dict[str, object]], owners: Mapping[str, str]
+) -> None:
+    """Refuse missing or cross-species identities before fallback projection."""
+    for locality in localities:
+        species = locality.get("species_latin_name")
+        ids = locality.get("sample_record_ids")
+        if not isinstance(species, str) or not isinstance(ids, list) or not ids:
+            raise ValueError("selected animal locality ownership is missing")
+        for token in ids:
+            if not isinstance(token, str) or owners.get(token) != species:
+                raise ValueError("selected animal sample ownership is unresolved")
 
 
 def _as_mapping(value: object) -> Mapping[str, object]:
