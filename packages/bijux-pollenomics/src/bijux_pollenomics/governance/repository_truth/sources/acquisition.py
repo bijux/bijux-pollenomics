@@ -90,7 +90,7 @@ def build_repository_source_acquisition_queue(
     for surface in counts["zero_collection_summary_surfaces"]:
         rows.append(
             {
-                "queue_key": f"{surface}_collection_summary_review",
+                "queue_key": f"{surface}_collection_summary_repair",
                 "source_family": surface_to_source.get(surface, "source_collection"),
                 "priority": "medium",
                 "current_gap": f"collection summary reports `{surface}` as zero",

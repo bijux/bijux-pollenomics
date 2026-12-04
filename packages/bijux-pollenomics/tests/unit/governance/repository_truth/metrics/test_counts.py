@@ -71,7 +71,7 @@ def test_valid_collection_summary_retains_zero_reporting(tmp_path: Path) -> None
     row = next(
         row
         for row in cast(Any, queue["rows"])
-        if row["queue_key"] == "neotoma_point_count_collection_summary_review"
+        if row["queue_key"] == "neotoma_point_count_collection_summary_repair"
     )
     assert (
         row["current_gap"] == "collection summary reports `neotoma_point_count` as zero"
