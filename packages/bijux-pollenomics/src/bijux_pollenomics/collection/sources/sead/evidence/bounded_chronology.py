@@ -11,7 +11,10 @@ from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
 )
 
 from .claims import build_sead_chronology_claim_bundle_from_snapshot
-from .normalization.chronology_claims import CHRONOLOGY_CLAIM_SPECS
+from .normalization.chronology_claims import (
+    CHRONOLOGY_CLAIM_SPECS,
+    normalize_sead_chronology_claims,
+)
 
 
 def build_bounded_chronology_product(
@@ -60,6 +63,7 @@ def _validate_claims(bundle: dict[str, object]) -> None:
     if not isinstance(rows, list) or type(count) is not int or count != len(rows):
         raise ValueError("SEAD bounded chronology claim count is inconsistent")
     types = {kind: table for _, kind, _, table in CHRONOLOGY_CLAIM_SPECS}
+    row_keys = {kind: row_key for row_key, kind, _, _ in CHRONOLOGY_CLAIM_SPECS}
     identities: set[str] = set()
     counters: dict[str, Counter[str]] = {
         field: Counter()
@@ -127,6 +131,50 @@ def _validate_claims(bundle: dict[str, object]) -> None:
             raise ValueError("SEAD bounded chronology reasons are invalid")
         if ("chronology_not_comparable" in codes) != (status != "comparable"):
             raise ValueError("SEAD bounded chronology reason does not match status")
+        source_row = row.get("source_age_value")
+        if not isinstance(source_row, dict):
+            raise ValueError("SEAD bounded chronology source age is missing")
+        rebuilt = normalize_sead_chronology_claims(
+            [
+                {
+                    "site_id": row.get("source_site_id"),
+                    "site_uuid": row.get("site_uuid"),
+                    row_keys[kind]: [source_row],
+                }
+            ],
+            provenance_record_id="bounded-product-validation",
+            build_id="bounded-product-validation",
+            bounded=True,
+        )
+        if len(rebuilt) != 1 or any(
+            row.get(field) != rebuilt[0].get(field)
+            for field in (
+                "source_age_type",
+                "source_age_unit",
+                "calibration_status",
+                "younger_bp",
+                "older_bp",
+                "comparability_status",
+                "chronology_eligibility",
+                "publication_role",
+                "reason_codes",
+                "transformation_id",
+                "propagation_eligibility",
+                "propagation_reason_codes",
+                "selection_status",
+                "selection_rule_version",
+                "analysis_entity_id",
+                "analysis_value_id",
+                "dataset_id",
+                "sample_group_id",
+                "physical_sample_id",
+                "source_native_record_id",
+                "original_interval_orientation",
+            )
+        ):
+            raise ValueError(
+                "SEAD bounded chronology claim differs from source-age policy"
+            )
         if status == "comparable":
             younger, older = row.get("younger_bp"), row.get("older_bp")
             if (

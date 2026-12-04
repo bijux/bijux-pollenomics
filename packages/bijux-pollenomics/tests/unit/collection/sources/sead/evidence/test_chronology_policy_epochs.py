@@ -1,5 +1,6 @@
 """Chronology policy epochs cannot silently share the same bundle identity."""
 
+from collections import Counter
 from copy import deepcopy
 import hashlib
 import json
@@ -116,6 +117,34 @@ def test_rehashed_inconsistent_claims_are_refused(corruption: str) -> None:
         rows[0]["chronology_eligibility"] = "unknown"
     manifest = deepcopy(manifest)
     manifest["claim_count"] = bundle["claim_count"]
+    manifest["claim_bundle_sha256"] = hashlib.sha256(
+        json.dumps(
+            bundle,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    with pytest.raises(ValueError):
+        validate_bounded_chronology_product(manifest, bundle)
+
+
+@pytest.mark.parametrize("corruption", ["interval", "eligibility", "propagation"])
+def test_rehashed_semantic_disagreement_is_refused(corruption: str) -> None:
+    manifest, bundle = build_bounded_chronology_product(_snapshot(_tables()))
+    rows = cast(list[dict[str, object]], bundle["claims"])
+    row = next(item for item in rows if item["chronology_eligibility"] == "eligible")
+    if corruption == "interval":
+        row.update(younger_bp=1, older_bp=2)
+    elif corruption == "eligibility":
+        row["chronology_eligibility"] = "refused"
+        bundle["chronology_eligibility_counts"] = dict(
+            Counter(item["chronology_eligibility"] for item in rows)
+        )
+    else:
+        row["propagation_eligibility"] = "eligible"
+        row["propagation_reason_codes"] = []
     manifest["claim_bundle_sha256"] = hashlib.sha256(
         json.dumps(
             bundle,
