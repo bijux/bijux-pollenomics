@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#686](https://github.com/bijux/bijux-pollenomics/pull/686) — REVEALS coefficient arithmetic
+
+Check unequal supplied deposition coefficients with rational controls.
+
 ### [#685](https://github.com/bijux/bijux-pollenomics/pull/685) — Workspace dependency audit coverage
 
 Refuse undeclared distributions and incomplete or ambiguous source identities.
