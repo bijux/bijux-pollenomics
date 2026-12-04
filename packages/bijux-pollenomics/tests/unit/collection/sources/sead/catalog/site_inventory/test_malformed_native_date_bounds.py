@@ -102,6 +102,15 @@ def test_source_bounds_reach_inventory_and_claim_without_false_point(
     )
     admitted_claim = next(item for item in admitted if item["claim_type"] == claim_type)
     assert admitted_claim["chronology_eligibility"] == claim["chronology_eligibility"]
+    for projected_claim in (claim, admitted_claim):
+        if native is None:
+            assert "invalid_native_interval" not in projected_claim["reason_codes"]
+        else:
+            assert "invalid_native_interval" in projected_claim["reason_codes"]
+            assert (
+                "missing_or_invalid_canonical_interval"
+                not in projected_claim["reason_codes"]
+            )
 
 
 @pytest.mark.parametrize("qualifier", ["from", "efter", "före", "unknown"])
@@ -154,9 +163,8 @@ def test_qualified_one_sided_source_is_context_not_a_point(qualifier: str) -> No
     admitted = _claims(
         build_sead_chronology_claim_bundle_from_snapshot(_snapshot(tables))
     )
-    assert (
-        next(item for item in admitted if item["claim_type"] == "dating_range")[
-            "chronology_eligibility"
-        ]
-        == "refused"
+    admitted_claim = next(
+        item for item in admitted if item["claim_type"] == "dating_range"
     )
+    assert admitted_claim["chronology_eligibility"] == "refused"
+    assert "qualified_one_sided_interval" in admitted_claim["reason_codes"]

@@ -149,6 +149,19 @@ def sead_claim_age_policy(
             reason_code="negative_bp",
             transformation_id=transformation_id,
         )
+    if any(
+        source_row.get(field) is not None
+        and parse_optional_int(source_row.get(field)) is None
+        for field in source_fields
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="refused",
+            reason_code="invalid_native_interval",
+            transformation_id=transformation_id,
+        )
     if interval is None:
         return non_comparable_age_policy(
             source_age_type=source_age_type,
@@ -165,18 +178,6 @@ def sead_claim_age_policy(
             "low_value": source_row.get(source_fields[0]),
             "high_value": source_row.get(source_fields[1]),
         }
-        if any(
-            value is not None and parse_optional_int(value) is None
-            for value in native_bounds.values()
-        ):
-            return non_comparable_age_policy(
-                source_age_type=source_age_type,
-                source_age_unit=source_age_unit,
-                calibration_status=calibration_status,
-                comparability_status="refused",
-                reason_code="invalid_native_interval",
-                transformation_id=transformation_id,
-            )
         native_interval = sead_dating_interval(native_bounds, age_type=source_age_type)
         if native_interval != interval:
             return non_comparable_age_policy(
