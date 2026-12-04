@@ -120,6 +120,12 @@ class SourceNodeDerivationResult:
         if digest(content) != self.result_digest:
             raise ValueError("source chronology result digest differs")
 
+    def validate_for_publication(self) -> None:
+        """Refuse policy epochs without a verified publication contract."""
+        if self.context.producer_version != NODE_PRODUCER_VERSION:
+            raise ValueError("source chronology policy is in-memory-only")
+        self.validate_integrity()
+
     def as_dict(self) -> dict[str, object]:
         return {
             "context": self.context.as_dict(),

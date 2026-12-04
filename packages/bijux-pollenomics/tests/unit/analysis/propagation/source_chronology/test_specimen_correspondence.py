@@ -105,14 +105,26 @@ def test_matching_source_null_remains_non_pollen() -> None:
     assert result.admission_refusals[0].reason_code == "non_pollen_observation"
 
 
-def test_policy_identity_and_publication_use_same_epoch() -> None:
+def test_policy_identity_and_publication_use_same_epoch(tmp_path: Path) -> None:
     rows = source_rows()
     result = _derive_v5(rows)
     assert result.context.config_digest != SOURCE_NODE_CONFIG_DIGEST
-    document = json.loads(_payloads(result)["chronology_nodes.json"])
-    assert document["config"]["schema_version"] == "neotoma-source-chronology-config.v5"
-    assert document["config_digest"] == result.context.config_digest
-    assert document["producer_version"] == result.context.producer_version
+    config = constants.source_node_config_payload(
+        producer_version=result.context.producer_version
+    )
+    assert config["schema_version"] == "neotoma-source-chronology-config.v5"
+    assert result.context.config_digest == constants.SPECIMEN_SOURCE_NODE_CONFIG_DIGEST
+    with pytest.raises(ValueError, match="in-memory-only"):
+        _payloads(result)
+    with pytest.raises(ValueError, match="in-memory-only"):
+        materialize_source_chronology_nodes(
+            result, output_root=tmp_path / "v5", allowed_output_parent=tmp_path
+        )
+    assert not (tmp_path / "v5").exists()
+    with pytest.raises(ValueError, match="in-memory-only"):
+        build_source_chronology_atlas_projection(
+            result, detail_record_ids={"neotoma:site:site-SE"}
+        )
     with pytest.raises(ValueError):
         SourceNodeContext(
             config_digest=SOURCE_NODE_CONFIG_DIGEST,
@@ -228,10 +240,47 @@ def test_materialization_refuses_v4_nodes_relabelled_as_v5(
 
 
 def test_materialization_refuses_changed_result_digest(tmp_path: Path) -> None:
-    result = replace(_derive_v5(source_rows()), result_digest="0" * 64)
+    result = replace(derive(source_rows()), result_digest="0" * 64)
     destination = tmp_path / "unpublished"
     with pytest.raises(ValueError):
         materialize_source_chronology_nodes(
             result, output_root=destination, allowed_output_parent=tmp_path
         )
     assert not destination.exists()
+
+
+def test_refusal_only_relabel_cannot_publish_as_v5(tmp_path: Path) -> None:
+    rows = source_rows()
+    rows["observations"][0].update(
+        source_element="charcoal",
+        source_element_type="charcoal",
+        source_payload={
+            "value": 3,
+            "units": "NISP",
+            "element": "pollen",
+            "elementtype": "pollen",
+        },
+    )
+    old = derive(rows)
+    current = _derive_v5(rows)
+    assert not old.nodes and not current.nodes
+    assert old.admission_refusals[0].reason_code == "non_pollen_observation"
+    assert current.admission_refusals[0].reason_code == "inconsistent_source_projection"
+    forged = replace(old, context=current.context)
+    content = forged.as_dict()
+    del content["result_digest"]
+    forged = replace(forged, result_digest=digest(content))
+    atlas = build_source_chronology_atlas_projection(old, detail_record_ids=set())
+    for result in (forged, current):
+        destination = tmp_path / result.result_digest
+        with pytest.raises(ValueError, match="in-memory-only"):
+            materialize_source_chronology_nodes(
+                result, output_root=destination, allowed_output_parent=tmp_path
+            )
+        assert not destination.exists()
+        with pytest.raises(ValueError, match="in-memory-only"):
+            build_source_chronology_atlas_projection(result, detail_record_ids=set())
+        with pytest.raises(ValueError, match="in-memory-only"):
+            validate_source_chronology_atlas_projection(
+                result, atlas, detail_record_ids=set()
+            )

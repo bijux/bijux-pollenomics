@@ -35,6 +35,9 @@ def derive_neotoma_source_chronology_nodes(
     Nodes group stable observation evidence at sample-presence, literal source-code,
     and exact source-taxon levels. They are not reviewed pollen-sum events,
     ecological classifications, or propagation candidates.
+
+    The specimen-correspondence policy is in-memory-only until a verified
+    source and execution contract supports publication.
     """
     observation_rows, duplicate_ids, duplicate_row_count = observation_index(
         observations

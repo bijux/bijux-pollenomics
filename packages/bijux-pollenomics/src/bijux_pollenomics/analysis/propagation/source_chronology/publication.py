@@ -18,7 +18,7 @@ from .models import SourceNodeDerivationResult, SourceNodeMaterializationResult
 
 
 def _payloads(result: SourceNodeDerivationResult) -> dict[str, bytes]:
-    result.validate_integrity()
+    result.validate_for_publication()
     identity = {
         "source_snapshot_id": result.context.source_snapshot_id,
         "build_id": result.context.build_id,
@@ -69,7 +69,7 @@ def materialize_source_chronology_nodes(
     output_root: Path,
     allowed_output_parent: Path,
 ) -> SourceNodeMaterializationResult:
-    """Atomically publish nodes and exact refusal/accounting partitions."""
+    """Publish supported nodes; specimen-correspondence results remain in memory."""
     output_root = Path(output_root)
     allowed_output_parent = Path(allowed_output_parent)
     _validate_output_location(output_root, allowed_output_parent)
