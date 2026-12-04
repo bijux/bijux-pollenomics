@@ -124,7 +124,11 @@ class SourceNodeDerivationResult:
             raise ValueError("source chronology result digest differs")
 
     def validate_for_publication(self) -> None:
-        """Refuse policy epochs without a verified publication contract."""
+        """Allow v4 after internal checks; callers own source and execution custody.
+
+        A matching context and digest do not prove which policy produced the
+        result. Stricter policy epochs remain in-memory-only.
+        """
         if self.context.producer_version != NODE_PRODUCER_VERSION:
             raise ValueError("source chronology policy is in-memory-only")
         self.validate_integrity()
