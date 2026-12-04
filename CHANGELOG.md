@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#693](https://github.com/bijux/bijux-pollenomics/pull/693) — Literal distribution import audit
+
+Check static import directions and declared wheel package roots across the workspace.
+
 ### [#692](https://github.com/bijux/bijux-pollenomics/pull/692) — Swedish matched landscape sensitivity
 
 Explain cell-level and leave-one-out sensitivity of modeled landscape changes.

@@ -129,3 +129,266 @@ def test_explicit_package_attribute_is_not_redirected_to_a_same_named_file(
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
+
+
+def test_forbidden_distribution_import_is_reported_without_a_cycle(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture import dependencies
+
+    audit = getattr(dependencies, "find_forbidden_distribution_imports", None)
+    assert callable(audit), "distribution import boundary audit is missing"
+    source = _workspace_fixture(tmp_path)
+    host = source / "packages/bijux-pollenomics/src/bijux_pollenomics"
+    _write(host / "unsafe.py", "def load():\n    import bijux_pollenomics_lra.api\n")
+    assert find_package_import_cycles(host) == ()
+    violations = audit(source)
+    assert len(violations) == 1
+    assert violations[0].importer == "bijux_pollenomics.unsafe"
+    assert violations[0].importee == "bijux_pollenomics_lra.api"
+    assert violations[0].line == 2
+
+
+def _workspace_fixture(root: Path) -> Path:
+    from bijux_pollenomics.architecture.workspace_metadata import workspace_ownerships
+
+    (root / "pyproject.toml").write_bytes(
+        (REPOSITORY_ROOT / "pyproject.toml").read_bytes()
+    )
+    for item in workspace_ownerships():
+        name, module = item["distribution_name"], item["owner_package"]
+        package = root / "packages" / name
+        package.mkdir(parents=True)
+        (package / "pyproject.toml").write_bytes(
+            (REPOSITORY_ROOT / "packages" / name / "pyproject.toml").read_bytes()
+        )
+        _write(package / "src" / module / "__init__.py", "")
+    return root
+
+
+@pytest.mark.parametrize(
+    "owner,target",
+    [
+        ("bijux-pollenomics", "bijux_pollenomics_dev"),
+        ("bijux-pollenomics", "bijux_pollenomics_lra"),
+        ("bijux-pollenomics", "pollenomics"),
+        ("bijux-pollenomics-lra", "bijux_pollenomics"),
+        ("bijux-pollenomics-lra", "bijux_pollenomics_dev"),
+        ("bijux-pollenomics-lra", "pollenomics"),
+        ("pollenomics", "bijux_pollenomics_dev"),
+        ("pollenomics", "bijux_pollenomics_lra"),
+        ("bijux-pollenomics-dev", "pollenomics"),
+    ],
+)
+def test_distribution_audit_rejects_forbidden_static_edges(
+    tmp_path: Path, owner: str, target: str
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    module = owner.replace("-", "_")
+    _write(
+        root / "packages" / owner / "src" / module / "edges.py",
+        f"if False:\n    from {target}.inner import member\n",
+    )
+    violations = find_forbidden_distribution_imports(root)
+    assert len(violations) == 1
+    assert violations[0].source_distribution == owner
+    assert violations[0].importee == target + ".inner"
+    assert violations[0].line == 2
+
+
+def test_distribution_audit_accepts_declared_edges_and_ignores_dynamic_imports(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    _write(
+        root / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/edges.py",
+        "import bijux_pollenomics, bijux_pollenomics_lra.api\n",
+    )
+    _write(
+        root / "packages/pollenomics/src/pollenomics/edges.py",
+        "from bijux_pollenomics import architecture\n",
+    )
+    _write(
+        root / "packages/bijux-pollenomics/src/bijux_pollenomics/edges.py",
+        "__import__('bijux_pollenomics_lra')\n",
+    )
+    assert find_forbidden_distribution_imports(root) == ()
+
+
+def test_checkout_obeys_distribution_import_boundaries() -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    assert find_forbidden_distribution_imports(REPOSITORY_ROOT) == ()
+
+
+def test_distribution_audit_identifies_multiple_import_targets_and_type_guards(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    _write(
+        root / "packages/bijux-pollenomics/src/bijux_pollenomics/edges.py",
+        "from typing import TYPE_CHECKING\n"
+        "if TYPE_CHECKING:\n"
+        "    import pathlib, bijux_pollenomics_lra.api as engine, pollenomics\n",
+    )
+    observed = find_forbidden_distribution_imports(root)
+    assert [(item.importee, item.line) for item in observed] == [
+        ("bijux_pollenomics_lra.api", 3),
+        ("pollenomics", 3),
+    ]
+    assert all(
+        item.source_path.endswith("bijux_pollenomics/edges.py") for item in observed
+    )
+
+
+def test_distribution_audit_refuses_symbolic_source_directory(tmp_path: Path) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    owner = root / "packages/bijux-pollenomics/src/bijux_pollenomics"
+    outside = root / "outside"
+    outside.mkdir()
+    (outside / "edge.py").write_text("import bijux_pollenomics_lra\n")
+    (owner / "alias").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="symbolic source directory"):
+        find_forbidden_distribution_imports(root)
+
+
+def test_distribution_audit_refuses_undeclared_alias_host_dependency(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    project = root / "packages/pollenomics/pyproject.toml"
+    content = project.read_text()
+    dependency = '    "bijux-pollenomics>=0.1.5,<1.0",\n'
+    assert dependency in content
+    project.write_text(content.replace(dependency, "", 1))
+    with pytest.raises(ValueError, match="alias dependencies"):
+        find_forbidden_distribution_imports(root)
+
+
+def test_distribution_audit_detects_from_root_import(tmp_path: Path) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    _write(
+        root / "packages/bijux-pollenomics/src/bijux_pollenomics/edges.py",
+        "from bijux_pollenomics_lra import api\n",
+    )
+    violations = find_forbidden_distribution_imports(root)
+    assert [(item.importee, item.line) for item in violations] == [
+        ("bijux_pollenomics_lra", 1)
+    ]
+
+
+def test_distribution_audit_refuses_symbolic_or_unparseable_source(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    owner = root / "packages/bijux-pollenomics/src/bijux_pollenomics"
+    outside = root / "external.py"
+    outside.write_text("import bijux_pollenomics_lra\n")
+    edge = owner / "edge.py"
+    edge.symlink_to(outside)
+    with pytest.raises(ValueError, match="symbolic"):
+        find_forbidden_distribution_imports(root)
+    edge.unlink()
+    edge.write_text("def invalid(:\n")
+    with pytest.raises(SyntaxError, match="invalid syntax"):
+        find_forbidden_distribution_imports(root)
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "",
+        "packages = []",
+        'packages = ["src/bijux_pollenomics", "src/bijux_pollenomics"]',
+        'packages = ["src/bijux_pollenomics", "src/pollenomics"]',
+    ],
+)
+def test_distribution_audit_refuses_invalid_wheel_import_roots(
+    tmp_path: Path, replacement: str
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    project = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = project.read_text()
+    original = 'packages = ["src/bijux_pollenomics"]'
+    assert original in text
+    project.write_text(text.replace(original, replacement))
+    with pytest.raises(ValueError, match="wheel import roots"):
+        find_forbidden_distribution_imports(root)
+
+
+def test_distribution_audit_refuses_missing_source_root(tmp_path: Path) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    init = root / "packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py"
+    init.unlink()
+    with pytest.raises(ValueError, match="bijux_pollenomics/__init__.py"):
+        find_forbidden_distribution_imports(root)
+
+
+def test_distribution_audit_refuses_unrecognized_wheel_configuration(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    project = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = project.read_text()
+    section = "[tool.hatch.build.targets.wheel]"
+    assert section in text
+    project.write_text(text.replace(section, "[tool.hatch.build.targets.other]"))
+    with pytest.raises(ValueError, match="wheel import roots.*bijux-pollenomics"):
+        find_forbidden_distribution_imports(root)
+
+
+def test_distribution_audit_refuses_duplicate_declared_owner(tmp_path: Path) -> None:
+    from bijux_pollenomics.architecture.dependencies import (
+        find_forbidden_distribution_imports,
+    )
+
+    root = _workspace_fixture(tmp_path)
+    project = root / "pyproject.toml"
+    text = project.read_text()
+    original = '    "pollenomics",\n'
+    assert original in text
+    project.write_text(text.replace(original, '    "bijux-pollenomics",\n', 1))
+    with pytest.raises(ValueError, match="duplicate workspace distribution"):
+        find_forbidden_distribution_imports(root)
