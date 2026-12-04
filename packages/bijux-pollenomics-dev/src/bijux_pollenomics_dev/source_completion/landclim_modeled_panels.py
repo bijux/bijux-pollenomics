@@ -7,21 +7,19 @@ from collections import defaultdict
 import csv
 import hashlib
 import json
-import sys
 from pathlib import Path
+import sys
 from typing import Any, cast
 
 from bijux_pollenomics.reporting.context.polygons import build_external_polygon_layer
 from bijux_pollenomics.reporting.modeled_context import build_modeled_context_manifest
-from bijux_pollenomics.reporting.modeled_context.publication_projection import (
-    project_modeled_context_layers,
-)
-from bijux_pollenomics.reporting.modeled_context.contracts import (
-    PANGAEA_ZERO_MASS_PUBLICATION_POSTURE,
-)
 from bijux_pollenomics.reporting.modeled_context.contracts import (
     PANGAEA_COUNTRY_CELL_COUNTS,
     PANGAEA_DATASET_DOI,
+    PANGAEA_ZERO_MASS_PUBLICATION_POSTURE,
+)
+from bijux_pollenomics.reporting.modeled_context.publication_projection import (
+    project_modeled_context_layers,
 )
 
 SOURCE = Path("data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson")
