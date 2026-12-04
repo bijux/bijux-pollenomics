@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#694](https://github.com/bijux/bijux-pollenomics/pull/694) — Multisite bootstrap variance precision
+
+Characterize cancellation in historical multisite bootstrap variance.
+
 ### [#693](https://github.com/bijux/bijux-pollenomics/pull/693) — Literal distribution import audit
 
 Check static import directions and declared wheel package roots across the workspace.
