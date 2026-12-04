@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 from pathlib import Path
@@ -141,12 +142,109 @@ def _render_row(*, count: int = 2, band: int = 0) -> dict[str, Any]:
         "younger_bp": 0,
         "older_bp": 100,
         "count": count,
+        "grid_ids": [f"grid-{i}" for i in range(max(0, count))],
         "band_count": 5,
         "band_index": band,
         "policy": "high_quality",
         "weighting": "area",
         "metrics": metrics,
     }
+
+
+def test_fixed_recent_rejects_equal_count_grid_swap(series: dict[str, Any]) -> None:
+    first = _render_row()
+    first["policy"] = "fixed_recent"
+    second = _render_row()
+    second.update(policy="fixed_recent", younger_bp=100, older_bp=200)
+    second["grid_ids"] = ["grid-0", "different-grid"]
+    with pytest.raises(ValueError, match="[Ff]ixed.*grid"):
+        series["preflight_plot_rows"]([first, second], ("cereals",))
+
+
+@pytest.mark.parametrize(
+    "ids",
+    [None, "grid-0", ["grid-0", "grid-0"], ["grid-0"], ["grid-0", 1], ["grid-0", ""]],
+)
+def test_preflight_rejects_invalid_grid_identity_count(
+    series: dict[str, Any], ids: Any
+) -> None:
+    sample = _render_row()
+    sample["grid_ids"] = ids
+    with pytest.raises(ValueError, match="grid"):
+        series["preflight_plot_rows"]([sample], ())
+
+
+def test_fixed_recent_allows_missing_windows_and_empty_fixed_cohort(
+    series: dict[str, Any],
+) -> None:
+    first = _render_row(count=0)
+    first["policy"] = "fixed_recent"
+    second = _render_row(count=0)
+    second.update(policy="fixed_recent", younger_bp=200, older_bp=300)
+    series["preflight_plot_rows"]([first, second], ())
+
+
+def test_fixed_recent_rejects_nonempty_outside_recent_windows(
+    series: dict[str, Any],
+) -> None:
+    sample = _render_row()
+    sample.update(policy="fixed_recent", younger_bp=3200, older_bp=3700)
+    with pytest.raises(ValueError, match="[Ff]ixed.*grid"):
+        series["preflight_plot_rows"]([sample], ())
+
+
+def test_available_policy_allows_grids_to_change(series: dict[str, Any]) -> None:
+    first = _render_row()
+    first["policy"] = "available"
+    second = _render_row()
+    second.update(policy="available", younger_bp=100, older_bp=200)
+    second["grid_ids"] = ["grid-0", "different-grid"]
+    series["preflight_plot_rows"]([first, second], ("cereals",))
+
+
+def test_fixed_recent_grids_match_across_weightings(series: dict[str, Any]) -> None:
+    area = _render_row()
+    area["policy"] = "fixed_recent"
+    equal = _render_row()
+    equal.update(policy="fixed_recent", weighting="equal")
+    equal["grid_ids"] = ["grid-0", "different-grid"]
+    with pytest.raises(ValueError, match="[Ff]ixed.*grid"):
+        series["preflight_plot_rows"]([area, equal], ())
+
+
+def test_count_only_preflight_rejects_duplicate_windows(series: dict[str, Any]) -> None:
+    first = _render_row()
+    second = _render_row()
+    with pytest.raises(ValueError, match="[Dd]uplicate.*window"):
+        series["preflight_plot_rows"]([first, second], ())
+
+
+@pytest.mark.parametrize(
+    "relative", ["trajectories.csv", "agricultural-indicators/trajectories.csv"]
+)
+def test_retained_cohorts_pass_identity_preflight(
+    series: dict[str, Any], relative: str
+) -> None:
+    report = (
+        Path(__file__).resolve().parents[5]
+        / "reports/science/swedish-landscape-history"
+    )
+    with (report / relative).open(newline="") as source:
+        raw = list(csv.DictReader(source))
+    rows = []
+    for r in raw:
+        item: dict[str, Any] = {
+            key: int(r[key])
+            for key in ("count", "band_count", "band_index", "younger_bp", "older_bp")
+        }
+        item.update(
+            policy=r["policy"],
+            weighting=r["weighting"],
+            grid_ids=json.loads(r["grid_ids"]),
+        )
+        rows.append(item)
+    assert len(rows) == 2250
+    series["preflight_plot_rows"](rows, ())
 
 
 @pytest.mark.parametrize(
