@@ -1127,6 +1127,71 @@ def _without_runtime_additions(current: bytes) -> bytes | None:
         return None
 
 
+_CURRENT_PANEL_PROFILE_PATH = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/atlas_browser/modeled_panel_candidate.py"
+_CURRENT_PANEL_PROFILE_SHA256 = (
+    "94312b2ab8a1c85418f4dac2c2d31feacb1708034696030e6c80ed0757c89c6e"
+)
+_CURRENT_PANEL_BASE_SHA256 = (
+    "d136fb43810d5c1ab42cc356de240470ea8cd48bdac0e9f0f2910853d1d676aa"
+)
+_CURRENT_PANEL_PROFILE_SPANS = (
+    (b"", b"from copy import deepcopy\n"),
+    (b"", b"import math\n"),
+    (
+        b"",
+        b"from bijux_pollenomics.reporting.modeled_context.metric_families import (\n    PANGAEA_METRIC_KEYS,\n)\n",
+    ),
+    (
+        b"",
+        b'_CURRENT_ZERO_MASS_IDS = (\n    "937075:1038:350-700-bp",\n    "937075:1336:350-700-bp",\n    "937075:1091:700-1200-bp",\n    "937075:1344:5200-5700-bp",\n    "937075:1295:6200-6700-bp",\n)\n\n\ndef _index_modeled_source(source: dict[str, Any]) -> dict[str, dict[str, Any]]:\n    """Refuse duplicate modeled identities before retaining any source row."""\n    indexed: dict[str, dict[str, Any]] = {}\n    for feature in source["features"]:\n        properties = feature["properties"]\n        if properties.get("dataset_id") != "937075":\n            continue\n        key = properties["record_id"]\n        if not isinstance(key, str) or not key:\n            raise ValueError("invalid modeled source identity")\n        if key in indexed:\n            raise ValueError("duplicate modeled source identity")\n        indexed[key] = feature\n    return indexed\n\n\ndef _require_current_source_population(\n    indexed: dict[str, dict[str, Any]], retained: list[dict[str, Any]]\n) -> None:\n    """Require exact modeled source and retained identity populations."""\n    keys = [feature["properties"]["record_id"] for feature in retained]\n    if len(keys) != len(set(keys)) or set(indexed) != set(keys):\n        raise ValueError("current modeled source population differs from retained")\n\n\ndef _validate_current_projection(\n    raw: list[dict[str, Any]],\n    current: list[dict[str, Any]],\n    retained: list[dict[str, Any]],\n) -> list[str]:\n    """Reverse only five named zero-mass presentations to compare retained records."""\n    originals = {feature["properties"]["record_id"]: feature for feature in raw}\n    if len(originals) != len(raw):\n        raise ValueError("duplicate raw source record")\n    restored = deepcopy(current)\n    changed = []\n    for feature in restored:\n        properties = feature["properties"]\n        key = properties["record_id"]\n        if (\n            properties.get("publication_value_posture")\n            != "invalid_zero_mass_replaced_with_null"\n        ):\n            continue\n        if key not in _CURRENT_ZERO_MASS_IDS or key not in originals:\n            raise ValueError("unexpected zero-mass disposition")\n        original_values = originals[key]["properties"]["reconstruction_values"]\n        original_errors = originals[key]["properties"]["standard_errors"]\n        if (\n            set(original_values) != set(PANGAEA_METRIC_KEYS)\n            or set(original_errors) != set(PANGAEA_METRIC_KEYS)\n            or any(\n                type(value) not in (int, float) or value != 0\n                for value in original_values.values()\n            )\n            or any(\n                type(value) not in (int, float) or not math.isfinite(value) or value < 0\n                for value in original_errors.values()\n            )\n        ):\n            raise ValueError("zero-mass source values or errors differ")\n        for field in ("reconstruction_values", "standard_errors"):\n            values = properties[field]\n            if (\n                not isinstance(values, dict)\n                or set(values) != set(originals[key]["properties"][field])\n                or any(value is not None for value in values.values())\n            ):\n                raise ValueError(\n                    "zero-mass values are not withheld with the exact source axis"\n                )\n            properties[field] = deepcopy(originals[key]["properties"][field])\n        del properties["publication_value_posture"]\n        changed.append(key)\n    if len(changed) != len(_CURRENT_ZERO_MASS_IDS) or set(changed) != set(\n        _CURRENT_ZERO_MASS_IDS\n    ):\n        raise ValueError("zero-mass disposition identities differ")\n    if record_digest(restored) != record_digest(retained):\n        raise ValueError(\n            "current projection differs beyond retained zero-mass dispositions"\n        )\n    return list(_CURRENT_ZERO_MASS_IDS)\n\n\n',
+    ),
+    (
+        b"    repository: Path, destination: Path\n",
+        b"    repository: Path, destination: Path, *, current_projection: bool = False\n",
+    ),
+    (
+        b'    source_by_id = {\n        feature["properties"]["record_id"]: feature\n        for feature in json.loads(normalized_bytes)["features"]\n        if feature["properties"]["dataset_id"] == "937075"\n    }\n',
+        b'    normalized = json.loads(normalized_bytes)\n    source_by_id = (\n        _index_modeled_source(normalized)\n        if current_projection\n        else {\n            feature["properties"]["record_id"]: feature\n            for feature in normalized["features"]\n            if feature["properties"]["dataset_id"] == "937075"\n        }\n    )\n    if current_projection:\n        _require_current_source_population(source_by_id, retained_features)\n',
+    ),
+    (
+        b'    if record_digest(\n        cast(dict[str, Any], projected[0]["geojson"])["features"]\n    ) != record_digest(retained_features):\n',
+        b'    current_features = cast(dict[str, Any], projected[0]["geojson"])["features"]\n    if current_projection:\n        changed_ids = _validate_current_projection(\n            raw_features, current_features, retained_features\n        )\n    elif record_digest(current_features) != record_digest(retained_features):\n',
+    ),
+    (
+        b"        polygon_layers=projected,\n",
+        b"        polygon_layers=[layer] if current_projection else projected,\n",
+    ),
+    (
+        b"",
+        b'    if current_projection:\n        receipt["schema_version"] = "atlas-modeled-panel-current-projection.v1"\n        receipt["source_features_equal"] = False\n        receipt["current_projected_feature_sha256"] = record_digest(current_features)\n        receipt["retained_correspondence"] = (\n            "exact_after_reversing_named_zero_mass_projection_only"\n        )\n        receipt["zero_mass_record_ids"] = changed_ids\n        receipt["numerical_execution"] = (\n            "none; render current projection of retained modeled source records"\n        )\n',
+    ),
+    (b"", b'    parser.add_argument("--current-projection", action="store_true")\n'),
+    (
+        b"    result = generate_modeled_panel_candidate(args.repository, args.destination)\n",
+        b"    result = generate_modeled_panel_candidate(\n        args.repository, args.destination, current_projection=args.current_projection\n    )\n",
+    ),
+)
+
+
+def _without_current_panel_profile(name: str, current: bytes) -> bytes | None:
+    """Reverse the exact prospective panel profile without changing historical bytes."""
+    if name != _CURRENT_PANEL_PROFILE_PATH:
+        return current
+    digest = hashlib.sha256(current).hexdigest()
+    if digest == _CURRENT_PANEL_BASE_SHA256:
+        return current
+    if digest != _CURRENT_PANEL_PROFILE_SHA256:
+        return None
+    restored = current
+    for original, added in _CURRENT_PANEL_PROFILE_SPANS:
+        if restored.count(added) != 1:
+            return None
+        restored = restored.replace(added, original, 1)
+    if hashlib.sha256(restored).hexdigest() != _CURRENT_PANEL_BASE_SHA256:
+        return None
+    return restored
+
+
 def atlas_runtime_transport_extension_matches(
     name: str, captured: bytes, current: bytes
 ) -> bool:
@@ -1137,7 +1202,10 @@ def atlas_runtime_transport_extension_matches(
     size, digest, composition, spans = contract
     if len(captured) != size or hashlib.sha256(captured).hexdigest() != digest:
         return False
-    predecessor = without_index_transport_refinement(name, current)
+    predecessor = _without_current_panel_profile(name, current)
+    if predecessor is None:
+        return False
+    predecessor = without_index_transport_refinement(name, predecessor)
     if predecessor is None:
         return False
     predecessor = without_regional_product_refinement(name, predecessor)

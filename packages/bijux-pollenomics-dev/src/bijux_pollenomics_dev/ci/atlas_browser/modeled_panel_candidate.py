@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import csv
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -25,6 +27,9 @@ from bijux_pollenomics.reporting.map_document.static_assets.serialization import
 )
 from bijux_pollenomics.reporting.map_publication import resolve_map_scope_policy
 from bijux_pollenomics.reporting.modeled_context import build_modeled_context_manifest
+from bijux_pollenomics.reporting.modeled_context.metric_families import (
+    PANGAEA_METRIC_KEYS,
+)
 from bijux_pollenomics.reporting.modeled_context.publication_projection import (
     project_modeled_context_layers,
 )
@@ -53,8 +58,102 @@ def panel_rows(csv_bytes: bytes, report: dict[str, Any]) -> list[dict[str, str]]
     return rows
 
 
+_CURRENT_ZERO_MASS_IDS = (
+    "937075:1038:350-700-bp",
+    "937075:1336:350-700-bp",
+    "937075:1091:700-1200-bp",
+    "937075:1344:5200-5700-bp",
+    "937075:1295:6200-6700-bp",
+)
+
+
+def _index_modeled_source(source: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Refuse duplicate modeled identities before retaining any source row."""
+    indexed: dict[str, dict[str, Any]] = {}
+    for feature in source["features"]:
+        properties = feature["properties"]
+        if properties.get("dataset_id") != "937075":
+            continue
+        key = properties["record_id"]
+        if not isinstance(key, str) or not key:
+            raise ValueError("invalid modeled source identity")
+        if key in indexed:
+            raise ValueError("duplicate modeled source identity")
+        indexed[key] = feature
+    return indexed
+
+
+def _require_current_source_population(
+    indexed: dict[str, dict[str, Any]], retained: list[dict[str, Any]]
+) -> None:
+    """Require exact modeled source and retained identity populations."""
+    keys = [feature["properties"]["record_id"] for feature in retained]
+    if len(keys) != len(set(keys)) or set(indexed) != set(keys):
+        raise ValueError("current modeled source population differs from retained")
+
+
+def _validate_current_projection(
+    raw: list[dict[str, Any]],
+    current: list[dict[str, Any]],
+    retained: list[dict[str, Any]],
+) -> list[str]:
+    """Reverse only five named zero-mass presentations to compare retained records."""
+    originals = {feature["properties"]["record_id"]: feature for feature in raw}
+    if len(originals) != len(raw):
+        raise ValueError("duplicate raw source record")
+    restored = deepcopy(current)
+    changed = []
+    for feature in restored:
+        properties = feature["properties"]
+        key = properties["record_id"]
+        if (
+            properties.get("publication_value_posture")
+            != "invalid_zero_mass_replaced_with_null"
+        ):
+            continue
+        if key not in _CURRENT_ZERO_MASS_IDS or key not in originals:
+            raise ValueError("unexpected zero-mass disposition")
+        original_values = originals[key]["properties"]["reconstruction_values"]
+        original_errors = originals[key]["properties"]["standard_errors"]
+        if (
+            set(original_values) != set(PANGAEA_METRIC_KEYS)
+            or set(original_errors) != set(PANGAEA_METRIC_KEYS)
+            or any(
+                type(value) not in (int, float) or value != 0
+                for value in original_values.values()
+            )
+            or any(
+                type(value) not in (int, float) or not math.isfinite(value) or value < 0
+                for value in original_errors.values()
+            )
+        ):
+            raise ValueError("zero-mass source values or errors differ")
+        for field in ("reconstruction_values", "standard_errors"):
+            values = properties[field]
+            if (
+                not isinstance(values, dict)
+                or set(values) != set(originals[key]["properties"][field])
+                or any(value is not None for value in values.values())
+            ):
+                raise ValueError(
+                    "zero-mass values are not withheld with the exact source axis"
+                )
+            properties[field] = deepcopy(originals[key]["properties"][field])
+        del properties["publication_value_posture"]
+        changed.append(key)
+    if len(changed) != len(_CURRENT_ZERO_MASS_IDS) or set(changed) != set(
+        _CURRENT_ZERO_MASS_IDS
+    ):
+        raise ValueError("zero-mass disposition identities differ")
+    if record_digest(restored) != record_digest(retained):
+        raise ValueError(
+            "current projection differs beyond retained zero-mass dispositions"
+        )
+    return list(_CURRENT_ZERO_MASS_IDS)
+
+
 def generate_modeled_panel_candidate(
-    repository: Path, destination: Path
+    repository: Path, destination: Path, *, current_projection: bool = False
 ) -> dict[str, Any]:
     """Render a source-bound PANGAEA 937075 atlas for panel browser checks."""
     repository, destination = repository.resolve(), destination.resolve()
@@ -140,11 +239,18 @@ def generate_modeled_panel_candidate(
         )
         if feature["properties"]["dataset_id"] == "937075"
     ]
-    source_by_id = {
-        feature["properties"]["record_id"]: feature
-        for feature in json.loads(normalized_bytes)["features"]
-        if feature["properties"]["dataset_id"] == "937075"
-    }
+    normalized = json.loads(normalized_bytes)
+    source_by_id = (
+        _index_modeled_source(normalized)
+        if current_projection
+        else {
+            feature["properties"]["record_id"]: feature
+            for feature in normalized["features"]
+            if feature["properties"]["dataset_id"] == "937075"
+        }
+    )
+    if current_projection:
+        _require_current_source_population(source_by_id, retained_features)
     raw_features = [
         source_by_id[feature["properties"]["record_id"]]
         for feature in retained_features
@@ -159,9 +265,12 @@ def generate_modeled_panel_candidate(
         count=len(raw_features),
     )
     projected = project_modeled_context_layers([layer])
-    if record_digest(
-        cast(dict[str, Any], projected[0]["geojson"])["features"]
-    ) != record_digest(retained_features):
+    current_features = cast(dict[str, Any], projected[0]["geojson"])["features"]
+    if current_projection:
+        changed_ids = _validate_current_projection(
+            raw_features, current_features, retained_features
+        )
+    elif record_digest(current_features) != record_digest(retained_features):
         raise ValueError("source projection differs from retained published features")
     manifest = build_modeled_context_manifest([layer])
     if manifest.get("status") != "available" or len(retained_features) != 1875:
@@ -173,7 +282,7 @@ def generate_modeled_panel_candidate(
         slug="modeled-panel-source",
         version="retained-pangaea-panel-context",
         point_layers=[],
-        polygon_layers=projected,
+        polygon_layers=[layer] if current_projection else projected,
         scientific_signals=provenance["scientific_signals"],
     )
     policy = resolve_map_scope_policy(
@@ -222,6 +331,17 @@ def generate_modeled_panel_candidate(
         "scientific_admission": False,
         "numerical_execution": "none; render retained modeled source records only",
     }
+    if current_projection:
+        receipt["schema_version"] = "atlas-modeled-panel-current-projection.v1"
+        receipt["source_features_equal"] = False
+        receipt["current_projected_feature_sha256"] = record_digest(current_features)
+        receipt["retained_correspondence"] = (
+            "exact_after_reversing_named_zero_mass_projection_only"
+        )
+        receipt["zero_mass_record_ids"] = changed_ids
+        receipt["numerical_execution"] = (
+            "none; render current projection of retained modeled source records"
+        )
     (destination / "generation.json").write_text(
         json.dumps(receipt, indent=2, sort_keys=True) + "\n"
     )
@@ -233,8 +353,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--current-projection", action="store_true")
     args = parser.parse_args()
-    result = generate_modeled_panel_candidate(args.repository, args.destination)
+    result = generate_modeled_panel_candidate(
+        args.repository, args.destination, current_projection=args.current_projection
+    )
     print(
         json.dumps(
             {
