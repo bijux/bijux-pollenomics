@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#687](https://github.com/bijux/bijux-pollenomics/pull/687) — REVEALS peatland coefficient arithmetic
+
+Check synthetic peatland coefficients and individual cover with Decimal controls.
+
 ### [#686](https://github.com/bijux/bijux-pollenomics/pull/686) — REVEALS coefficient arithmetic
 
 Check unequal supplied deposition coefficients with rational controls.
