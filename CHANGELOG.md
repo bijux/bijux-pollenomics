@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#685](https://github.com/bijux/bijux-pollenomics/pull/685) — Workspace dependency audit coverage
+
+Refuse undeclared distributions and incomplete or ambiguous source identities.
+
 ### [#684](https://github.com/bijux/bijux-pollenomics/pull/684) — Neotoma source element mass
 
 Expose native element partitions within existing candidate-mass accounting.
