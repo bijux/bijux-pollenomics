@@ -57,6 +57,16 @@ def test_selected_report_is_not_a_legacy_report(tmp_path: Path) -> None:
     )
     assert result.scope_counts["domesticated_core"]["samples"] == 3
     assert result.scope_counts["wild_or_progenitor_context"]["samples"] == 2
+    account = result.atlas_locality_accounting
+    assert (
+        account["posture"] == "selected_atlas_first_decision_not_scientific_admission"
+    )
+    assert account["locality_occurrences"] == 549
+    assert account["atlas_emitted_rows"] == 167
+    assert account["projection_country"] == "Sweden"
+    assert account["country_projected_rows"] == 3
+    assert account["not_projected_to_country_rows"] == 164
+    assert sum(account["first_decision_counts"].values()) == 549
     assert (
         result.source_inventory["posture"]
         == "caller_declared_selected_point_inputs_only"

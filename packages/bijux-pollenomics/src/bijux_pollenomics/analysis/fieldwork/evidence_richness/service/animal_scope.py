@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+import json
 import math
 from pathlib import Path
+from typing import TypedDict
 
 from bijux_pollenomics.adna.domain.locality import (
     mapping_sample_chronologies,
     mapping_sample_intervals,
 )
+from bijux_pollenomics.adna.governance.atlas_candidates.accounting import (
+    ATLAS_LOCALITY_STAGES,
+    CapturedAtlasLocalityAccounting,
+)
 from bijux_pollenomics.adna.governance.atlas_candidates.point_inputs import (
+    AnimalPointInputs,
     capture_animal_point_inputs,
     use_animal_point_inputs,
 )
@@ -20,7 +28,7 @@ from bijux_pollenomics.reporting.adna.country_outputs.models import (
     CountryAnimalOutputBundle,
 )
 from bijux_pollenomics.reporting.adna.country_outputs.service import (
-    build_country_animal_output_bundle,
+    build_selected_country_animal_output_bundle,
 )
 
 from ..models import (
@@ -45,6 +53,85 @@ class SelectedAnimalScope:
     domestic: tuple[dict[str, object], ...]
     scope_counts: dict[str, dict[str, int]]
     source_inventory: dict[str, object]
+    atlas_locality_accounting: SelectedAtlasLocalitySummary
+
+
+class SelectedAtlasLocalitySummary(TypedDict):
+    """First decisions for selected global inputs, separate from country rows."""
+
+    posture: str
+    locality_occurrences: int
+    first_decision_counts: dict[str, int]
+    locality_source_counts: dict[str, int]
+    atlas_emitted_rows: int
+    projection_country: str
+    country_projected_rows: int
+    not_projected_to_country_rows: int
+
+
+def _summarize_atlas_localities(
+    accounting: CapturedAtlasLocalityAccounting,
+    country_bundle: CountryAnimalOutputBundle,
+    inputs: AnimalPointInputs,
+) -> SelectedAtlasLocalitySummary:
+    decisions = accounting.decisions
+    occurrences = [(row.species_slug, row.occurrence_index) for row in decisions]
+    expected_occurrences: set[tuple[str, int]] = set()
+    expected_sources: dict[str, str] = {}
+    for slug, files in inputs.buffers.items():
+        if files is None:
+            expected_sources[slug] = "species_absent"
+            continue
+        body = files["normalized/locality_summaries.json"]
+        if body is None:
+            expected_sources[slug] = "file_absent"
+            continue
+        payload = json.loads(body)
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("localities"), list
+        ):
+            raise ValueError("selected atlas locality source is malformed")
+        expected_sources[slug] = "present"
+        expected_occurrences.update(
+            (slug, i) for i in range(len(payload["localities"]))
+        )
+    atlas_ids = [row.evidence_row_id for row in accounting.rows]
+    admitted_ids = [row.evidence_row_id for row in decisions if row.stage == "admitted"]
+    country_ids = [row.get("evidence_row_id") for row in country_bundle.localities]
+    if (
+        len(occurrences) != len(set(occurrences))
+        or set(occurrences) != expected_occurrences
+        or dict(accounting.locality_sources) != expected_sources
+        or accounting.input_identity != inputs.identity()
+        or any(
+            type(row.occurrence_index) is not int
+            or row.occurrence_index < 0
+            or type(row.stage) is not str
+            or row.stage not in ATLAS_LOCALITY_STAGES
+            or (row.stage != "admitted" and row.evidence_row_id is not None)
+            for row in decisions
+        )
+        or len(atlas_ids) != len(set(atlas_ids))
+        or len(admitted_ids) != len(set(admitted_ids))
+        or set(atlas_ids) != set(admitted_ids)
+        or len(country_ids) != len(set(country_ids))
+        or not set(country_ids) <= set(atlas_ids)
+    ):
+        raise ValueError("selected atlas locality accounting is inconsistent")
+    return {
+        "posture": "selected_atlas_first_decision_not_scientific_admission",
+        "locality_occurrences": len(decisions),
+        "first_decision_counts": dict(
+            sorted(Counter(row.stage for row in decisions).items())
+        ),
+        "locality_source_counts": dict(
+            sorted(Counter(accounting.locality_sources.values()).items())
+        ),
+        "atlas_emitted_rows": len(atlas_ids),
+        "projection_country": country_bundle.country,
+        "country_projected_rows": len(country_ids),
+        "not_projected_to_country_rows": len(atlas_ids) - len(country_ids),
+    }
 
 
 def require_selected_radii(radii_km: Sequence[int]) -> tuple[int, ...]:
@@ -73,12 +160,12 @@ def select_animal_scope(
     except FileNotFoundError as exc:
         raise ValueError("animal point source inventory is unavailable") from exc
     with use_animal_point_inputs(captured, source_data_root):
-        canonical = build_country_animal_output_bundle(
+        canonical, accounting = build_selected_country_animal_output_bundle(
             data_root=source_data_root,
             country=animal_bundle.country,
             version=animal_bundle.version,
             generated_on=animal_bundle.generated_on,
-            _selected_sample_inputs=captured,
+            inputs=captured,
         )
     if animal_bundle != canonical:
         raise ValueError("animal bundle differs from selected source")
@@ -165,7 +252,8 @@ def select_animal_scope(
             for body in rows.values()
         ),
     }
-    return SelectedAnimalScope(tuple(domestic), counts, source_inventory)
+    summary = _summarize_atlas_localities(accounting, canonical, captured)
+    return SelectedAnimalScope(tuple(domestic), counts, source_inventory, summary)
 
 
 def score_animal_scope_sensitivity(
@@ -253,6 +341,7 @@ def score_animal_scope_sensitivity(
     return {
         "source_inventory": selection.source_inventory,
         "scope_counts": selection.scope_counts,
+        "atlas_locality_accounting": selection.atlas_locality_accounting,
         "historical_input": evaluate(animal_bundle.localities),
         "all_scopes": evaluate(animal_bundle.fieldwork_localities),
         "domesticated_only": evaluate(selection.domestic),
