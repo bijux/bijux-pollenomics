@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#726](https://github.com/bijux/bijux-pollenomics/pull/726) — Swedish figure grid cohorts
+
+Check declared grid identities and fixed-recent cohort consistency before figure export.
+
 ### [#725](https://github.com/bijux/bijux-pollenomics/pull/725) — LandClim study grid geography
 
 Refuse malformed or geographically impossible grid rectangles in the Swedish landscape study.
