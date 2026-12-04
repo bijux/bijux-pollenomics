@@ -45,6 +45,7 @@ def _reveals_percentages(
         unresolved = (
             ~np.isfinite(cover).all(axis=1)
             | ~np.isclose(cover.sum(axis=1), 100.0, rtol=0, atol=1e-10)
+            | np.any((pollen > 0) & (cover == 0), axis=1)
             | np.any(combined < np.finfo(float).tiny, axis=1)
             | np.any((pollen > 0) & (weighted < np.finfo(float).tiny), axis=1)
         )
@@ -68,6 +69,8 @@ def _reveals_percentages(
         cover.sum(axis=1), 100.0, rtol=0, atol=1e-10
     ):
         raise ValidationError("REVEALS normalization is numerically unresolved")
+    if np.any((pollen > 0) & (cover == 0)):
+        raise ValidationError("REVEALS positive cover lost to numerical underflow")
     return np.asarray(cover)
 
 
