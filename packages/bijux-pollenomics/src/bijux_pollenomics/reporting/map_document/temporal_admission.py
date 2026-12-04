@@ -14,6 +14,7 @@ from .adna_exports import (
     LOCALITY_SCHEMA,
     NUMERIC_POSTURES,
     exported_record_semantics,
+    is_public_chronology_export,
     validate_locality_export_identity,
     validate_public_geojson_schemas,
 )
@@ -72,6 +73,14 @@ def feature_temporal_admission(
         return ("refused", None)
     if posture == "refused" or refusal_reason:
         return ("refused", None)
+    # A sequence's coverage hull can contain gaps between source windows.
+    if isinstance(temporal_semantics, Mapping) and (
+        temporal_semantics.get("evidence_class") == "pollen_site_sequence_coverage"
+        and not is_public_chronology_export(feature)
+        and "sample_chronology" not in feature
+        and "sample_chronologies" not in feature
+    ):
+        return ("contextual", None)
     exported_semantics = exported_record_semantics(feature)
     owned_locality = (
         "sample_chronologies" in feature

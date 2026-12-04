@@ -343,3 +343,44 @@ def test_declared_scalar_support_metadata_refuses_structures_and_retains_source(
     assert view["source_record"] == original
     view["source_record"]["sample_chronology"]["model"]["details"].append("mutation")
     assert record == original
+
+
+def test_landclim_sequence_coverage_hull_is_context_not_occurrence() -> None:
+    record: dict[str, Any] = {
+        "time_start_bp": 0,
+        "time_end_bp": 6200,
+        "time_mean_bp": 3100,
+        "temporal_semantics": {
+            "schema_version": "temporal-semantics.v1",
+            "source_family": "landclim",
+            "evidence_class": "pollen_site_sequence_coverage",
+            "precision_posture": "site_sequence_interval",
+            "comparability_posture": "numeric_interval",
+            "refusal_reason_code": "",
+        },
+    }
+    assert feature_temporal_admission(record) == ("contextual", None)
+    assert _browser([record])[0]["status"] == "contextual"
+    layer = build_external_point_layer(_collection(record))
+    feature = cast(list[dict[str, Any]], layer["features"])[0]
+    assert feature_temporal_admission(feature) == ("contextual", None)
+    assert _browser([feature])[0]["status"] == "contextual"
+    assert not feature_has_time(feature)
+    assert not layer["applies_time_filter"]
+
+
+def test_sequence_coverage_label_cannot_bypass_owned_sample_validation() -> None:
+    record: dict[str, Any] = {
+        "schema_version": "adna-sample-record-export.v2",
+        "time_start_bp": 0,
+        "time_end_bp": 6200,
+        "temporal_semantics": {
+            "schema_version": "temporal-semantics.v1",
+            "source_family": "landclim",
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "numeric_interval",
+            "refusal_reason_code": "",
+        },
+    }
+    assert feature_temporal_admission(record) == ("refused", None)
+    assert _browser([record])[0]["status"] == "refused"

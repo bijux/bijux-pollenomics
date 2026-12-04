@@ -6633,6 +6633,8 @@ __URL_STATE_CONTROLLER__
         if (posture === 'refused' || refusalReason) return {status:'refused',window:null};
         const exportSchema = feature.schema_version;
         const reservedExport = typeof exportSchema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>exportSchema.startsWith(prefix));
+        // A sequence coverage hull can contain gaps between source windows.
+        if (semantics?.evidence_class === 'pollen_site_sequence_coverage' && !reservedExport && !Object.prototype.hasOwnProperty.call(feature,'sample_chronology') && !Object.prototype.hasOwnProperty.call(feature,'sample_chronologies')) return {status:'contextual',window:null};
         const hasSampleChronologies = Object.prototype.hasOwnProperty.call(feature,'sample_chronologies');
         if (hasSampleChronologies && feature.chronology_role !== 'locality_sample_coverage_hull') return {status:'refused',window:null};
         const ownedLocality = hasSampleChronologies && feature.chronology_role === 'locality_sample_coverage_hull' && (!reservedExport || exportSchema === 'adna-locality-summary-export.v2');
