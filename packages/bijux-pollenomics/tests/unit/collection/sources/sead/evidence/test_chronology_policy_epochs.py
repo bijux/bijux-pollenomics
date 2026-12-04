@@ -130,7 +130,18 @@ def test_rehashed_inconsistent_claims_are_refused(corruption: str) -> None:
         validate_bounded_chronology_product(manifest, bundle)
 
 
-@pytest.mark.parametrize("corruption", ["interval", "eligibility", "propagation"])
+@pytest.mark.parametrize(
+    "corruption",
+    [
+        "interval",
+        "eligibility",
+        "propagation",
+        "claim_id",
+        "subject_id",
+        "subject_type",
+        "relation_path",
+    ],
+)
 def test_rehashed_semantic_disagreement_is_refused(corruption: str) -> None:
     manifest, bundle = build_bounded_chronology_product(_snapshot(_tables()))
     rows = cast(list[dict[str, object]], bundle["claims"])
@@ -142,9 +153,17 @@ def test_rehashed_semantic_disagreement_is_refused(corruption: str) -> None:
         bundle["chronology_eligibility_counts"] = dict(
             Counter(item["chronology_eligibility"] for item in rows)
         )
-    else:
+    elif corruption == "propagation":
         row["propagation_eligibility"] = "eligible"
         row["propagation_reason_codes"] = []
+    elif corruption == "claim_id":
+        row["chronology_claim_id"] = "sead:forged:claim:999"
+    elif corruption == "subject_id":
+        row["subject_id"] = "999999"
+    elif corruption == "subject_type":
+        row["subject_type"] = "forged"
+    else:
+        row["source_relation_path"] = []
     manifest["claim_bundle_sha256"] = hashlib.sha256(
         json.dumps(
             bundle,
@@ -155,4 +174,26 @@ def test_rehashed_semantic_disagreement_is_refused(corruption: str) -> None:
         ).encode("utf-8")
     ).hexdigest()
     with pytest.raises(ValueError):
+        validate_bounded_chronology_product(manifest, bundle)
+
+
+@pytest.mark.parametrize("index", [0, 1])
+def test_missing_native_identity_requires_original_source_order(index: int) -> None:
+    manifest, bundle = build_bounded_chronology_product(_snapshot(_tables()))
+    rows = cast(list[dict[str, object]], bundle["claims"])
+    row = next(item for item in rows if item["claim_type"] == "dating_range")
+    source = cast(dict[str, object], row["source_age_value"])
+    source["analysis_dating_range_id"] = None
+    row["source_record_id"] = f"missing-{index}"
+    row["chronology_claim_id"] = f"sead:{row['site_uuid']}:dating_range:missing-{index}"
+    manifest["claim_bundle_sha256"] = hashlib.sha256(
+        json.dumps(
+            bundle,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    with pytest.raises(ValueError, match="cannot verify source-row order"):
         validate_bounded_chronology_product(manifest, bundle)

@@ -9,11 +9,14 @@ import json
 from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
     SeadMaterializedAdmissionSnapshot,
 )
+from bijux_pollenomics.core.text import clean_optional_text
 
 from .claims import build_sead_chronology_claim_bundle_from_snapshot
 from .normalization.chronology_claims import (
     CHRONOLOGY_CLAIM_SPECS,
     normalize_sead_chronology_claims,
+    sead_claim_subject,
+    sead_source_relation_path,
 )
 
 
@@ -64,6 +67,7 @@ def _validate_claims(bundle: dict[str, object]) -> None:
         raise ValueError("SEAD bounded chronology claim count is inconsistent")
     types = {kind: table for _, kind, _, table in CHRONOLOGY_CLAIM_SPECS}
     row_keys = {kind: row_key for row_key, kind, _, _ in CHRONOLOGY_CLAIM_SPECS}
+    source_keys = {kind: key for _, kind, key, _ in CHRONOLOGY_CLAIM_SPECS}
     identities: set[str] = set()
     counters: dict[str, Counter[str]] = {
         field: Counter()
@@ -146,7 +150,45 @@ def _validate_claims(bundle: dict[str, object]) -> None:
             build_id="bounded-product-validation",
             bounded=True,
         )
-        if len(rebuilt) != 1 or any(
+        if len(rebuilt) != 1:
+            raise ValueError("SEAD bounded chronology source row cannot be rebuilt")
+        stable_id = row.get("source_record_id")
+        rebuilt_id = rebuilt[0]["source_record_id"]
+        if not isinstance(stable_id, str):
+            raise ValueError("SEAD bounded chronology source identity is invalid")
+        if rebuilt_id == "missing-0":
+            raise ValueError(
+                "SEAD bounded chronology cannot verify source-row order for a missing native identity"
+            )
+        if stable_id != rebuilt_id:
+            raise ValueError("SEAD bounded chronology source identity differs")
+        subject_type, subject_id = sead_claim_subject(
+            kind,
+            source_row,
+            analysis_entity_id=rebuilt[0]["analysis_entity_id"],
+            source_record_id=stable_id,
+        )
+        site_uuid = clean_optional_text(row.get("site_uuid"))
+        site_id = clean_optional_text(row.get("source_site_id"))
+        site_key = site_uuid or f"site-{site_id or 'missing'}"
+        expected_id = f"sead:{site_key}:{kind}:{stable_id}"
+        expected_path = sead_source_relation_path(
+            site_id=site_id,
+            source_table=types[kind],
+            source_key=source_keys[kind],
+            source_record_id=stable_id,
+            source_row=source_row,
+        )
+        if (
+            identity != expected_id
+            or row.get("subject_type") != subject_type
+            or row.get("subject_id") != subject_id
+            or row.get("source_relation_path") != expected_path
+        ):
+            raise ValueError(
+                "SEAD bounded chronology claim subject or identity differs"
+            )
+        if any(
             row.get(field) != rebuilt[0].get(field)
             for field in (
                 "source_age_type",
