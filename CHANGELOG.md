@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#717](https://github.com/bijux/bijux-pollenomics/pull/717) — LandClim published coordinate bounds
+
+Refuse out-of-range source coordinates before spatial filtering of published grid rows.
+
 ### [#716](https://github.com/bijux/bijux-pollenomics/pull/716) — Neotoma source identity correspondence
 
 Check embedded taxon and ecological identity under an in-memory source-node policy.
