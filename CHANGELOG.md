@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#688](https://github.com/bijux/bijux-pollenomics/pull/688) — REVEALS lake coefficient arithmetic
+
+Check the literal lake coefficient and individual cover with Decimal controls.
+
 ### [#687](https://github.com/bijux/bijux-pollenomics/pull/687) — REVEALS peatland coefficient arithmetic
 
 Check synthetic peatland coefficients and individual cover with Decimal controls.
