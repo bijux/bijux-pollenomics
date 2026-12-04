@@ -63,6 +63,10 @@ def test_native_zero_and_regular_point_keep_their_values() -> None:
     "geography",
     [
         '{"type":"Point","coordinates":[[1,1],[2,2]]}',
+        '{"type":"LineString","coordinates":[[1,1],[2,"bad"]]}',
+        '{"type":"Unknown","coordinates":[[1,1],[2,"bad"]]}',
+        '{"type":"MultiPoint","coordinates":[[1,1],[]]}',
+        '{"type":"LineString","coordinates":[[1,1],[2,2,true]]}',
         '{"type":"Polygon","coordinates":[[[1,1],[2,1],[2,"bad"],[1,1]]]}',
         '{"type":"MultiPolygon","coordinates":[[[[1,1],[2,1],[2,"bad"],[1,1]]]]}',
         '{"type":"Polygon","coordinates":[[[1,1],[2,1],[2,2]]]}',
@@ -71,7 +75,7 @@ def test_native_zero_and_regular_point_keep_their_values() -> None:
         '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2]]]}',
     ],
 )
-def test_malformed_recognized_geometries_do_not_supply_source_points(
+def test_malformed_geometries_do_not_supply_source_points(
     geography: str,
 ) -> None:
     from bijux_pollenomics.analysis.propagation.source_chronology.admission import (
@@ -111,5 +115,10 @@ def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
             (1.0, 1.0, "MultiPolygon"),
         ),
         ('{"type":"LineString","coordinates":[[0,0],[2,2]]}', (1.0, 1.0, "LineString")),
+        ('{"type":"Unknown","coordinates":[[[0,0],[2,2]]]}', (1.0, 1.0, "Unknown")),
+        (
+            '{"type":"LineString","coordinates":[[0,0,5],[2,2,6]]}',
+            (1.0, 1.0, "LineString"),
+        ),
     ]:
         assert neotoma_site_representative_point({"geography": geography}) == expected

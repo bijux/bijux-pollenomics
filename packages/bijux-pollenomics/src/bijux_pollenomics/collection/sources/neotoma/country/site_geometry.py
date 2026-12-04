@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from math import isfinite
 
 from bijux_pollenomics.collection.spatial import (
     classify_country,
@@ -56,6 +57,10 @@ def neotoma_site_representative_point(
         polygons = parse_multipolygon(coordinates)
         if not polygons or not all(_usable_polygon(polygon) for polygon in polygons):
             return None
+    if geometry_type not in {"Point", "Polygon", "MultiPolygon"} and not (
+        _complete_coordinate_tree(coordinates)
+    ):
+        return None
     return geometry_to_representative_point(geography)
 
 
@@ -63,3 +68,20 @@ def _usable_polygon(polygon: Polygon | None) -> bool:
     if not polygon:
         return False
     return all(len(ring) >= 4 and ring[0] == ring[-1] for ring in polygon)
+
+
+def _complete_coordinate_tree(value: object) -> bool:
+    """Prevent a fallback point from omitting malformed coordinate branches."""
+    if not isinstance(value, list) or not value:
+        return False
+    if parse_position(value) is not None:
+        for coordinate in value[2:]:
+            if isinstance(coordinate, bool) or not isinstance(coordinate, (int, float)):
+                return False
+            try:
+                if not isfinite(coordinate):
+                    return False
+            except OverflowError:
+                return False
+        return True
+    return all(_complete_coordinate_tree(child) for child in value)
