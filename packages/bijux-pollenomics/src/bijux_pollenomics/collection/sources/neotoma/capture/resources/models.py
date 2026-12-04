@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-RESOURCE_SCHEMA = "neotoma-resource-http-capture.v1"
+LEGACY_RESOURCE_SCHEMA = "neotoma-resource-http-capture.v1"
+RESOURCE_SCHEMA = "neotoma-resource-http-capture.v2"
+SUPPORTED_RESOURCE_SCHEMAS = frozenset({LEGACY_RESOURCE_SCHEMA, RESOURCE_SCHEMA})
 DEVELOPMENT_ROLES = frozenset({"development_resource_discovery", "exposed_development"})
 EXPOSURE_ROLES = DEVELOPMENT_ROLES | {
     "reserved_candidate_confirmation",

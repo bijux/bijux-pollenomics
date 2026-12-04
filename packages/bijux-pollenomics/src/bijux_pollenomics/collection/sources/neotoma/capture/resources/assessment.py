@@ -26,6 +26,8 @@ def assess_http(
     request: _Request,
     body: bytes,
     bound: int,
+    *,
+    require_datum: bool = False,
 ) -> dict[str, Any]:
     """Authenticate custody before assessing availability or native content."""
     _validate_receipt(record, request, body, bound, require_success=False)
@@ -44,5 +46,7 @@ def assess_http(
         _validate_receipt(record, request, body, bound)
     except ValueError as error:
         return {"terminal_status": "refused_http_receipt", "reason": str(error)}
-    status, summary = classify_body(resource, version, body)
+    status, summary = classify_body(
+        resource, version, body, require_datum=require_datum
+    )
     return {"terminal_status": status, "summary": summary}

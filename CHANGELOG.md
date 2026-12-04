@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#704](https://github.com/bijux/bijux-pollenomics/pull/704) — Neotoma datum population presence
+
+Distinguish missing datum populations from explicit empty arrays in new resource captures.
+
 ### [#703](https://github.com/bijux/bijux-pollenomics/pull/703) — Swedish uncertainty envelope sensitivity
 
 Characterize hypothetical standard-error envelopes for modeled Swedish cells.

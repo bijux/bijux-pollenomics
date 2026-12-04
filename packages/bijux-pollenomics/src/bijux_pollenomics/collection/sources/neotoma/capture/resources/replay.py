@@ -21,7 +21,9 @@ from .assessment import ASSESSMENT_FIELDS, QUALIFIED_STATUSES, assess_http
 from .models import (
     DEFAULT_RESOURCE_LIMITS,
     DEVELOPMENT_ROLES,
+    LEGACY_RESOURCE_SCHEMA,
     RESOURCE_SCHEMA,
+    SUPPORTED_RESOURCE_SCHEMAS,
     NeotomaResourceCapture,
     NeotomaResourceLimits,
     NeotomaRetainedSource,
@@ -55,6 +57,16 @@ def _entry_fields(entry: dict[str, Any], fields: set[str]) -> None:
         raise ValueError(
             "Neotoma resource assessment fields differ from its owned branch"
         )
+
+
+def _capture_schema(directory: Path, expected_digest: str) -> str:
+    content = _read(_safe_root(directory) / "capture-manifest.json", 16 * 1024 * 1024)
+    if sha256(content).hexdigest() != expected_digest:
+        raise ValueError("Neotoma resource manifest identity differs")
+    schema = _object(content).get("schema_version")
+    if not isinstance(schema, str) or schema not in SUPPORTED_RESOURCE_SCHEMAS:
+        raise ValueError("Unsupported Neotoma resource capture schema")
+    return schema
 
 
 def replay_neotoma_resource_capture(
@@ -91,7 +103,7 @@ def replay_neotoma_resource_capture(
     }:
         raise ValueError("Neotoma resource manifest fields differ")
     if (
-        manifest.get("schema_version") != RESOURCE_SCHEMA
+        manifest.get("schema_version") not in SUPPORTED_RESOURCE_SCHEMAS
         or manifest.get("status") != "closed"
     ):
         raise ValueError("Unclosed or unsupported Neotoma resource capture")
@@ -109,7 +121,7 @@ def replay_neotoma_resource_capture(
     }:
         raise ValueError("Neotoma resource plan fields differ")
     if (
-        control.get("schema_version") != RESOURCE_SCHEMA
+        control.get("schema_version") != manifest.get("schema_version")
         or control.get("historical_snapshot_replaced") is not False
     ):
         raise ValueError("Neotoma resource source role differs")
@@ -138,6 +150,19 @@ def replay_neotoma_resource_capture(
             limits=limits,
             _visited=_visited | {digest},
         )
+        source_schema = _capture_schema(sources[source_digest], source_digest)
+        if (
+            manifest["schema_version"] == RESOURCE_SCHEMA
+            and source_schema == LEGACY_RESOURCE_SCHEMA
+            and any(
+                row["resource_key"] in requested_keys
+                and row["terminal_status"] in QUALIFIED_STATUSES
+                for row in result.resources
+            )
+        ):
+            raise ValueError(
+                "legacy qualified resource requires strict source reclassification"
+            )
         if not any(row["resource_key"] in requested_keys for row in result.resources):
             raise ValueError("Selected Neotoma input capture has no requested resource")
         prior[source_digest] = {row["resource_key"]: row for row in result.resources}
@@ -229,7 +254,11 @@ def replay_neotoma_resource_capture(
             if attempts or key not in retained:
                 raise ValueError("Retained Neotoma source resolver is missing")
             reference, summary = read_retained_source(
-                resource, version, retained[key], maximum_body
+                resource,
+                version,
+                retained[key],
+                maximum_body,
+                require_datum=manifest["schema_version"] == RESOURCE_SCHEMA,
             )
             if (
                 entry.get("terminal_status") != "reused_qualified_native"
@@ -305,7 +334,13 @@ def replay_neotoma_resource_capture(
             files.add(name)
             total += len(body)
             assessment = assess_http(
-                resource, version, record, request, body, maximum_body
+                resource,
+                version,
+                record,
+                request,
+                body,
+                maximum_body,
+                require_datum=manifest["schema_version"] == RESOURCE_SCHEMA,
             )
             del body
         _entry_fields(

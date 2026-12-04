@@ -10,6 +10,7 @@ from typing import Any
 
 from ..capture.receipts import _object, _read, _safe_root, _validate_receipt
 from ..capture.resources import NeotomaResourceSpec, NeotomaRetainedSource
+from ..capture.resources.assessment import QUALIFIED_STATUSES
 from ..capture.resources.current.profiles import (
     CURRENT_SOURCE_TYPES,
     parse_neotoma_current_source,
@@ -19,7 +20,9 @@ from ..capture.resources.frozen import _summary as frozen_native_summary
 from ..capture.resources.frozen import parse_neotoma_frozen_snapshot
 from ..capture.resources.models import (
     DEVELOPMENT_ROLES,
+    LEGACY_RESOURCE_SCHEMA,
     RESOURCE_SCHEMA,
+    SUPPORTED_RESOURCE_SCHEMAS,
     NeotomaResourceLimits,
 )
 from ..capture.resources.profiles import classify_body
@@ -57,10 +60,10 @@ def _capsule(
         directory / "request-plan.json", manifest["plan_sha256"], 4 * 1024 * 1024
     )
     if (
-        manifest.get("schema_version") != RESOURCE_SCHEMA
+        manifest.get("schema_version") not in SUPPORTED_RESOURCE_SCHEMAS
         or manifest.get("status") != "closed"
         or manifest.get("scientific_admission") != "not_asserted"
-        or control.get("schema_version") != RESOURCE_SCHEMA
+        or control.get("schema_version") != manifest.get("schema_version")
         or control.get("historical_snapshot_replaced") is not False
     ):
         raise ValueError("Selected resource source schema, epoch or admission differs")
@@ -118,7 +121,17 @@ def _origin(
         ):
             raise ValueError("Selected resource ancestor reference differs")
         prior_digest = reference["manifest_sha256"]
-        previous, _, _ = _capsule(root, catalogue, resource, version, prior_digest)
+        previous, previous_control, _ = _capsule(
+            root, catalogue, resource, version, prior_digest
+        )
+        if (
+            control["schema_version"] == RESOURCE_SCHEMA
+            and previous_control["schema_version"] == LEGACY_RESOURCE_SCHEMA
+            and previous["terminal_status"] in QUALIFIED_STATUSES
+        ):
+            raise ValueError(
+                "legacy qualified resource requires strict source reclassification"
+            )
         if field == "reused_from":
             expected = deepcopy(previous)
             expected["attempts"] = []
@@ -379,7 +392,13 @@ def read_neotoma_catalogue_resource(
             source_terminal_status=selected["source_terminal_status"],
         )
     elif version == "current":
-        status, summary = classify_body(resource, version, body)
+        _, source_control, _ = _capsule(root, catalogue, resource, version, digest)
+        status, summary = classify_body(
+            resource,
+            version,
+            body,
+            require_datum=source_control["schema_version"] == RESOURCE_SCHEMA,
+        )
         if status != "parsed_native":
             raise ValueError("Selected current native owner/schema is not qualified")
         result.update(

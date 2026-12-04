@@ -69,12 +69,16 @@ def test_control_population_counts_preserve_unavailable_and_literal_rows(
 
 def test_missing_datum_population_is_unavailable_while_empty_array_is_zero(
     catalogue_sources: Callable[..., dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    catalogue = build_neotoma_resource_catalogue(
-        **catalogue_sources(
+    from bijux_pollenomics.collection.sources.neotoma.capture.resources import workflow
+
+    with monkeypatch.context() as old:
+        old.setattr(workflow, "RESOURCE_SCHEMA", "neotoma-resource-http-capture.v1")
+        inputs = catalogue_sources(
             sample_metadata=[{"sampleid": 41}, {"sampleid": 42, "datum": []}]
         )
-    )
+    catalogue = build_neotoma_resource_catalogue(**inputs)
     resource = next(row for row in catalogue["resources"] if row["dataset_id"] == 201)
     current = resource["versions"]["current"]
     assert current["acquisition_status"] == "parsed_native"
@@ -83,6 +87,20 @@ def test_missing_datum_population_is_unavailable_while_empty_array_is_zero(
     assert counts["raw_datum_rows"] is None
     assert counts["available_datum_rows"] == 0
     assert counts["datum_population_states"] == {"array": 1, "missing": 1}
+
+
+def test_new_capture_refuses_missing_datum_in_catalogue(
+    catalogue_sources: Callable[..., dict[str, Any]],
+) -> None:
+    catalogue = build_neotoma_resource_catalogue(
+        **catalogue_sources(
+            sample_metadata=[{"sampleid": 41}, {"sampleid": 42, "datum": []}]
+        )
+    )
+    resource = next(row for row in catalogue["resources"] if row["dataset_id"] == 201)
+    current = resource["versions"]["current"]
+    assert current["acquisition_status"] == "refused_native_protocol"
+    assert current["native_counts"] is None
 
 
 def test_resource_version_partition_preserves_roles_epochs_and_null_native_rows(

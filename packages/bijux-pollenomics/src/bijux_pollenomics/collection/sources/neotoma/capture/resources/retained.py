@@ -16,10 +16,12 @@ def read_retained_source(
     version: str,
     source: NeotomaRetainedSource,
     maximum_bytes: int,
+    *,
+    require_datum: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Return the existing provenance and summary without exposing source bytes."""
     reference, summary, _ = read_retained_source_entity(
-        resource, version, source, maximum_bytes
+        resource, version, source, maximum_bytes, require_datum=require_datum
     )
     return reference, summary
 
@@ -29,6 +31,8 @@ def read_retained_source_entity(
     version: str,
     source: NeotomaRetainedSource,
     maximum_bytes: int,
+    *,
+    require_datum: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any], bytes]:
     """Return the same buffer authenticated and classified for the retained source."""
     provenance_bytes = _read(_safe_root(source.provenance_path), 100000)
@@ -59,7 +63,9 @@ def read_retained_source_entity(
     ):
         raise ValueError("Retained Neotoma body/response identity differs")
     _utc(record.get("retrieved_at"))
-    status, summary = classify_body(resource, version, body)
+    status, summary = classify_body(
+        resource, version, body, require_datum=require_datum
+    )
     if status != "parsed_native":
         raise ValueError("Retained Neotoma source is not a qualified native hierarchy")
     reference = {
