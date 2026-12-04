@@ -83,6 +83,76 @@ def test_unavailable_counts_refuse_before_raw_publication(
     ).exists()
 
 
+@pytest.mark.parametrize("samples", [None, [{"sampleid": 11, "datum": []}]])
+def test_dataset_without_collection_unit_refuses_publication(
+    tmp_path: Path, source: list[str], monkeypatch: pytest.MonkeyPatch, samples: object
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.site_inventory import (
+        build_neotoma_site_rows_from_downloads,
+    )
+
+    monkeypatch.setattr(
+        collection,
+        "build_neotoma_site_rows_from_downloads",
+        build_neotoma_site_rows_from_downloads,
+    )
+    monkeypatch.setattr(
+        collection,
+        "fetch_neotoma_dataset_download_rows",
+        lambda _: [
+            {
+                "site": {
+                    "siteid": 1,
+                    "dataset": {
+                        "datasetid": 201,
+                        "datasettype": "pollen",
+                        "samples": samples,
+                    },
+                }
+            }
+        ],
+    )
+    output = tmp_path / "neotoma"
+    with pytest.raises(ValueError, match="collection unit"):
+        collect(output)
+    assert not output.exists()
+    assert not (tmp_path / ".neotoma.staging/raw/neotoma_pollen_sites.json").exists()
+
+
+@pytest.mark.parametrize("siteid", [None, "", 0, True])
+def test_invalid_site_identity_refuses_publication(
+    tmp_path: Path, source: list[str], monkeypatch: pytest.MonkeyPatch, siteid: object
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.site_inventory import (
+        build_neotoma_site_rows_from_downloads,
+    )
+
+    monkeypatch.setattr(
+        collection,
+        "build_neotoma_site_rows_from_downloads",
+        build_neotoma_site_rows_from_downloads,
+    )
+    monkeypatch.setattr(
+        collection,
+        "fetch_neotoma_dataset_download_rows",
+        lambda _: [
+            {
+                "site": {
+                    "siteid": siteid,
+                    "collectionunit": {
+                        "collectionunitid": 2,
+                        "dataset": {"datasetid": 201, "samples": []},
+                    },
+                }
+            }
+        ],
+    )
+    output = tmp_path / "neotoma"
+    with pytest.raises(ValueError, match="site identity"):
+        collect(output)
+    assert not output.exists()
+
+
 def test_success_returns_published_paths_for_complete_collection(
     tmp_path: Path, source: list[str]
 ) -> None:

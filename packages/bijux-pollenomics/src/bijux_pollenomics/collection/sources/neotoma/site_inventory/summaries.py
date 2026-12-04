@@ -3,6 +3,7 @@ from __future__ import annotations
 from bijux_pollenomics.core.text import clean_optional_text
 
 from ..chronology import AgeRangeAggregate, merge_age_ranges
+from ..client import positive_native_id
 from .merging import (
     dataset_key,
     normalize_chronologies,
@@ -37,6 +38,25 @@ def validate_neotoma_count_availability(row: dict[str, object]) -> None:
 
 def _valid_available_count(value: object) -> bool:
     return value is None or (type(value) is int and value >= 0)
+
+
+def _native_identity(value: object) -> str:
+    try:
+        return str(positive_native_id(value))
+    except ValueError:
+        return ""
+
+
+def _native_taxon_key(item: dict[str, object]) -> tuple[str, str] | None:
+    raw_id = item.get("taxonid")
+    taxon_id = _native_identity(raw_id) if raw_id is not None else ""
+    raw_name = item.get("variablename")
+    if (raw_id is not None and not taxon_id) or (
+        raw_name is not None and not isinstance(raw_name, str)
+    ):
+        return None
+    name = clean_optional_text(raw_name)
+    return (taxon_id, name) if taxon_id or name else None
 
 
 def populate_neotoma_site_summary_fields(row: dict[str, object]) -> None:
@@ -75,6 +95,7 @@ def populate_neotoma_site_summary_fields(row: dict[str, object]) -> None:
     taxon_keys: set[tuple[str, str]] = set()
     age_ranges_by_units: dict[str, AgeRangeAggregate] = {}
     samples_available = True
+    analysis_units_available = True
     taxa_available = True
 
     for dataset in datasets:
@@ -88,19 +109,25 @@ def populate_neotoma_site_summary_fields(row: dict[str, object]) -> None:
         samples = dataset.get("samples")
         if not isinstance(samples, list):
             samples_available = False
+            analysis_units_available = False
             taxa_available = False
             continue
         for sample in samples:
             if not isinstance(sample, dict):
                 samples_available = False
+                analysis_units_available = False
                 taxa_available = False
                 continue
-            sample_id = clean_optional_text(sample.get("sampleid"))
+            sample_id = _native_identity(sample.get("sampleid"))
             if sample_id:
                 sample_ids.add(sample_id)
-            analysis_unit_id = clean_optional_text(sample.get("analysisunitid"))
+            else:
+                samples_available = False
+            analysis_unit_id = _native_identity(sample.get("analysisunitid"))
             if analysis_unit_id:
                 analysis_unit_ids.add(analysis_unit_id)
+            else:
+                analysis_units_available = False
             merge_age_ranges(age_ranges_by_units, sample.get("ages"))
             datum = sample.get("datum")
             if not isinstance(datum, list):
@@ -110,16 +137,19 @@ def populate_neotoma_site_summary_fields(row: dict[str, object]) -> None:
                 if not isinstance(item, dict):
                     taxa_available = False
                     continue
-                taxon_id = clean_optional_text(item.get("taxonid"))
-                variable_name = clean_optional_text(item.get("variablename"))
-                if taxon_id or variable_name:
-                    taxon_keys.add((taxon_id, variable_name))
+                taxon_key = _native_taxon_key(item)
+                if taxon_key is not None:
+                    taxon_keys.add(taxon_key)
+                else:
+                    taxa_available = False
 
     row["sample_count"] = len(sample_ids) if samples_available else None
-    row["analysis_unit_count"] = len(analysis_unit_ids) if samples_available else None
+    row["analysis_unit_count"] = (
+        len(analysis_unit_ids) if analysis_units_available else None
+    )
     row["chronology_count"] = len(chronology_ids)
     row["taxon_count"] = len(taxon_keys) if taxa_available else None
-    if not samples_available or not taxa_available:
+    if not samples_available or not analysis_units_available or not taxa_available:
         row["count_availability_schema"] = COUNT_AVAILABILITY_SCHEMA
     else:
         row.pop("count_availability_schema", None)
@@ -133,14 +163,15 @@ def count_neotoma_dataset_samples(dataset: dict[str, object]) -> int | None:
     """Count unique samples in one Neotoma dataset payload."""
     samples = dataset.get("samples")
     if not isinstance(samples, list) or any(
-        not isinstance(sample, dict) for sample in samples
+        not isinstance(sample, dict) or not _native_identity(sample.get("sampleid"))
+        for sample in samples
     ):
         return None
     return len(
         {
-            clean_optional_text(sample.get("sampleid"))
+            _native_identity(sample.get("sampleid"))
             for sample in samples
-            if isinstance(sample, dict) and clean_optional_text(sample.get("sampleid"))
+            if isinstance(sample, dict) and _native_identity(sample.get("sampleid"))
         }
     )
 
@@ -149,15 +180,17 @@ def count_neotoma_dataset_analysis_units(dataset: dict[str, object]) -> int | No
     """Count unique analysis units in one Neotoma dataset payload."""
     samples = dataset.get("samples")
     if not isinstance(samples, list) or any(
-        not isinstance(sample, dict) for sample in samples
+        not isinstance(sample, dict)
+        or not _native_identity(sample.get("analysisunitid"))
+        for sample in samples
     ):
         return None
     return len(
         {
-            clean_optional_text(sample.get("analysisunitid"))
+            _native_identity(sample.get("analysisunitid"))
             for sample in samples
             if isinstance(sample, dict)
-            and clean_optional_text(sample.get("analysisunitid"))
+            and _native_identity(sample.get("analysisunitid"))
         }
     )
 
@@ -188,10 +221,11 @@ def count_neotoma_dataset_taxa(dataset: dict[str, object]) -> int | None:
         for item in datum:
             if not isinstance(item, dict):
                 return None
-            taxon_id = clean_optional_text(item.get("taxonid"))
-            variable_name = clean_optional_text(item.get("variablename"))
-            if taxon_id or variable_name:
-                taxon_keys.add((taxon_id, variable_name))
+            taxon_key = _native_taxon_key(item)
+            if taxon_key is not None:
+                taxon_keys.add(taxon_key)
+            else:
+                return None
     return len(taxon_keys)
 
 
