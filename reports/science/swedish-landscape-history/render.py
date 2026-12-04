@@ -15,7 +15,7 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-from figure_series import envelope, range_ceiling
+from figure_series import envelope, preflight_plot_rows, range_ceiling
 from matplotlib.patches import Polygon, Rectangle
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
@@ -350,6 +350,7 @@ def forest_figure(rows: list[dict[str, Any]], output: Path) -> None:
 
 def coverage_figure(rows: list[dict[str, Any]], output: Path) -> None:
     """Show valid and high-quality grid counts without calling them site counts."""
+    preflight_plot_rows(rows, ())
     fig, axes = plt.subplots(2, 1, figsize=(15, 6.7))
     fig.subplots_adjust(left=0.10, right=0.94, top=0.83, bottom=0.19, hspace=0.42)
     fig.suptitle(
@@ -412,6 +413,7 @@ def coverage_figure(rows: list[dict[str, Any]], output: Path) -> None:
 
 def boundary_figure(rows: list[dict[str, Any]], output: Path) -> None:
     """Compare geographical partitions; similarly numbered bands are not pairs."""
+    preflight_plot_rows(rows, ("tree_assigned", "cereals"))
     fig, axes = plt.subplots(3, 2, figsize=(14, 10.5), sharex=True)
     fig.subplots_adjust(
         left=0.10, right=0.94, top=0.85, bottom=0.14, hspace=0.35, wspace=0.24
@@ -494,6 +496,7 @@ def boundary_figure(rows: list[dict[str, Any]], output: Path) -> None:
 
 def sensitivity_figure(rows: list[dict[str, Any]], output: Path) -> None:
     """Compare common support with changing support and a quality restriction."""
+    preflight_plot_rows(rows, ("tree_assigned", "cereals"))
     fig, axes = plt.subplots(5, 2, figsize=(14, 12.6), sharex=True)
     fig.subplots_adjust(
         left=0.09, right=0.98, top=0.86, bottom=0.13, hspace=0.4, wspace=0.22
@@ -665,6 +668,8 @@ def main() -> None:
     rows = json.loads((args.study / "trajectories.json").read_text())["rows"]
     if not rows:
         raise ValueError("Saved study has no trajectories")
+    preflight_plot_rows(rows, ("source_OL", "cereals", "tree_assigned", "non_tree"))
+    range_ceiling(rows, "cereals")
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from figure_series import preflight_plot_rows
 import matplotlib
 import matplotlib.pyplot as plt
 from render import band_label, paired_panel, save, selected, support_label
@@ -176,6 +177,13 @@ def main() -> None:
     rows = json.loads((args.study / "trajectories.json").read_text())["rows"]
     if len(rows) != 2250:
         raise ValueError("Complete indicator cohort inventory required")
+    preflight_plot_rows(rows, ("source_OL", *(spec[0] for spec in INDICATORS)))
+    maxima = {}
+    for key, _, _, limit, _ in INDICATORS:
+        maximum = max(r["metrics"][key]["maximum"] or 0 for r in rows)
+        if maximum > limit:
+            raise ValueError(f"Source maximum exceeds shared {key} axis")
+        maxima[key] = maximum
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -187,13 +195,8 @@ def main() -> None:
         }
     )
     args.output.mkdir(parents=True)
-    maxima = {}
     for spec in INDICATORS:
-        key, _, _, limit, _ = spec
-        maximum = max(r["metrics"][key]["maximum"] or 0 for r in rows)
-        if maximum > limit:
-            raise ValueError(f"Source maximum exceeds shared {key} axis")
-        maxima[key] = maximum
+        key = spec[0]
         destination = args.output / key.replace("_", "-")
         destination.mkdir()
         overview(rows, destination, spec, recent=False)

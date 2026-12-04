@@ -7,6 +7,27 @@ from math import ceil, isfinite
 from typing import Any
 
 
+def _grid_count(row: dict[str, Any]) -> int:
+    count = row["count"]
+    if type(count) is not int or count < 0:
+        raise ValueError("Invalid grid support count")
+    return count
+
+
+def preflight_plot_rows(rows: Sequence[dict[str, Any]], metrics: Sequence[str]) -> None:
+    """Validate support and plotted ranges per saved cohort before export."""
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for row in rows:
+        _grid_count(row)
+        key = tuple(
+            row[name] for name in ("band_count", "band_index", "policy", "weighting")
+        )
+        groups.setdefault(key, []).append(row)
+    for group in groups.values():
+        for metric in metrics:
+            envelope(group, metric)
+
+
 def envelope(
     rows: Sequence[dict[str, Any]], metric: str
 ) -> tuple[list[float], list[float], list[float], list[float]]:
@@ -17,9 +38,7 @@ def envelope(
     upper: list[float] = []
     previous: float | None = None
     for row in sorted(rows, key=lambda r: r["younger_bp"]):
-        count = row["count"]
-        if type(count) is not int or count < 0:
-            raise ValueError("Invalid grid support count")
+        count = _grid_count(row)
         younger, older = row["younger_bp"], row["older_bp"]
         if not isfinite(younger) or not isfinite(older) or older <= younger:
             raise ValueError("Invalid source-window bounds")
