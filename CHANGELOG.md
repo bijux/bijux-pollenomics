@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#703](https://github.com/bijux/bijux-pollenomics/pull/703) — Swedish uncertainty envelope sensitivity
+
+Characterize hypothetical standard-error envelopes for modeled Swedish cells.
+
 ### [#700](https://github.com/bijux/bijux-pollenomics/pull/700) — Swedish represented-area sensitivity
 
 Compare modeled cell changes with Swedish administrative-polygon area weights.
