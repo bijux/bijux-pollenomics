@@ -8,6 +8,47 @@ Each CSV row gives the number of source grid cells, the high/low/no-pollen quali
 
 The 25 windows are discrete published intervals from 11,200–11,700 BP to 0–100 BP. Adjacent windows do not authorize interpolation or propagation. Country groups here use the governed source-grid country labels and the production manifest's country/window quality inventory; they are descriptive model coverage, not a boundary-release decision.
 
+## Zero-mass-excluded sensitivity
+
+The historical inventory above includes all high- and low-quality source rows,
+including five cell-windows whose 31 source taxon means are all zero. Such a
+composition cannot support a cover proportion. The opt-in zero-mass-excluded
+sensitivity excludes those five rows as well as the 307 source-declared
+no-pollen rows; it retains the original high/low/no-pollen quality counts.
+The table below shows modeled open-land minima as percent cover, not
+country averages. In each sensitivity output row,
+`modeled_count + no_pollen_data_count + invalid_zero_mass_count = cell_count`.
+
+| Country | Source window (BP) | Historical modeled cells | Excluding zero mass | Historical OL minimum | Excluding zero mass OL minimum |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Sweden | 350–700 | 26 | 25 | 0 | 14.9973251632 |
+| Finland | 350–700 | 17 | 16 | 0 | 6.58325920203 |
+| Finland | 700–1200 | 17 | 16 | 0 | 2.76102527647 |
+| Finland | 5200–5700 | 16 | 15 | 0 | 1.91155767682 |
+| Finland | 6200–6700 | 16 | 15 | 0 | 4.95496707378 |
+
+For Sweden at 350–700 BP the minimum source standard error also changes from
+0 to 1.73658527635 percentage points. These are ranges of modeled individual
+cells, not national means or observations of vegetation.
+
+The sensitivity uses the existing modeled-context publication projection and
+keeps valid zeros for individual taxa. Its input hashes and selected producer
+and projection source hashes are recorded before and after; individual file
+reads and the loaded runtime are not authenticated atomically. Source quality
+is not reclassified, SEs are not pooled, and this is not a historical model
+replay. Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075),
+CC BY 4.0, provide the modeled data.
+
+With a prepared development environment, run the following from the repository
+root to reproduce the sensitivity into a new artifacts directory:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src${PYTHONPATH:+:$PYTHONPATH}" \
+  python -B -m bijux_pollenomics_dev.source_completion.landclim_modeled_panels \
+  --repository . --output artifacts/jobs/landclim-modeled-panels/zero-mass-excluded \
+  --exclude-zero-mass
+```
+
 ## Reproduce
 
 From the repository root, write to a new artifact directory and compare both files to this directory:
