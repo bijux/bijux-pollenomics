@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#692](https://github.com/bijux/bijux-pollenomics/pull/692) — Swedish matched landscape sensitivity
+
+Explain cell-level and leave-one-out sensitivity of modeled landscape changes.
+
 ### [#690](https://github.com/bijux/bijux-pollenomics/pull/690) — LOVE positive cover support
 
 Refuse conditioned draws when numerical closure loses surviving positive support.
