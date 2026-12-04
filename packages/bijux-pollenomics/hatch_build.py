@@ -4,10 +4,11 @@ from pathlib import Path
 import runpy
 from typing import cast
 
+from hatchling.builders.config import BuilderConfig
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 
-class WorkspaceMetadataHook(BuildHookInterface):
+class WorkspaceMetadataHook(BuildHookInterface[BuilderConfig]):
     """Carry a validated workspace snapshot through wheel and source builds."""
 
     def initialize(self, version: str, build_data: dict[str, object]) -> None:
