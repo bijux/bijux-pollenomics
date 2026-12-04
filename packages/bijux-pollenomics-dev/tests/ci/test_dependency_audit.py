@@ -80,6 +80,40 @@ class ExportCases(unittest.TestCase):
                 receipt["requirements_sha256"],
             )
 
+    def test_undeclared_workspace_distribution_refuses_before_publication(self) -> None:
+        with self.fixture() as directory:
+            repo, uv = self.repository(Path(directory))
+            extra = repo / "packages/extra"
+            extra.mkdir()
+            (extra / "pyproject.toml").write_text('[project]\nname="extra"\n')
+            output = repo / "artifacts/requirements.txt"
+            account = repo / "artifacts/account.json"
+            output.parent.mkdir()
+            output.write_text("existing requirements")
+            account.write_text("existing account")
+            with self.assertRaisesRegex(ValueError, "packages/extra/pyproject.toml"):
+                EXPORT.prepare(repo, "domain", ["dev"], output, account, str(uv))
+            self.assertEqual(output.read_text(), "existing requirements")
+            self.assertEqual(account.read_text(), "existing account")
+
+    def test_missing_and_mismatched_workspace_members_name_the_path(self) -> None:
+        with self.fixture() as directory:
+            repo, _ = self.repository(Path(directory))
+            project = repo / "packages/domain/pyproject.toml"
+            project.unlink()
+            with self.assertRaisesRegex(ValueError, "packages/domain/pyproject.toml"):
+                EXPORT.workspace_sources(repo)
+            project.write_text('[project]\nname="other"\n')
+            with self.assertRaisesRegex(ValueError, "packages/domain/pyproject.toml"):
+                EXPORT.workspace_sources(repo)
+
+    def test_undeclared_symbolic_package_is_refused(self) -> None:
+        with self.fixture() as directory:
+            repo, _ = self.repository(Path(directory))
+            (repo / "packages/alias").symlink_to(repo / "packages/domain")
+            with self.assertRaisesRegex(ValueError, "packages/alias"):
+                EXPORT.workspace_sources(repo)
+
     def test_unpinned_unknown_first_party_or_url_never_become_public_pins(self) -> None:
         for text in [
             "public>=1\n",

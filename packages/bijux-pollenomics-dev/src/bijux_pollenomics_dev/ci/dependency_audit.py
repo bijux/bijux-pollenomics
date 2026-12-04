@@ -77,20 +77,37 @@ def workspace_sources(repository: Path) -> tuple[dict[str, str], dict[str, str]]
     tool = _mapping(root["tool"])
     configured = _mapping(tool["bijux_pollenomics"])
     members = [_text(item) for item in _items(configured["packages"])]
+    for member in members:
+        if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", member) is None:
+            raise ValueError("workspace member name is not a distribution name")
+    if len(members) != len(set(members)):
+        raise ValueError("duplicate workspace distribution")
+    expected = {f"packages/{member}/pyproject.toml" for member in members}
+    actual = {
+        path.relative_to(repository).as_posix()
+        for path in (repository / "packages").glob("*/pyproject.toml")
+    }
+    for name in sorted(actual):
+        if (repository / name).parent.is_symlink() or (repository / name).is_symlink():
+            raise ValueError(f"symbolic workspace distribution path: {name}")
+    if actual != expected:
+        difference = sorted(actual ^ expected)
+        raise ValueError(f"workspace distribution paths differ: {', '.join(difference)}")
     declared: dict[str, str] = {}
     identities = {
         "pyproject.toml": _sha(repository / "pyproject.toml"),
         "uv.lock": _sha(repository / "uv.lock"),
     }
     for member in members:
-        if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", member) is None:
-            raise ValueError("workspace member name is not a distribution name")
         base = _confined(repository, repository / "packages" / member)
         project_path = base / "pyproject.toml"
         project = _mapping(_mapping(tomllib.loads(project_path.read_text()))["project"])
         name = _text(project["name"])
         if name != member or name in declared:
-            raise ValueError("declared workspace distribution identity differs")
+            raise ValueError(
+                f"declared workspace distribution identity differs: "
+                f"{project_path.relative_to(repository)} ({name!r})"
+            )
         declared[name] = str(base.relative_to(repository))
         paths = [project_path, *sorted((base / "src").rglob("*.py"))]
         if len(paths) == 1:
