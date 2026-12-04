@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#718](https://github.com/bijux/bijux-pollenomics/pull/718) — Animal evidence scope sensitivity
+
+Compare fieldwork scores across declared animal scopes using selected, checked point inputs.
+
 ### [#717](https://github.com/bijux/bijux-pollenomics/pull/717) — LandClim published coordinate bounds
 
 Refuse out-of-range source coordinates before spatial filtering of published grid rows.
