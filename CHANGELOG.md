@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#699](https://github.com/bijux/bijux-pollenomics/pull/699) — Collection summary count publication
+
+Refuse malformed collection counts before writing the summary file.
+
 ### [#698](https://github.com/bijux/bijux-pollenomics/pull/698) — Collection summary count validation
 
 Reject missing or malformed producer counts when validating collection summaries.

@@ -41,10 +41,7 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
         if key not in payload:
             raise ValueError(f"collection summary missing required field: {key}")
 
-    for key in _SUMMARY_COUNT_FIELDS:
-        if key not in payload:
-            raise ValueError(f"collection summary missing required field: {key}")
-        require_nonnegative_count(payload[key], field=f"collection summary {key}")
+    _validate_collection_summary_counts(payload)
 
     collected_sources = payload["collected_sources"]
     if not isinstance(collected_sources, list):
@@ -156,6 +153,13 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
             raise ValueError(
                 f"collection summary missing contract artifact path: {artifact_key}"
             )
+
+
+def _validate_collection_summary_counts(payload: Mapping[str, object]) -> None:
+    for key in _SUMMARY_COUNT_FIELDS:
+        if key not in payload:
+            raise ValueError(f"collection summary missing required field: {key}")
+        require_nonnegative_count(payload[key], field=f"collection summary {key}")
 
 
 def validate_collection_summary_file(summary_path: Path) -> dict[str, object]:
