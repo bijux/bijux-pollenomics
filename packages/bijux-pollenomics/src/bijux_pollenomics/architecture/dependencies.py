@@ -1,15 +1,133 @@
+"""Audit eager cycles and static distribution import boundaries."""
+
 from __future__ import annotations
 
 import ast
 from dataclasses import dataclass
 from importlib.util import resolve_name
+import os
 from pathlib import Path
+import tomllib
+
+from .workspace_metadata import (
+    _physical,
+    ownerships,
+    project_members,
+    validate_source_members,
+)
 
 __all__ = [
+    "DistributionImportViolation",
     "ImportCycle",
+    "find_forbidden_distribution_imports",
     "assert_acyclic_package_imports",
     "find_package_import_cycles",
 ]
+
+
+@dataclass(frozen=True, order=True)
+class DistributionImportViolation:
+    """A literal Python import crosses a forbidden distribution boundary."""
+
+    source_path: str
+    line: int
+    importer: str
+    importee: str
+    source_distribution: str
+    target_distribution: str
+
+
+def find_forbidden_distribution_imports(
+    repository: Path,
+) -> tuple[DistributionImportViolation, ...]:
+    """Audit literal imports, including deferred imports; dynamic imports are outside scope."""
+    root = repository.absolute()
+    raw = _physical(root / "pyproject.toml")
+    members = project_members(raw)
+    validate_source_members(root, members)
+    projects = {
+        name: _physical(root / "packages" / name / "pyproject.toml") for name in members
+    }
+    contracts = ownerships(raw, projects.__getitem__)
+    for item in contracts:
+        name = item["distribution_name"]
+        project = tomllib.loads(projects[name].decode("utf-8"))
+        try:
+            wheel = project["tool"]["hatch"]["build"]["targets"]["wheel"]
+        except (KeyError, TypeError) as error:
+            raise ValueError(f"wheel import roots are not declared: {name}") from error
+        if not isinstance(wheel, dict) or wheel.get("packages") != [
+            "src/" + item["owner_package"]
+        ]:
+            raise ValueError(f"wheel import roots differ from workspace: {name}")
+    by_module = {item["owner_package"]: item for item in contracts}
+    allowed = {
+        "host": set(),
+        "engine": set(),
+        "developer": {"host", "engine"},
+        "alias": {"host"},
+    }
+    violations: list[DistributionImportViolation] = []
+
+    def refuse_walk_error(error: OSError) -> None:
+        raise error
+
+    for owner in contracts:
+        base = (
+            root
+            / "packages"
+            / owner["distribution_name"]
+            / "src"
+            / owner["owner_package"]
+        )
+        _physical(base / "__init__.py")
+        for directory, subdirectories, filenames in os.walk(
+            base, followlinks=False, onerror=refuse_walk_error
+        ):
+            parent = Path(directory)
+            subdirectories.sort()
+            for name in subdirectories:
+                if (parent / name).is_symlink():
+                    raise ValueError(f"symbolic source directory: {parent / name}")
+            subdirectories[:] = [
+                name for name in subdirectories if name != "__pycache__"
+            ]
+            for filename in sorted(filenames):
+                if not filename.endswith(".py"):
+                    continue
+                path = parent / filename
+                tree = ast.parse(_physical(path), filename=str(path))
+                importer = _module_name(base, path)
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Import):
+                        names = tuple(alias.name for alias in node.names)
+                    elif (
+                        isinstance(node, ast.ImportFrom)
+                        and node.level == 0
+                        and node.module
+                    ):
+                        names = (node.module,)
+                    else:
+                        continue
+                    for name in names:
+                        target = by_module.get(name.partition(".")[0])
+                        if (
+                            target is None
+                            or target["role"] == owner["role"]
+                            or target["role"] in allowed[owner["role"]]
+                        ):
+                            continue
+                        violations.append(
+                            DistributionImportViolation(
+                                path.relative_to(root).as_posix(),
+                                node.lineno,
+                                importer,
+                                name,
+                                owner["distribution_name"],
+                                target["distribution_name"],
+                            )
+                        )
+    return tuple(sorted(violations))
 
 
 @dataclass(frozen=True, order=True)
