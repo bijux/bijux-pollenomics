@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#706](https://github.com/bijux/bijux-pollenomics/pull/706) — Nordic modeled panel zero-mass sensitivity
+
+Compare source-modeled panel ranges with zero-mass compositions excluded.
+
 ### [#705](https://github.com/bijux/bijux-pollenomics/pull/705) — Atlas zero-mass modeled compositions
 
 Withhold zero-mass modeled compositions from atlas values while retaining source quality labels.
