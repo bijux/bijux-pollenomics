@@ -59,6 +59,30 @@ def test_failed_later_surface_does_not_publish_partial_collection(
     ).is_file()
 
 
+def test_unavailable_counts_refuse_before_raw_publication(
+    tmp_path: Path, source: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        collection,
+        "build_neotoma_site_rows_from_downloads",
+        lambda _: [
+            {
+                "siteid": 1,
+                "sample_count": None,
+                "count_availability_schema": "neotoma-site-count-availability.v1",
+            }
+        ],
+    )
+    output = tmp_path / "neotoma"
+    with pytest.raises(ValueError, match="unavailable sample or taxon counts"):
+        collect(output)
+    assert not output.exists()
+    assert not (tmp_path / ".neotoma.staging/raw/neotoma_pollen_sites.json").exists()
+    assert not (
+        tmp_path / ".neotoma.staging/raw/neotoma_pollen_dataset_inventory.json"
+    ).exists()
+
+
 def test_success_returns_published_paths_for_complete_collection(
     tmp_path: Path, source: list[str]
 ) -> None:

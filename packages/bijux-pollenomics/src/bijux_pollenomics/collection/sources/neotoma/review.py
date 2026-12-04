@@ -8,6 +8,7 @@ from ....core.files import write_json, write_text
 from ....core.filesystem import OwnedTreeWriter
 from ...contracts.models import ContextPointRecord
 from .chronology import neotoma_age_range_units_supported
+from .site_inventory.summaries import validate_neotoma_count_availability
 
 __all__ = [
     "build_neotoma_temporal_review",
@@ -26,6 +27,7 @@ def build_neotoma_temporal_review(
     review_rows: list[dict[str, object]] = []
     posture_counts: dict[str, int] = {}
     for row in rows:
+        validate_neotoma_count_availability(row)
         site_id = str(row.get("siteid", "")).strip()
         record = record_lookup.get(site_id)
         semantics: dict[str, object] = {}
@@ -67,7 +69,9 @@ def build_neotoma_temporal_review(
                 "collection_unit_count": len(collection_units)
                 if isinstance(collection_units, list)
                 else 0,
-                "sample_count": _parse_int_or_default(row.get("sample_count")),
+                "sample_count": None
+                if "sample_count" in row and row["sample_count"] is None
+                else _parse_int_or_default(row.get("sample_count")),
                 "compact_chronology_row_count": _parse_int_or_default(
                     row.get("chronology_count")
                 ),
@@ -114,7 +118,9 @@ def build_neotoma_temporal_review(
         }
     )
     return {
-        "schema_version": "neotoma-temporal-review.v4",
+        "schema_version": "neotoma-temporal-review.v5"
+        if any(row["sample_count"] is None for row in review_rows)
+        else "neotoma-temporal-review.v4",
         "generated_on": str(date.today()),
         "row_count": len(review_rows),
         "source_site_denominator": len(rows),
@@ -154,9 +160,22 @@ def write_neotoma_review_outputs(
 
 def render_neotoma_temporal_review_markdown(payload: dict[str, object]) -> str:
     """Render the Neotoma temporal review in plain repository markdown."""
+    schema = payload.get("schema_version")
+    if schema is not None and schema not in {
+        "neotoma-temporal-review.v4",
+        "neotoma-temporal-review.v5",
+    }:
+        raise ValueError("Unsupported Neotoma temporal review schema")
     rows = payload.get("rows", [])
     if not isinstance(rows, list):
         rows = []
+    if schema == "neotoma-temporal-review.v4" and any(
+        isinstance(row, dict) and "sample_count" in row and row["sample_count"] is None
+        for row in rows
+    ):
+        raise ValueError(
+            "Neotoma temporal review v4 cannot contain an unavailable sample count"
+        )
     counts = payload.get("comparability_posture_counts", {})
     if not isinstance(counts, dict):
         counts = {}
@@ -229,7 +248,12 @@ def _render_review_csv(rows: object) -> str:
         if not isinstance(row, dict):
             continue
         rendered_rows.append(
-            ",".join(_csv_cell(row.get(fieldname, "")) for fieldname in fieldnames)
+            ",".join(
+                "unavailable"
+                if fieldname == "sample_count" and row.get(fieldname) is None
+                else _csv_cell(row.get(fieldname, ""))
+                for fieldname in fieldnames
+            )
         )
     return "\n".join(rendered_rows) + "\n"
 
