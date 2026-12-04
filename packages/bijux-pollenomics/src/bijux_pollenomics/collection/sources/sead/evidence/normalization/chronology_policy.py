@@ -8,6 +8,7 @@ from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import (
+    sead_dating_interval,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
     sead_rounding_hides_negative_bp,
@@ -146,6 +147,35 @@ def sead_claim_age_policy(
             reason_code="missing_or_invalid_canonical_interval",
             transformation_id=transformation_id,
         )
+    # Check correspondence where native bounds are supplied; provenance custody
+    # remains the responsibility of the source acquisition boundary.
+    if source_fields and any(field in source_row for field in source_fields):
+        native_bounds = {
+            "low_value": source_row.get(source_fields[0]),
+            "high_value": source_row.get(source_fields[1]),
+        }
+        if any(
+            value is not None and parse_optional_int(value) is None
+            for value in native_bounds.values()
+        ):
+            return non_comparable_age_policy(
+                source_age_type=source_age_type,
+                source_age_unit=source_age_unit,
+                calibration_status=calibration_status,
+                comparability_status="refused",
+                reason_code="invalid_native_interval",
+                transformation_id=transformation_id,
+            )
+        native_interval = sead_dating_interval(native_bounds, age_type=source_age_type)
+        if native_interval != interval:
+            return non_comparable_age_policy(
+                source_age_type=source_age_type,
+                source_age_unit=source_age_unit,
+                calibration_status=calibration_status,
+                comparability_status="refused",
+                reason_code="canonical_interval_mismatch",
+                transformation_id=transformation_id,
+            )
     return {
         "source_age_type": source_age_type,
         "source_age_unit": source_age_unit,
