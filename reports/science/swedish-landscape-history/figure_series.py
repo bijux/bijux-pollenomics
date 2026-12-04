@@ -17,13 +17,38 @@ def _grid_count(row: dict[str, Any]) -> int:
 def preflight_plot_rows(rows: Sequence[dict[str, Any]], metrics: Sequence[str]) -> None:
     """Validate support and plotted ranges per saved cohort before export."""
     groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    fixed_sets: dict[tuple[Any, Any], set[frozenset[str]]] = {}
     for row in rows:
-        _grid_count(row)
+        count = _grid_count(row)
+        ids = row.get("grid_ids")
+        if (
+            not isinstance(ids, list)
+            or any(not isinstance(value, str) or not value.strip() for value in ids)
+            or len(ids) != count
+            or len(set(ids)) != count
+        ):
+            raise ValueError("Invalid grid IDs or support count")
         key = tuple(
             row[name] for name in ("band_count", "band_index", "policy", "weighting")
         )
         groups.setdefault(key, []).append(row)
     for group in groups.values():
+        windows = [(row["younger_bp"], row["older_bp"]) for row in group]
+        if len(set(windows)) != len(windows):
+            raise ValueError("Duplicate source window in plotted cohort")
+        if group[0]["policy"] == "fixed_recent":
+            cohort_key = (group[0]["band_count"], group[0]["band_index"])
+            recent_sets = fixed_sets.setdefault(cohort_key, set())
+            for row in group:
+                ids = frozenset(row["grid_ids"])
+                if row["older_bp"] <= 3200:
+                    recent_sets.add(ids)
+                elif ids:
+                    raise ValueError("Fixed recent grids outside recent windows")
+            if len(recent_sets) > 1:
+                raise ValueError(
+                    "Fixed recent grid cohorts differ between windows or weights"
+                )
         for metric in metrics:
             envelope(group, metric)
 
