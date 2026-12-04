@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Identify unresolved positive REVEALS cover with a dedicated refusal code
+  ([#702](https://github.com/bijux/bijux-pollenomics/pull/702)).
+
 - Refuse REVEALS realizations that lose positive cover to numerical underflow
   before display rounding ([#701](https://github.com/bijux/bijux-pollenomics/pull/701)).
 
