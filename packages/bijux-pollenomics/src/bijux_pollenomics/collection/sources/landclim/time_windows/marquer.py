@@ -156,7 +156,9 @@ def _merge_marquer_time_windows(
     features.update(pending)
 
 
-def _marquer_cell_geometries(path: Path) -> dict[str, dict[str, object]]:
+def _marquer_cell_geometries(
+    path: Path, *, refused: dict[str, str] | None = None
+) -> dict[str, dict[str, object]]:
     """Use parseable site coordinates; refuse unsupported values, skip missing."""
     from ..sites import _parse_marquer_coordinate
     from . import (
@@ -199,6 +201,9 @@ def _marquer_cell_geometries(path: Path) -> dict[str, dict[str, object]]:
             west <= longitude <= west + 1 and south <= latitude <= south + 1
             for longitude, latitude in coordinates
         ):
+            if refused is not None:
+                refused[key] = "site coordinates exceed one-degree support"
+                continue
             raise ValueError(
                 f"Marquer grid {key} site coordinates exceed one-degree support"
             )
