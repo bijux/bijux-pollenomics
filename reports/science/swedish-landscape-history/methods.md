@@ -188,6 +188,66 @@ matched dates, categories, spatial support, units and permitted use before
 accuracy can be measured. Qualified botanical, chronology and scientific
 review remain necessary for stronger interpretation.
 
+## Matched-cell sensitivity of the recent change
+
+The table compares 100–350 BP with the youngest 0–100 BP source window.
+For each band, the matched change uses only eligible cells present in both
+windows; the available change uses each window’s eligible cells. Both use
+whole-cell area weights. The sign counts describe individual matched-cell
+changes, and the leave-one-out range recalculates the matched change after
+omitting each cell in turn. A matched cell is high quality only when both
+windows are high quality; all other eligible pairs are counted as low quality.
+Changes and ranges are percentage points.
+
+| Latitude | Matched cells (high / low quality) | Measure | Matched change | Available change | Cell signs (− / 0 / +) | Leave-one-out range |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 55–58°N | 8 (8 / 0) | Open land | −11.32 | −11.32 | 6 / 0 / 2 | −13.83 to −8.99 |
+| 55–58°N | 8 (8 / 0) | Cereals | −3.12 | −3.12 | 7 / 0 / 1 | −3.65 to −1.24 |
+| 58–61°N | 5 (2 / 3) | Open land | −2.28 | −3.75 | 3 / 0 / 2 | −5.35 to +3.62 |
+| 58–61°N | 5 (2 / 3) | Cereals | −1.21 | −0.92 | 3 / 1 / 1 | −1.58 to −0.57 |
+| 61–64°N | 5 (0 / 5) | Open land | −3.88 | −3.88 | 2 / 0 / 3 | −6.42 to −0.09 |
+| 61–64°N | 5 (0 / 5) | Cereals | −0.36 | −0.36 | 3 / 1 / 1 | −0.51 to −0.17 |
+| 64–67°N | 2 (0 / 2) | Open land | +0.01 | −2.71 | 1 / 0 / 1 | −6.17 to +6.68 |
+| 64–67°N | 2 (0 / 2) | Cereals | +0.27 | +0.35 | 1 / 0 / 1 | −0.45 to +1.05 |
+| 67–70°N | 4 (1 / 3) | Open land | +3.29 | +3.29 | 1 / 0 / 3 | +1.29 to +5.27 |
+| 67–70°N | 4 (1 / 3) | Cereals | 0.00 | 0.00 | 0 / 4 / 0 | 0.00 to 0.00 |
+
+At 55–58°N the eight matched cells are also the fixed recent cohort: their
+area-weighted open-land means are 60.83% and 49.52%, and cereal means are 6.06%
+and 2.94%. Omitting cell 829 changes the cereal decline from 3.12 to 1.24
+percentage points; its own modeled change is −16.19 percentage points. At
+64–67°N the older available cohort contains cells 1235, 1285 and 1336; the
+younger cohort contains only 1235 and 1336. Those two low-quality matched
+cells change in opposite directions. Their two-window match does not fill the
+missing fixed recent cohort, which requires support in all eight recent windows.
+At 61–64°N five cells match the two windows but only four belong to the fixed
+recent cohort; the fifth, 1079, is not eligible in every recent window.
+
+These are published modeled cover estimates over center-selected whole cells,
+not independent vegetation observations or a national land-area census. Cell
+signs and leave-one-out ranges describe spatial sensitivity, not confidence
+intervals; neighboring cells are not independent observations. The original
+source windows are retained and the youngest window is not a contemporary
+survey. Source: Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075),
+CC BY 4.0. This calculation uses retained derived inputs; it does not replay
+the original archive or historical execution. The existing independent archive
+check is historical and was not rerun for this sensitivity.
+
+With a prepared development environment activated, the following command from
+the repository root prints the source-pinned diagnostic,
+including all four-, five- and six-band results, cell identities, signs and
+leave-one-out values. The caller controls where stdout is saved:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src${PYTHONPATH:+:$PYTHONPATH}" \
+  python -B -m bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity \
+  --repository .
+```
+
+The input and calculation hashes are checked before and after calculation;
+they do not authenticate every file read or the loaded runtime under concurrent
+change.
+
 ## Source, verification and reproduction
 
 Data: **Fyfe, R. M., et al. (2021), A full Holocene record of transient gridded
