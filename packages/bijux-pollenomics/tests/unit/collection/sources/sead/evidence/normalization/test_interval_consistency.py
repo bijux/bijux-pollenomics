@@ -167,3 +167,34 @@ def test_invalid_row_does_not_refuse_independent_valid_row() -> None:
         "refused",
         "eligible",
     ]
+
+
+def test_upper_only_qualified_bound_does_not_become_a_point() -> None:
+    claim = _claim(
+        "dating",
+        {
+            "age_type": "AD",
+            "low_value": None,
+            "high_value": 1558,
+            "high_qualifier": "före",
+            "time_start_bp": 392,
+            "time_end_bp": 392,
+        },
+    )
+    assert claim["chronology_eligibility"] == "refused"
+    assert "qualified_one_sided_interval" in claim["reason_codes"]
+
+
+def test_two_ended_qualifier_keeps_existing_interval_policy() -> None:
+    claim = _claim(
+        "dating",
+        {
+            "age_type": "cal BP",
+            "low_value": 1000,
+            "high_value": 1200,
+            "high_qualifier": "±",
+            "time_start_bp": 1000,
+            "time_end_bp": 1200,
+        },
+    )
+    assert claim["chronology_eligibility"] == "eligible"

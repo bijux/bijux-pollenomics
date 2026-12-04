@@ -8,6 +8,7 @@ from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import (
+    sead_dating_has_qualified_single_bound,
     sead_dating_interval,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
@@ -77,6 +78,16 @@ def sead_claim_age_policy(
             calibration_status="unknown",
             comparability_status="unresolved",
             reason_code="age_type_not_governed",
+        )
+
+    if kind == "dating_range" and sead_dating_has_qualified_single_bound(source_row):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="context_only",
+            reason_code="qualified_one_sided_interval",
+            transformation_id=transformation_id,
         )
 
     uncertainty_reason = (

@@ -29,7 +29,8 @@ from .values import parse_optional_int
 def _source_year_value(value: object, *, age_type: str) -> object:
     if sead_rounding_hides_negative_bp(value, age_type=age_type):
         return value
-    return parse_optional_int(value)
+    parsed = parse_optional_int(value)
+    return copy.deepcopy(value) if value is not None and parsed is None else parsed
 
 
 def _build_relative_period_row(

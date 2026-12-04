@@ -84,14 +84,31 @@ def sead_dendro_uncertainty_reference_reason(row: Mapping[str, object]) -> str |
     return "invalid_dating_uncertainty_reference_status"
 
 
+def sead_dating_has_qualified_single_bound(dating_range: Mapping[str, object]) -> bool:
+    """Keep an ungoverned qualified bound from becoming a finite point."""
+    return (dating_range.get("low_value") is None) != (
+        dating_range.get("high_value") is None
+    ) and any(
+        clean_optional_text(dating_range.get(field))
+        for field in ("low_qualifier", "high_qualifier")
+    )
+
+
 def sead_dating_interval(
     dating_range: dict[str, object],
     *,
     age_type: str,
 ) -> tuple[int, int] | None:
     """Normalize one SEAD dating range into the shared BP interval convention."""
+    if sead_dating_has_qualified_single_bound(dating_range):
+        return None
     low_value = parse_optional_int(dating_range.get("low_value"))
     high_value = parse_optional_int(dating_range.get("high_value"))
+    if any(
+        dating_range.get(field) is not None and parsed is None
+        for field, parsed in (("low_value", low_value), ("high_value", high_value))
+    ):
+        return None
     age_type_text = " ".join(age_type.casefold().split())
     if any(
         sead_rounding_hides_negative_bp(dating_range.get(field), age_type=age_type_text)
