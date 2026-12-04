@@ -113,8 +113,9 @@ def test_input_pin_change_is_refused(
         paired_sensitivity.diagnostic(tmp_path)
 
 
+@pytest.mark.parametrize("cereal_components", [False, True])
 def test_cli_prints_verified_json_without_writing(
-    sources: Sources, tmp_path: Path
+    sources: Sources, tmp_path: Path, cereal_components: bool
 ) -> None:
     import json
     import subprocess
@@ -140,6 +141,7 @@ def test_cli_prints_verified_json_without_writing(
             "bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity",
             "--repository",
             str(root),
+            *(["--cereal-components"] if cereal_components else []),
         ],
         cwd=tmp_path,
         env=env,
@@ -149,6 +151,178 @@ def test_cli_prints_verified_json_without_writing(
     )
     value = json.loads(result.stdout)
     assert len(value["bands"]) == 15
+    assert value["schema_version"].endswith(".v2" if cereal_components else ".v1")
+    assert ("rye" in value["bands"][0]["metrics"]) is cereal_components
     assert value["input_sha256"] == paired_sensitivity.PINS
     assert "937075" in value["source_attribution"]
     assert list(tmp_path.iterdir()) == []
+
+
+def test_component_changes_match_independent_cell_arithmetic(sources: Sources) -> None:
+    """Compare every band to direct paired native values and cosine weights."""
+    from math import cos, fsum, radians
+
+    cells, rows, dispositions = sources
+    baseline = analyze(cells, rows, dispositions)
+    extended = analyze(cells, rows, dispositions, cereal_components=True)
+    by_key = {(cell.grid_id, cell.younger_bp, cell.older_bp): cell for cell in cells}
+    for base, result in zip(baseline, extended, strict=True):
+        for key in base:
+            if key != "metrics":
+                assert result[key] == base[key]
+        for metric in ("source_OL", "cereals"):
+            assert result["metrics"][metric] == base["metrics"][metric]
+        ids = result["matched_grid_ids"]
+        for metric, native in (("rye", "Secale"), ("other_cereals", "Cerealia.t")):
+            metric_result = result["metrics"][metric]
+            old = [by_key[grid, 100, 350] for grid in ids]
+            new = [by_key[grid, 0, 100] for grid in ids]
+            changes = [
+                b.estimates[native] - a.estimates[native]
+                for a, b in zip(old, new, strict=True)
+            ]
+            weights = [cos(radians(cell.latitude)) for cell in old]
+            for field, cohort, window in (
+                (
+                    "available_older_mean",
+                    result["older_available_grid_ids"],
+                    (100, 350),
+                ),
+                (
+                    "available_younger_mean",
+                    result["younger_available_grid_ids"],
+                    (0, 100),
+                ),
+                (
+                    "fixed_recent_older_mean",
+                    result["fixed_recent_grid_ids"],
+                    (100, 350),
+                ),
+                (
+                    "fixed_recent_younger_mean",
+                    result["fixed_recent_grid_ids"],
+                    (0, 100),
+                ),
+            ):
+                selected = [by_key[grid, *window] for grid in cohort]
+                if not selected:
+                    assert metric_result[field] is None
+                else:
+                    ws = [cos(radians(cell.latitude)) for cell in selected]
+                    expected_mean = fsum(
+                        w * cell.estimates[native]
+                        for w, cell in zip(ws, selected, strict=True)
+                    ) / fsum(ws)
+                    assert metric_result[field] == pytest.approx(
+                        expected_mean, abs=1e-11
+                    )
+            assert metric_result["cell_changes_pp"] == dict(
+                zip(ids, changes, strict=True)
+            )
+            assert metric_result["sign_counts"] == {
+                "negative": sum(value < 0 for value in changes),
+                "zero": sum(value == 0 for value in changes),
+                "positive": sum(value > 0 for value in changes),
+            }
+            if not ids:
+                assert metric_result["matched_change_pp"] is None
+                assert metric_result["leave_one_out_range_pp"] is None
+                continue
+            expected = fsum(
+                w * d for w, d in zip(weights, changes, strict=True)
+            ) / fsum(weights)
+            assert metric_result["matched_change_pp"] == pytest.approx(
+                expected, abs=1e-11
+            )
+            for index, grid in enumerate(ids):
+                if len(ids) == 1:
+                    assert metric_result["leave_one_out_change_pp"] == {}
+                    break
+                remaining = [j for j in range(len(ids)) if j != index]
+                leave_out = fsum(weights[j] * changes[j] for j in remaining) / fsum(
+                    weights[j] for j in remaining
+                )
+                assert metric_result["leave_one_out_change_pp"][grid] == pytest.approx(
+                    leave_out, abs=1e-11
+                )
+        rye, other, cereals = (
+            result["metrics"][key]["matched_change_pp"]
+            for key in ("rye", "other_cereals", "cereals")
+        )
+        if rye is not None and other is not None:
+            assert rye + other == pytest.approx(cereals, abs=1e-10)
+
+
+def test_southern_cereal_component_influence_and_northern_gap(sources: Sources) -> None:
+    """Keep component influence separate from the unavailable fixed cohort."""
+    results = analyze(*sources, cereal_components=True)
+    south = next(r for r in results if r["band_count"] == 5 and r["band_index"] == 0)
+    north = next(r for r in results if r["band_count"] == 5 and r["band_index"] == 3)
+    rye = south["metrics"]["rye"]
+    other = south["metrics"]["other_cereals"]
+    assert rye["matched_older_mean"] == pytest.approx(4.0905097421)
+    assert rye["matched_younger_mean"] == pytest.approx(1.0702396517)
+    assert rye["cell_changes_pp"]["829"] == pytest.approx(-17.0012060431)
+    assert rye["leave_one_out_change_pp"]["829"] == pytest.approx(-1.0076560732)
+    assert other["matched_change_pp"] == pytest.approx(-0.0975830307)
+    assert other["leave_one_out_range_pp"] == pytest.approx(
+        [-0.2964392117, 0.1758321034]
+    )
+    assert north["fixed_recent_status"] == "unavailable"
+    assert north["metrics"]["rye"]["fixed_recent_older_mean"] is None
+    assert north["metrics"]["other_cereals"]["fixed_recent_younger_mean"] is None
+
+
+def test_component_source_drift_is_refused(sources: Sources) -> None:
+    """Changed source cereal values cannot bypass the baseline reconciliation."""
+    cells, rows, dispositions = deepcopy(sources)
+    cell = next(item for item in cells if item.status == "eligible")
+    cell.estimates["Secale"] += 1
+    with pytest.raises(ValueError):
+        analyze(cells, rows, dispositions, cereal_components=True)
+
+
+def test_offsetting_component_swap_is_caller_data_not_authenticated(
+    sources: Sources,
+) -> None:
+    """Preserve one coherent caller dataset without claiming component identity."""
+    cells, rows, dispositions = sources
+    original = analyze(cells, rows, dispositions, cereal_components=True)
+    altered_cells = deepcopy(cells)
+    cell = next(
+        item
+        for item in altered_cells
+        if item.grid_id == "829" and (item.younger_bp, item.older_bp) == (0, 100)
+    )
+    cell.estimates["Secale"] += 1
+    cell.estimates["Cerealia.t"] -= 1
+    altered = analyze(altered_cells, rows, dispositions, cereal_components=True)
+    before = next(r for r in original if r["band_count"] == 5 and r["band_index"] == 0)
+    after = next(r for r in altered if r["band_count"] == 5 and r["band_index"] == 0)
+    assert before["metrics"]["cereals"] == after["metrics"]["cereals"]
+    for metric, sign in (("rye", 1), ("other_cereals", -1)):
+        old = before["metrics"][metric]
+        new = after["metrics"][metric]
+        delta = new["matched_younger_mean"] - old["matched_younger_mean"]
+        assert delta * sign > 0
+        assert new["matched_change_pp"] - old["matched_change_pp"] == pytest.approx(
+            delta
+        )
+        for cohort in ("available", "fixed_recent"):
+            assert new[f"{cohort}_younger_mean"] - old[
+                f"{cohort}_younger_mean"
+            ] == pytest.approx(delta)
+        assert new["cell_changes_pp"]["829"] - old["cell_changes_pp"][
+            "829"
+        ] == pytest.approx(sign)
+
+
+def test_component_diagnostic_refuses_changed_source_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The source-bound entry point refuses component source identity drift."""
+    from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
+
+    monkeypatch.setattr(paired_sensitivity, "_pins", lambda _: {"changed": "digest"})
+    with pytest.raises(ValueError, match="identity changed"):
+        paired_sensitivity.diagnostic(tmp_path, cereal_components=True)
