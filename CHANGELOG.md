@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#733](https://github.com/bijux/bijux-pollenomics/pull/733) — AADR sample date inputs
+
+Hold invalid sample-date means and uncertainty instead of promoting them to precise dates.
+
 ### [#728](https://github.com/bijux/bijux-pollenomics/pull/728) — SEAD source dating limits
 
 Prepare a separately identified in-memory chronology comparison that preserves source dating limits.
