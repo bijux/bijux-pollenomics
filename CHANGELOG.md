@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#684](https://github.com/bijux/bijux-pollenomics/pull/684) — Neotoma source element mass
+
+Expose native element partitions within existing candidate-mass accounting.
+
 ### [#683](https://github.com/bijux/bijux-pollenomics/pull/683) — Swedish matched landscape cells
 
 Compare modeled cover changes on matched and changing cell support.
