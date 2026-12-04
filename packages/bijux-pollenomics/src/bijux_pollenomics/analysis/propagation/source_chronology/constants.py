@@ -7,6 +7,7 @@ import json
 
 COUNTRY_CODES = ("SE", "DK", "NO", "FI")
 NODE_PRODUCER_VERSION = "neotoma-source-chronology-nodes.v4"
+SPECIMEN_NODE_PRODUCER_VERSION = "neotoma-source-chronology-nodes.v5"
 NODE_LEVELS = (
     "source_sample_presence",
     "source_ecological_code",
@@ -14,10 +15,17 @@ NODE_LEVELS = (
 )
 
 
-def source_node_config_payload() -> dict[str, object]:
+def source_node_config_payload(
+    *, producer_version: str = NODE_PRODUCER_VERSION
+) -> dict[str, object]:
     """Return a fresh canonical payload for the fixed derivation policy."""
+    if producer_version not in {NODE_PRODUCER_VERSION, SPECIMEN_NODE_PRODUCER_VERSION}:
+        raise ValueError("unsupported source chronology node producer")
+    specimen = producer_version == SPECIMEN_NODE_PRODUCER_VERSION
     return {
-        "schema_version": "neotoma-source-chronology-config.v4",
+        "schema_version": "neotoma-source-chronology-config.v5"
+        if specimen
+        else "neotoma-source-chronology-config.v4",
         "source_family": "neotoma",
         "source_element_type": "pollen",
         "source_ownership": "sample-subject-dataset-and-collection-unit-must-match",
@@ -28,7 +36,9 @@ def source_node_config_payload() -> dict[str, object]:
             "ambiguous_fallback": "refused",
         },
         "observation_admission": "reported-finite-positive-value-only",
-        "native_payload_review": "present-exact-value-unit-status;missing-unverified",
+        "native_payload_review": "present-exact-value-unit-status-and-specimen;missing-unverified"
+        if specimen
+        else "present-exact-value-unit-status;missing-unverified",
         "native_payload_authority": "internal-consistency-only-not-source-authentication",
         "node_levels": list(NODE_LEVELS),
         "node_order": "older-bp-desc-younger-bp-desc-node-id",
@@ -50,10 +60,23 @@ SOURCE_NODE_CONFIG_DIGEST = (
     ).hexdigest()
 )
 
+SPECIMEN_SOURCE_NODE_CONFIG_DIGEST = (
+    "sha256:"
+    + hashlib.sha256(
+        json.dumps(
+            source_node_config_payload(producer_version=SPECIMEN_NODE_PRODUCER_VERSION),
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+)
+
 __all__ = [
     "COUNTRY_CODES",
     "NODE_LEVELS",
     "NODE_PRODUCER_VERSION",
     "SOURCE_NODE_CONFIG_DIGEST",
+    "SPECIMEN_NODE_PRODUCER_VERSION",
+    "SPECIMEN_SOURCE_NODE_CONFIG_DIGEST",
     "source_node_config_payload",
 ]

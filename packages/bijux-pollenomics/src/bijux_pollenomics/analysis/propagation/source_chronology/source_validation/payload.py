@@ -1,0 +1,46 @@
+"""Compare projected observation fields with any embedded native payload."""
+
+from collections.abc import Mapping
+
+from ..identity import canonical
+
+
+def source_payload_is_consistent(
+    observation: Mapping[str, object], *, require_specimen: bool
+) -> bool:
+    """Check correspondence only; the embedded payload is not authenticated here."""
+    if "source_payload" not in observation:
+        return True
+    payload = observation["source_payload"]
+    if not isinstance(payload, Mapping):
+        return False
+    status = (
+        "not_provided_by_source"
+        if "value" not in payload
+        else "source_null"
+        if payload["value"] is None
+        else "reported_value"
+    )
+    try:
+        if (
+            "source_value" not in observation
+            or "source_unit" not in observation
+            or canonical(observation["source_value"]) != canonical(payload.get("value"))
+            or canonical(observation["source_unit"]) != canonical(payload.get("units"))
+            or observation.get("detection_status") != status
+        ):
+            return False
+        if require_specimen and any(
+            source_field not in payload
+            or projection_field not in observation
+            or canonical(payload[source_field])
+            != canonical(observation[projection_field])
+            for source_field, projection_field in (
+                ("element", "source_element"),
+                ("elementtype", "source_element_type"),
+            )
+        ):
+            return False
+    except (TypeError, ValueError):
+        return False
+    return True

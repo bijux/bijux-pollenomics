@@ -11,6 +11,8 @@ def test_facade_exports_only_the_governed_source_node_surface() -> None:
     assert facade.__all__ == [
         "CountrySourceNodeReconciliation",
         "SOURCE_NODE_CONFIG_DIGEST",
+        "SPECIMEN_NODE_PRODUCER_VERSION",
+        "SPECIMEN_SOURCE_NODE_CONFIG_DIGEST",
         "SourceChronologyNode",
         "SourceNodeAdmissionRefusal",
         "SourceNodeContext",

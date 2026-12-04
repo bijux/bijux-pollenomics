@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#714](https://github.com/bijux/bijux-pollenomics/pull/714) — Neotoma specimen correspondence
+
+Add an in-memory policy that checks projected specimen labels against embedded source data.
+
 ### [#713](https://github.com/bijux/bijux-pollenomics/pull/713) — LandClim source value lineage
 
 Inspect paired LandClim I workbook value locations for a selected physical cell and window.
