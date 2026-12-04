@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#689](https://github.com/bijux/bijux-pollenomics/pull/689) — Packaged workspace ownership
+
+Bind workspace ownership to package metadata across source and installed builds.
+
 ### [#688](https://github.com/bijux/bijux-pollenomics/pull/688) — REVEALS lake coefficient arithmetic
 
 Check the literal lake coefficient and individual cover with Decimal controls.
