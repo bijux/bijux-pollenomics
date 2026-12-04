@@ -49,6 +49,8 @@ def neotoma_site_representative_point(
     # shape checks do not establish polygon topology or geographic accuracy.
     geometry_type = str(geography.get("type", "")).strip()
     coordinates = geography.get("coordinates")
+    if not _complete_coordinate_tree(coordinates):
+        return None
     if geometry_type == "Point" and parse_position(coordinates) is None:
         return None
     if geometry_type == "Polygon" and not _usable_polygon(parse_polygon(coordinates)):
@@ -57,10 +59,6 @@ def neotoma_site_representative_point(
         polygons = parse_multipolygon(coordinates)
         if not polygons or not all(_usable_polygon(polygon) for polygon in polygons):
             return None
-    if geometry_type not in {"Point", "Polygon", "MultiPolygon"} and not (
-        _complete_coordinate_tree(coordinates)
-    ):
-        return None
     return geometry_to_representative_point(geography)
 
 

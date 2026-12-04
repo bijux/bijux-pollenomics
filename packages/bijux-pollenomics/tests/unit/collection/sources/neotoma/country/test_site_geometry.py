@@ -63,6 +63,12 @@ def test_native_zero_and_regular_point_keep_their_values() -> None:
     "geography",
     [
         '{"type":"Point","coordinates":[[1,1],[2,2]]}',
+        '{"type":"Point","coordinates":[1,1,true]}',
+        '{"type":"Point","coordinates":[1,1,"bad"]}',
+        '{"type":"Point","coordinates":[1,1,null]}',
+        '{"type":"Point","coordinates":[1,1,1e999]}',
+        '{"type":"Polygon","coordinates":[[[0,0,true],[2,0,1],[2,2,1],[0,0,true]]]}',
+        '{"type":"MultiPolygon","coordinates":[[[[0,0,1],[2,0,1],[2,2,"bad"],[0,0,1]]]]}',
         '{"type":"LineString","coordinates":[[1,1],[2,"bad"]]}',
         '{"type":"Unknown","coordinates":[[1,1],[2,"bad"]]}',
         '{"type":"MultiPoint","coordinates":[[1,1],[]]}',
@@ -106,6 +112,11 @@ def test_malformed_geometries_do_not_supply_source_points(
 def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
     for geography, expected in [
         ('{"type":"Point","coordinates":[1,2]}', (1.0, 2.0, "Point")),
+        ('{"type":"Point","coordinates":[1,2,3]}', (1.0, 2.0, "Point")),
+        (
+            '{"type":"Polygon","coordinates":[[[0,0,1],[2,0,1],[2,2,1],[0,2,1],[0,0,1]]]}',
+            (1.0, 1.0, "Polygon"),
+        ),
         (
             '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2],[0,0]]]}',
             (1.0, 1.0, "Polygon"),
