@@ -16,7 +16,9 @@ from .temporal import (
     _uncertainty_labels,
     merge_sead_intervals,
     relative_age_bounds_status,
+    require_source_limit_epoch,
     sead_dating_interval,
+    sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
     sead_interval_is_canonical,
@@ -32,9 +34,10 @@ def _dict_rows(value: object) -> list[dict[str, object]]:
 
 
 def refresh_sead_repository_rows(
-    rows: list[dict[str, object]], *, bounded: bool = False
+    rows: list[dict[str, object]], *, bounded: bool = False, source_limits: bool = False
 ) -> None:
     """Backfill repository-owned derived SEAD fields from checked-in linked rows."""
+    require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     for row in rows:
         relative_rows = _dict_rows(row.get("relative_period_rows"))
         dating_rows = _dict_rows(row.get("dating_range_rows"))
@@ -53,6 +56,8 @@ def refresh_sead_repository_rows(
                 age_type=clean_optional_text(dating_row.get("age_type")),
                 bounded=bounded,
             )
+            if source_limits and sead_dating_uncertainty_reason(dating_row) is not None:
+                interval = None
             dating_row["time_start_bp"] = interval[0] if interval is not None else None
             dating_row["time_end_bp"] = interval[1] if interval is not None else None
             if interval is not None and sead_interval_is_canonical(interval):

@@ -25,7 +25,9 @@ from .source_data.relations import SeadRelationIndex
 from .source_data.source_tables import SeadInventorySourceRows
 from .temporal import (
     _relative_interval_from_range,
+    require_source_limit_epoch,
     sead_dating_interval,
+    sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
     sead_interval_is_canonical,
 )
@@ -56,8 +58,10 @@ def project_site_chronology(
     lookups: SeadLookupIndex,
     *,
     bounded: bool = False,
+    source_limits: bool = False,
 ) -> SeadChronologyProjection:
     """Attach chronology records through exact native source relationships."""
+    require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     relative_date_ids_by_site: dict[int, set[int]] = {}
     site_ids_by_relative_age_id: dict[int, set[int]] = {}
     dating_range_counts_by_site: dict[int, int] = {}
@@ -215,39 +219,64 @@ def project_site_chronology(
         age_type = lookup_optional_reference(
             lookups.age_type_by_id, dating_range.get("age_type_id"), ""
         )
+        uncertainty_id = optional_sead_identifier(
+            dating_range.get("dating_uncertainty_id")
+        )
+        uncertainty = lookup_optional_reference(
+            lookups.uncertainty_by_id, uncertainty_id, {}
+        )
+        checked_range = dict(dating_range)
+        checked_range["uncertainty_label"] = uncertainty.get("label", "")
+        if uncertainty_id is not None:
+            checked_range["uncertainty_reference_status"] = (
+                "source_reference_resolved"
+                if uncertainty_id in lookups.uncertainty_by_id
+                else "source_reference_not_found"
+            )
+        reason = (
+            sead_dating_uncertainty_reason(checked_range) if source_limits else None
+        )
         interval = sead_dating_interval(
             dating_range, age_type=age_type, bounded=bounded
         )
-        if not site_id or interval is None:
+        if (not site_id or interval is None) and reason is None:
             interval = _relative_interval_from_range(
                 dating_range,
                 age_type=age_type,
                 bounded=bounded,
             )
+        if reason is not None:
+            interval = None
         if site_id:
-            dating_range_rows_by_site.setdefault(site_id, []).append(
-                _build_dating_range_row(
-                    dating_range,
-                    bounded=bounded,
-                    age_type=age_type,
-                    age_type_description=lookup_optional_reference(
-                        lookups.age_type_description_by_id,
-                        dating_range.get("age_type_id"),
-                        "",
-                    ),
-                    uncertainty=lookup_optional_reference(
-                        lookups.uncertainty_by_id,
-                        dating_range.get("dating_uncertainty_id"),
-                        {},
-                    ),
-                    relation_identity=_analysis_entity_relation_identity(
-                        analysis_entity_id,
-                        physical_sample_id_by_analysis_entity_id=relations.physical_sample_by_analysis_entity,
-                        sample_group_id_by_physical_sample_id=relations.sample_group_by_physical_sample,
-                        dataset_id_by_analysis_entity_id=relations.dataset_by_analysis_entity,
-                    ),
-                )
+            projected = _build_dating_range_row(
+                dating_range,
+                bounded=bounded,
+                age_type=age_type,
+                age_type_description=lookup_optional_reference(
+                    lookups.age_type_description_by_id,
+                    dating_range.get("age_type_id"),
+                    "",
+                ),
+                uncertainty=lookup_optional_reference(
+                    lookups.uncertainty_by_id,
+                    dating_range.get("dating_uncertainty_id"),
+                    {},
+                ),
+                relation_identity=_analysis_entity_relation_identity(
+                    analysis_entity_id,
+                    physical_sample_id_by_analysis_entity_id=relations.physical_sample_by_analysis_entity,
+                    sample_group_id_by_physical_sample_id=relations.sample_group_by_physical_sample,
+                    dataset_id_by_analysis_entity_id=relations.dataset_by_analysis_entity,
+                ),
             )
+            if source_limits and uncertainty_id is not None:
+                projected["uncertainty_reference_status"] = checked_range[
+                    "uncertainty_reference_status"
+                ]
+            if reason is not None:
+                projected["time_start_bp"] = None
+                projected["time_end_bp"] = None
+            dating_range_rows_by_site.setdefault(site_id, []).append(projected)
         if site_id and interval is not None and sead_interval_is_canonical(interval):
             numeric_dating_intervals_by_site.setdefault(site_id, []).append(interval)
         if site_id:

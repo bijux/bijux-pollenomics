@@ -70,6 +70,12 @@ _PERIOD_LABEL_PATTERNS = (
 )
 
 
+def require_source_limit_epoch(*, bounded: bool, source_limits: bool) -> None:
+    """The source-limit policy includes every bounded-epoch rule."""
+    if source_limits and not bounded:
+        raise ValueError("source-limit policy requires bounded chronology")
+
+
 def sead_dendro_is_open_ended(uncertainty_label: object) -> bool:
     """Recognize the source From qualifier without rewriting its retained label."""
     return clean_optional_text(uncertainty_label).casefold() == "from"
@@ -82,6 +88,31 @@ def sead_dendro_uncertainty_reference_reason(row: Mapping[str, object]) -> str |
     if row["uncertainty_reference_status"] == "source_reference_not_found":
         return "dating_uncertainty_reference_not_found"
     return "invalid_dating_uncertainty_reference_status"
+
+
+def sead_dating_uncertainty_reason(row: Mapping[str, object]) -> str | None:
+    """Keep missing source references and source-described limits distinct."""
+    status = row.get("uncertainty_reference_status")
+    if status == "source_reference_not_found":
+        return "dating_uncertainty_reference_not_found"
+    if row.get("dating_uncertainty_id") is not None and (
+        status != "source_reference_resolved"
+        or not clean_optional_text(row.get("uncertainty_label"))
+    ):
+        return "dating_uncertainty_reference_unverified"
+    if status is not None and status != "source_reference_resolved":
+        return "dating_uncertainty_reference_unverified"
+    label = clean_optional_text(row.get("uncertainty_label")).casefold()
+    if label not in {"", "ca.", "?", "from", "to", "from ca.", ">"}:
+        return "dating_uncertainty_label_unrecognized"
+    if (row.get("low_value") is None) != (row.get("high_value") is None) and label in {
+        "from",
+        "to",
+        "from ca.",
+        ">",
+    }:
+        return "qualified_one_sided_interval"
+    return None
 
 
 def sead_dating_has_qualified_single_bound(dating_range: Mapping[str, object]) -> bool:
