@@ -14,6 +14,21 @@ from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows import regional
 
 
+def test_run_reveals_preserves_positive_support_refusal_code() -> None:
+    _, pollen, inputs, _ = load_love_example()
+    params = inputs["ppes"]
+    taxa = len(params)
+    pollen_draws = np.ones((len(pollen), 2, taxa))
+    ppe_draws = np.full((len(pollen), 2, taxa), 1e-308)
+    ppe_draws[:, :, 0] = 1e308
+    config = RevealsConfig("lake", 300, iterations=2, stochastic=False)
+    with pytest.raises(ValidationError, match="positive cover.*underflow") as error:
+        run_reveals(
+            pollen, params, config, pollen_draws=pollen_draws, ppe_draws=ppe_draws
+        )
+    assert error.value.reason_code == "positive_reveals_cover_unresolved"
+
+
 def test_snapshot_is_used_for_calculation_and_manifest_after_caller_mutation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

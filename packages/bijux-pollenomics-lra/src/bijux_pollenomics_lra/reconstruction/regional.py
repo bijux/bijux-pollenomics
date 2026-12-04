@@ -70,7 +70,10 @@ def _reveals_percentages(
     ):
         raise ValidationError("REVEALS normalization is numerically unresolved")
     if np.any((pollen > 0) & (cover == 0)):
-        raise ValidationError("REVEALS positive cover lost to numerical underflow")
+        raise ValidationError(
+            "REVEALS positive cover lost to numerical underflow",
+            reason_code="positive_reveals_cover_unresolved",
+        )
     return np.asarray(cover)
 
 
