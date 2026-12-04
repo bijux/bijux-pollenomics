@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 import runpy
+import sys
 from typing import Any
 
 import pytest
@@ -71,6 +73,149 @@ def test_zero_and_single_grid_ranges_stay_degenerate(series: dict[str, Any]) -> 
         [row(0, 100, 0.0, 0.0, 0.0, 1), row(100, 350, 12.0, 12.0, 12.0, 1)], "cereals"
     )
     assert mean == low == high == [0.0, 12.0]
+
+
+@pytest.mark.parametrize("count", [-1, True, 1.5, "1"])
+def test_invalid_grid_counts_refuse_plotting(
+    series: dict[str, Any], count: Any
+) -> None:
+    with pytest.raises(ValueError, match="count"):
+        series["envelope"]([row(0, 100, 5.0, 0.0, 10.0, count)], "cereals")
+
+
+def test_single_grid_cannot_have_nonzero_spatial_range(series: dict[str, Any]) -> None:
+    with pytest.raises(ValueError, match="single"):
+        series["envelope"]([row(0, 100, 5.0, 0.0, 10.0, 1)], "cereals")
+
+
+def test_single_grid_allows_rounding_at_source_precision(
+    series: dict[str, Any],
+) -> None:
+    _, mean, low, high = series["envelope"](
+        [row(0, 100, 23.850240182636153, 23.85024018263615, 23.85024018263615, 1)],
+        "cereals",
+    )
+    assert mean == [23.850240182636153]
+    assert low == high == [23.85024018263615]
+
+
+@pytest.mark.parametrize("count", [-1, 1])
+def test_paired_figure_refuses_invalid_support_before_export(
+    monkeypatch: pytest.MonkeyPatch, count: int
+) -> None:
+    plt = pytest.importorskip("matplotlib.pyplot")
+
+    repository = Path(__file__).resolve().parents[5]
+    report = repository / "reports/science/swedish-landscape-history"
+    monkeypatch.syspath_prepend(str(report))
+    renderer = runpy.run_path(str(report / "render.py"))
+    sample = row(0, 100, 5.0, 0.0, 10.0, count)
+    sample["metrics"]["source_OL"] = {"mean": 50.0, "minimum": 50.0, "maximum": 50.0}
+    sample["south_latitude"] = 55.0
+    sample["north_latitude"] = 58.0
+    figure, axis = plt.subplots()
+    try:
+        with pytest.raises(ValueError):
+            renderer["paired_panel"](axis, [sample], 25.0, recent=True)
+    finally:
+        plt.close(figure)
+
+
+def _render_row(*, count: int = 2, band: int = 0) -> dict[str, Any]:
+    value = {"mean": 5.0, "minimum": 0.0, "maximum": 10.0}
+    metrics = {
+        name: dict(value)
+        for name in (
+            "source_OL",
+            "cereals",
+            "tree_assigned",
+            "non_tree",
+            "rye",
+            "other_cereals",
+            "plantain",
+            "non_cereal_herbs",
+        )
+    }
+    metrics["plantain"] = {"mean": 0.5, "minimum": 0.0, "maximum": 1.0}
+    return {
+        "younger_bp": 0,
+        "older_bp": 100,
+        "count": count,
+        "band_count": 5,
+        "band_index": band,
+        "policy": "high_quality",
+        "weighting": "area",
+        "metrics": metrics,
+    }
+
+
+@pytest.mark.parametrize(
+    "figure", ["coverage_figure", "boundary_figure", "sensitivity_figure"]
+)
+def test_count_only_and_sensitivity_figures_refuse_invalid_support(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, figure: str
+) -> None:
+    pytest.importorskip("matplotlib.pyplot")
+    repository = Path(__file__).resolve().parents[5]
+    report = repository / "reports/science/swedish-landscape-history"
+    monkeypatch.syspath_prepend(str(report))
+    renderer = runpy.run_path(str(report / "render.py"))
+    with pytest.raises(ValueError, match="count"):
+        renderer[figure]([_render_row(count=-1)], tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("entrypoint", ["render.py", "render_indicators.py"])
+def test_cli_preflights_late_invalid_rows_before_creating_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, entrypoint: str
+) -> None:
+    pytest.importorskip("matplotlib.pyplot")
+    repository = Path(__file__).resolve().parents[5]
+    report = repository / "reports/science/swedish-landscape-history"
+    monkeypatch.syspath_prepend(str(report))
+    renderer = runpy.run_path(str(report / entrypoint))
+    study = tmp_path / "study"
+    study.mkdir()
+    n = 2250 if entrypoint == "render_indicators.py" else 2
+    rows = [_render_row(band=i) for i in range(n)]
+    rows[-1]["count"] = -1
+    rows[-1]["younger_bp"] = 11200
+    rows[-1]["older_bp"] = 11700
+    (study / "trajectories.json").write_text(json.dumps({"rows": rows}))
+    output = tmp_path / "figures"
+    args = [entrypoint, "--study", str(study), "--output", str(output)]
+    if entrypoint == "render.py":
+        args.extend(("--repository", str(tmp_path)))
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(ValueError, match="count"):
+        renderer["main"]()
+    assert not output.exists()
+
+
+def test_indicator_axis_limit_is_checked_before_any_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("matplotlib.pyplot")
+    report = (
+        Path(__file__).resolve().parents[5]
+        / "reports/science/swedish-landscape-history"
+    )
+    monkeypatch.syspath_prepend(str(report))
+    renderer = runpy.run_path(str(report / "render_indicators.py"))
+    study = tmp_path / "study"
+    study.mkdir()
+    rows = [_render_row(band=i) for i in range(2250)]
+    rows[-1]["metrics"]["plantain"]["maximum"] = 2.1
+    (study / "trajectories.json").write_text(json.dumps({"rows": rows}))
+    output = tmp_path / "figures"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["render_indicators.py", "--study", str(study), "--output", str(output)],
+    )
+    with pytest.raises(ValueError, match="plantain axis"):
+        renderer["main"]()
+    assert not output.exists()
 
 
 @pytest.mark.parametrize(

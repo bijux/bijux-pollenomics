@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#724](https://github.com/bijux/bijux-pollenomics/pull/724) — Swedish figure grid support
+
+Validate plotted grid support and preflight Swedish figure inputs before export.
+
 ### [#723](https://github.com/bijux/bijux-pollenomics/pull/723) — Neotoma chronology population presence
 
 Refuse unavailable or malformed chronology populations before publishing a live Neotoma collection.
