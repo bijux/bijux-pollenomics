@@ -67,7 +67,7 @@ def _confined(root: Path, path: Path) -> Path:
     if not absolute.is_relative_to(root) or ".." in absolute.parts:
         raise ValueError("path is outside its owned root")
     if any(parent.is_symlink() for parent in (absolute, *absolute.parents)):
-        raise ValueError("symbolic path custody is forbidden")
+        raise ValueError(f"symbolic path custody is forbidden: {absolute}")
     return absolute
 
 
@@ -92,7 +92,9 @@ def workspace_sources(repository: Path) -> tuple[dict[str, str], dict[str, str]]
             raise ValueError(f"symbolic workspace distribution path: {name}")
     if actual != expected:
         difference = sorted(actual ^ expected)
-        raise ValueError(f"workspace distribution paths differ: {', '.join(difference)}")
+        raise ValueError(
+            f"workspace distribution paths differ: {', '.join(difference)}"
+        )
     declared: dict[str, str] = {}
     identities = {
         "pyproject.toml": _sha(repository / "pyproject.toml"),
@@ -109,9 +111,27 @@ def workspace_sources(repository: Path) -> tuple[dict[str, str], dict[str, str]]
                 f"{project_path.relative_to(repository)} ({name!r})"
             )
         declared[name] = str(base.relative_to(repository))
-        paths = [project_path, *sorted((base / "src").rglob("*.py"))]
+        source_root = _confined(repository, base / "src")
+        paths = [project_path]
+
+        def refuse_walk_error(error: OSError) -> None:
+            raise error
+
+        for directory, subdirectories, filenames in os.walk(
+            source_root, followlinks=False, onerror=refuse_walk_error
+        ):
+            current = Path(directory)
+            subdirectories.sort()
+            for subdirectory in subdirectories:
+                _confined(repository, current / subdirectory)
+            paths.extend(
+                current / filename
+                for filename in sorted(filenames)
+                if filename.endswith(".py")
+            )
         if len(paths) == 1:
             raise ValueError("workspace distribution has no Python source")
+        paths = [project_path, *sorted(paths[1:])]
         for path in paths:
             _confined(repository, path)
             identities[str(path.relative_to(repository))] = _sha(path)
@@ -131,6 +151,8 @@ def registry_identities(
         if source == {"registry": "https://pypi.org/simple"}:
             public.add((name, _text(package["version"])))
         elif source == {"editable": workspace.get(name)} and name in workspace:
+            if name in observed:
+                raise ValueError("duplicate workspace dependency source: " + name)
             observed[name] = _text(source["editable"])
         else:
             raise ValueError("unsupported or undeclared dependency source: " + name)

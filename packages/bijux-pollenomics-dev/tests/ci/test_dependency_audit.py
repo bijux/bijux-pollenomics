@@ -114,6 +114,39 @@ class ExportCases(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "packages/alias"):
                 EXPORT.workspace_sources(repo)
 
+    def test_duplicate_editable_lock_record_is_refused(self) -> None:
+        row = {"name": "domain", "source": {"editable": "packages/domain"}}
+        with self.assertRaisesRegex(ValueError, "domain"):
+            EXPORT.registry_identities(
+                {"package": [row, row]}, {"domain": "packages/domain"}
+            )
+
+    def test_workspace_source_identities_follow_sorted_path_order(self) -> None:
+        with self.fixture() as directory:
+            repo, _ = self.repository(Path(directory))
+            source = repo / "packages/domain/src/domain"
+            (source / "z.py").write_text("last = True\n")
+            nested = source / "a"
+            nested.mkdir()
+            (nested / "member.py").write_text("first = True\n")
+            _, identities = EXPORT.workspace_sources(repo)
+            paths = list(identities)[3:]
+            self.assertEqual(paths, sorted(paths))
+            self.assertEqual(identities, EXPORT.workspace_sources(repo)[1])
+
+    def test_source_directory_symlink_is_refused_without_reading_target(self) -> None:
+        with self.fixture() as directory:
+            root = Path(directory)
+            repo, _ = self.repository(root)
+            outside = root / "external"
+            outside.mkdir()
+            (outside / "hidden.py").write_text("external source")
+            alias = repo / "packages/domain/src/domain/alias"
+            alias.symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "alias"):
+                EXPORT.workspace_sources(repo)
+            self.assertEqual((outside / "hidden.py").read_text(), "external source")
+
     def test_unpinned_unknown_first_party_or_url_never_become_public_pins(self) -> None:
         for text in [
             "public>=1\n",
