@@ -4,8 +4,36 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
+import re
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+from bijux_pollenomics.collection.intake.workbooks import (
+    SPREADSHEET_NS,
+    load_sheet_targets,
+)
 
 from .landclim_i_cells import merge_cell_group, physical_cell_key, read_error_cells
+
+
+def _require_native_row_numbers(path: Path, sheet: str) -> None:
+    """Refuse lineage when worksheet row ordinals are not native row numbers."""
+    with ZipFile(path) as workbook:
+        targets = load_sheet_targets(workbook)
+        if sheet not in targets:
+            raise ValueError(f"LandClim I lineage worksheet missing: {sheet}")
+        document = ElementTree.fromstring(workbook.read(targets[sheet]))
+    rows = document.findall("main:sheetData/main:row", SPREADSHEET_NS)
+    if any(row.get("r") != str(index) for index, row in enumerate(rows, 1)):
+        raise ValueError(f"LandClim I lineage row numbers differ: {sheet}")
+    for index, row in enumerate(rows, 1):
+        seen: set[str] = set()
+        for cell in row.findall("main:c", SPREADSHEET_NS):
+            reference = cell.get("r", "")
+            match = re.fullmatch(r"([A-Z]+)([1-9]\d*)", reference)
+            if match is None or int(match[2]) != index or reference in seen:
+                raise ValueError(f"LandClim I lineage cell references differ: {sheet}")
+            seen.add(reference)
 
 
 def _merge_landclim_i_time_windows(
@@ -15,6 +43,7 @@ def _merge_landclim_i_time_windows(
     value_group: str,
     bbox: tuple[float, float, float, float],
     country_boundaries: Mapping[str, Mapping[str, object]],
+    lineage: list[dict[str, object]] | None = None,
 ) -> None:
     from . import (
         _LANDCLIM_I_MEAN_SUFFIX,
@@ -33,6 +62,7 @@ def _merge_landclim_i_time_windows(
     )
 
     pending = dict(features)
+    pending_lineage: list[dict[str, object]] = []
     for sheet_name in list_xlsx_sheet_names(path):
         if not sheet_name.endswith(_LANDCLIM_I_MEAN_SUFFIX):
             continue
@@ -47,6 +77,9 @@ def _merge_landclim_i_time_windows(
             sheet_name.removesuffix(_LANDCLIM_I_MEAN_SUFFIX)
             + _LANDCLIM_I_STANDARD_ERROR_SUFFIX
         )
+        if lineage is not None:
+            _require_native_row_numbers(path, sheet_name)
+            _require_native_row_numbers(path, standard_error_sheet)
         error_cells = read_error_cells(path, standard_error_sheet)
         standard_errors = {
             cell.physical_key: cell
@@ -54,7 +87,7 @@ def _merge_landclim_i_time_windows(
             if cell.physical_key is not None
         }
         headers = rows[header_index]
-        for row in rows[header_index + 1 :]:
+        for row_number, row in enumerate(rows[header_index + 1 :], header_index + 2):
             cell_label = clean_optional_text(row[2]) if len(row) > 2 else ""
             geometry = grid_geometry_from_nw_cell_label(cell_label)
             if geometry is None:
@@ -100,7 +133,35 @@ def _merge_landclim_i_time_windows(
                 estimates=estimates,
                 errors=error_values,
             )
+            if lineage is not None:
+                assert error_cell is not None
+                pending_lineage.append(
+                    {
+                        "workbook": path.name,
+                        "source_grid_id": cell_id,
+                        "physical_cell": physical_key,
+                        "source_cell_label": cell_label,
+                        "window": time_window,
+                        "group": value_group,
+                        "mean": {"sheet": sheet_name, "row": row_number},
+                        "standard_error": {
+                            "sheet": standard_error_sheet,
+                            "row": error_cell.row,
+                        },
+                        "variables": list(estimates),
+                        "mean_columns": {
+                            clean_optional_text(header): index + 1
+                            for index, header in enumerate(headers)
+                            if index >= 4 and clean_optional_text(header) in estimates
+                        },
+                        "standard_error_columns": {
+                            key: error_cell.columns[key] for key in estimates
+                        },
+                    }
+                )
     features.update(pending)
+    if lineage is not None:
+        lineage.extend(pending_lineage)
 
 
 def _landclim_i_values_by_cell(

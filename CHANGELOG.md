@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#713](https://github.com/bijux/bijux-pollenomics/pull/713) — LandClim source value lineage
+
+Inspect paired LandClim I workbook value locations for a selected physical cell and window.
+
 ### [#712](https://github.com/bijux/bijux-pollenomics/pull/712) — Bounded SEAD linked evidence comparison
 
 Compare linked chronology, observation and refusal surfaces under bounded chronology.

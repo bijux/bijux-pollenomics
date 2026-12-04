@@ -18,6 +18,8 @@ class ErrorCell:
     source_id: str
     physical_key: str | None
     values: dict[str, float]
+    row: int
+    columns: dict[str, int]
 
 
 def physical_cell_key(geometry: object, *, source_label: str | None = None) -> str:
@@ -107,7 +109,7 @@ def read_error_cells(path: Path, sheet_name: str) -> dict[str, ErrorCell]:
     headers = rows[header_index]
     result: dict[str, ErrorCell] = {}
     physical_keys: set[str] = set()
-    for row in rows[header_index + 1 :]:
+    for row_number, row in enumerate(rows[header_index + 1 :], header_index + 2):
         label = clean_optional_text(row[2]) if len(row) > 2 else ""
         if not label:
             continue
@@ -128,6 +130,12 @@ def read_error_cells(path: Path, sheet_name: str) -> dict[str, ErrorCell]:
             clean_optional_text(row[1]) if len(row) > 1 else "",
             key,
             _numeric_values(headers, row, start_index=4),
+            row_number,
+            {
+                clean_optional_text(header): index + 1
+                for index, header in enumerate(headers)
+                if index >= 4 and clean_optional_text(header)
+            },
         )
     return result
 
