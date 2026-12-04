@@ -263,6 +263,37 @@ after reading; it does not bind each read to one open file. Its lower-level
 do not authenticate the individual component values. The northern fixed-cohort
 gap and all other qualifications above remain unchanged.
 
+
+## Swedish administrative-polygon weighting sensitivity
+
+The optional `--country-weights` diagnostic keeps the same center-selected
+cells and masks, but replaces whole-cell weights with each cell's intersection
+with the retained Swedish administrative polygon. For the same eight southern
+cells between 100–350 and 0–100 BP, whole-cell versus polygon-represented
+changes are −11.32 versus −11.94 percentage points for open land, −3.02 versus
+−3.80 for rye, and −0.10 versus −0.01 for the pooled non-rye cereal type.
+Cell 832 has approximately 34.35% of its one-degree area represented by that
+polygon. The remaining `fixed_recent` gap at 64–67°N is not filled.
+
+This is a sensitivity to the retained Natural Earth 5.1.1 administrative
+boundary, not a Swedish land-only mask, a national land-area estimate, or an
+independent observation of vegetation. Boundary: Natural Earth Admin 0,
+[public domain](https://www.naturalearthdata.com/about/terms-of-use/); modeled
+cover: Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075),
+CC BY 4.0. Intersection edges follow the source longitude/latitude coordinate
+segments, subdivided to at most 0.005° before spherical area calculation using
+a 6,371,008.8 m radius. Polygon parts and holes are retained; no sliver is
+removed. The diagnostic checks the boundary, decision ledger and input hashes
+before and after analysis, but these checks do not establish an atomic read or
+authenticate the loaded binary runtime. It does not replay the raw source or
+the historical producer.
+
+With the development `landscape-geometry` extra installed, add
+`--country-weights --cereal-components` to the paired diagnostic command above.
+Its v3 stdout includes per-cell whole and represented areas, the runtime version
+labels, all 15 whole-weighted and represented-area comparisons, and unchanged
+cohort identities. The existing default mode does not require the extra.
+
 ## Source, verification and reproduction
 
 Data: **Fyfe, R. M., et al. (2021), A full Holocene record of transient gridded

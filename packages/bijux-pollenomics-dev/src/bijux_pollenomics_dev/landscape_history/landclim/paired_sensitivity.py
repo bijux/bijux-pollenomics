@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Callable
 import csv
 import hashlib
 import json
@@ -30,6 +31,12 @@ PINS = {
     DISPOSITIONS: "6c454e2f6729380f07d235bb6d03637e2388d2661f0f946c3b1b17db54acf92d",
     SOURCE_READER: "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     INDEPENDENT_CHECK: "98fb8d33c65093242f40b4dca3befeb50b07164a30f69a8c9dd9b3bc175d3782",
+}
+COUNTRY_BOUNDARY = "data/boundaries/normalized/nordic_country_boundaries.geojson"
+COUNTRY_DECISIONS = "data/boundaries/review/country-decisions/landclim.json"
+COUNTRY_PINS = {
+    COUNTRY_BOUNDARY: "8c011078f381380e0384edcf2b056ac5fbf5ae33d8f497e0e48b6347663c9394",
+    COUNTRY_DECISIONS: "db636ca1ae45ec31e190bf5c8c9f2345c27f675740cf2bbcba16dd254ba975c8",
 }
 OLDER = (100, 350)
 YOUNGER = (0, 100)
@@ -93,6 +100,7 @@ def analyze(
     dispositions: list[dict[str, str]],
     *,
     cereal_components: bool = False,
+    _area_weights: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Compare support after reconciling caller-supplied data.
 
@@ -101,6 +109,13 @@ def analyze(
     the retained source identities before and after loading.
     """
     _reconcile(cells, dispositions)
+    if _area_weights is not None:
+        from math import isfinite
+
+        if set(_area_weights) != {c.grid_id for c in cells} or any(
+            not isfinite(weight) or weight <= 0 for weight in _area_weights.values()
+        ):
+            raise ValueError("Invalid represented-area weights")
     rows = derive_rows(cells, base_rows)
     lookup = {
         (
@@ -156,7 +171,14 @@ def analyze(
                         raise ValueError("Selected modeled value unavailable")
                     return result
 
-                weights = [cell_area_km2(a.latitude) for a, _ in pairs]
+                def area(c: CellWindow) -> float:
+                    return (
+                        cell_area_km2(c.latitude)
+                        if _area_weights is None
+                        else _area_weights[c.grid_id]
+                    )
+
+                weights = [area(a) for a, _ in pairs]
                 changes = [value(b) - value(a) for a, b in pairs]
 
                 def mean(ws: list[float], vs: list[float]) -> float | None:
@@ -180,17 +202,46 @@ def analyze(
                 if any(value is None for value in loo):
                     raise ValueError("Leave-one-out support unexpectedly empty")
                 finite_loo = [value for value in loo if value is not None]
+
+                def cohort_mean(
+                    grids: list[str],
+                    window: tuple[int, int],
+                    metric_value: Callable[[CellWindow], float] = value,
+                ) -> float | None:
+                    selected = [by_key[g, window] for g in grids]
+                    return mean(
+                        [area(c) for c in selected], [metric_value(c) for c in selected]
+                    )
+
                 before, after = (
-                    older["metrics"][metric]["mean"],
-                    younger["metrics"][metric]["mean"],
+                    (
+                        older["metrics"][metric]["mean"],
+                        younger["metrics"][metric]["mean"],
+                    )
+                    if _area_weights is None
+                    else (
+                        cohort_mean(older["grid_ids"], OLDER),
+                        cohort_mean(younger["grid_ids"], YOUNGER),
+                    )
+                )
+                fixed_before, fixed_after = (
+                    (
+                        fixed_old["metrics"][metric]["mean"],
+                        fixed_new["metrics"][metric]["mean"],
+                    )
+                    if _area_weights is None
+                    else (
+                        cohort_mean(fixed_old["grid_ids"], OLDER),
+                        cohort_mean(fixed_new["grid_ids"], YOUNGER),
+                    )
                 )
                 metrics[metric] = {
                     "matched_older_mean": mean(weights, [value(a) for a, _ in pairs]),
                     "matched_younger_mean": mean(weights, [value(b) for _, b in pairs]),
                     "available_older_mean": before,
                     "available_younger_mean": after,
-                    "fixed_recent_older_mean": fixed_old["metrics"][metric]["mean"],
-                    "fixed_recent_younger_mean": fixed_new["metrics"][metric]["mean"],
+                    "fixed_recent_older_mean": fixed_before,
+                    "fixed_recent_younger_mean": fixed_after,
                     "matched_change_pp": mean(weights, changes),
                     "available_change_pp": after - before
                     if after is not None and before is not None
@@ -247,22 +298,106 @@ def _calculation_pins() -> dict[str, str]:
     return pins
 
 
-def diagnostic(repository: Path, *, cereal_components: bool = False) -> dict[str, Any]:
+def diagnostic(
+    repository: Path, *, cereal_components: bool = False, country_weights: bool = False
+) -> dict[str, Any]:
     """Return a source-pinned diagnostic without publishing a file."""
     repository = repository.resolve()
     if _pins(repository) != PINS:
         raise ValueError("Retained input identity changed")
     calculation_pins = _calculation_pins()
+    country_before = (
+        {
+            name: hashlib.sha256((repository / name).read_bytes()).hexdigest()
+            for name in COUNTRY_PINS
+        }
+        if country_weights
+        else {}
+    )
+    if country_weights and country_before != COUNTRY_PINS:
+        raise ValueError("Retained country boundary identity changed")
     cells = load_cells(repository)
+    centers: dict[str, tuple[float, float]] = {}
+    if country_weights:
+        seen_windows: set[tuple[str, int, int]] = set()
+        for cell in cells:
+            key = (cell.grid_id, cell.younger_bp, cell.older_bp)
+            if key in seen_windows:
+                raise ValueError("Duplicate source cell/window")
+            seen_windows.add(key)
+            center = (cell.longitude, cell.latitude)
+            if cell.grid_id in centers and centers[cell.grid_id] != center:
+                raise ValueError("Source grid center changes between windows")
+            centers[cell.grid_id] = center
     rows = read_base_rows(repository / BASE_CSV)
     with (repository / DISPOSITIONS).open(newline="", encoding="utf-8") as stream:
         dispositions = list(csv.DictReader(stream))
     results = analyze(cells, rows, dispositions, cereal_components=cereal_components)
+    country_result: dict[str, Any] = {}
+    if country_weights:
+        from . import country_weights as country_geometry
+
+        boundary_path = repository / COUNTRY_BOUNDARY
+        decision_path = repository / COUNTRY_DECISIONS
+        decision = json.loads(decision_path.read_bytes())
+        authority = decision.get("boundary_authority", {})
+        if (
+            decision.get("coordinate_reference_system") != "EPSG:4326"
+            or decision.get("coordinate_axis_order") != "longitude,latitude"
+            or authority.get("normalized_artifact_sha256")
+            != COUNTRY_PINS[COUNTRY_BOUNDARY]
+        ):
+            raise ValueError("Country boundary CRS or source identity changed")
+        helper_path = Path(country_geometry.__file__)
+        helper_sha = hashlib.sha256(helper_path.read_bytes()).hexdigest()
+        areas = country_geometry.represented_cell_areas(
+            json.loads(boundary_path.read_bytes()), centers
+        )
+        country_bands = analyze(
+            cells,
+            rows,
+            dispositions,
+            cereal_components=cereal_components,
+            _area_weights={
+                grid: item["represented_m2"] for grid, item in areas.items()
+            },
+        )
+        from importlib import import_module
+
+        pyproj = import_module("pyproj")
+        shapely = import_module("shapely")
+
+        country_result = {
+            "scope": "Swedish administrative-polygon represented area for the same center-selected modeled cells; not land-only, a national census, measured vegetation, or historical replay.",
+            "boundary_sha256": COUNTRY_PINS,
+            "geometry_source_sha256": helper_sha,
+            "geometry_runtime": {
+                "shapely": shapely.__version__,
+                "geos": shapely.geos_version_string,
+                "pyproj": pyproj.__version__,
+                "proj": pyproj.proj_version_str,
+            },
+            "area_method": "EPSG:4326 longitude/latitude intersection; straight coordinate edges densified to 0.005 degrees; spherical geodesic area with radius 6371008.8 metres; all polygonal parts retained, no sliver removal.",
+            "input_identity_scope": "Boundary and calculation hashes are checked before and after; they do not authenticate loaded runtime or bind each read to one open file.",
+            "cell_areas": areas,
+            "bands": country_bands,
+        }
+        if {
+            name: hashlib.sha256((repository / name).read_bytes()).hexdigest()
+            for name in COUNTRY_PINS
+        } != country_before or hashlib.sha256(
+            helper_path.read_bytes()
+        ).hexdigest() != helper_sha:
+            raise ValueError(
+                "Country boundary or calculation identity changed during analysis"
+            )
     if _pins(repository) != PINS or _calculation_pins() != calculation_pins:
         raise ValueError("Input or calculation identity changed during analysis")
     return {
         "schema_version": (
-            "swedish-landclim-paired-sensitivity.v2"
+            "swedish-landclim-paired-sensitivity.v3"
+            if country_weights
+            else "swedish-landclim-paired-sensitivity.v2"
             if cereal_components
             else "swedish-landclim-paired-sensitivity.v1"
         ),
@@ -288,6 +423,7 @@ def diagnostic(repository: Path, *, cereal_components: bool = False) -> dict[str
         "input_sha256": PINS,
         "calculation_sha256": calculation_pins,
         "bands": results,
+        **({"country_weighted": country_result} if country_weights else {}),
     }
 
 
@@ -300,10 +436,19 @@ def main() -> None:
         action="store_true",
         help="Include modeled Secale and pooled non-rye cereal components.",
     )
+    parser.add_argument(
+        "--country-weights",
+        action="store_true",
+        help="Compare unchanged cohorts using represented Swedish polygon area.",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            diagnostic(args.repository, cereal_components=args.cereal_components),
+            diagnostic(
+                args.repository,
+                cereal_components=args.cereal_components,
+                country_weights=args.country_weights,
+            ),
             indent=2,
             allow_nan=False,
         )
