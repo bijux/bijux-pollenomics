@@ -326,3 +326,31 @@ def test_component_diagnostic_refuses_changed_source_pin(
     monkeypatch.setattr(paired_sensitivity, "_pins", lambda _: {"changed": "digest"})
     with pytest.raises(ValueError, match="identity changed"):
         paired_sensitivity.diagnostic(tmp_path, cereal_components=True)
+
+
+def test_country_mode_requires_optional_geometry_but_default_does_not(
+    sources: Sources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A missing optional backend affects only the requested country analysis."""
+    import importlib
+    from types import ModuleType
+
+    from bijux_pollenomics_dev.landscape_history.landclim import country_weights
+    from bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity import (
+        diagnostic,
+    )
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    original = importlib.import_module
+
+    def missing_shapely(name: str) -> ModuleType:
+        if name == "shapely":
+            raise ModuleNotFoundError(name)
+        return original(name)
+
+    monkeypatch.setattr(country_weights, "import_module", missing_shapely)
+    assert diagnostic(root)["schema_version"].endswith(".v1")
+    with pytest.raises(ValueError, match="optional geospatial dependencies"):
+        diagnostic(root, country_weights=True)

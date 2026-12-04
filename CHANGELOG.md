@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#700](https://github.com/bijux/bijux-pollenomics/pull/700) — Swedish represented-area sensitivity
+
+Compare modeled cell changes with Swedish administrative-polygon area weights.
+
 ### [#699](https://github.com/bijux/bijux-pollenomics/pull/699) — Collection summary count publication
 
 Refuse malformed collection counts before writing the summary file.
