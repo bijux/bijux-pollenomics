@@ -35,7 +35,7 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
         ]
         matched_inventory_rows = [inventory_rows[0]]
         download_rows: list[dict[str, object]] = [
-            {"site": {"siteid": 20, "dataset": {"datasetid": 201}}}
+            {"site": {"siteid": 20, "dataset": {"datasetid": 201}, "chronologies": []}}
         ]
         rows: list[dict[str, object]] = []
 
@@ -110,7 +110,8 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
                 "site": {
                     "siteid": 20,
                     "collectionunit": {
-                        "dataset": {"datasetid": 201, "datasettype": "pollen"}
+                        "chronologies": [],
+                        "dataset": {"datasetid": 201, "datasettype": "pollen"},
                     },
                 }
             }

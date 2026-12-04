@@ -61,6 +61,7 @@ from .site_inventory import (
     build_neotoma_site_rows_from_downloads,
     build_neotoma_site_snapshot_rows,
 )
+from .site_inventory.source_projection import require_download_chronology_populations
 
 # Neotoma bbox searches drop valid Nordic sites when paginated in smaller chunks.
 # Keep the inventory query large enough to fit in one response under current coverage.
@@ -328,6 +329,7 @@ def _collect_neotoma_data_into_dir(
     download_rows = fetch_neotoma_dataset_download_rows(dataset_ids)
     downloaded_dataset_ids = extract_neotoma_download_dataset_ids(download_rows)
     rows = build_neotoma_site_rows_from_downloads(download_rows)
+    require_download_chronology_populations(download_rows)
     if any("count_availability_schema" in row for row in rows):
         raise ValueError("Neotoma collection has unavailable sample or taxon counts")
 

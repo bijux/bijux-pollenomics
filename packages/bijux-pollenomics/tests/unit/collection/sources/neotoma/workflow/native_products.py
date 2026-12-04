@@ -25,7 +25,7 @@ def source(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr(
         collection,
         "fetch_neotoma_dataset_download_rows",
-        lambda _: [{"site": {"dataset": {"datasetid": 201}}}],
+        lambda _: [{"site": {"dataset": {"datasetid": 201}, "chronologies": []}}],
     )
     monkeypatch.setattr(
         collection, "build_neotoma_site_rows_from_downloads", lambda _: []
