@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#680](https://github.com/bijux/bijux-pollenomics/pull/680) — Neotoma refresh comparison evidence
+
+Compare chronology selection changes between validated refresh materializations.
+
 ### [#679](https://github.com/bijux/bijux-pollenomics/pull/679) — Neotoma archive part integrity
 
 Test missing, swapped and reordered raw archive-part refusals.
