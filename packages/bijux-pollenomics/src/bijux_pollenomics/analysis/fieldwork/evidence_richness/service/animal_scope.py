@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping, Sequence
+import math
 from pathlib import Path
 
 from bijux_pollenomics.adna.domain.locality import (

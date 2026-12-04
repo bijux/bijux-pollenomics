@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.adna.domain.locality import mapping_sample_intervals
 from bijux_pollenomics.core.repository import repository_data_root
 from bijux_pollenomics.reporting.adna.country_outputs.projection.samples import (
     load_country_sample_lookup,
@@ -14,7 +15,6 @@ from bijux_pollenomics.reporting.adna.country_outputs.projection.samples import 
 from bijux_pollenomics.reporting.adna.country_outputs.service import (
     build_country_animal_output_bundle,
 )
-from bijux_pollenomics.adna.domain.locality import mapping_sample_intervals
 
 pytestmark = pytest.mark.generated_artifacts
 

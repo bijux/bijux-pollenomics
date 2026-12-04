@@ -2,32 +2,32 @@
 
 from __future__ import annotations
 
-import json
-import os
+from dataclasses import replace
 from functools import lru_cache
 from hashlib import sha256
-from dataclasses import replace
+import json
+import os
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from bijux_pollenomics.analysis.fieldwork.evidence_richness.service.animal_scope import (
-    score_animal_scope_sensitivity,
-)
-from bijux_pollenomics.analysis.fieldwork.evidence_richness.service import animal_scope
-from bijux_pollenomics.analysis.fieldwork.evidence_richness.temporal import (
-    _extract_animal_points,
-)
 from bijux_pollenomics.adna.governance.atlas_candidates.point_inputs import (
     ANIMAL_POINT_PATHS,
 )
 from bijux_pollenomics.adna.species.definitions import build_species_support_matrix
-from bijux_pollenomics.reporting.adna.country_outputs.service import (
-    build_country_animal_output_bundle,
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.service import animal_scope
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.service.animal_scope import (
+    score_animal_scope_sensitivity,
+)
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.temporal import (
+    _extract_animal_points,
 )
 from bijux_pollenomics.reporting.adna.country_outputs.models import (
     CountryAnimalOutputBundle,
+)
+from bijux_pollenomics.reporting.adna.country_outputs.service import (
+    build_country_animal_output_bundle,
 )
 
 from ..lake_fieldwork_preparation.support import _candidate
@@ -137,7 +137,7 @@ def test_missing_or_changed_declared_point_file_is_refused(tmp_path: Path) -> No
     expected = _inventory(tmp_path).copy()
     slug = next(iter(expected))
     (species_root / slug / "normalized").mkdir(parents=True)
-    files: dict[str, str | None] = {name: None for name in ANIMAL_POINT_PATHS}
+    files: dict[str, str | None] = dict.fromkeys(ANIMAL_POINT_PATHS)
     files["normalized/sample_records.json"] = "0" * 64
     expected[slug] = files
     empty = build_country_animal_output_bundle(
