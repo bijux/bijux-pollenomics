@@ -248,6 +248,21 @@ The input and calculation hashes are checked before and after calculation;
 they do not authenticate every file read or the loaded runtime under concurrent
 change.
 
+The same paired calculation can separate rye (`Secale`) from the pooled
+non-rye cereal type (`Cerealia.t`). Add `--cereal-components` to the command
+above to include those components for all 15 bands. For the same eight southern
+cells, rye changes from 4.09% to 1.07% (−3.02 percentage points). Cell 829
+changes by −17.00 points; omitting it gives a weighted rye change of −1.01
+points. Other cereal changes from 1.97% to 1.87% (−0.10 points), with a
+leave-one-out range of −0.30 to +0.18 points. This range changes sign and should
+not be read as a consistent decline across cells. The components are nested in
+total cereals and remain modeled cover, not independent crop acreage or a
+causal attribution. The diagnostic checks the retained source hash before and
+after reading; it does not bind each read to one open file. Its lower-level
+`analyze` function accepts caller-supplied cells, and aggregate cereal checks
+do not authenticate the individual component values. The northern fixed-cohort
+gap and all other qualifications above remain unchanged.
+
 ## Source, verification and reproduction
 
 Data: **Fyfe, R. M., et al. (2021), A full Holocene record of transient gridded

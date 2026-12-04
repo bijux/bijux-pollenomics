@@ -91,8 +91,15 @@ def analyze(
     cells: tuple[CellWindow, ...],
     base_rows: list[BaseRow],
     dispositions: list[dict[str, str]],
+    *,
+    cereal_components: bool = False,
 ) -> list[dict[str, Any]]:
-    """Reconcile frozen inputs, then compare common and changing cell support."""
+    """Compare support after reconciling caller-supplied data.
+
+    Aggregate checks do not authenticate individual cereal components: an
+    offsetting swap can preserve total cereals. Use ``diagnostic`` to check
+    the retained source identities before and after loading.
+    """
     _reconcile(cells, dispositions)
     rows = derive_rows(cells, base_rows)
     lookup = {
@@ -131,10 +138,20 @@ def analyze(
                 "high" if a.quality == b.quality == "high" else "low" for a, b in pairs
             )
             metrics = {}
-            for metric in ("source_OL", "cereals"):
+            selected_metrics: tuple[str, ...] = ("source_OL", "cereals")
+            if cereal_components:
+                selected_metrics += ("rye", "other_cereals")
+            for metric in selected_metrics:
 
                 def value(c: CellWindow, name: str = metric) -> float:
-                    result = classify_means(c.estimates)[name]
+                    classified = classify_means(c.estimates)
+                    result = (
+                        c.estimates[
+                            {"rye": "Secale", "other_cereals": "Cerealia.t"}[name]
+                        ]
+                        if name in ("rye", "other_cereals")
+                        else classified[name]
+                    )
                     if result is None:
                         raise ValueError("Selected modeled value unavailable")
                     return result
@@ -230,7 +247,7 @@ def _calculation_pins() -> dict[str, str]:
     return pins
 
 
-def diagnostic(repository: Path) -> dict[str, Any]:
+def diagnostic(repository: Path, *, cereal_components: bool = False) -> dict[str, Any]:
     """Return a source-pinned diagnostic without publishing a file."""
     repository = repository.resolve()
     if _pins(repository) != PINS:
@@ -240,11 +257,27 @@ def diagnostic(repository: Path) -> dict[str, Any]:
     rows = read_base_rows(repository / BASE_CSV)
     with (repository / DISPOSITIONS).open(newline="", encoding="utf-8") as stream:
         dispositions = list(csv.DictReader(stream))
-    results = analyze(cells, rows, dispositions)
+    results = analyze(cells, rows, dispositions, cereal_components=cereal_components)
     if _pins(repository) != PINS or _calculation_pins() != calculation_pins:
         raise ValueError("Input or calculation identity changed during analysis")
     return {
-        "schema_version": "swedish-landclim-paired-sensitivity.v1",
+        "schema_version": (
+            "swedish-landclim-paired-sensitivity.v2"
+            if cereal_components
+            else "swedish-landclim-paired-sensitivity.v1"
+        ),
+        **(
+            {
+                "component_identity_scope": (
+                    "Cereal components are read from the source-pinned input; "
+                    "aggregate reconciliation alone does not authenticate "
+                    "individual components. Source hash gates do not bind every "
+                    "read to a single opened file."
+                )
+            }
+            if cereal_components
+            else {}
+        ),
         "scope": "Modeled whole-cell percentage cover; not independent observations, acquisition authentication, or new reconstruction. Spatial ranges and leave-one-out values are not confidence intervals.",
         "source_attribution": "Fyfe et al. (2021), PANGAEA 937075, https://doi.org/10.1594/PANGAEA.937075, CC BY 4.0, as recorded in the pinned retained source reader. Derived modeled cover; original ZIP/XLSX and historical execution were not replayed.",
         "independent_check_scope": "Pinned retained check is historical; this calculation is not an independent rerun of it.",
@@ -262,8 +295,19 @@ def main() -> None:
     """Print the source-pinned diagnostic as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
+    parser.add_argument(
+        "--cereal-components",
+        action="store_true",
+        help="Include modeled Secale and pooled non-rye cereal components.",
+    )
     args = parser.parse_args()
-    print(json.dumps(diagnostic(args.repository), indent=2, allow_nan=False))
+    print(
+        json.dumps(
+            diagnostic(args.repository, cereal_components=args.cereal_components),
+            indent=2,
+            allow_nan=False,
+        )
+    )
 
 
 if __name__ == "__main__":
