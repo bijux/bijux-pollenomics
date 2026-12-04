@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#681](https://github.com/bijux/bijux-pollenomics/pull/681) — Neotoma observation payload consistency
+
+Refuse contradictory native observation payloads before deriving source-chronology nodes.
+
 ### [#680](https://github.com/bijux/bijux-pollenomics/pull/680) — Neotoma refresh comparison evidence
 
 Compare chronology selection changes between validated refresh materializations.
