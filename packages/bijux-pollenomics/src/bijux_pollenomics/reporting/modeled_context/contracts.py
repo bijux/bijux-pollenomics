@@ -19,6 +19,7 @@ PANGAEA_QUALITY_CLASSES: Final = ("high", "low", "no_pollen_data")
 PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE: Final = (
     "unavailable_source_placeholders_replaced_with_null"
 )
+PANGAEA_ZERO_MASS_PUBLICATION_POSTURE: Final = "invalid_zero_mass_replaced_with_null"
 PANGAEA_QUALITY_CLASS_COUNTS: Final = {
     "high": 628,
     "low": 940,
@@ -86,5 +87,6 @@ __all__ = [
     "PANGAEA_QUALITY_CLASSES",
     "PANGAEA_QUALITY_CLASS_COUNTS",
     "PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE",
+    "PANGAEA_ZERO_MASS_PUBLICATION_POSTURE",
     "PANGAEA_WINDOWS_PRESENT_TO_OLDEST",
 ]

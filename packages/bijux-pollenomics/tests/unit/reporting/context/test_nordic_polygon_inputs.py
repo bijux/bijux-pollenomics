@@ -50,7 +50,7 @@ def test_captured_polygons_drive_staging_and_temporal_precedence(
         "bijux_pollenomics.reporting.context.artifacts.map_allows_context_layer",
         lambda *, scope_key, layer_key: layer_key in pins,
     )
-    layers, _ = stage_context_polygon_layers(
+    layers, extra_artifacts = stage_context_polygon_layers(
         scope_key="nordic",
         context_root=root,
         output_dir=out,
@@ -63,6 +63,10 @@ def test_captured_polygons_drive_staging_and_temporal_precedence(
         nordic_polygon_inputs=held,
     )
     assert [x["label"] for x in layers] == ["boundary", "temporal"]
+    assert (
+        "LandClim REVEALS temporal grid (normalized source values; unfiltered)",
+        Path(TEMPORAL).name,
+    ) in extra_artifacts
     assert (out / Path(BOUNDARY).name).read_bytes() == payload("boundary")
     assert (out / Path(TEMPORAL).name).read_bytes() == payload("temporal")
     assert not (out / Path(STATIC).name).exists()

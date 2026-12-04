@@ -94,6 +94,8 @@ def test_projection_preserves_real_zero_values_in_available_rows() -> None:
         if cast(dict[str, object], row["properties"]).get("dataset_id") == "937075"
         and cast(dict[str, object], row["properties"]).get("quality_class")
         in {"high", "low"}
+        and "publication_value_posture"
+        not in cast(dict[str, object], row["properties"])
     ]
 
     assert any(
@@ -334,3 +336,216 @@ def test_inline_map_payload_serializes_null_publication_values() -> None:
             dict[str, object], properties["reconstruction_values"]
         ).values()
     )
+
+
+def test_real_zero_mass_is_unavailable_but_low_quality_is_preserved() -> None:
+    """The real zero-mass cell is withheld without changing its source class."""
+    layer = _repository_layer()
+    original = next(
+        r
+        for r in _features(layer)
+        if cast(dict[str, object], r["properties"]).get("record_id")
+        == "937075:1336:350-700-bp"
+    )
+    source = cast(dict[str, object], original["properties"])
+    assert source["quality_class"] == "low"
+    assert cast(dict[str, object], source["reconstruction_values"])["OL"] == 0
+    projected = project_modeled_context_layers([layer])[0]
+    result = cast(
+        dict[str, object],
+        next(
+            r
+            for r in _features(projected)
+            if cast(dict[str, object], r["properties"]).get("record_id")
+            == "937075:1336:350-700-bp"
+        )["properties"],
+    )
+    assert result["quality_class"] == "low"
+    assert result["publication_value_posture"] == "invalid_zero_mass_replaced_with_null"
+    assert all(
+        value is None
+        for field in ("reconstruction_values", "standard_errors")
+        for value in cast(dict[str, object], result[field]).values()
+    )
+    assert cast(dict[str, object], source["reconstruction_values"])["OL"] == 0
+    build_modeled_context_manifest([projected])
+    withheld = [
+        cast(dict[str, object], r["properties"])
+        for r in _features(projected)
+        if cast(dict[str, object], r["properties"]).get("publication_value_posture")
+        == "invalid_zero_mass_replaced_with_null"
+    ]
+    assert {r["record_id"] for r in withheld} == {
+        "937075:1038:350-700-bp",
+        "937075:1336:350-700-bp",
+        "937075:1091:700-1200-bp",
+        "937075:1344:5200-5700-bp",
+        "937075:1295:6200-6700-bp",
+    }
+    with pytest.raises(ValueError, match="requires unprojected source"):
+        project_modeled_context_layers([projected])
+
+
+def test_forged_zero_mass_posture_with_values_is_refused() -> None:
+    """A row cannot claim invalid publication posture while carrying values."""
+    layer = _repository_layer()
+    target = next(
+        r
+        for r in _features(layer)
+        if cast(dict[str, object], r["properties"]).get("record_id")
+        == "937075:1336:350-700-bp"
+    )
+    cast(dict[str, object], target["properties"])["publication_value_posture"] = (
+        "invalid_zero_mass_replaced_with_null"
+    )
+    with pytest.raises(ValueError, match="requires unprojected source"):
+        project_modeled_context_layers([layer])
+
+
+def test_zero_mass_with_nonzero_aggregate_refuses() -> None:
+    """A contradiction cannot be hidden by masking the row."""
+    layer = _repository_layer()
+    target = next(
+        r
+        for r in _features(layer)
+        if cast(dict[str, object], r["properties"]).get("record_id")
+        == "937075:1336:350-700-bp"
+    )
+    properties = cast(dict[str, object], target["properties"])
+    cast(dict[str, object], properties["reconstruction_values"])["OL"] = 1.0
+    with pytest.raises(ValueError, match="inconsistent aggregate"):
+        project_modeled_context_layers([layer])
+
+
+def test_inline_publication_refuses_forged_zero_mass_posture(tmp_path: Path) -> None:
+    """A caller cannot promote a fabricated preprojected posture to the map."""
+    layer = _repository_layer()
+    target = next(
+        r
+        for r in _features(layer)
+        if cast(dict[str, object], r["properties"]).get("record_id")
+        == "937075:1030:0-100-bp"
+    )
+    properties = cast(dict[str, object], target["properties"])
+    properties["publication_value_posture"] = "invalid_zero_mass_replaced_with_null"
+    for field in ("reconstruction_values", "standard_errors"):
+        values = cast(dict[str, object], properties[field])
+        properties[field] = dict.fromkeys(values)
+    with pytest.raises(ValueError, match="requires unprojected source"):
+        build_map_document_payload(
+            title="Nordic",
+            version="modeled-projection-test",
+            generated_on="2026-09-07",
+            countries=("Denmark", "Finland", "Norway", "Sweden"),
+            policy=resolve_map_scope_policy(None),
+            point_layers=[],
+            polygon_layers=[layer],
+            asset_base_path="assets",
+            escape_html_fn=lambda value: value,
+        )
+    with pytest.raises(ValueError, match="requires unprojected source"):
+        write_static_atlas_assets(
+            tmp_path,
+            slug="nordic",
+            version="test",
+            point_layers=[],
+            polygon_layers=[layer],
+        )
+
+
+def test_full_raw_layer_inline_and_static_withhold_real_zero_mass(
+    tmp_path: Path,
+) -> None:
+    """Both maintained publication routes preserve the real refusal and quality."""
+    layer = _repository_layer()
+    payload = build_map_document_payload(
+        title="Nordic",
+        version="modeled-projection-test",
+        generated_on="2026-09-07",
+        countries=("Denmark", "Finland", "Norway", "Sweden"),
+        policy=resolve_map_scope_policy(None),
+        point_layers=[],
+        polygon_layers=[layer],
+        asset_base_path="assets",
+        escape_html_fn=lambda value: value,
+    )
+    inline = cast(
+        list[dict[str, object]], json.loads(payload["__POLYGON_LAYERS_JSON__"])
+    )
+    inline_rows = _features(inline[0])
+    assets = write_static_atlas_assets(
+        tmp_path, slug="nordic", version="test", point_layers=[], polygon_layers=[layer]
+    )
+    static_rows: list[dict[str, object]] = []
+    for path in assets.asset_paths:
+        if ".atlas-nodes." not in path.name:
+            continue
+        script = path.read_bytes()
+        envelope = json.loads(script.decode().split(".push(", 1)[1][:-3])
+        chunk = decode_chunk_script(
+            script,
+            expected_asset_key=envelope["asset_key"],
+            expected_payload_sha256=envelope["payload_sha256"],
+            expected_payload_encoding=envelope["payload_encoding"],
+        )
+        static_rows.extend(cast(list[dict[str, object]], chunk["features"]))
+    for rows in (inline_rows, static_rows):
+        row = next(
+            cast(dict[str, object], f["properties"])
+            for f in rows
+            if cast(dict[str, object], f["properties"]).get("record_id")
+            == "937075:1336:350-700-bp"
+        )
+        assert row["quality_class"] == "low"
+        assert (
+            row["publication_value_posture"] == "invalid_zero_mass_replaced_with_null"
+        )
+        assert cast(dict[str, object], row["reconstruction_values"])["OL"] is None
+
+
+@pytest.mark.parametrize("bad_error", [-1.0, float("nan"), "unknown"])
+def test_zero_mass_with_invalid_se_refuses_projection_and_writer(
+    tmp_path: Path, bad_error: object
+) -> None:
+    """Masking cannot conceal an invalid source standard error."""
+    layer = _repository_layer()
+    target = next(
+        r
+        for r in _features(layer)
+        if cast(dict[str, object], r["properties"]).get("record_id")
+        == "937075:1336:350-700-bp"
+    )
+    properties = cast(dict[str, object], target["properties"])
+    cast(dict[str, object], properties["standard_errors"])["OL"] = bad_error
+    with pytest.raises(ValueError, match="standard error"):
+        project_modeled_context_layers([layer])
+    with pytest.raises(ValueError, match="standard error"):
+        write_static_atlas_assets(
+            tmp_path,
+            slug="nordic",
+            version="test",
+            point_layers=[],
+            polygon_layers=[layer],
+        )
+
+
+def test_zero_mass_with_finite_positive_se_is_still_refused_as_zero_mass() -> None:
+    """A valid nonzero marginal SE is not itself a source error."""
+    layer = _repository_layer()
+    target = next(
+        r
+        for r in _features(layer)
+        if cast(dict[str, object], r["properties"]).get("record_id")
+        == "937075:1336:350-700-bp"
+    )
+    properties = cast(dict[str, object], target["properties"])
+    cast(dict[str, object], properties["standard_errors"])["OL"] = 1.25
+    projected = project_modeled_context_layers([layer])
+    row = next(
+        cast(dict[str, object], f["properties"])
+        for f in _features(projected[0])
+        if cast(dict[str, object], f["properties"]).get("record_id")
+        == "937075:1336:350-700-bp"
+    )
+    assert row["publication_value_posture"] == "invalid_zero_mass_replaced_with_null"
+    assert cast(dict[str, object], row["standard_errors"])["OL"] is None

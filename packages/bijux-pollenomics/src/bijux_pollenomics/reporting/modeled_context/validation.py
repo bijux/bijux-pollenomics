@@ -16,6 +16,7 @@ from .contracts import (
     PANGAEA_DATASET_ID,
     PANGAEA_QUALITY_CLASSES,
     PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE,
+    PANGAEA_ZERO_MASS_PUBLICATION_POSTURE,
 )
 from .metric_families import LAND_COVER_COMPONENT_KEYS, PANGAEA_METRIC_KEYS
 
@@ -280,8 +281,12 @@ def _validate_metric_pairs(row: Mapping[str, object], *, record_id: str) -> None
         )
     if "publication_value_posture" in row:
         if (
-            row["publication_value_posture"] != PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE
-            or row.get("quality_class") != "no_pollen_data"
+            (row["publication_value_posture"], row.get("quality_class"))
+            not in {
+                (PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE, "no_pollen_data"),
+                (PANGAEA_ZERO_MASS_PUBLICATION_POSTURE, "high"),
+                (PANGAEA_ZERO_MASS_PUBLICATION_POSTURE, "low"),
+            }
             or any(value is not None for value in estimates.values())
             or any(value is not None for value in errors.values())
         ):

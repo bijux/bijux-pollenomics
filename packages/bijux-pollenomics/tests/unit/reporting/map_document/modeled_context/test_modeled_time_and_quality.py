@@ -260,6 +260,7 @@ const targetLayer={key:'landclim-reveals-temporal-grid'};
 const otherDataset={dataset_id:'897303'};
 const target={dataset_id:'937075',quality_class:'high',reconstruction_values:{OL:0,Picea:12.5},standard_errors:{OL:0,Picea:1.25}};
 const noPollen={dataset_id:'937075',quality_class:'no_pollen_data',reconstruction_values:{OL:27,Picea:12.5},standard_errors:{OL:3,Picea:1.25}};
+const zeroMass={dataset_id:'937075',quality_class:'low',publication_value_posture:'invalid_zero_mass_replaced_with_null',reconstruction_values:{Picea:0},standard_errors:{Picea:0}};
 const hashRestored=[modeledContextFamilyKey,modeledContextMetricKey];
 modeledContextFamilyKey='source_land_cover_types'; modeledContextMetricKey='OL';
 const defaultValue=modeledContextEstimate(target);
@@ -276,6 +277,9 @@ console.log(JSON.stringify({
   negativeValue:modeledContextEstimate({dataset_id:'937075',quality_class:'high',reconstruction_values:{Picea:-1}}),
   excessiveValue:modeledContextEstimate({dataset_id:'937075',quality_class:'high',reconstruction_values:{Picea:101}}),
   negativeError:modeledContextStandardError({dataset_id:'937075',quality_class:'high',standard_errors:{Picea:-1}}),
+  zeroMassValue:modeledContextEstimate(zeroMass),
+  zeroMassError:modeledContextStandardError(zeroMass),
+  zeroMassFill:modeledContextFillColor(modeledContextEstimate(zeroMass)),
   noPollenValue:modeledContextEstimate(noPollen),
   noPollenError:modeledContextStandardError(noPollen),
   noPollenFill:modeledContextFillColor(modeledContextEstimate(noPollen)),
@@ -299,6 +303,9 @@ console.log(JSON.stringify({
         "negativeValue": None,
         "excessiveValue": None,
         "negativeError": None,
+        "zeroMassValue": None,
+        "zeroMassError": None,
+        "zeroMassFill": "#cbd5e1",
         "noPollenValue": None,
         "noPollenError": None,
         "noPollenFill": "#cbd5e1",
@@ -311,7 +318,10 @@ console.log(JSON.stringify({
 
 def test_quality_contract_and_legend_are_fail_closed_and_explicit() -> None:
     assert "modeledContextQualityContractIsValid()" in MAP_DOCUMENT_TEMPLATE
-    assert "No pollen data · N/A, not 0" in MAP_DOCUMENT_TEMPLATE
+    assert (
+        "No pollen data or zero total source taxon mass · N/A, not 0"
+        in MAP_DOCUMENT_TEMPLATE
+    )
     assert "explicitly have no pollen data and render as unavailable, never zero" in (
         MAP_DOCUMENT_TEMPLATE
     )
@@ -391,14 +401,15 @@ def test_hidden_modeled_layer_has_no_visible_count_or_download_rows() -> None:
     observed = run_node_json(
         """
 const MODELED_CONTEXT={layer_key:'landclim-reveals-temporal-grid',dataset_id:'937075',metric_count:1,value_unit:'percentage_cover',palette:[]};
-const sourceWindow={label:'0-100 BP',feature_count:2};
+const sourceWindow={label:'0-100 BP',feature_count:3};
 const metric={key:'OL',label:'Open land',source_label:'Open land (OL)'};
 const family={key:'source_land_cover_types',label:'Land cover',metric_count:1,metrics:[metric]};
 const MODELED_CONTEXT_FAMILIES=[family],MODELED_CONTEXT_WINDOWS=[sourceWindow],MODELED_CONTEXT_PALETTE=[];
 let modeledContextActive=true,modeledContextWindowIndex=0,modeledContextFamilyKey=family.key,modeledContextMetricKey='OL';
 const layer={key:MODELED_CONTEXT.layer_key,applies_country_filter:true,geojson:{features:[
 {type:'Feature',geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]},properties:{record_id:'zero',dataset_id:'937075',country:'Sweden',time_label:'0-100 BP',quality_class:'high',reconstruction_values:{OL:0},standard_errors:{OL:0}}},
-{type:'Feature',geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]},properties:{record_id:'no-pollen',dataset_id:'937075',country:'Sweden',time_label:'0-100 BP',quality_class:'no_pollen_data',reconstruction_values:{OL:null},standard_errors:{OL:null}}}
+{type:'Feature',geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]},properties:{record_id:'no-pollen',dataset_id:'937075',country:'Sweden',time_label:'0-100 BP',quality_class:'no_pollen_data',reconstruction_values:{OL:null},standard_errors:{OL:null}}},
+{type:'Feature',geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]},properties:{record_id:'zero-mass',dataset_id:'937075',country:'Sweden',time_label:'0-100 BP',quality_class:'low',publication_value_posture:'invalid_zero_mass_replaced_with_null',reconstruction_values:{OL:null},standard_errors:{OL:null}}}
 ]}};
 const ALL_LAYERS=[layer],POLYGON_LAYERS=[layer],activeCountries=new Set(['Sweden']),activeLayerKeys=new Set([layer.key]);
 const original=JSON.stringify(layer);
@@ -431,7 +442,7 @@ function snapshot(){
   const frame=modeledContextFrameGeoJson();
   return {eligible:layer.geojson.features.filter(f=>polygonFeatureVisible(layer,f.properties)).length,
     frameCount:frame.features.length,denominator:frame.modeled_context.quality_class_count_denominator,
-    quality:modeledContextFrameQualitySummary(),caption:modeledContextState.textContent,
+    quality:modeledContextFrameQualitySummary(),caption:modeledContextState.textContent, legend:modeledContextLegend.innerHTML,
     downloadEnabled:!modeledContextDownload.disabled,
     values:frame.features.map(f=>f.properties.reconstruction_values.OL)};
 }
@@ -445,8 +456,15 @@ console.log(JSON.stringify({visible,hidden,restored,outsideTime:snapshot(),sourc
 """
     )
     assert observed["visible"] == observed["restored"]
-    assert observed["visible"]["eligible"] == observed["visible"]["frameCount"] == 2
-    assert observed["visible"]["values"] == [None, 0]
+    assert observed["visible"]["eligible"] == observed["visible"]["frameCount"] == 3
+    assert observed["visible"]["values"] == [None, 0, None]
+    assert "1/3 explicitly have no pollen data" in observed["visible"]["caption"]
+    assert "1/3 have zero total source taxon mass" in observed["visible"]["caption"]
+    assert (
+        "No pollen data or zero total source taxon mass"
+        in observed["visible"]["legend"]
+    )
+    assert observed["visible"]["quality"] == {"high": 1, "low": 1, "no_pollen_data": 1}
     assert observed["visible"]["downloadEnabled"] is True
     assert observed["hidden"]["eligible"] == observed["hidden"]["frameCount"] == 0
     assert observed["hidden"]["denominator"] == 0
@@ -458,3 +476,30 @@ console.log(JSON.stringify({visible,hidden,restored,outsideTime:snapshot(),sourc
     assert observed["hidden"]["values"] == []
     assert observed["outsideTime"] == observed["hidden"]
     assert observed["sourceUnchanged"] is True
+
+
+def test_zero_mass_popup_explains_distinct_invalid_composition() -> None:
+    """The rendered popup separates unavailable zero mass from no pollen."""
+    popup = template_block("function polygonPopupHtml", "function densityFillColor")
+    observed = run_node_json(
+        """
+const availablePopupRows = () => [];
+const escapeHtml = (value) => String(value);
+const isModeledContextFeature = () => true;
+const currentModeledContextMetric = () => ({source_label:'Open land',key:'OL'});
+const modeledContextEstimate = () => null;
+const modeledContextStandardError = () => null;
+const MODELED_CONTEXT = {method_doi:'example',method_citation:'example'};
+"""
+        + popup
+        + """
+const invalid = polygonPopupHtml({label:'Source'}, {quality_class:'low',publication_value_posture:'invalid_zero_mass_replaced_with_null'});
+const noPollen = polygonPopupHtml({label:'Source'}, {quality_class:'no_pollen_data'});
+console.log(JSON.stringify({invalid,noPollen}));
+"""
+    )
+    assert "Unavailable: zero total source taxon mass" in observed["invalid"]
+    assert "<strong>Estimate</strong> Unavailable" in observed["invalid"]
+    assert "<strong>Quality class</strong> low" in observed["invalid"]
+    assert "No pollen data" in observed["noPollen"]
+    assert "zero total source taxon mass" not in observed["noPollen"]

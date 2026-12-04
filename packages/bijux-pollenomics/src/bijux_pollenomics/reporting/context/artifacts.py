@@ -182,7 +182,12 @@ def stage_context_polygon_layers(
         for role, contract, layer in prepared:
             destination_path = nordic_polygon_inputs.stage(role, output_dir)
             polygon_layers.append(layer)
-            extra_artifacts.append((contract.label, destination_path.name))
+            label = (
+                "LandClim REVEALS temporal grid (normalized source values; unfiltered)"
+                if role == "landclim-reveals-temporal-grid"
+                else contract.label
+            )
+            extra_artifacts.append((label, destination_path.name))
         nordic_polygon_inputs.validate_staged(output_dir)
 
     if native_registry_context is not None and map_allows_context_layer(
@@ -242,7 +247,12 @@ def stage_context_polygon_layers(
                 load_context_geojson(destination_path), source_path=destination_path
             )
         )
-        extra_artifacts.append((landclim_grid_contract.label, destination_path.name))
+        label = (
+            "LandClim REVEALS temporal grid (normalized source values; unfiltered)"
+            if landclim_grid_contract is LANDCLIM_TEMPORAL_GRID_GEOJSON
+            else landclim_grid_contract.label
+        )
+        extra_artifacts.append((label, destination_path.name))
 
     raa_allowed = map_allows_context_layer(
         scope_key=scope_key, layer_key="raa-archaeology"

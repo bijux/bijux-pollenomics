@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#705](https://github.com/bijux/bijux-pollenomics/pull/705) — Atlas zero-mass modeled compositions
+
+Withhold zero-mass modeled compositions from atlas values while retaining source quality labels.
+
 ### [#704](https://github.com/bijux/bijux-pollenomics/pull/704) — Neotoma datum population presence
 
 Distinguish missing datum populations from explicit empty arrays in new resource captures.
