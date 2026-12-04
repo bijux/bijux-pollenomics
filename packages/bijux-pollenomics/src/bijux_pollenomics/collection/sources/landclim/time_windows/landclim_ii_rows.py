@@ -77,6 +77,18 @@ def _published_identity(
             f"{member_name}: LCGRID_ID={cell_id!r}, "
             f"coordinates={(longitude_token, latitude_token)}"
         )
+    if coordinates_are_finite:
+        source_longitude, source_latitude = _source_coordinate_pair(row)
+        assert source_longitude is not None and source_latitude is not None
+        if not (
+            Decimal("-180") <= source_longitude <= Decimal("180")
+            and Decimal("-90") <= source_latitude <= Decimal("90")
+        ):
+            raise ValueError(
+                "LandClim II coordinates are outside WGS84 in "
+                f"{member_name}: LCGRID_ID={cell_id!r}, "
+                f"coordinates={(longitude_token, latitude_token)}"
+            )
     return cell_id, longitude, latitude
 
 

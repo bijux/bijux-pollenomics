@@ -147,7 +147,9 @@ def test_populated_archive_may_have_no_features_in_requested_area(
         mean_headers=headers,
         mean_rows=[{"LCGRID_ID": "GC001", "lonDD": "1", "latDD": "1", "PICEA": "1"}],
     )
-    features: dict[tuple[str, str, str], dict[str, object]] = {}
+    features: dict[tuple[str, str, str], dict[str, object]] = {
+        ("prior", "cell", "window"): {"preserved": True}
+    }
 
     _merge_landclim_ii_time_windows(
         features,
@@ -157,7 +159,7 @@ def test_populated_archive_may_have_no_features_in_requested_area(
         country_boundaries=cast(dict[str, dict[str, object]], SWEDEN_BOUNDARIES),
     )
 
-    assert features == {}
+    assert features == {("prior", "cell", "window"): {"preserved": True}}
 
 
 def test_representative_feature_serialization_and_bp_interval_are_frozen() -> None:
@@ -354,6 +356,51 @@ def test_landclim_ii_validates_then_excludes_paired_published_missing_coordinate
     )
 
     assert features == {}
+
+
+@pytest.mark.parametrize(
+    ("longitude", "latitude"),
+    [
+        ("181", "59.5"),
+        ("17.5", "91"),
+        ("-180.00000000000001", "59.5"),
+        ("17.5", "90.000000000000001"),
+    ],
+)
+@pytest.mark.parametrize("invalid_side", ["both", "mean"])
+def test_landclim_ii_refuses_out_of_range_source_coordinates_before_filtering(
+    tmp_path: Path, longitude: str, latitude: str, invalid_side: str
+) -> None:
+    archive_path = tmp_path / "invalid-wgs84.zip"
+    headers = ["LCGRID_ID", "lonDD", "latDD", "PICEA"]
+    coordinates = {"LCGRID_ID": "GC001", "lonDD": longitude, "latDD": latitude}
+    _write_published_pair(
+        archive_path,
+        mean_headers=headers,
+        mean_rows=[{**coordinates, "PICEA": "1"}],
+        error_rows=[
+            {
+                **(
+                    coordinates
+                    if invalid_side == "both"
+                    else {"LCGRID_ID": "GC001", "lonDD": "17.5", "latDD": "59.5"}
+                ),
+                "PICEA": "0.1",
+            }
+        ],
+    )
+    features: dict[tuple[str, str, str], dict[str, object]] = {
+        ("prior", "cell", "window"): {"preserved": True}
+    }
+    with pytest.raises(ValueError, match="coordinates.*WGS84"):
+        _merge_landclim_ii_time_windows(
+            features,
+            archive_path,
+            quality_by_grid={},
+            bbox=NORDIC_TEST_BBOX,
+            country_boundaries=cast(dict[str, dict[str, object]], SWEDEN_BOUNDARIES),
+        )
+    assert features == {("prior", "cell", "window"): {"preserved": True}}
 
 
 def test_landclim_ii_refuses_partial_or_unrecognized_missing_coordinates(
