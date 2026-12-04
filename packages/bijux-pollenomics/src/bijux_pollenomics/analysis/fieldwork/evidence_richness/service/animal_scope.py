@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 import math
 from pathlib import Path
 
@@ -37,29 +38,36 @@ from .policies import (
 from .ranking import _build_candidate_score_rows, _rank_candidate_score_rows
 
 
-def score_animal_scope_sensitivity(
+@dataclass(frozen=True)
+class SelectedAnimalScope:
+    """Caller-selected input comparison; neither source nor execution is authenticated."""
+
+    domestic: tuple[dict[str, object], ...]
+    scope_counts: dict[str, dict[str, int]]
+    source_inventory: dict[str, object]
+
+
+def require_selected_radii(radii_km: Sequence[int]) -> tuple[int, ...]:
+    """Require ordered, unique, supported integer radii for selected scoring."""
+    radii = tuple(radii_km)
+    if not radii:
+        raise ValueError("selected scoring requires at least one radius")
+    if any(
+        type(r) is not int or r not in _SVAR_AGGREGATE_RADIUS_WEIGHTS for r in radii
+    ):
+        raise ValueError("unsupported SVAR radius")
+    if any(left >= right for left, right in zip(radii, radii[1:], strict=False)):
+        raise ValueError("SVAR radii must be unique and ordered")
+    return radii
+
+
+def select_animal_scope(
     *,
-    candidates: Sequence[LakeEvidenceCandidate],
-    radii_km: tuple[int, ...],
     animal_bundle: CountryAnimalOutputBundle,
     source_data_root: Path,
     point_input_inventory: Mapping[str, Mapping[str, str | None] | None],
-    human_points: Sequence[_PointEvidence],
-    sead_points: Sequence[ContextPointRecord],
-    raa_cells: Sequence[_DensityCell],
-    raa_density_admitted: bool,
-    pollen_points: Sequence[ContextPointRecord],
-) -> dict[str, object]:
-    """Compare existing SVAR scores, returning aggregates without source details.
-
-    Callers supply the candidate population and all non-animal context; scores
-    depend on that population. The historical input is shown separately;
-    the scope comparison uses enriched supports in both alternatives. This does
-    not authenticate inputs or establish source execution, date membership,
-    domestication, or a registry ranking. The caller-declared selected point
-    inventory is not complete source authentication; the country sample lookup
-    reads outside the capture, so source rereads are not atomic.
-    """
+) -> SelectedAnimalScope:
+    """Select source-corresponding domestic rows for in-memory comparison."""
     try:
         captured = capture_animal_point_inputs(source_data_root, point_input_inventory)
     except FileNotFoundError as exc:
@@ -73,27 +81,6 @@ def score_animal_scope_sensitivity(
         )
     if animal_bundle != canonical:
         raise ValueError("animal bundle differs from selected source")
-    if not candidates or not radii_km or len(set(radii_km)) != len(radii_km):
-        raise ValueError("candidate population and unique radii are required")
-    if any(
-        type(r) is not int or r not in _SVAR_AGGREGATE_RADIUS_WEIGHTS for r in radii_km
-    ):
-        raise ValueError("unsupported SVAR radius")
-    if radii_km != tuple(sorted(radii_km)):
-        raise ValueError("SVAR radii must be ordered")
-    tokens = [candidate.lake_token for candidate in candidates]
-    if any(not token for token in tokens) or len(set(tokens)) != len(tokens):
-        raise ValueError("candidate identities must be unique")
-    if any(
-        isinstance(candidate.latitude, bool)
-        or isinstance(candidate.longitude, bool)
-        or not math.isfinite(candidate.latitude)
-        or not -90 <= candidate.latitude <= 90
-        or not math.isfinite(candidate.longitude)
-        or not -180 <= candidate.longitude <= 180
-        for candidate in candidates
-    ):
-        raise ValueError("candidate coordinates are invalid")
     if len(animal_bundle.localities) != len(animal_bundle.fieldwork_localities):
         raise ValueError("animal evidence populations differ")
 
@@ -158,6 +145,70 @@ def score_animal_scope_sensitivity(
         if scope_key == "domesticated_core":
             domestic.append(enriched)
 
+    source_inventory = {
+        "posture": "caller_declared_selected_point_inputs_only",
+        "species_present": sum(rows is not None for rows in captured.buffers.values()),
+        "species_absent": sum(rows is None for rows in captured.buffers.values()),
+        "files_present": sum(
+            body is not None
+            for rows in captured.buffers.values()
+            if rows is not None
+            for body in rows.values()
+        ),
+        "files_absent": sum(
+            body is None
+            for rows in captured.buffers.values()
+            if rows is not None
+            for body in rows.values()
+        ),
+    }
+    return SelectedAnimalScope(tuple(domestic), counts, source_inventory)
+
+
+def score_animal_scope_sensitivity(
+    *,
+    candidates: Sequence[LakeEvidenceCandidate],
+    radii_km: tuple[int, ...],
+    animal_bundle: CountryAnimalOutputBundle,
+    source_data_root: Path,
+    point_input_inventory: Mapping[str, Mapping[str, str | None] | None],
+    human_points: Sequence[_PointEvidence],
+    sead_points: Sequence[ContextPointRecord],
+    raa_cells: Sequence[_DensityCell],
+    raa_density_admitted: bool,
+    pollen_points: Sequence[ContextPointRecord],
+) -> dict[str, object]:
+    """Compare existing SVAR scores, returning aggregates without source details.
+
+    Callers supply the candidate population and all non-animal context; scores
+    depend on that population. The historical input is shown separately;
+    the scope comparison uses enriched supports in both alternatives. This does
+    not authenticate inputs or establish source execution, date membership,
+    domestication, or a registry ranking. The caller-declared selected point
+    inventory is not complete source authentication; the country sample lookup
+    reads outside the capture, so source rereads are not atomic.
+    """
+    radii_km = require_selected_radii(radii_km)
+    selection = select_animal_scope(
+        animal_bundle=animal_bundle,
+        source_data_root=source_data_root,
+        point_input_inventory=point_input_inventory,
+    )
+    if not candidates:
+        raise ValueError("candidate population is required")
+    tokens = [candidate.lake_token for candidate in candidates]
+    if any(not token for token in tokens) or len(set(tokens)) != len(tokens):
+        raise ValueError("candidate identities must be unique")
+    if any(
+        isinstance(candidate.latitude, bool)
+        or isinstance(candidate.longitude, bool)
+        or not math.isfinite(candidate.latitude)
+        or not -90 <= candidate.latitude <= 90
+        or not math.isfinite(candidate.longitude)
+        or not -180 <= candidate.longitude <= 180
+        for candidate in candidates
+    ):
+        raise ValueError("candidate coordinates are invalid")
     candidate_index = {token: index for index, token in enumerate(tokens)}
 
     def evaluate(localities: Sequence[dict[str, object]]) -> list[dict[str, object]]:
@@ -197,27 +248,9 @@ def score_animal_scope_sensitivity(
         ]
 
     return {
-        "source_inventory": {
-            "posture": "caller_declared_selected_point_inputs_only",
-            "species_present": sum(
-                rows is not None for rows in captured.buffers.values()
-            ),
-            "species_absent": sum(rows is None for rows in captured.buffers.values()),
-            "files_present": sum(
-                body is not None
-                for rows in captured.buffers.values()
-                if rows is not None
-                for body in rows.values()
-            ),
-            "files_absent": sum(
-                body is None
-                for rows in captured.buffers.values()
-                if rows is not None
-                for body in rows.values()
-            ),
-        },
-        "scope_counts": counts,
+        "source_inventory": selection.source_inventory,
+        "scope_counts": selection.scope_counts,
         "historical_input": evaluate(animal_bundle.localities),
         "all_scopes": evaluate(animal_bundle.fieldwork_localities),
-        "domesticated_only": evaluate(domestic),
+        "domesticated_only": evaluate(selection.domestic),
     }

@@ -8,6 +8,7 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
 )
 
 from ..lake_fieldwork_priority import band_score as _band_score
+from ..lake_report_contract import require_legacy_lake_report
 from .candidate_features import (
     _render_context_evidence_json,
     _render_temporal_evidence_json,
@@ -29,6 +30,7 @@ def write_lake_evidence_richness_band_csv(
     report: LakeEvidenceRichnessReport,
 ) -> None:
     """Write one long-form CSV row per lake and distance-band scenario."""
+    require_legacy_lake_report(report)
     scenario_metrics = _scenario_metric_map(report)
     fieldnames = (
         "lake_name",
@@ -195,6 +197,7 @@ def write_lake_evidence_richness_registry_csv(
     report: LakeEvidenceRichnessReport,
 ) -> None:
     """Write one registry row per lake candidate."""
+    require_legacy_lake_report(report)
     scenario_metrics = _scenario_metric_map(report)
     fieldnames = (
         "lake_name",
@@ -320,6 +323,7 @@ def write_lake_evidence_richness_scenario_csv(
     report: LakeEvidenceRichnessReport,
 ) -> None:
     """Write one long-form ranking row per candidate and scenario."""
+    require_legacy_lake_report(report)
     fieldnames = (
         "scenario_key",
         "scenario_label",

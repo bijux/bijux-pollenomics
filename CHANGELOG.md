@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#719](https://github.com/bijux/bijux-pollenomics/pull/719) — Selected animal scope scoring
+
+Compare selected animal scope in memory and protect existing lake report writers from unsupported inputs.
+
 ### [#718](https://github.com/bijux/bijux-pollenomics/pull/718) — Animal evidence scope sensitivity
 
 Compare fieldwork scores across declared animal scopes using selected, checked point inputs.

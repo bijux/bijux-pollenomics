@@ -12,6 +12,8 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessReport,
 )
 
+from ..lake_report_contract import require_legacy_lake_report
+
 
 def _surface() -> ModuleType:
     return importlib.import_module(__package__ or "")
@@ -42,6 +44,7 @@ def write_lake_fieldwork_preparation_json(
     top_n: int = 20,
 ) -> None:
     """Write one JSON payload for Sweden lake fieldwork preparation."""
+    require_legacy_lake_report(report)
     surface = _surface()
     surface.write_json(
         path,
@@ -59,6 +62,7 @@ def write_lake_fieldwork_preparation_csv(
     top_n: int = 20,
 ) -> None:
     """Write one CSV row per reviewed Sweden lake candidate."""
+    require_legacy_lake_report(report)
     surface = _surface()
     surface.write_csv(
         path,
