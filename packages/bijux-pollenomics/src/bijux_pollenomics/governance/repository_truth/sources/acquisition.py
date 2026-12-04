@@ -90,11 +90,11 @@ def build_repository_source_acquisition_queue(
     for surface in counts["zero_collection_summary_surfaces"]:
         rows.append(
             {
-                "queue_key": f"{surface}_collection_summary_repair",
+                "queue_key": f"{surface}_collection_summary_review",
                 "source_family": surface_to_source.get(surface, "source_collection"),
                 "priority": "medium",
-                "current_gap": f"collection summary still reports `{surface}` as zero",
-                "required_outcome": "rebuild the collection summary so public cross-domain counts stop understating the tracked source family",
+                "current_gap": f"collection summary reports `{surface}` as zero",
+                "required_outcome": "compare the summary count with source evidence before deciding whether it needs correction",
                 "evidence_anchor": "data/collection_summary.json",
             }
         )

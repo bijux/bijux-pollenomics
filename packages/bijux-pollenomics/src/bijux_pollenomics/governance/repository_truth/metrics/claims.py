@@ -46,7 +46,7 @@ def _build_claim_freeze_reasons(counts: dict[str, object]) -> list[str]:
         reasons.append("collection summary is unavailable")
     elif counts["zero_collection_summary_surfaces"]:
         reasons.append(
-            "collection summary still under-reports several non-aDNA source counts"
+            "collection summary reports zero counts that need source reconciliation"
         )
     if not counts["raa_density_admitted"]:
         reasons.append(

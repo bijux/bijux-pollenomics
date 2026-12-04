@@ -62,15 +62,22 @@ def test_valid_collection_summary_retains_zero_reporting(tmp_path: Path) -> None
     assert counts["collection_summary_available"] is True
     assert counts["zero_collection_summary_surfaces"] == ["neotoma_point_count"]
     assert (
-        "collection summary still under-reports several non-aDNA source counts"
+        "collection summary reports zero counts that need source reconciliation"
         in _build_claim_freeze_reasons(counts)
     )
     queue = build_repository_source_acquisition_queue(
         data_root=data, docs_root=docs, report_root=report
     )
-    assert any(
-        "`neotoma_point_count` as zero" in row["current_gap"]
+    row = next(
+        row
         for row in cast(Any, queue["rows"])
+        if row["queue_key"] == "neotoma_point_count_collection_summary_review"
+    )
+    assert (
+        row["current_gap"] == "collection summary reports `neotoma_point_count` as zero"
+    )
+    assert row["required_outcome"] == (
+        "compare the summary count with source evidence before deciding whether it needs correction"
     )
     progress = build_repository_scientific_progress_audit(
         data_root=data, docs_root=docs, report_root=report

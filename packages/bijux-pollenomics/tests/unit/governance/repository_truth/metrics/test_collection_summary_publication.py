@@ -49,4 +49,15 @@ def test_published_counts_expose_collection_summary_availability(
         assert counts["zero_collection_summary_surfaces"] == []
         serialized = json.loads(json.dumps(payload))
         assert serialized["counts"]["collection_summary_available"] is available
-        assert render(serialized)
+        if build is build_repository_claim_audit:
+            assert serialized["overall_ok"] is True
+        rendered = render(serialized)
+        assert rendered
+        if not available:
+            assert "collection summary is unavailable" in rendered.lower()
+        else:
+            assert "collection summary is unavailable" not in rendered.lower()
+        if build is build_repository_claim_audit:
+            legacy = json.loads(json.dumps(serialized))
+            del legacy["counts"]["collection_summary_available"]
+            assert "collection summary is unavailable" not in render(legacy).lower()
