@@ -31,7 +31,10 @@ CLAIM_SCHEMA_VERSION: Final = "sead-chronology-claim.v1"
 
 
 def build_sead_chronology_claim_bundle(
-    acquisition_root: Path, *, include_native_source_rows: bool = False
+    acquisition_root: Path,
+    *,
+    include_native_source_rows: bool = False,
+    chronology_policy: str = "existing-v1",
 ) -> dict[str, object]:
     """Validate raw-parent bytes and build one claim for every chronology row."""
     root = acquisition_root.resolve(strict=True)
@@ -65,6 +68,7 @@ def build_sead_chronology_claim_bundle(
     return build_sead_chronology_claim_bundle_from_snapshot(
         SeadMaterializedAdmissionSnapshot(admission=admission, copied_files=copied),
         include_native_source_rows=include_native_source_rows,
+        chronology_policy=chronology_policy,
     )
 
 
@@ -72,8 +76,12 @@ def build_sead_chronology_claim_bundle_from_snapshot(
     snapshot: SeadMaterializedAdmissionSnapshot,
     *,
     include_native_source_rows: bool = False,
+    chronology_policy: str = "existing-v1",
 ) -> dict[str, object]:
     """Build claims exclusively from bytes retained by admission validation."""
+    if chronology_policy not in {"existing-v1", "bounded-v2"}:
+        raise ValueError("SEAD chronology policy is unsupported")
+    bounded = chronology_policy == "bounded-v2"
     admission = snapshot.admission
     copied = snapshot.copied_files
     if admission.get("schema_version") != "sead-acquisition-admission.v1":
@@ -117,7 +125,7 @@ def build_sead_chronology_claim_bundle_from_snapshot(
     }
 
     site_rows, relation_summary = build_sead_site_rows_from_acquisition_tables(
-        table_payloads
+        table_payloads, bounded=bounded
     )
     for site in site_rows:
         site_id = _positive_int(site.get("site_id"), "SEAD site_id")
@@ -139,10 +147,13 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         site_rows,
         provenance_record_id=f"sead-acquisition-manifest:{manifest_sha256}",
         build_id=build_id,
+        bounded=bounded,
     )
     for claim in claims:
         claim_row = cast(dict[str, object], claim)
-        claim_row["schema_version"] = CLAIM_SCHEMA_VERSION
+        claim_row["schema_version"] = (
+            "sead-chronology-claim.v2" if bounded else CLAIM_SCHEMA_VERSION
+        )
         claim_row["source_payload_sha256"] = payload_digests[claim["source_table"]]
         claim_row["acquisition_manifest_sha256"] = manifest_sha256
 
@@ -164,7 +175,10 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         and declared_scope.get("join_count") == 86
     )
     return {
-        "schema_version": CLAIM_BUNDLE_SCHEMA_VERSION,
+        "schema_version": "sead-chronology-claim-bundle.v2"
+        if bounded
+        else CLAIM_BUNDLE_SCHEMA_VERSION,
+        **({"chronology_policy": chronology_policy} if bounded else {}),
         "source_family": "sead",
         "source_run_id": _required_text(admission, "run_id"),
         "source_scope_id": _required_text(admission, "scope_id"),

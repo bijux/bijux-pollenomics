@@ -54,6 +54,8 @@ def project_site_chronology(
     source: SeadInventorySourceRows,
     relations: SeadRelationIndex,
     lookups: SeadLookupIndex,
+    *,
+    bounded: bool = False,
 ) -> SeadChronologyProjection:
     """Attach chronology records through exact native source relationships."""
     relative_date_ids_by_site: dict[int, set[int]] = {}
@@ -125,11 +127,14 @@ def project_site_chronology(
         uncertainty = lookup_optional_reference(
             lookups.uncertainty_by_id, dendro_date.get("dating_uncertainty_id"), {}
         )
-        interval = _dendro_date_interval(dendro_date, age_type=age_type)
+        interval = _dendro_date_interval(
+            dendro_date, age_type=age_type, bounded=bounded
+        )
         if not site_id:
             continue
         projected = _build_dendro_date_row(
             dendro_date,
+            bounded=bounded,
             age_type=age_type,
             interval=interval,
             uncertainty=uncertainty,
@@ -210,16 +215,20 @@ def project_site_chronology(
         age_type = lookup_optional_reference(
             lookups.age_type_by_id, dating_range.get("age_type_id"), ""
         )
-        interval = sead_dating_interval(dating_range, age_type=age_type)
+        interval = sead_dating_interval(
+            dating_range, age_type=age_type, bounded=bounded
+        )
         if not site_id or interval is None:
             interval = _relative_interval_from_range(
                 dating_range,
                 age_type=age_type,
+                bounded=bounded,
             )
         if site_id:
             dating_range_rows_by_site.setdefault(site_id, []).append(
                 _build_dating_range_row(
                     dating_range,
+                    bounded=bounded,
                     age_type=age_type,
                     age_type_description=lookup_optional_reference(
                         lookups.age_type_description_by_id,

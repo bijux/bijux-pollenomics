@@ -47,6 +47,8 @@ _REQUIRED_ACQUISITION_TABLES = frozenset(
 
 def build_sead_site_rows_from_acquisition_tables(
     rows_by_table: Mapping[str, Sequence[Mapping[str, object]]],
+    *,
+    bounded: bool = False,
 ) -> tuple[list[dict[str, object]], dict[str, int | str]]:
     """Rebuild linked site rows solely from one admitted acquisition snapshot."""
     if frozenset(rows_by_table) != _REQUIRED_ACQUISITION_TABLES:
@@ -55,6 +57,7 @@ def build_sead_site_rows_from_acquisition_tables(
     summary = populate_sead_site_inventory_from_reader(
         sites,
         reader=MappingSeadTableReader(rows_by_table),
+        bounded=bounded,
     )
     return sites, summary
 
@@ -71,13 +74,13 @@ def populate_sead_site_inventory_fields(
 
 
 def populate_sead_site_inventory_from_reader(
-    rows: list[dict[str, object]], *, reader: SeadTableReader
+    rows: list[dict[str, object]], *, reader: SeadTableReader, bounded: bool = False
 ) -> dict[str, int | str]:
     site_ids = [required_sead_identifier(row.get("site_id")) for row in rows]
     source = load_inventory_source_rows(site_ids, reader=reader)
     relations = build_relation_index(source)
     lookups = build_lookup_index(source)
-    chronology = project_site_chronology(source, relations, lookups)
+    chronology = project_site_chronology(source, relations, lookups, bounded=bounded)
     bibliography = project_site_bibliography(
         source,
         relations,

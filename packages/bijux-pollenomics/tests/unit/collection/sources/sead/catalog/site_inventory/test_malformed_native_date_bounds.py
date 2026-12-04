@@ -70,11 +70,11 @@ def test_source_bounds_reach_inventory_and_claim_without_false_point(
     if missing:
         with pytest.raises(ValueError, match="misses projected fields"):
             populate_sead_site_inventory_from_reader(
-                sites, reader=MappingSeadTableReader(tables)
+                sites, reader=MappingSeadTableReader(tables), bounded=True
             )
         return
     populate_sead_site_inventory_from_reader(
-        sites, reader=MappingSeadTableReader(tables)
+        sites, reader=MappingSeadTableReader(tables), bounded=True
     )
     row = cast(list[dict[str, object]], sites[0][row_key])[0]
     assert row[native_key] == native
@@ -84,21 +84,23 @@ def test_source_bounds_reach_inventory_and_claim_without_false_point(
         sites[0]["numeric_time_start_bp"],
         sites[0]["numeric_time_end_bp"],
     ) == expected
-    refresh_sead_repository_rows(sites)
+    refresh_sead_repository_rows(sites, bounded=True)
     assert (row["time_start_bp"], row["time_end_bp"]) == expected
     assert (
         sites[0]["numeric_time_start_bp"],
         sites[0]["numeric_time_end_bp"],
     ) == expected
     claims = normalize_sead_chronology_claims(
-        sites, provenance_record_id="fixture", build_id="fixture"
+        sites, provenance_record_id="fixture", build_id="fixture", bounded=True
     )
     claim = next(item for item in claims if item["claim_type"] == claim_type)
     assert claim["chronology_eligibility"] == (
         "eligible" if native is None else "refused"
     )
     admitted = _claims(
-        build_sead_chronology_claim_bundle_from_snapshot(_snapshot(tables))
+        build_sead_chronology_claim_bundle_from_snapshot(
+            _snapshot(tables), chronology_policy="bounded-v2"
+        )
     )
     admitted_claim = next(item for item in admitted if item["claim_type"] == claim_type)
     assert admitted_claim["chronology_eligibility"] == claim["chronology_eligibility"]
@@ -128,7 +130,7 @@ def test_qualified_one_sided_source_is_context_not_a_point(qualifier: str) -> No
     )
     sites = deepcopy(tables["tbl_sites"])
     populate_sead_site_inventory_from_reader(
-        sites, reader=MappingSeadTableReader(tables)
+        sites, reader=MappingSeadTableReader(tables), bounded=True
     )
     row = cast(list[dict[str, object]], sites[0]["dating_range_rows"])[0]
     assert row["low_qualifier"] == qualifier
@@ -137,12 +139,12 @@ def test_qualified_one_sided_source_is_context_not_a_point(qualifier: str) -> No
         None,
         None,
     )
-    refresh_sead_repository_rows(sites)
+    refresh_sead_repository_rows(sites, bounded=True)
     assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
     claim = next(
         item
         for item in normalize_sead_chronology_claims(
-            sites, provenance_record_id="fixture", build_id="fixture"
+            sites, provenance_record_id="fixture", build_id="fixture", bounded=True
         )
         if item["claim_type"] == "dating_range"
     )
@@ -155,13 +157,15 @@ def test_qualified_one_sided_source_is_context_not_a_point(qualifier: str) -> No
     direct_claim = next(
         item
         for item in normalize_sead_chronology_claims(
-            direct, provenance_record_id="fixture", build_id="fixture"
+            direct, provenance_record_id="fixture", build_id="fixture", bounded=True
         )
         if item["claim_type"] == "dating_range"
     )
     assert direct_claim["chronology_eligibility"] == "refused"
     admitted = _claims(
-        build_sead_chronology_claim_bundle_from_snapshot(_snapshot(tables))
+        build_sead_chronology_claim_bundle_from_snapshot(
+            _snapshot(tables), chronology_policy="bounded-v2"
+        )
     )
     admitted_claim = next(
         item for item in admitted if item["claim_type"] == "dating_range"

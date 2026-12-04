@@ -98,13 +98,14 @@ def sead_dating_interval(
     dating_range: dict[str, object],
     *,
     age_type: str,
+    bounded: bool = False,
 ) -> tuple[int, int] | None:
     """Normalize one SEAD dating range into the shared BP interval convention."""
-    if sead_dating_has_qualified_single_bound(dating_range):
+    if bounded and sead_dating_has_qualified_single_bound(dating_range):
         return None
     low_value = parse_optional_int(dating_range.get("low_value"))
     high_value = parse_optional_int(dating_range.get("high_value"))
-    if any(
+    if bounded and any(
         dating_range.get(field) is not None and parsed is None
         for field, parsed in (("low_value", low_value), ("high_value", high_value))
     ):
@@ -154,11 +155,12 @@ def _relative_interval_from_range(
     dating_range: dict[str, object],
     *,
     age_type: str,
+    bounded: bool = False,
 ) -> tuple[int, int] | None:
     text = " ".join(age_type.casefold().split())
     if text not in _CALIBRATED_BP_AGE_TYPES:
         return None
-    return sead_dating_interval(dating_range, age_type=age_type)
+    return sead_dating_interval(dating_range, age_type=age_type, bounded=bounded)
 
 
 def sead_rounding_hides_negative_bp(value: object, *, age_type: str) -> bool:

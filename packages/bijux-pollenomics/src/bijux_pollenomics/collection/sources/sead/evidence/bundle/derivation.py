@@ -75,7 +75,9 @@ def build_sead_source_native_evidence_bundle(
     manifest_sha256 = _required_sha256(admission, "acquisition_manifest_sha256")
     build_id = _required_text(admission, "build_id")
     run_id = _required_text(admission, "run_id")
-    claim_bundle = build_sead_chronology_claim_bundle_from_snapshot(snapshot)
+    claim_bundle = build_sead_chronology_claim_bundle_from_snapshot(
+        snapshot, chronology_policy="existing-v1"
+    )
     claim_bundle["propagation_reason_code"] = "source_classification_not_accepted"
 
     country_by_site = _country_by_site(snapshot)

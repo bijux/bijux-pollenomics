@@ -30,6 +30,8 @@ CALENDAR_BCE_AGE_TYPES = frozenset({"bc", "bce", "before christ", "before common
 def sead_claim_age_policy(
     kind: str,
     source_row: Mapping[str, object],
+    *,
+    bounded: bool = False,
 ) -> SeadAgePolicy:
     """Classify a source chronology without silently combining age systems."""
     source_age_type = clean_optional_text(source_row.get("age_type"))
@@ -80,7 +82,11 @@ def sead_claim_age_policy(
             reason_code="age_type_not_governed",
         )
 
-    if kind == "dating_range" and sead_dating_has_qualified_single_bound(source_row):
+    if (
+        bounded
+        and kind == "dating_range"
+        and sead_dating_has_qualified_single_bound(source_row)
+    ):
         return non_comparable_age_policy(
             source_age_type=source_age_type,
             source_age_unit=source_age_unit,
@@ -149,7 +155,7 @@ def sead_claim_age_policy(
             reason_code="negative_bp",
             transformation_id=transformation_id,
         )
-    if any(
+    if bounded and any(
         source_row.get(field) is not None
         and parse_optional_int(source_row.get(field)) is None
         for field in source_fields
@@ -173,12 +179,18 @@ def sead_claim_age_policy(
         )
     # Check correspondence where native bounds are supplied; provenance custody
     # remains the responsibility of the source acquisition boundary.
-    if source_fields and any(field in source_row for field in source_fields):
+    if (
+        bounded
+        and source_fields
+        and any(field in source_row for field in source_fields)
+    ):
         native_bounds = {
             "low_value": source_row.get(source_fields[0]),
             "high_value": source_row.get(source_fields[1]),
         }
-        native_interval = sead_dating_interval(native_bounds, age_type=source_age_type)
+        native_interval = sead_dating_interval(
+            native_bounds, age_type=source_age_type, bounded=True
+        )
         if native_interval != interval:
             return non_comparable_age_policy(
                 source_age_type=source_age_type,

@@ -214,10 +214,18 @@ def test_full_owner_checks_sources_and_claim_inventory(
     }
     computed = dict(metadata, claims=corrected)
     retained = dict(metadata, claims=original)
+
+    def historical_builder(
+        value: object, *, chronology_policy: str
+    ) -> dict[str, object]:
+        assert value is snapshot
+        assert chronology_policy == "existing-v1"
+        return computed
+
     monkeypatch.setattr(
         claims,
         "build_sead_chronology_claim_bundle_from_snapshot",
-        lambda value: computed,
+        historical_builder,
     )
     monkeypatch.setattr(
         sead,

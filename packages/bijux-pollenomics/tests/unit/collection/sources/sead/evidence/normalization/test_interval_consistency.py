@@ -24,7 +24,7 @@ def _claim(kind: str, fields: dict[str, object]) -> SeadChronologyClaim:
         }
     ]
     return normalize_sead_chronology_claims(
-        rows, provenance_record_id="fixture", build_id="fixture"
+        rows, provenance_record_id="fixture", build_id="fixture", bounded=True
     )[0]
 
 
@@ -161,7 +161,7 @@ def test_invalid_row_does_not_refuse_independent_valid_row() -> None:
         }
     ]
     claims = normalize_sead_chronology_claims(
-        rows, provenance_record_id="fixture", build_id="fixture"
+        rows, provenance_record_id="fixture", build_id="fixture", bounded=True
     )
     assert [claim["chronology_eligibility"] for claim in claims] == [
         "refused",
