@@ -6,7 +6,7 @@ import hashlib
 import json
 
 COUNTRY_CODES = ("SE", "DK", "NO", "FI")
-NODE_PRODUCER_VERSION = "neotoma-source-chronology-nodes.v3"
+NODE_PRODUCER_VERSION = "neotoma-source-chronology-nodes.v4"
 NODE_LEVELS = (
     "source_sample_presence",
     "source_ecological_code",
@@ -17,7 +17,7 @@ NODE_LEVELS = (
 def source_node_config_payload() -> dict[str, object]:
     """Return a fresh canonical payload for the fixed derivation policy."""
     return {
-        "schema_version": "neotoma-source-chronology-config.v3",
+        "schema_version": "neotoma-source-chronology-config.v4",
         "source_family": "neotoma",
         "source_element_type": "pollen",
         "source_ownership": "sample-subject-dataset-and-collection-unit-must-match",
@@ -28,6 +28,8 @@ def source_node_config_payload() -> dict[str, object]:
             "ambiguous_fallback": "refused",
         },
         "observation_admission": "reported-finite-positive-value-only",
+        "native_payload_review": "present-exact-value-unit-status;missing-unverified",
+        "native_payload_authority": "internal-consistency-only-not-source-authentication",
         "node_levels": list(NODE_LEVELS),
         "node_order": "older-bp-desc-younger-bp-desc-node-id",
         "propagation_eligible": False,
