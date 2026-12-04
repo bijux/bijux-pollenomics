@@ -6,9 +6,23 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 import json
 from types import MappingProxyType
-from typing import cast
+from typing import Literal, cast, get_args
 
 from .models import AnimalAtlasEvidenceRow
+
+AtlasLocalityStage = Literal[
+    "project_unavailable",
+    "locality_identity_unavailable",
+    "coordinate_provenance_unavailable",
+    "coordinate_not_mappable",
+    "coordinates_unavailable",
+    "sample_ownership_unavailable",
+    "animal_scope_unavailable",
+    "sample_chronology_unsupported",
+    "site_evidence_unavailable",
+    "admitted",
+]
+ATLAS_LOCALITY_STAGES = frozenset(get_args(AtlasLocalityStage))
 
 
 @dataclass(frozen=True)

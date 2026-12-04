@@ -9,7 +9,11 @@ from typing import cast
 
 from ...species.definitions import build_species_support_matrix
 from ...workflow.paths import adna_species_dir
-from .accounting import AtlasLocalityDecision, CapturedAtlasLocalityAccounting
+from .accounting import (
+    AtlasLocalityDecision,
+    AtlasLocalityStage,
+    CapturedAtlasLocalityAccounting,
+)
 from .chronology import (
     _atlas_chronology_supports_publication,
     _optional_float,
@@ -111,7 +115,7 @@ def _build_atlas_evidence_rows(
         for occurrence_index, locality in enumerate(locality_rows):
 
             def record(
-                stage: str,
+                stage: AtlasLocalityStage,
                 evidence_row_id: str | None = None,
                 *,
                 slug: str = species.slug,

@@ -62,7 +62,14 @@ def test_selected_scope_projects_the_accounted_rows_once(
 
 
 @pytest.mark.parametrize(
-    "damage", ["omitted_decision", "different_input_identity", "refused_with_row"]
+    "damage",
+    [
+        "omitted_decision",
+        "different_input_identity",
+        "refused_with_row",
+        "fabricated_stage",
+        "boolean_index",
+    ],
 )
 def test_selected_scope_refuses_inconsistent_accounting(
     monkeypatch: pytest.MonkeyPatch, damage: str
@@ -77,9 +84,22 @@ def test_selected_scope_refuses_inconsistent_accounting(
         accounting = original(path, inputs)
         if damage == "different_input_identity":
             return replace(accounting, _input_identity_json="{}")
+        if damage == "boolean_index":
+            index = next(
+                i
+                for i, row in enumerate(accounting.decisions)
+                if row.occurrence_index == 1
+            )
+            decisions = list(accounting.decisions)
+            decisions[index] = replace(decisions[index], occurrence_index=True)
+            return replace(accounting, decisions=tuple(decisions))
         index = next(
             i for i, row in enumerate(accounting.decisions) if row.stage != "admitted"
         )
+        if damage == "fabricated_stage":
+            decisions = list(accounting.decisions)
+            decisions[index] = replace(decisions[index], stage="fabricated")
+            return replace(accounting, decisions=tuple(decisions))
         if damage == "refused_with_row":
             decisions = list(accounting.decisions)
             decisions[index] = replace(

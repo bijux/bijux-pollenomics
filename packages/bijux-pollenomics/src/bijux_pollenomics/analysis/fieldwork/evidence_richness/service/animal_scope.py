@@ -15,6 +15,7 @@ from bijux_pollenomics.adna.domain.locality import (
     mapping_sample_intervals,
 )
 from bijux_pollenomics.adna.governance.atlas_candidates.accounting import (
+    ATLAS_LOCALITY_STAGES,
     CapturedAtlasLocalityAccounting,
 )
 from bijux_pollenomics.adna.governance.atlas_candidates.point_inputs import (
@@ -103,8 +104,10 @@ def _summarize_atlas_localities(
         or dict(accounting.locality_sources) != expected_sources
         or accounting.input_identity != inputs.identity()
         or any(
-            not isinstance(row.stage, str)
-            or not row.stage
+            type(row.occurrence_index) is not int
+            or row.occurrence_index < 0
+            or type(row.stage) is not str
+            or row.stage not in ATLAS_LOCALITY_STAGES
             or (row.stage != "admitted" and row.evidence_row_id is not None)
             for row in decisions
         )
