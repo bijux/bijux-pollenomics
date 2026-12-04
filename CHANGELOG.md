@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#722](https://github.com/bijux/bijux-pollenomics/pull/722) — Selected fieldwork locality accounting
+
+Expose selected atlas locality decision counts alongside in-memory fieldwork comparisons.
+
 ### [#721](https://github.com/bijux/bijux-pollenomics/pull/721) — Captured atlas locality accounting
 
 Record in-memory atlas selection decisions for each locality in caller-selected captured inputs.
