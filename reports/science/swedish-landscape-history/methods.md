@@ -180,6 +180,37 @@ A separate source check finds 341/567 usable Swedish rows incompatible with
 the necessary ET/ST/OL SE triangle condition for a jointly closed total.
 The independently checked mean identities do not resolve that SE issue.
 
+A separate sensitivity asks how that necessary condition changes under a
+predeclared hypothetical uniform ±epsilon on each recorded standard error,
+expressed in percentage points. This is not an estimate of source rounding.
+Of 650 cell-windows, 567 are assessed; 82 lack source data and one is invalid.
+The entries below count assessed cells still excluded by the triangle, not
+cells proven to have a feasible covariance matrix:
+
+| Hypothetical epsilon (percentage points) | Still excluded | Not excluded |
+| ---: | ---: | ---: |
+| 0 | 341 | 226 |
+| 0.0005 | 340 | 227 |
+| 0.005 | 339 | 228 |
+| 0.05 | 330 | 237 |
+| 0.5 | 256 | 311 |
+
+The calculation uses exact source literals and reconciles retained refusal
+rows. The current source receipt adds a contributor workbook; the historical
+producer pins its earlier receipt and was not replayed. Fyfe et al. (2021),
+[PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0, provide
+the modeled inputs. With a prepared development environment, run from the
+repository root to print the diagnostic as JSON:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src${PYTHONPATH:+:$PYTHONPATH}" \
+  python -B -m bijux_pollenomics_dev.essd_reproduction.pft_covariance.rounding_sensitivity \
+  --repository .
+```
+
+Hashes are checked before and after analysis, but do not authenticate each
+individual read or the loaded runtime during concurrent changes.
+
 This published-model summary shares pollen lineage with other LandClim
 products. It supplies no independent measured-vegetation reference, no local
 LOVE admission, no causal attribution of clearance to agriculture, and no

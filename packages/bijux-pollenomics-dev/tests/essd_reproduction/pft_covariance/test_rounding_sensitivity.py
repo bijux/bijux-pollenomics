@@ -1,0 +1,90 @@
+"""Check explicitly hypothetical SE-envelope sensitivity of retained rows."""
+
+from fractions import Fraction
+from itertools import permutations
+import os
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics_dev.essd_reproduction.pft_covariance.rounding_sensitivity import (
+    diagnostic,
+    minimum_uniform_half_width,
+)
+
+
+def test_exact_uniform_envelope_boundary() -> None:
+    """A maximal component needs one-third of the triangle deficit."""
+    assert minimum_uniform_half_width(
+        (Fraction(7), Fraction(2), Fraction(1))
+    ) == Fraction(4, 3)
+    assert all(
+        minimum_uniform_half_width(p) == Fraction(4, 3)
+        for p in permutations((Fraction(7), Fraction(2), Fraction(1)))
+    )
+    assert minimum_uniform_half_width((Fraction(3), Fraction(2), Fraction(1))) == 0
+    assert minimum_uniform_half_width((Fraction(0), Fraction(0), Fraction(0))) == 0
+    with pytest.raises(ValueError, match="nonnegative"):
+        minimum_uniform_half_width((Fraction(-1), Fraction(2), Fraction(3)))
+
+
+def test_retained_sweden_source_and_hypothetical_thresholds() -> None:
+    """Reconcile the historical refusals with exact native SE literals."""
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    result = diagnostic(root)
+    assert result["population"] == {
+        "total": 650,
+        "assessed": 567,
+        "not_assessed": 83,
+        "no_data": 82,
+        "invalid": 1,
+    }
+    assert result["point_triangle_failures"] == 341
+    assert result["point_triangle_not_excluded"] == 226
+    assert [x["still_excluded"] for x in result["thresholds"]] == [
+        341,
+        340,
+        339,
+        330,
+        256,
+    ]
+    assert all(
+        x["still_excluded"] + x["not_excluded"] == 567 for x in result["thresholds"]
+    )
+    extreme = max(
+        result["assessed_rows"], key=lambda r: Fraction(r["minimum_epsilon_pp"])
+    )
+    assert (extreme["grid_id"], extreme["window"]) == ("779", 20)
+    assert Fraction(extreme["minimum_epsilon_pp"]) == Fraction("8.89689163202177")
+    assert len(result["unassessed_rows"]) == 83
+
+
+def test_source_pin_drift_refuses_before_analysis(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A changed pinned input cannot silently enter the calculation."""
+    from bijux_pollenomics_dev.essd_reproduction.pft_covariance import (
+        rounding_sensitivity,
+    )
+
+    monkeypatch.setattr(rounding_sensitivity, "_pins", lambda _: {})
+    with pytest.raises(ValueError, match="identity changed"):
+        diagnostic(Path.cwd())
+
+
+def test_exact_threshold_includes_boundary() -> None:
+    """Equality is distinct from a positive exact exceedance."""
+    from bijux_pollenomics_dev.essd_reproduction.pft_covariance.rounding_sensitivity import (
+        _threshold_counts,
+    )
+
+    rows = [
+        {"minimum_epsilon_pp": "1/3"},
+        {"minimum_epsilon_pp": "1000000000000000001/3000000000000000000"},
+    ]
+    assert _threshold_counts(rows, Fraction(1, 3)) == {
+        "still_excluded": 1,
+        "not_excluded": 1,
+    }
