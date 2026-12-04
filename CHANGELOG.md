@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#715](https://github.com/bijux/bijux-pollenomics/pull/715) — Bounded SEAD fieldwork sensitivity
+
+Compare Swedish fieldwork context counts with bounded chronology and explicit boundary ambiguity.
+
 ### [#714](https://github.com/bijux/bijux-pollenomics/pull/714) — Neotoma specimen correspondence
 
 Add an in-memory policy that checks projected specimen labels against embedded source data.

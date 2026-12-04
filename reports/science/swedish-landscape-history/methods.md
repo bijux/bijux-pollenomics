@@ -422,6 +422,33 @@ dependencies. The dataset license does not establish rights to underlying
 pollen inputs. The command prints JSON to standard output and does not modify
 retained maps, reports or source files.
 
+The retained Swedish fieldwork synthesis counts SEAD chronology features under
+a closed numeric overlap rule. An opt-in sensitivity joins those exact legacy
+feature IDs to the bounded SEAD chronology policy and separates eligible
+interior overlaps, eligible boundary-only contacts and held legacy-anchor
+overlaps. A held anchor explains a legacy count; it does not place an unknown
+one-sided date in a window. Held spatial counts include only groups represented
+in the retained numeric feature layer, not every SEAD chronology claim. Site
+counts in the categories can overlap.
+
+With the project dependencies installed in the active Python environment, a
+complete checkout and the exact historical SEAD country-boundary authority:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src \
+  python -m bijux_pollenomics.analysis.fieldwork.land_use.bounded_sead \
+  --repository . --historical-boundary-root "$BIJUX_SEAD_HISTORICAL_BOUNDARIES"
+```
+
+The command prints JSON and does not publish a new fieldwork report. It checks
+the retained source identities before and after calculation and validates the
+admitted acquisition and bounded claim product. Those checks are not an atomic
+multi-file snapshot, a producer-code receipt or proof of the loaded runtime.
+Endpoint inclusion and unknown one-sided chronology are not inferred.
+The derived archaeology context does not grant source-use rights, establish
+independent ecological validation or admit events.
+
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
