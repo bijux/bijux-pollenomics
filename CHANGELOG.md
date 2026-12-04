@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#712](https://github.com/bijux/bijux-pollenomics/pull/712) — Bounded SEAD linked evidence comparison
+
+Compare linked chronology, observation and refusal surfaces under bounded chronology.
+
 ### [#711](https://github.com/bijux/bijux-pollenomics/pull/711) — LandClim window support qualification
 
 Distinguish equal recorded time-window bounds from matching endpoint and sample support.
