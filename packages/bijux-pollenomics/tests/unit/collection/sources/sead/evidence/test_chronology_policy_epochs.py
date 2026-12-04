@@ -1,7 +1,9 @@
 """Chronology policy epochs cannot silently share the same bundle identity."""
 
+from copy import deepcopy
 import hashlib
 import json
+from typing import cast
 
 import pytest
 
@@ -71,5 +73,57 @@ def test_bounded_manifest_binds_product_and_source_and_requires_code_receipt() -
     assert manifest["producer_code_identity"] == "external_execution_receipt_required"
     validate_bounded_chronology_product(manifest, claims)
     claims["claim_count"] = 0
-    with pytest.raises(ValueError, match="manifest does not match"):
+    with pytest.raises(ValueError):
         validate_bounded_chronology_product(manifest, claims)
+
+
+@pytest.mark.parametrize(
+    "corruption",
+    [
+        "missing",
+        "count",
+        "duplicate",
+        "schema",
+        "summary",
+        "boolean_count",
+        "reason",
+        "eligibility",
+        "malformed_row",
+    ],
+)
+def test_rehashed_inconsistent_claims_are_refused(corruption: str) -> None:
+    manifest, bundle = build_bounded_chronology_product(_snapshot(_tables()))
+    bundle = deepcopy(bundle)
+    rows = cast(list[dict[str, object]], bundle["claims"])
+    if corruption == "missing":
+        del bundle["claims"]
+    elif corruption == "count":
+        bundle["claim_count"] = 0
+    elif corruption == "duplicate":
+        rows[1]["chronology_claim_id"] = rows[0]["chronology_claim_id"]
+    elif corruption == "schema":
+        rows[0]["schema_version"] = "sead-chronology-claim.v1"
+    elif corruption == "summary":
+        bundle["country_counts"] = {"SE": 999}
+    elif corruption == "boolean_count":
+        counts = cast(dict[str, object], bundle["claim_type_counts"])
+        counts["dating_range"] = True
+    elif corruption == "reason":
+        bundle["refusal_reason_counts"] = {"invented": 1}
+    elif corruption == "malformed_row":
+        rows[0]["comparability_status"] = []
+    else:
+        rows[0]["chronology_eligibility"] = "unknown"
+    manifest = deepcopy(manifest)
+    manifest["claim_count"] = bundle["claim_count"]
+    manifest["claim_bundle_sha256"] = hashlib.sha256(
+        json.dumps(
+            bundle,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    with pytest.raises(ValueError):
+        validate_bounded_chronology_product(manifest, bundle)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import hashlib
 import json
 
@@ -10,6 +11,7 @@ from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
 )
 
 from .claims import build_sead_chronology_claim_bundle_from_snapshot
+from .normalization.chronology_claims import CHRONOLOGY_CLAIM_SPECS
 
 
 def build_bounded_chronology_product(
@@ -36,6 +38,7 @@ def _manifest(claims: dict[str, object]) -> dict[str, object]:
         or claims.get("chronology_policy") != "bounded-v2"
     ):
         raise ValueError("SEAD bounded chronology policy or schema is unsupported")
+    _validate_claims(claims)
     manifest: dict[str, object] = {
         "schema_version": "sead-bounded-chronology-manifest.v1",
         "chronology_policy": "bounded-v2",
@@ -44,10 +47,139 @@ def _manifest(claims: dict[str, object]) -> dict[str, object]:
         "claim_bundle_sha256": _digest(claims),
         "acquisition_manifest_sha256": claims["acquisition_manifest_sha256"],
         "acquisition_bundle_sha256": claims["acquisition_bundle_sha256"],
+        "country_decisions_sha256": claims["country_decisions_sha256"],
         "table_payload_sha256": claims["table_payload_sha256"],
         "producer_code_identity": "external_execution_receipt_required",
     }
     return manifest
+
+
+def _validate_claims(bundle: dict[str, object]) -> None:
+    rows = bundle.get("claims")
+    count = bundle.get("claim_count")
+    if not isinstance(rows, list) or type(count) is not int or count != len(rows):
+        raise ValueError("SEAD bounded chronology claim count is inconsistent")
+    types = {kind: table for _, kind, _, table in CHRONOLOGY_CLAIM_SPECS}
+    identities: set[str] = set()
+    counters: dict[str, Counter[str]] = {
+        field: Counter()
+        for field in (
+            "country_code",
+            "claim_type",
+            "comparability_status",
+            "chronology_eligibility",
+        )
+    }
+    reasons: Counter[str] = Counter()
+    payloads = bundle.get("table_payload_sha256")
+    acquisition_bundle = bundle.get("acquisition_bundle_sha256")
+    if (
+        not isinstance(payloads, dict)
+        or any(
+            not isinstance(key, str) or not _is_sha256(value)
+            for key, value in payloads.items()
+        )
+        or not _is_sha256(bundle.get("acquisition_manifest_sha256"))
+        or not _is_sha256(bundle.get("country_decisions_sha256"))
+        or not isinstance(acquisition_bundle, str)
+        or not _is_sha256(acquisition_bundle.removeprefix("sha256:"))
+        or not isinstance(bundle.get("source_build_id"), str)
+        or not bundle.get("source_build_id")
+    ):
+        raise ValueError("SEAD bounded chronology source digests are missing")
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("SEAD bounded chronology row is invalid")
+        identity = row.get("chronology_claim_id")
+        kind = row.get("claim_type")
+        status = row.get("comparability_status")
+        eligibility = row.get("chronology_eligibility")
+        if not isinstance(identity, str) or not identity or identity in identities:
+            raise ValueError("SEAD bounded chronology claim identity is invalid")
+        identities.add(identity)
+        if (
+            row.get("schema_version") != "sead-chronology-claim.v2"
+            or not isinstance(kind, str)
+            or kind not in types
+            or row.get("source_table") != types[kind]
+            or row.get("source_family") != "sead"
+            or not _is_sha256(payloads.get(types[kind]))
+            or row.get("source_payload_sha256") != payloads.get(types[kind])
+            or row.get("acquisition_manifest_sha256")
+            != bundle.get("acquisition_manifest_sha256")
+            or row.get("build_id") != bundle.get("source_build_id")
+        ):
+            raise ValueError("SEAD bounded chronology row identity is inconsistent")
+        if (
+            not isinstance(status, str)
+            or status not in {"comparable", "context_only", "refused", "unresolved"}
+            or not isinstance(eligibility, str)
+            or eligibility not in {"eligible", "refused"}
+            or (eligibility == "eligible" and status != "comparable")
+        ):
+            raise ValueError("SEAD bounded chronology row status is invalid")
+        codes = row.get("reason_codes")
+        if (
+            not isinstance(codes, list)
+            or any(not isinstance(code, str) or not code for code in codes)
+            or len(set(codes)) != len(codes)
+        ):
+            raise ValueError("SEAD bounded chronology reasons are invalid")
+        if ("chronology_not_comparable" in codes) != (status != "comparable"):
+            raise ValueError("SEAD bounded chronology reason does not match status")
+        if status == "comparable":
+            younger, older = row.get("younger_bp"), row.get("older_bp")
+            if (
+                type(younger) is not int
+                or type(older) is not int
+                or not 0 <= younger <= older
+            ):
+                raise ValueError(
+                    "SEAD bounded chronology comparable interval is invalid"
+                )
+        elif row.get("younger_bp") is not None or row.get("older_bp") is not None:
+            raise ValueError(
+                "SEAD bounded chronology noncomparable interval is invalid"
+            )
+        reasons.update(codes)
+        for field, counter in counters.items():
+            value = row.get(field)
+            if value is not None and (not isinstance(value, str) or not value):
+                raise ValueError("SEAD bounded chronology partition is invalid")
+            counter[value or "UNASSIGNED"] += 1
+    for field, counter in counters.items():
+        target = {
+            "country_code": "country_counts",
+            "claim_type": "claim_type_counts",
+            "comparability_status": "comparability_counts",
+            "chronology_eligibility": "chronology_eligibility_counts",
+        }[field]
+        observed = bundle.get(target)
+        if not _exact_counts(observed, counter):
+            raise ValueError(
+                "SEAD bounded chronology partition counts are inconsistent"
+            )
+    if not _exact_counts(bundle.get("refusal_reason_counts"), reasons):
+        raise ValueError("SEAD bounded chronology reason counts are inconsistent")
+
+
+def _exact_counts(observed: object, expected: Counter[str]) -> bool:
+    return (
+        isinstance(observed, dict)
+        and all(
+            isinstance(key, str) and type(value) is int and value >= 0
+            for key, value in observed.items()
+        )
+        and observed == dict(expected)
+    )
+
+
+def _is_sha256(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(char in "0123456789abcdef" for char in value)
+    )
 
 
 def _digest(document: dict[str, object]) -> str:
