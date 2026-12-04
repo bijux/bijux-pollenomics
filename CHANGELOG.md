@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#725](https://github.com/bijux/bijux-pollenomics/pull/725) — LandClim study grid geography
+
+Refuse malformed or geographically impossible grid rectangles in the Swedish landscape study.
+
 ### [#724](https://github.com/bijux/bijux-pollenomics/pull/724) — Swedish figure grid support
 
 Validate plotted grid support and preflight Swedish figure inputs before export.
