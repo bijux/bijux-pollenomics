@@ -243,14 +243,19 @@ def _require_selected_locality_projects(
     for sample in admitted:
         token = _sample_locality_token(sample)
         candidates = localities.get(token, [])
-        if len(candidates) != 1:
-            raise ValueError(
-                "selected animal locality identity is unresolved or ambiguous"
-            )
+        if not candidates:
+            raise ValueError("selected animal locality identity is unresolved")
         project = str(sample.get("project_accession", "")).strip()
-        declared = candidates[0].get("project_accessions")
-        if not project or not isinstance(declared, list) or project not in declared:
+        matches = [
+            row
+            for row in candidates
+            if isinstance(declared := row.get("project_accessions"), list)
+            and project in declared
+        ]
+        if not project or not matches:
             raise ValueError("selected animal locality project identity differs")
+        if len(matches) != 1:
+            raise ValueError("selected animal locality project identity is ambiguous")
 
 
 def require_selected_sample_owners(

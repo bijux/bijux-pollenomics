@@ -6,9 +6,11 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from bijux_pollenomics.adna.governance.atlas_candidates import service as atlas_service
 from bijux_pollenomics.adna.governance.atlas_candidates.point_inputs import (
     ANIMAL_POINT_PATHS,
     AnimalPointInputs,
@@ -136,6 +138,106 @@ def test_selected_curated_sample_requires_captured_locality_project(
     else:
         with pytest.raises(ValueError, match="locality|project"):
             load_selected_animal_sample_lookup(snapshot)
+
+
+@pytest.mark.parametrize("duplicate_project", [False, True])
+def test_selected_shared_locality_token_uses_project_identity(
+    tmp_path: Path, duplicate_project: bool
+) -> None:
+    animal = next(
+        x for x in build_species_support_matrix() if x.latin_name != "Homo sapiens"
+    )
+    sample: dict[str, object] = {
+        "identity": {"stable_token": "sample-a"},
+        "locality_identity": {"stable_token": "site-a"},
+        "project_accession": "project-a",
+        "inclusion_status": "site_curated",
+    }
+    localities: list[dict[str, object]] = [
+        {"identity": {"stable_token": "site-a"}, "project_accessions": ["project-a"]},
+        {
+            "identity": {"stable_token": "site-a"},
+            "project_accessions": ["project-a" if duplicate_project else "project-b"],
+        },
+    ]
+    snapshot, _ = _snapshot(
+        tmp_path, {animal.slug: [sample]}, {animal.slug: localities}
+    )
+    if duplicate_project:
+        with pytest.raises(ValueError, match="ambiguous"):
+            load_selected_animal_sample_lookup(snapshot)
+    else:
+        lookup, _ = load_selected_animal_sample_lookup(snapshot)
+        assert "sample-a" in lookup
+
+
+def test_atlas_owner_selects_shared_locality_by_project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "adna/species/example").mkdir(parents=True)
+    localities = [
+        {
+            "identity": {"stable_token": "site"},
+            "project_accessions": [project],
+            "locality": "lake",
+            "coordinates": {"latitude": 59.0, "longitude": 17.0},
+        }
+        for project in ("A", "B")
+    ]
+    sample = {
+        "identity": {"stable_token": "sample"},
+        "locality_identity": {"stable_token": "site"},
+        "project_accession": "A",
+        "inclusion_status": "site_curated",
+    }
+    monkeypatch.setattr(
+        atlas_service,
+        "build_species_support_matrix",
+        lambda: [SimpleNamespace(slug="example", latin_name="Example species")],
+    )
+    monkeypatch.setattr(atlas_service, "_load_locality_rows", lambda _: localities)
+    monkeypatch.setattr(atlas_service, "_load_sample_rows", lambda _: [sample])
+    for name in (
+        "_load_coordinate_provenance_lookup",
+        "_load_site_evidence_lookup",
+        "_load_citation_lookup",
+        "_load_review_lookup",
+        "_load_project_animal_scope_lookup",
+    ):
+        monkeypatch.setattr(atlas_service, name, lambda _: {})
+    monkeypatch.setattr(
+        atlas_service,
+        "_lookup_project_locality_row",
+        lambda *a, **k: {"mapping_posture": "mappable_point"},
+    )
+    monkeypatch.setattr(
+        atlas_service, "_assert_no_project_level_flattening", lambda **k: None
+    )
+    monkeypatch.setattr(
+        atlas_service,
+        "_project_sample_animal_scope_for",
+        lambda *a, **k: "domesticated_core",
+    )
+    monkeypatch.setattr(
+        atlas_service,
+        "_resolve_sample_chronologies",
+        lambda *a, **k: (SimpleNamespace(chronology="valid"),),
+    )
+    monkeypatch.setattr(
+        atlas_service, "_atlas_chronology_supports_publication", lambda _: True
+    )
+    monkeypatch.setattr(
+        atlas_service,
+        "_build_evidence_row",
+        lambda **k: SimpleNamespace(
+            species_latin_name="Example species",
+            nordic_inclusion=True,
+            primary_project_accession=k["primary_project_accession"],
+            site_record_id=k["site_record_id"],
+        ),
+    )
+    rows = atlas_service.build_tracked_animal_atlas_evidence_rows(tmp_path)
+    assert [row.primary_project_accession for row in rows] == ["A"]
 
 
 def test_selected_lookup_keeps_held_bytes_and_ignores_later_species(
