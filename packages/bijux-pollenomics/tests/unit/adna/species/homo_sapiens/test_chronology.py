@@ -2,6 +2,8 @@
 
 from collections.abc import Callable
 
+import pytest
+
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
 from bijux_pollenomics.adna.species.homo_sapiens import (
     merge_duplicate_samples,
@@ -68,6 +70,7 @@ def test_duplicate_refusal_does_not_expose_a_numeric_interval(
     valid = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
     valid = replace(
         valid,
+        full_date="valid full date",
         chronology=replace(
             valid.chronology,
             date_stddev_bp="30",
@@ -80,6 +83,7 @@ def test_duplicate_refusal_does_not_expose_a_numeric_interval(
     rejected = human_sample(dataset="ho")
     rejected = replace(
         rejected,
+        full_date="refused full date",
         chronology=replace(
             rejected.chronology,
             refusal_reason_code="invalid_standard_deviation",
@@ -105,3 +109,59 @@ def test_duplicate_refusal_does_not_expose_a_numeric_interval(
         assert merged.chronology.precision_posture == "unresolved"
         assert merged.chronology.evidence_class == "unresolved"
         assert merged.chronology.original_text == "invalid source date"
+        assert merged.full_date == "refused full date"
+
+
+def test_time_query_reconciles_refused_duplicate_before_filtering(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import load_homo_sapiens_samples
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    valid = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
+    refused = human_sample(dataset="ho")
+    refused = replace(
+        refused,
+        chronology=replace(
+            refused.chronology,
+            refusal_reason_code="invalid_standard_deviation",
+            date_stddev_bp="bad",
+        ),
+    )
+    query = AdnaSampleQuery(time_start_bp=900, time_end_bp=1100).normalized()
+    manifest = SimpleNamespace(species=SimpleNamespace(latin_name="Homo sapiens"))
+    for rows in ((valid, refused), (refused, valid)):
+        samples, counts = load_homo_sapiens_samples(
+            manifest=manifest,
+            query=query,
+            cache_key=(),
+            release_loader=lambda _: rows,
+            country_loader=lambda _: {},
+            sample_matcher=sample_matches_query,
+        )
+        assert samples == []
+        assert not counts
+
+
+def test_different_refused_duplicate_chronologies_do_not_lose_source_evidence(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from dataclasses import replace
+
+    left = human_sample(dataset="1240k")
+    right = human_sample(dataset="ho")
+    left = replace(
+        left,
+        chronology=replace(left.chronology, refusal_reason_code="invalid_mean_bp", source_mean_bp_text="bad"),
+    )
+    right = replace(
+        right,
+        chronology=replace(right.chronology, refusal_reason_code="invalid_standard_deviation", date_stddev_bp="bad"),
+    )
+    for first, second in ((left, right), (right, left)):
+        with pytest.raises(ValueError, match="conflicting refused chronologies"):
+            merge_duplicate_samples(first, second)

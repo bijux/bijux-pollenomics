@@ -88,7 +88,7 @@ def test_parser_refuses_negative_interval_but_preserves_source_dating_values(
 
 
 @pytest.mark.parametrize(
-    "stddev", ["-30", "-0.4", "-1e-400", "1e-400", "bad", ",", "inf", "nan", "1e10000", "1_", "1__2"]
+    "stddev", ["-30", "-0.4", "-1e-400", "1e-400", "bad", ",", "inf", "nan", "1e10000", "1_", "1__2", "1,2", "1,,2"]
 )
 def test_invalid_source_deviation_cannot_become_a_point_date(
     tmp_path: Path, stddev: str
@@ -134,7 +134,7 @@ def test_existing_missing_zero_and_positive_deviation_behaviour(
 
 
 @pytest.mark.parametrize(
-    "mean", ["inf", "-inf", "1e309", "-1e309", "1e-400", "-1e-400", "1e308", "bad", "1_", "1__2"]
+    "mean", ["inf", "-inf", "1e309", "-1e309", "1e-400", "-1e-400", "1e308", "bad", "1_", "1__2", "1,2", "1,,2"]
 )
 def test_unrepresentable_mean_is_held_without_aborting_rows(
     tmp_path: Path, mean: str

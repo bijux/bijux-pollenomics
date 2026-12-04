@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 import math
+import re
 
 from ...core.bp_time import (
     build_bp_interval_label,
@@ -91,6 +92,8 @@ def sample_time_uncertainty_reason(
     raw = (schema_value(row, schema, "date_stddev_bp") or "").strip()
     if not raw or raw == "..":
         return ""
+    if not _valid_source_number_spelling(raw):
+        return "invalid_standard_deviation"
     try:
         value = Decimal(raw.replace(",", ""))
         converted = float(raw.replace(",", ""))
@@ -116,6 +119,8 @@ def sample_time_input_reason(
     raw = (schema_value(row, schema, "date_mean_bp") or "").strip()
     if not raw or raw == "..":
         return ""
+    if not _valid_source_number_spelling(raw):
+        return "invalid_mean_bp"
     try:
         value = Decimal(raw.replace(",", ""))
         converted = float(raw.replace(",", ""))
@@ -130,6 +135,15 @@ def sample_time_input_reason(
     except (InvalidOperation, OverflowError, ValueError):
         return "invalid_mean_bp"
     return ""
+
+
+def _valid_source_number_spelling(raw: str) -> bool:
+    """Require grouping commas to delimit complete thousands groups."""
+    if "_" in raw:
+        return False
+    return "," not in raw or re.fullmatch(
+        r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?", raw
+    ) is not None
 
 
 def sample_time_mean(

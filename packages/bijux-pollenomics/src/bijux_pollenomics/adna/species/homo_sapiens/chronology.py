@@ -17,6 +17,15 @@ def merge_duplicate_samples(
     existing: AdnaSampleRecord, sample: AdnaSampleRecord
 ) -> AdnaSampleRecord:
     """Merge duplicate Homo sapiens AADR rows across datasets."""
+    if (
+        existing.chronology.refusal_reason_code
+        and sample.chronology.refusal_reason_code
+        and (
+            existing.chronology != sample.chronology
+            or existing.full_date != sample.full_date
+        )
+    ):
+        raise ValueError("Cannot merge conflicting refused chronologies")
     merged_datasets = tuple(sorted(set(existing.datasets) | set(sample.datasets)))
     refusal_reason = pick_value(
         existing.chronology.refusal_reason_code, sample.chronology.refusal_reason_code
@@ -65,7 +74,13 @@ def merge_duplicate_samples(
         year_first_published=pick_value(
             existing.year_first_published, sample.year_first_published
         ),
-        full_date=pick_value(existing.full_date, sample.full_date),
+        full_date=(
+            existing.full_date
+            if existing.chronology.refusal_reason_code
+            else sample.full_date
+            if sample.chronology.refusal_reason_code
+            else pick_value(existing.full_date, sample.full_date)
+        ),
         chronology=AdnaChronology(
             original_text=(
                 refused.original_text
