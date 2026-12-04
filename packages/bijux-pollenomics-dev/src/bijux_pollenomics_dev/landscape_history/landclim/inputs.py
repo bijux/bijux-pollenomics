@@ -94,6 +94,10 @@ def load_cells(repository: Path) -> tuple[CellWindow, ...]:
             ring != expected
             or not isfinite(x)
             or not isfinite(y)
+            or not -180 <= x <= 180
+            or not -180 <= x + 1 <= 180
+            or not -90 <= y <= 90
+            or not -90 <= y + 1 <= 90
             or not 55 <= y + 0.5 <= 70
         ):
             raise ValueError(
