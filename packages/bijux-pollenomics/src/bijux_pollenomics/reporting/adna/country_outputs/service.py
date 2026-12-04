@@ -178,7 +178,7 @@ def build_country_animal_output_bundle(
         )
     )
     if selected_owners is not None:
-        require_selected_sample_owners(locality_rows, selected_owners)
+        require_selected_sample_owners(locality_rows, selected_owners, sample_lookup)
     sample_rows = build_sample_rows(country, locality_rows, sample_lookup)
     species_rows = build_species_rows(country, locality_rows, sample_rows)
     citations = build_citation_rows(country, locality_rows, sample_rows)

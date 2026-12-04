@@ -212,7 +212,9 @@ def load_selected_animal_sample_lookup(
 
 
 def require_selected_sample_owners(
-    localities: list[dict[str, object]], owners: Mapping[str, str]
+    localities: list[dict[str, object]],
+    owners: Mapping[str, str],
+    lookup: Mapping[str, dict[str, object]],
 ) -> None:
     """Refuse missing or cross-species identities before fallback projection."""
     for locality in localities:
@@ -223,6 +225,13 @@ def require_selected_sample_owners(
         for token in ids:
             if not isinstance(token, str) or owners.get(token) != species:
                 raise ValueError("selected animal sample ownership is unresolved")
+            sample = lookup.get(token)
+            if sample is not None and str(
+                sample.get("inclusion_status", "")
+            ).strip() == ("sample_context_blocked"):
+                raise ValueError("selected animal sample context is blocked")
+            if sample is None or sample.get("species_latin_name") != species:
+                raise ValueError("selected animal sample species identity differs")
 
 
 def _as_mapping(value: object) -> Mapping[str, object]:
