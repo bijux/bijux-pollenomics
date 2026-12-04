@@ -93,7 +93,7 @@ def sample_time_uncertainty_reason(
         return ""
     try:
         value = Decimal(raw.replace(",", ""))
-        converted = float(value)
+        converted = float(raw.replace(",", ""))
         if (
             not value.is_finite()
             or value < 0

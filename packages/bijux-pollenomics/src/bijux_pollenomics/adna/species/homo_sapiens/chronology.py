@@ -18,7 +18,12 @@ def merge_duplicate_samples(
 ) -> AdnaSampleRecord:
     """Merge duplicate Homo sapiens AADR rows across datasets."""
     merged_datasets = tuple(sorted(set(existing.datasets) | set(sample.datasets)))
-    merged_interval = merge_sample_time_interval(existing, sample)
+    refusal_reason = pick_value(
+        existing.chronology.refusal_reason_code, sample.chronology.refusal_reason_code
+    )
+    merged_interval = (
+        None if refusal_reason else merge_sample_time_interval(existing, sample)
+    )
     return AdnaSampleRecord(
         identity=AdnaSampleIdentity(
             namespace=existing.sample_namespace,
@@ -58,7 +63,11 @@ def merge_duplicate_samples(
             original_text=pick_time_label(existing, sample, merged_interval),
             time_start_bp=merged_interval[0] if merged_interval is not None else None,
             time_end_bp=merged_interval[1] if merged_interval is not None else None,
-            time_mean_bp=mean_bp_from_samples(existing, sample, merged_interval),
+            time_mean_bp=(
+                None
+                if refusal_reason
+                else mean_bp_from_samples(existing, sample, merged_interval)
+            ),
             date_stddev_bp=pick_value(existing.date_stddev_bp, sample.date_stddev_bp),
             source_mean_bp_text=pick_value(
                 existing.chronology.source_mean_bp_text,
@@ -73,10 +82,7 @@ def merge_duplicate_samples(
                 existing.chronology.precision_posture,
                 sample.chronology.precision_posture,
             ),
-            refusal_reason_code=pick_value(
-                existing.chronology.refusal_reason_code,
-                sample.chronology.refusal_reason_code,
-            ),
+            refusal_reason_code=refusal_reason,
         ),
         data_type=pick_value(existing.data_type, sample.data_type),
         molecular_sex=pick_value(existing.molecular_sex, sample.molecular_sex),

@@ -88,7 +88,7 @@ def test_parser_refuses_negative_interval_but_preserves_source_dating_values(
 
 
 @pytest.mark.parametrize(
-    "stddev", ["-30", "-0.4", "-1e-400", "1e-400", "bad", ",", "inf", "nan", "1e10000"]
+    "stddev", ["-30", "-0.4", "-1e-400", "1e-400", "bad", ",", "inf", "nan", "1e10000", "1_", "1__2"]
 )
 def test_invalid_source_deviation_cannot_become_a_point_date(
     tmp_path: Path, stddev: str

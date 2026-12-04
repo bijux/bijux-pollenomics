@@ -55,3 +55,34 @@ def test_duplicate_merge_prefers_source_mean_and_label(
     assert (merged.time_start_bp, merged.time_end_bp) == (100, 500)
     assert merged.time_mean_bp == 275
     assert merged.time_label == "source chronology"
+
+
+def test_duplicate_refusal_does_not_expose_a_numeric_interval(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from dataclasses import replace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    valid = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
+    rejected = human_sample(dataset="ho")
+    rejected = replace(
+        rejected,
+        chronology=replace(
+            rejected.chronology,
+            refusal_reason_code="invalid_standard_deviation",
+            precision_posture="unresolved",
+            date_stddev_bp="bad",
+        ),
+    )
+    query = AdnaSampleQuery(time_start_bp=900, time_end_bp=1100).normalized()
+    for left, right in ((valid, rejected), (rejected, valid)):
+        merged = merge_duplicate_samples(left, right)
+        assert merged.chronology.refusal_reason_code == "invalid_standard_deviation"
+        assert (merged.time_start_bp, merged.time_end_bp, merged.time_mean_bp) == (
+            None,
+            None,
+            None,
+        )
+        assert not sample_matches_query(merged, query)
