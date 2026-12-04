@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#696](https://github.com/bijux/bijux-pollenomics/pull/696) — Matched cereal components
+
+Compare modeled rye and pooled non-rye cereal changes on matched cells.
+
 ### [#695](https://github.com/bijux/bijux-pollenomics/pull/695) — Declared workspace dependency audit
 
 Report potential first-party dependency edges from package metadata and directly requested extras.
