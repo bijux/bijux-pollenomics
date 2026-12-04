@@ -69,6 +69,9 @@ def test_native_zero_and_regular_point_keep_their_values() -> None:
         '{"type":"Point","coordinates":[1,1,1e999]}',
         '{"type":"Polygon","coordinates":[[[0,0,true],[2,0,1],[2,2,1],[0,0,true]]]}',
         '{"type":"MultiPolygon","coordinates":[[[[0,0,1],[2,0,1],[2,2,"bad"],[0,0,1]]]]}',
+        '{"type":"Polygon","coordinates":[[[0,0,1],[2,0,1],[2,2,1],[0,0,2]]]}',
+        '{"type":"Polygon","coordinates":[[[0,0,1],[2,0,1],[2,2,1],[0,0]]]}',
+        '{"type":"MultiPolygon","coordinates":[[[[0,0,1],[2,0,1],[2,2,1],[0,0,2]]]]}',
         '{"type":"LineString","coordinates":[[1,1],[2,"bad"]]}',
         '{"type":"Unknown","coordinates":[[1,1],[2,"bad"]]}',
         '{"type":"MultiPoint","coordinates":[[1,1],[]]}',
@@ -116,6 +119,10 @@ def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
         (
             '{"type":"Polygon","coordinates":[[[0,0,1],[2,0,1],[2,2,1],[0,2,1],[0,0,1]]]}',
             (1.0, 1.0, "Polygon"),
+        ),
+        (
+            '{"type":"MultiPolygon","coordinates":[[[[0,0,1],[2,0,1],[2,2,1],[0,2,1],[0,0,1]]]]}',
+            (1.0, 1.0, "MultiPolygon"),
         ),
         (
             '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2],[0,0]]]}',

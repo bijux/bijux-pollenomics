@@ -53,11 +53,19 @@ def neotoma_site_representative_point(
         return None
     if geometry_type == "Point" and parse_position(coordinates) is None:
         return None
-    if geometry_type == "Polygon" and not _usable_polygon(parse_polygon(coordinates)):
+    if geometry_type == "Polygon" and (
+        not _usable_polygon(parse_polygon(coordinates))
+        or not _source_rings_closed(coordinates)
+    ):
         return None
     if geometry_type == "MultiPolygon":
         polygons = parse_multipolygon(coordinates)
-        if not polygons or not all(_usable_polygon(polygon) for polygon in polygons):
+        if (
+            not polygons
+            or not all(_usable_polygon(polygon) for polygon in polygons)
+            or not isinstance(coordinates, list)
+            or not all(_source_rings_closed(polygon) for polygon in coordinates)
+        ):
             return None
     return geometry_to_representative_point(geography)
 
@@ -66,6 +74,18 @@ def _usable_polygon(polygon: Polygon | None) -> bool:
     if not polygon:
         return False
     return all(len(ring) >= 4 and ring[0] == ring[-1] for ring in polygon)
+
+
+def _source_rings_closed(value: object) -> bool:
+    """Require closure across every source ordinate, before XY projection."""
+    return (
+        isinstance(value, list)
+        and bool(value)
+        and all(
+            isinstance(ring, list) and len(ring) >= 4 and ring[0] == ring[-1]
+            for ring in value
+        )
+    )
 
 
 def _complete_coordinate_tree(value: object) -> bool:
