@@ -19,10 +19,29 @@ from .workspace_metadata import (
 __all__ = [
     "DistributionImportViolation",
     "ImportCycle",
+    "distribution_role_edge_allowed",
     "find_forbidden_distribution_imports",
     "assert_acyclic_package_imports",
     "find_package_import_cycles",
 ]
+
+
+_DISTRIBUTION_ROLE_EDGES = {
+    "host": frozenset(),
+    "engine": frozenset(),
+    "developer": frozenset({"host", "engine"}),
+    "alias": frozenset({"host"}),
+}
+
+
+def distribution_role_edge_allowed(source_role: str, target_role: str) -> bool:
+    """Return whether a cross-distribution edge is allowed by role."""
+    if (
+        source_role not in _DISTRIBUTION_ROLE_EDGES
+        or target_role not in _DISTRIBUTION_ROLE_EDGES
+    ):
+        raise ValueError(f"unknown distribution role: {source_role} -> {target_role}")
+    return target_role in _DISTRIBUTION_ROLE_EDGES[source_role]
 
 
 @dataclass(frozen=True, order=True)
@@ -61,12 +80,6 @@ def find_forbidden_distribution_imports(
         ]:
             raise ValueError(f"wheel import roots differ from workspace: {name}")
     by_module = {item["owner_package"]: item for item in contracts}
-    allowed = {
-        "host": set(),
-        "engine": set(),
-        "developer": {"host", "engine"},
-        "alias": {"host"},
-    }
     violations: list[DistributionImportViolation] = []
 
     def refuse_walk_error(error: OSError) -> None:
@@ -114,7 +127,9 @@ def find_forbidden_distribution_imports(
                         if (
                             target is None
                             or target["role"] == owner["role"]
-                            or target["role"] in allowed[owner["role"]]
+                            or distribution_role_edge_allowed(
+                                owner["role"], target["role"]
+                            )
                         ):
                             continue
                         violations.append(
