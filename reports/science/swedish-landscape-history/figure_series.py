@@ -17,6 +17,9 @@ def envelope(
     upper: list[float] = []
     previous: float | None = None
     for row in sorted(rows, key=lambda r: r["younger_bp"]):
+        count = row["count"]
+        if type(count) is not int or count < 0:
+            raise ValueError("Invalid grid support count")
         younger, older = row["younger_bp"], row["older_bp"]
         if not isfinite(younger) or not isfinite(older) or older <= younger:
             raise ValueError("Invalid source-window bounds")
@@ -30,7 +33,7 @@ def envelope(
         x.append((younger + older) / 2)
         values = row["metrics"][metric]
         mean, low, high = (values[k] for k in ("mean", "minimum", "maximum"))
-        if row["count"] == 0:
+        if count == 0:
             if any(v is not None for v in (mean, low, high)):
                 raise ValueError("Empty support has plotted numerical values")
             for target in (means, lower, upper):
@@ -40,6 +43,8 @@ def envelope(
             raise ValueError("Incomplete source mean or range")
         if low < 0 or high > 100 + 1e-8 or low > mean + 1e-8 or mean > high + 1e-8:
             raise ValueError("Mean is outside its grid range")
+        if count == 1 and max(mean, low, high) - min(mean, low, high) > 1e-8:
+            raise ValueError("A single grid cannot have a spatial range")
         means.append(mean)
         lower.append(low)
         upper.append(high)
