@@ -12,6 +12,8 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessReport,
 )
 
+from ..lake_report_contract import require_legacy_lake_report
+
 FIELDNAMES = (
     "fieldwork_rank",
     "fieldwork_shortlist_score",
@@ -66,6 +68,7 @@ def write_csv(
     build_payload: Callable[..., dict[str, Any]],
     csv_module: ModuleType = csv,
 ) -> None:
+    require_legacy_lake_report(report)
     payload = build_payload(report, top_n=top_n)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv_module.DictWriter(

@@ -12,6 +12,8 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessReport,
 )
 
+from ..lake_report_contract import require_legacy_lake_report
+
 
 def write_json(
     path: Path,
@@ -21,6 +23,7 @@ def write_json(
     build_payload: Callable[..., dict[str, Any]],
     json_module: ModuleType = json,
 ) -> None:
+    require_legacy_lake_report(report)
     path.write_text(
         json_module.dumps(build_payload(report, top_n=top_n), indent=2),
         encoding="utf-8",

@@ -13,6 +13,7 @@ from bijux_pollenomics.reporting.map_publication import resolve_map_scope_policy
 from bijux_pollenomics.reporting.rendering.artifacts import copy_map_assets
 
 from ..lake_fieldwork_priority import band_score as _band_score
+from ..lake_report_contract import require_legacy_lake_report
 from .methodology import (
     _is_registry_backed_report,
     _lake_ranking_summary_paragraph,
@@ -50,6 +51,7 @@ def write_lake_evidence_richness_map_html(
     generated_on: str,
 ) -> None:
     """Write one standalone map for the Sweden lake ranking scenarios."""
+    require_legacy_lake_report(report)
     copy_map_assets(path.parent)
     path.write_text(
         render_lake_evidence_richness_map_html(

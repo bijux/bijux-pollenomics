@@ -7,6 +7,7 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessReport,
 )
 
+from ..lake_report_contract import require_legacy_lake_report
 from .candidate_features import (
     _build_candidate_features,
 )
@@ -38,6 +39,7 @@ def write_lake_evidence_richness_json(
     report: LakeEvidenceRichnessReport,
 ) -> None:
     """Write one JSON payload describing Sweden lake evidence richness."""
+    require_legacy_lake_report(report)
     path.write_text(
         json.dumps(build_lake_evidence_richness_payload(report), indent=2),
         encoding="utf-8",
@@ -49,6 +51,7 @@ def write_lake_evidence_richness_geojson(
     report: LakeEvidenceRichnessReport,
 ) -> None:
     """Write one GeoJSON feature collection for Sweden lake candidates."""
+    require_legacy_lake_report(report)
     path.write_text(
         json.dumps(build_lake_evidence_richness_geojson(report), indent=2),
         encoding="utf-8",
