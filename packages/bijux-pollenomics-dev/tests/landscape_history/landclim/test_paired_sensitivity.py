@@ -10,14 +10,20 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.indicators.inputs import (
+    BaseRow,
     read_base_rows,
 )
-from bijux_pollenomics_dev.landscape_history.landclim.inputs import load_cells
+from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+    CellWindow,
+    load_cells,
+)
 from bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity import analyze
+
+Sources = tuple[tuple[CellWindow, ...], list[BaseRow], list[dict[str, str]]]
 
 
 @pytest.fixture(scope="module")
-def sources():
+def sources() -> Sources:
     root = Path(
         os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
     )
@@ -32,7 +38,7 @@ def sources():
     return cells, rows, dispositions
 
 
-def test_matched_and_changing_support_keep_fixed_gap(sources):
+def test_matched_and_changing_support_keep_fixed_gap(sources: Sources) -> None:
     results = analyze(*sources)
     south = next(r for r in results if r["band_count"] == 5 and r["band_index"] == 0)
     north = next(r for r in results if r["band_count"] == 5 and r["band_index"] == 3)
@@ -77,7 +83,9 @@ def test_matched_and_changing_support_keep_fixed_gap(sources):
 
 
 @pytest.mark.parametrize("drift", ["duplicate", "missing", "mask", "value", "support"])
-def test_changed_cell_identity_or_support_is_refused(sources, drift):
+def test_changed_cell_identity_or_support_is_refused(
+    sources: Sources, drift: str
+) -> None:
     cells, rows, dispositions = sources
     rows, dispositions = deepcopy(rows), deepcopy(dispositions)
     if drift == "duplicate":
@@ -95,7 +103,9 @@ def test_changed_cell_identity_or_support_is_refused(sources, drift):
         analyze(cells, rows, dispositions)
 
 
-def test_input_pin_change_is_refused(tmp_path, monkeypatch):
+def test_input_pin_change_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
 
     monkeypatch.setattr(paired_sensitivity, "_pins", lambda _: {"changed": "digest"})
@@ -103,7 +113,9 @@ def test_input_pin_change_is_refused(tmp_path, monkeypatch):
         paired_sensitivity.diagnostic(tmp_path)
 
 
-def test_cli_prints_verified_json_without_writing(sources, tmp_path):
+def test_cli_prints_verified_json_without_writing(
+    sources: Sources, tmp_path: Path
+) -> None:
     import json
     import subprocess
     import sys
