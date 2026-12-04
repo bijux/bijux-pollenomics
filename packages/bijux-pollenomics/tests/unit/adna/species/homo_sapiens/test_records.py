@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
 from bijux_pollenomics.adna.species.homo_sapiens import (
     iter_homo_sapiens_samples_from_anno,
@@ -83,3 +85,66 @@ def test_parser_refuses_negative_interval_but_preserves_source_dating_values(
     semantics = sample.chronology.as_temporal_semantics(source_family="AADR")
     assert semantics["comparability_posture"] == "refused"
     assert semantics["refusal_reason_code"] == "negative_bp"
+
+
+@pytest.mark.parametrize(
+    "stddev", ["-30", "-0.4", "-1e-400", "1e-400", "bad", ",", "inf", "nan", "1e10000"]
+)
+def test_invalid_source_deviation_cannot_become_a_point_date(
+    tmp_path: Path, stddev: str
+) -> None:
+    path = tmp_path / "ho" / "test.anno"
+    write_anno_file(
+        path,
+        [f"S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t1000\tAG\tU\t{stddev}"],
+        header=AADR_HEADER + "\tDate standard deviation in BP",
+    )
+    [sample] = _parse(path)
+    assert (sample.time_start_bp, sample.time_end_bp, sample.time_mean_bp) == (
+        None,
+        None,
+        None,
+    )
+    assert sample.date_stddev_bp == stddev
+    assert sample.chronology.refusal_reason_code == "invalid_standard_deviation"
+    assert sample.chronology.evidence_class == "unresolved"
+
+
+@pytest.mark.parametrize(
+    ("stddev", "expected"),
+    [
+        ("", (1000, 1000)),
+        ("0", (1000, 1000)),
+        ("0.4", (1000, 1000)),
+        ("30", (940, 1060)),
+    ],
+)
+def test_existing_missing_zero_and_positive_deviation_behaviour(
+    tmp_path: Path, stddev: str, expected: tuple[int, int]
+) -> None:
+    path = tmp_path / "ho" / "test.anno"
+    write_anno_file(
+        path,
+        [f"S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t1000\tAG\tU\t{stddev}"],
+        header=AADR_HEADER + "\tDate standard deviation in BP",
+    )
+    [sample] = _parse(path)
+    assert (sample.time_start_bp, sample.time_end_bp) == expected
+
+
+@pytest.mark.parametrize(
+    "mean", ["inf", "-inf", "1e309", "-1e309", "1e-400", "-1e-400", "1e308"]
+)
+def test_unrepresentable_mean_is_held_without_aborting_rows(
+    tmp_path: Path, mean: str
+) -> None:
+    path = tmp_path / "ho" / "test.anno"
+    write_anno_file(
+        path,
+        [f"S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t{mean}\tAG\tU\t30"],
+        header=AADR_HEADER + "\tDate standard deviation in BP",
+    )
+    [sample] = _parse(path)
+    assert sample.time_start_bp is None and sample.time_end_bp is None
+    assert sample.date_mean_bp == mean
+    assert sample.chronology.refusal_reason_code == "invalid_mean_bp"
