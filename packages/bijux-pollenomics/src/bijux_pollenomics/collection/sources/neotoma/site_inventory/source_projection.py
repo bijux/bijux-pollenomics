@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import copy
 
+from ..client import positive_native_id
+
 
 def build_neotoma_site_row_from_download(
     download_row: object,
@@ -12,6 +14,10 @@ def build_neotoma_site_row_from_download(
     site = download_row.get("site")
     if not isinstance(site, dict):
         return None
+    try:
+        positive_native_id(site.get("siteid"))
+    except ValueError as error:
+        raise ValueError("Neotoma download has invalid site identity") from error
 
     row = {
         key: copy.deepcopy(value)
@@ -20,6 +26,8 @@ def build_neotoma_site_row_from_download(
     }
     dataset = build_neotoma_dataset_from_download(site)
     collection_unit = build_neotoma_collection_unit_from_download(site, dataset)
+    if dataset is not None and collection_unit is None:
+        raise ValueError("Neotoma dataset lacks a collection unit")
     row["collectionunits"] = [collection_unit] if collection_unit is not None else []
     return row
 
@@ -32,6 +40,13 @@ def build_neotoma_collection_unit_from_download(
     collection_unit = site.get("collectionunit")
     if not isinstance(collection_unit, dict):
         return None
+    if dataset is not None:
+        try:
+            positive_native_id(collection_unit.get("collectionunitid"))
+        except ValueError as error:
+            raise ValueError(
+                "Neotoma dataset has invalid collection unit identity"
+            ) from error
     row = {
         "collectionunitid": copy.deepcopy(collection_unit.get("collectionunitid")),
         "collectionunit": copy.deepcopy(collection_unit.get("collectionunit")),

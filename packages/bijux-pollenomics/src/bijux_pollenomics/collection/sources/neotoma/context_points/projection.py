@@ -28,6 +28,7 @@ from ..site_inventory.merging import (
     normalize_datasets,
     parse_int_or_default,
 )
+from ..site_inventory.summaries import validate_neotoma_count_availability
 
 
 def normalize_neotoma_rows(
@@ -49,6 +50,7 @@ def normalize_neotoma_rows(
         )
     records: list[ContextPointRecord] = []
     for row in source_rows:
+        validate_neotoma_count_availability(row)
         representative_point = neotoma_site_representative_point(row)
         if representative_point is None:
             continue
@@ -142,11 +144,15 @@ def normalize_neotoma_rows(
             ("Collection units", str(collection_unit_count)),
             ("Datasets", str(dataset_count)),
         ]
-        if sample_count:
+        if "sample_count" in row and row["sample_count"] is None:
+            popup_rows.append(("Samples", "unavailable"))
+        elif sample_count:
             popup_rows.append(("Samples", str(sample_count)))
         if chronology_count:
             popup_rows.append(("Chronologies", str(chronology_count)))
-        if taxon_count:
+        if "taxon_count" in row and row["taxon_count"] is None:
+            popup_rows.append(("Taxa", "unavailable"))
+        elif taxon_count:
             popup_rows.append(("Taxa", str(taxon_count)))
         if dataset_types:
             popup_rows.append(("Dataset types", ", ".join(dataset_types)))

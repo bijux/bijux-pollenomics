@@ -328,6 +328,8 @@ def _collect_neotoma_data_into_dir(
     download_rows = fetch_neotoma_dataset_download_rows(dataset_ids)
     downloaded_dataset_ids = extract_neotoma_download_dataset_ids(download_rows)
     rows = build_neotoma_site_rows_from_downloads(download_rows)
+    if any("count_availability_schema" in row for row in rows):
+        raise ValueError("Neotoma collection has unavailable sample or taxon counts")
 
     inventory_path = raw_dir / "neotoma_pollen_dataset_inventory.json"
     write_json(
