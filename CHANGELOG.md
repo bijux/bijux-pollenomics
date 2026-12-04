@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#683](https://github.com/bijux/bijux-pollenomics/pull/683) — Swedish matched landscape cells
+
+Compare modeled cover changes on matched and changing cell support.
+
 ### [#682](https://github.com/bijux/bijux-pollenomics/pull/682) — Analytical LOVE ring arithmetic
 
 Check signed ring results against rational synthetic controls.
