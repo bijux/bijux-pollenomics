@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#744](https://github.com/bijux/bijux-pollenomics/pull/744) — Neotoma chronology identity
 
-Refuse lossy chronology and control identifiers before native JSON float conversion.
+Refuse chronology and control identifiers whose native JSON numeric values lose identity during float conversion.
 
 ### [#743](https://github.com/bijux/bijux-pollenomics/pull/743) — Nested workspace extra dependencies
 
