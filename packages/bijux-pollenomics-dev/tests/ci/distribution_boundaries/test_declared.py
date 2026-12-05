@@ -1,7 +1,9 @@
 """Check first-party hard dependency direction from declared metadata."""
 
 from pathlib import Path
+from typing import Any
 
+from packaging.utils import NormalizedName
 import pytest
 
 from bijux_pollenomics.architecture.workspace_metadata import workspace_ownerships
@@ -174,20 +176,20 @@ def test_diamond_reports_unconditional_witness_after_conditional_path() -> None:
         _nested_extra_violations,
     )
 
-    projects = {
-        "host": {
+    projects: dict[NormalizedName, dict[str, Any]] = {
+        NormalizedName("host"): {
             "optional-dependencies": {
                 "alpha": ['host[shared]; sys_platform == "win32"'],
                 "beta": ["host[shared]"],
                 "shared": ["engine"],
             }
         },
-        "engine": {},
+        NormalizedName("engine"): {},
     }
-    owners = {
-        "alias": {"role": "alias"},
-        "host": {"role": "host"},
-        "engine": {"role": "engine"},
+    owners: dict[NormalizedName, dict[str, Any]] = {
+        NormalizedName("alias"): {"role": "alias"},
+        NormalizedName("host"): {"role": "host"},
+        NormalizedName("engine"): {"role": "engine"},
     }
     violations = _nested_extra_violations(
         projects,
@@ -218,18 +220,18 @@ def test_marker_state_cycle_stays_finite() -> None:
         _nested_extra_violations,
     )
 
-    projects = {
-        "host": {
+    projects: dict[NormalizedName, dict[str, Any]] = {
+        NormalizedName("host"): {
             "optional-dependencies": {
                 "alpha": ['host[alpha]; sys_platform == "win32"', "engine"]
             }
         },
-        "engine": {},
+        NormalizedName("engine"): {},
     }
-    owners = {
-        "alias": {"role": "alias"},
-        "host": {"role": "host"},
-        "engine": {"role": "engine"},
+    owners: dict[NormalizedName, dict[str, Any]] = {
+        NormalizedName("alias"): {"role": "alias"},
+        NormalizedName("host"): {"role": "host"},
+        NormalizedName("engine"): {"role": "engine"},
     }
     violations = _nested_extra_violations(
         projects,
