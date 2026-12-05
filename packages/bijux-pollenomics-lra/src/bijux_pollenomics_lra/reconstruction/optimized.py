@@ -15,6 +15,7 @@ from bijux_pollenomics_lra.models.configuration import OptimizedLoveProfile
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
+    _refuse_lost_pollen_support,
     frame,
     parameter_value,
     rng_from,
@@ -286,6 +287,8 @@ def LOVEoptim(
         if local_count_draws is None
         else _float_array(local_count_draws, "local_count_draws")
     )
+    if count_values is not None and np.any(count_values == 0):
+        _refuse_lost_pollen_support(local_count_draws, "local_count_draws")
     if count_values is not None and count_values.shape != (
         repeat_count,
         len(taxa),

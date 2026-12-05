@@ -714,3 +714,14 @@ def test_replay_optimizer_refuses_nonreal_or_boolean_candidates(
 
     with pytest.raises(ValidationError, match="replay_candidates"):
         ReplayOptimizer(candidates)
+
+
+def test_optimized_refuses_lost_supplied_local_count_support() -> None:
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        run_love(
+            *_inputs([0.0, 0.7, 0.9, 0.6]),
+            _config(2),
+            local_count_draws=[["-1e-400", 50, 20]],
+            regional_cover_draws=[[0.89448, 0.04771, 0.05781]],
+            replay_candidates=[[0.2, 0.5, 0.3]],
+        )
