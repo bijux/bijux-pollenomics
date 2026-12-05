@@ -51,6 +51,20 @@ def test_landclim_reader_interval_counts_follow_normalized_evidence() -> None:
     assert reasons[("unresolved", "")] == 54
     assert reasons[("refused", "negative_bp")] == 112
     assert reasons[("refused", "partial_interval")] == 10
+    unresolved = [
+        feature["properties"]
+        for feature in features
+        if feature["properties"]["temporal_semantics"]["comparability_posture"]
+        == "unresolved"
+    ]
+    assert all(
+        row["source_url"] == "https://doi.org/10.1594/PANGAEA.900966"
+        and row["record_id"].startswith("900966:")
+        for row in unresolved
+    )
+    marquer = next(row for row in review["rows"] if row["dataset_id"] == "900966")
+    assert marquer["unresolved_site_interval_count"] == len(unresolved)
+    assert marquer["numeric_site_interval_count"] == 0
 
     docs = root / "docs/public/pollenomics-data"
     for page, numeric_label, missing_label in (
@@ -69,7 +83,9 @@ def test_landclim_reader_interval_counts_follow_normalized_evidence() -> None:
         assert _table_row(text, numeric_label)[1] == str(numeric)
         missing = _table_row(text, missing_label)
         assert missing[1] == str(without_numeric)
-        assert re.search(rf"\b{postures['unresolved']} unresolved\b", missing[2])
+        assert re.search(
+            rf"\b{postures['unresolved']} unresolved Marquer\b", missing[2]
+        )
         assert re.search(
             rf"\b{reasons[('refused', 'negative_bp')]} negative-BP\b", missing[2]
         )
@@ -88,7 +104,7 @@ def test_landclim_reader_interval_counts_follow_normalized_evidence() -> None:
     )
     assert semantics[2] == str(numeric)
     assert re.search(rf"\b{without_numeric} lack numeric bounds\b", semantics[3])
-    assert re.search(rf"\b{postures['unresolved']} unresolved\b", semantics[3])
+    assert re.search(rf"\b{postures['unresolved']} unresolved Marquer\b", semantics[3])
     assert re.search(
         rf"\b{reasons[('refused', 'negative_bp')]} negative-BP\b", semantics[3]
     )
