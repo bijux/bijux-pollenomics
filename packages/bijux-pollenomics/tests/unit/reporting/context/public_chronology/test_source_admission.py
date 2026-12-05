@@ -458,3 +458,40 @@ def test_unresolved_sequence_bounds_and_incomplete_owned_record_are_refused() ->
         "refused",
     ]
     assert [row["status"] for row in _browser(records)] == ["refused", "refused"]
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "expected", "visible"),
+    [
+        (200, 100, "refused", False),
+        ("bad", 100, "refused", False),
+        (100, None, "refused", False),
+        (100, 200, "contextual", True),
+        (None, None, "contextual", True),
+    ],
+)
+def test_sequence_semantics_without_projection_validates_bounds_before_visibility(
+    start: object, end: object, expected: str, visible: bool
+) -> None:
+    record = {
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "unresolved",
+            "time_start_bp": start,
+            "time_end_bp": end,
+        }
+    }
+    assert feature_temporal_admission(record)[0] == expected
+    assert _browser([record])[0]["status"] == expected
+    source = template_block(
+        "function finiteTimeValue", "function pointFeatureInTimeWindow"
+    )
+    observed = run_node_json(
+        "const TIME_HAS_DATA=true; let timeStartBp=1500; "
+        "function timeWindowEndBp(){return 1600;} function timeFilterUsesFullExtent(){return false;}\n"
+        + source
+        + "\nconsole.log(JSON.stringify(featureInTimeWindow({applies_time_filter:true},"
+        + json.dumps(record)
+        + ")));"
+    )
+    assert observed is visible

@@ -6725,6 +6725,10 @@ __URL_STATE_CONTROLLER__
           if (!windows.length) return {status:'contextual',window:null};
           return {status:'valid',window:{start:Math.min(...windows.map(value=>value.start)),end:Math.max(...windows.map(value=>value.end))},windows};
         }
+        if (sequenceCoverage && (semantics.time_start_bp != null || semantics.time_end_bp != null)) {
+          const declaredStart = finiteTimeValue(semantics.time_start_bp), declaredEnd = finiteTimeValue(semantics.time_end_bp);
+          if (declaredStart === null || declaredEnd === null || declaredStart > declaredEnd) return {status:'refused',window:null};
+        }
         const startDeclared = Object.prototype.hasOwnProperty.call(feature, 'time_start_bp');
         const endDeclared = Object.prototype.hasOwnProperty.call(feature, 'time_end_bp');
         if (startDeclared || endDeclared) {
