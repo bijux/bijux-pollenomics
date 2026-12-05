@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 
 
-def _row(text: str) -> list[str]:
+def _row(text: str, label: str = "Neotoma") -> list[str]:
     rows = [
         [cell.strip() for cell in line.strip().strip("|").split("|")]
         for line in text.splitlines()
         if line.startswith("|")
     ]
-    matches = [row for row in rows if row[0] == "Neotoma"]
+    matches = [row for row in rows if row[0] == label]
     assert len(matches) == 1
     return matches[0]
 
@@ -59,3 +59,12 @@ def test_neotoma_temporal_reader_follows_governed_point_evidence() -> None:
     posture = _row((docs / "sources/spatiotemporal-posture.md").read_text())
     assert "no numeric site intervals" in posture[2]
     assert "context" in posture[3] and "intervals overlap" not in posture[3]
+    normalization = _row((docs / "sources/shared-normalization.md").read_text())
+    assert "source age extrema are contextual" in normalization[2]
+    assert "no numeric site intervals" in normalization[2]
+    linkage = _row(
+        (docs / "overview/provenance-and-publication-linkage.md").read_text(),
+        "Neotoma pollen site",
+    )
+    assert "source age extrema are contextual" in linkage[2]
+    assert "do not establish continuous coverage" in linkage[2]
