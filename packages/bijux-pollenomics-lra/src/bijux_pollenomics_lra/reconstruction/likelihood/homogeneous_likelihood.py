@@ -6,10 +6,16 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 import numpy as np
+import pandas as pd
 from scipy.optimize import brentq
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.validation import finite_number, integer, vector
+from bijux_pollenomics_lra.models.validation import (
+    _refuse_lost_pollen_support,
+    finite_number,
+    integer,
+    vector,
+)
 
 PROFILE = "homogeneous-fixed-input-likelihood-v1"
 CLOSURE_TOLERANCE = 1e-12
@@ -61,10 +67,18 @@ def homogeneous_vertices(
     Common coefficient scaling leaves pollen fractions and cover unchanged.
     A positive coefficient lost to zero in scaling, or positive vertex support
     lost to zero in division, is refused; nonzero values are not a certificate
-    of numerical precision.
+    of numerical precision. Detectable nonzero source deposition values that
+    round to zero during input conversion are also refused.
     """
     a = vector(local_coefficients, "local_coefficients", positive=True).copy()
     b = vector(regional_deposition, "regional_deposition", nonnegative=True).copy()
+    inspectable_source = (
+        list(regional_deposition)
+        if isinstance(regional_deposition, (pd.Index, pd.arrays.NumpyExtensionArray))
+        and type(regional_deposition) in (pd.Index, pd.arrays.NumpyExtensionArray)
+        else regional_deposition
+    )
+    _refuse_lost_pollen_support(inspectable_source, "regional_deposition")
     if a.shape != b.shape:
         raise ValidationError("Local and regional coefficients must match taxa")
     scale = max(float(a.max()), float(b.max()))
