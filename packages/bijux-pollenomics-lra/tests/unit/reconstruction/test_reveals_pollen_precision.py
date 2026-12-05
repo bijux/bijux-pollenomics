@@ -118,3 +118,38 @@ def test_lossy_known_value_is_refused_even_with_opaque_neighbor() -> None:
     with pytest.raises(ValidationError, match="nonzero.*rounded to zero"):
         reveals_cover(pollen, [1, 1], [1, 1], round_digits=None)
     assert value.calls == 1
+
+
+@pytest.mark.parametrize("opaque_first", [True, False])
+def test_opaque_row_does_not_hide_known_underflow(opaque_first: bool) -> None:
+    class OpaqueRow(list[int]):
+        pass
+
+    ordinary = ["1e-400", 1]
+    opaque = OpaqueRow([1, 1])
+    draws = [opaque, ordinary] if opaque_first else [ordinary, opaque]
+    with pytest.raises(ValidationError, match="nonzero.*rounded to zero"):
+        REVEALS(
+            [1, 1, 1],
+            n=2,
+            ppes=[[1, 0], [1, 0]],
+            deposition=[1, 1],
+            stochastic=False,
+            pollen_draws=draws,
+        )
+
+
+def test_opaque_row_with_true_zero_keeps_existing_behavior() -> None:
+    class OpaqueRow(list[int]):
+        pass
+
+    result = REVEALS(
+        [1, 1, 1],
+        n=2,
+        ppes=[[1, 0], [1, 0]],
+        deposition=[1, 1],
+        stochastic=False,
+        return_samples=True,
+        pollen_draws=[OpaqueRow([1, 1]), [0, 1]],
+    )
+    np.testing.assert_array_equal(result["samples"], [[50, 50], [0, 100]])

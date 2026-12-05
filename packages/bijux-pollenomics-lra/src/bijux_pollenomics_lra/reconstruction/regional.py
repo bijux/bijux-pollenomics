@@ -54,23 +54,19 @@ def _pollen_float_array(value: object, *, skip_first: bool = False) -> np.ndarra
     flattened = converted.reshape(-1)
     if not np.any(flattened[1:] == 0 if skip_first else flattened == 0):
         return converted
-    error: ValidationError | None = None
-    count = 0
     for index, item in enumerate(_pollen_source_values(value)):
-        count += 1
-        if index >= flattened.size:
-            return converted
-        if (skip_first and index == 0) or flattened[index] != 0:
+        if skip_first and index == 0:
             continue
-        if type(item) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction) or (
-            isinstance(item, np.floating) and type(item) is item.dtype.type
+        if (
+            isinstance(item, (str, bytes, Decimal, Fraction, np.floating))
+            and (
+                type(item) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction)
+                or isinstance(item, np.floating)
+                and type(item) is item.dtype.type
+            )
+            and float(item) == 0
         ):
-            try:
-                finite_number(item, "pollen")
-            except ValidationError as exc:
-                error = exc
-    if count == flattened.size and error is not None:
-        raise error
+            finite_number(item, "pollen")
     return converted
 
 
