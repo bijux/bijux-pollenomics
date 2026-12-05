@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#769](https://github.com/bijux/bijux-pollenomics/pull/769) — Neotoma sample depth conflicts
+
+Withhold depth-dependent quality conclusions for conflicting sample variants.
+
 ### [#768](https://github.com/bijux/bijux-pollenomics/pull/768) — REVEALS PPE uncertainty precision
 
 Refuse detectable PPE standard errors lost to zero during input conversion.
