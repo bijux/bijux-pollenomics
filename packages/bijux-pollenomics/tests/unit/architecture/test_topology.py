@@ -128,6 +128,7 @@ def test_topology_audit_requires_existing_roots(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("module_path", "statement"),
     [
+        ("__init__.py", "from .. import item"),
         ("feature.py", "from .. import item"),
         ("nested/feature.py", "from ... import item"),
         ("nested/__init__.py", "from ... import item"),
@@ -157,8 +158,10 @@ def test_moduleless_relative_imports_can_reference_package_attributes(
     source = tmp_path / "source"
     tests = tmp_path / "unit"
     tests.mkdir()
-    _write(source / "__init__.py", "item = 1\n")
-    _write(source / "nested/__init__.py", "item = 2\n")
+    _write(source / "__init__.py", "item = 1\nfrom . import item\n")
+    _write(
+        source / "nested/__init__.py", "item = 2\nfrom .. import item as parent_item\n"
+    )
     _write(source / "nested/feature.py", "from . import item\nfrom .. import item\n")
 
     violations = audit_repository_topology(source, tests)
