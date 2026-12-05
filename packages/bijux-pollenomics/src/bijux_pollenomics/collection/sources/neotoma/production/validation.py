@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +11,56 @@ from bijux_pollenomics.core.filesystem.regular_inputs import (
 )
 
 SOURCE_MAX_BYTES = 512 * 1024 * 1024
+
+
+class _AgeFloatToken(str):
+    """Preserve number spelling while checking sample-age underflow."""
+
+
+def _sample_age_values(payload: object) -> Iterator[object]:
+    if not isinstance(payload, dict):
+        return
+    roots = [
+        item
+        for key in ("rows", "data")
+        if isinstance(items := payload.get(key), list)
+        for item in items
+    ]
+    if "site" in payload:
+        roots.append(payload)
+    for raw in roots:
+        site = raw.get("site") if isinstance(raw, dict) else None
+        if not isinstance(site, dict):
+            continue
+        unit = site.get("collectionunit")
+        dataset = unit.get("dataset") if isinstance(unit, dict) else None
+        if not isinstance(dataset, dict):
+            dataset = site.get("dataset")
+        samples = dataset.get("samples") if isinstance(dataset, dict) else None
+        if not isinstance(samples, list):
+            continue
+        for sample in samples:
+            ages = sample.get("ages") if isinstance(sample, dict) else None
+            if not isinstance(ages, list):
+                continue
+            for age in ages:
+                if isinstance(age, dict):
+                    for field in ("age", "ageyounger", "ageolder"):
+                        yield age.get(field)
+
+
+def _refuse_underflowing_sample_age_tokens(content: bytes, parsed: object) -> None:
+    if not any(
+        isinstance(value, float) and value == 0.0
+        for value in _sample_age_values(parsed)
+    ):
+        return
+    tokenized = json.loads(content, parse_float=_AgeFloatToken)
+    for value in _sample_age_values(tokenized):
+        if isinstance(value, _AgeFloatToken) and float(value) == 0.0:
+            mantissa = value.lower().split("e", 1)[0]
+            if any(digit in "123456789" for digit in mantissa):
+                raise ValueError("Neotoma sample age token underflows to zero")
 
 
 def validated_input_directory(path: Path, label: str) -> Path:
@@ -62,6 +112,7 @@ def json_object(
 
     check_native_count_tokens(content, payload)
     check_native_chronology_tokens(content, payload)
+    _refuse_underflowing_sample_age_tokens(content, payload)
     return payload
 
 
