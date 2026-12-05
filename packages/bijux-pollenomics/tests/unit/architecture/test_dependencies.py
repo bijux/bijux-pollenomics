@@ -58,6 +58,39 @@ def test_dependency_audit_requires_an_existing_source_root(tmp_path: Path) -> No
 
 
 @pytest.mark.parametrize(
+    "class_body",
+    (
+        "    from . import second\n",
+        "    if True:\n        from . import second\n",
+        "    class Nested:\n        from . import second\n",
+    ),
+)
+def test_class_body_imports_participate_in_eager_cycles(
+    tmp_path: Path, class_body: str
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "first.py", "class Registry:\n" + class_body)
+    _write(source / "second.py", "from . import first\n")
+
+    assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
+        ("owned_package.first", "owned_package.second")
+    ]
+
+
+def test_imports_in_class_methods_remain_deferred(tmp_path: Path) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(
+        source / "first.py",
+        "class Registry:\n    def load(self):\n        from . import second\n",
+    )
+    _write(source / "second.py", "from . import first\n")
+
+    assert find_package_import_cycles(source) == ()
+
+
+@pytest.mark.parametrize(
     "import_statement",
     (
         "from ._build_version import version",

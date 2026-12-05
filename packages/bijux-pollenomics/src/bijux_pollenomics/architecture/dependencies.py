@@ -225,6 +225,9 @@ def _module_initialization_imports(
             if isinstance(statement, (ast.Import, ast.ImportFrom)):
                 imports.append(statement)
                 continue
+            if isinstance(statement, ast.ClassDef):
+                inspect_statements(statement.body)
+                continue
             if isinstance(statement, ast.If):
                 if _is_type_checking_guard(statement.test):
                     continue
