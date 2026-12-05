@@ -96,10 +96,12 @@ def _check_age_bounds(younger: object, older: object) -> None:
     if (
         lower is not None
         and upper is not None
-        and lower[0] > upper[0]
-        and lower[1] <= upper[1]
+        and (
+            (lower[0] != upper[0] and lower[1] == upper[1])
+            or (lower[0] > upper[0] and lower[1] < upper[1])
+        )
     ):
-        raise ValueError("Neotoma age bound ordering loses precision before admission")
+        raise ValueError("Neotoma age bound precision is lost before admission")
 
 
 def _check(value: object) -> None:

@@ -114,6 +114,27 @@ def test_genuinely_equal_bounds_remain_source_declared(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "younger,older",
+    [("1.0", "1.0000000000000001"), ("0.99999999999999999", "1.0")],
+)
+def test_distinct_source_bounds_cannot_collapse_to_one_value(
+    tmp_path: Path, younger: str, older: str
+) -> None:
+    body = native(younger, older)
+    with pytest.raises(ValueError, match="age.bound.*precision"):
+        decode_neotoma_json_object(body)
+    with pytest.raises(ValueError, match="age.bound.*precision"):
+        json_object(body, tmp_path / "download.json")
+
+
+def test_inexact_but_distinct_bounds_remain_source_declared(tmp_path: Path) -> None:
+    body = native("1.0000000000000001", "2.0")
+    parsed = decode_neotoma_json_object(body)
+    assert parsed == json_object(body, tmp_path / "download.json")
+    assert status(parsed) == "source_declared_reliable_age_bounds"
+
+
+@pytest.mark.parametrize(
+    "younger,older",
     [("1e-400", "1e-400"), ("0", "1e-400"), ("-1e-400", "0"), ("1e-400", "null")],
 )
 def test_nonzero_bound_underflow_refuses_in_both_raw_paths(
