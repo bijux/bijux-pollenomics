@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 import tempfile
 
@@ -49,6 +50,12 @@ def test_posture_registry_refuses_missing_source_authority_without_zero_claims()
         "missing_normalized_metadata",
         "missing_density_surface",
         "missing_scientific_review",
+        "missing_density_membership",
+        "missing_boundary_manifest",
+        "missing_sweden_boundary",
+        "missing_norway_boundary",
+        "missing_denmark_boundary",
+        "missing_finland_boundary",
     )
     assert rows["svar"]["availability_status"] == "refused"
     assert rows["svar"]["record_count"] is None
@@ -85,13 +92,42 @@ def test_repository_posture_uses_governed_landclim_counts_and_refuses_missing_au
     first = build_source_spatiotemporal_posture_payload(REPO_ROOT / "data")
     second = build_source_spatiotemporal_posture_payload(REPO_ROOT / "data")
     rows = _rows_by_source(first)
+    normalized = REPO_ROOT / "data/landclim/normalized"
+    features = json.loads(
+        (normalized / "nordic_pollen_site_sequences.geojson").read_bytes()
+    )["features"]
+    summary = json.loads((normalized / "landclim_summary.json").read_bytes())
+    review = json.loads(
+        (REPO_ROOT / "data/landclim/review/spatiotemporal_review.json").read_bytes()
+    )
+
+    def finite_number(value: object) -> bool:
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and math.isfinite(value)
+        )
+
+    complete = sum(
+        finite_number(feature["properties"]["time_start_bp"])
+        and finite_number(feature["properties"]["time_end_bp"])
+        for feature in features
+    )
+    missing = sum(
+        feature["properties"]["time_start_bp"] is None
+        and feature["properties"]["time_end_bp"] is None
+        for feature in features
+    )
 
     assert first == second
-    assert rows["landclim"]["record_count"] == 490
-    assert rows["landclim"]["numeric_interval_record_count"] == 368
+    assert complete == summary["numeric_site_interval_count"] == 314
+    assert missing == review["unresolved_site_interval_count"] == 176
+    assert complete + missing == len(features) == review["site_sequence_count"] == 490
+    assert rows["landclim"]["record_count"] == len(features)
+    assert rows["landclim"]["numeric_interval_record_count"] == complete
     assert rows["landclim"]["detail_metrics"] == {
-        "site_sequence_record_count": 490,
-        "numeric_interval_record_count": 368,
+        "site_sequence_record_count": len(features),
+        "numeric_interval_record_count": complete,
         "grid_cell_count": 77,
         "temporal_grid_feature_count": 2515,
     }
@@ -153,7 +189,8 @@ def test_public_source_indexes_do_not_promote_refused_or_stale_counts() -> None:
     assert "416,913" not in combined
     assert "40,565" not in combined
     assert "27,450" not in combined
-    assert "490 LandClim site sequences" in combined
-    assert "2,515 dataset-cell-window features across 77 aggregate cells" in combined
-    assert "RAÄ authority is refused" in combined
-    assert "SVAR authority is refused" in combined
+    readable = " ".join(combined.split())
+    assert "490 LandClim site sequences" in readable
+    assert "2,515 dataset-cell-window features across 77 aggregate cells" in readable
+    assert "RAÄ authority is refused" in readable
+    assert "SVAR authority is refused" in readable

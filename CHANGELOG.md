@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#757](https://github.com/bijux/bijux-pollenomics/pull/757) — Source authority and interval tests
+
+Check RAÄ authority refusals and LandClim reader intervals against current evidence.
+
 ### [#756](https://github.com/bijux/bijux-pollenomics/pull/756) — HYDE coverage fixture
 
 Restore the independent boundary receipt in HYDE no-inference tests.
