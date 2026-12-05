@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any, cast
 import venv
 
 import pytest
@@ -42,7 +43,7 @@ def test_group_signal_permission_denied_then_group_disappears(
     monkeypatch.setattr(os, "killpg", signal_group)
     result = asyncio.run(
         process_execution._terminate_async_process_tree(
-            ExitedLeader(), grace_seconds=0.2
+            cast(asyncio.subprocess.Process, ExitedLeader()), grace_seconds=0.2
         )
     )
     assert result == "process_group_exited"
@@ -70,7 +71,7 @@ def test_persistent_group_permission_denial_reports_bounded_error(
     with pytest.raises(process_execution.BoundedProcessError, match="process group"):
         asyncio.run(
             process_execution._terminate_async_process_tree(
-                ExitedLeader(), grace_seconds=0.06
+                cast(asyncio.subprocess.Process, ExitedLeader()), grace_seconds=0.06
             )
         )
     assert time.monotonic() - started < 1
@@ -105,7 +106,9 @@ def test_cancellation_does_not_hide_cleanup_failure(
     terminate = process_execution._terminate_async_process_tree
     started = asyncio.Event()
 
-    async def fail_after_cleanup(process, *, grace_seconds):
+    async def fail_after_cleanup(
+        process: asyncio.subprocess.Process, *, grace_seconds: float
+    ) -> str:
         await terminate(process, grace_seconds=grace_seconds)
         raise process_execution.BoundedProcessError(
             "process group cleanup not verified"
@@ -113,7 +116,7 @@ def test_cancellation_does_not_hide_cleanup_failure(
 
     spawn = asyncio.create_subprocess_exec
 
-    async def announce_spawn(*args, **kwargs):
+    async def announce_spawn(*args: Any, **kwargs: Any) -> asyncio.subprocess.Process:
         process = await spawn(*args, **kwargs)
         started.set()
         return process
