@@ -229,9 +229,8 @@ def _module_initialization_imports(
                 inspect_statements(statement.body)
                 continue
             if isinstance(statement, ast.If):
-                if _is_type_checking_guard(statement.test):
-                    continue
-                inspect_statements(statement.body)
+                if not _is_type_checking_guard(statement.test):
+                    inspect_statements(statement.body)
                 inspect_statements(statement.orelse)
                 continue
             if isinstance(statement, (ast.For, ast.AsyncFor, ast.While)):

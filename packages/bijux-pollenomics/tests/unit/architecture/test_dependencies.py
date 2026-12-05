@@ -90,6 +90,25 @@ def test_imports_in_class_methods_remain_deferred(tmp_path: Path) -> None:
     assert find_package_import_cycles(source) == ()
 
 
+@pytest.mark.parametrize("in_class", (False, True))
+def test_type_checking_else_imports_participate_in_eager_cycles(
+    tmp_path: Path, in_class: bool
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    branch = "if TYPE_CHECKING:\n    pass\nelse:\n    from . import second\n"
+    if in_class:
+        branch = "class Registry:\n" + "".join(
+            "    " + line for line in branch.splitlines(keepends=True)
+        )
+    _write(source / "first.py", "from typing import TYPE_CHECKING\n" + branch)
+    _write(source / "second.py", "from . import first\n")
+
+    assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
+        ("owned_package.first", "owned_package.second")
+    ]
+
+
 @pytest.mark.parametrize(
     "import_statement",
     (
