@@ -57,7 +57,7 @@ def neotoma_site_representative_point(
     if geometry_type in {"Polygon", "MultiPolygon"}:
         try:
             exact_coordinates = json.loads(
-                geography_text, parse_float=_bounded_decimal
+                geography_text, parse_float=_SourceDecimalToken
             )["coordinates"]
         except (ValueError, InvalidOperation, RecursionError, KeyError, TypeError):
             return None
@@ -80,6 +80,10 @@ def neotoma_site_representative_point(
     return geometry_to_representative_point(geography)
 
 
+class _SourceDecimalToken(str):
+    """Retain a JSON decimal token until its coordinate role is known."""
+
+
 def _bounded_decimal(text: str) -> Decimal:
     """Keep exact JSON decimal values without expanding unbounded exponents."""
     exponent = text.lower().partition("e")[2].lstrip("+-").lstrip("0")
@@ -96,14 +100,26 @@ def _usable_polygon(polygon: Polygon | None) -> bool:
 
 def _source_rings_closed(value: object) -> bool:
     """Require closure across every source ordinate, before XY projection."""
-    return (
-        isinstance(value, list)
-        and bool(value)
-        and all(
-            isinstance(ring, list) and len(ring) >= 4 and ring[0] == ring[-1]
-            for ring in value
-        )
-    )
+    if not isinstance(value, list) or not value:
+        return False
+    try:
+        for ring in value:
+            if not isinstance(ring, list) or len(ring) < 4:
+                return False
+            positions = [
+                [
+                    _bounded_decimal(ordinate)
+                    if isinstance(ordinate, _SourceDecimalToken)
+                    else ordinate
+                    for ordinate in position
+                ]
+                for position in ring
+            ]
+            if positions[0] != positions[-1]:
+                return False
+    except (ValueError, InvalidOperation, TypeError):
+        return False
+    return True
 
 
 def _complete_coordinate_tree(value: object) -> bool:

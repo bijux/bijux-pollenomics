@@ -90,6 +90,11 @@ def test_ring_closure_refuses_unbounded_numeric_exponent() -> None:
     assert neotoma_site_representative_point({"geography": geography}) is None
 
 
+def test_polygon_metadata_does_not_inherit_ring_exponent_limit() -> None:
+    geography = '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,0]]],"metadata":0e10001}'
+    assert neotoma_site_representative_point({"geography": geography}) is not None
+
+
 @pytest.mark.parametrize("geometry_type", ["Polygon", "MultiPolygon"])
 def test_polygon_hole_requires_exact_source_closure(geometry_type: str) -> None:
     rings = "[[0,0],[3,0],[3,3],[0,0]],[[1.0000000000000001,1],[2,1],[2,2],[1.0,1]]"
