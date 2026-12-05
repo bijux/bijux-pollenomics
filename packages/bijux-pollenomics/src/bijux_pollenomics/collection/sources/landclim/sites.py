@@ -128,7 +128,12 @@ def marquer_site_records(
             popup_rows.append(("Elevation", clean_optional_text(row[5])))
         if clean_optional_text(row[6]):
             popup_rows.append(("Site area (ha)", clean_optional_text(row[6])))
-        popup_rows.append(("Time windows", "25 windows across 0-11700 BP"))
+        if len(row) > 8 and clean_optional_text(row[8]):
+            popup_rows.append(("Age/depth model", clean_optional_text(row[8])))
+        if len(row) > 9 and clean_optional_text(row[9]):
+            popup_rows.append(("Ages for age/depth model", clean_optional_text(row[9])))
+        popup_rows.append(("Record count scope", "One site metadata row"))
+        popup_rows.append(("Sequence chronology", "Not reported in site metadata"))
         records.append(
             ContextPointRecord(
                 source="LandClim",
@@ -144,15 +149,11 @@ def marquer_site_records(
                 subtitle="Pollen site sequences used in LandClim reconstructions",
                 description="LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
                 source_url=LANDCLIM_DATASET_METADATA["900966"]["doi"],
-                record_count=25,
-                time_start_bp=0,
-                time_end_bp=11700,
-                time_mean_bp=5850,
-                time_label="0-11700 BP",
+                record_count=1,
                 temporal_semantics=landclim_site_temporal_semantics(
                     dataset_id="900966",
-                    interval=(0, 11700),
-                    summary_label="0-11700 BP",
+                    interval=None,
+                    summary_label="",
                     provenance_locator=f"Metadata:{site_name}",
                 ),
                 popup_rows=tuple(popup_rows),
