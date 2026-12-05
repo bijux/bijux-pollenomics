@@ -202,19 +202,25 @@ def _normalise_ppe_table(ppes: object, taxon_count: int) -> pd.DataFrame:
         values = matrix(ppes, "ppes")
         if values.shape[1] < 2:
             raise ValidationError("ppes must contain mean and error columns")
-        if isinstance(ppes, np.ndarray) and type(ppes) is np.ndarray and ppes.ndim == 2:
-            original_errors = ppes[:, 1]
-        elif (
-            isinstance(ppes, (list, tuple))
-            and type(ppes) in (list, tuple)
-            and all(
-                isinstance(row, (list, tuple, np.ndarray))
-                and type(row) in (list, tuple, np.ndarray)
-                and len(row) >= 2
-                for row in ppes
-            )
+        if (
+            isinstance(ppes, np.ndarray)
+            and type(ppes) in (np.ndarray, np.ma.MaskedArray)
+            and ppes.ndim == 2
         ):
-            original_errors = [row[1] for row in ppes]
+            original_errors = ppes[:, 1]
+        elif isinstance(ppes, (list, tuple)) and type(ppes) in (list, tuple):
+            original_errors = [
+                row.iloc[1]
+                if isinstance(row, pd.Series)
+                and type(row) is pd.Series
+                and len(row) >= 2
+                else row[1]
+                if isinstance(row, (list, tuple, np.ndarray))
+                and type(row) in (list, tuple, np.ndarray, np.ma.MaskedArray)
+                and len(row) >= 2
+                else None
+                for row in ppes
+            ]
         table = pd.DataFrame(values[:, :2], columns=["ppe", "ppe.error"])
     if len(table) != taxon_count:
         raise ValidationError("PPE and pollen taxon dimensions disagree")
