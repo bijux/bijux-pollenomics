@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#772](https://github.com/bijux/bijux-pollenomics/pull/772) — Observation fraction boundaries
+
+Refuse detectable observation fractions lost at binary64 boundaries.
+
 ### [#771](https://github.com/bijux/bijux-pollenomics/pull/771) — Neotoma map chronology ownership
 
 Bind the map chronology adapter and quality helper to their direct owners.
