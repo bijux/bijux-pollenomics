@@ -87,6 +87,11 @@ def feature_temporal_admission(
     # explicit feature-level refusals remain authoritative above.
     if (
         not owned_locality
+        and not (
+            isinstance(temporal_semantics, Mapping)
+            and temporal_semantics.get("evidence_class")
+            == "pollen_site_sequence_coverage"
+        )
         and "temporal_semantics" in feature
         and posture not in NUMERIC_POSTURES
     ):
@@ -97,7 +102,9 @@ def feature_temporal_admission(
             or exported_semantics.get("comparability_posture") == "refused"
         ):
             return ("refused", None)
-        if exported_semantics.get("comparability_posture") not in NUMERIC_POSTURES:
+        if (
+            "temporal_semantics" in feature and posture not in NUMERIC_POSTURES
+        ) or exported_semantics.get("comparability_posture") not in NUMERIC_POSTURES:
             return ("contextual", None)
         start = finite_number(exported_semantics.get("time_start_bp"))
         end = finite_number(exported_semantics.get("time_end_bp"))

@@ -387,6 +387,7 @@ def test_sequence_coverage_label_cannot_bypass_owned_sample_validation() -> None
     assert _browser([record])[0]["status"] == "refused"
 
 
+@pytest.mark.parametrize("posture", ["numeric_interval", "unresolved"])
 @pytest.mark.parametrize(
     ("bounds", "declared"),
     [
@@ -397,7 +398,7 @@ def test_sequence_coverage_label_cannot_bypass_owned_sample_validation() -> None
     ],
 )
 def test_sequence_coverage_rejects_invalid_bounds(
-    bounds: tuple[object, object], declared: dict[str, object]
+    bounds: tuple[object, object], declared: dict[str, object], posture: str
 ) -> None:
     record: dict[str, Any] = {
         "time_start_bp": bounds[0],
@@ -405,7 +406,7 @@ def test_sequence_coverage_rejects_invalid_bounds(
         "temporal_semantics": {
             "schema_version": "temporal-semantics.v1",
             "evidence_class": "pollen_site_sequence_coverage",
-            "comparability_posture": "numeric_interval",
+            "comparability_posture": posture,
             "refusal_reason_code": "",
             **declared,
         },
@@ -423,7 +424,9 @@ def test_sequence_context_visibility_does_not_depend_on_other_dated_features() -
             "comparability_posture": "numeric_interval",
         },
     }
-    source = template_block("function finiteTimeValue", "function pointFeatureInTimeWindow")
+    source = template_block(
+        "function finiteTimeValue", "function pointFeatureInTimeWindow"
+    )
     script = (
         "const TIME_HAS_DATA=true; let timeStartBp=1500; "
         "function timeWindowEndBp(){return 1600;} "
@@ -436,3 +439,22 @@ def test_sequence_context_visibility_does_not_depend_on_other_dated_features() -
         + "featureInTimeWindow({applies_time_filter:false,semantic_role:'source_chronology_context'},record)]));"
     )
     assert run_node_json(script) == [True, True, False]
+
+
+def test_unresolved_sequence_bounds_and_incomplete_owned_record_are_refused() -> None:
+    semantics = {
+        "evidence_class": "pollen_site_sequence_coverage",
+        "comparability_posture": "unresolved",
+    }
+    records = [
+        {"time_start_bp": 6200, "time_end_bp": 0, "temporal_semantics": semantics},
+        {
+            "schema_version": "adna-sample-record-export.v2",
+            "temporal_semantics": semantics,
+        },
+    ]
+    assert [feature_temporal_admission(record)[0] for record in records] == [
+        "refused",
+        "refused",
+    ]
+    assert [row["status"] for row in _browser(records)] == ["refused", "refused"]
