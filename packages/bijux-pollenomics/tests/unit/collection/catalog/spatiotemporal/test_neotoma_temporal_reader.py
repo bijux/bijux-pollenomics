@@ -94,7 +94,13 @@ def test_site_context_and_publication_examples_preserve_point_posture() -> None:
             site["temporal_semantics"]["precision_posture"]
             == "site_extrema_without_continuity"
         )
-        assert any(row["value"] == "-52 to 9815" for row in site["popup_rows"])
+        age_rows = [
+            row
+            for row in site["popup_rows"]
+            if row["label"] == "Age coverage (Calibrated radiocarbon years BP)"
+        ]
+        assert len(age_rows) == 1
+        assert age_rows[0]["value"] == "-52 to 9815"
 
     docs = root / "docs/public/pollenomics-data"
     publication = (
@@ -106,6 +112,12 @@ def test_site_context_and_publication_examples_preserve_point_posture() -> None:
     assert "0–9815 BP coverage span" not in publication
     assert "site coverage spans 0–9815 BP" not in publication
     assert "source age extrema" in publication and "continuous coverage" in publication
+    units = age_rows[0]["label"].removeprefix("Age coverage (").removesuffix(")")
+    stated_age = f"{age_rows[0]['value']} {units.lower()}"
+    assert f"of {stated_age}." in publication.lower()
+    assert _row(publication, "supported predicate")[1].lower() == (
+        f"source age extrema are {stated_age}"
+    )
     neotoma = (docs / "sources/neotoma.md").read_text()
     chronology = neotoma.split("## Chronology Boundaries", 1)[1].split("## ", 1)[0]
     assert "point-layer BP span" not in chronology
