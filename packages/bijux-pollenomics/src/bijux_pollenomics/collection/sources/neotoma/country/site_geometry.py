@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
+import json
 from math import isfinite
 
 from bijux_pollenomics.collection.spatial import (
@@ -49,25 +51,75 @@ def neotoma_site_representative_point(
     # shape checks do not establish polygon topology or geographic accuracy.
     geometry_type = str(geography.get("type", "")).strip()
     coordinates = geography.get("coordinates")
+    if not _complete_coordinate_tree(coordinates):
+        return None
+    exact_coordinates = None
+    if geometry_type in {"Polygon", "MultiPolygon"}:
+        try:
+            exact_coordinates = json.loads(
+                geography_text, parse_float=_SourceDecimalToken
+            )["coordinates"]
+        except (ValueError, InvalidOperation, RecursionError, KeyError, TypeError):
+            return None
     if geometry_type == "Point" and parse_position(coordinates) is None:
         return None
-    if geometry_type == "Polygon" and not _usable_polygon(parse_polygon(coordinates)):
+    if geometry_type == "Polygon" and (
+        not _usable_polygon(parse_polygon(coordinates))
+        or not _source_rings_closed(exact_coordinates)
+    ):
         return None
     if geometry_type == "MultiPolygon":
         polygons = parse_multipolygon(coordinates)
-        if not polygons or not all(_usable_polygon(polygon) for polygon in polygons):
+        if (
+            not polygons
+            or not all(_usable_polygon(polygon) for polygon in polygons)
+            or not isinstance(exact_coordinates, list)
+            or not all(_source_rings_closed(polygon) for polygon in exact_coordinates)
+        ):
             return None
-    if geometry_type not in {"Point", "Polygon", "MultiPolygon"} and not (
-        _complete_coordinate_tree(coordinates)
-    ):
-        return None
     return geometry_to_representative_point(geography)
+
+
+class _SourceDecimalToken(str):
+    """Retain a JSON decimal token until its coordinate role is known."""
+
+
+def _bounded_decimal(text: str) -> Decimal:
+    """Keep exact JSON decimal values without expanding unbounded exponents."""
+    exponent = text.lower().partition("e")[2].lstrip("+-").lstrip("0")
+    if len(exponent) > 5 or (exponent and int(exponent) > 10000):
+        raise ValueError("Neotoma geometry exponent exceeds supported range")
+    return Decimal(text)
 
 
 def _usable_polygon(polygon: Polygon | None) -> bool:
     if not polygon:
         return False
     return all(len(ring) >= 4 and ring[0] == ring[-1] for ring in polygon)
+
+
+def _source_rings_closed(value: object) -> bool:
+    """Require closure across every source ordinate, before XY projection."""
+    if not isinstance(value, list) or not value:
+        return False
+    try:
+        for ring in value:
+            if not isinstance(ring, list) or len(ring) < 4:
+                return False
+            positions = [
+                [
+                    _bounded_decimal(ordinate)
+                    if isinstance(ordinate, _SourceDecimalToken)
+                    else ordinate
+                    for ordinate in position
+                ]
+                for position in ring
+            ]
+            if positions[0] != positions[-1]:
+                return False
+    except (ValueError, InvalidOperation, TypeError):
+        return False
+    return True
 
 
 def _complete_coordinate_tree(value: object) -> bool:

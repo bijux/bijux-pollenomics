@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#737](https://github.com/bijux/bijux-pollenomics/pull/737) — Neotoma geometry ordinates
+
+Validate recognized geometry ordinates and compare polygon ring endpoints before float rounding.
+
 ### [#736](https://github.com/bijux/bijux-pollenomics/pull/736) — Relative import topology
 
 Detect module-less relative imports that escape a package root in topology audits.
