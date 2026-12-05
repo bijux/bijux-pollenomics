@@ -94,17 +94,17 @@ governed member + evidence role + supported predicate + product scope + qualific
 
 For example:
 
-> Neotoma site 13338 is published as Nordic pollen context with a site-level
-> 0–9815 BP coverage span; the interval describes site coverage, not a dated
-> sample event.
+> Neotoma site 13338 is published as Nordic pollen context with source age extrema
+> of -52 to 9815 calibrated radiocarbon years BP. The extrema do not establish
+> continuous coverage or a dated sample event.
 
 | Part | Value in the example | Failure if omitted |
 | --- | --- | --- |
 | governed member | Neotoma site 13338 | the statement cannot be traced to one source-native object |
 | evidence role | pollen context | context may be mistaken for direct human or animal evidence |
-| supported predicate | site coverage spans 0–9815 BP | a marker may be cited without naming what it establishes |
+| supported predicate | source age extrema are -52 to 9815 calibrated radiocarbon years BP | a marker may be cited without naming what it establishes |
 | product scope | Nordic publication | local membership may be generalized to another geography or version |
-| qualification | site coverage, not sample-event chronology | broad temporal presence may be promoted into contemporaneity |
+| qualification | contextual extrema, not continuous coverage or sample-event chronology | broad temporal presence may be promoted into contemporaneity |
 
 This grammar works for direct evidence, context, framing, rankings, and
 refusals. The verb and qualification change with the role; the map symbol does

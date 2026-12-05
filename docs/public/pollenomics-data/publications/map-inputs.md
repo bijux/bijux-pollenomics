@@ -168,9 +168,9 @@ backup of its own source. Recovery begins at the governing input or review
 surface and then regenerates the scoped export and bundle.
 
 The current input scale is intentionally heterogeneous: 490 LandClim site
-sequences, 200 Neotoma sites, 2,069 assigned four-country SEAD sites, four Nordic boundary
-polygons, and 165 reviewed animal publication localities representing 322
-distinct admitted samples. RAÄ is withheld because its source authority is
+sequences, 193 projected Neotoma points from 200 source sites, 2,069 assigned
+four-country SEAD sites, four Nordic boundary polygons, and 165 reviewed animal
+publication localities representing 322 distinct admitted samples. RAÄ is withheld because its source authority is
 refused; retained density files are audit material, not governed map input.
 Available counts describe different units and roles and must never be summed
 into one evidence total.
@@ -183,7 +183,7 @@ density cell may overlap visually while answering different questions:
 | Visible object | Example meaning | Valid comparison | Invalid promotion |
 | --- | --- | --- | --- |
 | LandClim point | one dataset-specific pollen site sequence such as Aal Præstesø | compare declared sequence coverage and location | call the point a dated pollen event |
-| Neotoma point | one database site such as Abborrtjärnen with nested collections and samples | compare site-level coverage under its temporal posture | count nested samples as independent map points |
+| Neotoma point | one database site such as Abborrtjärnen with nested collections and samples | report site context under its temporal posture | count nested samples as independent map points |
 | SEAD point | one captured environmental-archaeology site inventory row | report a declared spatial relation | infer same-period association without recovered chronology |
 | animal point | one product-admitted animal evidence feature | follow sample or project identity and qualification | treat all admitted points as equally complete samples |
 | retained RAÄ cell | unauthorised aggregate retained for audit | none until source authority is admitted | present the cell as current public archaeology evidence |

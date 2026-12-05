@@ -177,7 +177,7 @@ the resulting review posture.
 | Family | Evidence role | Characteristic reviewed state | Public use |
 | --- | --- | --- | --- |
 | LandClim | primary pollen context | freshness, coverage, and publication posture | world and regional pollen layers |
-| Neotoma | primary pollen context | site-level temporal comparability | world and regional pollen layers |
+| Neotoma | primary pollen context | site-level temporal posture | world and regional pollen layers |
 | SEAD | contextual archaeology | access, temporal, and normalization legibility | environmental archaeology context |
 | RAÄ | contextual archaeology | Sweden-specific coverage and spatial interpretation | Sweden archaeology context |
 | SVAR | sampling and hydrography | lake identity, coverage, and ranking inputs | Sweden lake products |

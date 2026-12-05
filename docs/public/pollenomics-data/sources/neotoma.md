@@ -386,12 +386,12 @@ narrative context, not numeric site intervals.
 
 ## Chronology Boundaries
 
-A site span summarizes captured age coverage. It is not equivalent to a
-chronology table, age-depth model, or sample-level date. The compact point layer
-contains no chronology rows, while the relational snapshot preserves
-chronology, chronology-control, sample, and alternate age-claim records. A
-point-layer BP span must therefore remain a display summary; analyses requiring
-sample time use the relational claims and retain their comparability posture.
+Source age extrema provide context but do not establish continuous coverage,
+a chronology table, an age-depth model, or a sample-level date. The compact
+point layer has no numeric site intervals or chronology rows, while the
+relational snapshot preserves chronology, chronology-control, sample, and
+alternate age-claim records. Analyses requiring sample time use the relational
+claims and retain their comparability posture.
 
 Units and interval semantics also matter. A numeric label is not accepted for
 comparison merely because it contains “BP”; the review posture records whether
