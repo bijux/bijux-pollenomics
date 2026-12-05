@@ -1,10 +1,10 @@
 {
   "schema_version": "landclim-spatiotemporal-review.v1",
-  "generated_on": "2026-09-06",
+  "generated_on": "2026-12-05",
   "source": "LandClim",
   "site_sequence_count": 490,
-  "numeric_site_interval_count": 368,
-  "unresolved_site_interval_count": 122,
+  "numeric_site_interval_count": 314,
+  "unresolved_site_interval_count": 176,
   "temporal_grid_feature_count": 2515,
   "numeric_temporal_grid_feature_count": 2515,
   "bibliography_linked_temporal_grid_feature_count": 2515,
@@ -20,8 +20,8 @@
       "dataset_doi": "https://doi.org/10.1594/PANGAEA.900966",
       "dataset_citation": "Marquer, Laurent et al. (2019): Pollen-based REVEALS estimates of plant cover in Europe for 36 grid-cells and the last 11700 years [dataset]. PANGAEA.",
       "site_sequence_count": 54,
-      "numeric_site_interval_count": 54,
-      "unresolved_site_interval_count": 0,
+      "numeric_site_interval_count": 0,
+      "unresolved_site_interval_count": 54,
       "temporal_grid_feature_count": 309,
       "temporal_grid_cell_count": 13,
       "temporal_window_count": 25,
@@ -61,7 +61,7 @@
         "sugita-2007-reveals"
       ],
       "bibliography_linkage_complete": true,
-      "temporal_posture": "site_intervals_and_modeled_grid_windows"
+      "temporal_posture": "contextual_sites_and_modeled_grid_windows"
     },
     {
       "dataset_id": "897303",
