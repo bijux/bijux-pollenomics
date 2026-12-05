@@ -32,7 +32,7 @@ Changelog = "https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux
 Security = "https://github.com/bijux/bijux-pollenomics/blob/main/SECURITY.md"
 
 [project.optional-dependencies]
-landscape-geometry = ["shapely>=2.1.2,<2.2"]
+landscape-geometry = ["shapely>=2.1.2,<2.3"]
 reports = [
     "markdown-it-py>=4.0,<5.0",
 ]
