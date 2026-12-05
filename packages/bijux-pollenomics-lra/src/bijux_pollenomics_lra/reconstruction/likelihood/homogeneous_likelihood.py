@@ -98,6 +98,7 @@ def homogeneous_vertices(
     ``max_matrix_bytes`` bounds each constructed dense vertex matrix; input
     conversion and total process memory are outside this admission threshold.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     a = vector(local_coefficients, "local_coefficients", positive=True).copy()
     b = vector(regional_deposition, "regional_deposition", nonnegative=True).copy()
     _refuse_lost_source_support(regional_deposition, "regional_deposition")
@@ -148,6 +149,7 @@ def homogeneous_cover_to_mixture(
     not certified precision bounds.
     ``max_matrix_bytes`` applies to the constructed dense vertex matrix.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     v = _composition(cover, "cover")
     _, d = homogeneous_vertices(
         local_coefficients, regional_deposition, max_matrix_bytes=max_matrix_bytes
@@ -237,6 +239,7 @@ def fit_homogeneous_likelihood(
     Each pairwise simplex step uses at most 100 scalar root iterations. The
     returned stop reason and actual steps preserve exhaustion/nonconvergence.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     n = vector(observed_weights, "observed_weights", nonnegative=True).copy()
     _refuse_lost_source_support(observed_weights, "observed_weights")
     mass = _mass(n, "observed_weights")

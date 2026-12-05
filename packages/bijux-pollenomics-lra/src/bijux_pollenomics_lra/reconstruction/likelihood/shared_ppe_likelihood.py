@@ -8,7 +8,7 @@ import numpy as np
 
 from bijux_pollenomics_lra.dispersal.rounding import r_round
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.validation import matrix, vector
+from bijux_pollenomics_lra.models.validation import integer, matrix, vector
 from bijux_pollenomics_lra.reconstruction.draws import rnorm_reveals
 from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
 from bijux_pollenomics_lra.reconstruction.likelihood.homogeneous_likelihood import (
@@ -75,6 +75,7 @@ def fit_shared_ppe_likelihood(
     draw and background-ring axes. It excludes input conversion, solver
     workspace and total memory and does not impose a biological limit.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     if (
         type(draws) is not int
         or not 2 <= draws <= 10_000

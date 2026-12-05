@@ -3,6 +3,7 @@
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from bijux_pollenomics_lra.models.errors import ValidationError
@@ -88,6 +89,80 @@ def test_shared_background_refuses_before_rng(monkeypatch: pytest.MonkeyPatch) -
             seed=0,
             max_matrix_bytes=63,
         )
+
+
+def test_shared_budget_snapshot_survives_covariance_conversion() -> None:
+    budget: Any = [32]
+
+    class Covariance:
+        def __array__(self, dtype: Any = None, copy: Any = None) -> np.ndarray:
+            budget[0] = 64
+            return np.array([[0, 0], [0, 0]], dtype=dtype)
+
+    with pytest.raises(ValidationError, match="background.*matrix.*budget 32"):
+        fit_shared_ppe_likelihood(
+            [1, 1],
+            [1, 1],
+            [1, 1],
+            [0, 0],
+            Covariance(),
+            [1, 1],
+            [[1, 1]] * 5,
+            [1] * 5,
+            draws=2,
+            seed=0,
+            max_matrix_bytes=budget,
+        )
+
+
+@pytest.mark.parametrize("entry", ["vertices", "fit", "cover"])
+def test_point_budget_snapshot_precedes_input_conversion(entry: str) -> None:
+    budget: Any = [31]
+
+    class Values:
+        def __array__(self, dtype: Any = None, copy: Any = None) -> np.ndarray:
+            budget[0] = 64
+            values = [0.5, 0.5] if entry == "cover" else [1, 1]
+            return np.array(values, dtype=dtype)
+
+    with pytest.raises(ValidationError, match="matrix.*budget 31"):
+        if entry == "vertices":
+            homogeneous_vertices(Values(), [0, 0], max_matrix_bytes=budget)
+        elif entry == "fit":
+            fit_homogeneous_likelihood(
+                Values(), [1, 1], [0, 0], max_matrix_bytes=budget
+            )
+        else:
+            homogeneous_cover_to_mixture(
+                Values(), [1, 1], [0, 0], max_matrix_bytes=budget
+            )
+
+
+def test_shared_budget_source_converted_once() -> None:
+    calls: list[int] = []
+
+    class Budget(pd.Series):
+        def __array__(self, dtype: Any = None, copy: Any = None) -> np.ndarray:
+            calls.append(1)
+            if len(calls) > 1:
+                raise AssertionError("budget source converted twice")
+            return np.array([48], dtype=dtype)
+
+    budget: Any = Budget([48])
+    fit_shared_ppe_likelihood(
+        [9, 6],
+        [8, 7],
+        [2, 3],
+        [0, 0],
+        [[0, 0], [0, 0]],
+        [0.4, 0.6],
+        [[0.8, 0.7], [0, 0], [0.2, 0.3]],
+        [1, 1, 1],
+        draws=3,
+        seed=0,
+        max_matrix_bytes=budget,
+    )
+    assert calls == [1]
 
 
 def test_shared_exact_rectangular_budget_preserves_result() -> None:
