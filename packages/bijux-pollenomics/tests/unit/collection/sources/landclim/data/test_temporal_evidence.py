@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import unittest
 from dataclasses import replace
 from typing import cast
+import unittest
 
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.sources.landclim import (
