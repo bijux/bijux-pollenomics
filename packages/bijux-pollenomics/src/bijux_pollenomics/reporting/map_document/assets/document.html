@@ -4809,11 +4809,12 @@ __URL_STATE_CONTROLLER__
         return countryKeys.some((country) => neighborCountries.has(country));
       }
       function staticAtlasTimeNeeded(row, layer) {
-        if (!layer.applies_time_filter || !TIME_HAS_DATA || layer.semantic_role !== 'source_chronology_context') return true;
+        if (!layer.applies_time_filter || !TIME_HAS_DATA) return true;
         const allRecordsAreUntimed = staticAtlasNonnegativeInteger(row.untimed_record_count, `${row.asset_key} untimed record count`) === staticAtlasNonnegativeInteger(row.record_count, `${row.asset_key} record count`);
         if (timeFilterUsesFullExtent()) {
-          return !allRecordsAreUntimed;
+          return layer.semantic_role !== 'source_chronology_context' || !allRecordsAreUntimed;
         }
+        if (layer.semantic_role !== 'source_chronology_context' && (row.contextual_chronology_record_count == null || Number(row.contextual_chronology_record_count) > 0)) return true;
         if (allRecordsAreUntimed) return false;
         if (row.time_min_bp === null || row.time_max_bp === null) return true;
         return Number(row.time_max_bp) >= timeStartBp && Number(row.time_min_bp) <= timeWindowEndBp();

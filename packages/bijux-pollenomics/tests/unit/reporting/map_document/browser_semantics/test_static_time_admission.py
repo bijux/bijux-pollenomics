@@ -38,7 +38,7 @@ console.log(JSON.stringify({genericFull,sourceFull,genericNarrow:staticAtlasTime
     assert observed == {
         "genericFull": True,
         "sourceFull": False,
-        "genericNarrow": True,
+        "genericNarrow": False,
         "sourceNarrow": False,
     }
 
@@ -463,9 +463,7 @@ console.log(JSON.stringify({allContext,mixedContext,staticCount,inlineCount}));
     assert observed["inlineCount"]["contextual_count"] == 1
 
 
-def test_legacy_timed_node_cannot_hide_sequence_context_or_claim_exclusion_count() -> (
-    None
-):
+def test_verified_contextual_node_loads_and_exclusion_count_is_unavailable() -> None:
     time_helper = template_block(
         "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
     )
@@ -479,7 +477,7 @@ function timeWindowEndBp(){return 7100} function timeFilterUsesFullExtent(){retu
 function staticAtlasNonnegativeInteger(value){return Number(value)}
 const STATIC_ATLAS_INLINE=false; const activeLayerKeys=new Set(['context']);
 const ALL_LAYERS=[{key:'context',applies_time_filter:true,semantic_role:'context'}];
-const legacy={asset_key:'old',domain:'nodes',layer_key:'context',record_count:2,untimed_record_count:0,chronology_absent_record_count:0,refused_chronology_record_count:0,contextual_chronology_record_count:0,time_min_bp:0,time_max_bp:6200};
+const legacy={asset_key:'old',domain:'nodes',layer_key:'context',record_count:2,untimed_record_count:1,chronology_absent_record_count:0,refused_chronology_record_count:0,contextual_chronology_record_count:1,time_min_bp:0,time_max_bp:6200};
 const STATIC_ATLAS_BOOTSTRAP={assets:[legacy]};
 """
         + time_helper
@@ -490,3 +488,34 @@ console.log(JSON.stringify({load:staticAtlasTimeNeeded(legacy,ALL_LAYERS[0]),exc
     )
     assert actual["load"] is True
     assert actual["exclusion"]["status"] == "unavailable"
+
+
+def test_out_of_window_generic_nodes_do_not_exhaust_interaction_budget() -> None:
+    from importlib.resources import files
+
+    factory = (
+        files("bijux_pollenomics.reporting.map_document")
+        .joinpath("assets/index-transport.js")
+        .read_text()
+    )
+    helper = template_block(
+        "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
+    )
+    result = run_node_json(
+        factory
+        + """
+const TIME_HAS_DATA=true, timeStartBp=7000;
+function timeWindowEndBp(){return 7100} function timeFilterUsesFullExtent(){return false}
+function staticAtlasNonnegativeInteger(v){return Number(v)}
+const layer={key:'generic',applies_time_filter:true,semantic_role:'context'};
+const rows=Array.from({length:129},(_,i)=>({asset_key:'nodes:'+i,domain:'nodes',record_count:1,untimed_record_count:0,contextual_chronology_record_count:0,time_min_bp:0,time_max_bp:100,byte_count:1}));
+const bootstrap={assets:rows,compatibility:{},budgets:{interaction_max_requests:128,interaction_max_bytes:100000}};
+"""
+        + helper
+        + """
+const planner=globalThis.BijuxPollenomicsIndexTransport.create({bootstrap,failure:msg=>{throw Error(msg)},nonnegativeInteger:staticAtlasNonnegativeInteger});
+const result=planner.planNodeAssets({endpointKeys:new Set(),nodeNeeded:row=>staticAtlasTimeNeeded(row,layer),viewportNeeded:()=>true,layerForRow:()=>layer,isLoaded:()=>false,indexes:()=>[],overhead:{request_count:0,byte_count:0},sourceSelection:()=>null});
+console.log(JSON.stringify(result.length));
+"""
+    )
+    assert result == 0

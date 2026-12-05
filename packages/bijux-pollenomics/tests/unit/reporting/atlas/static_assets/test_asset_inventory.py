@@ -211,3 +211,71 @@ def test_columnar_inventory_refuses_structural_drift(
 
     with pytest.raises(ValueError, match=message):
         normalize_asset_inventory(inventory)
+
+
+def test_renderer_refuses_old_sequence_node_classification(tmp_path: Path) -> None:
+    from bijux_pollenomics.reporting.map_document.payload import (
+        build_map_document_payload,
+    )
+    from bijux_pollenomics.reporting.map_publication import MapScopePolicy
+
+    layers = build_point_layers()
+    features = cast(list[dict[str, object]], layers[0]["features"])
+    features[:] = [
+        {
+            **features[0],
+            "temporal_semantics": {
+                "evidence_class": "pollen_site_sequence_coverage",
+                "comparability_posture": "numeric_interval",
+            },
+        }
+    ]
+    assets = write_static_atlas_assets(
+        tmp_path,
+        slug="nordic",
+        version="fixture",
+        point_layers=layers,
+        polygon_layers=[],
+    )
+    table = cast(dict[str, object], assets.manifest["assets"])
+    fields = cast(list[str], table["fields"])
+    row = next(
+        row
+        for row in cast(list[list[object]], table["records"])
+        if row[fields.index("domain")] == "nodes"
+    )
+    for key, value in {
+        "time_min_bp": 0,
+        "time_max_bp": 100,
+        "untimed_record_count": 0,
+        "contextual_chronology_record_count": 0,
+    }.items():
+        row[fields.index(key)] = value
+    assets.manifest_path.write_text(json.dumps(assets.manifest))
+    policy = MapScopePolicy(
+        key="test",
+        label="Test",
+        eyebrow_label="Test",
+        summary="Test",
+        bounds_summary="Test",
+        default_basemap="none",
+        initial_diameter_km=0,
+        minimum_bounds=((0.0, 0.0), (1.0, 1.0)),
+        filter_surfaces=(),
+        legend_sections=(),
+        visible_caveats=(),
+        engine_summary="Test",
+    )
+    with pytest.raises(ValueError, match="node.*selection"):
+        build_map_document_payload(
+            title="Test",
+            version="fixture",
+            generated_on="2026-12-05",
+            countries=("Sweden",),
+            policy=policy,
+            point_layers=layers,
+            polygon_layers=[],
+            asset_base_path="assets",
+            escape_html_fn=str,
+            static_assets=assets,
+        )

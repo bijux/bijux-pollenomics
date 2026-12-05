@@ -70,6 +70,7 @@ def build_map_document_payload(
             != bind_native_view(native_lra)["sha256"]
         ):
             raise ValueError("Signed static transport belongs to another native view")
+    if static_assets is not None:
         validate_static_atlas_assets(static_assets)
     state = build_map_document_state(
         policy=policy,

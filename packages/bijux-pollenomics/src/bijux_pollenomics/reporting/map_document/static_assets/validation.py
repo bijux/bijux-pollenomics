@@ -244,6 +244,26 @@ def _validate_static_payloads(
             raise ValueError(f"static atlas {asset_key} payload identity changed")
         if payload.get("schema_version") != expected_schemas.get(domain):
             raise ValueError(f"static atlas {asset_key} schema changed")
+        if domain == "nodes":
+            selection = node_asset_selection(dict(payload))
+            chronology_fields = (
+                "time_min_bp",
+                "time_max_bp",
+                "untimed_record_count",
+                "chronology_absent_record_count",
+                "refused_chronology_record_count",
+                "contextual_chronology_record_count",
+            )
+            if any(
+                row.get(field) is not None and row.get(field) != selection[field]
+                for field in chronology_fields
+            ) or any(
+                row.get(field) != selection[field]
+                for field in ("time_min_bp", "time_max_bp", "untimed_record_count")
+            ):
+                raise ValueError(
+                    f"static atlas {asset_key} node chronology selection differs"
+                )
         if domain == "edges":
             validate_edge_endpoint_assets(payload, node_payloads)
         if domain == "details":
