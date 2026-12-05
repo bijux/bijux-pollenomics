@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#742](https://github.com/bijux/bijux-pollenomics/pull/742) — Report owner diagnostics
+
+Bound subprocess diagnostic capture while report owners run and report cleanup failures explicitly.
+
 ### [#741](https://github.com/bijux/bijux-pollenomics/pull/741) — Pollen sequence map context
 
 Keep site sequence coverage as context rather than a continuous dated occurrence in the atlas.

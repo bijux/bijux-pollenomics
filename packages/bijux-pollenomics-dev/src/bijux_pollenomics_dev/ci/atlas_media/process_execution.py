@@ -6,13 +6,12 @@ import asyncio
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from io import BytesIO
 import os
 from pathlib import Path
 import shutil
 import signal
-import tempfile
 import time
-from typing import BinaryIO
 
 from .contracts import AtlasMediaError
 from .gallery import canonical_json_bytes, sha256_file
@@ -45,13 +44,17 @@ def run_bounded_argv(
     timeout_seconds: float,
     max_output_bytes: int = _DEFAULT_MAX_OUTPUT_BYTES,
 ) -> CompletedCommand:
-    """Execute validated argv without a shell and enforce one wall-clock deadline."""
+    """Capture both streams to EOF within one deadline, including inherited pipes.
+
+    A leader that exits while a descendant retains a pipe can still time out;
+    same-group descendants are terminated on timeout or output overflow.
+    """
     validated_command = _validated_command(command)
     working_directory = _validated_working_directory(cwd)
     if timeout_seconds <= 0:
         raise BoundedProcessError("timeout_seconds must be positive")
-    if max_output_bytes <= 0:
-        raise BoundedProcessError("max_output_bytes must be positive")
+    if type(max_output_bytes) is not int or max_output_bytes <= 0:
+        raise BoundedProcessError("max_output_bytes must be a positive integer")
     return asyncio.run(
         _run_bounded_argv(
             validated_command,
@@ -70,50 +73,75 @@ async def _run_bounded_argv(
     max_output_bytes: int,
 ) -> CompletedCommand:
     started = time.perf_counter()
-    with (
-        tempfile.TemporaryFile() as stdout_file,
-        tempfile.TemporaryFile() as stderr_file,
-    ):
+    try:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            cwd=str(cwd),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            start_new_session=(os.name == "posix"),
+        )
+    except OSError as error:
+        raise BoundedProcessError(
+            f"process executable could not be started: {command[0]}"
+        ) from error
+    assert process.stdout is not None and process.stderr is not None
+    stdout, stderr = BytesIO(), BytesIO()
+    tasks = (
+        asyncio.create_task(process.wait()),
+        asyncio.create_task(
+            _capture_output(process.stdout, stdout, max_output_bytes, "stdout")
+        ),
+        asyncio.create_task(
+            _capture_output(process.stderr, stderr, max_output_bytes, "stderr")
+        ),
+    )
+    completed = asyncio.gather(*tasks)
+    timed_out = False
+    termination = "not_required"
+    grace_seconds = min(_TERMINATION_GRACE_SECONDS, max(0.2, timeout_seconds))
+    try:
         try:
-            process = await asyncio.create_subprocess_exec(
-                *command,
-                cwd=str(cwd),
-                stdout=stdout_file,
-                stderr=stderr_file,
-                start_new_session=(os.name == "posix"),
+            await asyncio.wait_for(asyncio.shield(completed), timeout=timeout_seconds)
+        except TimeoutError:
+            timed_out = True
+            termination = await _terminate_async_process_tree(
+                process, grace_seconds=grace_seconds
             )
-        except OSError as error:
-            raise BoundedProcessError(
-                f"process executable could not be started: {command[0]}"
-            ) from error
-        timed_out = False
-        termination = "not_required"
-        grace_seconds = min(_TERMINATION_GRACE_SECONDS, max(0.2, timeout_seconds))
-        try:
             try:
-                await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
-            except TimeoutError:
-                timed_out = True
-                termination = await _terminate_async_process_tree(
-                    process, grace_seconds=grace_seconds
-                )
-        except (asyncio.CancelledError, KeyboardInterrupt):
-            # The producer owns a separate session and will not receive the
-            # caller's interruption. Reap that session before propagating it.
+                await asyncio.wait_for(asyncio.shield(completed), timeout=grace_seconds)
+            except TimeoutError as error:
+                raise BoundedProcessError(
+                    "process output pipes did not close after termination"
+                ) from error
+            except BoundedProcessError:
+                raise
+            except Exception as error:
+                raise BoundedProcessError("process output capture failed") from error
+        except Exception as error:
             await _terminate_async_process_tree(process, grace_seconds=grace_seconds)
-            raise
-        duration_seconds = time.perf_counter() - started
-        stdout = _read_bounded_output(
-            stdout_file, max_output_bytes=max_output_bytes, label="stdout"
-        )
-        stderr = _read_bounded_output(
-            stderr_file, max_output_bytes=max_output_bytes, label="stderr"
-        )
+            if isinstance(error, BoundedProcessError):
+                raise
+            raise BoundedProcessError("process output capture failed") from error
+    except (asyncio.CancelledError, KeyboardInterrupt):
+        # The separate producer session does not receive the caller's interruption.
+        await _terminate_async_process_tree(process, grace_seconds=grace_seconds)
+        raise
+    finally:
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        if not completed.done():
+            completed.cancel()
+        with suppress(asyncio.CancelledError, Exception):
+            await completed
+    duration_seconds = time.perf_counter() - started
     return CompletedCommand(
         command=command,
         returncode=process.returncode if process.returncode is not None else -1,
-        stdout=stdout,
-        stderr=stderr,
+        stdout=stdout.getvalue(),
+        stderr=stderr.getvalue(),
         duration_seconds=duration_seconds,
         timed_out=timed_out,
         termination=termination,
@@ -153,39 +181,60 @@ def _validated_working_directory(cwd: Path) -> Path:
     return resolved
 
 
-def _read_bounded_output(
-    stream: BinaryIO, *, max_output_bytes: int, label: str
-) -> bytes:
-    stream.seek(0)
-    payload = stream.read(max_output_bytes + 1)
-    if len(payload) > max_output_bytes:
-        raise BoundedProcessError(f"process {label} exceeded {max_output_bytes} bytes")
-    return payload
+async def _capture_output(
+    stream: asyncio.StreamReader, buffer: BytesIO, max_output_bytes: int, label: str
+) -> None:
+    while chunk := await stream.read(min(65536, max_output_bytes - buffer.tell() + 1)):
+        if buffer.tell() + len(chunk) > max_output_bytes:
+            raise BoundedProcessError(
+                f"process {label} exceeded {max_output_bytes} bytes"
+            )
+        buffer.write(chunk)
 
 
 async def _terminate_async_process_tree(
     process: asyncio.subprocess.Process, *, grace_seconds: float
 ) -> str:
+    term_sent = False
+    group_exit_checked = False
     if os.name == "posix":
-        _signal_process_group(process.pid, signal.SIGTERM)
-    else:
-        process.terminate()
+        # Permission denial does not prove either liveness or termination.
+        with suppress(PermissionError):
+            term_sent = _signal_process_group(process.pid, signal.SIGTERM)
+    elif process.returncode is None:
+        with suppress(ProcessLookupError):
+            process.terminate()
     with suppress(TimeoutError):
         await asyncio.wait_for(process.wait(), timeout=grace_seconds)
     group_survived_term = os.name == "posix" and _process_group_exists(process.pid)
     if process.returncode is None or group_survived_term:
         if os.name == "posix":
-            _signal_process_group(process.pid, signal.SIGKILL)
+            try:
+                kill_sent = _signal_process_group(process.pid, signal.SIGKILL)
+            except PermissionError:
+                await _require_process_group_exit(
+                    process.pid, timeout_seconds=grace_seconds
+                )
+                group_exit_checked = True
+                kill_sent = False
+            termination = (
+                "killed_process_group" if kill_sent else "process_group_exited"
+            )
         else:
-            process.kill()
-        termination = "killed_process_group"
+            with suppress(ProcessLookupError):
+                process.kill()
+            termination = "killed_process_group"
     else:
-        termination = "terminated_process_group"
+        termination = (
+            "terminated_process_group"
+            if term_sent or os.name != "posix"
+            else "process_group_exited"
+        )
     try:
         await asyncio.wait_for(process.wait(), timeout=grace_seconds)
     except TimeoutError as error:
         raise BoundedProcessError("timed-out process could not be reaped") from error
-    if os.name == "posix":
+    if os.name == "posix" and not group_exit_checked:
         await _require_process_group_exit(process.pid, timeout_seconds=grace_seconds)
     return termination
 
@@ -263,11 +312,12 @@ def _run_logged(
         )
 
 
-def _signal_process_group(process_group: int, requested_signal: signal.Signals) -> None:
+def _signal_process_group(process_group: int, requested_signal: signal.Signals) -> bool:
     try:
         os.killpg(process_group, requested_signal)
     except ProcessLookupError:
-        return
+        return False
+    return True
 
 
 def _process_group_exists(process_group: int) -> bool:
