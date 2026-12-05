@@ -68,3 +68,4 @@ def test_neotoma_temporal_reader_follows_governed_point_evidence() -> None:
     )
     assert "source age extrema are contextual" in linkage[2]
     assert "do not establish continuous coverage" in linkage[2]
+    assert "or a sample-event date" in linkage[2]
