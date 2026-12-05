@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from decimal import Decimal, InvalidOperation
+import math
+import re
 
 from ...core.bp_time import (
     build_bp_interval_label,
@@ -14,6 +17,8 @@ __all__ = [
     "resolve_homo_sapiens_schema",
     "sample_time_interval",
     "sample_time_label",
+    "sample_time_input_reason",
+    "sample_time_uncertainty_reason",
     "sample_time_mean",
     "schema_value",
 ]
@@ -72,9 +77,74 @@ def sample_time_interval(
     row: Mapping[str, str], schema: Mapping[str, str | None]
 ) -> tuple[int, int] | None:
     """Derive one AADR BP interval from mean and standard deviation columns."""
+    if sample_time_input_reason(row, schema):
+        return None
     return derive_bp_interval_from_mean_and_stddev(
         schema_value(row, schema, "date_mean_bp"),
         schema_value(row, schema, "date_stddev_bp"),
+    )
+
+
+def sample_time_uncertainty_reason(
+    row: Mapping[str, str], schema: Mapping[str, str | None]
+) -> str:
+    """Hold explicitly invalid deviations without interpreting them as zero."""
+    raw = (schema_value(row, schema, "date_stddev_bp") or "").strip()
+    if not raw or raw == "..":
+        return ""
+    if not _valid_source_number_spelling(raw):
+        return "invalid_standard_deviation"
+    try:
+        value = Decimal(raw.replace(",", ""))
+        converted = float(raw.replace(",", ""))
+        if (
+            not value.is_finite()
+            or value < 0
+            or (value > 0 and converted == 0)
+            or not math.isfinite(converted * 2)
+        ):
+            return "invalid_standard_deviation"
+    except (InvalidOperation, OverflowError, ValueError):
+        return "invalid_standard_deviation"
+    return ""
+
+
+def sample_time_input_reason(
+    row: Mapping[str, str], schema: Mapping[str, str | None]
+) -> str:
+    """Hold nonrepresentable input without changing legacy ordinary rounding."""
+    reason = sample_time_uncertainty_reason(row, schema)
+    if reason:
+        return reason
+    raw = (schema_value(row, schema, "date_mean_bp") or "").strip()
+    if not raw or raw == "..":
+        return ""
+    if not _valid_source_number_spelling(raw):
+        return "invalid_mean_bp"
+    try:
+        value = Decimal(raw.replace(",", ""))
+        converted = float(raw.replace(",", ""))
+        if (
+            not value.is_finite()
+            or (value != 0 and converted == 0)
+            or not math.isfinite(converted * 2)
+        ):
+            return "invalid_mean_bp"
+        if value < 0:
+            return "negative_bp"
+    except (InvalidOperation, OverflowError, ValueError):
+        return "invalid_mean_bp"
+    return ""
+
+
+def _valid_source_number_spelling(raw: str) -> bool:
+    """Require grouping commas to delimit complete thousands groups."""
+    if "_" in raw:
+        return False
+    return (
+        "," not in raw
+        or re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?", raw)
+        is not None
     )
 
 

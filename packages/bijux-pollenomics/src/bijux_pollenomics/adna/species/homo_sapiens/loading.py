@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
 from bijux_pollenomics.adna.workflow.runtime import (
@@ -41,7 +41,12 @@ def load_homo_sapiens_samples(
     country_loader: CountryLoader,
     sample_matcher: SampleMatcher,
 ) -> tuple[list[AdnaSampleRecord], Counter[str]]:
-    """Load and filter normalized AADR records using injected stable caches."""
+    """Filter source rows, reconcile their samples, and count matching source rows.
+
+    Non-time filters define the source population; excluded datasets are not
+    checked. For time queries, any refused date in that population holds the
+    affected sample, and only time-matching rows contribute to returned samples.
+    """
     if manifest.species.latin_name != "Homo sapiens":
         raise ValueError(
             "Homo sapiens AADR loader cannot be used for species "
@@ -61,16 +66,36 @@ def load_homo_sapiens_samples(
 
     combined: dict[str, AdnaSampleRecord] = {}
     dataset_counts: Counter[str] = Counter()
+    has_time_filter = (
+        normalized_query.time_start_bp is not None
+        or normalized_query.time_end_bp is not None
+    )
+    selection_query = (
+        replace(normalized_query, time_start_bp=None, time_end_bp=None)
+        if has_time_filter
+        else normalized_query
+    )
+    matched_counts: dict[str, Counter[str]] = {}
+    refused_ids: set[str] = set()
     for sample in release_loader(cache_key):
+        if not sample_matcher(sample, selection_query):
+            continue
+        if has_time_filter and sample.chronology.refusal_reason_code:
+            refused_ids.add(sample.genetic_id)
         if not sample_matcher(sample, normalized_query):
             continue
-        for dataset_name in sample.datasets:
-            dataset_counts[dataset_name] += 1
+        matched_counts.setdefault(sample.genetic_id, Counter()).update(sample.datasets)
         existing = combined.get(sample.genetic_id)
         combined[sample.genetic_id] = (
             sample if existing is None else merge_duplicate_samples(existing, sample)
         )
-    samples = sorted(combined.values(), key=sample_sort_key)
+    samples = []
+    for sample in combined.values():
+        counts = matched_counts.get(sample.genetic_id)
+        if counts is not None and sample.genetic_id not in refused_ids:
+            samples.append(sample)
+            dataset_counts.update(counts)
+    samples.sort(key=sample_sort_key)
     return samples, dataset_counts
 
 

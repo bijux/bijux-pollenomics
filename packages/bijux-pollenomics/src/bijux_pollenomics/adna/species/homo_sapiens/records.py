@@ -16,6 +16,7 @@ from bijux_pollenomics.adna.domain.models import (
 )
 from bijux_pollenomics.adna.species.homo_sapiens_schema import (
     resolve_homo_sapiens_schema,
+    sample_time_input_reason,
     sample_time_interval,
     sample_time_label,
     sample_time_mean,
@@ -192,7 +193,8 @@ def _parse_sample_row(
                 if source_time_interval is not None
                 else "unresolved"
             ),
-            refusal_reason_code=time_admission.refusal_reason_code,
+            refusal_reason_code=sample_time_input_reason(row, schema)
+            or time_admission.refusal_reason_code,
         ),
         data_type=clean_text(schema_value(row, schema, "data_type")),
         molecular_sex=clean_text(schema_value(row, schema, "molecular_sex")),
