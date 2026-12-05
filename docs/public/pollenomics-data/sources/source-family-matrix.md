@@ -19,7 +19,7 @@ of scientific importance.
 | --- | --- | --- | --- | --- | --- |
 | LandClim | pollen context | primary context | site sequence and grid cell | freshness, coverage, temporal posture | world and regional pollen layers |
 | HYDE 3.5 | modeled land use | external model comparison | variable, scenario, grid cell, and source-native time | release, rights, grid/time semantics, and shared-input review | no admitted comparison yet |
-| Neotoma | pollen context | primary context | pollen-site record | site-level temporal comparability | world and regional pollen layers |
+| Neotoma | pollen context | primary context | pollen-site record | site-level temporal posture | world and regional pollen layers |
 | SEAD | archaeology context | contextual domain | environmental-archaeology site | access, temporal, and normalization legibility | archaeology context layers |
 | RAÄ | archaeology context | contextual domain | Swedish registry record and density surface | coverage and spatial interpretation | Sweden-focused archaeology layers |
 | SVAR | hydrography | sampling context | lake, catchment, and water-body record | registry coverage and candidate linkage | Sweden lake products and overlays |
@@ -68,7 +68,7 @@ The current stage matrix reports this materialized state:
 | --- | --- | --- | --- | --- | --- |
 | LandClim | present | present | present | present | 490 sequences, 77 model cells, and 2,515 temporal model features under source-specific review |
 | HYDE 3.5 | missing | missing | missing | missing | native files are external; contracted compact admission products are absent, authority is refused, and admitted cell/country quantities remain null |
-| Neotoma | present | present | present | present | 200 normalized points; temporal capability remains member-specific |
+| Neotoma | present | present | present | present | 200 source sites and 193 projected points; temporal capability remains member-specific |
 | SEAD | present | present | present | present | 2,069 assigned site points and 25,109 chronology claims; review supports a contextual, not uniformly dated, role |
 | RAÄ | present | present | missing | refused | authority is refused; source-scale counts and density files remain excluded until raw inventory, summary, and scientific review reconcile |
 | boundaries | present | present | missing | present | four country geometries frame membership without scientific weight |

@@ -45,7 +45,7 @@ The Nordic publication illustrates why these counts must remain separate:
 | --- | ---: | --- |
 | AADR human aDNA | 1,231 samples | release-pinned human sample metadata selected for four Nordic countries |
 | LandClim | 490 site sequences | primary pollen context; 314 sequences carry canonical numeric BP bounds and 176 lack numeric bounds (54 unresolved and 122 refused) |
-| Neotoma | 200 sites | palaeoecological site context with explicit time postures |
+| Neotoma | 193 projected points from 200 source sites | palaeoecological site context with explicit time postures |
 | SEAD | 2,069 assigned four-country sites | environmental-archaeology context; 103 additional rows require country review and 23 remain unassigned |
 | animal aDNA | 2 Nordic localities | admitted animal points in this regional product, not the size of the global animal evidence base |
 | fieldwork | 1 documented location | a checked-in observation at Lyngsjön, not a regional sampling census |

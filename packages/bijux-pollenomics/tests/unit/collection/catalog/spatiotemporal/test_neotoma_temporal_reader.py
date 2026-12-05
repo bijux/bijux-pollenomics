@@ -69,3 +69,76 @@ def test_neotoma_temporal_reader_follows_governed_point_evidence() -> None:
     assert "source age extrema are contextual" in linkage[2]
     assert "do not establish continuous coverage" in linkage[2]
     assert "or a sample-event date" in linkage[2]
+
+
+def test_site_context_and_publication_examples_preserve_point_posture() -> None:
+    root = Path(__file__).resolve().parents[7]
+    review = json.loads(
+        (root / "data/neotoma/review/temporal_review.json").read_bytes()
+    )
+    source_site = next(row for row in review["rows"] if row["site_id"] == "13338")
+    assert source_site["comparability_posture"] == "contextual_label_only"
+    for path in (
+        "data/neotoma/normalized/nordic_pollen_sites.geojson",
+        "docs/report/regions/nordic/nordic_pollen_sites.geojson",
+    ):
+        features = json.loads((root / path).read_bytes())["features"]
+        site = next(
+            f["properties"] for f in features if f["properties"]["record_id"] == "13338"
+        )
+        assert all(
+            site[field] is None
+            for field in ("time_start_bp", "time_end_bp", "time_mean_bp")
+        )
+        assert (
+            site["temporal_semantics"]["precision_posture"]
+            == "site_extrema_without_continuity"
+        )
+        age_rows = [
+            row
+            for row in site["popup_rows"]
+            if row["label"] == "Age coverage (Calibrated radiocarbon years BP)"
+        ]
+        assert len(age_rows) == 1
+        assert age_rows[0]["value"] == "-52 to 9815"
+
+    docs = root / "docs/public/pollenomics-data"
+    publication = (
+        (docs / "publications/publication-types.md")
+        .read_text()
+        .split("### Construct A Typed Publication Claim", 1)[1]
+        .split("\n### ", 1)[0]
+    )
+    assert "0–9815 BP coverage span" not in publication
+    assert "site coverage spans 0–9815 BP" not in publication
+    assert "source age extrema" in publication and "continuous coverage" in publication
+    units = age_rows[0]["label"].removeprefix("Age coverage (").removesuffix(")")
+    stated_age = f"{age_rows[0]['value']} {units.lower()}"
+    assert f"of {stated_age}." in publication.lower()
+    assert _row(publication, "supported predicate")[1].lower() == (
+        f"source age extrema are {stated_age}"
+    )
+    neotoma = (docs / "sources/neotoma.md").read_text()
+    chronology = neotoma.split("## Chronology Boundaries", 1)[1].split("## ", 1)[0]
+    assert "point-layer BP span" not in chronology
+    assert (
+        "source age extrema" in chronology.lower()
+        and "continuous coverage" in chronology
+    )
+    overview = _row((docs / "overview/index.md").read_text())
+    assert str(review["governed_country_projected_site_count"]) in overview[1]
+    assert str(review["source_site_denominator"]) in overview[1]
+    matrix = (
+        (docs / "sources/source-family-matrix.md")
+        .read_text()
+        .split("### Checked-In Stage Metrics", 1)[1]
+        .split("\n### ", 1)[0]
+    )
+    matrix_row = _row(matrix)
+    assert "200 normalized points" not in matrix_row[-1]
+    assert "200 source sites" in matrix_row[-1] and "193" in matrix_row[-1]
+    handbook = (docs / "overview/data-architecture-handbook.md").read_text()
+    assert "site-level temporal comparability" not in _row(handbook)[2]
+    map_inputs = (docs / "publications/map-inputs.md").read_text()
+    assert "200 source sites" in map_inputs and "193" in map_inputs
+    assert "report site context under its temporal posture" in map_inputs

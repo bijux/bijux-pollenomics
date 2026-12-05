@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#784](https://github.com/bijux/bijux-pollenomics/pull/784) — Neotoma point temporal posture
+
+Qualify site extrema and projected counts across authored readers.
+
 ### [#783](https://github.com/bijux/bijux-pollenomics/pull/783) — Source snapshot temporal posture
 
 Correct Neotoma and SEAD temporal claims in evidence readers.
