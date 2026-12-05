@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#754](https://github.com/bijux/bijux-pollenomics/pull/754) — Filelock security
+
+Update the locked filelock release to address reported security advisories.
+
 ### [#752](https://github.com/bijux/bijux-pollenomics/pull/752) — Source validation types
 
 Clarify local types in Neotoma chronology quality and SEAD boundary validation.
