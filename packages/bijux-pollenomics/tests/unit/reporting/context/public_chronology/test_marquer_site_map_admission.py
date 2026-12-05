@@ -6,6 +6,9 @@ from copy import deepcopy
 
 import pytest
 
+from bijux_pollenomics.collection.sources.landclim.catalog import (
+    LANDCLIM_DATASET_METADATA,
+)
 from bijux_pollenomics.collection.sources.landclim.sites import (
     landclim_site_temporal_semantics,
 )
@@ -33,7 +36,10 @@ def _site() -> dict[str, object]:
             provenance_locator="Metadata:Example",
         ),
         "popup_rows": [
-            {"label": "Dataset", "value": "Marquer"},
+            {"label": "Dataset", "value": LANDCLIM_DATASET_METADATA["900966"]["label"]},
+            {"label": "DOI", "value": LANDCLIM_DATASET_METADATA["900966"]["doi"]},
+            {"label": "Country", "value": "Sweden"},
+            {"label": "Grid group", "value": "GC1"},
             {"label": "Record count scope", "value": "One site metadata row"},
             {"label": "Sequence chronology", "value": "Not reported in site metadata"},
         ],
@@ -104,9 +110,72 @@ def test_current_marquer_metadata_and_other_datasets_remain_supported() -> None:
     other = deepcopy(record)
     other.update(
         record_id="897303:Example:59.000000:18.000000",
+        source_url=LANDCLIM_DATASET_METADATA["897303"]["doi"],
+        temporal_semantics=landclim_site_temporal_semantics(
+            dataset_id="897303",
+            interval=(0, 11700),
+            summary_label="0-11700 BP",
+            provenance_locator="SiteData:Example",
+        ),
+        popup_rows=[
+            {"label": "Dataset", "value": LANDCLIM_DATASET_METADATA["897303"]["label"]}
+        ],
         record_count=25,
         time_start_bp=0,
         time_end_bp=11700,
         time_label="0-11700 BP",
     )
     assert build_external_point_layer(_collection(other))["count"] == 1
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "record_id",
+        "layer_key",
+        "source_url",
+        "provenance_path",
+        "locator",
+        "popup_doi",
+        "popup_dataset",
+        "popup_country",
+        "popup_grid",
+    ],
+)
+@pytest.mark.parametrize("remove", [True, False])
+def test_inconsistent_marquer_identity_is_refused(field: str, remove: bool) -> None:
+    record = _site()
+    semantics = record["temporal_semantics"]
+    assert isinstance(semantics, dict)
+    if field in {"record_id", "layer_key", "source_url"}:
+        if remove:
+            del record[field]
+        else:
+            record[field] = "other"
+    elif field in {"provenance_path", "locator"}:
+        key = "provenance_path" if field == "provenance_path" else "provenance_locator"
+        if remove:
+            del semantics[key]
+        else:
+            semantics[key] = "other"
+    else:
+        label = {
+            "popup_doi": "DOI",
+            "popup_dataset": "Dataset",
+            "popup_country": "Country",
+            "popup_grid": "Grid group",
+        }[field]
+        rows = record["popup_rows"]
+        assert isinstance(rows, list)
+        row = next(row for row in rows if row["label"] == label)
+        if remove:
+            rows.remove(row)
+        else:
+            row["value"] = "other"
+    # A preceding valid feature supplies the layer identity even if this one does not.
+    collection = _collection(_site())
+    features = collection["features"]
+    assert isinstance(features, list)
+    features.extend(_collection(record)["features"])
+    with pytest.raises(ValueError, match="Marquer.*site"):
+        build_external_point_layer(collection)

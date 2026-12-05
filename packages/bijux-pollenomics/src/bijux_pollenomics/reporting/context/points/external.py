@@ -42,7 +42,7 @@ def build_external_point_layer(
             raise ValueError(
                 f"{source_label} contains a feature with invalid geometry or properties"
             )
-        validate_marquer_site_map_record(properties)
+        validate_marquer_site_map_record(properties, layer_key=layer_key)
         if geometry.get("type") != "Point":
             raise ValueError(
                 f"{source_label} point layers must contain only Point geometries"

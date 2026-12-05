@@ -20,17 +20,15 @@ _MARQUER_POPUP_LABELS = {
 }
 
 
-def validate_marquer_site_map_record(properties: dict[str, object]) -> None:
+def validate_marquer_site_map_record(
+    properties: dict[str, object], *, layer_key: str
+) -> None:
     """Refuse site claims outside the current metadata-only producer contract.
 
     This is an admission check, not verification of the workbook or its custody.
     A future source of per-site chronology requires a corresponding contract.
     """
     record_id = properties.get("record_id")
-    if properties.get("layer_key") != "landclim-sites" or not (
-        isinstance(record_id, str) and record_id.startswith("900966:")
-    ):
-        return
     name = properties.get("name")
     semantics = properties.get("temporal_semantics")
     expected = landclim_site_temporal_semantics(
@@ -40,6 +38,7 @@ def validate_marquer_site_map_record(properties: dict[str, object]) -> None:
         provenance_locator=f"Metadata:{name}",
     )
     rows = properties.get("popup_rows")
+    raw_rows = rows
     popup: dict[str, str] = {}
     if isinstance(rows, list):
         for row in rows:
@@ -55,11 +54,41 @@ def validate_marquer_site_map_record(properties: dict[str, object]) -> None:
             popup[label] = value
         else:
             rows = None
+    metadata = LANDCLIM_DATASET_METADATA["900966"]
+    source_signals = (
+        isinstance(record_id, str) and record_id.startswith("900966:"),
+        properties.get("dataset_id") == "900966",
+        properties.get("source_url") == metadata["doi"],
+        isinstance(semantics, dict)
+        and semantics.get("provenance_path") == expected["provenance_path"],
+        isinstance(raw_rows, list)
+        and any(
+            isinstance(row, dict)
+            and (
+                (row.get("label") == "DOI" and row.get("value") == metadata["doi"])
+                or (
+                    row.get("label") == "Dataset"
+                    and row.get("value") == metadata["label"]
+                )
+            )
+            for row in raw_rows
+        ),
+    )
+    if not any(source_signals):
+        return
+    parts = record_id.split(":", 2) if isinstance(record_id, str) else []
+    grid = parts[1] if len(parts) == 3 else None
     valid = (
         isinstance(name, str)
         and bool(name.strip())
+        and len(parts) == 3
+        and parts[0] == "900966"
+        and parts[2] == name
+        and layer_key == "landclim-sites"
+        and properties.get("layer_key") == layer_key
+        and properties.get("dataset_id", "900966") == "900966"
         and properties.get("source") == "LandClim"
-        and properties.get("source_url") == LANDCLIM_DATASET_METADATA["900966"]["doi"]
+        and properties.get("source_url") == metadata["doi"]
         and type(properties.get("record_count")) is int
         and properties.get("record_count") == 1
         and all(
@@ -81,6 +110,12 @@ def validate_marquer_site_map_record(properties: dict[str, object]) -> None:
         and all(semantics.get(key) == value for key, value in expected.items())
         and rows is None
         and popup.keys() <= _MARQUER_POPUP_LABELS
+        and popup.get("Dataset") == metadata["label"]
+        and popup.get("DOI") == metadata["doi"]
+        and popup.get("Country") == properties.get("country")
+        and isinstance(properties.get("country"), str)
+        and bool(properties.get("country"))
+        and (popup.get("Grid group") == grid if grid else "Grid group" not in popup)
         and popup.get("Record count scope") == "One site metadata row"
         and popup.get("Sequence chronology") == "Not reported in site metadata"
     )
