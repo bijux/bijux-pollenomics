@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#774](https://github.com/bijux/bijux-pollenomics/pull/774) — Homogeneous weight and cover precision
+
+Refuse detectable observed-weight and cover support lost during conversion.
+
 ### [#773](https://github.com/bijux/bijux-pollenomics/pull/773) — Homogeneous regional input precision
 
 Refuse detectable regional deposition support lost during conversion.
