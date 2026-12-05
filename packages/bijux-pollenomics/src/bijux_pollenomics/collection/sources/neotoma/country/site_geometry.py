@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
+import json
 from math import isfinite
 
 from bijux_pollenomics.collection.spatial import (
@@ -51,11 +53,19 @@ def neotoma_site_representative_point(
     coordinates = geography.get("coordinates")
     if not _complete_coordinate_tree(coordinates):
         return None
+    exact_coordinates = None
+    if geometry_type in {"Polygon", "MultiPolygon"}:
+        try:
+            exact_coordinates = json.loads(
+                geography_text, parse_float=_bounded_decimal
+            )["coordinates"]
+        except (ValueError, InvalidOperation, RecursionError, KeyError, TypeError):
+            return None
     if geometry_type == "Point" and parse_position(coordinates) is None:
         return None
     if geometry_type == "Polygon" and (
         not _usable_polygon(parse_polygon(coordinates))
-        or not _source_rings_closed(coordinates)
+        or not _source_rings_closed(exact_coordinates)
     ):
         return None
     if geometry_type == "MultiPolygon":
@@ -63,11 +73,19 @@ def neotoma_site_representative_point(
         if (
             not polygons
             or not all(_usable_polygon(polygon) for polygon in polygons)
-            or not isinstance(coordinates, list)
-            or not all(_source_rings_closed(polygon) for polygon in coordinates)
+            or not isinstance(exact_coordinates, list)
+            or not all(_source_rings_closed(polygon) for polygon in exact_coordinates)
         ):
             return None
     return geometry_to_representative_point(geography)
+
+
+def _bounded_decimal(text: str) -> Decimal:
+    """Keep exact JSON decimal values without expanding unbounded exponents."""
+    exponent = text.lower().partition("e")[2].lstrip("+-").lstrip("0")
+    if len(exponent) > 5 or (exponent and int(exponent) > 10000):
+        raise ValueError("Neotoma geometry exponent exceeds supported range")
+    return Decimal(text)
 
 
 def _usable_polygon(polygon: Polygon | None) -> bool:

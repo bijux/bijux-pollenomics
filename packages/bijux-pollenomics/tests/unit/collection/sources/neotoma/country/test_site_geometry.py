@@ -59,6 +59,75 @@ def test_native_zero_and_regular_point_keep_their_values() -> None:
     ) == (0.0, 2.0, "Point")
 
 
+@pytest.mark.parametrize("geometry_type", ["Polygon", "MultiPolygon"])
+@pytest.mark.parametrize(
+    ("first", "last"),
+    [
+        ("1.0000000000000001,1", "1.0,1"),
+        ("1,1.0000000000000001", "1,1.0"),
+        ("1,1,1.0000000000000001", "1,1,1.0"),
+    ],
+)
+def test_ring_closure_requires_equal_source_numeric_values(
+    geometry_type: str, first: str, last: str
+) -> None:
+    ring = f"[[{first}],[2,1],[2,2],[{last}]]"
+    coordinates = f"[{ring}]" if geometry_type == "Polygon" else f"[[{ring}]]"
+    geography = f'{{"type":"{geometry_type}","coordinates":{coordinates}}}'
+    assert neotoma_site_representative_point({"geography": geography}) is None
+
+
+@pytest.mark.parametrize("geometry_type", ["Polygon", "MultiPolygon"])
+def test_ring_closure_accepts_equivalent_numeric_spellings(geometry_type: str) -> None:
+    ring = "[[1,1.0,1e0],[2,1,1],[2,2,1],[1e0,1,1.00]]"
+    coordinates = f"[{ring}]" if geometry_type == "Polygon" else f"[[{ring}]]"
+    geography = f'{{"type":"{geometry_type}","coordinates":{coordinates}}}'
+    assert neotoma_site_representative_point({"geography": geography}) is not None
+
+
+def test_ring_closure_refuses_unbounded_numeric_exponent() -> None:
+    geography = '{"type":"Polygon","coordinates":[[[0e999999999999999999999,0],[2,0],[2,2],[0,0]]]}'
+    assert neotoma_site_representative_point({"geography": geography}) is None
+
+
+@pytest.mark.parametrize("geometry_type", ["Polygon", "MultiPolygon"])
+def test_polygon_hole_requires_exact_source_closure(geometry_type: str) -> None:
+    rings = "[[0,0],[3,0],[3,3],[0,0]],[[1.0000000000000001,1],[2,1],[2,2],[1.0,1]]"
+    coordinates = f"[{rings}]" if geometry_type == "Polygon" else f"[[{rings}]]"
+    geography = f'{{"type":"{geometry_type}","coordinates":{coordinates}}}'
+    assert neotoma_site_representative_point({"geography": geography}) is None
+
+
+@pytest.mark.parametrize("exponent,accepted", [("10000", True), ("10001", False)])
+def test_polygon_decimal_exponent_limit(exponent: str, accepted: bool) -> None:
+    geography = (
+        '{"type":"Polygon","coordinates":[[[0e' + exponent + ",0],[2,0],[2,2],[0,0]]]}"
+    )
+    assert (
+        neotoma_site_representative_point({"geography": geography}) is not None
+    ) is accepted
+
+
+@pytest.mark.parametrize(
+    "geography",
+    [
+        '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,0]]],"coordinates":[]}',
+        '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,0]]],"extra":NaN}',
+    ],
+)
+def test_polygon_exact_check_keeps_native_json_refusals(geography: str) -> None:
+    assert neotoma_site_representative_point({"geography": geography}) is None
+
+
+@pytest.mark.parametrize("geometry_type", ["Point", "LineString"])
+def test_non_polygon_geometry_keeps_existing_zero_exponent_support(
+    geometry_type: str,
+) -> None:
+    coordinates = "[0e10001,1]" if geometry_type == "Point" else "[[0e10001,1],[2,1]]"
+    geography = f'{{"type":"{geometry_type}","coordinates":{coordinates}}}'
+    assert neotoma_site_representative_point({"geography": geography}) is not None
+
+
 @pytest.mark.parametrize(
     "geography",
     [
