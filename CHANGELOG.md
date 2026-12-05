@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#748](https://github.com/bijux/bijux-pollenomics/pull/748) — Neotoma sample age intervals
+
+Refuse recognized calendar sample intervals when numeric conversion hides containment or collapses distinct bounds.
+
 ### [#747](https://github.com/bijux/bijux-pollenomics/pull/747) — Neotoma chronology bounds
 
 Refuse recognized model bounds that underflow to zero or whose distinct endpoints collapse during decoding.
