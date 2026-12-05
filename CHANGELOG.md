@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#734](https://github.com/bijux/bijux-pollenomics/pull/734) — Eager import cycle analysis
+
+Detect module-initialization imports in class bodies and runtime type-checking guard branches.
+
 ### [#733](https://github.com/bijux/bijux-pollenomics/pull/733) — AADR sample date inputs
 
 Hold invalid sample-date means and uncertainty instead of promoting them to precise dates.
