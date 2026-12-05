@@ -253,6 +253,47 @@ def test_unmatched_conflicting_refusals_do_not_abort_time_query(
     assert not counts
 
 
+@pytest.mark.parametrize(
+    ("bounds", "expected_datasets", "expected_counts"),
+    [
+        ((None, None), ("1240k", "ho"), {"1240k": 1, "ho": 1}),
+        ((900, 2100), ("1240k", "ho"), {"1240k": 1, "ho": 1}),
+        ((1200, 1900), (), {}),
+        ((2000, 2100), ("ho",), {"ho": 1}),
+    ],
+)
+def test_time_query_keeps_source_row_memberships_and_counts_aligned(
+    human_sample: Callable[..., AdnaSampleRecord],
+    bounds: tuple[int | None, int | None],
+    expected_datasets: tuple[str, ...],
+    expected_counts: dict[str, int],
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import (
+        load_homo_sapiens_samples,
+    )
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    rows = (
+        human_sample(dataset="1240k", younger_bp=900, older_bp=1100),
+        human_sample(dataset="ho", younger_bp=2000, older_bp=2100),
+    )
+    manifest = SimpleNamespace(species=SimpleNamespace(latin_name="Homo sapiens"))
+    for ordered_rows in (rows, rows[::-1]):
+        samples, counts = load_homo_sapiens_samples(
+            manifest=manifest,
+            query=AdnaSampleQuery(time_start_bp=bounds[0], time_end_bp=bounds[1]),
+            cache_key=(),
+            release_loader=lambda _: ordered_rows,
+            country_loader=lambda _: {},
+            sample_matcher=sample_matches_query,
+        )
+        assert (samples[0].datasets if samples else ()) == expected_datasets
+        assert counts == expected_counts
+
+
 def test_different_refused_duplicate_chronologies_do_not_lose_source_evidence(
     human_sample: Callable[..., AdnaSampleRecord],
 ) -> None:
