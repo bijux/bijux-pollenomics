@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#766](https://github.com/bijux/bijux-pollenomics/pull/766) — Neotoma flat inventory members
+
+Refuse duplicate JSON members in flat Neotoma inventories.
+
 ### [#765](https://github.com/bijux/bijux-pollenomics/pull/765) — Neotoma flat-site identity
 
 Refuse detectable precision loss in flat Neotoma site identifiers.
