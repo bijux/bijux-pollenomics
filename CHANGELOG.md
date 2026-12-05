@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#777](https://github.com/bijux/bijux-pollenomics/pull/777) — Likelihood matrix admission
+
+Bound covered likelihood matrices with a configurable operational threshold.
+
 ### [#776](https://github.com/bijux/bijux-pollenomics/pull/776) — Import-cycle guard bindings
 
 Recognize typing bindings and conservatively inspect ambiguous runtime guards.
