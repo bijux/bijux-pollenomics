@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#782](https://github.com/bijux/bijux-pollenomics/pull/782) — Neotoma map publication ownership
+
+Bind the direct publication-capture helper to map report owners.
+
 ### [#781](https://github.com/bijux/bijux-pollenomics/pull/781) — Neotoma map evidence ownership
 
 Bind directly consumed map evidence helpers to their report owners.
