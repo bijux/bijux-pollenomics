@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#749](https://github.com/bijux/bijux-pollenomics/pull/749) — Neotoma datum taxon identity
+
+Refuse recognized nested datum taxon IDs whose numeric identity is lost during JSON decoding.
+
 ### [#748](https://github.com/bijux/bijux-pollenomics/pull/748) — Neotoma sample age intervals
 
 Refuse recognized calendar sample intervals when numeric conversion hides containment or collapses distinct bounds.
