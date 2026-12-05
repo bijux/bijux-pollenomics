@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#761](https://github.com/bijux/bijux-pollenomics/pull/761) — Maintained-source review diagnostics
+
+Report all changed maintained-source role sets in a single refusal.
+
 ### [#760](https://github.com/bijux/bijux-pollenomics/pull/760) — Report inventory traversal
 
 Refuse incomplete source and report inventories when directory traversal fails.
