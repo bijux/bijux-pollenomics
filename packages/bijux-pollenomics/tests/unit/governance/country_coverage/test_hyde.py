@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from typing import cast
 
 import pytest
@@ -65,6 +66,7 @@ def test_no_hyde_country_snapshot_is_inferred_from_collection_claim(
         source: {"snapshot_sha256": "a" * 64} for source in SOURCE_FAMILIES[:7]
     }
     source_hashes["hyde"] = {"snapshot_sha256": forged_hyde_snapshot}
+    boundary_receipt = b"independent boundary receipt"
     result = _source_snapshot_ids(
         {"source_hashes": source_hashes},
         {
@@ -73,9 +75,15 @@ def test_no_hyde_country_snapshot_is_inferred_from_collection_claim(
             },
             INPUT_PATHS[5]: {"acquisition_bundle_sha256": "sha256:" + "c" * 64},
         },
-        {INPUT_PATHS[14]: b"independent animal evidence"},
+        {
+            INPUT_PATHS[14]: b"independent animal evidence",
+            "data/boundaries/raw/source_manifest.json": boundary_receipt,
+        },
     )
-    assert tuple(result) == SOURCE_FAMILIES
+    assert set(result) == set(SOURCE_FAMILIES)
+    assert (
+        result["boundaries"] == "sha256:" + hashlib.sha256(boundary_receipt).hexdigest()
+    )
     assert result["hyde"] is None
     assert all(
         result[source] is not None for source in SOURCE_FAMILIES if source != "hyde"
