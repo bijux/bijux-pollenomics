@@ -141,7 +141,7 @@ def test_time_query_reconciles_refused_duplicate_before_filtering(
             manifest=manifest,
             query=query,
             cache_key=(),
-            release_loader=lambda _: rows,
+            release_loader=lambda _, selected_rows=rows: selected_rows,
             country_loader=lambda _: {},
             sample_matcher=sample_matches_query,
         )
@@ -178,7 +178,7 @@ def test_dataset_filter_scopes_refused_duplicate_to_selected_rows(
             manifest=manifest,
             query=query,
             cache_key=(),
-            release_loader=lambda _: rows,
+            release_loader=lambda _, selected_rows=rows: selected_rows,
             country_loader=lambda _: {},
             sample_matcher=sample_matches_query,
         )
@@ -207,7 +207,7 @@ def test_time_query_excludes_out_of_window_duplicate_source_rows(
             manifest=manifest,
             query=query,
             cache_key=(),
-            release_loader=lambda _: rows,
+            release_loader=lambda _, selected_rows=rows: selected_rows,
             country_loader=lambda _: {},
             sample_matcher=sample_matches_query,
         )
@@ -286,7 +286,7 @@ def test_time_query_keeps_source_row_memberships_and_counts_aligned(
             manifest=manifest,
             query=AdnaSampleQuery(time_start_bp=bounds[0], time_end_bp=bounds[1]),
             cache_key=(),
-            release_loader=lambda _: ordered_rows,
+            release_loader=lambda _, selected_rows=ordered_rows: selected_rows,
             country_loader=lambda _: {},
             sample_matcher=sample_matches_query,
         )
