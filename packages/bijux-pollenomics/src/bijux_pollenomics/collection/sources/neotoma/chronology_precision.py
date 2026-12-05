@@ -145,7 +145,7 @@ def _check_sample_interval(point: object, younger: object, older: object) -> Non
             raise ValueError("Neotoma sample age comparison loses precision")
         if (left, right) == (0, 1) and first < second:
             raise ValueError("Neotoma sample age comparison loses precision")
-        if (left, right) == (1, 2) and first > second:
+        if (left, right) == (1, 2) and first != second:
             raise ValueError("Neotoma sample age comparison loses precision")
 
 

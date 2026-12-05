@@ -58,6 +58,8 @@ def native_age(point: str, younger: str, older: str, wrapper: str = "rows") -> b
         ("0.1", "0.10000000000000001", "1"),
         ("1.0", "1.0000000000000001", "1.0"),
         ("1e23", "0", "99999999999999991611392"),
+        ("null", "1.0", "1.0000000000000001"),
+        ("1", "1.0", "1.0000000000000001"),
     ],
 )
 def test_collapsed_sample_interval_refused_by_both_native_decoders(
@@ -78,6 +80,8 @@ def test_collapsed_sample_interval_refused_by_both_native_decoders(
         ("1.0000000000000002", "0", "1"),
         ("0.5", "0", "1"),
         ("0e-999999999999999999999", "0", "1"),
+        ("null", "1.00", "1e0"),
+        ("1", "1.00", "1e0"),
     ],
 )
 def test_unambiguous_sample_intervals_keep_existing_values(
@@ -103,6 +107,7 @@ def test_context_only_age_basis_does_not_trigger_calendar_interval_guard(
         ("1.0000000000000001", "null", "1"),
         ("2", "1.0000000000000001", "1"),
         ('"invalid"', "1.0000000000000001", "1"),
+        ("-1", "1.0", "1.0000000000000001"),
     ],
 )
 def test_already_refused_intervals_do_not_refuse_whole_payload(
