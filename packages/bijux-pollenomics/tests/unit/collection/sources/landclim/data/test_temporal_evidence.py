@@ -103,5 +103,66 @@ class LandClimTemporalEvidenceTests(unittest.TestCase):
         self.assertTrue(rows[0]["bibliography_linkage_complete"])
 
 
+def test_marquer_site_metadata_does_not_imply_sequence_chronology(monkeypatch) -> None:
+    from dataclasses import asdict
+    from pathlib import Path
+
+    from bijux_pollenomics.collection.sources.landclim import sites
+    from bijux_pollenomics.reporting.map_document.temporal_admission import (
+        feature_occurrence_intervals,
+        feature_temporal_admission,
+    )
+
+    rows = [
+        [
+            "",
+            "Site Name",
+            "Source",
+            "Lat.",
+            "Long.",
+            "Elevation",
+            "Area",
+            "Basin",
+            "Age/depth model",
+            "Ages for age/depth model",
+        ],
+        [
+            "GC-18",
+            "Krageholmssjön",
+            "EPD",
+            "55.30.00N",
+            "13.44.00E",
+            "43",
+            "220",
+            "Lake",
+            "Authors/published",
+            "4",
+        ],
+    ]
+    monkeypatch.setattr(sites, "read_xlsx_sheet_rows", lambda *_args: rows)
+    monkeypatch.setattr(sites, "classify_country", lambda *_args: "Sweden")
+    record = sites.marquer_site_records(Path("source.xlsx"), (10, 50, 20, 60), {})[0]
+
+    assert record.record_id == "900966:GC18:Krageholmssjön"
+    assert record.record_count == 1
+    assert (record.time_start_bp, record.time_end_bp, record.time_mean_bp) == (
+        None,
+        None,
+        None,
+    )
+    assert record.time_label == ""
+    assert record.temporal_semantics["comparability_posture"] == "unresolved"
+    assert (
+        record.temporal_semantics["evidence_class"] == "pollen_site_sequence_coverage"
+    )
+    assert ("Sequence chronology", "Not reported in site metadata") in record.popup_rows
+    assert ("Age/depth model", "Authors/published") in record.popup_rows
+    assert ("Ages for age/depth model", "4") in record.popup_rows
+    assert ("Record count scope", "One site metadata row") in record.popup_rows
+    assert not any(label == "Time windows" for label, _ in record.popup_rows)
+    assert feature_temporal_admission(asdict(record)) == ("contextual", None)
+    assert feature_occurrence_intervals(asdict(record)) == ()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#735](https://github.com/bijux/bijux-pollenomics/pull/735) — Marquer site chronology
+
+Keep Marquer site timing unresolved where the retained metadata does not report sequence bounds.
+
 ### [#734](https://github.com/bijux/bijux-pollenomics/pull/734) — Eager import cycle analysis
 
 Detect module-initialization imports in class bodies and runtime type-checking guard branches.
