@@ -8,11 +8,13 @@ import numpy as np
 
 from bijux_pollenomics_lra.dispersal.rounding import r_round
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.validation import matrix, vector
+from bijux_pollenomics_lra.models.validation import integer, matrix, vector
 from bijux_pollenomics_lra.reconstruction.draws import rnorm_reveals
 from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
 from bijux_pollenomics_lra.reconstruction.likelihood.homogeneous_likelihood import (
+    DEFAULT_MAX_MATRIX_BYTES,
     HomogeneousLikelihoodFit,
+    _admit_matrix,
     fit_homogeneous_likelihood,
 )
 
@@ -51,6 +53,7 @@ def fit_shared_ppe_likelihood(
     gap_tolerance: float = 1e-7,
     max_steps: int = 10_000,
     max_condition_number: float = 1e12,
+    max_matrix_bytes: int = DEFAULT_MAX_MATRIX_BYTES,
 ) -> SharedPpeLikelihoodResult:
     """Propagate diagonal PPE uncertainty through fixed regional and local inputs.
 
@@ -68,7 +71,11 @@ def fit_shared_ppe_likelihood(
     with positive aggregate mass below 2**53. This numerical domain preserves
     exact integer counts and their denominators in binary64; it is separate
     from the homogeneous point estimator's broader fractional-weight domain.
+    ``max_matrix_bytes`` limits each constructed dense matrix from taxon,
+    draw and background-ring axes. It excludes input conversion, solver
+    workspace and total memory and does not impose a biological limit.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     if (
         type(draws) is not int
         or not 2 <= draws <= 10_000
@@ -85,6 +92,8 @@ def fit_shared_ppe_likelihood(
     size = means.size
     if size < 2 or np.any(means <= 0):
         raise ValidationError("Nominal PPE must be positive on at least two taxa")
+    _admit_matrix(size, size, max_matrix_bytes, "Shared-PPE covariance")
+    _admit_matrix(draws, size, max_matrix_bytes, "Shared-PPE draws")
     sds = _vector(ppe_sd, "ppe_sd", size)
     if np.any(sds < 0):
         raise ValidationError("PPE standard deviations cannot be negative")
@@ -138,6 +147,7 @@ def fit_shared_ppe_likelihood(
         or np.any(fractions > 1)
     ):
         raise ValidationError("Shared-PPE kernels or terrestrial fractions differ")
+    _admit_matrix(fractions.size - 1, size, max_matrix_bytes, "Shared-PPE background")
     local_weight = np.sum(local_k[:1] * fractions[:1, None], axis=0)
     background_weight = np.sum(local_k[1:] * fractions[1:, None], axis=0)
     if (
@@ -190,6 +200,7 @@ def fit_shared_ppe_likelihood(
             gap_tolerance=gap_tolerance,
             max_steps=max_steps,
             max_condition_number=max_condition_number,
+            max_matrix_bytes=max_matrix_bytes,
         )
         if not fit.converged or fit.optimality_gap > gap_tolerance:
             raise ValidationError(f"Shared-PPE draw {index} did not converge")

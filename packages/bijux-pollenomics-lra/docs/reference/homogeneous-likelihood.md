@@ -37,6 +37,15 @@ refuse execution. Vertices exceeding `max_condition_number` are refused;
 the default is `1e12`. Raising that limit changes the numerical contract and
 does not establish identifiability.
 
+The likelihood entry points use `max_matrix_bytes`, defaulting to 64 MiB, as an
+operational admission threshold for each dense float64 matrix they construct
+from the taxon, draw, and background-ring axes. The threshold is inclusive and
+may be changed explicitly by the caller. Oversized shapes are refused before
+the corresponding matrix operation. Inputs are converted and validated before
+all their dimensions are known, so this is not a limit on input conversion,
+total process memory, simultaneous arrays, numerical-library workspace, or
+computation time. It is not a biological limit or a precision guarantee.
+
 This profile holds regional deposition, PPE, kernels and terrestrial fractions
 fixed. It supplies no joint PPE uncertainty, lake-ring derivation, chronology
 model, source-use permission or independent vegetation validation. A good

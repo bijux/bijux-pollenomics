@@ -20,6 +20,17 @@ from bijux_pollenomics_lra.models.validation import (
 PROFILE = "homogeneous-fixed-input-likelihood-v1"
 CLOSURE_TOLERANCE = 1e-12
 MAX_EXACT_MIXTURE_AXES = 4096
+DEFAULT_MAX_MATRIX_BYTES = 64 * 1024 * 1024
+
+
+def _admit_matrix(rows: int, columns: int, limit: int, name: str) -> None:
+    budget = integer(limit, "max_matrix_bytes", minimum=1)
+    size = int(rows) * int(columns) * np.dtype(float).itemsize
+    if size > budget:
+        raise ValidationError(
+            f"{name} matrix requires {size} bytes, exceeding matrix budget {budget}",
+            reason_code="likelihood_matrix_budget_exceeded",
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +80,10 @@ def _composition(values: object, name: str) -> np.ndarray:
 
 
 def homogeneous_vertices(
-    local_coefficients: object, regional_deposition: object
+    local_coefficients: object,
+    regional_deposition: object,
+    *,
+    max_matrix_bytes: int = DEFAULT_MAX_MATRIX_BYTES,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return pure-taxon pollen columns and scaled positive mixture denominators.
 
@@ -81,12 +95,16 @@ def homogeneous_vertices(
     lost to zero in division, is refused; nonzero values are not a certificate
     of numerical precision. Detectable nonzero source deposition values that
     round to zero during input conversion are also refused.
+    ``max_matrix_bytes`` bounds each constructed dense vertex matrix; input
+    conversion and total process memory are outside this admission threshold.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     a = vector(local_coefficients, "local_coefficients", positive=True).copy()
     b = vector(regional_deposition, "regional_deposition", nonnegative=True).copy()
     _refuse_lost_source_support(regional_deposition, "regional_deposition")
     if a.shape != b.shape:
         raise ValidationError("Local and regional coefficients must match taxa")
+    _admit_matrix(a.size, a.size, max_matrix_bytes, "Homogeneous vertices")
     scale = max(float(a.max()), float(b.max()))
     positive_regional = b > 0
     with np.errstate(under="ignore"):
@@ -116,7 +134,11 @@ def homogeneous_vertices(
 
 
 def homogeneous_cover_to_mixture(
-    cover: object, local_coefficients: object, regional_deposition: object
+    cover: object,
+    local_coefficients: object,
+    regional_deposition: object,
+    *,
+    max_matrix_bytes: int = DEFAULT_MAX_MATRIX_BYTES,
 ) -> np.ndarray:
     """Apply the change of variables while retaining positive representable shares.
 
@@ -125,9 +147,13 @@ def homogeneous_cover_to_mixture(
     are resolved from binary64 cover and computed denominators using bounded
     exact work; positive shares that round to zero are refused. Other values are
     not certified precision bounds.
+    ``max_matrix_bytes`` applies to the constructed dense vertex matrix.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     v = _composition(cover, "cover")
-    _, d = homogeneous_vertices(local_coefficients, regional_deposition)
+    _, d = homogeneous_vertices(
+        local_coefficients, regional_deposition, max_matrix_bytes=max_matrix_bytes
+    )
     if v.shape != d.shape:
         raise ValidationError("Cover and coefficient dimensions must match")
     with np.errstate(under="ignore"):
@@ -190,6 +216,7 @@ def fit_homogeneous_likelihood(
     gap_tolerance: float = 1e-7,
     max_steps: int = 10000,
     max_condition_number: float = 1e12,
+    max_matrix_bytes: int = DEFAULT_MAX_MATRIX_BYTES,
 ) -> HomogeneousLikelihoodFit:
     """Fit the convex mean negative log likelihood over pure-taxon mixtures.
 
@@ -206,10 +233,13 @@ def fit_homogeneous_likelihood(
     can obscure cover even when this check passes. Numerically ill-conditioned
     vertices are refused under the declared condition limit. Geometry, PPE,
     regional deposition and taxon eligibility are fixed, not inferred here.
+    ``max_matrix_bytes`` controls the per-matrix vertex admission threshold,
+    not total memory, solver workspace, computation time or a biological limit.
 
     Each pairwise simplex step uses at most 100 scalar root iterations. The
     returned stop reason and actual steps preserve exhaustion/nonconvergence.
     """
+    max_matrix_bytes = integer(max_matrix_bytes, "max_matrix_bytes", minimum=1)
     n = vector(observed_weights, "observed_weights", nonnegative=True).copy()
     _refuse_lost_source_support(observed_weights, "observed_weights")
     mass = _mass(n, "observed_weights")
@@ -220,7 +250,9 @@ def fit_homogeneous_likelihood(
     condition_limit = finite_number(
         max_condition_number, "max_condition_number", minimum=1
     )
-    y, d = homogeneous_vertices(local_coefficients, regional_deposition)
+    y, d = homogeneous_vertices(
+        local_coefficients, regional_deposition, max_matrix_bytes=max_matrix_bytes
+    )
     if n.shape != d.shape:
         raise ValidationError("Observed weights and coefficients must match taxa")
     condition = float(np.linalg.cond(y))
@@ -321,7 +353,12 @@ def fit_homogeneous_likelihood(
     predicted = _composition(y @ mixture, "fitted pollen")
     cover = _composition(_cover(mixture, d), "fitted cover")
     if not np.allclose(
-        homogeneous_cover_to_mixture(cover, local_coefficients, regional_deposition),
+        homogeneous_cover_to_mixture(
+            cover,
+            local_coefficients,
+            regional_deposition,
+            max_matrix_bytes=max_matrix_bytes,
+        ),
         mixture,
         rtol=0,
         atol=CLOSURE_TOLERANCE,

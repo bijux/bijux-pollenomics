@@ -371,7 +371,7 @@ def test_exact_subnormal_mixture_work_respects_axis_budget(
     monkeypatch.setattr(
         homogeneous_likelihood,
         "homogeneous_vertices",
-        lambda *_: (np.empty((0, 0)), np.ones(size)),
+        lambda *_, **__: (np.empty((0, 0)), np.ones(size)),
     )
     with pytest.raises(ValidationError, match="axis budget"):
         homogeneous_cover_to_mixture(cover, None, None)
