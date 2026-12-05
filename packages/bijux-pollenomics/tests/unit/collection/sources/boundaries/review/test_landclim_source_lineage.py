@@ -99,6 +99,13 @@ def _fixture(root: Path, *, dataset: str, path: str, locator: str, doi: str) -> 
             "name": "Example",
             "country": "Sweden",
             "source_url": doi,
+            "popup_rows": (
+                [{"label": "Reported country", "value": "SWE"}]
+                if dataset == "897303"
+                else [{"label": "Reported country", "value": "Sweden"}]
+                if dataset == "937075"
+                else []
+            ),
             "temporal_semantics": {
                 "provenance_path": path,
                 "provenance_locator": locator,
@@ -124,6 +131,10 @@ def test_site_lineage_names_its_declared_dataset_workbook(
         doi=f"https://doi.org/10.1594/PANGAEA.{dataset}",
     )
     _, points, artifacts = _load_landclim_points(tmp_path)
+    assert (
+        points[0].raw_country
+        == {"900966": None, "897303": "SWE", "937075": "Sweden"}[dataset]
+    )
     assert points[0].lineage[1] == {
         "path": path,
         "locator": f"{locator.split(':', 1)[0]}[derived_record_id={json.dumps(points[0].source_record_id.removeprefix('landclim:site-sequence:'), ensure_ascii=False)}]",
@@ -478,3 +489,147 @@ def test_source_id_duplicate_outside_selected_geography_is_refused(
     write_xlsx(workbook, {sheet: [header, *rows]})
     with pytest.raises(ValueError, match="LandClim.*(ambiguous|exactly one)"):
         _load_landclim_points(tmp_path)
+
+
+def test_lct_locator_uses_actual_supported_site_data_sheet(tmp_path: Path) -> None:
+    filename, locator = SOURCES["897303"]
+    _fixture(
+        tmp_path,
+        dataset="897303",
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi="https://doi.org/10.1594/PANGAEA.897303",
+    )
+    write_xlsx(
+        tmp_path / "data/landclim/raw" / filename,
+        {
+            "Site Data": [
+                [
+                    "Country",
+                    "Site",
+                    "Archive",
+                    "Lat",
+                    "Lon",
+                    "Elevation",
+                    "Area",
+                    "Basin",
+                ],
+                ["", "", "", "", "", "", "", ""],
+                ["SWE", "Example", "EPD", "59.0", "18.0", "", "", "L"],
+            ]
+        },
+    )
+    _, points, _ = _load_landclim_points(tmp_path)
+    assert (
+        points[0].lineage[1]["locator"]
+        == 'Site Data[derived_record_id="897303:Example:59.000000:18.000000"]'
+    )
+
+
+def test_lct_sheet_selection_matches_producer_preference(tmp_path: Path) -> None:
+    filename, locator = SOURCES["897303"]
+    _fixture(
+        tmp_path,
+        dataset="897303",
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi="https://doi.org/10.1594/PANGAEA.897303",
+    )
+    header = ["Country", "Site", "Archive", "Lat", "Lon", "Elevation", "Area", "Basin"]
+    blank = ["", "", "", "", "", "", "", ""]
+    example = ["SWE", "Example", "EPD", "59.0", "18.0", "", "", "L"]
+    different = ["SWE", "Different", "EPD", "59.0", "18.0", "", "", "L"]
+    write_xlsx(
+        tmp_path / "data/landclim/raw" / filename,
+        {"SiteData": [header, blank, example], "Site Data": [header, blank, different]},
+    )
+    _, points, _ = _load_landclim_points(tmp_path)
+    assert (
+        points[0].lineage[1]["locator"]
+        == 'SiteData[derived_record_id="897303:Example:59.000000:18.000000"]'
+    )
+
+
+@pytest.mark.parametrize("dataset", sorted(SOURCES))
+def test_reported_country_must_match_source_row(tmp_path: Path, dataset: str) -> None:
+    filename, locator = SOURCES[dataset]
+    _fixture(
+        tmp_path,
+        dataset=dataset,
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi=f"https://doi.org/10.1594/PANGAEA.{dataset}",
+    )
+    path = tmp_path / "data/landclim/normalized/nordic_pollen_site_sequences.geojson"
+    normalized = json.loads(path.read_text())
+    normalized["features"][0]["properties"]["popup_rows"] = [
+        {"label": "Reported country", "value": "Norway"}
+    ]
+    path.write_text(json.dumps(normalized))
+    with pytest.raises(ValueError, match="LandClim.*reported country"):
+        _load_landclim_points(tmp_path)
+
+
+@pytest.mark.parametrize("dataset", ["897303", "937075"])
+@pytest.mark.parametrize("fault", ["missing", "duplicate"])
+def test_reported_country_omission_or_duplicate_is_refused(
+    tmp_path: Path, dataset: str, fault: str
+) -> None:
+    filename, locator = SOURCES[dataset]
+    _fixture(
+        tmp_path,
+        dataset=dataset,
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi=f"https://doi.org/10.1594/PANGAEA.{dataset}",
+    )
+    path = tmp_path / "data/landclim/normalized/nordic_pollen_site_sequences.geojson"
+    normalized = json.loads(path.read_text())
+    rows = normalized["features"][0]["properties"]["popup_rows"]
+    if fault == "missing":
+        rows.clear()
+    else:
+        rows.append(dict(rows[0]))
+    path.write_text(json.dumps(normalized))
+    with pytest.raises(ValueError, match="LandClim.*reported country"):
+        _load_landclim_points(tmp_path)
+
+
+def test_source_reported_country_remains_distinct_from_boundary_country(
+    tmp_path: Path,
+) -> None:
+    filename, locator = SOURCES["897303"]
+    _fixture(
+        tmp_path,
+        dataset="897303",
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi="https://doi.org/10.1594/PANGAEA.897303",
+    )
+    workbook = tmp_path / "data/landclim/raw" / filename
+    write_xlsx(
+        workbook,
+        {
+            "SiteData": [
+                [
+                    "Country",
+                    "Site",
+                    "Archive",
+                    "Lat",
+                    "Lon",
+                    "Elevation",
+                    "Area",
+                    "Basin",
+                ],
+                ["", "", "", "", "", "", "", ""],
+                ["Norway", "Example", "EPD", "59.0", "18.0", "", "", "L"],
+            ]
+        },
+    )
+    path = tmp_path / "data/landclim/normalized/nordic_pollen_site_sequences.geojson"
+    normalized = json.loads(path.read_text())
+    normalized["features"][0]["properties"]["popup_rows"][0]["value"] = "Norway"
+    path.write_text(json.dumps(normalized))
+    _, points, _ = _load_landclim_points(tmp_path)
+    assert points[0].raw_country == "Norway"
+    assert points[0].published_country == "Sweden"

@@ -18,13 +18,12 @@ from ....landclim.sites import (
     landclim_ii_site_records,
     marquer_site_records,
     parse_coordinate,
-    read_landclim_i_site_rows,
     value_from_row,
 )
 from ...store import load_repository_country_boundaries
 from ..models import JsonObject, PointEvidence
 from ..serialization import _optional_text, _read_json_object, _required_text
-from .records import _artifact_records, _lineage, _point_feature, _popup_value
+from .records import _artifact_records, _lineage, _point_feature
 
 
 _DATASET_SOURCES = {
@@ -34,9 +33,7 @@ _DATASET_SOURCES = {
 }
 
 
-def _declared_site_source(
-    properties: Mapping[str, object], record_id: str
-) -> tuple[Path, str]:
+def _declared_site_source(properties: Mapping[str, object], record_id: str) -> Path:
     dataset, separator, source_id = record_id.partition(":")
     if not separator or not source_id or dataset not in _DATASET_SOURCES:
         raise ValueError("LandClim site dataset identity is unsupported")
@@ -56,17 +53,15 @@ def _declared_site_source(
         or semantics.get("provenance_locator") != locator
     ):
         raise ValueError("LandClim site source declaration conflicts with its identity")
-    return (
-        path,
-        f"{sheet}[derived_record_id={json.dumps(record_id, ensure_ascii=False)}]",
-    )
+    return path
 
 
-def _source_identity_counts(dataset: str, path: Path) -> Counter[str]:
+def _source_identity_counts(dataset: str, path: Path) -> tuple[Counter[str], str]:
     """Count derived identities across the complete source sheet, before selection."""
     identities: Counter[str] = Counter()
     if dataset == "900966":
-        rows = read_xlsx_sheet_rows(path, "Metadata")
+        sheet = "Metadata"
+        rows = read_xlsx_sheet_rows(path, sheet)
         grid = ""
         for row in rows[1:]:
             if len(row) < 8:
@@ -75,7 +70,13 @@ def _source_identity_counts(dataset: str, path: Path) -> Counter[str]:
                 grid = row[0].replace("-", "").strip()
             identities[f"900966:{grid}:{clean_optional_text(row[1])}"] += 1
     elif dataset == "897303":
-        rows = read_landclim_i_site_rows(path)
+        # Match the LandClim I producer's sheet-name preference.
+        try:
+            sheet = "SiteData"
+            rows = read_xlsx_sheet_rows(path, sheet)
+        except KeyError:
+            sheet = "Site Data"
+            rows = read_xlsx_sheet_rows(path, sheet)
         for row in rows[2:]:
             if len(row) < 8 or not clean_optional_text(row[1]):
                 continue
@@ -86,11 +87,12 @@ def _source_identity_counts(dataset: str, path: Path) -> Counter[str]:
                     f"897303:{clean_optional_text(row[1])}:{latitude:.6f}:{longitude:.6f}"
                 ] += 1
     else:
-        rows = read_xlsx_sheet_rows(path, "LANDCLIMII metadata file")
+        sheet = "LANDCLIMII metadata file"
+        rows = read_xlsx_sheet_rows(path, sheet)
         index = {name: position for position, name in enumerate(rows[0])}
         for row in rows[1:]:
             identities[f"937075:{value_from_row(row, index, 'csvfilename')}"] += 1
-    return identities
+    return identities, sheet
 
 
 def _load_landclim_points(
@@ -107,19 +109,20 @@ def _load_landclim_points(
     points: list[PointEvidence] = []
     selected_sources: dict[str, dict[str, list[ContextPointRecord]]] = {}
     source_identity_counts: dict[str, Counter[str]] = {}
+    source_sheets: dict[str, str] = {}
     boundaries = None
     for index, feature in enumerate(feature_list(normalized)):
         properties, longitude, latitude = _point_feature(feature, "LandClim")
         record_id = _required_text(properties.get("record_id"), "LandClim record ID")
-        raw_path, locator = _declared_site_source(properties, record_id)
+        raw_path = _declared_site_source(properties, record_id)
         dataset = record_id.partition(":")[0]
         if dataset not in selected_sources:
             if boundaries is None:
                 boundaries = load_repository_country_boundaries(root / "data")
             try:
                 initial_artifacts[raw_path] = _artifact_records(root, (raw_path,))[0]
-                source_identity_counts[dataset] = _source_identity_counts(
-                    dataset, root / raw_path
+                source_identity_counts[dataset], source_sheets[dataset] = (
+                    _source_identity_counts(dataset, root / raw_path)
                 )
                 if dataset == "900966":
                     source_records = marquer_site_records(
@@ -161,8 +164,24 @@ def _load_landclim_points(
             raise ValueError(
                 "LandClim site does not match exactly one selected workbook record"
             )
+        locator = f"{source_sheets[dataset]}[derived_record_id={json.dumps(record_id, ensure_ascii=False)}]"
+        popup = properties.get("popup_rows", [])
+        if not isinstance(popup, list):
+            raise ValueError("LandClim reported country popup is invalid")
+        declared_countries = [
+            _optional_text(row.get("value"))
+            for row in popup
+            if isinstance(row, Mapping) and row.get("label") == "Reported country"
+        ]
+        native_countries = [
+            _optional_text(value)
+            for label, value in candidate.popup_rows
+            if label == "Reported country"
+        ]
+        if len(declared_countries) > 1 or declared_countries != native_countries:
+            raise ValueError("LandClim reported country conflicts with its source row")
         source_paths.add(raw_path)
-        raw_country = _popup_value(properties, "Reported country")
+        raw_country = native_countries[0] if native_countries else None
         points.append(
             PointEvidence(
                 source_family="landclim",
