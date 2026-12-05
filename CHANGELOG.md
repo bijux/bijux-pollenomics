@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#746](https://github.com/bijux/bijux-pollenomics/pull/746) — Neotoma archive sample ages
+
+Refuse recognized nonzero sample-age tokens that decode to zero in raw archives.
+
 ### [#745](https://github.com/bijux/bijux-pollenomics/pull/745) — REVEALS pollen conversion
 
 Refuse detectable nonzero pollen values that underflow to zero during REVEALS input conversion.
