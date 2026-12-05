@@ -97,9 +97,18 @@ def build_landclim_spatiotemporal_review(
                     and bool(reference_keys)
                 ),
                 "temporal_posture": (
-                    "site_intervals_and_modeled_grid_windows"
-                    if dataset_features
-                    else "site_intervals_without_normalized_grid_windows"
+                    (
+                        "site_intervals"
+                        if numeric_site_count
+                        else "contextual_sites"
+                        if dataset_records
+                        else "no_sites"
+                    )
+                    + (
+                        "_and_modeled_grid_windows"
+                        if dataset_features
+                        else "_without_normalized_grid_windows"
+                    )
                 ),
             }
         )

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 from typing import cast
 
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
@@ -101,6 +102,21 @@ class LandClimTemporalEvidenceTests(unittest.TestCase):
         self.assertEqual(rows[0]["temporal_window_count"], 1)
         self.assertEqual(rows[0]["temporal_grid_cell_count"], 1)
         self.assertTrue(rows[0]["bibliography_linkage_complete"])
+        self.assertEqual(
+            rows[0]["temporal_posture"], "site_intervals_and_modeled_grid_windows"
+        )
+        unresolved = replace(
+            record, time_start_bp=None, time_end_bp=None, time_mean_bp=None
+        )
+        contextual = build_landclim_spatiotemporal_review(
+            [unresolved], temporal_grid, bibliography
+        )
+        contextual_row = cast(list[dict[str, object]], contextual["rows"])[0]
+        self.assertEqual(contextual_row["numeric_site_interval_count"], 0)
+        self.assertEqual(
+            contextual_row["temporal_posture"],
+            "contextual_sites_and_modeled_grid_windows",
+        )
 
 
 def test_marquer_site_metadata_does_not_imply_sequence_chronology(monkeypatch) -> None:
