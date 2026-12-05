@@ -8,6 +8,17 @@ from pathlib import Path
 import re
 
 
+def _table_row(text: str, label: str) -> list[str]:
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in text.splitlines()
+        if line.startswith("|")
+    ]
+    matches = [row for row in rows if row[0] == label]
+    assert len(matches) == 1, label
+    return matches[0]
+
+
 def test_landclim_reader_interval_counts_follow_normalized_evidence() -> None:
     root = Path(__file__).resolve().parents[7]
     data = root / "data/landclim"
@@ -41,13 +52,46 @@ def test_landclim_reader_interval_counts_follow_normalized_evidence() -> None:
     assert reasons[("refused", "negative_bp")] == 112
     assert reasons[("refused", "partial_interval")] == 10
 
-    for page in (
-        "sources/landclim.md",
-        "publications/landclim-exports.md",
-        "overview/index.md",
-        "evidence/temporal-semantics.md",
+    docs = root / "docs/public/pollenomics-data"
+    for page, numeric_label, missing_label in (
+        (
+            "sources/landclim.md",
+            "sequences with numeric BP intervals",
+            "sequences without numeric BP intervals",
+        ),
+        (
+            "publications/landclim-exports.md",
+            "rows with supported numeric time bounds",
+            "rows without numeric time bounds",
+        ),
     ):
-        text = (root / "docs/public/pollenomics-data" / page).read_text()
-        assert str(numeric) in text
-        assert str(without_numeric) in text
-        assert re.search(r"\b368\b", text) is None
+        text = (docs / page).read_text()
+        assert _table_row(text, numeric_label)[1] == str(numeric)
+        missing = _table_row(text, missing_label)
+        assert missing[1] == str(without_numeric)
+        assert re.search(rf"\b{postures['unresolved']} unresolved\b", missing[2])
+        assert re.search(
+            rf"\b{reasons[('refused', 'negative_bp')]} negative-BP\b", missing[2]
+        )
+        assert re.search(
+            rf"\b{reasons[('refused', 'partial_interval')]} partial\b", missing[2]
+        )
+
+    overview = _table_row((docs / "overview/index.md").read_text(), "LandClim")
+    assert re.search(rf"\b{numeric} sequences\b[^|]*numeric BP bounds", overview[2])
+    assert re.search(rf"\b{without_numeric} lack numeric bounds\b", overview[2])
+    assert re.search(rf"\b{postures['unresolved']} unresolved\b", overview[2])
+    assert re.search(rf"\b{postures['refused']} refused\b", overview[2])
+
+    semantics = _table_row(
+        (docs / "evidence/temporal-semantics.md").read_text(), "LandClim"
+    )
+    assert semantics[2] == str(numeric)
+    assert re.search(rf"\b{without_numeric} lack numeric bounds\b", semantics[3])
+    assert re.search(rf"\b{postures['unresolved']} unresolved\b", semantics[3])
+    assert re.search(
+        rf"\b{reasons[('refused', 'negative_bp')]} negative-BP\b", semantics[3]
+    )
+    assert re.search(
+        rf"\b{reasons[('refused', 'partial_interval')]} partial\b", semantics[3]
+    )
