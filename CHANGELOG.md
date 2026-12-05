@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#775](https://github.com/bijux/bijux-pollenomics/pull/775) — Neotoma temporal reader claims
+
+Correct compact point-layer interval claims in cross-source readers.
+
 ### [#774](https://github.com/bijux/bijux-pollenomics/pull/774) — Homogeneous weight and cover precision
 
 Refuse detectable observed-weight and cover support lost during conversion.

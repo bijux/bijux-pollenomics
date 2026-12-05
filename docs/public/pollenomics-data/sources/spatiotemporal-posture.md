@@ -23,7 +23,7 @@ spatial role, temporal capability, ranking role, and current evidence basis.
 | Family | Spatial posture | Temporal posture | Safe combined use | Required limit |
 | --- | --- | --- | --- | --- |
 | LandClim | site sequences and model-grid context | numeric BP windows where present | chronology-aware pollen and landscape context | observed sites and model grids remain distinct |
-| Neotoma | palaeoecological site points | numeric site spans for a subset; uneven resolution | site-level pollen comparison where intervals overlap | missing intervals cannot be inferred from nearby sites |
+| Neotoma | palaeoecological site points | no numeric site intervals in the compact point layer; source age extrema are contextual | site-level pollen context; sample-owned chronology has separate eligibility | missing intervals cannot be inferred from nearby sites |
 | SEAD | optional four-country site inventory and separate Swedish discovery layer | site envelopes are display context; eligible linked record intervals are filterable | spatial archaeology context plus record-level interval navigation | inventory sites do not enter BP matching; unresolved discovery features are withheld in narrowed windows |
 | RAÄ | Swedish registry points and density representation | no repository-wide uniform interval | Swedish spatial archaeology context | density and registry effort do not measure historical abundance |
 | SVAR | registered lake and water-body geometry | present-day registry state | candidate identity, containment, and distance | no historical chronology or sampling-feasibility claim |

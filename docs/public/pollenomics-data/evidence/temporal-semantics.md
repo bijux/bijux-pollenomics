@@ -154,7 +154,7 @@ coverage of the collection.
 | Source family | Records | Numeric intervals | Time-aware use |
 | --- | ---: | ---: | --- |
 | LandClim | 490 site sequences | 314 | supporting pollen context at the sequence interval; 176 lack numeric bounds, including 54 unresolved Marquer rows, 112 negative-BP and 10 partial interval refusals |
-| Neotoma | 200 sites | 175 | supporting pollen context where a site span exists |
+| Neotoma | 200 source sites; 193 projected points | 0 | 169 contextual-only and 24 unresolved points; 7 excluded pending country review; sample-owned chronology has separate eligibility |
 | SEAD | 2,069 assigned four-country sites; 25,109 chronology claims | 13,170 claims | comparison is claim-specific; 11,238 context-only, 60 explicitly refused, and 641 unresolved claims remain ineligible |
 | RAÄ | unavailable; authority refused | not applicable | retained density files are excluded from governed evidence |
 | SVAR | unavailable; authority refused | not applicable | source-reported receipt is provenance only until the normalized registry exists |
@@ -216,8 +216,9 @@ source family:
   values are retained as separate dataset-cell-window features with numeric
   bounds; both can contribute time-aware context, but the modeled grid windows
   are not sample-owned chronologies;
-- **Neotoma** includes many numeric site spans, but the review surface records
-  uneven chronology-row capture and sites without BP ranges;
+- **Neotoma** site age extrema are contextual and do not establish continuous
+  coverage; the compact point layer has no numeric site intervals. Sample-owned
+  relational age claims have separate eligibility;
 - **SEAD** publishes linked chronology as interval-preserving temporal
   features while keeping upstream-undated sites in a separate spatial
   inventory; the inventory must not be treated as uniformly time-resolved;
