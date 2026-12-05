@@ -43,3 +43,28 @@ def test_each_decoder_helper_changes_producer_input_identity(tmp_path: Path) -> 
         assert after[name] != before[name]
         assert all(after[other] == before[other] for other in inputs if other != name)
         path.write_text("original\n")
+
+
+def test_report_owners_declare_flat_site_materializer_helper() -> None:
+    inventory = json.loads((ROOT / "configs/ci/report-ownership.json").read_bytes())
+    owners = [
+        owner
+        for owner in inventory["owners"]
+        if SOURCE + "collection.py" in owner["producer_paths"]
+    ]
+    assert owners
+    for owner in owners:
+        assert SOURCE + "flat_site_precision.py" in owner["producer_paths"], owner[
+            "owner_id"
+        ]
+
+
+def test_flat_site_helper_changes_producer_input_identity(tmp_path: Path) -> None:
+    name = SOURCE + "flat_site_precision.py"
+    source = tmp_path / name
+    source.parent.mkdir(parents=True)
+    source.write_text("original\n")
+    inputs = {name: source}
+    before = producer_input_identity(inputs, tmp_path)
+    source.write_text("changed\n")
+    assert producer_input_identity(inputs, tmp_path)[name] != before[name]
