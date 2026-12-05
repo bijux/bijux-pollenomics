@@ -240,7 +240,13 @@ def _inventory_tree(
 ) -> tuple[InventoryEntry, ...]:
     """Inventory a tree deterministically without following symlinks."""
     entries: list[InventoryEntry] = []
-    for directory, directory_names, file_names in os.walk(root, followlinks=False):
+
+    def refuse_incomplete_traversal(error: OSError) -> None:
+        raise ReproducibleReportError("cannot traverse inventory tree") from error
+
+    for directory, directory_names, file_names in os.walk(
+        root, followlinks=False, onerror=refuse_incomplete_traversal
+    ):
         directory_path = Path(directory)
         directory_names.sort()
         file_names.sort()
