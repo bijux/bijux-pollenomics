@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#768](https://github.com/bijux/bijux-pollenomics/pull/768) — REVEALS PPE uncertainty precision
+
+Refuse detectable PPE standard errors lost to zero during input conversion.
+
 ### [#767](https://github.com/bijux/bijux-pollenomics/pull/767) — Neotoma reader evidence
 
 Correct site temporal and taxon-count descriptions to match retained evidence.
