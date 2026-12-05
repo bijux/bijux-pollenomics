@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#764](https://github.com/bijux/bijux-pollenomics/pull/764) — Neotoma parent identity
+
+Refuse detectable precision loss in nested Neotoma site and collection-unit IDs.
+
 ### [#763](https://github.com/bijux/bijux-pollenomics/pull/763) — Neotoma sample identity
 
 Refuse detectable precision loss in native Neotoma sample identifiers.

@@ -12,6 +12,7 @@ HELPERS = {
     SOURCE + "count_precision.py",
     SOURCE + "chronology_precision.py",
     SOURCE + "sample_precision.py",
+    SOURCE + "site_unit_precision.py",
     SOURCE + "taxon_precision.py",
 }
 
