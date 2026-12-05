@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-import hashlib
+from collections.abc import Callable, Sequence
 import json
 from typing import cast
 
@@ -20,6 +19,7 @@ from bijux_pollenomics.governance.country_coverage.constants import (
     NFI_ASSIGNMENT_NOT_APPLIED,
     NFI_COVERAGE_EVIDENCE_PATH,
     NFI_SOURCE_ARTIFACT_SHA256,
+    SOURCE_FAMILIES,
 )
 
 from .fixtures import (
@@ -29,10 +29,6 @@ from .fixtures import (
     _cells,
     _counts,
     _replace_input_documents,
-)
-
-_PRE_REFERENCE_SOURCE_CELL_SHA256 = (
-    "4d05ccfa114e08d3b7c8e0e1c2cd72b0a990a9ec876d17105aee1b350c9d2e8d"
 )
 
 
@@ -75,9 +71,9 @@ def test_reference_source_manifests_are_canonical_and_appended_inputs() -> None:
         assert payload == _reference_document_bytes(json.loads(payload))
 
 
-def test_reference_sources_preserve_existing_partitions() -> None:
-    current = _cells(_build())
-
+def _assert_same_substantive_partitions(
+    actual: Sequence[dict[str, object]], expected: Sequence[dict[str, object]]
+) -> None:
     def substantive(row: dict[str, object]) -> dict[str, object]:
         return {
             key: value
@@ -85,17 +81,66 @@ def test_reference_sources_preserve_existing_partitions() -> None:
             if key not in {"build_id", "config_digest"}
         }
 
-    old_cells = [substantive(row) for row in current[:162]]
-    old_cell_bytes = json.dumps(
-        old_cells,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode()
-    assert hashlib.sha256(old_cell_bytes).hexdigest() == (
-        _PRE_REFERENCE_SOURCE_CELL_SHA256
+    identity = ("source_family", "country_dimension", "country_code")
+    assert [tuple(row[key] for key in identity) for row in actual] == [
+        tuple(row[key] for key in identity) for row in expected
+    ]
+    assert [substantive(row) for row in actual] == [
+        substantive(row) for row in expected
+    ]
+
+
+def test_reference_sources_preserve_existing_partitions() -> None:
+    current = _cells(_build())
+    retained = _cells(
+        json.loads(
+            (_REPOSITORY_ROOT / "data/country_dimension_coverage.json").read_bytes()
+        )
     )
+    expected_count = (
+        len(SOURCE_FAMILIES[:-2]) * len(COUNTRY_DIMENSIONS) * len(COUNTRIES)
+    )
+    assert expected_count == 162
+    assert {row["source_family"] for row in current[:expected_count]} == set(
+        SOURCE_FAMILIES[:-2]
+    )
+    _assert_same_substantive_partitions(
+        current[:expected_count], retained[:expected_count]
+    )
+
+
+def test_partition_comparison_refuses_substantive_changes() -> None:
+    expected: list[dict[str, object]] = [
+        {
+            "source_family": "landclim",
+            "country_dimension": "source_reported",
+            "country_code": "SE",
+            "counts": {"samples": 1},
+            "reason_codes": ["review_required"],
+            "boundary_artifact_digest": "boundary evidence",
+            "source_snapshot_id": "source evidence",
+            "build_id": "old build",
+            "config_digest": "old config",
+        }
+    ]
+    changed_identity = [{**expected[0], "country_code": "NO"}]
+    changed_count = [{**expected[0], "counts": {"samples": 2}}]
+    changed_reason = [{**expected[0], "reason_codes": []}]
+    changed_boundary = [{**expected[0], "boundary_artifact_digest": "other boundary"}]
+    changed_source = [{**expected[0], "source_snapshot_id": "other source"}]
+    changed_build = [
+        {**expected[0], "build_id": "new build", "config_digest": "new config"}
+    ]
+    _assert_same_substantive_partitions(changed_build, expected)
+    for changed in (
+        changed_identity,
+        changed_count,
+        changed_reason,
+        changed_boundary,
+        changed_source,
+    ):
+        with pytest.raises(AssertionError):
+            _assert_same_substantive_partitions(changed, expected)
 
 
 def test_reference_source_cells_keep_candidates_out_of_admission() -> None:
