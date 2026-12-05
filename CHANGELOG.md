@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#783](https://github.com/bijux/bijux-pollenomics/pull/783) — Source snapshot temporal posture
+
+Correct Neotoma and SEAD temporal claims in evidence readers.
+
 ### [#782](https://github.com/bijux/bijux-pollenomics/pull/782) — Neotoma map publication ownership
 
 Bind the direct publication-capture helper to map report owners.
