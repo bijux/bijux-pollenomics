@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#751](https://github.com/bijux/bijux-pollenomics/pull/751) — Neotoma chronology quality tests
+
+Separate model-conflict tests from general chronology quality scenarios.
+
 ### [#750](https://github.com/bijux/bijux-pollenomics/pull/750) — Propagation event tests
 
 Separate propagation event receipt tests from event estimation scenarios.
