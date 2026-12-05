@@ -18,7 +18,9 @@ def _row(text: str) -> list[str]:
 
 def test_neotoma_temporal_reader_follows_governed_point_evidence() -> None:
     root = Path(__file__).resolve().parents[7]
-    review = json.loads((root / "data/neotoma/review/temporal_review.json").read_bytes())
+    review = json.loads(
+        (root / "data/neotoma/review/temporal_review.json").read_bytes()
+    )
     counts = review["comparability_posture_counts"]
     assert review["source_site_denominator"] == 200
     assert review["governed_country_projected_site_count"] == 193
@@ -32,10 +34,13 @@ def test_neotoma_temporal_reader_follows_governed_point_evidence() -> None:
     ):
         features = json.loads((root / path).read_bytes())["features"]
         assert len(features) == review["governed_country_projected_site_count"]
-        assert Counter(
-            feature["properties"]["temporal_semantics"]["comparability_posture"]
-            for feature in features
-        ) == counts
+        assert (
+            Counter(
+                feature["properties"]["temporal_semantics"]["comparability_posture"]
+                for feature in features
+            )
+            == counts
+        )
         assert all(
             feature["properties"][field] is None
             for feature in features
