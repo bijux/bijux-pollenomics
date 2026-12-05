@@ -2727,12 +2727,18 @@ __NATIVE_LRA_SCRIPT_TAG__
         });
         return { ...bootstrap, assets };
       }
+      function validateSequenceContextNodes(bootstrap) {
+        const sequenceNodes = bootstrap.sequence_context_nodes;
+        if (!sequenceNodes || sequenceNodes.schema_version !== 'atlas-sequence-context-nodes.v1' || Object.keys(sequenceNodes).sort().join('|') !== 'asset_keys|schema_version' || !Array.isArray(sequenceNodes.asset_keys) || new Set(sequenceNodes.asset_keys).size !== sequenceNodes.asset_keys.length || sequenceNodes.asset_keys.some(key => typeof key !== 'string' || !bootstrap.assets.some(row => row.domain === 'nodes' && row.asset_key === key))) staticAtlasFailure('sequence context node inventory is invalid');
+      }
       function validateStaticAtlasBootstrap() {
         if (!['atlas-static-bootstrap.v1', 'atlas-static-bootstrap.v2', 'atlas-static-bootstrap.v3'].includes(STATIC_ATLAS_BOOTSTRAP.schema_version)) staticAtlasFailure('bootstrap schema mismatch');
         staticAtlasTemporalIdentity(STATIC_ATLAS_BOOTSTRAP, STATIC_ATLAS_BOOTSTRAP.schema_version === 'atlas-static-bootstrap.v3');
         if (STATIC_ATLAS_BOOTSTRAP.version !== __VERSION_JSON__) staticAtlasFailure('bootstrap version mismatch');
         if (!/^atlas-[a-f0-9]{64}$/.test(String(STATIC_ATLAS_BOOTSTRAP.build_id || ''))) staticAtlasFailure('bootstrap build identity is invalid');
         if (!Array.isArray(STATIC_ATLAS_BOOTSTRAP.assets)) staticAtlasFailure('bootstrap asset inventory is missing');
+        validateSequenceContextNodes(STATIC_ATLAS_BOOTSTRAP);
+
         if (STATIC_ATLAS_BOOTSTRAP.transport_integrity?.http_https !== 'subresource_integrity_plus_payload_sha256' || STATIC_ATLAS_BOOTSTRAP.transport_integrity?.file !== 'payload_sha256_after_script_registration' || STATIC_ATLAS_BOOTSTRAP.transport_integrity?.file_pre_execution_sri !== false) staticAtlasFailure('transport-integrity posture mismatch');
         const compatibilityKeys = { provenance: 'provenance_schema', nodes: 'node_schema', details: 'detail_schema', edges: 'edge_schema', sequences: 'sequence_schema', resources: 'resource_schema', indexes: 'index_schema' };
         Object.entries(STATIC_ATLAS_SCHEMAS).forEach(([domain, schemas]) => {
@@ -4814,7 +4820,7 @@ __URL_STATE_CONTROLLER__
         if (timeFilterUsesFullExtent()) {
           return layer.semantic_role !== 'source_chronology_context' || !allRecordsAreUntimed;
         }
-        if (layer.semantic_role !== 'source_chronology_context' && (row.contextual_chronology_record_count == null || Number(row.contextual_chronology_record_count) > 0)) return true;
+        if (layer.semantic_role !== 'source_chronology_context' && STATIC_ATLAS_BOOTSTRAP.sequence_context_nodes.asset_keys.includes(row.asset_key)) return true;
         if (allRecordsAreUntimed) return false;
         if (row.time_min_bp === null || row.time_max_bp === null) return true;
         return Number(row.time_max_bp) >= timeStartBp && Number(row.time_min_bp) <= timeWindowEndBp();

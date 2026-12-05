@@ -10,6 +10,7 @@ import pytest
 
 from bijux_pollenomics.reporting.map_document import render as subject
 from bijux_pollenomics.reporting.map_document.static_assets import (
+    validate_static_atlas_assets,
     write_static_atlas_assets,
 )
 from bijux_pollenomics.reporting.map_document.static_assets.asset_inventory import (
@@ -145,7 +146,12 @@ def test_real_bootstrap_accounts_for_runtime_requests_bytes_and_transport_identi
         run_node_json(
             constants
             + "let STATIC_ATLAS_BOOTSTRAP=normalizeStaticAtlasBootstrap("
-            + json.dumps(assets.manifest)
+            + json.dumps(
+                {
+                    **assets.manifest,
+                    "sequence_context_nodes": validate_static_atlas_assets(assets),
+                }
+            )
             + ");"
             + helpers
             + r"""
@@ -346,7 +352,12 @@ def test_optional_resource_declaration_requires_exact_presence(
     observed = run_node_json(
         constants
         + "\nconst STATIC_ATLAS_BOOTSTRAP=normalizeStaticAtlasBootstrap("
-        + json.dumps(assets.manifest)
+        + json.dumps(
+            {
+                **assets.manifest,
+                "sequence_context_nodes": validate_static_atlas_assets(assets),
+            }
+        )
         + ");\n"
         + helpers
         + "\nconst binding="

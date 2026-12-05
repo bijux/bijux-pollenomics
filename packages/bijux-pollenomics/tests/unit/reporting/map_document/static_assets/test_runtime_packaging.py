@@ -108,7 +108,14 @@ def test_runtime_separates_exact_helpers_without_changing_scientific_inventory(
     assert "(async () => {" not in document
     assert len(document.encode()) <= 524288 and len(raw) <= 524288
     reference = bootstrap(document).pop("runtime")
-    assert bootstrap(document) == {**original, "runtime": reference}
+    assert bootstrap(document) == {
+        **original,
+        "sequence_context_nodes": {
+            "schema_version": "atlas-sequence-context-nodes.v1",
+            "asset_keys": [],
+        },
+        "runtime": reference,
+    }
     optional = reference.pop("optional_controllers")
     assert reference == {
         "path": runtime.name,
