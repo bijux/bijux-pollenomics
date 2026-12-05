@@ -269,7 +269,7 @@ flowchart TB
 | Family | Spatial meaning | Temporal meaning | Evidence role |
 | --- | --- | --- | --- |
 | LandClim | site-sequence point or REVEALS grid | sequence interval where captured | primary pollen context |
-| Neotoma | pollen-site point | site span where present; uneven coverage | primary pollen context |
+| Neotoma | pollen-site point | source age extrema are contextual where present; no numeric site intervals in the compact layer | primary pollen context |
 | SEAD | environmental-archaeology site | numeric site envelope where linked chronology supports it; otherwise label-only or unresolved | contextual domain |
 | RAÄ | registry point or density surface | no repository-owned uniform time window | contextual domain |
 | SVAR | current lake, catchment, or water body | present-day sampling context | sampling context |

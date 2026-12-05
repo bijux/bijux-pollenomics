@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#780](https://github.com/bijux/bijux-pollenomics/pull/780) — Neotoma site age context
+
+Qualify age-extrema statements in cross-source readers.
+
 ### [#779](https://github.com/bijux/bijux-pollenomics/pull/779) — LOVE and paired capture ownership
 
 Bind the directly imported capture helpers to their report owners.
