@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#740](https://github.com/bijux/bijux-pollenomics/pull/740) — Marquer normalized site timing
+
+Remove unsupported per-site chronology from normalized Marquer records and current review totals.
+
 ### [#739](https://github.com/bijux/bijux-pollenomics/pull/739) — Marquer map admission
 
 Refuse unsupported Marquer site chronology in external point-map inputs.
