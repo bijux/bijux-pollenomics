@@ -35,7 +35,10 @@ def _identities(payload: object) -> list[object]:
         for wrapper in _rows(models):
             row = _mapping(wrapper)
             result.append(row.get("chronologyid"))
-            result.append(_mapping(row.get("chronology")).get("chronologyid"))
+            model = _mapping(row.get("chronology"))
+            result.append(model.get("chronologyid"))
+            for control in _rows(model.get("chroncontrols")):
+                result.append(_mapping(control).get("chroncontrolid"))
         dataset = unit.get("dataset")
         if not isinstance(dataset, dict):
             dataset = site.get("dataset")
