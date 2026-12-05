@@ -31,14 +31,15 @@ const source={applies_time_filter:true,semantic_role:'source_chronology_context'
 const genericFull=staticAtlasTimeNeeded(row,generic);
 const sourceFull=staticAtlasTimeNeeded(row,source);
 timeStartBp=100;timeIntervalYears=100;
-console.log(JSON.stringify({genericFull,sourceFull,genericNarrow:staticAtlasTimeNeeded(row,generic)}));
+console.log(JSON.stringify({genericFull,sourceFull,genericNarrow:staticAtlasTimeNeeded(row,generic),sourceNarrow:staticAtlasTimeNeeded(row,source)}));
 """
     )
 
     assert observed == {
         "genericFull": True,
         "sourceFull": False,
-        "genericNarrow": False,
+        "genericNarrow": True,
+        "sourceNarrow": False,
     }
 
 
@@ -149,8 +150,8 @@ const COUNTRIES=['Denmark','Finland','Norway','Sweden'];
 const activeLayerKeys=new Set(['context']);
 const ALL_LAYERS=[{key:'context',applies_time_filter:true,applies_country_filter:true,semantic_role:'context'}];
 const STATIC_ATLAS_BOOTSTRAP={assets:[
-  {asset_key:'sweden',domain:'nodes',layer_key:'context',country_keys:['Sweden'],untimed_record_count:4,chronology_absent_record_count:1,refused_chronology_record_count:2,contextual_chronology_record_count:1},
-  {asset_key:'mixed',domain:'nodes',layer_key:'context',country_keys:['Sweden','Norway'],untimed_record_count:3,chronology_absent_record_count:1,refused_chronology_record_count:1,contextual_chronology_record_count:1},
+  {asset_key:'sweden',domain:'nodes',layer_key:'context',record_count:4,country_keys:['Sweden'],untimed_record_count:4,chronology_absent_record_count:1,refused_chronology_record_count:2,contextual_chronology_record_count:1},
+  {asset_key:'mixed',domain:'nodes',layer_key:'context',record_count:3,country_keys:['Sweden','Norway'],untimed_record_count:3,chronology_absent_record_count:1,refused_chronology_record_count:1,contextual_chronology_record_count:1},
 ]};
 function staticAtlasNonnegativeInteger(value){return Number(value)}
 function featureTimeAdmission(feature){return {status:feature.status}}
@@ -460,3 +461,32 @@ console.log(JSON.stringify({allContext,mixedContext,staticCount,inlineCount}));
     assert observed["staticCount"]["status"] == "unavailable"
     assert observed["inlineCount"]["count"] == 2
     assert observed["inlineCount"]["contextual_count"] == 1
+
+
+def test_legacy_timed_node_cannot_hide_sequence_context_or_claim_exclusion_count() -> (
+    None
+):
+    time_helper = template_block(
+        "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
+    )
+    count_helper = template_block(
+        "function genericUntimedExclusion", "function sourceChronologyUntimedExclusion"
+    )
+    actual = run_node_json(
+        """
+const TIME_HAS_DATA=true; const timeStartBp=7000;
+function timeWindowEndBp(){return 7100} function timeFilterUsesFullExtent(){return false}
+function staticAtlasNonnegativeInteger(value){return Number(value)}
+const STATIC_ATLAS_INLINE=false; const activeLayerKeys=new Set(['context']);
+const ALL_LAYERS=[{key:'context',applies_time_filter:true,semantic_role:'context'}];
+const legacy={asset_key:'old',domain:'nodes',layer_key:'context',record_count:2,untimed_record_count:0,chronology_absent_record_count:0,refused_chronology_record_count:0,contextual_chronology_record_count:0,time_min_bp:0,time_max_bp:6200};
+const STATIC_ATLAS_BOOTSTRAP={assets:[legacy]};
+"""
+        + time_helper
+        + count_helper
+        + """
+console.log(JSON.stringify({load:staticAtlasTimeNeeded(legacy,ALL_LAYERS[0]),exclusion:genericUntimedExclusion()}));
+"""
+    )
+    assert actual["load"] is True
+    assert actual["exclusion"]["status"] == "unavailable"

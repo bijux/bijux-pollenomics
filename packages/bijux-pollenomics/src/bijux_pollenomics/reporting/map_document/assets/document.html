@@ -4457,44 +4457,14 @@ __URL_STATE_CONTROLLER__
           });
           return { status: 'available', count: classified.absent + classified.refused + classified.contextual, split_status: 'available', absent_count: classified.absent, refused_count: classified.refused, contextual_count: classified.contextual };
         }
-        let count = 0;
-        let ambiguous = false;
-        let splitUnavailable = false;
-        const classified = { absent: 0, refused: 0, contextual: 0 };
-        const layersByKey = new Map(layers.map((layer) => [layer.key, layer]));
-        STATIC_ATLAS_BOOTSTRAP.assets
-          .filter((row) => row.domain === 'nodes' && layersByKey.has(row.layer_key))
-          .forEach((row) => {
-            const layer = layersByKey.get(row.layer_key);
-            const untimed = staticAtlasNonnegativeInteger(row.untimed_record_count, `${row.asset_key} untimed record count`);
-            const split = [row.chronology_absent_record_count, row.refused_chronology_record_count, row.contextual_chronology_record_count];
-            const hasSplit = split.every((value) => value !== null && value !== undefined);
-            if (!layer.applies_country_filter) {
-              count += untimed;
-              if (hasSplit) {
-                classified.absent += staticAtlasNonnegativeInteger(split[0], `${row.asset_key} absent chronology count`);
-                classified.refused += staticAtlasNonnegativeInteger(split[1], `${row.asset_key} refused chronology count`);
-                classified.contextual += staticAtlasNonnegativeInteger(split[2], `${row.asset_key} contextual chronology count`);
-              } else splitUnavailable = true;
-              return;
-            }
-            const countries = Array.isArray(row.country_keys)
-              ? row.country_keys.filter((country) => COUNTRIES.includes(country))
-              : [];
-            if (countries.length && countries.every((country) => activeCountries.has(country))) {
-              count += untimed;
-              if (hasSplit) {
-                classified.absent += staticAtlasNonnegativeInteger(split[0], `${row.asset_key} absent chronology count`);
-                classified.refused += staticAtlasNonnegativeInteger(split[1], `${row.asset_key} refused chronology count`);
-                classified.contextual += staticAtlasNonnegativeInteger(split[2], `${row.asset_key} contextual chronology count`);
-              } else splitUnavailable = true;
-              return;
-            }
-            if (countries.some((country) => activeCountries.has(country)) && untimed > 0) ambiguous = true;
-          });
-        if (classified.contextual > 0 || splitUnavailable) ambiguous = true;
-        if (ambiguous) return { status: 'unavailable', count: null, split_status: 'unavailable', absent_count: null, refused_count: null, contextual_count: null };
-        return { status: 'available', count, split_status: splitUnavailable ? 'unavailable' : 'available', absent_count: splitUnavailable ? null : classified.absent, refused_count: splitUnavailable ? null : classified.refused, contextual_count: splitUnavailable ? null : classified.contextual };
+        // Historical node counts do not identify the chronology classification used.
+        const layerKeys = new Set(layers.map((layer) => layer.key));
+        const hasRecords = STATIC_ATLAS_BOOTSTRAP.assets.some((row) => (
+          row.domain === 'nodes' && layerKeys.has(row.layer_key)
+          && staticAtlasNonnegativeInteger(row.record_count, `${row.asset_key} record count`) > 0
+        ));
+        if (hasRecords) return { status: 'unavailable', count: null, split_status: 'unavailable', absent_count: null, refused_count: null, contextual_count: null };
+        return { status: 'available', count: 0, split_status: 'available', absent_count: 0, refused_count: 0, contextual_count: 0 };
       }
       function sourceChronologyUntimedExclusion(layer) {
         if (!layer || !sourceChronologyLayerIsValid(layer)) return { status: 'unavailable', count: null, split_status: 'unavailable' };
@@ -4839,12 +4809,11 @@ __URL_STATE_CONTROLLER__
         return countryKeys.some((country) => neighborCountries.has(country));
       }
       function staticAtlasTimeNeeded(row, layer) {
-        if (!layer.applies_time_filter || !TIME_HAS_DATA) return true;
+        if (!layer.applies_time_filter || !TIME_HAS_DATA || layer.semantic_role !== 'source_chronology_context') return true;
         const allRecordsAreUntimed = staticAtlasNonnegativeInteger(row.untimed_record_count, `${row.asset_key} untimed record count`) === staticAtlasNonnegativeInteger(row.record_count, `${row.asset_key} record count`);
         if (timeFilterUsesFullExtent()) {
-          return layer.semantic_role !== 'source_chronology_context' || !allRecordsAreUntimed;
+          return !allRecordsAreUntimed;
         }
-        if (layer.semantic_role !== 'source_chronology_context' && (row.contextual_chronology_record_count == null || Number(row.contextual_chronology_record_count) > 0)) return true;
         if (allRecordsAreUntimed) return false;
         if (row.time_min_bp === null || row.time_max_bp === null) return true;
         return Number(row.time_max_bp) >= timeStartBp && Number(row.time_min_bp) <= timeWindowEndBp();
