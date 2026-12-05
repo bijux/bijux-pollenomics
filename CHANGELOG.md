@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#755](https://github.com/bijux/bijux-pollenomics/pull/755) — LandClim interval reader claims
+
+Align public reader counts with the current normalized site interval evidence.
+
 ### [#753](https://github.com/bijux/bijux-pollenomics/pull/753) — Test shard outcomes
 
 Require recorded passing test phases for required shard attestation.

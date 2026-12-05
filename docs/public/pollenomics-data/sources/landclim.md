@@ -21,8 +21,8 @@ The current governed summary records:
 | Surface | Count | Meaning |
 | --- | ---: | --- |
 | normalized site sequences | 490 | pollen-context points retained after family-specific normalization |
-| sequences with numeric BP intervals | 368 | records eligible for bounded temporal comparison at site-sequence level |
-| sequences with refused BP intervals | 122 | 112 negative-BP and 10 partial source intervals retained without canonical numeric bounds |
+| sequences with numeric BP intervals | 314 | records eligible for bounded temporal comparison at site-sequence level |
+| sequences without numeric BP intervals | 176 | 54 unresolved Marquer sequences, plus 112 negative-BP and 10 partial source intervals refused without canonical numeric bounds |
 | aggregate REVEALS grid cells | 77 | discovery summaries across the captured reconstruction windows |
 | temporal REVEALS grid features | 2,515 | dataset-specific cell and modeled time-window combinations |
 | distinct modeled windows | 25 | explicit windows from `0–100 BP` through `11200–11700 BP` |
@@ -135,9 +135,10 @@ that workbook currently refuses grid 17's coordinate support on both the
 previous and corrected owner; this census is not a complete output replay.
 Existing published features remain historical until a governed rebuild.
 
-The ten sequences without numeric intervals remain spatial pollen context.
-They are not assigned synthetic dates to make the family appear uniformly
-time-resolved.
+The 176 sequences without numeric intervals remain spatial pollen context.
+They include 54 Marquer sequences whose site metadata do not report numeric
+bounds and 122 sequences with refused negative or partial intervals. They are
+not assigned synthetic dates to make the family appear uniformly time-resolved.
 
 ## Read A LandClim Member
 
