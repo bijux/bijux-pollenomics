@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict
 import math
 from typing import Any
@@ -48,6 +49,9 @@ def predict(
     geometry: dict[str, Any],
     homogeneous: dict[str, list[float]],
     ppe: list[float],
+    *,
+    forward_model: Callable[..., Any] = forward_deposition,
+    structured_refusals: bool = False,
 ) -> dict[str, Any]:
     """The complete prediction boundary has no argument for target outcomes."""
     require(
@@ -94,7 +98,7 @@ def predict(
         centre_cover = [
             math.fsum(weights[s] * covers[s][i] for s in range(2)) for i in range(2)
         ]
-        centre = forward_deposition(
+        centre = forward_model(
             centre_cover, [0.0, 0.0], [target_k], [1.0], ppe
         ).pollen_fraction.tolist()
         families[FAMILIES[1]] = {
@@ -107,7 +111,7 @@ def predict(
         )
         weighted_factors = [t["primary"]["anchor_factors"] for t in geometry["taxa"]]
         deposition = [
-            forward_deposition(
+            forward_model(
                 covers[s],
                 [0.0, 0.0],
                 [[weighted_factors[i][s] for i in range(2)]],
@@ -133,13 +137,16 @@ def predict(
         }
     except (ValueError, ArithmeticError) as error:
         for family in FAMILIES[1:]:
-            families.setdefault(
-                family,
-                {
-                    "status": "refused_prediction",
-                    "reason": f"{type(error).__name__}: {error}",
-                },
-            )
+            refusal = {
+                "status": "refused_prediction",
+                "reason": f"{type(error).__name__}: {error}",
+            }
+            if structured_refusals:
+                code = getattr(error, "reason_code", "prediction_refused")
+                refusal["reason_code"] = (
+                    code if type(code) is str and code else "prediction_refused"
+                )
+            families.setdefault(family, refusal)
     return {
         "context_id": f"{target.core}:{target.window[0]}:{target.window[1]}",
         "target": asdict(target),

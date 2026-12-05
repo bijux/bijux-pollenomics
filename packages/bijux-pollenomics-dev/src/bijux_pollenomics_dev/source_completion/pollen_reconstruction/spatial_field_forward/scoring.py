@@ -119,10 +119,27 @@ def summarize(scores: list[dict[str, Any]], core_ids: list[str]) -> dict[str, An
     return {"families": families, "pairwise": comparisons}
 
 
-def score_frozen(path: Path, observations: list[dict[str, Any]]) -> dict[str, Any]:
+def score_frozen(
+    path: Path,
+    observations: list[dict[str, Any]],
+    *,
+    expected_forward_profile: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Open persisted prediction bytes before receiving observed proportions."""
     body = path.read_bytes()
     packet = json.loads(body)
+    if expected_forward_profile is None:
+        require(
+            packet.get("schema_version") == "spatial-field-forward-predictions.v1"
+            and "forward_profile" not in packet,
+            "Legacy prediction schema or checked profile differs",
+        )
+    else:
+        require(
+            packet.get("schema_version") == "spatial-field-forward-predictions.v2"
+            and packet.get("forward_profile") == expected_forward_profile,
+            "Checked forward profile binding differs",
+        )
     identity = {
         "path": path.name,
         "bytes": len(body),
@@ -177,13 +194,21 @@ def score_frozen(path: Path, observations: list[dict[str, Any]]) -> dict[str, An
                 "observed_fraction": observed,
             }
             if prediction["status"] != "predicted":
-                scores.append(
-                    {
-                        **row,
-                        "status": "refused_prediction",
-                        "reason": prediction["reason"],
-                    }
-                )
+                refusal = {
+                    **row,
+                    "status": "refused_prediction",
+                    "reason": prediction["reason"],
+                }
+                if expected_forward_profile is not None:
+                    code = prediction.get("reason_code")
+                    require(
+                        prediction["status"] == "refused_prediction"
+                        and type(code) is str
+                        and bool(code),
+                        "Checked prediction refusal code differs",
+                    )
+                    refusal["reason_code"] = code
+                scores.append(refusal)
                 continue
             predicted = prediction["pollen_fraction"]
             scores.append(
