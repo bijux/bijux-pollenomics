@@ -10,10 +10,8 @@ import pytest
 from bijux_pollenomics.collection.sources.boundaries.review.loaders.landclim import (
     _load_landclim_points,
 )
-
 from tests.support.geography import SWEDEN_BOUNDARIES
 from tests.support.workbooks import write_xlsx
-
 
 SOURCES = {
     "900966": ("marquer_2017_reveals_taxa_grid_cells.xlsx", "Metadata:Example"),

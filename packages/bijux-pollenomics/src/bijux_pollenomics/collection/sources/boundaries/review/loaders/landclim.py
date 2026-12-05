@@ -11,8 +11,8 @@ from zipfile import BadZipFile
 from ......config import NORDIC_BBOX
 from ......core.geospatial.geojson import feature_list
 from ......core.text import clean_optional_text
-from .....intake.workbooks import read_xlsx_sheet_rows
 from .....contracts.models import ContextPointRecord
+from .....intake.workbooks import read_xlsx_sheet_rows
 from ....landclim.sites import (
     landclim_i_site_records,
     landclim_ii_site_records,
@@ -24,7 +24,6 @@ from ...store import load_repository_country_boundaries
 from ..models import JsonObject, PointEvidence
 from ..serialization import _optional_text, _read_json_object, _required_text
 from .records import _artifact_records, _lineage, _point_feature
-
 
 _DATASET_SOURCES = {
     "900966": ("marquer_2017_reveals_taxa_grid_cells.xlsx", "Metadata"),
