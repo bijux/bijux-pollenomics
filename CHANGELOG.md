@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#745](https://github.com/bijux/bijux-pollenomics/pull/745) — REVEALS pollen conversion
+
+Refuse detectable nonzero pollen values that underflow to zero during REVEALS input conversion.
+
 ### [#744](https://github.com/bijux/bijux-pollenomics/pull/744) — Neotoma chronology identity
 
 Refuse chronology and control identifiers whose native JSON numeric values lose identity during float conversion.

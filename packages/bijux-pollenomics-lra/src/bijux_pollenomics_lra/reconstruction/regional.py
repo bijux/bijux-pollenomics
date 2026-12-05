@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 import warnings
 
@@ -19,6 +21,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     _float_array,
+    finite_number,
     frame,
     integer,
     matrix,
@@ -31,6 +34,62 @@ from bijux_pollenomics_lra.reconstruction.draws import rmultinom_reveals, rnorm_
 PPEFunction = Callable[[int, np.ndarray, np.ndarray], np.ndarray]
 
 PollenFunction = Callable[..., np.ndarray]
+
+
+def _pollen_float_array(value: object, *, skip_first: bool = False) -> np.ndarray:
+    """Refuse detectable source pollen values lost to binary64 zero.
+
+    Opaque custom numeric objects and already-rounded arrays cannot establish
+    their original values and retain their prior conversion behavior.
+    """
+    converted = _float_array(value, "pollen")
+    if type(value) not in (list, tuple, np.ndarray, pd.Series, pd.DataFrame):
+        return converted
+    if (
+        type(value) is np.ndarray
+        and value.dtype.kind in "fiu"
+        and value.dtype.itemsize <= 8
+    ):
+        return converted
+    flattened = converted.reshape(-1)
+    if not np.any(flattened[1:] == 0 if skip_first else flattened == 0):
+        return converted
+    for index, item in enumerate(_pollen_source_values(value)):
+        if skip_first and index == 0:
+            continue
+        if (
+            isinstance(item, (str, bytes, Decimal, Fraction, np.floating))
+            and (
+                type(item) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction)
+                or isinstance(item, np.floating)
+                and type(item) is item.dtype.type
+            )
+            and float(item) == 0
+        ):
+            finite_number(item, "pollen")
+    return converted
+
+
+def _pollen_source_values(value: object) -> Iterator[object]:
+    """Inspect ordinary containers without repeating opaque conversion protocols."""
+    pending: list[Iterator[object]] = [iter((value,))]
+    while pending:
+        try:
+            item = next(pending[-1])
+        except StopIteration:
+            pending.pop()
+            continue
+        if isinstance(item, (list, tuple)) and type(item) in (list, tuple):
+            pending.append(iter(item))
+        elif isinstance(item, np.ndarray) and type(item) is np.ndarray:
+            pending.append(iter(item.flat))
+        elif isinstance(item, (pd.Series, pd.DataFrame)) and type(item) in (
+            pd.Series,
+            pd.DataFrame,
+        ):
+            pending.append(iter(item.to_numpy(dtype=object).flat))
+        else:
+            yield item
 
 
 def _reveals_percentages(
@@ -85,7 +144,7 @@ def reveals_cover(
     round_digits: int | None = 3,
 ) -> np.ndarray:
     """Evaluate REVEALS equation B1 for one pollen/PPE realization."""
-    pollen_values = vector(pollen, "pollen", nonnegative=True)
+    pollen_values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     ppe_values = vector(ppe, "ppe", nonnegative=True)
     deposition_values = vector(
         _float_array(deposition, "deposition").reshape(-1),
@@ -172,7 +231,7 @@ def REVEALS(
     """
     n = integer(n, "n")
     generator = rng_from(rng)
-    row = _float_array(pollen, "pollen").reshape(-1)
+    row = _pollen_float_array(pollen, skip_first=True).reshape(-1)
     if len(row) < 2 or not np.isfinite(row).all():
         raise ValidationError(
             "pollen must be a finite coordinate followed by taxon counts"
@@ -198,7 +257,7 @@ def REVEALS(
         else np.empty(expected_shape, dtype=float)
     )
     sampled_pollen = (
-        _float_array(pollen_draws, "pollen_draws")
+        _pollen_float_array(pollen_draws)
         if pollen_draws is not None
         else np.empty(expected_shape, dtype=float)
     )
@@ -230,9 +289,7 @@ def REVEALS(
 
         if pollen_draws is None and pollenfun is not None:
             pollen_values = vector(
-                _float_array(pollenfun(n=1, pollen=counts.copy()), "pollen").reshape(
-                    -1
-                ),
+                _pollen_float_array(pollenfun(n=1, pollen=counts.copy())).reshape(-1),
                 "pollen",
                 nonnegative=True,
             )
@@ -301,6 +358,7 @@ def checkREVEALS(
             reason_code="unsupported_source_taxon_dimensions",
         )
     _float_array(pollen_table, "pollen")
+    _pollen_float_array(pollen_table.iloc[:, 1:])
     try:
         numeric = pollen_table.apply(pd.to_numeric, errors="raise").to_numpy(float)
     except (TypeError, ValueError, OverflowError) as exc:
@@ -407,9 +465,7 @@ def _reconstruct_frame(
 
     full_shape = (len(pollen_table), n, len(taxa))
     ppe_values = None if ppe_draws is None else _float_array(ppe_draws, "ppe_draws")
-    pollen_values = (
-        None if pollen_draws is None else _float_array(pollen_draws, "pollen_draws")
-    )
+    pollen_values = None if pollen_draws is None else _pollen_float_array(pollen_draws)
     if ppe_values is not None and ppe_values.shape != full_shape:
         raise ValidationError(f"ppe_draws must have shape {full_shape}")
     if pollen_values is not None and pollen_values.shape != full_shape:
