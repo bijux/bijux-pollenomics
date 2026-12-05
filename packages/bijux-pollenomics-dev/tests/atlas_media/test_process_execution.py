@@ -18,6 +18,130 @@ import pytest
 from bijux_pollenomics_dev.ci.atlas_media import AtlasMediaError, process_execution
 
 
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process-group contract")
+def test_group_signal_permission_denied_then_group_disappears(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class ExitedLeader:
+        pid = 123456
+        returncode = 0
+
+        async def wait(self) -> int:
+            return 0
+
+    calls: list[int] = []
+
+    def signal_group(pid: int, sig: int) -> None:
+        calls.append(sig)
+        if sig == signal.SIGTERM:
+            return
+        if sig == signal.SIGKILL or calls.count(0) <= 3:
+            raise PermissionError("transient permission denial")
+        raise ProcessLookupError("group disappeared")
+
+    monkeypatch.setattr(os, "killpg", signal_group)
+    result = asyncio.run(
+        process_execution._terminate_async_process_tree(
+            ExitedLeader(), grace_seconds=0.2
+        )
+    )
+    assert result == "process_group_exited"
+    assert calls == [signal.SIGTERM, 0, signal.SIGKILL, 0, 0, 0]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process-group contract")
+@pytest.mark.parametrize("deny_term", [False, True])
+def test_persistent_group_permission_denial_reports_bounded_error(
+    monkeypatch: pytest.MonkeyPatch, deny_term: bool
+) -> None:
+    class ExitedLeader:
+        pid = 123456
+        returncode = 0
+
+        async def wait(self) -> int:
+            return 0
+
+    def signal_group(pid: int, sig: int) -> None:
+        if deny_term or sig != signal.SIGTERM:
+            raise PermissionError("persistent permission denial")
+
+    monkeypatch.setattr(os, "killpg", signal_group)
+    started = time.monotonic()
+    with pytest.raises(process_execution.BoundedProcessError, match="process group"):
+        asyncio.run(
+            process_execution._terminate_async_process_tree(
+                ExitedLeader(), grace_seconds=0.06
+            )
+        )
+    assert time.monotonic() - started < 1
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS process-group behavior")
+@pytest.mark.parametrize("_attempt", range(5))
+def test_macos_exited_leader_with_inherited_pipe_terminates_cleanly(
+    tmp_path: Path, _attempt: int
+) -> None:
+    completed = process_execution.run_bounded_argv(
+        (
+            sys.executable,
+            "-c",
+            "import subprocess,sys;subprocess.Popen([sys.executable,'-c','import time; time.sleep(60)'])",
+        ),
+        cwd=tmp_path,
+        timeout_seconds=0.3,
+    )
+    assert completed.timed_out is True
+    assert completed.termination in {
+        "terminated_process_group",
+        "killed_process_group",
+        "process_group_exited",
+    }
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process-group contract")
+def test_cancellation_does_not_hide_cleanup_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    terminate = process_execution._terminate_async_process_tree
+    started = asyncio.Event()
+
+    async def fail_after_cleanup(process, *, grace_seconds):
+        await terminate(process, grace_seconds=grace_seconds)
+        raise process_execution.BoundedProcessError(
+            "process group cleanup not verified"
+        )
+
+    spawn = asyncio.create_subprocess_exec
+
+    async def announce_spawn(*args, **kwargs):
+        process = await spawn(*args, **kwargs)
+        started.set()
+        return process
+
+    monkeypatch.setattr(
+        process_execution, "_terminate_async_process_tree", fail_after_cleanup
+    )
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", announce_spawn)
+
+    async def run_and_cancel() -> None:
+        task = asyncio.create_task(
+            process_execution._run_bounded_argv(
+                (sys.executable, "-c", "import time;time.sleep(60)"),
+                cwd=tmp_path,
+                timeout_seconds=5,
+                max_output_bytes=1024,
+            )
+        )
+        await asyncio.wait_for(started.wait(), timeout=5)
+        task.cancel()
+        with pytest.raises(
+            process_execution.BoundedProcessError, match="cleanup not verified"
+        ):
+            await task
+
+    asyncio.run(run_and_cancel())
+
+
 def test_bounded_argv_resolves_executable_and_captures_bytes(tmp_path: Path) -> None:
     completed = process_execution.run_bounded_argv(
         (sys.executable, "-c", "import sys;sys.stdout.buffer.write(b'bounded')"),

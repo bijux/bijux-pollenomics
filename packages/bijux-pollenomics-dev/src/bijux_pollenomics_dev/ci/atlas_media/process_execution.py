@@ -195,8 +195,12 @@ async def _capture_output(
 async def _terminate_async_process_tree(
     process: asyncio.subprocess.Process, *, grace_seconds: float
 ) -> str:
+    term_sent = False
+    group_exit_checked = False
     if os.name == "posix":
-        _signal_process_group(process.pid, signal.SIGTERM)
+        # Permission denial does not prove either liveness or termination.
+        with suppress(PermissionError):
+            term_sent = _signal_process_group(process.pid, signal.SIGTERM)
     elif process.returncode is None:
         with suppress(ProcessLookupError):
             process.terminate()
@@ -205,18 +209,32 @@ async def _terminate_async_process_tree(
     group_survived_term = os.name == "posix" and _process_group_exists(process.pid)
     if process.returncode is None or group_survived_term:
         if os.name == "posix":
-            _signal_process_group(process.pid, signal.SIGKILL)
+            try:
+                kill_sent = _signal_process_group(process.pid, signal.SIGKILL)
+            except PermissionError:
+                await _require_process_group_exit(
+                    process.pid, timeout_seconds=grace_seconds
+                )
+                group_exit_checked = True
+                kill_sent = False
+            termination = (
+                "killed_process_group" if kill_sent else "process_group_exited"
+            )
         else:
             with suppress(ProcessLookupError):
                 process.kill()
-        termination = "killed_process_group"
+            termination = "killed_process_group"
     else:
-        termination = "terminated_process_group"
+        termination = (
+            "terminated_process_group"
+            if term_sent or os.name != "posix"
+            else "process_group_exited"
+        )
     try:
         await asyncio.wait_for(process.wait(), timeout=grace_seconds)
     except TimeoutError as error:
         raise BoundedProcessError("timed-out process could not be reaped") from error
-    if os.name == "posix":
+    if os.name == "posix" and not group_exit_checked:
         await _require_process_group_exit(process.pid, timeout_seconds=grace_seconds)
     return termination
 
@@ -294,11 +312,12 @@ def _run_logged(
         )
 
 
-def _signal_process_group(process_group: int, requested_signal: signal.Signals) -> None:
+def _signal_process_group(process_group: int, requested_signal: signal.Signals) -> bool:
     try:
         os.killpg(process_group, requested_signal)
     except ProcessLookupError:
-        return
+        return False
+    return True
 
 
 def _process_group_exists(process_group: int) -> bool:
