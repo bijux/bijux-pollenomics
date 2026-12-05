@@ -284,14 +284,26 @@ def validated_maintained_report_sources(
         role_paths[role].extend(paths)
         role_owners[role][owner["owner_id"]] = paths
 
+    changed_roles: list[str] = []
     for role, (expected_count, expected_digest) in MAINTAINED_ROLE_PATHS.items():
         paths = sorted(role_paths[role])
+        actual_digest = canonical_json_sha256(paths)
+        ownership_count = ownership.role_counts.get(role)
         if (
             len(paths) != expected_count
-            or canonical_json_sha256(paths) != expected_digest
-            or ownership.role_counts.get(role) != expected_count
+            or actual_digest != expected_digest
+            or ownership_count != expected_count
         ):
-            raise ReportRebuildError(f"reviewed {role} path set changed")
+            changed_roles.append(
+                f"reviewed {role} path set changed "
+                f"(expected_count={expected_count}, actual_count={len(paths)}, "
+                f"ownership_count={ownership_count}, expected_digest={expected_digest}, "
+                f"actual_digest={actual_digest})"
+            )
+    if changed_roles:
+        raise ReportRebuildError("; ".join(changed_roles))
+    for role in MAINTAINED_ROLE_PATHS:
+        paths = role_paths[role]
         if any(Path(path).suffix not in SOURCE_FORMATS[role] for path in paths):
             raise ReportRebuildError(f"unsupported {role} source format")
 

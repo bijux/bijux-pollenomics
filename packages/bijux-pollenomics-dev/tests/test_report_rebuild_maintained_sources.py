@@ -406,3 +406,27 @@ def test_reviewed_source_path_sets_match_the_current_repository() -> None:
         )
         assert len(paths) == count, role
         assert canonical_json_sha256(paths) == digest, role
+
+
+def test_all_changed_role_sets_are_reported_before_capture_validation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _ = _fixture(tmp_path, monkeypatch)
+    reviewed = dict(sources.MAINTAINED_ROLE_PATHS)
+    reviewed["maintained_editorial"] = (2, "0" * 64)
+    reviewed["maintained_configuration"] = (1, "0" * 64)
+    monkeypatch.setattr(sources, "MAINTAINED_ROLE_PATHS", reviewed)
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail("capture validation must not run for unreviewed role sets")
+
+    monkeypatch.setattr(sources, "validated_swedish_static_basin_captures", forbidden)
+    with pytest.raises(ReportRebuildError) as caught:
+        _validate(root)
+    message = str(caught.value)
+    assert "reviewed maintained_editorial path set changed" in message
+    assert "reviewed maintained_configuration path set changed" in message
+    assert "expected_count=2" in message
+    assert "actual_count=1" in message
+    assert "expected_digest=" in message
+    assert "actual_digest=" in message
