@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#773](https://github.com/bijux/bijux-pollenomics/pull/773) — Homogeneous regional input precision
+
+Refuse detectable regional deposition support lost during conversion.
+
 ### [#772](https://github.com/bijux/bijux-pollenomics/pull/772) — Observation fraction boundaries
 
 Refuse detectable observation fractions lost at binary64 boundaries.
