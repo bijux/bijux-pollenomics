@@ -1,6 +1,7 @@
 """Model conflicts and source chronology quality diagnostics."""
 
 from copy import deepcopy
+from typing import Any, cast
 
 import pytest
 
@@ -16,7 +17,7 @@ from .quality_source import source
 
 
 def test_generated_model_conflict_cannot_select_one_reliable_bound() -> None:
-    source_row = download_row(201)
+    source_row = cast(dict[str, Any], download_row(201))
     chronologies = source_row["site"]["collectionunit"]["chronologies"]
     first = chronologies[0]
     first["chronology"]["chronology"]["agerange"] = {
@@ -35,8 +36,11 @@ def test_generated_model_conflict_cannot_select_one_reliable_bound() -> None:
         models = candidate["site"]["collectionunit"]["chronologies"]
         if reverse:
             models[:2] = models[1::-1]
-        snapshot = build_neotoma_relational_snapshot(
-            [candidate], source_snapshot_id="sha256:fixture", build_id="fixture"
+        snapshot = cast(
+            dict[str, Any],
+            build_neotoma_relational_snapshot(
+                [candidate], source_snapshot_id="sha256:fixture", build_id="fixture"
+            ),
         )
         assert (
             sum(
@@ -127,7 +131,7 @@ def test_model_conflicts_affect_only_supported_quality_fields(change: str) -> No
         other["source_payload"]["chronology"]["modelagetype"] = "Radiocarbon years BP"
     elif change == "owner":
         other["collection_unit_id"] = "core:foreign"
-    variants = [model, other]
+    variants: list[Any] = [model, other]
     if change == "malformed":
         variants = [model, None]
     elif change == "incomplete":
