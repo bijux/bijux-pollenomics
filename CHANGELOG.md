@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#756](https://github.com/bijux/bijux-pollenomics/pull/756) — HYDE coverage fixture
+
+Restore the independent boundary receipt in HYDE no-inference tests.
+
 ### [#755](https://github.com/bijux/bijux-pollenomics/pull/755) — LandClim interval reader claims
 
 Align public reader counts with the current normalized site interval evidence.
