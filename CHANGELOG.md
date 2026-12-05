@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#736](https://github.com/bijux/bijux-pollenomics/pull/736) — Relative import topology
+
+Detect module-less relative imports that escape a package root in topology audits.
+
 ### [#735](https://github.com/bijux/bijux-pollenomics/pull/735) — Marquer site chronology
 
 Keep Marquer site timing unresolved where the retained metadata does not report sequence bounds.
