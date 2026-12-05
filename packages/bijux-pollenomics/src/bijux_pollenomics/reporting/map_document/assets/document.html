@@ -6618,6 +6618,7 @@ __URL_STATE_CONTROLLER__
         const exportSchema = feature.schema_version;
         const reservedExport = typeof exportSchema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>exportSchema.startsWith(prefix));
         const sequenceCoverage = isSequenceCoverageContext(feature);
+        if (sequenceCoverage && [feature.time_start_bp, feature.time_end_bp, feature.time_mean_bp, feature.time_year_bp, semantics.time_start_bp, semantics.time_end_bp].some(value => typeof value === 'number' && value > Number.MAX_SAFE_INTEGER)) return {status:'refused',window:null};
         const hasSampleChronologies = Object.prototype.hasOwnProperty.call(feature,'sample_chronologies');
         if (hasSampleChronologies && feature.chronology_role !== 'locality_sample_coverage_hull') return {status:'refused',window:null};
         const ownedLocality = hasSampleChronologies && feature.chronology_role === 'locality_sample_coverage_hull' && (!reservedExport || exportSchema === 'adna-locality-summary-export.v2');

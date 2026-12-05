@@ -79,6 +79,28 @@ def feature_temporal_admission(
         and feature.get("chronology_role") == "locality_sample_coverage_hull"
         and exported_semantics is None
     )
+    # JSON numbers above the safe integer boundary cannot retain source identity in browsers.
+    if (
+        isinstance(temporal_semantics, Mapping)
+        and temporal_semantics.get("evidence_class") == "pollen_site_sequence_coverage"
+        and not is_public_chronology_export(feature)
+        and "sample_chronology" not in feature
+        and "sample_chronologies" not in feature
+        and any(
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and value > 2**53 - 1
+            for value in (
+                feature.get("time_start_bp"),
+                feature.get("time_end_bp"),
+                feature.get("time_mean_bp"),
+                feature.get("time_year_bp"),
+                temporal_semantics.get("time_start_bp"),
+                temporal_semantics.get("time_end_bp"),
+            )
+        )
+    ):
+        return ("refused", None)
     if "sample_chronologies" in feature and (
         feature.get("chronology_role") != "locality_sample_coverage_hull"
     ):
