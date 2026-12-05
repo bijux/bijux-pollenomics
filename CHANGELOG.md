@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#747](https://github.com/bijux/bijux-pollenomics/pull/747) — Neotoma chronology bounds
 
-Refuse native model bounds when distinct endpoints collapse during decoding.
+Refuse recognized model bounds that underflow to zero or whose distinct endpoints collapse during decoding.
 
 ### [#746](https://github.com/bijux/bijux-pollenomics/pull/746) — Neotoma archive sample ages
 
