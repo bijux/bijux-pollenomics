@@ -48,19 +48,28 @@ def _probabilities(values: Mapping[str, float]) -> tuple[tuple[str, ...], np.nda
 
     One to 128 finite numeric fractions must each lie in [0, 1] and their sum
     must be within 1e-12 of one. Percentages and boolean values are refused.
+    Exact Fraction and native NumPy floating inputs cannot cross or collapse
+    a zero/one boundary in binary64; opaque Real subclasses are converted once
+    without a source-precision claim.
     """
     if not isinstance(values, Mapping) or not 1 <= len(values) <= 128:
         raise ValidationError("Require 1–128 explicitly named pollen fractions")
     if any(not isinstance(k, str) or not k or k != k.strip() for k in values):
         raise ValidationError("Taxa require exact nonempty string identities")
     taxa = tuple(sorted(values))
+    source = [values[k] for k in taxa]
     if any(
-        isinstance(values[k], (bool, np.bool_)) or not isinstance(values[k], Real)
-        for k in taxa
+        isinstance(value, (bool, np.bool_)) or not isinstance(value, Real)
+        for value in source
     ):
         raise ValidationError("Fractions require numeric scalars, excluding booleans")
+    # Known scalar types can be checked without converting an opaque Real twice.
+    inspectable_types = (Fraction, np.float16, np.float32, np.float64, np.longdouble)
+    for value in source:
+        if type(value) in inspectable_types and (value < 0 or value > 1):
+            raise ValidationError("Pollen fractions must lie between zero and one")
     try:
-        probabilities = np.asarray([values[k] for k in taxa], dtype=float)
+        probabilities = np.asarray(source, dtype=float)
     except (ValueError, TypeError, OverflowError) as exc:
         raise ValidationError(
             "Pollen fractions must be finite bounded numbers"
@@ -71,6 +80,16 @@ def _probabilities(values: Mapping[str, float]) -> tuple[tuple[str, ...], np.nda
         or np.any(probabilities > 1)
     ):
         raise ValidationError("Pollen fractions must lie between zero and one")
+    if any(
+        type(value) in inspectable_types and value != 0 and converted == 0
+        for value, converted in zip(source, probabilities, strict=True)
+    ):
+        raise ValidationError("Nonzero pollen fraction rounded to zero")
+    if any(
+        type(value) in inspectable_types and value != 1 and converted == 1
+        for value, converted in zip(source, probabilities, strict=True)
+    ):
+        raise ValidationError("Pollen fraction rounded to one")
     if abs(fsum(probabilities) - 1) > 1e-12:
         raise ValidationError("Pollen fractions must close to one, not percentages")
     return taxa, probabilities
