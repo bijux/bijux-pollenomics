@@ -388,6 +388,13 @@ def checkREVEALS(
             reason_code="unsupported_source_taxon_dimensions",
         )
     _float_array(pollen_table, "pollen")
+    for coordinate in _pollen_source_values(pollen_table.iloc[:, 0]):
+        if (
+            type(coordinate) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction)
+            or isinstance(coordinate, np.floating)
+            and type(coordinate) is coordinate.dtype.type
+        ):
+            finite_number(coordinate, "pollen coordinate")
     _pollen_float_array(pollen_table.iloc[:, 1:])
     try:
         numeric = pollen_table.apply(pd.to_numeric, errors="raise").to_numpy(float)

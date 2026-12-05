@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#770](https://github.com/bijux/bijux-pollenomics/pull/770) — REVEALS sample coordinates
+
+Refuse detectable coordinate values lost to zero in REVEALSinR inputs.
+
 ### [#769](https://github.com/bijux/bijux-pollenomics/pull/769) — Neotoma sample depth conflicts
 
 Withhold depth-dependent quality conclusions for conflicting sample variants.
