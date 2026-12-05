@@ -106,3 +106,24 @@ def test_owner_command_records_unavailable_execution_without_invented_exit(
     assert receipt["error"] == "unavailable executable"
     assert "stdout" not in receipt
     assert not (tmp_path / "producer.stdout.log").exists()
+
+
+def test_owner_output_overflow_stops_producer_and_records_refusal(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "continued"
+    command = (
+        sys.executable,
+        "-c",
+        "import os,time;from pathlib import Path;"
+        "os.write(1,b'x'*(1024*1024+1));time.sleep(0.5);"
+        f"Path({str(marker)!r}).touch()",
+    )
+    with pytest.raises(ReportRebuildError, match="executed safely"):
+        _run(tmp_path, command)
+    receipt = json.loads((tmp_path / "producer-execution.json").read_text())
+    assert receipt["status"] == "execution_error"
+    assert receipt["exit_code"] is None
+    assert "stdout exceeded" in receipt["error"]
+    assert not marker.exists()
+    assert not (tmp_path / "producer.stdout.log").exists()

@@ -9,6 +9,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import venv
 
@@ -55,6 +56,110 @@ def test_bounded_argv_rejects_output_over_configured_limit(tmp_path: Path) -> No
             timeout_seconds=5,
             max_output_bytes=4,
         )
+
+
+@pytest.mark.parametrize("limit", [0, -1, 1.5, True])
+def test_output_byte_limit_must_be_a_positive_integer_before_spawn(
+    tmp_path: Path, limit: object
+) -> None:
+    marker = tmp_path / "spawned"
+    with pytest.raises(process_execution.BoundedProcessError, match="max_output_bytes"):
+        process_execution.run_bounded_argv(
+            (
+                sys.executable,
+                "-c",
+                f"from pathlib import Path;Path({str(marker)!r}).touch()",
+            ),
+            cwd=tmp_path,
+            timeout_seconds=3,
+            max_output_bytes=limit,  # type: ignore[arg-type]
+        )
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_output_limit_stops_running_producer_before_following_work(
+    tmp_path: Path, stream: str
+) -> None:
+    marker = tmp_path / "continued"
+    command = (
+        sys.executable,
+        "-c",
+        "import sys,time;from pathlib import Path;"
+        f"stream=sys.{stream}.buffer;"
+        "stream.write(b'x'*8192);stream.flush();time.sleep(0.5);"
+        f"Path({str(marker)!r}).write_text('continued')",
+    )
+    with pytest.raises(
+        process_execution.BoundedProcessError, match=f"{stream} exceeded"
+    ):
+        process_execution.run_bounded_argv(
+            command, cwd=tmp_path, timeout_seconds=3, max_output_bytes=1024
+        )
+    assert not marker.exists()
+
+
+def test_output_capture_does_not_create_temporary_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unexpected_tempfile(*args: object, **kwargs: object) -> None:
+        raise AssertionError("diagnostic capture must not create temporary files")
+
+    monkeypatch.setattr(tempfile, "TemporaryFile", unexpected_tempfile)
+    completed = process_execution.run_bounded_argv(
+        (sys.executable, "-c", "print('ok')"), cwd=tmp_path, timeout_seconds=3
+    )
+    assert completed.stdout == b"ok\n"
+
+
+def test_stdout_and_stderr_are_drained_concurrently(tmp_path: Path) -> None:
+    code = (
+        "import os,threading;"
+        "a=threading.Thread(target=lambda:os.write(1,b'a'*262144));"
+        "b=threading.Thread(target=lambda:os.write(2,b'b'*262144));"
+        "a.start();b.start();a.join();b.join()"
+    )
+    completed = process_execution.run_bounded_argv(
+        (sys.executable, "-c", code),
+        cwd=tmp_path,
+        timeout_seconds=5,
+        max_output_bytes=262144,
+    )
+    assert completed.stdout == b"a" * 262144
+    assert completed.stderr == b"b" * 262144
+    assert not completed.timed_out
+
+
+def test_continuous_output_is_refused_before_timeout(tmp_path: Path) -> None:
+    start = time.monotonic()
+    with pytest.raises(process_execution.BoundedProcessError, match="stdout exceeded"):
+        process_execution.run_bounded_argv(
+            (
+                sys.executable,
+                "-c",
+                "import os,time\nwhile True:\n os.write(1,b'x'*1024)\n time.sleep(.01)",
+            ),
+            cwd=tmp_path,
+            timeout_seconds=5,
+            max_output_bytes=4096,
+        )
+    assert time.monotonic() - start < 3
+
+
+def test_timeout_keeps_output_already_written(tmp_path: Path) -> None:
+    completed = process_execution.run_bounded_argv(
+        (
+            sys.executable,
+            "-c",
+            "import os,time;os.write(1,b'partial-out');os.write(2,b'partial-err');time.sleep(10)",
+        ),
+        cwd=tmp_path,
+        timeout_seconds=0.3,
+        max_output_bytes=4096,
+    )
+    assert completed.timed_out
+    assert completed.stdout == b"partial-out"
+    assert completed.stderr == b"partial-err"
 
 
 def test_logged_command_timeout_is_bounded_and_receipted(tmp_path: Path) -> None:
@@ -207,6 +312,67 @@ def test_timeout_kills_term_resistant_descendant_holding_output_pipes(
     pid = ready_children[0][0]
     with pytest.raises(ProcessLookupError):
         os.kill(pid, 0)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process-group contract")
+def test_output_overflow_kills_term_resistant_descendant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listener, ready_children = _wait_for_descendant_before_termination(monkeypatch)
+    command = (
+        sys.executable,
+        "-c",
+        (
+            "import os,subprocess,sys,time;"
+            "subprocess.Popen([sys.executable,'-c',"
+            f"{_announcing_descendant(listener.getsockname()[1], resist_term=True)!r}]);"
+            "os.write(1,b'x'*8192);time.sleep(60)"
+        ),
+    )
+    with (
+        listener,
+        pytest.raises(process_execution.BoundedProcessError, match="stdout exceeded"),
+    ):
+        process_execution.run_bounded_argv(
+            command, cwd=tmp_path, timeout_seconds=3, max_output_bytes=1024
+        )
+    assert len(ready_children) == 1
+    with pytest.raises(ProcessLookupError):
+        os.kill(ready_children[0][0], 0)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process-group contract")
+def test_capture_error_terminates_descendant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listener, ready_children = _wait_for_descendant_before_termination(monkeypatch)
+
+    async def failed_capture(*args: object, **kwargs: object) -> None:
+        raise OSError("pipe read failed")
+
+    monkeypatch.setattr(process_execution, "_capture_output", failed_capture)
+    command = (
+        sys.executable,
+        "-c",
+        (
+            "import subprocess,sys,time;"
+            "subprocess.Popen([sys.executable,'-c',"
+            f"{_announcing_descendant(listener.getsockname()[1])!r}]);"
+            "time.sleep(60)"
+        ),
+    )
+    with (
+        listener,
+        pytest.raises(
+            process_execution.BoundedProcessError, match="output capture failed"
+        ),
+    ):
+        process_execution.run_bounded_argv(
+            command, cwd=tmp_path, timeout_seconds=3, max_output_bytes=1024
+        )
+    assert len(ready_children) == 1
+    with pytest.raises(ProcessLookupError):
+        os.kill(ready_children[0][0], 0)
 
 
 @pytest.mark.skipif(os.name != "posix", reason="Actual symlinked virtualenv contract")
