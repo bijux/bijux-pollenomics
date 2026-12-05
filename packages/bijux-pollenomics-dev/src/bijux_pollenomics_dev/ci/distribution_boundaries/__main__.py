@@ -18,6 +18,11 @@ def main() -> int:
             f"{item.kind}; requirement={item.requirement!r}; "
             f"marker={item.marker!r}; via={item.via_extra!r}; "
             f"activation_marker={item.activation_marker!r}"
+            + (
+                f"; activation_requirements={item.activation_requirements!r}"
+                if item.activation_requirements
+                else ""
+            )
         )
     return 1 if violations else 0
 

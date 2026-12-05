@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 import tomllib
 from typing import Any
 
 from packaging.requirements import InvalidRequirement, Requirement
-from packaging.utils import canonicalize_name
+from packaging.utils import NormalizedName, canonicalize_name
 
 from bijux_pollenomics.architecture.dependencies import distribution_role_edge_allowed
 from bijux_pollenomics.architecture.workspace_metadata import (
@@ -30,6 +32,85 @@ class DependencyViolation:
     marker: str
     via_extra: str = ""
     activation_marker: str = ""
+    activation_requirements: tuple[str, ...] = ()
+
+
+def _nested_extra_violations(
+    projects: Mapping[NormalizedName, dict[str, Any]],
+    owners: Mapping[NormalizedName, dict[str, Any]],
+    source_name: str,
+    first: Requirement,
+    first_extra: str,
+    first_child: Requirement,
+) -> list[DependencyViolation]:
+    """Keep one witness per extra and marker-presence state, without evaluating markers."""
+    source_role = owners[canonicalize_name(source_name)]["role"]
+    initial_name = canonicalize_name(first.name)
+    child_name = canonicalize_name(first_child.name)
+    first_group = f"{initial_name}[{first_extra}]"
+    seen = {(initial_name, first_extra, first.marker is not None)}
+    queue: deque[
+        tuple[NormalizedName, NormalizedName, tuple[str, ...], tuple[str, ...], bool]
+    ] = deque(
+        (
+            child_name,
+            canonicalize_name(extra),
+            (first_group,),
+            (str(first), str(first_child)),
+            first.marker is not None or first_child.marker is not None,
+        )
+        for extra in sorted(first_child.extras)
+    )
+    violations: list[DependencyViolation] = []
+    while queue:
+        name, extra, prefix, requirements, conditional_path = queue.popleft()
+        if (name, extra, conditional_path) in seen:
+            continue
+        seen.add((name, extra, conditional_path))
+        path = (*prefix, f"{name}[{extra}]")
+        optional = projects[name].get("optional-dependencies", {})
+        if not isinstance(optional, dict):
+            raise ValueError(f"invalid optional dependencies: {name}")
+        groups = {canonicalize_name(key): value for key, value in optional.items()}
+        if len(groups) != len(optional):
+            raise ValueError(f"duplicate normalized extra: {name}")
+        for requirement in _requirements(groups.get(extra, []), f"{name}[{extra}]"):
+            target_name = canonicalize_name(requirement.name)
+            target = owners.get(target_name)
+            if target is None:
+                continue
+            chain = (*requirements, str(requirement))
+            if not distribution_role_edge_allowed(source_role, target["role"]):
+                marker = (
+                    str(requirement.marker) if requirement.marker is not None else ""
+                )
+                conditional = conditional_path or requirement.marker is not None
+                violations.append(
+                    DependencyViolation(
+                        source_name,
+                        target_name,
+                        "forbidden_conditional_nested_extra_dependency"
+                        if conditional
+                        else "forbidden_nested_extra_dependency",
+                        str(requirement),
+                        marker,
+                        " -> ".join(path),
+                        str(first.marker) if first.marker is not None else "",
+                        chain,
+                    )
+                )
+                continue
+            queue.extend(
+                (
+                    target_name,
+                    canonicalize_name(child),
+                    path,
+                    chain,
+                    conditional_path or requirement.marker is not None,
+                )
+                for child in sorted(requirement.extras)
+            )
+    return violations
 
 
 def _requirements(values: object, path: str) -> list[Requirement]:
@@ -52,8 +133,9 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
     """Check potential hard and directly activated extra edges across workspace roles.
 
     Markers are reported as possible, not evaluated for satisfiability or the
-    current environment. Unknown extras, external transitive dependencies and
-    extras of transitive requirements are not resolved.
+    current environment. Nested first-party extras retain one witness for each
+    reachable extra and marker-presence state, not an enumeration of all paths.
+    Unknown extras and external transitive dependencies remain unresolved.
     """
     root = repository.absolute()
     raw = _physical(root / "pyproject.toml")
@@ -62,7 +144,7 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
     sources = {
         name: _physical(root / "packages" / name / "pyproject.toml") for name in members
     }
-    projects: dict[str, dict[str, Any]] = {
+    projects: dict[NormalizedName, dict[str, Any]] = {
         canonicalize_name(name): tomllib.loads(content.decode("utf-8"))["project"]
         for name, content in sources.items()
     }
@@ -134,6 +216,17 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
                                 else "",
                                 f"{target_name}[{extra_name}]",
                                 marker,
+                            )
+                        )
+                    elif activated is not None and extra_requirement.extras:
+                        violations.extend(
+                            _nested_extra_violations(
+                                projects,
+                                owners,
+                                source_name,
+                                requirement,
+                                extra_name,
+                                extra_requirement,
                             )
                         )
         required_roles = {"developer": {"host", "engine"}, "alias": {"host"}}.get(

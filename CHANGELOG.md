@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#743](https://github.com/bijux/bijux-pollenomics/pull/743) — Nested workspace extra dependencies
+
+Detect forbidden first-party dependency paths through activated workspace extras.
+
 ### [#742](https://github.com/bijux/bijux-pollenomics/pull/742) — Report owner diagnostics
 
 Bound subprocess diagnostic capture while report owners run and report cleanup failures explicitly.
