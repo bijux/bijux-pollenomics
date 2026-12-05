@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#763](https://github.com/bijux/bijux-pollenomics/pull/763) — Neotoma sample identity
+
+Refuse detectable precision loss in native Neotoma sample identifiers.
+
 ### [#762](https://github.com/bijux/bijux-pollenomics/pull/762) — LOVE pollen input precision
 
 Refuse detectable pollen support lost during LOVE input conversion.
