@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#767](https://github.com/bijux/bijux-pollenomics/pull/767) — Neotoma reader evidence
+
+Correct site temporal and taxon-count descriptions to match retained evidence.
+
 ### [#766](https://github.com/bijux/bijux-pollenomics/pull/766) — Neotoma flat inventory members
 
 Refuse duplicate JSON members in flat Neotoma inventories.

@@ -27,17 +27,12 @@ identities at 527 sites. Its discovery population and capture epochs differ
 from the original pollen publication below; its records do not enlarge that
 publication or establish numerical LRA admission.
 
-The legacy point-layer temporal review covers 200 normalized sites:
-
-| Posture | Count | Interpretation |
-| --- | ---: | --- |
-| site has a numeric BP span | 175 | bounded site-level comparison is possible under the recorded caveat |
-| site lacks a BP span | 25 | spatial context only |
-| point-layer chronology rows | 0 | the compact site layer does not embed relational chronology rows |
-
-Within the review, 63 records are numeric intervals, 107 are numeric intervals
-with caveats, 5 retain contextual labels only, and 25 remain unresolved. These
-categories are more informative than calling all 200 sites “dated.”
+The retained temporal review covers 200 source sites: 193 are projected into
+the governed-country point layer and 7 are excluded pending country review.
+Of the projected sites, 169 retain BP-labelled context and 24 are unresolved.
+All 169 are `contextual_label_only`; the compact layer contains zero numeric
+site intervals or chronology rows. Source extrema do not prove continuous
+coverage and cannot support numeric site overlap filtering.
 
 ### Relational Snapshot
 
@@ -344,7 +339,7 @@ geometry and parameters remain unresolved; **zero samples are admitted to LRA**.
 | dataset inventory | `raw/neotoma_pollen_dataset_inventory.json` | dataset identity and coverage represented by the capture |
 | site capture | `raw/neotoma_pollen_sites.json` | source site records before family normalization |
 | site normalization | `normalized/nordic_pollen_sites.geojson` | stable spatial members used by public products |
-| temporal review | `review/temporal_review.json` | numeric, caveated, contextual, or unresolved time posture per site |
+| temporal review | `review/temporal_review.json` | contextual or unresolved time posture for projected sites |
 
 The download bundle is preserved separately from the normalized map layer so a
 reader can distinguish what the source returned from what the product admits.
@@ -377,24 +372,16 @@ flowchart LR
 The review can summarize a site for product use while the captured dataset
 inventory retains the members needed to challenge that summary.
 
-```mermaid
-flowchart LR
-    Inventory["captured site and dataset inventory"] --> Site["normalized pollen site"]
-    Site --> Span{"numeric BP span present?"}
-    Span -->|yes| Bounded["bounded site-level comparison"]
-    Span -->|no| Spatial["spatial context only"]
-    Bounded --> Review["temporal comparability review"]
-    Spatial --> Review
-    Review --> Product["qualified pollen-context layer"]
-```
+The current point-layer review retains source age ranges as spatial and
+narrative context, not numeric site intervals.
 
 ## What Neotoma Supports
 
 - site-centered pollen and palaeoenvironmental comparison;
 - cross-place context across the governed capture;
 - lake-linked or proximity-based pollen support under explicit spatial rules;
-- temporal comparison when the individual review row records a compatible
-  numeric BP interval;
+- sample-level temporal comparison when the individual relational claim has
+  a compatible numeric interval;
 - public context layers that preserve site identity and temporal posture.
 
 ## Chronology Boundaries
@@ -427,81 +414,21 @@ screen does not turn site-level age coverage into a propagation claim.
 
 ## Site-Level Temporal Admission
 
-Temporal eligibility is decided per normalized site, not inherited from the
-family name or the visual presence of a marker.
+The current review assigns the 193 projected sites either
+`contextual_label_only` (169) or `unresolved` (24). It admits no compact
+numeric site interval. The 200-site source denominator includes seven sites
+excluded from the governed-country projection.
 
-```mermaid
-flowchart LR
-    Site["normalized Neotoma site"] --> Review["temporal review row"]
-    Review --> Class{"time posture"}
-    Class -->|numeric compatible| Interval["bounded comparison"]
-    Class -->|numeric caveated| Caveat["bounded comparison with caveat"]
-    Class -->|contextual or unresolved| Spatial["spatial context only"]
-```
-
-For a temporal comparison, retain the site identifier, numeric bounds, unit
-and basis, review class, caveat, and the other member's compatible interval.
-For a spatial-only comparison, say explicitly that the site contributes pollen
-context without a numeric chronology claim. This prevents the 175 sites with
-captured spans from making the full 200-site layer appear uniformly dated.
-
-### Four Governed Outcomes
-
-The checked-in review contains concrete examples of every temporal posture:
-
-| Site | Review outcome | Why |
+| Site | Review outcome | Source context |
 | --- | --- | --- |
-| `13338` Abborrtjärnen | `numeric_interval` | one calibrated BP site span, `0–9815 BP`, is available |
-| `12` Ageröds Mosse | `numeric_interval_with_caveat` | the site summary combines calibrated and uncalibrated radiocarbon BP conventions |
-| `28859` Lake Vuolep Njakajaure | `contextual_label_only` | age coverage is visible, but the normalized record does not support repository numeric comparison |
+| `13338` Abborrtjärnen | `contextual_label_only` | source extrema of `-52 to 9815` calibrated radiocarbon years BP do not establish continuous coverage |
+| `12` Ageröds Mosse | `contextual_label_only` | the source reports calibrated and uncalibrated radiocarbon BP ranges |
+| `28859` Lake Vuolep Njakajaure | `contextual_label_only` | age-range context is retained without a numeric site interval |
 | `2961` Aborregöl | `unresolved` | no age-range detail is available in the captured site review |
 
-```mermaid
-flowchart TD
-    Member["Neotoma site member"] --> Row["site temporal-review row"]
-    Row --> Direct["Abborrtjärnen: numeric interval"]
-    Row --> Caveat["Ageröds Mosse: mixed BP conventions"]
-    Row --> Context["Vuolep Njakajaure: label only"]
-    Row --> Unknown["Aborregöl: unresolved"]
-```
-
-These are not successive quality grades through which every site should move.
-They are claim-specific outcomes derived from the captured evidence. A site
-may remain useful spatial context even when numeric comparison is refused, and
-a broad numeric span does not substitute for the missing chronology rows.
-
-### Preserve The Admission Denominator
-
-The 175 sites with a captured BP span are not the same population as sites
-admitted to numeric comparison. Admission is narrower:
-
-| Population | Count | Permitted use |
-| --- | ---: | --- |
-| captured site members | 200 | denominator for the governed Neotoma layer |
-| members with a captured BP span | 175 | evidence that some temporal description was captured |
-| admitted numeric intervals | 63 | bounded comparison under the recorded interval semantics |
-| admitted numeric intervals with caveats | 107 | bounded comparison only when the caveat travels with the result |
-| contextual labels only | 5 | spatial or descriptive context; no repository numeric comparison |
-| unresolved time posture | 25 | spatial context only |
-
-Thus, 170 members currently enter numeric comparison, not 175 and not 200.
-The five contextual-label members are the important boundary case: source age
-coverage is visible, but the normalized review refuses to promote it into a
-repository numeric interval.
-
-```mermaid
-flowchart LR
-    Layer["200 normalized sites"] --> Span["175 with captured BP spans"]
-    Layer --> Unresolved["25 unresolved"]
-    Span --> Numeric["170 admitted numeric intervals"]
-    Span --> Labels["5 contextual labels only"]
-    Numeric --> Plain["63 without added caveat"]
-    Numeric --> Caveated["107 with caveat"]
-```
-
-Every summary must name its denominator. “Most Neotoma sites are dated” hides
-the distinction between captured labels, admitted comparison intervals, and
-sample chronology that this review exists to preserve.
+Carry the site identifier, source unit and basis, review posture, and caveat
+with any description. Use sample-owned chronology claims for numeric filtering
+only where their own comparability decisions allow it.
 
 ## Relationship To LandClim
 
