@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#776](https://github.com/bijux/bijux-pollenomics/pull/776) — Import-cycle guard bindings
+
+Recognize typing bindings and conservatively inspect ambiguous runtime guards.
+
 ### [#775](https://github.com/bijux/bijux-pollenomics/pull/775) — Neotoma temporal reader claims
 
 Correct compact point-layer interval claims in cross-source readers.

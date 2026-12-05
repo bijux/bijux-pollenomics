@@ -157,7 +157,11 @@ class ImportCycle:
 
 
 def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
-    """Find cycles formed by imports executed during module initialization."""
+    """Find possible cycles among statically identified initialization imports.
+
+    Conditional branches and ambiguous typing guards are conservative, so
+    an audit failure may describe a possible cycle that is not executed.
+    """
     source = source_root.resolve()
     if not source.is_dir():
         raise ValueError(f"source root is not a directory: {source}")
@@ -219,6 +223,7 @@ def _module_initialization_imports(
     tree: ast.Module,
 ) -> tuple[ast.Import | ast.ImportFrom, ...]:
     imports: list[ast.Import | ast.ImportFrom] = []
+    typing_modules, typing_flags = _unshadowed_typing_bindings(tree)
 
     def inspect_statements(statements: list[ast.stmt]) -> None:
         for statement in statements:
@@ -229,7 +234,9 @@ def _module_initialization_imports(
                 inspect_statements(statement.body)
                 continue
             if isinstance(statement, ast.If):
-                if not _is_type_checking_guard(statement.test):
+                if not _is_type_checking_guard(
+                    statement.test, typing_modules, typing_flags
+                ):
                     inspect_statements(statement.body)
                 inspect_statements(statement.orelse)
                 continue
@@ -255,11 +262,91 @@ def _module_initialization_imports(
     return tuple(imports)
 
 
-def _is_type_checking_guard(expression: ast.expr) -> bool:
+def _unshadowed_typing_bindings(
+    tree: ast.Module,
+) -> tuple[frozenset[str], frozenset[str]]:
+    """Find direct typing imports without a syntactic competing binding.
+
+    This is deliberately conservative across scopes and branches: any write
+    to a TYPE_CHECKING attribute disables type-only exclusions for the file.
+    Dynamic execution, monkeypatches and custom import hooks remain outside
+    this audit.
+    """
+    declarations: list[tuple[ast.alias, str, str]] = []
+    for statement in tree.body:
+        if isinstance(statement, ast.Import):
+            for alias in statement.names:
+                if alias.name == "typing":
+                    declarations.append((alias, alias.asname or "typing", "module"))
+        elif (
+            isinstance(statement, ast.ImportFrom)
+            and statement.module == "typing"
+            and statement.level == 0
+        ):
+            for alias in statement.names:
+                if alias.name == "TYPE_CHECKING":
+                    declarations.append((alias, alias.asname or alias.name, "flag"))
+    counts: dict[str, int] = {}
+    for _, name, _ in declarations:
+        counts[name] = counts.get(name, 0) + 1
+    candidates = {name for _, name, _ in declarations if counts[name] == 1}
+    accepted_alias_ids = {
+        id(alias) for alias, name, _ in declarations if name in candidates
+    }
+    shadowed: set[str] = set()
+    unknown_star = False
+    typing_flag_mutated = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            shadowed.add(node.id)
+        elif isinstance(node, ast.arg):
+            shadowed.add(node.arg)
+        elif (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            or isinstance(node, ast.ExceptHandler)
+            and node.name
+            or isinstance(node, (ast.MatchAs, ast.MatchStar))
+            and node.name
+        ):
+            if node.name is not None:
+                shadowed.add(node.name)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            shadowed.add(node.rest)
+        elif (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.ctx, (ast.Store, ast.Del))
+            and node.attr == "TYPE_CHECKING"
+        ):
+            typing_flag_mutated = True
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                if alias.name == "*":
+                    unknown_star = True
+                elif id(alias) not in accepted_alias_ids:
+                    shadowed.add(alias.asname or alias.name.split(".")[0])
+    if unknown_star or typing_flag_mutated:
+        candidates.clear()
+    candidates.difference_update(shadowed)
+    modules = frozenset(
+        name
+        for _, name, kind in declarations
+        if name in candidates and kind == "module"
+    )
+    flags = frozenset(
+        name for _, name, kind in declarations if name in candidates and kind == "flag"
+    )
+    return modules, flags
+
+
+def _is_type_checking_guard(
+    expression: ast.expr, typing_modules: frozenset[str], typing_flags: frozenset[str]
+) -> bool:
     return (
         isinstance(expression, ast.Name)
-        and expression.id == "TYPE_CHECKING"
+        and expression.id in typing_flags
         or isinstance(expression, ast.Attribute)
+        and isinstance(expression.value, ast.Name)
+        and expression.value.id in typing_modules
         and expression.attr == "TYPE_CHECKING"
     )
 
