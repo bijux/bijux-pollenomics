@@ -49,8 +49,20 @@ def _mass(values: np.ndarray, name: str) -> float:
     return mass
 
 
+def _refuse_lost_source_support(values: object, name: str) -> None:
+    """Check supported source scalars without reconverting opaque objects."""
+    inspectable_source = (
+        list(values)
+        if isinstance(values, (pd.Index, pd.arrays.NumpyExtensionArray))
+        and type(values) in (pd.Index, pd.arrays.NumpyExtensionArray)
+        else values
+    )
+    _refuse_lost_pollen_support(inspectable_source, name)
+
+
 def _composition(values: object, name: str) -> np.ndarray:
     result = vector(values, name, nonnegative=True).copy()
+    _refuse_lost_source_support(values, name)
     if abs(_mass(result, name) - 1.0) > CLOSURE_TOLERANCE:
         raise ValidationError(f"{name} must sum to one within absolute 1e-12")
     return result
@@ -72,13 +84,7 @@ def homogeneous_vertices(
     """
     a = vector(local_coefficients, "local_coefficients", positive=True).copy()
     b = vector(regional_deposition, "regional_deposition", nonnegative=True).copy()
-    inspectable_source = (
-        list(regional_deposition)
-        if isinstance(regional_deposition, (pd.Index, pd.arrays.NumpyExtensionArray))
-        and type(regional_deposition) in (pd.Index, pd.arrays.NumpyExtensionArray)
-        else regional_deposition
-    )
-    _refuse_lost_pollen_support(inspectable_source, "regional_deposition")
+    _refuse_lost_source_support(regional_deposition, "regional_deposition")
     if a.shape != b.shape:
         raise ValidationError("Local and regional coefficients must match taxa")
     scale = max(float(a.max()), float(b.max()))
@@ -114,6 +120,7 @@ def homogeneous_cover_to_mixture(
 ) -> np.ndarray:
     """Apply the change of variables while retaining positive representable shares.
 
+    Detectable nonzero source cover values that round to zero are refused.
     A scaled fallback handles lost intermediate products. Subnormal final shares
     are resolved from binary64 cover and computed denominators using bounded
     exact work; positive shares that round to zero are refused. Other values are
@@ -187,6 +194,7 @@ def fit_homogeneous_likelihood(
     """Fit the convex mean negative log likelihood over pure-taxon mixtures.
 
     Weights must be finite, nonnegative and have finite positive total mass.
+    Detectable nonzero source weights that round to zero are refused.
     They represent a multinomial sampling likelihood only when they are actual
     integer counts; fractions give the same point objective but no count
     uncertainty. Zero-weight taxa use no pseudocount. This is a new estimator,
@@ -203,6 +211,7 @@ def fit_homogeneous_likelihood(
     returned stop reason and actual steps preserve exhaustion/nonconvergence.
     """
     n = vector(observed_weights, "observed_weights", nonnegative=True).copy()
+    _refuse_lost_source_support(observed_weights, "observed_weights")
     mass = _mass(n, "observed_weights")
     tolerance = finite_number(
         gap_tolerance, "gap_tolerance", minimum=0, strict_minimum=True
