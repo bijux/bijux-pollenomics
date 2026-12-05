@@ -49,6 +49,12 @@ def test_posture_registry_refuses_missing_source_authority_without_zero_claims()
         "missing_normalized_metadata",
         "missing_density_surface",
         "missing_scientific_review",
+        "missing_density_membership",
+        "missing_boundary_manifest",
+        "missing_sweden_boundary",
+        "missing_norway_boundary",
+        "missing_denmark_boundary",
+        "missing_finland_boundary",
     )
     assert rows["svar"]["availability_status"] == "refused"
     assert rows["svar"]["record_count"] is None
