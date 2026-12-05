@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#781](https://github.com/bijux/bijux-pollenomics/pull/781) — Neotoma map evidence ownership
+
+Bind directly consumed map evidence helpers to their report owners.
+
 ### [#780](https://github.com/bijux/bijux-pollenomics/pull/780) — Neotoma site age context
 
 Qualify age-extrema statements in cross-source readers.
