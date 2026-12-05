@@ -43,29 +43,30 @@ def _nested_extra_violations(
     first_extra: str,
     first_child: Requirement,
 ) -> list[DependencyViolation]:
-    """Follow first-party extra activation and keep one deterministic witness per extra."""
+    """Keep one witness per extra and marker-presence state, without evaluating markers."""
     source_role = owners[canonicalize_name(source_name)]["role"]
     initial_name = canonicalize_name(first.name)
     child_name = canonicalize_name(first_child.name)
     first_group = f"{initial_name}[{first_extra}]"
-    seen = {(initial_name, first_extra)}
+    seen = {(initial_name, first_extra, first.marker is not None)}
     queue: deque[
-        tuple[NormalizedName, NormalizedName, tuple[str, ...], tuple[str, ...]]
+        tuple[NormalizedName, NormalizedName, tuple[str, ...], tuple[str, ...], bool]
     ] = deque(
         (
             child_name,
             canonicalize_name(extra),
             (first_group,),
             (str(first), str(first_child)),
+            first.marker is not None or first_child.marker is not None,
         )
         for extra in sorted(first_child.extras)
     )
     violations: list[DependencyViolation] = []
     while queue:
-        name, extra, prefix, requirements = queue.popleft()
-        if (name, extra) in seen:
+        name, extra, prefix, requirements, conditional_path = queue.popleft()
+        if (name, extra, conditional_path) in seen:
             continue
-        seen.add((name, extra))
+        seen.add((name, extra, conditional_path))
         path = (*prefix, f"{name}[{extra}]")
         optional = projects[name].get("optional-dependencies", {})
         if not isinstance(optional, dict):
@@ -83,9 +84,7 @@ def _nested_extra_violations(
                 marker = (
                     str(requirement.marker) if requirement.marker is not None else ""
                 )
-                conditional = any(
-                    Requirement(entry).marker is not None for entry in chain
-                )
+                conditional = conditional_path or requirement.marker is not None
                 violations.append(
                     DependencyViolation(
                         source_name,
@@ -102,7 +101,13 @@ def _nested_extra_violations(
                 )
                 continue
             queue.extend(
-                (target_name, canonicalize_name(child), path, chain)
+                (
+                    target_name,
+                    canonicalize_name(child),
+                    path,
+                    chain,
+                    conditional_path or requirement.marker is not None,
+                )
                 for child in sorted(requirement.extras)
             )
     return violations
@@ -128,9 +133,9 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
     """Check potential hard and directly activated extra edges across workspace roles.
 
     Markers are reported as possible, not evaluated for satisfiability or the
-    current environment. Nested first-party extras are followed with a finite
-    visited set. Unknown extras and external transitive dependencies remain
-    unresolved.
+    current environment. Nested first-party extras retain one witness for each
+    reachable extra and marker-presence state, not an enumeration of all paths.
+    Unknown extras and external transitive dependencies remain unresolved.
     """
     root = repository.absolute()
     raw = _physical(root / "pyproject.toml")

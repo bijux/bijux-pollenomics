@@ -167,6 +167,85 @@ def test_cyclic_extra_chain_terminates_and_retains_marker_witness(
     assert item.activation_requirements[-1].startswith("bijux-pollenomics-lra")
 
 
+def test_diamond_reports_unconditional_witness_after_conditional_path() -> None:
+    from packaging.requirements import Requirement
+
+    from bijux_pollenomics_dev.ci.distribution_boundaries.declared import (
+        _nested_extra_violations,
+    )
+
+    projects = {
+        "host": {
+            "optional-dependencies": {
+                "alpha": ['host[shared]; sys_platform == "win32"'],
+                "beta": ["host[shared]"],
+                "shared": ["engine"],
+            }
+        },
+        "engine": {},
+    }
+    owners = {
+        "alias": {"role": "alias"},
+        "host": {"role": "host"},
+        "engine": {"role": "engine"},
+    }
+    violations = _nested_extra_violations(
+        projects,
+        owners,
+        "alias",
+        Requirement("host[root]"),
+        "root",
+        Requirement("host[alpha,beta]"),
+    )
+    assert {item.kind for item in violations} == {
+        "forbidden_conditional_nested_extra_dependency",
+        "forbidden_nested_extra_dependency",
+    }
+    unconditional = next(
+        item for item in violations if item.kind == "forbidden_nested_extra_dependency"
+    )
+    assert unconditional.via_extra == "host[root] -> host[beta] -> host[shared]"
+    assert all(
+        Requirement(item).marker is None
+        for item in unconditional.activation_requirements
+    )
+
+
+def test_marker_state_cycle_stays_finite() -> None:
+    from packaging.requirements import Requirement
+
+    from bijux_pollenomics_dev.ci.distribution_boundaries.declared import (
+        _nested_extra_violations,
+    )
+
+    projects = {
+        "host": {
+            "optional-dependencies": {
+                "alpha": ['host[alpha]; sys_platform == "win32"', "engine"]
+            }
+        },
+        "engine": {},
+    }
+    owners = {
+        "alias": {"role": "alias"},
+        "host": {"role": "host"},
+        "engine": {"role": "engine"},
+    }
+    violations = _nested_extra_violations(
+        projects,
+        owners,
+        "alias",
+        Requirement("host[root]"),
+        "root",
+        Requirement("host[alpha]"),
+    )
+    assert {item.kind for item in violations} == {
+        "forbidden_conditional_nested_extra_dependency",
+        "forbidden_nested_extra_dependency",
+    }
+    assert len(violations) == 2
+
+
 def test_required_alias_host_dependency_must_have_unconditional_declaration(
     tmp_path: Path,
 ) -> None:
