@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#741](https://github.com/bijux/bijux-pollenomics/pull/741) — Pollen sequence map context
+
+Keep site sequence coverage as context rather than a continuous dated occurrence in the atlas.
+
 ### [#740](https://github.com/bijux/bijux-pollenomics/pull/740) — Marquer normalized site timing
 
 Remove unsupported per-site chronology from normalized Marquer records and current review totals.

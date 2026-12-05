@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from typing import Any, cast
 
 import pytest
@@ -23,7 +24,7 @@ from bijux_pollenomics.reporting.rendering.record_exports import (
 )
 
 from ...rendering.test_sample_chronology_exports import _source_sample
-from .support import _browser, _collection, _record
+from .support import _browser, _collection, _record, run_node_json, template_block
 
 
 @pytest.mark.parametrize(
@@ -343,3 +344,242 @@ def test_declared_scalar_support_metadata_refuses_structures_and_retains_source(
     assert view["source_record"] == original
     view["source_record"]["sample_chronology"]["model"]["details"].append("mutation")
     assert record == original
+
+
+def test_landclim_sequence_coverage_hull_is_context_not_occurrence() -> None:
+    record: dict[str, Any] = {
+        "time_start_bp": 0,
+        "time_end_bp": 6200,
+        "time_mean_bp": 3100,
+        "temporal_semantics": {
+            "schema_version": "temporal-semantics.v1",
+            "source_family": "landclim",
+            "evidence_class": "pollen_site_sequence_coverage",
+            "precision_posture": "site_sequence_interval",
+            "comparability_posture": "numeric_interval",
+            "refusal_reason_code": "",
+        },
+    }
+    assert feature_temporal_admission(record) == ("contextual", None)
+    assert _browser([record])[0]["status"] == "contextual"
+    layer = build_external_point_layer(_collection(record))
+    feature = cast(list[dict[str, Any]], layer["features"])[0]
+    assert feature_temporal_admission(feature) == ("contextual", None)
+    assert _browser([feature])[0]["status"] == "contextual"
+    assert not feature_has_time(feature)
+    assert not layer["applies_time_filter"]
+
+
+def test_sequence_coverage_label_cannot_bypass_owned_sample_validation() -> None:
+    record: dict[str, Any] = {
+        "schema_version": "adna-sample-record-export.v2",
+        "time_start_bp": 0,
+        "time_end_bp": 6200,
+        "temporal_semantics": {
+            "schema_version": "temporal-semantics.v1",
+            "source_family": "landclim",
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "numeric_interval",
+            "refusal_reason_code": "",
+        },
+    }
+    assert feature_temporal_admission(record) == ("refused", None)
+    assert _browser([record])[0]["status"] == "refused"
+
+
+@pytest.mark.parametrize("posture", ["numeric_interval", "unresolved"])
+@pytest.mark.parametrize(
+    ("bounds", "declared"),
+    [
+        ((6200, 0), {}),
+        ((100, None), {}),
+        (("invalid", 6200), {}),
+        ((0, 6200), {"time_start_bp": 100, "time_end_bp": 200}),
+    ],
+)
+def test_sequence_coverage_rejects_invalid_bounds(
+    bounds: tuple[object, object], declared: dict[str, object], posture: str
+) -> None:
+    record: dict[str, Any] = {
+        "time_start_bp": bounds[0],
+        "time_end_bp": bounds[1],
+        "temporal_semantics": {
+            "schema_version": "temporal-semantics.v1",
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": posture,
+            "refusal_reason_code": "",
+            **declared,
+        },
+    }
+    assert feature_temporal_admission(record) == ("refused", None)
+    assert _browser([record])[0]["status"] == "refused"
+
+
+def test_sequence_context_visibility_does_not_depend_on_other_dated_features() -> None:
+    record = {
+        "time_start_bp": 0,
+        "time_end_bp": 6200,
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "numeric_interval",
+        },
+    }
+    source = template_block(
+        "function finiteTimeValue", "function pointFeatureInTimeWindow"
+    )
+    script = (
+        "const TIME_HAS_DATA=true; let timeStartBp=1500; "
+        "function timeWindowEndBp(){return 1600;} "
+        "function timeFilterUsesFullExtent(){return false;}\n"
+        + source
+        + "\nconst record="
+        + json.dumps(record)
+        + ";console.log(JSON.stringify([featureInTimeWindow({applies_time_filter:false},record),"
+        + "featureInTimeWindow({applies_time_filter:true},record),"
+        + "featureInTimeWindow({applies_time_filter:false,semantic_role:'source_chronology_context'},record)]));"
+    )
+    assert run_node_json(script) == [True, True, False]
+
+
+def test_unresolved_sequence_bounds_and_incomplete_owned_record_are_refused() -> None:
+    semantics = {
+        "evidence_class": "pollen_site_sequence_coverage",
+        "comparability_posture": "unresolved",
+    }
+    records = [
+        {"time_start_bp": 6200, "time_end_bp": 0, "temporal_semantics": semantics},
+        {
+            "schema_version": "adna-sample-record-export.v2",
+            "temporal_semantics": semantics,
+        },
+    ]
+    assert [feature_temporal_admission(record)[0] for record in records] == [
+        "refused",
+        "refused",
+    ]
+    assert [row["status"] for row in _browser(records)] == ["refused", "refused"]
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "expected", "visible"),
+    [
+        (200, 100, "refused", False),
+        ("bad", 100, "refused", False),
+        (100, None, "refused", False),
+        (100, 200, "contextual", True),
+        (None, None, "contextual", True),
+    ],
+)
+def test_sequence_semantics_without_projection_validates_bounds_before_visibility(
+    start: object, end: object, expected: str, visible: bool
+) -> None:
+    record = {
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "unresolved",
+            "time_start_bp": start,
+            "time_end_bp": end,
+        }
+    }
+    assert feature_temporal_admission(record)[0] == expected
+    assert _browser([record])[0]["status"] == expected
+    source = template_block(
+        "function finiteTimeValue", "function pointFeatureInTimeWindow"
+    )
+    observed = run_node_json(
+        "const TIME_HAS_DATA=true; let timeStartBp=1500; "
+        "function timeWindowEndBp(){return 1600;} function timeFilterUsesFullExtent(){return false;}\n"
+        + source
+        + "\nconsole.log(JSON.stringify(featureInTimeWindow({applies_time_filter:true},"
+        + json.dumps(record)
+        + ")));"
+    )
+    assert observed is visible
+
+
+@pytest.mark.parametrize("field", ["top_bounds", "semantic_bounds", "mean", "year"])
+@pytest.mark.parametrize("number", [2**53, 2**53 + 1])
+def test_sequence_context_refuses_unsafe_binary64_integer_in_both_runtimes(
+    field: str, number: int
+) -> None:
+    record: dict[str, Any] = {
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "unresolved",
+        }
+    }
+    if field == "top_bounds":
+        record.update(time_start_bp=number, time_end_bp=number)
+    elif field == "semantic_bounds":
+        record["temporal_semantics"].update(time_start_bp=number, time_end_bp=number)
+    else:
+        record["time_mean_bp" if field == "mean" else "time_year_bp"] = number
+    assert feature_temporal_admission(record)[0] == "refused"
+    assert _browser([record])[0]["status"] == "refused"
+
+
+@pytest.mark.parametrize("number", [0, 123.5, 2**53 - 1])
+def test_sequence_context_retains_safe_numeric_values(number: float) -> None:
+    record = {
+        "time_start_bp": number,
+        "time_end_bp": number,
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "unresolved",
+        },
+    }
+    assert feature_temporal_admission(record)[0] == "contextual"
+    assert _browser([record])[0]["status"] == "contextual"
+
+
+@pytest.mark.parametrize("location", ["semantic_bounds", "top_bounds"])
+def test_unsafe_sequence_bounds_remain_refused_through_static_packaging(
+    tmp_path: Any, location: str
+) -> None:
+    from bijux_pollenomics.reporting.map_document.static_assets import (
+        validate_static_atlas_assets,
+        write_static_atlas_assets,
+    )
+    from bijux_pollenomics.reporting.map_document.static_assets.asset_inventory import (
+        normalize_asset_inventory,
+    )
+    from bijux_pollenomics.reporting.map_document.static_assets.serialization import (
+        decode_chunk_script,
+    )
+
+    record: dict[str, Any] = {
+        "temporal_semantics": {
+            "evidence_class": "pollen_site_sequence_coverage",
+            "comparability_posture": "unresolved",
+        }
+    }
+    bounds = {"time_start_bp": 2**53 + 1, "time_end_bp": 2**53 + 1}
+    (record if location == "top_bounds" else record["temporal_semantics"]).update(
+        bounds
+    )
+    layer = build_external_point_layer(_collection(record))
+    feature = cast(list[dict[str, Any]], layer["features"])[0]
+    assert feature_temporal_admission(feature)[0] == "refused"
+    assert _browser([feature])[0]["status"] == "refused"
+    assets = write_static_atlas_assets(
+        tmp_path,
+        slug="controlled",
+        version="fixture",
+        point_layers=[layer],
+        polygon_layers=[],
+    )
+    assert validate_static_atlas_assets(assets)["asset_keys"] == []
+    rows = normalize_asset_inventory(assets.manifest["assets"])
+    row = next(row for row in rows if row["domain"] == "nodes")
+    assert row["refused_chronology_record_count"] == 1
+    payload = decode_chunk_script(
+        (tmp_path / str(row["path"])).read_bytes(),
+        expected_asset_key=str(row["asset_key"]),
+        expected_payload_sha256=str(row["payload_sha256"]),
+        expected_payload_encoding=str(row["payload_encoding"]),
+        expected_decoded_byte_count=cast(int, row["decoded_byte_count"]),
+    )
+    assert (
+        _browser(cast(list[dict[str, Any]], payload["features"]))[0]["status"]
+        == "refused"
+    )

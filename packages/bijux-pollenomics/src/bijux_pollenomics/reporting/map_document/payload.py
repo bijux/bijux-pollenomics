@@ -70,7 +70,11 @@ def build_map_document_payload(
             != bind_native_view(native_lra)["sha256"]
         ):
             raise ValueError("Signed static transport belongs to another native view")
+    sequence_context_nodes = (
         validate_static_atlas_assets(static_assets)
+        if static_assets is not None
+        else None
+    )
     state = build_map_document_state(
         policy=policy,
         point_layers=point_layers,
@@ -92,7 +96,9 @@ def build_map_document_payload(
         point_layers_json = serialize_json_for_script(point_layers)
         polygon_layers_json = serialize_json_for_script(publication_polygon_layers)
     else:
-        bootstrap_json = serialize_json_for_script(static_assets.manifest)
+        bootstrap_json = serialize_json_for_script(
+            {**static_assets.manifest, "sequence_context_nodes": sequence_context_nodes}
+        )
         chunk_script_tags = static_assets.script_tags
         point_layers_json = "hydrateStaticAtlasLayers('point')"
         polygon_layers_json = "hydrateStaticAtlasLayers('polygon')"

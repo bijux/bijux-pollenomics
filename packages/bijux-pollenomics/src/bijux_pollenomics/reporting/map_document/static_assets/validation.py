@@ -6,7 +6,12 @@ import hashlib
 import json
 from typing import Any
 
-from ..temporal_admission import feature_interval, read_calendar_profile
+from ..adna_exports import is_public_chronology_export
+from ..temporal_admission import (
+    feature_interval,
+    feature_temporal_admission,
+    read_calendar_profile,
+)
 from .asset_inventory import normalize_asset_inventory
 from .budgets import (
     ATLAS_BOOTSTRAP_MAX_BYTES,
@@ -29,7 +34,7 @@ from .source_facets.routing import validate_source_facet_routes
 from .source_resources import SourceResourcePayloads, validate_source_resource_payloads
 
 
-def validate_static_atlas_assets(assets: StaticAtlasAssets) -> None:
+def validate_static_atlas_assets(assets: StaticAtlasAssets) -> dict[str, object]:
     """Fail closed when a generated static asset violates identity or size budgets."""
     manifest_bytes = assets.manifest_path.read_bytes()
     if len(manifest_bytes) > ATLAS_BOOTSTRAP_MAX_BYTES:
@@ -166,6 +171,37 @@ def validate_static_atlas_assets(assets: StaticAtlasAssets) -> None:
     if initial_bytes > ATLAS_INITIAL_MAX_BYTES:
         raise ValueError("static atlas initial bytes exceed their budget")
     _validate_static_payloads(assets.manifest, rows, decoded_payloads)
+    keys: list[str] = []
+    for row in rows:
+        if row.get("domain") != "nodes":
+            continue
+        node_payload = decoded_payloads[str(row["asset_key"])]
+        features = node_payload.get("features")
+        if not isinstance(features, list):
+            raise ValueError("static atlas node feature inventory is invalid")
+        for raw in features:
+            feature = (
+                raw.get("properties")
+                if node_payload.get("layer_kind") == "polygon" and isinstance(raw, dict)
+                else raw
+            )
+            if not isinstance(feature, Mapping):
+                continue
+            semantics = feature.get("temporal_semantics")
+            if (
+                isinstance(semantics, Mapping)
+                and semantics.get("evidence_class") == "pollen_site_sequence_coverage"
+                and not is_public_chronology_export(feature)
+                and "sample_chronology" not in feature
+                and "sample_chronologies" not in feature
+                and feature_temporal_admission(
+                    feature, temporal_profile=temporal_profile
+                )[0]
+                == "contextual"
+            ):
+                keys.append(str(row["asset_key"]))
+                break
+    return {"schema_version": "atlas-sequence-context-nodes.v1", "asset_keys": keys}
 
 
 def validate_static_atlas_document(document: str) -> None:
@@ -244,6 +280,26 @@ def _validate_static_payloads(
             raise ValueError(f"static atlas {asset_key} payload identity changed")
         if payload.get("schema_version") != expected_schemas.get(domain):
             raise ValueError(f"static atlas {asset_key} schema changed")
+        if domain == "nodes":
+            selection = node_asset_selection(dict(payload))
+            chronology_fields = (
+                "time_min_bp",
+                "time_max_bp",
+                "untimed_record_count",
+                "chronology_absent_record_count",
+                "refused_chronology_record_count",
+                "contextual_chronology_record_count",
+            )
+            if any(
+                row.get(field) is not None and row.get(field) != selection[field]
+                for field in chronology_fields
+            ) or any(
+                row.get(field) != selection[field]
+                for field in ("time_min_bp", "time_max_bp", "untimed_record_count")
+            ):
+                raise ValueError(
+                    f"static atlas {asset_key} node chronology selection differs"
+                )
         if domain == "edges":
             validate_edge_endpoint_assets(payload, node_payloads)
         if domain == "details":

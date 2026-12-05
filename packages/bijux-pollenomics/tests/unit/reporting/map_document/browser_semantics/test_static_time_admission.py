@@ -17,12 +17,12 @@ def test_static_assets_keep_generic_untimed_context_at_full_extent() -> None:
     )
     observed = run_node_json(
         """
-const TIME_HAS_DATA=true;
+const TIME_HAS_DATA=true; const STATIC_ATLAS_BOOTSTRAP={sequence_context_nodes:{asset_keys:[]}};
 let timeStartBp=0,timeIntervalYears=1000;
 function timeWindowEndBp(){return timeStartBp+timeIntervalYears}
 function timeFilterUsesFullExtent(){return timeStartBp===0&&timeWindowEndBp()>=1000}
 function staticAtlasNonnegativeInteger(value){return Number(value)}
-const row={asset_key:'untimed',record_count:359,untimed_record_count:359,time_min_bp:null,time_max_bp:null};
+const row={asset_key:'untimed',record_count:359,untimed_record_count:359,contextual_chronology_record_count:0,time_min_bp:null,time_max_bp:null};
 const generic={applies_time_filter:true,semantic_role:'archaeological_context'};
 const source={applies_time_filter:true,semantic_role:'source_chronology_context'};
 """
@@ -31,7 +31,7 @@ const source={applies_time_filter:true,semantic_role:'source_chronology_context'
 const genericFull=staticAtlasTimeNeeded(row,generic);
 const sourceFull=staticAtlasTimeNeeded(row,source);
 timeStartBp=100;timeIntervalYears=100;
-console.log(JSON.stringify({genericFull,sourceFull,genericNarrow:staticAtlasTimeNeeded(row,generic)}));
+console.log(JSON.stringify({genericFull,sourceFull,genericNarrow:staticAtlasTimeNeeded(row,generic),sourceNarrow:staticAtlasTimeNeeded(row,source)}));
 """
     )
 
@@ -39,6 +39,7 @@ console.log(JSON.stringify({genericFull,sourceFull,genericNarrow:staticAtlasTime
         "genericFull": True,
         "sourceFull": False,
         "genericNarrow": False,
+        "sourceNarrow": False,
     }
 
 
@@ -149,11 +150,12 @@ const COUNTRIES=['Denmark','Finland','Norway','Sweden'];
 const activeLayerKeys=new Set(['context']);
 const ALL_LAYERS=[{key:'context',applies_time_filter:true,applies_country_filter:true,semantic_role:'context'}];
 const STATIC_ATLAS_BOOTSTRAP={assets:[
-  {asset_key:'sweden',domain:'nodes',layer_key:'context',country_keys:['Sweden'],untimed_record_count:4,chronology_absent_record_count:1,refused_chronology_record_count:2,contextual_chronology_record_count:1},
-  {asset_key:'mixed',domain:'nodes',layer_key:'context',country_keys:['Sweden','Norway'],untimed_record_count:3,chronology_absent_record_count:1,refused_chronology_record_count:1,contextual_chronology_record_count:1},
+  {asset_key:'sweden',domain:'nodes',layer_key:'context',record_count:4,country_keys:['Sweden'],untimed_record_count:4,chronology_absent_record_count:1,refused_chronology_record_count:2,contextual_chronology_record_count:1},
+  {asset_key:'mixed',domain:'nodes',layer_key:'context',record_count:3,country_keys:['Sweden','Norway'],untimed_record_count:3,chronology_absent_record_count:1,refused_chronology_record_count:1,contextual_chronology_record_count:1},
 ]};
 function staticAtlasNonnegativeInteger(value){return Number(value)}
 function featureTimeAdmission(feature){return {status:feature.status}}
+function isSequenceCoverageContext(){return false}
 let activeCountries=new Set(COUNTRIES);
 """
         + helper
@@ -175,12 +177,12 @@ console.log(JSON.stringify({all,sweden,inline}));
 
     assert observed == {
         "all": {
-            "status": "available",
-            "count": 7,
-            "split_status": "available",
-            "absent_count": 2,
-            "refused_count": 3,
-            "contextual_count": 2,
+            "status": "unavailable",
+            "count": None,
+            "split_status": "unavailable",
+            "absent_count": None,
+            "refused_count": None,
+            "contextual_count": None,
         },
         "sweden": {
             "status": "unavailable",
@@ -418,3 +420,153 @@ def test_inline_payload_supplies_the_runtime_filter_budget() -> None:
     assert bootstrap["budgets"]["filter_main_thread_max_ms"] == 50
     assert isinstance(bootstrap["budgets"]["filter_main_thread_max_ms"], int)
     assert runtime == {"budget": 50, "slow": True}
+
+
+def test_static_context_nodes_load_and_exclusion_count_is_not_overstated() -> None:
+    time_helper = template_block(
+        "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
+    )
+    count_helper = template_block(
+        "function genericUntimedExclusion", "function sourceChronologyUntimedExclusion"
+    )
+    observed = run_node_json(
+        """
+const TIME_HAS_DATA=true; const timeStartBp=1500;
+function timeWindowEndBp(){return 1600} function timeFilterUsesFullExtent(){return false}
+function staticAtlasNonnegativeInteger(value){return Number(value)}
+let STATIC_ATLAS_INLINE=false;
+const COUNTRIES=['Sweden']; const activeCountries=new Set(COUNTRIES);
+const activeLayerKeys=new Set(['context']);
+const layer={key:'context',applies_time_filter:true,semantic_role:'context'};
+const ALL_LAYERS=[layer];
+const context={asset_key:'context',domain:'nodes',layer_key:'context',record_count:1,untimed_record_count:1,contextual_chronology_record_count:1,chronology_absent_record_count:0,refused_chronology_record_count:0,time_min_bp:null,time_max_bp:null};
+const mixed={...context,asset_key:'mixed',record_count:2,time_min_bp:0,time_max_bp:100};
+const STATIC_ATLAS_BOOTSTRAP={assets:[context],sequence_context_nodes:{asset_keys:['context','mixed']}};
+function featureTimeAdmission(feature){return {status:feature.status}}
+function isSequenceCoverageContext(feature){return feature.sequence===true}
+"""
+        + time_helper
+        + count_helper
+        + """
+const allContext=staticAtlasTimeNeeded(context,layer), mixedContext=staticAtlasTimeNeeded(mixed,layer);
+const staticCount=genericUntimedExclusion();
+STATIC_ATLAS_INLINE=true;
+layer.features=[{status:'contextual',sequence:true},{status:'contextual'},{status:'absent'}];
+const inlineCount=genericUntimedExclusion();
+console.log(JSON.stringify({allContext,mixedContext,staticCount,inlineCount}));
+"""
+    )
+    assert observed["allContext"] is True
+    assert observed["mixedContext"] is True
+    assert observed["staticCount"]["status"] == "unavailable"
+    assert observed["inlineCount"]["count"] == 2
+    assert observed["inlineCount"]["contextual_count"] == 1
+
+
+def test_verified_contextual_node_loads_and_exclusion_count_is_unavailable() -> None:
+    time_helper = template_block(
+        "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
+    )
+    count_helper = template_block(
+        "function genericUntimedExclusion", "function sourceChronologyUntimedExclusion"
+    )
+    actual = run_node_json(
+        """
+const TIME_HAS_DATA=true; const timeStartBp=7000;
+function timeWindowEndBp(){return 7100} function timeFilterUsesFullExtent(){return false}
+function staticAtlasNonnegativeInteger(value){return Number(value)}
+const STATIC_ATLAS_INLINE=false; const activeLayerKeys=new Set(['context']);
+const ALL_LAYERS=[{key:'context',applies_time_filter:true,semantic_role:'context'}];
+const legacy={asset_key:'old',domain:'nodes',layer_key:'context',record_count:2,untimed_record_count:1,chronology_absent_record_count:0,refused_chronology_record_count:0,contextual_chronology_record_count:1,time_min_bp:0,time_max_bp:6200};
+const STATIC_ATLAS_BOOTSTRAP={assets:[legacy],sequence_context_nodes:{asset_keys:['old']}};
+"""
+        + time_helper
+        + count_helper
+        + """
+console.log(JSON.stringify({load:staticAtlasTimeNeeded(legacy,ALL_LAYERS[0]),exclusion:genericUntimedExclusion()}));
+"""
+    )
+    assert actual["load"] is True
+    assert actual["exclusion"]["status"] == "unavailable"
+
+
+def test_out_of_window_generic_nodes_do_not_exhaust_interaction_budget() -> None:
+    from importlib.resources import files
+
+    factory = (
+        files("bijux_pollenomics.reporting.map_document")
+        .joinpath("assets/index-transport.js")
+        .read_text()
+    )
+    helper = template_block(
+        "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
+    )
+    result = run_node_json(
+        factory
+        + """
+const TIME_HAS_DATA=true, timeStartBp=7000;
+function timeWindowEndBp(){return 7100} function timeFilterUsesFullExtent(){return false}
+function staticAtlasNonnegativeInteger(v){return Number(v)}
+const layer={key:'generic',applies_time_filter:true,semantic_role:'context'};
+const rows=Array.from({length:129},(_,i)=>({asset_key:'nodes:'+i,domain:'nodes',record_count:1,untimed_record_count:0,contextual_chronology_record_count:0,time_min_bp:0,time_max_bp:100,byte_count:1}));
+const STATIC_ATLAS_BOOTSTRAP={sequence_context_nodes:{asset_keys:[]}};
+const bootstrap={assets:rows,compatibility:{},budgets:{interaction_max_requests:128,interaction_max_bytes:100000}};
+"""
+        + helper
+        + """
+const planner=globalThis.BijuxPollenomicsIndexTransport.create({bootstrap,failure:msg=>{throw Error(msg)},nonnegativeInteger:staticAtlasNonnegativeInteger});
+const result=planner.planNodeAssets({endpointKeys:new Set(),nodeNeeded:row=>staticAtlasTimeNeeded(row,layer),viewportNeeded:()=>true,layerForRow:()=>layer,isLoaded:()=>false,indexes:()=>[],overhead:{request_count:0,byte_count:0},sourceSelection:()=>null});
+console.log(JSON.stringify(result.length));
+"""
+    )
+    assert result == 0
+
+
+def test_planner_loads_sequence_context_without_loading_ordinary_context() -> None:
+    from importlib.resources import files
+
+    factory = (
+        files("bijux_pollenomics.reporting.map_document")
+        .joinpath("assets/index-transport.js")
+        .read_text()
+    )
+    helper = template_block(
+        "function staticAtlasTimeNeeded", "function staticAtlasSignalNeeded"
+    )
+    result = run_node_json(
+        factory
+        + """
+const TIME_HAS_DATA=true,timeStartBp=7000;
+function timeWindowEndBp(){return 7100} function timeFilterUsesFullExtent(){return false}
+function staticAtlasNonnegativeInteger(v){return Number(v)}
+const layer={key:'context',applies_time_filter:true,semantic_role:'context'};
+const rows=Array.from({length:129},(_,i)=>({asset_key:'nodes:'+i,domain:'nodes',record_count:1,untimed_record_count:1,contextual_chronology_record_count:1,time_min_bp:null,time_max_bp:null,byte_count:1}));
+rows.push({...rows[0],asset_key:'nodes:sequence'});
+const STATIC_ATLAS_BOOTSTRAP={assets:rows,sequence_context_nodes:{schema_version:'atlas-sequence-context-nodes.v1',asset_keys:['nodes:sequence']},compatibility:{},budgets:{interaction_max_requests:128,interaction_max_bytes:100000}};
+"""
+        + helper
+        + """
+const planner=globalThis.BijuxPollenomicsIndexTransport.create({bootstrap:STATIC_ATLAS_BOOTSTRAP,failure:msg=>{throw Error(msg)},nonnegativeInteger:staticAtlasNonnegativeInteger});
+const result=planner.planNodeAssets({endpointKeys:new Set(),nodeNeeded:row=>staticAtlasTimeNeeded(row,layer),viewportNeeded:()=>true,layerForRow:()=>layer,isLoaded:()=>false,indexes:()=>[],overhead:{request_count:0,byte_count:0},sourceSelection:()=>null});
+console.log(JSON.stringify(result.map(row=>row.asset_key)));
+"""
+    )
+    assert result == ["nodes:sequence"]
+
+
+def test_sequence_node_inventory_rejects_missing_and_foreign_keys() -> None:
+    helper = template_block(
+        "function validateSequenceContextNodes", "function validateStaticAtlasBootstrap"
+    )
+    actual = run_node_json(
+        """
+function staticAtlasFailure(message){throw Error(message)}
+"""
+        + helper
+        + """
+const base={assets:[{domain:'nodes',asset_key:'nodes:1'}]};
+const values=[undefined,{schema_version:'atlas-sequence-context-nodes.v1',asset_keys:['nodes:1']},{schema_version:'atlas-sequence-context-nodes.v1',asset_keys:['nodes:foreign']},{schema_version:'atlas-sequence-context-nodes.v1',asset_keys:['nodes:1','nodes:1']}];
+console.log(JSON.stringify(values.map(value=>{try{validateSequenceContextNodes({...base,sequence_context_nodes:value});return true}catch(e){return false}})));
+"""
+    )
+    assert actual == [False, True, False, False]

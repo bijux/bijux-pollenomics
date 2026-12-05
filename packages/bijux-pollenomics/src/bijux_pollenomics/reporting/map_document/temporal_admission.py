@@ -14,6 +14,7 @@ from .adna_exports import (
     LOCALITY_SCHEMA,
     NUMERIC_POSTURES,
     exported_record_semantics,
+    is_public_chronology_export,
     validate_locality_export_identity,
     validate_public_geojson_schemas,
 )
@@ -78,6 +79,28 @@ def feature_temporal_admission(
         and feature.get("chronology_role") == "locality_sample_coverage_hull"
         and exported_semantics is None
     )
+    # JSON numbers above the safe integer boundary cannot retain source identity in browsers.
+    if (
+        isinstance(temporal_semantics, Mapping)
+        and temporal_semantics.get("evidence_class") == "pollen_site_sequence_coverage"
+        and not is_public_chronology_export(feature)
+        and "sample_chronology" not in feature
+        and "sample_chronologies" not in feature
+        and any(
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and value > 2**53 - 1
+            for value in (
+                feature.get("time_start_bp"),
+                feature.get("time_end_bp"),
+                feature.get("time_mean_bp"),
+                feature.get("time_year_bp"),
+                temporal_semantics.get("time_start_bp"),
+                temporal_semantics.get("time_end_bp"),
+            )
+        )
+    ):
+        return ("refused", None)
     if "sample_chronologies" in feature and (
         feature.get("chronology_role") != "locality_sample_coverage_hull"
     ):
@@ -86,6 +109,11 @@ def feature_temporal_admission(
     # explicit feature-level refusals remain authoritative above.
     if (
         not owned_locality
+        and not (
+            isinstance(temporal_semantics, Mapping)
+            and temporal_semantics.get("evidence_class")
+            == "pollen_site_sequence_coverage"
+        )
         and "temporal_semantics" in feature
         and posture not in NUMERIC_POSTURES
     ):
@@ -96,7 +124,9 @@ def feature_temporal_admission(
             or exported_semantics.get("comparability_posture") == "refused"
         ):
             return ("refused", None)
-        if exported_semantics.get("comparability_posture") not in NUMERIC_POSTURES:
+        if (
+            "temporal_semantics" in feature and posture not in NUMERIC_POSTURES
+        ) or exported_semantics.get("comparability_posture") not in NUMERIC_POSTURES:
             return ("contextual", None)
         start = finite_number(exported_semantics.get("time_start_bp"))
         end = finite_number(exported_semantics.get("time_end_bp"))
@@ -171,6 +201,14 @@ def feature_temporal_admission(
     if declaration_status == "refused":
         return ("refused", None)
     if declaration_status == "admitted":
+        # A validated sequence coverage hull can contain gaps between windows.
+        if isinstance(temporal_semantics, Mapping) and (
+            temporal_semantics.get("evidence_class") == "pollen_site_sequence_coverage"
+            and not is_public_chronology_export(feature)
+            and "sample_chronology" not in feature
+            and "sample_chronologies" not in feature
+        ):
+            return ("contextual", None)
         if posture not in {
             "numeric_interval",
             "numeric_interval_with_caveat",

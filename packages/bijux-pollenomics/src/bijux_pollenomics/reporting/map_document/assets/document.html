@@ -2727,12 +2727,18 @@ __NATIVE_LRA_SCRIPT_TAG__
         });
         return { ...bootstrap, assets };
       }
+      function validateSequenceContextNodes(bootstrap) {
+        const sequenceNodes = bootstrap.sequence_context_nodes;
+        if (!sequenceNodes || sequenceNodes.schema_version !== 'atlas-sequence-context-nodes.v1' || Object.keys(sequenceNodes).sort().join('|') !== 'asset_keys|schema_version' || !Array.isArray(sequenceNodes.asset_keys) || new Set(sequenceNodes.asset_keys).size !== sequenceNodes.asset_keys.length || sequenceNodes.asset_keys.some(key => typeof key !== 'string' || !bootstrap.assets.some(row => row.domain === 'nodes' && row.asset_key === key))) staticAtlasFailure('sequence context node inventory is invalid');
+      }
       function validateStaticAtlasBootstrap() {
         if (!['atlas-static-bootstrap.v1', 'atlas-static-bootstrap.v2', 'atlas-static-bootstrap.v3'].includes(STATIC_ATLAS_BOOTSTRAP.schema_version)) staticAtlasFailure('bootstrap schema mismatch');
         staticAtlasTemporalIdentity(STATIC_ATLAS_BOOTSTRAP, STATIC_ATLAS_BOOTSTRAP.schema_version === 'atlas-static-bootstrap.v3');
         if (STATIC_ATLAS_BOOTSTRAP.version !== __VERSION_JSON__) staticAtlasFailure('bootstrap version mismatch');
         if (!/^atlas-[a-f0-9]{64}$/.test(String(STATIC_ATLAS_BOOTSTRAP.build_id || ''))) staticAtlasFailure('bootstrap build identity is invalid');
         if (!Array.isArray(STATIC_ATLAS_BOOTSTRAP.assets)) staticAtlasFailure('bootstrap asset inventory is missing');
+        validateSequenceContextNodes(STATIC_ATLAS_BOOTSTRAP);
+
         if (STATIC_ATLAS_BOOTSTRAP.transport_integrity?.http_https !== 'subresource_integrity_plus_payload_sha256' || STATIC_ATLAS_BOOTSTRAP.transport_integrity?.file !== 'payload_sha256_after_script_registration' || STATIC_ATLAS_BOOTSTRAP.transport_integrity?.file_pre_execution_sri !== false) staticAtlasFailure('transport-integrity posture mismatch');
         const compatibilityKeys = { provenance: 'provenance_schema', nodes: 'node_schema', details: 'detail_schema', edges: 'edge_schema', sequences: 'sequence_schema', resources: 'resource_schema', indexes: 'index_schema' };
         Object.entries(STATIC_ATLAS_SCHEMAS).forEach(([domain, schemas]) => {
@@ -4451,48 +4457,20 @@ __URL_STATE_CONTROLLER__
               (!layer.applies_country_filter || activeCountries.has(feature.country))
             )).forEach((feature) => {
               const status = featureTimeAdmission(feature).status;
+              if (status === 'contextual' && isSequenceCoverageContext(feature)) return;
               if (Object.prototype.hasOwnProperty.call(classified, status)) classified[status] += 1;
             });
           });
           return { status: 'available', count: classified.absent + classified.refused + classified.contextual, split_status: 'available', absent_count: classified.absent, refused_count: classified.refused, contextual_count: classified.contextual };
         }
-        let count = 0;
-        let ambiguous = false;
-        let splitUnavailable = false;
-        const classified = { absent: 0, refused: 0, contextual: 0 };
-        const layersByKey = new Map(layers.map((layer) => [layer.key, layer]));
-        STATIC_ATLAS_BOOTSTRAP.assets
-          .filter((row) => row.domain === 'nodes' && layersByKey.has(row.layer_key))
-          .forEach((row) => {
-            const layer = layersByKey.get(row.layer_key);
-            const untimed = staticAtlasNonnegativeInteger(row.untimed_record_count, `${row.asset_key} untimed record count`);
-            const split = [row.chronology_absent_record_count, row.refused_chronology_record_count, row.contextual_chronology_record_count];
-            const hasSplit = split.every((value) => value !== null && value !== undefined);
-            if (!layer.applies_country_filter) {
-              count += untimed;
-              if (hasSplit) {
-                classified.absent += staticAtlasNonnegativeInteger(split[0], `${row.asset_key} absent chronology count`);
-                classified.refused += staticAtlasNonnegativeInteger(split[1], `${row.asset_key} refused chronology count`);
-                classified.contextual += staticAtlasNonnegativeInteger(split[2], `${row.asset_key} contextual chronology count`);
-              } else splitUnavailable = true;
-              return;
-            }
-            const countries = Array.isArray(row.country_keys)
-              ? row.country_keys.filter((country) => COUNTRIES.includes(country))
-              : [];
-            if (countries.length && countries.every((country) => activeCountries.has(country))) {
-              count += untimed;
-              if (hasSplit) {
-                classified.absent += staticAtlasNonnegativeInteger(split[0], `${row.asset_key} absent chronology count`);
-                classified.refused += staticAtlasNonnegativeInteger(split[1], `${row.asset_key} refused chronology count`);
-                classified.contextual += staticAtlasNonnegativeInteger(split[2], `${row.asset_key} contextual chronology count`);
-              } else splitUnavailable = true;
-              return;
-            }
-            if (countries.some((country) => activeCountries.has(country)) && untimed > 0) ambiguous = true;
-          });
-        if (ambiguous) return { status: 'unavailable', count: null, split_status: 'unavailable', absent_count: null, refused_count: null, contextual_count: null };
-        return { status: 'available', count, split_status: splitUnavailable ? 'unavailable' : 'available', absent_count: splitUnavailable ? null : classified.absent, refused_count: splitUnavailable ? null : classified.refused, contextual_count: splitUnavailable ? null : classified.contextual };
+        // Historical node counts do not identify the chronology classification used.
+        const layerKeys = new Set(layers.map((layer) => layer.key));
+        const hasRecords = STATIC_ATLAS_BOOTSTRAP.assets.some((row) => (
+          row.domain === 'nodes' && layerKeys.has(row.layer_key)
+          && staticAtlasNonnegativeInteger(row.record_count, `${row.asset_key} record count`) > 0
+        ));
+        if (hasRecords) return { status: 'unavailable', count: null, split_status: 'unavailable', absent_count: null, refused_count: null, contextual_count: null };
+        return { status: 'available', count: 0, split_status: 'available', absent_count: 0, refused_count: 0, contextual_count: 0 };
       }
       function sourceChronologyUntimedExclusion(layer) {
         if (!layer || !sourceChronologyLayerIsValid(layer)) return { status: 'unavailable', count: null, split_status: 'unavailable' };
@@ -4842,6 +4820,7 @@ __URL_STATE_CONTROLLER__
         if (timeFilterUsesFullExtent()) {
           return layer.semantic_role !== 'source_chronology_context' || !allRecordsAreUntimed;
         }
+        if (layer.semantic_role !== 'source_chronology_context' && STATIC_ATLAS_BOOTSTRAP.sequence_context_nodes.asset_keys.includes(row.asset_key)) return true;
         if (allRecordsAreUntimed) return false;
         if (row.time_min_bp === null || row.time_max_bp === null) return true;
         return Number(row.time_max_bp) >= timeStartBp && Number(row.time_min_bp) <= timeWindowEndBp();
@@ -6539,6 +6518,11 @@ __URL_STATE_CONTROLLER__
       function finiteTimeValue(value) {
         return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
       }
+      function isSequenceCoverageContext(feature) {
+        const schema = feature?.schema_version;
+        const owned = typeof schema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>schema.startsWith(prefix));
+        return feature?.temporal_semantics?.evidence_class === 'pollen_site_sequence_coverage' && !owned && !Object.prototype.hasOwnProperty.call(feature,'sample_chronology') && !Object.prototype.hasOwnProperty.call(feature,'sample_chronologies');
+      }
       function valueIsAvailable(value) {
         return value !== null && value !== undefined && !(typeof value === 'string' && !value.trim());
       }
@@ -6633,10 +6617,12 @@ __URL_STATE_CONTROLLER__
         if (posture === 'refused' || refusalReason) return {status:'refused',window:null};
         const exportSchema = feature.schema_version;
         const reservedExport = typeof exportSchema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>exportSchema.startsWith(prefix));
+        const sequenceCoverage = isSequenceCoverageContext(feature);
+        if (sequenceCoverage && [feature.time_start_bp, feature.time_end_bp, feature.time_mean_bp, feature.time_year_bp, semantics.time_start_bp, semantics.time_end_bp].some(value => typeof value === 'number' && value > Number.MAX_SAFE_INTEGER)) return {status:'refused',window:null};
         const hasSampleChronologies = Object.prototype.hasOwnProperty.call(feature,'sample_chronologies');
         if (hasSampleChronologies && feature.chronology_role !== 'locality_sample_coverage_hull') return {status:'refused',window:null};
         const ownedLocality = hasSampleChronologies && feature.chronology_role === 'locality_sample_coverage_hull' && (!reservedExport || exportSchema === 'adna-locality-summary-export.v2');
-        if (!ownedLocality) {
+        if (!ownedLocality && semantics?.evidence_class !== 'pollen_site_sequence_coverage') {
           if (Object.prototype.hasOwnProperty.call(feature,'temporal_semantics') && !['numeric_interval','numeric_interval_with_caveat','mixed_interval_and_context'].includes(posture)) return {status:'contextual',window:null};
         }
         if (['adna-sample-record-export.v1','adna-locality-summary-export.v1'].includes(exportSchema)) return {status:'contextual',window:null};
@@ -6668,6 +6654,7 @@ __URL_STATE_CONTROLLER__
           const start = finiteTimeValue(chronology.time_start_bp), end = finiteTimeValue(chronology.time_end_bp);
           if (start === null || end === null || start > end || (chronology.time_mean_bp !== null && chronology.time_mean_bp < 0)) return {status:'refused',window:null};
           if (!['sample_precise_point','sample_precise_interval','sample_approximate_or_modeled','contextual_interval'].includes(chronology.precision_posture)) return {status:'contextual',window:null};
+          if (Object.prototype.hasOwnProperty.call(feature,'temporal_semantics') && !['numeric_interval','numeric_interval_with_caveat','mixed_interval_and_context'].includes(posture)) return {status:'contextual',window:null};
           return {status:'valid',window:{start,end}};
         }
         if (typeof exportSchema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>exportSchema.startsWith(prefix)) && exportSchema !== 'adna-locality-summary-export.v2') return {status:'refused',window:null};
@@ -6715,6 +6702,10 @@ __URL_STATE_CONTROLLER__
           if (!windows.length) return {status:'contextual',window:null};
           return {status:'valid',window:{start:Math.min(...windows.map(value=>value.start)),end:Math.max(...windows.map(value=>value.end))},windows};
         }
+        if (sequenceCoverage && (semantics.time_start_bp != null || semantics.time_end_bp != null)) {
+          const declaredStart = finiteTimeValue(semantics.time_start_bp), declaredEnd = finiteTimeValue(semantics.time_end_bp);
+          if (declaredStart === null || declaredEnd === null || declaredStart > declaredEnd) return {status:'refused',window:null};
+        }
         const startDeclared = Object.prototype.hasOwnProperty.call(feature, 'time_start_bp');
         const endDeclared = Object.prototype.hasOwnProperty.call(feature, 'time_end_bp');
         if (startDeclared || endDeclared) {
@@ -6726,6 +6717,11 @@ __URL_STATE_CONTROLLER__
             const start = finiteTimeValue(rawStart);
             const end = finiteTimeValue(rawEnd);
             if (start === null || end === null || start > end) return { status: 'refused', window: null };
+            if (sequenceCoverage) {
+              const declaredStart = semantics.time_start_bp, declaredEnd = semantics.time_end_bp;
+              if ((declaredStart != null || declaredEnd != null) && (finiteTimeValue(declaredStart) !== start || finiteTimeValue(declaredEnd) !== end)) return {status:'refused',window:null};
+              return {status:'contextual',window:null};
+            }
             if (!['numeric_interval', 'numeric_interval_with_caveat', 'mixed_interval_and_context'].includes(posture)) return { status: 'contextual', window: null };
             return { status: 'valid', window: { start, end } };
           }
@@ -6736,6 +6732,14 @@ __URL_STATE_CONTROLLER__
           if (rawValue === null || rawValue === undefined) continue;
           const value = finiteTimeValue(rawValue);
           if (value === null) return { status: 'refused', window: null };
+          if (sequenceCoverage) {
+            const declaredStart = semantics.time_start_bp, declaredEnd = semantics.time_end_bp;
+            if (declaredStart != null || declaredEnd != null) {
+              const lower = finiteTimeValue(declaredStart), upper = finiteTimeValue(declaredEnd);
+              if (lower === null || upper === null || lower > upper || value < lower || value > upper) return {status:'refused',window:null};
+            }
+            return {status:'contextual',window:null};
+          }
           if (!['numeric_interval', 'numeric_interval_with_caveat', 'mixed_interval_and_context'].includes(posture)) return { status: 'contextual', window: null };
           return { status: 'valid', window: { start: value, end: value } };
         }
@@ -6752,6 +6756,7 @@ __URL_STATE_CONTROLLER__
         const admission = featureTimeAdmission(feature);
         if (admission.status === 'refused') return false;
         if (['absent', 'contextual'].includes(admission.status) && layer.semantic_role === 'source_chronology_context') return false;
+        if (admission.status === 'contextual' && isSequenceCoverageContext(feature)) return true;
         if (!layer.applies_time_filter || !TIME_HAS_DATA) return true;
         if (['absent', 'contextual'].includes(admission.status)) {
           return timeFilterUsesFullExtent();
@@ -7448,7 +7453,7 @@ async function openSourceResources(selection = {}) {
             ? untimedExclusion.split_status === 'available'
               ? ` ${untimedExclusion.count} records without admitted numeric BP chronology are excluded (${untimedExclusion.absent_count} absent, ${untimedExclusion.refused_count} refused, ${untimedExclusion.contextual_count} contextual).`
               : ` ${untimedExclusion.count} records without admitted numeric BP chronology are excluded; the absent/refused/contextual split is unavailable for this legacy report.`
-            : ' The exact number of records excluded without admitted numeric BP chronology is unavailable for this country selection.';
+            : ' The exact number of records excluded without admitted numeric BP chronology is unavailable for this selection.';
         }
         const playbackBlockReason = automaticTimePlaybackBlockReason();
         timeRecordCount.textContent = playbackBlockReason

@@ -430,12 +430,17 @@ def write_static_map_document(
     bootstraps = list(_BOOTSTRAP.finditer(document))
     if (
         len(bootstraps) != 1
-        or json.loads(bootstraps[0].group(2)) != static_assets.manifest
+        or {
+            key: value
+            for key, value in json.loads(bootstraps[0].group(2)).items()
+            if key != "sequence_context_nodes"
+        }
+        != static_assets.manifest
     ):
         raise ValueError("static map bootstrap differs from its scientific assets")
     bootstrap = bootstraps[0]
     encoded = serialize_json_for_script(
-        {**static_assets.manifest, "runtime": reference}
+        {**json.loads(bootstrap.group(2)), "runtime": reference}
     )
     if len(encoded.encode("utf-8")) > ATLAS_BOOTSTRAP_MAX_BYTES:
         raise ValueError("static atlas runtime bootstrap exceeds its byte budget")
