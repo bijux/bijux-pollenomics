@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import Any
@@ -334,8 +334,44 @@ def normalise_parameters(
     return table
 
 
+def _refuse_lost_pollen_support(values: object, name: str) -> None:
+    """Inspect known source scalars without reconverting opaque numeric objects."""
+    pending: list[Iterator[object]] = [iter((values,))]
+    while pending:
+        try:
+            value = next(pending[-1])
+        except StopIteration:
+            pending.pop()
+            continue
+        if isinstance(value, (list, tuple)) and type(value) in (list, tuple):
+            pending.append(iter(value))
+            continue
+        if isinstance(value, np.ndarray) and type(value) is np.ndarray:
+            pending.append(iter(value.flat))
+            continue
+        if isinstance(value, np.ma.MaskedArray) and type(value) is np.ma.MaskedArray:
+            pending.append(iter(value.data.flat))
+            continue
+        if isinstance(value, (pd.Series, pd.DataFrame)) and type(value) in (
+            pd.Series,
+            pd.DataFrame,
+        ):
+            pending.append(iter(value.to_numpy(dtype=object).flat))
+            continue
+        if (
+            isinstance(value, (str, bytes, Decimal, Fraction, np.floating))
+            and (
+                type(value) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction)
+                or isinstance(value, np.floating)
+                and type(value) is value.dtype.type
+            )
+            and float(value) == 0
+        ):
+            finite_number(value, name)
+
+
 def sample_counts(
-    frame_or_vector: pd.DataFrame | Sequence[float] | np.ndarray,
+    frame_or_vector: pd.DataFrame | pd.Series | Sequence[object] | np.ndarray,
     name: str = "pollen",
 ) -> tuple[np.ndarray, list[str], float]:
     """Extract one age/depth-prefixed pollen sample.
@@ -351,7 +387,10 @@ def sample_counts(
             )
         coordinate = finite_number(table.iloc[0, 0], f"{name} coordinate")
         taxa = list(map(str, table.columns[1:]))
-        counts = vector(table.iloc[0, 1:].to_numpy(), name, nonnegative=True)
+        source_counts = table.iloc[0, 1:].to_numpy()
+        counts = vector(source_counts, name, nonnegative=True)
+        if np.any(counts == 0):
+            _refuse_lost_pollen_support(source_counts, name)
     else:
         values = vector(frame_or_vector, name)
         if len(values) < 2:
@@ -360,6 +399,14 @@ def sample_counts(
             )
         coordinate = finite_number(values[0], f"{name} coordinate")
         counts = vector(values[1:], name, nonnegative=True)
+        if np.any(counts == 0):
+            if type(frame_or_vector) in (list, tuple, np.ndarray, np.ma.MaskedArray):
+                _refuse_lost_pollen_support(frame_or_vector[1:], name)
+            elif (
+                isinstance(frame_or_vector, pd.Series)
+                and type(frame_or_vector) is pd.Series
+            ):
+                _refuse_lost_pollen_support(frame_or_vector.iloc[1:].to_numpy(), name)
         taxa = [f"taxon_{index + 1}" for index in range(len(counts))]
     if counts.sum() <= 0:
         raise ValidationError(f"{name} has zero total pollen")

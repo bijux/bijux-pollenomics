@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#762](https://github.com/bijux/bijux-pollenomics/pull/762) — LOVE pollen input precision
+
+Refuse detectable pollen support lost during LOVE input conversion.
+
 ### [#761](https://github.com/bijux/bijux-pollenomics/pull/761) — Maintained-source review diagnostics
 
 Report all changed maintained-source role sets in a single refusal.

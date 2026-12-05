@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
+    _refuse_lost_pollen_support,
     fall_speed_bounds,
     finite_number,
     frame,
@@ -124,6 +125,8 @@ def _lov_arrays(
         count_values = multidraw(observed, rng=generator) if use_error else observed
     else:
         count_values = vector(counts, "counts", nonnegative=True)
+        if np.any(count_values == 0):
+            _refuse_lost_pollen_support(counts, "counts")
     regional_term = vector(_float_array(sr, "sr").reshape(-1), "sr", finite=False)
     if not (
         alpha_values.shape
@@ -358,6 +361,8 @@ def LOVEr(
         if local_count_draws is None
         else _float_array(local_count_draws, "local_count_draws")
     )
+    if count_values is not None and np.any(count_values == 0):
+        _refuse_lost_pollen_support(local_count_draws, "local_count_draws")
     for supplied, name in (
         (ppe_values, "local_ppe_draws"),
         (count_values, "local_count_draws"),

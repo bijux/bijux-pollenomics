@@ -1,0 +1,168 @@
+"""Local pollen inputs must retain detectable nonzero support."""
+
+from decimal import Decimal
+from fractions import Fraction
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.validation import sample_counts
+from bijux_pollenomics_lra.reconstruction.preparation import prepare_analytical_inputs
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "1e-400",
+        "-1e-400",
+        b"1e-400",
+        np.str_("1e-400"),
+        Decimal("1e-400"),
+        Decimal("-1e-400"),
+        Fraction(1, 10**400),
+        Fraction(-1, 10**400),
+    ],
+)
+@pytest.mark.parametrize("frame", [False, True])
+def test_local_sample_refuses_nonzero_pollen_lost_to_zero(
+    value: object, frame: bool
+) -> None:
+    sample = (
+        pd.DataFrame({"age": [100], "a": [value], "b": [1]})
+        if frame
+        else [100, value, 1]
+    )
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        sample_counts(sample, "local_pollen")
+
+
+def test_analytical_preparation_refuses_lost_local_support() -> None:
+    sample = pd.DataFrame({"age": [100], "a": [Decimal("-1e-400")], "b": [1]})
+    ppe = pd.DataFrame({"ppe": [1, 1], "ppe.error": [0, 0]})
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        prepare_analytical_inputs(
+            sample, None, ppe, {}, stochastic=False, needs_regional_deposition=False
+        )
+
+
+def test_true_zero_and_tiny_coordinate_remain_admissible() -> None:
+    counts, _, age = sample_counts([0, Decimal("0"), 1])
+    assert counts.tolist() == [0, 1]
+    assert age == 0
+    counts, _, _ = sample_counts([0, 5e-324, 1])
+    assert counts[0] == 5e-324
+    counts, _, age = sample_counts(["1e-400", 0, 1])
+    assert counts.tolist() == [0, 1]
+    assert age == 0
+
+
+def test_series_and_extended_precision_pollen_are_checked() -> None:
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        sample_counts(pd.Series([100, "1e-400", 1], dtype=object))
+    with np.errstate(over="ignore", under="ignore"):
+        tiny = np.longdouble("1e-400")
+    if tiny == 0:
+        pytest.skip("platform long double cannot represent this input")
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        sample_counts([100, tiny, 1])
+
+
+def test_unmasked_pollen_array_refuses_lost_support() -> None:
+    source: np.ndarray = np.ma.array(
+        [0, Decimal("1e-400"), 1], dtype=object, mask=False
+    )
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        sample_counts(source)
+
+
+class OpaqueNumber:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def __float__(self) -> float:
+        self.calls += 1
+        return 1.0
+
+
+@pytest.mark.parametrize("opaque_first", [True, False])
+def test_opaque_values_do_not_hide_underflow_or_convert_twice(
+    opaque_first: bool,
+) -> None:
+    opaque = OpaqueNumber()
+    values = [opaque, "1e-400"] if opaque_first else ["1e-400", opaque]
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        sample_counts([0, *values])
+    assert opaque.calls == 1
+
+
+def test_opaque_value_with_true_zero_converts_once() -> None:
+    opaque = OpaqueNumber()
+    counts, _, _ = sample_counts([0, opaque, 0])
+    assert counts.tolist() == [1, 0]
+    assert opaque.calls == 1
+
+
+def test_lov_refuses_lost_supplied_count_support() -> None:
+    from bijux_pollenomics_lra.reconstruction.analytical import lov
+
+    sample = pd.DataFrame({"age": [1], "A": [1], "B": [1]})
+    params = {
+        "ppes": pd.DataFrame(
+            {
+                "Taxon": ["A", "B"],
+                "fallspeed": [0.02, 0.03],
+                "ppe": [1, 1],
+                "ppe.error": [0, 0],
+            }
+        ),
+        "error": False,
+    }
+    opaque = OpaqueNumber()
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        lov(sample, [0, 0], params, counts=[opaque, "1e-400"], stochastic=False)
+    assert opaque.calls == 1
+
+
+@pytest.mark.parametrize("unmasked", [False, True])
+def test_analytical_rings_refuse_lost_supplied_count_support(
+    monkeypatch: pytest.MonkeyPatch, unmasked: bool
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import analytical
+
+    sample = pd.DataFrame({"age": [1], "A": [1], "B": [1]})
+    ppe = pd.DataFrame(
+        {
+            "Taxon": ["A", "B"],
+            "fallspeed": [0.02, 0.03],
+            "ppe": [1, 1],
+            "ppe.error": [0, 0],
+        }
+    )
+    params = {
+        "ppes": ppe,
+        "fallspeed": ppe[["Taxon", "fallspeed"]],
+        "dBasinLocal": 10,
+        "dwm": "lsm unstable",
+        "error": False,
+    }
+    radii = pd.DataFrame({"inner": [6], "outer": [10], "mean": [8]})
+    monkeypatch.setattr(analytical, "DispersalFactorK", lambda *_args: 1.0)
+    opaque = OpaqueNumber()
+    draws: object = [[["-1e-400", opaque]]]
+    if unmasked:
+        draws = np.ma.array(draws, dtype=object, mask=False)
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        analytical.LOVEr(
+            sample,
+            sample,
+            params,
+            radii,
+            1,
+            repeats=1,
+            stochastic=False,
+            regional_cover_draws=[[0.5, 0.5]],
+            local_count_draws=draws,
+        )
+    assert opaque.calls == 1
