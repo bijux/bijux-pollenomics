@@ -384,17 +384,18 @@ def _audit_relative_imports(
             filename=path.as_posix(),
         )
         for node in ast.walk(syntax_tree):
-            if (
-                not isinstance(node, ast.ImportFrom)
-                or not node.level
-                or not node.module
-            ):
+            if not isinstance(node, ast.ImportFrom) or not node.level:
                 continue
             try:
-                target = resolve_name("." * node.level + node.module, package_name)
+                target = resolve_name(
+                    "." * node.level + (node.module or ""), package_name
+                )
             except ImportError:
-                target = "." * node.level + node.module
-            if target in module_paths:
+                target = "." * node.level + (node.module or "")
+            else:
+                if node.module is None:
+                    continue
+            if node.module is not None and target in module_paths:
                 continue
             violations.append(
                 TopologyViolation(

@@ -125,6 +125,49 @@ def test_topology_audit_requires_existing_roots(tmp_path: Path) -> None:
         audit_repository_topology(tmp_path / "missing-source", tmp_path)
 
 
+@pytest.mark.parametrize(
+    ("module_path", "statement"),
+    [
+        ("feature.py", "from .. import item"),
+        ("nested/feature.py", "from ... import item"),
+        ("nested/__init__.py", "from ... import item"),
+    ],
+)
+def test_moduleless_relative_import_above_package_is_reported(
+    tmp_path: Path, module_path: str, statement: str
+) -> None:
+    source = tmp_path / "source"
+    tests = tmp_path / "unit"
+    tests.mkdir()
+    _write(source / "__init__.py", "")
+    if module_path.startswith("nested/") and module_path != "nested/__init__.py":
+        _write(source / "nested/__init__.py", "")
+    _write(source / module_path, statement + "\n")
+
+    violations = audit_repository_topology(source, tests)
+
+    assert [
+        item.path for item in violations if item.code == "unresolved_relative_import"
+    ] == [module_path]
+
+
+def test_moduleless_relative_imports_can_reference_package_attributes(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    tests = tmp_path / "unit"
+    tests.mkdir()
+    _write(source / "__init__.py", "item = 1\n")
+    _write(source / "nested/__init__.py", "item = 2\n")
+    _write(source / "nested/feature.py", "from . import item\nfrom .. import item\n")
+
+    violations = audit_repository_topology(source, tests)
+
+    assert not [
+        item for item in violations if item.code == "unresolved_relative_import"
+    ]
+
+
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
