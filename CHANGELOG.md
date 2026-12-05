@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#753](https://github.com/bijux/bijux-pollenomics/pull/753) — Test shard outcomes
+
+Require recorded passing test phases for required shard attestation.
+
 ### [#754](https://github.com/bijux/bijux-pollenomics/pull/754) — Filelock security
 
 Update the locked filelock release to address reported security advisories.
