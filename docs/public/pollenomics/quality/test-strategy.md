@@ -111,7 +111,7 @@ after the record unit, geography, and admission rule are named.
 | Public statement | Minimum evidence that should be recoverable |
 | --- | --- |
 | “1,231 AADR samples are in the Nordic bundle” | bundle manifest, sample identities, four-country selection, and `v66` release lineage |
-| “200 Neotoma sites provide pollen context” | normalized site identities, source linkage, temporal review, and primary-context role |
+| “193 projected Neotoma site points provide pollen context” | normalized site identities, source linkage, temporal review, and primary-context role |
 | “23 SEAD rows are not mapped” | reviewed inventory denominator and explicit missing-country state |
 | “two animal localities are published in the Nordic product” | two admitted feature identities plus sample, locality, chronology, coordinate, and source links |
 | “one fieldwork location is shown” | observation record, site identity, coordinates, date, contributor, and sampling-context role |

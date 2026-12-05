@@ -123,8 +123,9 @@ Some real capabilities carry narrower claims because the evidence is uneven:
 - animal point publication admits 165 sample-backed locality features
   representing 322 distinct samples without presenting locality and sample
   counts as one homogeneous population;
-- Neotoma provides 170 numerically comparable site spans alongside five
-  contextual-only and 25 unresolved sites;
+- the Neotoma review covers 200 source sites, of which 193 are projected
+  and 7 are excluded pending country review; the projected layer has
+  169 contextual-only and 24 unresolved points, with zero numeric site intervals;
 - SEAD provides 2,069 assigned four-country site features plus 8,799 Swedish
   chronology-discovery features; its 25,109 claims partition into 13,170
   comparable, 11,238 context-only, 60 explicit temporal-contract refusals, and

@@ -59,9 +59,9 @@ or makes an enduring safety property appear optional.
 | Statement | Kind | How to read it |
 | --- | --- | --- |
 | a published member resolves to governed source identity | invariant | failure is a traceability defect in any snapshot |
-| the current Neotoma review contains 170 members admitted to numeric comparison | snapshot posture | the count may change when governed evidence or review changes |
+| the current Neotoma compact point layer has no numeric site intervals | snapshot posture | the current 169 contextual and 24 unresolved projected points do not support site-level time filtering |
 | downstream geometry does not exceed source-supported precision | invariant | a more precise rendering must be refused or qualified |
-| the current SEAD materialization has no linked dating rows | snapshot posture | it limits this capture but does not claim upstream absence |
+| the current SEAD review records 7,377 linked dating-range rows | snapshot posture | source chronology is captured; claim-level comparability remains a separate decision |
 | an excluded candidate retains an accountable reason | invariant | omission without a decision record violates the contract |
 | one source family is currently context-only for temporal comparison | snapshot posture | stronger evidence may change the posture through review |
 
