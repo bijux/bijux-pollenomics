@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import fields
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -97,7 +98,7 @@ def reject_capture_metadata(
             raise ValidationError("LRA snapshot refuses array dtype metadata")
         if type(value) in (list, tuple) and id(value) not in visited:
             visited.add(id(value))
-            pending.extend(value)
+            pending.extend(cast(Iterable[object], value))
 
 
 def capture_reveals_inputs(
