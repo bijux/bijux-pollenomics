@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#750](https://github.com/bijux/bijux-pollenomics/pull/750) — Propagation event tests
+
+Separate propagation event receipt tests from event estimation scenarios.
+
 ### [#749](https://github.com/bijux/bijux-pollenomics/pull/749) — Neotoma datum taxon identity
 
 Refuse recognized nested datum taxon IDs whose numeric identity is lost during JSON decoding.
