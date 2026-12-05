@@ -18,32 +18,26 @@ site-level age envelope into sample-event chronology.
 
 ## Current Governed Surface
 
-The point layer contains **200 Nordic sites**. Its temporal review separates
-the sites as follows:
+The retained review covers **200 source sites**. Country attribution projects
+193 into the Nordic point layer and excludes 7 pending review. Among the 193
+projected sites, the temporal postures are:
 
 | Posture | Sites | Permitted reading |
 | --- | ---: | --- |
-| numeric interval | 63 | site-level BP coverage can participate in numeric interval comparison |
-| numeric interval with caveat | 107 | numeric comparison retains a material qualification |
-| contextual label only | 5 | display and group as temporal context, not numeric overlap |
-| unresolved | 25 | no temporal comparison |
+| `contextual_label_only` | 169 | display source age-range context, not numeric overlap |
+| `unresolved` | 24 | no temporal comparison |
 
-In total, 175 point-layer sites carry BP age-range information, but the five
-contextual-only sites are not promoted into numeric comparability. These bounds
-are site-level pollen coverage spans, not sample-owned dates. Detailed
-chronology and age claims are available only through the relational snapshot
-and retain separate comparability decisions.
+All 169 contextual sites have BP-labelled source age ranges; these summarize
+extrema and do not establish continuous coverage. The compact point layer has
+zero numeric site intervals. Sample-owned chronology and age claims in the
+relational snapshot retain their own comparability decisions.
 
 ```mermaid
 flowchart LR
-    Sites["200 Neotoma sites"] --> Ranges["175 with BP age ranges"]
-    Sites --> Unresolved["25 unresolved"]
-    Ranges --> Numeric["63 numeric intervals"]
-    Ranges --> Caveated["107 numeric intervals with caveats"]
-    Ranges --> Contextual["5 contextual labels only"]
-    Numeric --> Layer["qualified pollen context"]
-    Caveated --> Layer
-    Contextual --> Layer
+    Source["200 source sites"] --> Projected["193 projected sites"]
+    Source --> Excluded["7 excluded pending country review"]
+    Projected --> Context["169 contextual labels"]
+    Projected --> Unresolved["24 unresolved"]
 ```
 
 ## Artifacts And Identity
@@ -80,53 +74,58 @@ can contain multiple collection units, datasets, samples, or taxa.
 
 ## Temporal Contract
 
-`time_start_bp`, `time_end_bp`, and `time_mean_bp` summarize site coverage only
-when the review supports them. The accompanying temporal-semantics object names
-evidence class, precision, comparability posture, window, provenance locator,
-and comparison note.
-
-An interval overlap with a human or animal aDNA row means their declared
-windows intersect. It does not prove that pollen deposition and the dated
-individual represent the same event, locality process, or causal relationship.
+In the current compact point layer, `time_start_bp`, `time_end_bp`, and
+`time_mean_bp` are null. The temporal-semantics object records the source
+context, posture, and comparison note. Site extrema do not establish continuous
+coverage and are not numeric intervals for overlap filtering. Use sample-owned
+chronology claims for numerical comparisons when their own posture permits it.
+An overlap between eligible intervals does not by itself establish a shared
+event or a causal relationship.
 
 ## Worked Record: Abborrtjärnen
 
 Neotoma site `13338`, **Abborrtjärnen**, is published at `14.45, 63.88333` in
-Sweden with a normalized range of `0-9815 BP`. The record contains one
-collection unit, one dataset, 107 samples, and 94 taxa, yet the exported map
-still has one site feature. Those counts describe nested source content; they
-are not additional independent map observations.
+Sweden. Its retained source age-range label is `-52 to 9815` calibrated
+radiocarbon years BP. The retained record reports one collection unit, one
+dataset, 107 samples, and a recorded compact `taxon_count` of 94;
+the exported map still has one site feature. Those counts describe nested source
+content; they are not additional independent map observations.
+
+The current producer counts distinct source taxon ID and reported-name combinations;
+one ID paired with two different names contributes two combinations. A missing
+name is an empty value in its combination. When the ID is absent, the producer
+uses the reported name alone; if both are absent, the count is unavailable.
+This source count is not a count of unique biological taxa.
+The retained value of 94 cannot be reconstructed from the compact snapshot alone,
+which omits the individual source datum rows.
 
 | Field | Governed reading |
 | --- | --- |
 | `record_id: 13338` | stable Neotoma site identity |
-| `0-9815 BP` | site-level pollen coverage span |
-| `numeric_interval` | numeric overlap is permitted under the retained caveat |
-| midpoint `4908 BP` | navigation summary, not a dated event |
-| duration `9815 years` | width of represented coverage, not sampling resolution |
-| `mid_holocene` window | classification of the midpoint, not the full site's sole period |
+| `-52 to 9815` calibrated radiocarbon years BP | source site extrema, displayed as context |
+| `contextual_label_only` | the site range is not eligible for numeric overlap filtering |
+| null numeric time fields | no compact site interval, midpoint, or duration is asserted |
+| unresolved time window | no single temporal window is assigned |
 
-The wide interval intersects many narrower archaeological or aDNA intervals.
-Reporting every such intersection as contemporaneity would reward interval
-width rather than evidence specificity. A defensible comparison states that
-the **site coverage spans** overlap and retains both original intervals.
+The site extrema aggregate source records and do not establish continuous
+coverage. Sample-owned chronology claims must support any numeric comparison.
 
 ```mermaid
 flowchart LR
-    Site["Neotoma site 13338"] --> Content["1 collection / 107 samples / 94 taxa"]
-    Site --> Span["0-9815 BP site coverage"]
+    Site["Neotoma site 13338"] --> Content["1 collection / 107 samples / taxon_count 94"]
+    Site --> Span["-52 to 9815 BP source extrema"]
     Content --> Feature["one published site feature"]
-    Span --> Eligible["numeric overlap eligible"]
-    Eligible --> Caveat["site span, not sample-event chronology"]
+    Span --> Context["contextual label only"]
+    Context --> Caveat["not sample-event chronology"]
 ```
 
 ## Reuse Contract
 
 Carry the site identifier, source URL, geometry, collection counts, original
-age-unit labels, normalized bounds, temporal posture, caveats, and review
-version together. State whether an analysis uses all 200 sites, the 175 sites
-with BP ranges, the 170 numerically comparable sites, or only the 63
-non-caveated numeric intervals.
+age-unit labels, temporal posture, caveats, and review version together. Name
+the denominator: 200 source sites, 193 projected sites, 169 contextual labels,
+or 24 unresolved projected sites. None of the projected compact site records
+provides a numeric interval for time filtering.
 
 Continue to [Neotoma source guidance](../sources/neotoma.md) for acquisition
 and source semantics, [maps](maps.md) for spatial comparison, and
