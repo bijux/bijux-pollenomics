@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#738](https://github.com/bijux/bijux-pollenomics/pull/738) — LandClim boundary source lineage
+
+Bind LandClim site attribution to the appropriate source workbook rows and reported countries.
+
 ### [#737](https://github.com/bijux/bijux-pollenomics/pull/737) — Neotoma geometry ordinates
 
 Validate recognized geometry ordinates and compare polygon ring endpoints before float rounding.
