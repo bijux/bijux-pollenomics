@@ -39,6 +39,33 @@ def _fixture(root: Path, *, dataset: str, path: str, locator: str, doi: str) -> 
     for filename, _ in SOURCES.values():
         (raw / filename).write_bytes(filename.encode())
     write_xlsx(
+        raw / SOURCES["900966"][0],
+        {
+            "Metadata": [
+                [
+                    "Grid",
+                    "Site Name",
+                    "Source",
+                    "Lat.",
+                    "Long.",
+                    "Elevation",
+                    "Area",
+                    "Basin",
+                ],
+                ["GC-1", "Example", "EPD", "59.0", "18.0", "1", "1", "Lake"],
+            ]
+        },
+    )
+    write_xlsx(
+        raw / SOURCES["937075"][0],
+        {
+            "LANDCLIMII metadata file": [
+                ["csvfilename", "SiteName", "latdd", "londd", "Country", "nTWs"],
+                ["sequence", "Example", "59.0", "18.0", "Sweden", "1"],
+            ]
+        },
+    )
+    write_xlsx(
         raw / SOURCES["897303"][0],
         {
             "SiteData": [
@@ -62,7 +89,7 @@ def _fixture(root: Path, *, dataset: str, path: str, locator: str, doi: str) -> 
         if dataset == "937075"
         else "Example:59.000000:18.000000"
         if dataset == "897303"
-        else "Example"
+        else "GC1:Example"
     )
     record = {
         "type": "Feature",
@@ -99,7 +126,7 @@ def test_site_lineage_names_its_declared_dataset_workbook(
     _, points, artifacts = _load_landclim_points(tmp_path)
     assert points[0].lineage[1] == {
         "path": path,
-        "locator": locator,
+        "locator": f"{locator.split(':', 1)[0]}[derived_record_id={json.dumps(points[0].source_record_id.removeprefix('landclim:site-sequence:'), ensure_ascii=False)}]",
         "role": "source_native_workbook",
     }
     assert {row["path"] for row in artifacts} == {
@@ -166,7 +193,7 @@ def test_missing_selected_workbook_refuses_lineage(tmp_path: Path) -> None:
         doi="https://doi.org/10.1594/PANGAEA.900966",
     )
     (tmp_path / "data/landclim/raw" / filename).unlink()
-    with pytest.raises(ValueError, match="Governed source artifact is missing"):
+    with pytest.raises(ValueError, match="LandClim source workbook is invalid"):
         _load_landclim_points(tmp_path)
 
 
@@ -225,5 +252,229 @@ def test_landclim_i_pft_only_site_cannot_be_attributed_to_lct(tmp_path: Path) ->
             ]
         },
     )
-    with pytest.raises(ValueError, match="LandClim I.*selected.*workbook"):
+    with pytest.raises(
+        ValueError, match="LandClim source identity is missing or ambiguous"
+    ):
+        _load_landclim_points(tmp_path)
+
+
+@pytest.mark.parametrize("dataset", ["900966", "937075"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "forged_id",
+        "wrong_name",
+        "wrong_country",
+        "wrong_coordinates",
+        "invalid_workbook",
+        "duplicate_source",
+    ],
+)
+def test_native_source_rows_must_match_unambiguously(
+    tmp_path: Path, dataset: str, fault: str
+) -> None:
+    filename, locator = SOURCES[dataset]
+    _fixture(
+        tmp_path,
+        dataset=dataset,
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi=f"https://doi.org/10.1594/PANGAEA.{dataset}",
+    )
+    path = tmp_path / "data/landclim/normalized/nordic_pollen_site_sequences.geojson"
+    payload = json.loads(path.read_text())
+    feature = payload["features"][0]
+    properties = feature["properties"]
+    if fault == "forged_id":
+        if dataset == "900966":
+            properties["record_id"] = "900966:GC9:Example"
+        else:
+            properties["record_id"] = "937075:other"
+            properties["temporal_semantics"]["provenance_locator"] = (
+                "LANDCLIMII metadata file:other"
+            )
+    elif fault == "wrong_name":
+        properties["name"] = "Different"
+    elif fault == "wrong_country":
+        properties["country"] = "Norway"
+    elif fault == "wrong_coordinates":
+        feature["geometry"]["coordinates"] = [18.1, 59]
+    elif fault == "invalid_workbook":
+        (tmp_path / "data/landclim/raw" / filename).write_bytes(b"not an xlsx")
+    else:
+        sheet = "Metadata" if dataset == "900966" else "LANDCLIMII metadata file"
+        if dataset == "900966":
+            header = [
+                "Grid",
+                "Site Name",
+                "Source",
+                "Lat.",
+                "Long.",
+                "Elevation",
+                "Area",
+                "Basin",
+            ]
+            row = ["GC-1", "Example", "EPD", "59.0", "18.0", "1", "1", "Lake"]
+        else:
+            header = ["csvfilename", "SiteName", "latdd", "londd", "Country", "nTWs"]
+            row = ["sequence", "Example", "59.0", "18.0", "Sweden", "1"]
+        write_xlsx(
+            tmp_path / "data/landclim/raw" / filename, {sheet: [header, row, row]}
+        )
+    path.write_text(json.dumps(payload))
+    with pytest.raises((ValueError, KeyError), match="LandClim|xlsx|workbook|ZIP"):
+        _load_landclim_points(tmp_path)
+
+
+def test_lct_locator_includes_unambiguous_derived_site_identity(tmp_path: Path) -> None:
+    filename, locator = SOURCES["897303"]
+    _fixture(
+        tmp_path,
+        dataset="897303",
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi="https://doi.org/10.1594/PANGAEA.897303",
+    )
+    _, points, _ = _load_landclim_points(tmp_path)
+    assert (
+        points[0].lineage[1]["locator"]
+        == 'SiteData[derived_record_id="897303:Example:59.000000:18.000000"]'
+    )
+
+
+def test_same_name_lct_sites_keep_distinct_coordinate_qualified_locators(
+    tmp_path: Path,
+) -> None:
+    filename, locator = SOURCES["897303"]
+    _fixture(
+        tmp_path,
+        dataset="897303",
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi="https://doi.org/10.1594/PANGAEA.897303",
+    )
+    path = tmp_path / "data/landclim/normalized/nordic_pollen_site_sequences.geojson"
+    normalized = json.loads(path.read_text())
+    original = normalized["features"][0]
+    second = json.loads(json.dumps(original))
+    second["properties"]["record_id"] = "897303:Example:59.100000:18.100000"
+    second["geometry"]["coordinates"] = [18.1, 59.1]
+    normalized["features"].append(second)
+    path.write_text(json.dumps(normalized))
+    write_xlsx(
+        tmp_path / "data/landclim/raw" / filename,
+        {
+            "SiteData": [
+                [
+                    "Country",
+                    "Site",
+                    "Archive",
+                    "Lat",
+                    "Lon",
+                    "Elevation",
+                    "Area",
+                    "Basin",
+                ],
+                ["", "", "", "", "", "", "", ""],
+                ["SWE", "Example", "EPD", "59.0", "18.0", "", "", "L"],
+                ["SWE", "Example", "EPD", "59.1", "18.1", "", "", "L"],
+            ]
+        },
+    )
+    _, points, _ = _load_landclim_points(tmp_path)
+    assert [point.lineage[1]["locator"] for point in points] == [
+        'SiteData[derived_record_id="897303:Example:59.000000:18.000000"]',
+        'SiteData[derived_record_id="897303:Example:59.100000:18.100000"]',
+    ]
+
+
+def test_workbook_change_after_source_read_refuses_lineage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.boundaries.review.loaders import landclim
+
+    filename, locator = SOURCES["900966"]
+    _fixture(
+        tmp_path,
+        dataset="900966",
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi="https://doi.org/10.1594/PANGAEA.900966",
+    )
+    original = landclim.marquer_site_records
+
+    def changing_reader(path: Path, *args: object) -> object:
+        result = original(path, *args)
+        path.write_bytes(b"different bytes")
+        return result
+
+    monkeypatch.setattr(landclim, "marquer_site_records", changing_reader)
+    with pytest.raises(ValueError, match="LandClim.*changed"):
+        _load_landclim_points(tmp_path)
+
+
+@pytest.mark.parametrize("dataset", ["900966", "897303", "937075"])
+def test_source_id_duplicate_outside_selected_geography_is_refused(
+    tmp_path: Path, dataset: str
+) -> None:
+    filename, locator = SOURCES[dataset]
+    _fixture(
+        tmp_path,
+        dataset=dataset,
+        path=f"data/landclim/raw/{filename}",
+        locator=locator,
+        doi=f"https://doi.org/10.1594/PANGAEA.{dataset}",
+    )
+    workbook = tmp_path / "data/landclim/raw" / filename
+    if dataset == "900966":
+        header = [
+            "Grid",
+            "Site Name",
+            "Source",
+            "Lat.",
+            "Long.",
+            "Elevation",
+            "Area",
+            "Basin",
+        ]
+        rows = [
+            ["GC-1", "Example", "EPD", "59.0", "18.0", "1", "1", "Lake"],
+            ["GC-1", "Example", "EPD", "80.0", "18.0", "1", "1", "Lake"],
+        ]
+        sheet = "Metadata"
+    elif dataset == "937075":
+        header = ["csvfilename", "SiteName", "latdd", "londd", "Country", "nTWs"]
+        rows = [
+            ["sequence", "Example", "59.0", "18.0", "Sweden", "1"],
+            ["sequence", "Example", "80.0", "18.0", "Sweden", "1"],
+        ]
+        sheet = "LANDCLIMII metadata file"
+    else:
+        normalized = (
+            tmp_path / "data/landclim/normalized/nordic_pollen_site_sequences.geojson"
+        )
+        payload = json.loads(normalized.read_text())
+        payload["features"][0]["properties"]["record_id"] = (
+            "897303:Example:60.800000:18.000000"
+        )
+        payload["features"][0]["geometry"]["coordinates"] = [18.0, 60.8]
+        normalized.write_text(json.dumps(payload))
+        header = [
+            "Country",
+            "Site",
+            "Archive",
+            "Lat",
+            "Lon",
+            "Elevation",
+            "Area",
+            "Basin",
+        ]
+        rows = [
+            ["", "", "", "", "", "", "", ""],
+            ["SWE", "Example", "EPD", "60.8", "18.0", "", "", "L"],
+            ["unknown", "Example", "EPD", "60.8", "18.0", "", "", "L"],
+        ]
+        sheet = "SiteData"
+    write_xlsx(workbook, {sheet: [header, *rows]})
+    with pytest.raises(ValueError, match="LandClim.*(ambiguous|exactly one)"):
         _load_landclim_points(tmp_path)
