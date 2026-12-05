@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#758](https://github.com/bijux/bijux-pollenomics/pull/758) — Neotoma archive members
+
+Refuse ambiguous duplicate JSON members in retained Neotoma archives.
+
 ### [#757](https://github.com/bijux/bijux-pollenomics/pull/757) — Source authority and interval tests
 
 Check RAÄ authority refusals and LandClim reader intervals against current evidence.
