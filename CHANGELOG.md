@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#760](https://github.com/bijux/bijux-pollenomics/pull/760) — Report inventory traversal
+
+Refuse incomplete source and report inventories when directory traversal fails.
+
 ### [#759](https://github.com/bijux/bijux-pollenomics/pull/759) — Country partition tests
 
 Check reference-source adders against current country partition evidence.
