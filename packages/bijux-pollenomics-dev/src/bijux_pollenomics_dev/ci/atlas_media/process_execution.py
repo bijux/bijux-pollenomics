@@ -6,6 +6,7 @@ import asyncio
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from io import BytesIO
 import os
 from pathlib import Path
 import shutil
@@ -43,7 +44,11 @@ def run_bounded_argv(
     timeout_seconds: float,
     max_output_bytes: int = _DEFAULT_MAX_OUTPUT_BYTES,
 ) -> CompletedCommand:
-    """Execute validated argv without a shell and enforce one wall-clock deadline."""
+    """Capture both streams to EOF within one deadline, including inherited pipes.
+
+    A leader that exits while a descendant retains a pipe can still time out;
+    same-group descendants are terminated on timeout or output overflow.
+    """
     validated_command = _validated_command(command)
     working_directory = _validated_working_directory(cwd)
     if timeout_seconds <= 0:
@@ -81,7 +86,7 @@ async def _run_bounded_argv(
             f"process executable could not be started: {command[0]}"
         ) from error
     assert process.stdout is not None and process.stderr is not None
-    stdout, stderr = bytearray(), bytearray()
+    stdout, stderr = BytesIO(), BytesIO()
     tasks = (
         asyncio.create_task(process.wait()),
         asyncio.create_task(
@@ -135,8 +140,8 @@ async def _run_bounded_argv(
     return CompletedCommand(
         command=command,
         returncode=process.returncode if process.returncode is not None else -1,
-        stdout=bytes(stdout),
-        stderr=bytes(stderr),
+        stdout=stdout.getvalue(),
+        stderr=stderr.getvalue(),
         duration_seconds=duration_seconds,
         timed_out=timed_out,
         termination=termination,
@@ -177,14 +182,14 @@ def _validated_working_directory(cwd: Path) -> Path:
 
 
 async def _capture_output(
-    stream: asyncio.StreamReader, buffer: bytearray, max_output_bytes: int, label: str
+    stream: asyncio.StreamReader, buffer: BytesIO, max_output_bytes: int, label: str
 ) -> None:
-    while chunk := await stream.read(min(65536, max_output_bytes - len(buffer) + 1)):
-        if len(buffer) + len(chunk) > max_output_bytes:
+    while chunk := await stream.read(min(65536, max_output_bytes - buffer.tell() + 1)):
+        if buffer.tell() + len(chunk) > max_output_bytes:
             raise BoundedProcessError(
                 f"process {label} exceeded {max_output_bytes} bytes"
             )
-        buffer.extend(chunk)
+        buffer.write(chunk)
 
 
 async def _terminate_async_process_tree(

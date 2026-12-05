@@ -130,6 +130,33 @@ def test_stdout_and_stderr_are_drained_concurrently(tmp_path: Path) -> None:
     assert not completed.timed_out
 
 
+@pytest.mark.skipif(
+    sys.implementation.name != "cpython", reason="CPython buffer accounting"
+)
+def test_completed_capture_does_not_duplicate_both_large_streams(
+    tmp_path: Path,
+) -> None:
+    size = 8 * 1024 * 1024
+    child = f"import os;os.write(1,b'a'*{size});os.write(2,b'b'*{size})"
+    wrapper = (
+        "import sys,tracemalloc;from pathlib import Path;"
+        "from bijux_pollenomics_dev.ci.atlas_media.process_execution import run_bounded_argv;"
+        "tracemalloc.start();"
+        f"r=run_bounded_argv((sys.executable,'-c',{child!r}),cwd=Path({str(tmp_path)!r}),"
+        f"timeout_seconds=10,max_output_bytes={size});"
+        "assert len(r.stdout)==len(r.stderr)==" + str(size) + ";"
+        "print(tracemalloc.get_traced_memory()[1])"
+    )
+    completed = subprocess.run(
+        (sys.executable, "-c", wrapper),
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=True,
+    )
+    assert int(completed.stdout) < 3 * size + 3 * 1024 * 1024
+
+
 def test_continuous_output_is_refused_before_timeout(tmp_path: Path) -> None:
     start = time.monotonic()
     with pytest.raises(process_execution.BoundedProcessError, match="stdout exceeded"):
@@ -336,6 +363,32 @@ def test_output_overflow_kills_term_resistant_descendant(
         process_execution.run_bounded_argv(
             command, cwd=tmp_path, timeout_seconds=3, max_output_bytes=1024
         )
+    assert len(ready_children) == 1
+    with pytest.raises(ProcessLookupError):
+        os.kill(ready_children[0][0], 0)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process-group contract")
+def test_exited_leader_with_inherited_output_pipe_times_out_and_reaps_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listener, ready_children = _wait_for_descendant_before_termination(monkeypatch)
+    command = (
+        sys.executable,
+        "-c",
+        (
+            "import subprocess,sys;"
+            "subprocess.Popen([sys.executable,'-c',"
+            f"{_announcing_descendant(listener.getsockname()[1], resist_term=True)!r}])"
+        ),
+    )
+    with listener:
+        completed = process_execution.run_bounded_argv(
+            command, cwd=tmp_path, timeout_seconds=0.3, max_output_bytes=1024
+        )
+    assert completed.returncode == 0
+    assert completed.timed_out
+    assert completed.termination == "killed_process_group"
     assert len(ready_children) == 1
     with pytest.raises(ProcessLookupError):
         os.kill(ready_children[0][0], 0)
