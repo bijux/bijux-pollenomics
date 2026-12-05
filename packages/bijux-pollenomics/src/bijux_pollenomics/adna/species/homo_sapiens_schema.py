@@ -141,9 +141,11 @@ def _valid_source_number_spelling(raw: str) -> bool:
     """Require grouping commas to delimit complete thousands groups."""
     if "_" in raw:
         return False
-    return "," not in raw or re.fullmatch(
-        r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?", raw
-    ) is not None
+    return (
+        "," not in raw
+        or re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?", raw)
+        is not None
+    )
 
 
 def sample_time_mean(
