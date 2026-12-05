@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#739](https://github.com/bijux/bijux-pollenomics/pull/739) — Marquer map admission
+
+Refuse unsupported Marquer site chronology in external point-map inputs.
+
 ### [#738](https://github.com/bijux/bijux-pollenomics/pull/738) — LandClim boundary source lineage
 
 Bind LandClim site attribution to the appropriate source workbook rows and reported countries.
