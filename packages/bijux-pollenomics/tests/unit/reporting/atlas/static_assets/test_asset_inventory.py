@@ -373,6 +373,7 @@ def test_sequence_node_inventory_reads_polygon_properties(tmp_path: Path) -> Non
     from bijux_pollenomics.reporting.map_document.static_assets.validation import (
         validate_static_atlas_assets,
     )
+
     from .fixtures.layers import build_polygon_layers
 
     layers = build_polygon_layers()
