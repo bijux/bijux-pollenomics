@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#759](https://github.com/bijux/bijux-pollenomics/pull/759) — Country partition tests
+
+Check reference-source adders against current country partition evidence.
+
 ### [#758](https://github.com/bijux/bijux-pollenomics/pull/758) — Neotoma archive members
 
 Refuse ambiguous duplicate JSON members in retained Neotoma archives.

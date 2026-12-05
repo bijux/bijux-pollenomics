@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-import hashlib
+from collections.abc import Callable, Mapping, Sequence
+import copy
 import json
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
 from bijux_pollenomics.governance.country_coverage import CountryCoverageError
+from bijux_pollenomics.governance.country_coverage import service as coverage_service
 from bijux_pollenomics.governance.country_coverage.constants import (
     COUNTRIES,
     COUNTRY_DIMENSIONS,
@@ -20,6 +21,13 @@ from bijux_pollenomics.governance.country_coverage.constants import (
     NFI_ASSIGNMENT_NOT_APPLIED,
     NFI_COVERAGE_EVIDENCE_PATH,
     NFI_SOURCE_ARTIFACT_SHA256,
+    SOURCE_FAMILIES,
+)
+from bijux_pollenomics.governance.country_coverage.evidence import (
+    ledger as evidence_ledger,
+)
+from bijux_pollenomics.governance.country_coverage.evidence.partitions import (
+    EvidenceMap,
 )
 
 from .fixtures import (
@@ -29,10 +37,6 @@ from .fixtures import (
     _cells,
     _counts,
     _replace_input_documents,
-)
-
-_PRE_REFERENCE_SOURCE_CELL_SHA256 = (
-    "4d05ccfa114e08d3b7c8e0e1c2cd72b0a990a9ec876d17105aee1b350c9d2e8d"
 )
 
 
@@ -75,9 +79,9 @@ def test_reference_source_manifests_are_canonical_and_appended_inputs() -> None:
         assert payload == _reference_document_bytes(json.loads(payload))
 
 
-def test_reference_sources_preserve_existing_partitions() -> None:
-    current = _cells(_build())
-
+def _assert_same_substantive_partitions(
+    actual: Sequence[dict[str, object]], expected: Sequence[dict[str, object]]
+) -> None:
     def substantive(row: dict[str, object]) -> dict[str, object]:
         return {
             key: value
@@ -85,17 +89,171 @@ def test_reference_sources_preserve_existing_partitions() -> None:
             if key not in {"build_id", "config_digest"}
         }
 
-    old_cells = [substantive(row) for row in current[:162]]
-    old_cell_bytes = json.dumps(
-        old_cells,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode()
-    assert hashlib.sha256(old_cell_bytes).hexdigest() == (
-        _PRE_REFERENCE_SOURCE_CELL_SHA256
+    identity = ("source_family", "country_dimension", "country_code")
+    assert [tuple(row[key] for key in identity) for row in actual] == [
+        tuple(row[key] for key in identity) for row in expected
+    ]
+    assert [substantive(row) for row in actual] == [
+        substantive(row) for row in expected
+    ]
+
+
+def _run_reference_adder_without_existing_mutation(
+    evidence: EvidenceMap,
+    documents: Mapping[str, Mapping[str, object]],
+    adder: Callable[[EvidenceMap, Mapping[str, Mapping[str, object]]], None],
+) -> EvidenceMap:
+    before = copy.deepcopy(evidence)
+    original_documents = copy.deepcopy(documents)
+    adder(evidence, documents)
+    assert documents == original_documents
+    existing_sources = set(SOURCE_FAMILIES[:-2])
+    assert {
+        key: value for key, value in evidence.items() if key[0] in existing_sources
+    } == {key: value for key, value in before.items() if key[0] in existing_sources}
+    return before
+
+
+def test_reference_adders_preserve_current_authority_partitions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    before_additions: list[EvidenceMap] = []
+    adder_calls: list[str] = []
+    seen: list[tuple[str, str, str]] = []
+    reference_cells: list[tuple[str, str, str]] = []
+    ledger_surface = cast(Any, evidence_ledger)
+    service_surface = cast(Any, coverage_service)
+    add_empd2 = cast(Callable[..., None], ledger_surface.add_empd2_evidence)
+    add_nfi = cast(Callable[..., None], ledger_surface.add_nfi_evidence)
+    make_cell = cast(Callable[..., dict[str, object]], service_surface._cell)
+
+    def wrapped_empd2(
+        evidence: EvidenceMap, documents: Mapping[str, Mapping[str, object]]
+    ) -> None:
+        adder_calls.append("empd2")
+        before_additions.append(
+            _run_reference_adder_without_existing_mutation(
+                evidence, documents, add_empd2
+            )
+        )
+
+    def wrapped_nfi(
+        evidence: EvidenceMap, documents: Mapping[str, Mapping[str, object]]
+    ) -> None:
+        adder_calls.append("nfi")
+        _run_reference_adder_without_existing_mutation(evidence, documents, add_nfi)
+
+    def compare_cell(**kwargs: Any) -> dict[str, object]:
+        actual = copy.deepcopy(make_cell(**kwargs))
+        identity = (
+            kwargs["source_family"],
+            kwargs["dimension"],
+            kwargs["country_code"],
+        )
+        if identity[0] in SOURCE_FAMILIES[:-2]:
+            assert len(before_additions) == 1
+            without_reference = copy.deepcopy(
+                make_cell(**{**kwargs, "evidence": before_additions[0]})
+            )
+            assert actual == without_reference
+            seen.append(identity)
+        else:
+            reference_cells.append(identity)
+        return actual
+
+    monkeypatch.setattr(evidence_ledger, "add_empd2_evidence", wrapped_empd2)
+    monkeypatch.setattr(evidence_ledger, "add_nfi_evidence", wrapped_nfi)
+    monkeypatch.setattr(coverage_service, "_cell", compare_cell)
+    current = _cells(_build())
+    expected_keys = [
+        (source, dimension, country)
+        for source in SOURCE_FAMILIES[:-2]
+        for dimension in COUNTRY_DIMENSIONS
+        for country in COUNTRIES
+    ]
+    expected_reference_keys = [
+        (source, dimension, country)
+        for source in SOURCE_FAMILIES[-2:]
+        for dimension in COUNTRY_DIMENSIONS
+        for country in COUNTRIES
+    ]
+    assert adder_calls == ["empd2", "nfi"]
+    assert seen == expected_keys and len(seen) == 162
+    assert reference_cells == expected_reference_keys and len(reference_cells) == 36
+    retained = _cells(
+        json.loads(
+            (_REPOSITORY_ROOT / "data/country_dimension_coverage.json").read_bytes()
+        )
     )
+    expected_count = (
+        len(SOURCE_FAMILIES[:-2]) * len(COUNTRY_DIMENSIONS) * len(COUNTRIES)
+    )
+    assert expected_count == 162
+    assert {row["source_family"] for row in current[:expected_count]} == set(
+        SOURCE_FAMILIES[:-2]
+    )
+    _assert_same_substantive_partitions(
+        current[:expected_count], retained[:expected_count]
+    )
+
+
+def test_reference_adder_guard_refuses_existing_nested_mutation() -> None:
+    key = ("landclim", "source_reported", "SE")
+    evidence: EvidenceMap = {key: {"sites": 1}}
+
+    def corrupt(
+        target: EvidenceMap, documents: Mapping[str, Mapping[str, object]]
+    ) -> None:
+        target[key]["sites"] = 2
+
+    with pytest.raises(AssertionError):
+        _run_reference_adder_without_existing_mutation(evidence, {}, corrupt)
+
+
+def test_reference_adder_guard_refuses_shared_document_mutation() -> None:
+    documents: dict[str, dict[str, object]] = {"stage": {"authority": "refused"}}
+
+    def corrupt(
+        target: EvidenceMap, inputs: Mapping[str, Mapping[str, object]]
+    ) -> None:
+        documents["stage"]["authority"] = "admitted"
+
+    with pytest.raises(AssertionError):
+        _run_reference_adder_without_existing_mutation({}, documents, corrupt)
+
+
+def test_partition_comparison_refuses_substantive_changes() -> None:
+    expected: list[dict[str, object]] = [
+        {
+            "source_family": "landclim",
+            "country_dimension": "source_reported",
+            "country_code": "SE",
+            "counts": {"samples": 1},
+            "reason_codes": ["review_required"],
+            "boundary_artifact_digest": "boundary evidence",
+            "source_snapshot_id": "source evidence",
+            "build_id": "old build",
+            "config_digest": "old config",
+        }
+    ]
+    changed_identity = [{**expected[0], "country_code": "NO"}]
+    changed_count = [{**expected[0], "counts": {"samples": 2}}]
+    changed_reason = [{**expected[0], "reason_codes": []}]
+    changed_boundary = [{**expected[0], "boundary_artifact_digest": "other boundary"}]
+    changed_source = [{**expected[0], "source_snapshot_id": "other source"}]
+    changed_build = [
+        {**expected[0], "build_id": "new build", "config_digest": "new config"}
+    ]
+    _assert_same_substantive_partitions(changed_build, expected)
+    for changed in (
+        changed_identity,
+        changed_count,
+        changed_reason,
+        changed_boundary,
+        changed_source,
+    ):
+        with pytest.raises(AssertionError):
+            _assert_same_substantive_partitions(changed, expected)
 
 
 def test_reference_source_cells_keep_candidates_out_of_admission() -> None:
