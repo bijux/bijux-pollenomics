@@ -57,9 +57,11 @@ def json_object(
         raise ValueError(f"Invalid JSON input: {path}") from error
     if not isinstance(payload, dict):
         raise ValueError(f"JSON input must be an object: {path}")
+    from ..chronology_precision import check_native_chronology_tokens
     from ..count_precision import check_native_count_tokens
 
     check_native_count_tokens(content, payload)
+    check_native_chronology_tokens(content, payload)
     return payload
 
 
