@@ -1372,35 +1372,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Aholami",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -1433,8 +1429,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "3"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -2521,35 +2529,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Avegöl",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -2582,8 +2586,20 @@
             "value": "3"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -3148,35 +3164,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Badsjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -3209,8 +3221,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -4168,35 +4192,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Bjäresjösjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -4229,8 +4249,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "30"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -4463,35 +4495,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Bjärsjöholmssjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -4524,8 +4552,20 @@
             "value": "18"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "14"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -4764,35 +4804,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Bjørnfjelltjørn",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -4825,8 +4861,20 @@
             "value": "24"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "8"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -6538,35 +6586,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Bussjösjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -6599,8 +6643,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "10"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -6837,35 +6893,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Bökesjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -6898,8 +6950,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "29"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -7347,35 +7411,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Dalane",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -7408,8 +7468,20 @@
             "value": "3"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "8"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -8279,35 +8351,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Dalmutladdo",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -8340,8 +8408,20 @@
             "value": "8"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "11"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -8578,35 +8658,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Djäknabygd (out-field)",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -8639,8 +8715,20 @@
             "value": "0.01"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -9299,35 +9387,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Eriksberg",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -9360,8 +9444,20 @@
             "value": "0.01"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "4"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -11282,35 +11378,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Fulltofta/Häggenäs",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -11343,8 +11435,20 @@
             "value": "0.1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -11581,35 +11685,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Fulltofta/Kyllingahus",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -11642,8 +11742,20 @@
             "value": "0.1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -11880,35 +11992,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Fulltofta/Vasahus",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -11941,8 +12049,20 @@
             "value": "0.1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -12711,35 +12831,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Fårarpsmosse",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -12772,8 +12888,20 @@
             "value": "3"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "8"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -13852,35 +13980,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Grauthelleren",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -13913,8 +14037,20 @@
             "value": "1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "8"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -14481,35 +14617,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Grostjørna",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -14542,8 +14674,20 @@
             "value": "3"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -15829,35 +15973,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Hirvilampi",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -15890,8 +16030,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -16552,35 +16704,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Holtjärnen",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -16613,8 +16761,20 @@
             "value": "1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -16761,35 +16921,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Hopseidet",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -16822,8 +16978,20 @@
             "value": "9"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "4"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -17685,35 +17853,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Ifjord",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -17746,8 +17910,20 @@
             "value": "10"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "4"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -18293,35 +18469,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Kaakotinlampi",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -18354,8 +18526,20 @@
             "value": "0.2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -18592,35 +18776,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Kaartlamminsuo",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -18653,8 +18833,20 @@
             "value": "50"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "4"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -19315,35 +19507,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Kansjon",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -19376,8 +19564,20 @@
             "value": "80"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "EPD"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "13"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -20152,35 +20352,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Kirkkolampi",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -20213,8 +20409,20 @@
             "value": "72"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -20332,35 +20540,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Kirkkosaari",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -20393,8 +20597,20 @@
             "value": "16"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "4"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -21266,35 +21482,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Krageholmssjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -21327,8 +21539,20 @@
             "value": "220"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -25070,35 +25294,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Lake Trummen",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -25131,8 +25351,20 @@
             "value": "76"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -26959,35 +27191,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Lindhultsgöl",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -27020,8 +27248,20 @@
             "value": "7"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "≥ 3"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -29180,35 +29420,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Masehjavri",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -29241,8 +29477,20 @@
             "value": "30"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -29481,35 +29729,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Mattarp",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -29542,8 +29786,20 @@
             "value": "0.2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -32435,35 +32691,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Osaby (in-field)",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -32496,8 +32748,20 @@
             "value": "1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -32729,35 +32993,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Osaby (out-field)",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -32790,8 +33050,20 @@
             "value": "0.04"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -33437,35 +33709,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Ranviken",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -33498,8 +33766,20 @@
             "value": "6"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "21"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -33734,35 +34014,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Rattuvarri",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -33795,8 +34071,20 @@
             "value": "3"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -34035,35 +34323,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Reiarsdalvatnet",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -34096,8 +34380,20 @@
             "value": "6"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "8"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -34334,35 +34630,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Rogberga",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -34395,8 +34687,20 @@
             "value": "0.5"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -34629,35 +34933,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Ryönänsuo",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -34690,8 +34990,20 @@
             "value": "10"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "8"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -34930,35 +35242,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Råshult (in-field)",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -34991,8 +35299,20 @@
             "value": "0.1"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -35644,35 +35964,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Siggaboda",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -35705,8 +36021,20 @@
             "value": "0.03"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -36484,35 +36812,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Skaidejavri",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -36545,8 +36869,20 @@
             "value": "24"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -38760,35 +39096,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Stavsåkra",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -38821,8 +39153,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "≥ 3"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -38969,35 +39313,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Stentjärn",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -39030,8 +39370,20 @@
             "value": "7"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "9"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -40749,35 +41101,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Storflen II",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -40810,8 +41158,20 @@
             "value": "0.5"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "5"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -41501,35 +41861,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Storsnasen (I)",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -41562,8 +41918,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -43697,35 +44065,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Tibetanus",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -43758,8 +44122,20 @@
             "value": "3"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "11"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -44510,35 +44886,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Torup",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -44571,8 +44943,20 @@
             "value": "0.03"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -45022,35 +45406,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Toskaljavri",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -45083,8 +45463,20 @@
             "value": "100"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "7"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -48713,35 +49105,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Vuolep Njakajaure",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -48774,8 +49162,20 @@
             "value": "113"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "17"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -48893,35 +49293,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Vuoskkujavri",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -48954,8 +49350,20 @@
             "value": "110"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "10"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -49403,35 +49811,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Västragylet",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -49464,8 +49868,20 @@
             "value": "2"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "4"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -49913,35 +50329,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Åbodasjön",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -49974,8 +50386,20 @@
             "value": "50"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "Authors/published"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "≥ 3"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }
@@ -50335,35 +50759,31 @@
         "subtitle": "Pollen site sequences used in LandClim reconstructions",
         "description": "LandClim I sequence metadata from the Marquer et al. REVEALS taxa workbook.",
         "source_url": "https://doi.org/10.1594/PANGAEA.900966",
-        "record_count": 25,
-        "time_start_bp": 0,
-        "time_end_bp": 11700,
-        "time_mean_bp": 5850,
-        "time_label": "0-11700 BP",
+        "record_count": 1,
+        "time_start_bp": null,
+        "time_end_bp": null,
+        "time_mean_bp": null,
+        "time_label": "",
         "temporal_semantics": {
           "schema_version": "temporal-semantics.v1",
           "source_family": "landclim",
           "evidence_class": "pollen_site_sequence_coverage",
-          "precision_posture": "site_sequence_interval",
-          "comparability_posture": "numeric_interval",
-          "summary_label": "0-11700 BP",
-          "temporal_window_key": "mid_holocene",
-          "temporal_window_label": "Mid-Holocene (3001-6000 BP)",
-          "time_start_bp": 0,
-          "time_end_bp": 11700,
-          "time_mean_bp": 5850,
-          "duration_years": 11700,
-          "comparison_note": "This interval describes sequence coverage, not a single pollen observation or an event date.",
+          "precision_posture": "source_metadata_without_numeric_interval",
+          "comparability_posture": "unresolved",
+          "summary_label": "Unresolved time semantics",
+          "temporal_window_key": "unresolved",
+          "temporal_window_label": "Unresolved time window",
+          "time_start_bp": null,
+          "time_end_bp": null,
+          "time_mean_bp": null,
+          "duration_years": null,
+          "comparison_note": "The source row remains spatial pollen context until numeric sequence bounds are available.",
           "refusal_reason_code": "",
           "provenance_path": "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
           "provenance_locator": "Metadata:Övre myren från Skallskog",
           "provenance_excerpt": "",
-          "original_labels": [
-            "0-11700 BP"
-          ],
-          "normalized_labels": [
-            "0-11700 BP"
-          ],
+          "original_labels": [],
+          "normalized_labels": [],
           "uncertainty_notes": []
         },
         "popup_rows": [
@@ -50396,8 +50816,20 @@
             "value": "0.5"
           },
           {
-            "label": "Time windows",
-            "value": "25 windows across 0-11700 BP"
+            "label": "Age/depth model",
+            "value": "LANDCLIM"
+          },
+          {
+            "label": "Ages for age/depth model",
+            "value": "6"
+          },
+          {
+            "label": "Record count scope",
+            "value": "One site metadata row"
+          },
+          {
+            "label": "Sequence chronology",
+            "value": "Not reported in site metadata"
           }
         ]
       }

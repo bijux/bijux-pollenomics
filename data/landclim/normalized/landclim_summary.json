@@ -1,8 +1,8 @@
 {
-  "generated_on": "2026-09-06",
+  "generated_on": "2026-12-05",
   "source": "LandClim",
   "site_count": 490,
-  "numeric_site_interval_count": 368,
+  "numeric_site_interval_count": 314,
   "grid_cell_count": 77,
   "temporal_grid_feature_count": 2515,
   "bibliography_dataset_count": 3,
