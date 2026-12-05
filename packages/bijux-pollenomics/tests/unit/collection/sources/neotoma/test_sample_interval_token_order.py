@@ -1,5 +1,6 @@
 """Reject native sample age comparisons changed by float decoding."""
 
+from copy import deepcopy
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -9,6 +10,7 @@ import pytest
 from bijux_pollenomics.analysis.propagation.source_chronology.indexing import (
     select_source_chronology,
 )
+from bijux_pollenomics.collection.sources.neotoma import chronology_precision
 from bijux_pollenomics.collection.sources.neotoma.client import (
     decode_neotoma_json_object,
 )
@@ -94,10 +96,40 @@ def test_context_only_age_basis_does_not_trigger_calendar_interval_guard(
     assert decode_neotoma_json_object(body) == json_object(body, tmp_path / "part.json")
 
 
+@pytest.mark.parametrize(
+    ("point", "younger", "older"),
+    [
+        ("-1", "1.0000000000000001", "1"),
+        ("1.0000000000000001", "null", "1"),
+        ("2", "1.0000000000000001", "1"),
+        ('"invalid"', "1.0000000000000001", "1"),
+    ],
+)
+def test_already_refused_intervals_do_not_refuse_whole_payload(
+    tmp_path: Path, point: str, younger: str, older: str
+) -> None:
+    body = native_age(point, younger, older)
+    parsed = decode_neotoma_json_object(body)
+    assert parsed == json_object(body, tmp_path / "part.json")
+    claim = snapshot(cast(list[dict[str, object]], parsed["rows"]))["age_claims"][0]
+    assert claim["comparability_status"] == "refused"
+
+
 def test_ambiguous_long_number_refuses_with_work_limit(tmp_path: Path) -> None:
     body = native_age("1." + "0" * 4096, "0", "1")
     with pytest.raises(ValueError, match="work limit"):
         json_object(body, tmp_path / "part.json")
+
+
+def test_scoped_interval_comparison_work_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payload = json.loads(native_age("1.0", "0", "1"))
+    samples = payload["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    samples.append(deepcopy(samples[0]))
+    monkeypatch.setattr(chronology_precision, "_MAX_SAMPLE_INTERVALS", 1)
+    with pytest.raises(ValueError, match="work limit"):
+        json_object(json.dumps(payload).encode(), tmp_path / "part.json")
 
 
 def test_no_false_default_selection_from_collapsed_point(tmp_path: Path) -> None:
@@ -117,3 +149,29 @@ def test_no_false_default_selection_from_collapsed_point(tmp_path: Path) -> None
         select_source_chronology([claim]).selection_posture
         == "refused_no_comparable_chronology"
     )
+
+
+@pytest.mark.parametrize(
+    "age_type", ["  Calendar years BP  ", "  Calibrated radiocarbon years BP  "]
+)
+def test_whitespace_padded_calendar_types_refuse_collapsed_selection(
+    tmp_path: Path, age_type: str
+) -> None:
+    body = native_age("1.0000000000000001", "0", "1").replace(
+        b"Calendar years BP", age_type.encode()
+    )
+    with pytest.raises(ValueError, match="sample.*precision"):
+        decode_neotoma_json_object(body)
+    with pytest.raises(ValueError, match="sample.*precision"):
+        json_object(body, tmp_path / "part.json")
+
+    valid = native_age("1.0", "0", "1").replace(b"Calendar years BP", age_type.encode())
+    for parsed in (
+        decode_neotoma_json_object(valid),
+        json_object(valid, tmp_path / "part.json"),
+    ):
+        claim = snapshot(cast(list[dict[str, object]], parsed["rows"]))["age_claims"][0]
+        assert (
+            select_source_chronology([claim]).selection_posture
+            == "selected_source_default"
+        )

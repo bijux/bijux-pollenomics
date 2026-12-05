@@ -6,6 +6,9 @@ import json
 import math
 from typing import Any
 
+_MAX_SAMPLE_INTERVALS = 1_000_000
+_MAX_SAMPLE_DECIMAL_CHARS = 4096
+
 
 class _FloatToken(str):
     """Retain a native JSON number's spelling for chronology identity checks."""
@@ -75,7 +78,8 @@ def _sample_intervals(payload: object) -> Iterator[tuple[object, object, object]
         for sample in _rows(_mapping(dataset).get("samples")):
             for raw in _rows(_mapping(sample).get("ages")):
                 age = _mapping(raw)
-                if age.get("agetype") not in (
+                age_type = age.get("agetype")
+                if not isinstance(age_type, str) or age_type.strip() not in (
                     "Calendar years BP",
                     "Calibrated radiocarbon years BP",
                 ):
@@ -97,7 +101,7 @@ def _decoded_number(value: object) -> int | float | None:
 
 def _original_number(value: object) -> Decimal:
     if isinstance(value, _FloatToken):
-        if len(value) > 4096:
+        if len(value) > _MAX_SAMPLE_DECIMAL_CHARS:
             raise ValueError("Neotoma sample age precision token exceeds work limit")
         if not any(digit in "123456789" for digit in value.lower().split("e", 1)[0]):
             return Decimal(0)
@@ -113,6 +117,21 @@ def _original_number(value: object) -> Decimal:
 
 def _check_sample_interval(point: object, younger: object, older: object) -> None:
     decoded = tuple(_decoded_number(value) for value in (point, younger, older))
+    decoded_point, decoded_younger, decoded_older = decoded
+    if (
+        decoded_younger is None
+        or decoded_older is None
+        or decoded_younger < 0
+        or decoded_older < 0
+        or decoded_younger > decoded_older
+    ):
+        return
+    if point is not None and (
+        decoded_point is None
+        or decoded_point < 0
+        or not decoded_younger <= decoded_point <= decoded_older
+    ):
+        return
     for left, right in ((0, 1), (0, 2), (1, 2)):
         if (
             decoded[left] is None
@@ -220,6 +239,6 @@ def check_native_chronology_tokens(content: bytes | str, parsed: object) -> None
             for count, (point, younger, older) in enumerate(
                 _sample_intervals(tokens), 1
             ):
-                if count > 1_000_000:
+                if count > _MAX_SAMPLE_INTERVALS:
                     raise ValueError("Neotoma sample age precision exceeds work limit")
                 _check_sample_interval(point, younger, older)
