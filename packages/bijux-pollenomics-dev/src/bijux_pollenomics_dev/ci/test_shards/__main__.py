@@ -31,23 +31,29 @@ def verify_receipts(
     if expected_universe_file is not None:
         plan = json.loads(expected_universe_file.read_text(encoding="utf-8"))
         if (
-            plan.get("schema_version") != "pytest-shard-receipt.v1"
+            plan.get("schema_version") != "pytest-shard-receipt.v2"
             or plan.get("revision") != revision
             or plan.get("index") != 0
             or plan.get("count") != 1
             or plan.get("exit_code") != 0
             or plan.get("collection_only") is not True
             or plan.get("completed") != []
+            or plan.get("outcomes") != []
+            or plan.get("collection_issues") != []
             or plan.get("selected") != universe
             or plan.get("universe") != universe
         ):
             raise ValueError("test shards differ from the independent collection plan")
     completed: list[str] = []
     for row in receipts:
-        if row["schema_version"] != "pytest-shard-receipt.v1":
+        if row["schema_version"] != "pytest-shard-receipt.v2":
             raise ValueError("unsupported shard receipt schema")
         if row.get("collection_only") is not False:
             raise ValueError("test shard must execute rather than only collect tests")
+        if row.get("collection_issues") != []:
+            raise ValueError(
+                f"test collection unavailable: {row.get('collection_issues')}"
+            )
         if row["count"] != count or row["revision"] != revision:
             raise ValueError("shard receipt identity mismatch")
         if row["universe"] != universe:
@@ -57,6 +63,43 @@ def verify_receipts(
             raise ValueError(
                 "test shard execution does not match its exact selected partition"
             )
+        outcomes = row.get("outcomes")
+        if (
+            not isinstance(outcomes, list)
+            or [
+                item.get("nodeid") if isinstance(item, dict) else None
+                for item in outcomes
+            ]
+            != expected
+        ):
+            raise ValueError("test shard outcome identities differ from its partition")
+        for item in outcomes:
+            phases = item.get("phases")
+            if set(item) != {"nodeid", "phases"} or not isinstance(phases, list):
+                raise ValueError(f"test phase outcomes incomplete: {item['nodeid']}")
+            for result in phases:
+                if (
+                    not isinstance(result, dict)
+                    or set(result) != {"kind", "phase", "outcome", "reason", "xfail"}
+                    or result.get("outcome") != "passed"
+                    or result.get("xfail") is not None
+                    or result.get("reason") is not None
+                ):
+                    raise ValueError(
+                        f"test phase did not pass: {item['nodeid']}: {result}"
+                    )
+            ordinary = [
+                result["phase"] for result in phases if result["kind"] == "test"
+            ]
+            subtests = [result for result in phases if result["kind"] == "subtest"]
+            if (
+                ordinary != ["setup", "call", "teardown"]
+                or len(ordinary) + len(subtests) != len(phases)
+                or any(result["phase"] != "call" for result in subtests)
+                or [result["kind"] for result in phases]
+                != ["test", *(["subtest"] * len(subtests)), "test", "test"]
+            ):
+                raise ValueError(f"test phase outcomes incomplete: {item['nodeid']}")
         if row["exit_code"] != 0:
             raise ValueError("test shard did not pass")
         completed.extend(row["completed"])
