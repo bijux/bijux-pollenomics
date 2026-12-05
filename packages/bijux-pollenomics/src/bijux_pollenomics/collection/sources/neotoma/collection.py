@@ -23,6 +23,7 @@ from .archive import (
 from .archive import (
     write_neotoma_download_archive as write_neotoma_download_archive_to_dir,
 )
+from .client import _unique_json_members, positive_native_id
 from .client import (
     build_neotoma_bbox_geojson as build_neotoma_bbox_geojson_from_client,
 )
@@ -48,7 +49,6 @@ from .client import fetch_neotoma_json as fetch_json
 from .client import (
     neotoma_download_dataset_id as neotoma_download_dataset_id_from_client,
 )
-from .client import positive_native_id
 from .client import (
     validate_neotoma_download_coverage as validate_neotoma_download_coverage_from_client,
 )
@@ -395,7 +395,7 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
     output_root = data_root / "neotoma"
     raw_path = output_root / "raw" / "neotoma_pollen_sites.json"
     content = raw_path.read_text(encoding="utf-8")
-    payload = json.loads(content)
+    payload = json.loads(content, object_pairs_hook=_unique_json_members)
     check_flat_site_tokens(content, payload)
     raw_rows = payload.get("rows", [])
     if not isinstance(raw_rows, list):
