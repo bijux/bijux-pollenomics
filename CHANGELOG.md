@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#779](https://github.com/bijux/bijux-pollenomics/pull/779) — LOVE and paired capture ownership
+
+Bind the directly imported capture helpers to their report owners.
+
 ### [#778](https://github.com/bijux/bijux-pollenomics/pull/778) — REVEALS capture metadata typing
 
 Type the metadata walk and bind its direct report owners.
