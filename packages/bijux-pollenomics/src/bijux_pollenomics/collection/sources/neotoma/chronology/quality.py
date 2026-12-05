@@ -244,9 +244,11 @@ def assess_neotoma_chronology_quality(
             and metadata.get("modelagetype") == first.get("source_age_type")
         )
         conflicting_bounds = False
-        conflict = model_conflicts.get(model_id) if isinstance(model_id, str) else None
-        if conflict is not None:
-            detail = conflict.get("detail")
+        model_conflict = (
+            model_conflicts.get(model_id) if isinstance(model_id, str) else None
+        )
+        if model_conflict is not None:
+            detail = model_conflict.get("detail")
             variants = detail.get("variants") if isinstance(detail, Mapping) else None
             if not isinstance(variants, list) or len(variants) < 2:
                 variants = [None]

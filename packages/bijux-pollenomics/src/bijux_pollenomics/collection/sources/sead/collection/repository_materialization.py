@@ -189,9 +189,10 @@ def _materialize_sead_repository_surfaces(
             load_country_boundaries,
         )
 
-        country_boundaries = load_country_boundaries(historical_root)
-        if country_boundaries is None:
+        historical_boundaries = load_country_boundaries(historical_root)
+        if historical_boundaries is None:
             raise ValueError("Historical SEAD country authority is incomplete")
+        country_boundaries = historical_boundaries
     records = normalize_sead_rows(rows, country_boundaries=country_boundaries)
     temporal_records = normalize_sead_temporal_evidence(
         rows, country_boundaries=country_boundaries

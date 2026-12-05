@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#752](https://github.com/bijux/bijux-pollenomics/pull/752) — Source validation types
+
+Clarify local types in Neotoma chronology quality and SEAD boundary validation.
+
 ### [#751](https://github.com/bijux/bijux-pollenomics/pull/751) — Neotoma chronology quality tests
 
 Separate model-conflict tests from general chronology quality scenarios.
