@@ -152,6 +152,51 @@ def _control_support(
     return depths, status, flags
 
 
+def _sample_depth_conflicted(sample: Row, conflict: Row | None) -> bool:
+    """Compare only source fields that determine this sample's depth support."""
+    if conflict is None:
+        return False
+    if not isinstance(sample.get("source_payload"), Mapping):
+        return True
+    detail = conflict.get("detail")
+    variants = detail.get("variants") if isinstance(detail, Mapping) else None
+    if not isinstance(variants, list) or len(variants) < 2:
+        return True
+    baseline = _number(sample.get("source_depth"), "source_depth")
+    for variant in variants:
+        if not isinstance(variant, Mapping) or not isinstance(
+            variant.get("source_payload"), Mapping
+        ):
+            return True
+        if variant.get("sample_id") != sample.get("sample_id") or any(
+            variant.get(field) != sample.get(field)
+            for field in ("dataset_id", *_OWNER_FIELDS)
+        ):
+            return True
+        if _number(variant.get("source_depth"), "source_depth") != baseline:
+            return True
+        if _unit_contradiction(variant) != _unit_contradiction(sample):
+            return True
+    return False
+
+
+def _sample_unit_contradicted(sample: Row, conflict: Row | None) -> bool:
+    if _unit_contradiction(sample):
+        return True
+    detail = conflict.get("detail") if conflict is not None else None
+    variants = detail.get("variants") if isinstance(detail, Mapping) else None
+    return isinstance(variants, list) and any(
+        isinstance(variant, Mapping)
+        and variant.get("sample_id") == sample.get("sample_id")
+        and all(
+            variant.get(field) == sample.get(field)
+            for field in ("dataset_id", *_OWNER_FIELDS)
+        )
+        and _unit_contradiction(variant)
+        for variant in variants
+    )
+
+
 def assess_neotoma_chronology_quality(
     *,
     samples: Sequence[Row],
@@ -176,11 +221,13 @@ def assess_neotoma_chronology_quality(
         control_groups[control["chronology_id"]].append(control)
     conflict_index: dict[str, Row] = {}
     model_conflicts: dict[str, Row] = {}
+    sample_conflicts: dict[str, Row] = {}
     for conflict in conflicts:
         kind = conflict.get("conflict_kind")
         if kind in {
             "chronology_control_payload_conflict",
             "chronology_payload_conflict",
+            "sample_payload_conflict",
         }:
             subject = conflict.get("subject_id")
             if not isinstance(subject, str):
@@ -188,6 +235,8 @@ def assess_neotoma_chronology_quality(
             index = (
                 conflict_index
                 if kind == "chronology_control_payload_conflict"
+                else sample_conflicts
+                if kind == "sample_payload_conflict"
                 else model_conflicts
             )
             if subject in index:
@@ -326,7 +375,12 @@ def assess_neotoma_chronology_quality(
         )
         flags.update(control_flags)
         unit_bad = (
-            any(_unit_contradiction(sample) for sample, _ in members)
+            any(
+                _sample_unit_contradicted(
+                    sample, sample_conflicts.get(sample["sample_id"])
+                )
+                for sample, _ in members
+            )
             or "explicit_depth_unit_contradiction" in control_flags
         )
         if unit_bad:
@@ -340,6 +394,15 @@ def assess_neotoma_chronology_quality(
             envelope_status = "unavailable_source_chronology_model"
         if unit_bad:
             envelope_status = "unavailable_depth_unit_contradiction"
+        sample_depth_conflicts = {
+            sample["sample_id"]
+            for sample, _ in members
+            if _sample_depth_conflicted(
+                sample, sample_conflicts.get(sample["sample_id"])
+            )
+        }
+        if sample_depth_conflicts:
+            flags.add("conflicting_source_sample_depth")
         context_flags = set(flags)
         points = []
         depths: dict[str, int | float] = {}
@@ -362,6 +425,8 @@ def assess_neotoma_chronology_quality(
             if point_status != "finite_source_point_age":
                 local.add(point_status)
             depth, depth_reason = _number(sample.get("source_depth"), "source_depth")
+            if sample_id in sample_depth_conflicts:
+                depth, depth_reason = None, "conflicting_source_sample_depth"
             if depth_reason:
                 local.add(depth_reason)
             elif depth is not None:
@@ -414,6 +479,8 @@ def assess_neotoma_chronology_quality(
         point_gaps = []
         if unit_bad:
             order_status = "unavailable_depth_unit_contradiction"
+        elif sample_depth_conflicts:
+            order_status = "unavailable_conflicting_source_sample_depth"
         elif duplicates:
             order_status = "unavailable_duplicate_depth_levels"
         elif len(depths) != len(claim_counts):
@@ -468,10 +535,10 @@ def assess_neotoma_chronology_quality(
                 ),
                 "depth_profile_complete": len(depths) == len(claim_counts),
                 "maximum_adjacent_depth_gap_native": max(depth_gaps)
-                if depth_gaps and not unit_bad
+                if depth_gaps and not unit_bad and not sample_depth_conflicts
                 else None,
                 "maximum_adjacent_depth_gap_cm": max(depth_gaps)
-                if depth_gaps and not unit_bad
+                if depth_gaps and not unit_bad and not sample_depth_conflicts
                 else None,
                 "point_age_order_status": order_status,
                 "maximum_positive_adjacent_point_age_gap_bp": max(positive_gaps)
@@ -488,16 +555,16 @@ def assess_neotoma_chronology_quality(
                 "captured_top_sample_ids": sorted(
                     s for s, depth in depths.items() if depth == min(unique_depths)
                 )
-                if unique_depths and not unit_bad
+                if unique_depths and not unit_bad and not sample_depth_conflicts
                 else [],
                 "captured_bottom_sample_ids": sorted(
                     s for s, depth in depths.items() if depth == max(unique_depths)
                 )
-                if unique_depths and not unit_bad
+                if unique_depths and not unit_bad and not sample_depth_conflicts
                 else [],
                 "captured_endpoint_scope": "finite_reported_source_depths_only_not_complete_recovered_core",
                 "captured_bottom_status": "deepest_captured_sample_not_verified_core_base"
-                if unique_depths and not unit_bad
+                if unique_depths and not unit_bad and not sample_depth_conflicts
                 else "unavailable_source_depth_order",
                 "flags": sorted(flags),
             }
