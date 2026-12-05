@@ -8,7 +8,11 @@ from bijux_pollenomics_dev.ci.report_rebuild.evidence import producer_input_iden
 ROOT = Path(__file__).resolve().parents[5]
 SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/"
 DECODERS = {SOURCE + "client.py", SOURCE + "production/validation.py"}
-HELPERS = {SOURCE + "count_precision.py", SOURCE + "chronology_precision.py"}
+HELPERS = {
+    SOURCE + "count_precision.py",
+    SOURCE + "chronology_precision.py",
+    SOURCE + "taxon_precision.py",
+}
 
 
 def test_report_owners_declare_decoder_helpers() -> None:
