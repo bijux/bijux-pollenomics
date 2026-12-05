@@ -5,6 +5,9 @@ from pathlib import Path
 from typing import cast
 
 from ....collection.contracts.cardinality import require_nonnegative_count
+from ....collection.sources.landclim.site_admission import (
+    validate_marquer_site_map_record,
+)
 from ...map_document.adna_exports import (
     LOCALITY_SCHEMA,
     SAMPLE_SCHEMA,
@@ -39,6 +42,7 @@ def build_external_point_layer(
             raise ValueError(
                 f"{source_label} contains a feature with invalid geometry or properties"
             )
+        validate_marquer_site_map_record(properties)
         if geometry.get("type") != "Point":
             raise ValueError(
                 f"{source_label} point layers must contain only Point geometries"
