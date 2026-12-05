@@ -4,6 +4,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.reconstruction.likelihood.homogeneous_likelihood import (
     DEFAULT_MAX_MATRIX_BYTES,
