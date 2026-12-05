@@ -119,7 +119,9 @@ def test_time_query_reconciles_refused_duplicate_before_filtering(
     from types import SimpleNamespace
 
     from bijux_pollenomics.adna import AdnaSampleQuery
-    from bijux_pollenomics.adna.species.homo_sapiens.loading import load_homo_sapiens_samples
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import (
+        load_homo_sapiens_samples,
+    )
     from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
 
     valid = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
@@ -147,6 +149,110 @@ def test_time_query_reconciles_refused_duplicate_before_filtering(
         assert not counts
 
 
+def test_dataset_filter_scopes_refused_duplicate_to_selected_rows(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import (
+        load_homo_sapiens_samples,
+    )
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    valid = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
+    refused = human_sample(dataset="ho")
+    refused = replace(
+        refused,
+        chronology=replace(
+            refused.chronology, refusal_reason_code="invalid_standard_deviation"
+        ),
+    )
+    query = AdnaSampleQuery(
+        dataset_names=("1240k",), time_start_bp=900, time_end_bp=1100
+    )
+    manifest = SimpleNamespace(species=SimpleNamespace(latin_name="Homo sapiens"))
+    for rows in ((valid, refused), (refused, valid)):
+        samples, counts = load_homo_sapiens_samples(
+            manifest=manifest,
+            query=query,
+            cache_key=(),
+            release_loader=lambda _: rows,
+            country_loader=lambda _: {},
+            sample_matcher=sample_matches_query,
+        )
+        assert len(samples) == 1
+        assert samples[0].datasets == ("1240k",)
+        assert counts == {"1240k": 1}
+
+
+def test_time_query_excludes_out_of_window_duplicate_source_rows(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import (
+        load_homo_sapiens_samples,
+    )
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    inside = human_sample(dataset="1240k", younger_bp=900, older_bp=1100, mean_bp=1000)
+    outside = human_sample(dataset="ho", younger_bp=2000, older_bp=2100, mean_bp=2050)
+    query = AdnaSampleQuery(time_start_bp=900, time_end_bp=1100)
+    manifest = SimpleNamespace(species=SimpleNamespace(latin_name="Homo sapiens"))
+    for rows in ((inside, outside), (outside, inside)):
+        samples, counts = load_homo_sapiens_samples(
+            manifest=manifest,
+            query=query,
+            cache_key=(),
+            release_loader=lambda _: rows,
+            country_loader=lambda _: {},
+            sample_matcher=sample_matches_query,
+        )
+        assert len(samples) == 1
+        assert samples[0].datasets == ("1240k",)
+        assert (samples[0].time_start_bp, samples[0].time_end_bp) == (900, 1100)
+        assert counts == {"1240k": 1}
+
+
+def test_unmatched_conflicting_refusals_do_not_abort_time_query(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import (
+        load_homo_sapiens_samples,
+    )
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    left = human_sample(dataset="1240k")
+    right = human_sample(dataset="ho")
+    left = replace(
+        left, chronology=replace(left.chronology, refusal_reason_code="invalid_mean_bp")
+    )
+    right = replace(
+        right,
+        chronology=replace(
+            right.chronology, refusal_reason_code="invalid_standard_deviation"
+        ),
+    )
+    manifest = SimpleNamespace(species=SimpleNamespace(latin_name="Homo sapiens"))
+    samples, counts = load_homo_sapiens_samples(
+        manifest=manifest,
+        query=AdnaSampleQuery(time_start_bp=900, time_end_bp=1100),
+        cache_key=(),
+        release_loader=lambda _: (left, right),
+        country_loader=lambda _: {},
+        sample_matcher=sample_matches_query,
+    )
+    assert samples == []
+    assert not counts
+
+
 def test_different_refused_duplicate_chronologies_do_not_lose_source_evidence(
     human_sample: Callable[..., AdnaSampleRecord],
 ) -> None:
@@ -156,11 +262,19 @@ def test_different_refused_duplicate_chronologies_do_not_lose_source_evidence(
     right = human_sample(dataset="ho")
     left = replace(
         left,
-        chronology=replace(left.chronology, refusal_reason_code="invalid_mean_bp", source_mean_bp_text="bad"),
+        chronology=replace(
+            left.chronology,
+            refusal_reason_code="invalid_mean_bp",
+            source_mean_bp_text="bad",
+        ),
     )
     right = replace(
         right,
-        chronology=replace(right.chronology, refusal_reason_code="invalid_standard_deviation", date_stddev_bp="bad"),
+        chronology=replace(
+            right.chronology,
+            refusal_reason_code="invalid_standard_deviation",
+            date_stddev_bp="bad",
+        ),
     )
     for first, second in ((left, right), (right, left)):
         with pytest.raises(ValueError, match="conflicting refused chronologies"):
