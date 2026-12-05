@@ -13,6 +13,16 @@ from bijux_pollenomics.core.filesystem.regular_inputs import (
 SOURCE_MAX_BYTES = 512 * 1024 * 1024
 
 
+def _unique_json_members(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Refuse ambiguous archive objects before selecting source identities."""
+    result: dict[str, Any] = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f"Neotoma JSON contains a duplicate member: {key[:80]!r}")
+        result[key] = value
+    return result
+
+
 class _AgeFloatToken(str):
     """Preserve number spelling while checking sample-age underflow."""
 
@@ -102,7 +112,7 @@ def json_object(
     content: bytes, path: Path, *, json_module: Any = json
 ) -> dict[str, object]:
     try:
-        payload = json_module.loads(content)
+        payload = json_module.loads(content, object_pairs_hook=_unique_json_members)
     except (UnicodeDecodeError, json_module.JSONDecodeError) as error:
         raise ValueError(f"Invalid JSON input: {path}") from error
     if not isinstance(payload, dict):
