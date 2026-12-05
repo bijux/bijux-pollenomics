@@ -86,6 +86,87 @@ def test_alias_extra_that_activates_engine_reports_possible_edge(
     assert any(item.kind == "missing_unconditional_dependency" for item in violations)
 
 
+def test_nested_workspace_extra_cannot_hide_forbidden_engine(tmp_path: Path) -> None:
+    root = _workspace(tmp_path)
+    _set_alias_host_requirement(root, "bijux-pollenomics[linked]>=0.1.5,<1.0")
+    host = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = host.read_text()
+    marker = "[project.optional-dependencies]\n"
+    host.write_text(
+        text.replace(marker, marker + 'linked = ["bijux-pollenomics[lra]"]\n', 1)
+    )
+    violations = distribution_boundaries.audit_declared_dependencies(root)
+    assert any(
+        item.source_distribution == "pollenomics"
+        and item.target_distribution == "bijux-pollenomics-lra"
+        and item.kind == "forbidden_nested_extra_dependency"
+        and item.via_extra == "bijux-pollenomics[linked] -> bijux-pollenomics[lra]"
+        for item in violations
+    )
+
+
+def test_cli_reports_the_nested_extra_witness(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    root = _workspace(tmp_path)
+    _set_alias_host_requirement(root, "bijux-pollenomics[linked]>=0.1.5,<1.0")
+    host = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = host.read_text()
+    marker = "[project.optional-dependencies]\n"
+    host.write_text(
+        text.replace(marker, marker + 'linked = ["bijux-pollenomics[lra]"]\n', 1)
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "bijux_pollenomics_dev.ci.distribution_boundaries",
+            str(root),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "forbidden_nested_extra_dependency" in result.stdout
+    assert "bijux-pollenomics[linked] -> bijux-pollenomics[lra]" in result.stdout
+    assert "activation_requirements=" in result.stdout
+
+
+def test_cyclic_extra_chain_terminates_and_retains_marker_witness(
+    tmp_path: Path,
+) -> None:
+    root = _workspace(tmp_path)
+    _set_alias_host_requirement(
+        root, "bijux-pollenomics[linked]>=0.1.5,<1.0; sys_platform == 'darwin'"
+    )
+    host = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = host.read_text()
+    marker = "[project.optional-dependencies]\n"
+    extras = (
+        "linked = [\"bijux-pollenomics[second]; python_version >= '3.11'\"]\n"
+        'second = ["bijux-pollenomics[linked]", "bijux-pollenomics[lra]"]\n'
+    )
+    host.write_text(text.replace(marker, marker + extras, 1))
+    violations = distribution_boundaries.audit_declared_dependencies(root)
+    nested = [
+        item
+        for item in violations
+        if item.kind == "forbidden_conditional_nested_extra_dependency"
+    ]
+    assert len(nested) == 1
+    item = nested[0]
+    assert item.via_extra == (
+        "bijux-pollenomics[linked] -> bijux-pollenomics[second] -> bijux-pollenomics[lra]"
+    )
+    assert len(item.activation_requirements) == 4
+    assert 'sys_platform == "darwin"' in item.activation_requirements[0]
+    assert 'python_version >= "3.11"' in item.activation_requirements[1]
+    assert item.activation_requirements[-1].startswith("bijux-pollenomics-lra")
+
+
 def test_required_alias_host_dependency_must_have_unconditional_declaration(
     tmp_path: Path,
 ) -> None:
