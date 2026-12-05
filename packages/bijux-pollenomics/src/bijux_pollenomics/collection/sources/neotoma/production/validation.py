@@ -119,9 +119,11 @@ def json_object(
         raise ValueError(f"JSON input must be an object: {path}")
     from ..chronology_precision import check_native_chronology_tokens
     from ..count_precision import check_native_count_tokens
+    from ..sample_precision import check_native_sample_tokens
     from ..taxon_precision import check_native_taxon_tokens
 
     check_native_count_tokens(content, payload)
+    check_native_sample_tokens(content, payload)
     check_native_taxon_tokens(content, payload)
     check_native_chronology_tokens(content, payload)
     _refuse_underflowing_sample_age_tokens(content, payload)

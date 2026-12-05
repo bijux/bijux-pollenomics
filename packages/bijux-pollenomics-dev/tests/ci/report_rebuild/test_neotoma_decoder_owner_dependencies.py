@@ -11,6 +11,7 @@ DECODERS = {SOURCE + "client.py", SOURCE + "production/validation.py"}
 HELPERS = {
     SOURCE + "count_precision.py",
     SOURCE + "chronology_precision.py",
+    SOURCE + "sample_precision.py",
     SOURCE + "taxon_precision.py",
 }
 
