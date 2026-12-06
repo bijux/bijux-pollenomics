@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#799](https://github.com/bijux/bijux-pollenomics/pull/799) — REVEALS lake equation correspondence
+
+Check published lake settings against the deposition consumer and refresh the affected paper accounts.
+
 ### [#798](https://github.com/bijux/bijux-pollenomics/pull/798) — Research export source identities
 
 Bind the research source lock to reviewed paper exports and ownership records.
