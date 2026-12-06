@@ -59,6 +59,12 @@ from .source_roles.propagation_qualification import (
     PROPAGATION_QUALIFICATION_SOURCE,
     validated_propagation_qualification_source,
 )
+from .source_roles.qualified_source_reader import (
+    SOURCE as QUALIFIED_SOURCE_READER,
+)
+from .source_roles.qualified_source_reader import (
+    validated_qualified_source_reader,
+)
 from .source_roles.readers import (
     SWEDISH_REFERENCE_READER_SOURCE,
     _historical_custody_source_role,
@@ -556,6 +562,10 @@ def validated_current_scientific_source(
     )
     if custody_role is not None:
         return custody_role
+    if name == QUALIFIED_SOURCE_READER:
+        return validated_qualified_source_reader(
+            repository, historical, logical, source_buffer
+        )
     current = _regular_confined_file(repository, name, "current scientific source")
     if current.stat().st_nlink != 1:
         raise ReportRebuildError("Current scientific source must be single-link")

@@ -94,10 +94,15 @@ def _checked_file(directory: Path, spec: dict[str, Any]) -> Path:
     digest = hashlib.sha256()
     size = 0
     try:
-        with path.open("rb") as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b""):
+        with path.open("rb", buffering=0) as stream:
+            while size < spec["size"]:
+                block = stream.read(min(1024 * 1024, spec["size"] - size))
+                if not block:
+                    break
                 digest.update(block)
                 size += len(block)
+            if size == spec["size"] and stream.read(1):
+                size += 1
     except OSError as error:
         raise ReportRebuildError(f"cannot read qualified source: {path}") from error
     if size != spec["size"] or digest.hexdigest() != spec["sha256"]:
