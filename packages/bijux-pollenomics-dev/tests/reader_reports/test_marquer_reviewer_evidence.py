@@ -18,6 +18,19 @@ def test_source_bound_packet_verifies_without_installed_packages(
     output = tmp_path / "packet"
     receipt = marquer_evidence.write_evidence(ROOT, output)
     assert receipt["records"] == 2
+    source = json.loads((output / "source-values.json").read_text())
+    assert source["records"][0]["window"] == {
+        "code": "14",
+        "label": "5700-6200",
+        "sheet": "Code time windows",
+        "row": 15,
+    }
+    assert source["records"][1]["window"] == {
+        "code": "8",
+        "label": "2700-3200",
+        "sheet": "Code time windows",
+        "row": 9,
+    }
     completed = subprocess.run(
         [sys.executable, "-I", str(output / "verify.py")],
         cwd=output,
@@ -115,3 +128,14 @@ def test_bound_source_check_rejects_foreign_loaded_host_module(
     monkeypatch.setattr(marquer, "__file__", str(tmp_path / "foreign.py"))
     with pytest.raises(export.ExportError, match="another checkout"):
         export._bound_marquer_modules(ROOT, "a" * 40)
+
+
+def test_altered_window_label_is_not_accepted(tmp_path: Path) -> None:
+    output = tmp_path / "packet"
+    marquer_evidence.write_evidence(ROOT, output)
+    table = output / "source-values.json"
+    value = json.loads(table.read_text())
+    value["records"][0]["window"]["label"] = "0-100"
+    table.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match="source values differ"):
+        marquer_evidence.verify_packet(output)

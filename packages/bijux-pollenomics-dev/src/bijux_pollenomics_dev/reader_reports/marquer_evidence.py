@@ -59,6 +59,7 @@ def _physical_values(payload: bytes) -> dict[str, Any]:
 
         mean = cells("REVEALS 36GCs", {"A809", "A815", "Q809", "Q815"})
         error = cells("SE_REVEALS 36GCs", {"A809", "A815", "Q809", "Q815"})
+        windows = cells("Code time windows", {"A9", "B9", "A15", "B15"})
         metadata = cells(
             "Metadata",
             {
@@ -68,13 +69,21 @@ def _physical_values(payload: bytes) -> dict[str, Any]:
             },
         )
     records = []
-    for number, name in ((815, "GC33-14"), (809, "GC33-8")):
+    for number, name, window_row in ((815, "GC33-14", 15), (809, "GC33-8", 9)):
         if mean[f"A{number}"] != name or error[f"A{number}"] != name:
             raise ValueError("Marquer physical row identity differs")
+        if windows[f"B{window_row}"] != name.rsplit("-", 1)[-1]:
+            raise ValueError("Marquer physical window code differs")
         records.append(
             {
                 "record_id": name,
                 "row": number,
+                "window": {
+                    "code": windows[f"B{window_row}"],
+                    "label": windows[f"A{window_row}"],
+                    "sheet": "Code time windows",
+                    "row": window_row,
+                },
                 "mean": {"value": mean[f"Q{number}"], "column": 17},
                 "standard_error": {"value": error[f"Q{number}"], "column": 17},
             }
@@ -173,9 +182,10 @@ def write_evidence(repository: Path, output: Path) -> dict[str, Any]:
         workbook, source_literals=True
     )
     rows = {r["record_id"]: r for r in inventory["records"]}
+    windows = {w["code"]: w for w in inventory["windows"]}
     metadata_rows = workbooks.read_xlsx_sheet_rows_bytes(payload, "Metadata")
     records = []
-    for number, name in ((815, "GC33-14"), (809, "GC33-8")):
+    for number, name, code in ((815, "GC33-14", "14"), (809, "GC33-8", "8")):
         row = rows[name]
         if (
             row["mean_locator"]["row"] != number
@@ -186,6 +196,11 @@ def write_evidence(repository: Path, output: Path) -> dict[str, Any]:
             {
                 "record_id": name,
                 "row": number,
+                "window": {
+                    "code": code,
+                    "label": windows[code]["source_label"],
+                    **windows[code]["locator"],
+                },
                 "mean": row["source_literals"]["means"]["Pinus"],
                 "standard_error": row["source_literals"]["standard_errors"]["Pinus"],
             }
@@ -214,7 +229,7 @@ def write_evidence(repository: Path, output: Path) -> dict[str, Any]:
     )
     (output / "verify.py").write_bytes(Path(__file__).read_bytes())
     (output / "README.md").write_text(
-        """# Marquer source values\n\nRun `python3.12 verify.py` to check the workbook hash, four source tokens and physical cell locators. Values are fractions of a grid cell; standard errors are source marginal errors, not intervals for a cross-product contrast. Stored decimal strings do not imply extra measurement precision.\n\nMarquer et al. (2019), PANGAEA 900966, https://doi.org/10.1594/PANGAEA.900966, CC BY 4.0. This permission does not establish rights to underlying pollen. The linked live deposit description says Metadata GPS identify northwest corners; the workbook names sites and GC33 has four rows with three coordinate pairs. GC17 rows straddle 21°E. The live page is not an immutable captured input. The coordinate meaning and common cross-edition support remain unresolved: the inferred extent is not an authoritative polygon, and no vegetation validation or joined estimate follows.\n"""
+        """# Marquer source values\n\nRun `python3.12 verify.py` to check the workbook hash, four source tokens, physical cell locators and source time-window codes. Values are fractions of a grid cell; standard errors are source marginal errors, not intervals for a cross-product contrast. Stored decimal strings do not imply extra measurement precision.\n\nMarquer et al. (2019), PANGAEA 900966, https://doi.org/10.1594/PANGAEA.900966, CC BY 4.0. This permission does not establish rights to underlying pollen. The linked live deposit description says Metadata GPS identify northwest corners; the workbook names sites and GC33 has four rows with three coordinate pairs. GC17 rows straddle 21°E. The live page is not an immutable captured input. The coordinate meaning and common cross-edition support remain unresolved: the inferred extent is not an authoritative polygon, and no vegetation validation or joined estimate follows.\n"""
     )
     verified = verify_packet(output)
     verified["output_sha256"] = {
