@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#790](https://github.com/bijux/bijux-pollenomics/pull/790) — Dependency and standards refresh
+
+Refresh the DOMPurify renderer and action pins, allow Shapely 2.2, and align Redocly 2.86 with the accepted shared policy.
+
 ### [#791](https://github.com/bijux/bijux-pollenomics/pull/791) — LandClim correspondence replay
 
 Distinguish current-input correspondence from exact-pinned replay and report input drift.

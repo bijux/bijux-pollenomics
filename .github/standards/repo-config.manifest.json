@@ -964,7 +964,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1022,14 +1022,14 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
@@ -1081,7 +1081,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1159,7 +1159,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1269,7 +1269,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1325,7 +1325,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1443,7 +1443,7 @@
         {
           "key": "BIJUX_RELEASE_RUST_TOOLCHAIN",
           "type": "string",
-          "value": "1.86.0"
+          "value": "1.88.0"
         },
         {
           "key": "BIJUX_RELEASE_BUILD_MATRIX_JSON",
@@ -1490,7 +1490,7 @@
         {
           "key": "BIJUX_CRATES_RELEASE_RUST_TOOLCHAIN",
           "type": "string",
-          "value": "1.86.0"
+          "value": "1.88.0"
         },
         {
           "key": "BIJUX_CRATES_RELEASE_VERIFY_TOKEN_COMMAND",
@@ -1570,7 +1570,7 @@
         {
           "key": "BIJUX_PYPI_RUST_TOOLCHAIN",
           "type": "string",
-          "value": "1.86.0"
+          "value": "1.88.0"
         },
         {
           "key": "BIJUX_PYPI_WAIT_FOR_CI_COMMAND",
@@ -1662,7 +1662,7 @@
             "PIP_DISABLE_PIP_VERSION_CHECK": 1,
             "PYTHONUNBUFFERED": 1,
             "BIJUXCLI_API_GUARD": 1,
-            "RUST_TOOLCHAIN_VERSION": "1.86.0"
+            "RUST_TOOLCHAIN_VERSION": "1.88.0"
           },
           "jobs": {
             "fmt": {
@@ -2092,7 +2092,7 @@
                 },
                 {
                   "name": "Install the pinned test executor",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}",
                     "checksum": "true",
@@ -2582,7 +2582,7 @@
                 },
                 {
                   "name": "Install Rust audit tools",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-deny@${{ env.CARGO_DENY_VERSION }},cargo-audit@${{ env.CARGO_AUDIT_VERSION }}",
                     "checksum": "true",
@@ -2634,7 +2634,7 @@
                 },
                 {
                   "name": "Install the pinned test executor",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}",
                     "checksum": "true",
@@ -2740,7 +2740,7 @@
                 },
                 {
                   "name": "Install the pinned test executor",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}",
                     "checksum": "true",
@@ -3269,7 +3269,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -3327,14 +3327,14 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
@@ -3386,7 +3386,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -3488,7 +3488,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -3830,14 +3830,14 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
@@ -3920,7 +3920,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -4516,7 +4516,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -4574,14 +4574,14 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
@@ -4633,7 +4633,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -4707,7 +4707,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"

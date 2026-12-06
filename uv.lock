@@ -333,7 +333,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.13.0,<1.0" },
     { name = "scipy", specifier = ">=1.12,<2" },
     { name = "scipy-stubs", marker = "extra == 'dev'", specifier = ">=1.12,<2" },
-    { name = "shapely", marker = "extra == 'landscape-geometry'", specifier = ">=2.1.2,<2.2" },
+    { name = "shapely", marker = "extra == 'landscape-geometry'", specifier = ">=2.1.2,<2.3" },
     { name = "twine", marker = "extra == 'dev'", specifier = ">=7.0.0,<8.0" },
     { name = "types-jsonschema", marker = "extra == 'dev'", specifier = ">=4.24,<5" },
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.12,<7.0" },
