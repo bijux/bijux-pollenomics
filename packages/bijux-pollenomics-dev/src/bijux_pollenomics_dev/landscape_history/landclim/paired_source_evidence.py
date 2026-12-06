@@ -22,6 +22,7 @@ from bijux_pollenomics.collection.sources.landclim.quality import (
 )
 
 from .aggregation import cell_area_km2
+from .classification import GROUPS, classify_means
 from .inputs import CellWindow, load_cells
 from .paired_sensitivity import diagnostic
 
@@ -255,17 +256,152 @@ def median_cell_changes(evidence: SourceEvidence) -> MedianSummary:
     }
 
 
+class TreeMetric(TypedDict):
+    older_pp: float
+    younger_pp: float
+    change_pp: float
+
+
+class TreeSourceRow(TypedDict):
+    grid_id: str
+    window: str
+    mean_locator: str
+    quality_locator: str
+    source_tokens: dict[str, str]
+
+
+class TreeComparison(TypedDict):
+    grid_ids: list[str]
+    older_window: str
+    younger_window: str
+    metrics: dict[str, TreeMetric]
+    tree_taxa: list[str]
+    source_rows: list[TreeSourceRow]
+    source_archive_sha256: str
+    quality_workbook_sha256: str
+    scope: str
+
+
+def tree_class_comparison(repository: Path, evidence: SourceEvidence) -> TreeComparison:
+    """Compare taxon-derived and native source groups on the same eight cells."""
+    median_cell_changes(
+        evidence
+    )  # Recheck cohort, quality, weights and existing means.
+    root = repository.resolve()
+    if _hashes(root) != SOURCE_HASHES:
+        raise ValueError("Published source identity changed")
+    source_cells = {(c.grid_id, c.younger_bp, c.older_bp): c for c in load_cells(root)}
+    taxa = GROUPS["conifers"] + GROUPS["broadleaved_trees"]
+    selected: dict[tuple[str, str], dict[str, Decimal]] = {}
+    source_tokens: dict[tuple[str, str], dict[str, str]] = {}
+    with ZipFile(root / ARCHIVE) as archive:
+        for tw, window, _ in WINDOWS:
+            member = f"LANDCLIMII.RV.means.JUN2021/TW{tw}.RV.estimates.jun21.csv"
+            source_rows = _read_member(archive, member)
+            younger, older = (100, 350) if tw == 2 else (0, 100)
+            for grid in GRIDS:
+                _, source = source_rows[grid]
+                cell = source_cells[grid, younger, older]
+                native = {}
+                for name in (*taxa, "ET", "ST", "OL"):
+                    value = Decimal(source[name])
+                    if (
+                        not value.is_finite()
+                        or value < 0
+                        or not isclose(
+                            float(value), cell.estimates[name], abs_tol=1e-8, rel_tol=0
+                        )
+                    ):
+                        raise ValueError(f"Native {name} differs from retained source")
+                    native[name] = value
+                tree = sum((native[name] for name in taxa), Decimal(0))
+                retained_tree = classify_means(cell.estimates)["tree_assigned"]
+                if retained_tree is None or not isclose(
+                    float(tree),
+                    retained_tree,
+                    abs_tol=1e-8,
+                    rel_tol=0,
+                ):
+                    raise ValueError("Native tree proxy differs from retained source")
+                source_tokens[grid, window] = {
+                    name: source[name] for name in (*taxa, "ET", "ST", "OL")
+                }
+                selected[grid, window] = {
+                    "tree_assigned": tree,
+                    "ET": native["ET"],
+                    "ST": native["ST"],
+                    "OL": native["OL"],
+                }
+    pairs = {(row.grid_id, row.window): row for row in evidence.rows}
+    denominator = fsum(pairs[grid, "100-350 BP"].weight_km2 for grid in GRIDS)
+    metrics: dict[str, TreeMetric] = {}
+    for name in ("tree_assigned", "ET", "ST", "OL"):
+        means = [
+            fsum(
+                pairs[grid, "100-350 BP"].weight_km2
+                * float(selected[grid, window][name])
+                for grid in GRIDS
+            )
+            / denominator
+            for window in ("100-350 BP", "0-100 BP")
+        ]
+        metrics[name] = {
+            "older_pp": means[0],
+            "younger_pp": means[1],
+            "change_pp": means[1] - means[0],
+        }
+    if not isclose(
+        metrics["OL"]["change_pp"], evidence.changes["OL"], abs_tol=1e-8, rel_tol=0
+    ):
+        raise ValueError("Native OL change differs from matched diagnostic")
+    if _hashes(root) != SOURCE_HASHES:
+        raise ValueError("Published source identity changed during reading")
+    return {
+        "grid_ids": list(GRIDS),
+        "older_window": "100-350 BP",
+        "younger_window": "0-100 BP",
+        "metrics": metrics,
+        "tree_taxa": list(taxa),
+        "source_rows": [
+            {
+                "grid_id": row.grid_id,
+                "window": row.window,
+                "mean_locator": row.mean_locator,
+                "quality_locator": row.quality_locator,
+                "source_tokens": source_tokens[row.grid_id, row.window],
+            }
+            for row in evidence.rows
+        ],
+        "source_archive_sha256": SOURCE_HASHES[ARCHIVE],
+        "quality_workbook_sha256": SOURCE_HASHES[QUALITY],
+        "scope": "Same eight Swedish-centre whole cells; modeled cover, not measured forest. ET/ST include tall-shrub PFTs.",
+    }
+
+
 def main() -> None:
     """Print a compact CSV of source tokens; never overwrite source files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--median-cell-change",
         action="store_true",
         help="print a same-cohort unweighted cell median and weighted mean as JSON",
     )
+    modes.add_argument(
+        "--tree-class-comparison",
+        action="store_true",
+        help="compare taxon proxy with native PFT groups on matched cells as JSON",
+    )
     args = parser.parse_args()
     result = build_evidence(args.repository)
+    if args.tree_class_comparison:
+        print(
+            json.dumps(
+                tree_class_comparison(args.repository, result), indent=2, sort_keys=True
+            )
+        )
+        return
     if args.median_cell_change:
         print(json.dumps(median_cell_changes(result), indent=2, sort_keys=True))
         return
