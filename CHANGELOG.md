@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#792](https://github.com/bijux/bijux-pollenomics/pull/792) — Laihalampi source replay
+
+Document how to reproduce and independently check the native pollen account.
+
 ### [#790](https://github.com/bijux/bijux-pollenomics/pull/790) — Dependency and standards refresh
 
 Refresh the DOMPurify renderer and action pins, allow Shapely 2.2, and align Redocly 2.86 with the accepted shared policy.
