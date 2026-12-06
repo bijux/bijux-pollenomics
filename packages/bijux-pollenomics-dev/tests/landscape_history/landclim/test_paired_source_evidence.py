@@ -80,10 +80,11 @@ def test_swapped_cereal_components_are_refused_even_when_total_is_unchanged(
     from bijux_pollenomics_dev.landscape_history.landclim import (
         paired_source_evidence as evidence,
     )
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import load_cells
 
     cell = next(
         c
-        for c in evidence.load_cells(repository)
+        for c in load_cells(repository)
         if c.grid_id == "829" and c.younger_bp == 100 and c.older_bp == 350
     )
     row = {name: str(cell.estimates[name]) for name in evidence.VARIABLES}
