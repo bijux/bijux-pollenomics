@@ -390,6 +390,36 @@ validation and a fresh source-qualified Swedish LRA study remain separate.
 
 ## Supported crop components and open-land context
 
+The [paired source-cell table](paired-source-cells.csv) exposes the eight
+55–58°N grids in both 100–350 BP and 0–100 BP. It retains the published OL,
+AL, Secale and Cerealia.t tokens and their source standard errors, with archive
+member and row, workbook quality cell, whole-cell area and the matched area
+denominator. All 16 rows have high source quality. The area-weighted younger
+minus older changes are −11.316 percentage points for OL, −3.118 for AL,
+−3.020 for Secale and −0.098 for Cerealia.t; six, seven, six and four of
+the eight individual grids respectively decline. The other four non-rye
+grids increase, so its small aggregate change does not imply a uniform trend.
+These are published modeled cover percentages, not measured vegetation; the
+source cell SEs cannot establish uncertainty for the paired aggregate without
+covariance. The no-data and zero-mass exceptions described above remain
+excluded. Full-cell weights do not turn this cohort into a national mean.
+
+With the project dependencies and retained source inputs available, reproduce
+and compare the table from a complete checkout using:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -m bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence \
+  --repository . > artifacts/paired-source-cells.csv
+cmp artifacts/paired-source-cells.csv \
+  reports/science/swedish-landscape-history/paired-source-cells.csv
+```
+
+The reader checks the archive and quality-workbook identities, physical cells,
+source tokens and matched aggregate against the existing diagnostic. The
+published LandClim II dataset is CC BY 4.0; that license does not establish
+rights to underlying pollen inputs.
+
 The [agricultural indicator account](agricultural-indicators/README.md) adds
 rye, non-rye cereal type, ribwort plantain type and seven-herb summaries on the
 exact parent masks and weights. Its source revision and verification are
