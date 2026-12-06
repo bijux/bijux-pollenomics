@@ -49,6 +49,16 @@ done
 
 Each lane validates the snapshot and compares its four output bytes with the tracked products. A new commit needs a new bound plan and receipts; the result above belongs to the named commit.
 
+For an additional numerical check of the retained homogeneous-cover target calculation, the same source-bound producer accepts `--check-forward`:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.norwegian_one_family_forward.producer \
+  --repository . --source-root "$source_root" \
+  --output artifacts/jobs/norwegian-forward-owner/checked-account --check-forward
+```
+
+The opt-in check compares 40 two-taxon fractions from the checked one-ring profile with the 20 retained physical predictions at an absolute tolerance of 1e-12. Its printed aggregate includes the checked engine and retained source identities; the four ordinary account files remain unchanged. The target response and PPE come from the authenticated snapshot. This is a correspondence check on the previously exposed result, with a homogeneous-cover assumption and the stated static radius; it is not a new fit, an outcome-blind evaluation, a geometry qualification, an independent vegetation comparison or permission to use the source.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

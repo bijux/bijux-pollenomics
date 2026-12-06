@@ -43,6 +43,100 @@ def _array(value: object) -> list[object]:
 ROOT = Path(__file__).resolve().parents[5]
 
 
+def test_checked_forward_verifies_frozen_norwegian_vectors(
+    fixture: tuple[Path, Path, dict[str, object]],
+) -> None:
+    """The opt-in consumer checks the actual profile without changing products."""
+    result = producer.check_forward(
+        ROOT, Path(os.environ["BIJUX_NORWEGIAN_FORWARD_SOURCE_ROOT"])
+    )
+    assert result["windows"] == 20
+    assert result["fractions"] == 40
+    assert result["maximum_absolute_difference"] <= 1e-12
+    assert result["source_rights_admitted"] is False
+    assert result["untouched_target_claim"] is False
+
+
+def test_checked_forward_refuses_changed_target_response(
+    fixture: tuple[Path, Path, dict[str, object]],
+) -> None:
+    """A different, numerically valid geometry must not enter this source check."""
+    repository, store, _ = fixture
+    path = store / SOURCE_ID / "model-report.json"
+    raw = json.loads(path.read_text())
+    raw["responses"]["160"] = raw["responses"]["98"]
+    with (
+        mutated(path, json.dumps(raw).encode()),
+        pytest.raises((ValueError, ReportRebuildError)),
+    ):
+        producer.check_forward(repository, store)
+
+
+def test_checked_forward_refuses_changed_ppe(
+    fixture: tuple[Path, Path, dict[str, object]],
+) -> None:
+    """Numerically valid but substituted PPE is not the qualified input."""
+    repository, store, _ = fixture
+    path = store / SOURCE_ID / "protocol.json"
+    raw = json.loads(path.read_text())
+    raw["panel"][0]["PPE"] = raw["panel"][1]["PPE"]
+    with (
+        mutated(path, json.dumps(raw).encode()),
+        pytest.raises((ValueError, ReportRebuildError)),
+    ):
+        producer.check_forward(repository, store)
+
+
+def test_checked_forward_refuses_nonclosing_cover(
+    fixture: tuple[Path, Path, dict[str, object]],
+) -> None:
+    """The checked numerical boundary must reject an invalid cover vector."""
+    values = copy.deepcopy(fixture[2])
+    ledger = _array(values["prediction-ledger.json"])
+    _object(ledger[0])["physical_training_cover"] = [0.8, 0.8]
+    with pytest.raises(ValueError, match="sum to one"):
+        producer._checked_forward_summary(values)  # noqa: SLF001
+
+
+def test_checked_forward_cli_preserves_existing_products(
+    fixture: tuple[Path, Path, dict[str, object]],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The reader's opt-in command retains the four canonical account products."""
+    del fixture
+    output = tmp_path / "account"
+    assert (
+        producer.main(
+            [
+                "--repository",
+                str(ROOT),
+                "--source-root",
+                os.environ["BIJUX_NORWEGIAN_FORWARD_SOURCE_ROOT"],
+                "--output",
+                str(output),
+                "--check-forward",
+            ]
+        )
+        == 0
+    )
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["windows"] == 20 and summary["fractions"] == 40
+    names = {
+        "report.json",
+        "comparisons.json",
+        "assumptions.json",
+        "source-account.json",
+    }
+    assert {path.name for path in output.iterdir()} == names
+    for name in names:
+        assert (output / name).read_bytes() == (
+            ROOT
+            / "docs/report/pollen-reconstruction/norwegian-one-family-forward"
+            / name
+        ).read_bytes()
+
+
 @pytest.fixture(scope="module")
 def fixture(
     tmp_path_factory: pytest.TempPathFactory,
