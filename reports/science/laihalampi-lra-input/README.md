@@ -151,14 +151,38 @@ bounds. All 83 integrated controls and twelve-file lint, formatting and strict
 typing checks pass. Initial test-import and expected-exception mistakes remain
 retained; neither changed a source predicate or required an actual-run retry.
 
-The producer is
-`bijux_pollenomics_dev.essd_reproduction.nordic_coupled.literal_window_support.study`;
-the independent observer is
-`tests.source_completion.pollen_reconstruction.test_nordic_literal_window_support_result`
-with the dev package directory on `PYTHONPATH`. Complete local products remain
-at `artifacts/root/nordic-literal-window-support/study/`; independent facts are
-at `artifacts/verification/nordic-literal-window-support/verification.json`
-(SHA-256 `ae730e5d508b53265c17ecaf921280e9781f1930950128c09079c26ab8c88fc9`).
+The producer and independent observer can regenerate the detailed local
+account. In a full repository checkout with a Python environment containing
+the developer package dependencies, run the following from the repository
+root. Both output directories must be absent. The producer currently reads
+`.git/index` directly, so this recipe requires a primary checkout rather than a
+linked worktree.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+export GIT_OPTIONAL_LOCKS=0
+export PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics-dev
+python -B -m bijux_pollenomics_dev.essd_reproduction.nordic_coupled.literal_window_support.study \
+  --repository . \
+  --protocol reports/science/pollen-reconstruction/nordic-literal-window-support/protocol.json \
+  --output artifacts/laihalampi-literal-source-account
+python -B -m tests.source_completion.pollen_reconstruction.test_nordic_literal_window_support_result \
+  --repository . \
+  --protocol reports/science/pollen-reconstruction/nordic-literal-window-support/protocol.json \
+  --products artifacts/laihalampi-literal-source-account \
+  --output artifacts/laihalampi-literal-observer
+```
+
+The producer writes `laihalampi.json`, containing all 150 native owners and
+six window dispositions, alongside the separate Dalmutladdo account and a
+result manifest. The observer independently checks both cores and records its
+result in `verification.json`; it requires the producer and observer to use
+the same source, HEAD and index state. Inspect its status and source hashes
+before using the account. Detailed native products remain local and do not
+carry permission for redistribution. The previous observer receipt SHA-256
+`ae730e5d508b53265c17ecaf921280e9781f1930950128c09079c26ab8c88fc9`
+identifies the historical run, not the output of a new execution.
+
 This is retained-source accounting without acquisition, engine calls, model
 fits, scores, new source-use permission or physical LRA admission. The zero
 admission decision above remains unchanged.
