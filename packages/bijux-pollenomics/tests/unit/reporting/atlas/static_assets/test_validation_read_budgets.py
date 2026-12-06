@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 import pytest
 
@@ -39,7 +39,7 @@ def test_oversized_input_is_read_only_through_budget_sentinel(
     sizes: list[int] = []
 
     class ReadSpy:
-        def __init__(self, stream: Any) -> None:
+        def __init__(self, stream: BinaryIO) -> None:
             self.stream = stream
 
         def __enter__(self) -> ReadSpy:
@@ -129,7 +129,7 @@ def test_growth_after_open_beyond_limit_is_refused(
     sizes: list[tuple[int, int]] = []
 
     class ReadSpy:
-        def __init__(self, stream: Any) -> None:
+        def __init__(self, stream: BinaryIO) -> None:
             self.stream = stream
 
         def __enter__(self) -> ReadSpy:
