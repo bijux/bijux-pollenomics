@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import runpy
 import sys
@@ -169,4 +170,104 @@ def test_extra_output_refused(case: Case, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(runpy, "run_module", writer)
     with pytest.raises(ValueError, match="output population differs"):
         invoke(case)
+    assert not case.output.exists()
+
+
+def exact_manifest(case: Case, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Bind this synthetic source and writer to an independent test manifest."""
+    entries = {
+        path.relative_to(case.repository).as_posix(): {
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "bytes": path.stat().st_size,
+        }
+        for path in (case.core, *case.inputs)
+    }
+    manifest = {
+        "schema_version": "landclim-published-window-provenance-custody.v1",
+        "repository_inputs": entries,
+        "private_crosswalk": {
+            "sha256": hashlib.sha256(case.crosswalk.read_bytes()).hexdigest(),
+            "bytes": case.crosswalk.stat().st_size,
+        },
+        "outputs": {
+            name: {
+                "sha256": hashlib.sha256(name.encode()).hexdigest(),
+                "bytes": len(name),
+            }
+            for name in subject.OUTPUTS
+        },
+    }
+    path = case.repository / subject.MANIFEST
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(manifest))
+    monkeypatch.setattr(
+        subject, "MANIFEST_SHA256", hashlib.sha256(path.read_bytes()).hexdigest()
+    )
+
+
+def test_exact_mode_accepts_matching_manifest(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exact_manifest(case, monkeypatch)
+    subject.run(
+        case.repository,
+        case.source_root,
+        subject.DESCRIPTOR,
+        case.output,
+        mode="exact-pinned",
+    )
+    assert {p.name for p in case.output.iterdir()} == set(subject.OUTPUTS)
+
+
+def test_exact_mode_rejects_drifted_historical_input(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exact_manifest(case, monkeypatch)
+    case.inputs[0].write_bytes(b"different historical input")
+    with pytest.raises(ValueError, match="Exact.*input.*expected.*observed"):
+        subject.run(
+            case.repository,
+            case.source_root,
+            subject.DESCRIPTOR,
+            case.output,
+            mode="exact-pinned",
+        )
+    assert not case.output.exists()
+
+
+def test_exact_mode_rejects_missing_input(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exact_manifest(case, monkeypatch)
+    case.inputs[0].unlink()
+    with pytest.raises(ReportRebuildError, match="unreadable"):
+        subject.run(
+            case.repository,
+            case.source_root,
+            subject.DESCRIPTOR,
+            case.output,
+            mode="exact-pinned",
+        )
+    assert not case.output.exists()
+
+
+def test_exact_mode_rejects_wrong_output(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exact_manifest(case, monkeypatch)
+    original = runpy.run_module
+
+    def changed(module: str, *, run_name: str) -> None:
+        original(module, run_name=run_name)
+        (Path(sys.argv[-1]) / "report.json").write_bytes(b"different output")
+
+    monkeypatch.setattr(runpy, "run_module", changed)
+    with pytest.raises(ValueError, match="Exact.*output"):
+        subject.run(
+            case.repository,
+            case.source_root,
+            subject.DESCRIPTOR,
+            case.output,
+            mode="exact-pinned",
+        )
     assert not case.output.exists()
