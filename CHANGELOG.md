@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#813](https://github.com/bijux/bijux-pollenomics/pull/813) — Developer workspace dependency audits
+
+Run the existing workspace boundary checks from developer lint.
+
 ### [#812](https://github.com/bijux/bijux-pollenomics/pull/812) — WHH05 window sensitivity
 
 Document the retained sample assignments under an explicit endpoint assumption.
