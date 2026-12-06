@@ -7424,15 +7424,15 @@
       "scope_reason": "Author/source lineage, transformations and distinct modeled products; chronology and historical run admission remain separate.",
       "qualification": {
         "fields": {
-          "supported_claim": "The source-to-static lineage preserves published LandClim modeled values and source metric families through map transport.",
-          "unsupported_claim": "Transport parity does not prove raw pollen contributors, independent vegetation truth, explicit source polygon CRS or a fresh browser download.",
-          "actual_verification_performed": "Read the current lineage JSON and row ledger, distinguishing refreshed map/shard custody from the retained historical browser capture; no model rerun.",
-          "remaining_input_or_review": "Exact grid/window contributors, source-core identities and any current browser outcome remain separately required.",
+          "supported_claim": "The retained lineage and row ledger document a prior source-to-static reconciliation; a current check found 2,510 matching published features.",
+          "unsupported_claim": "The retained capture does not establish current full-map parity, raw pollen contributors, independent vegetation truth, explicit source polygon CRS or a fresh browser download.",
+          "actual_verification_performed": "Compared the current projection with all six published LandClim shards and ran the lineage producer, which refused the five-feature membership difference; no model rerun.",
+          "remaining_input_or_review": "A qualified map rebuild and renewed lineage and browser checks are needed; exact grid/window contributors and source-core identities remain separate.",
           "cause_category": "Derived modeled context and incomplete contributor/geometry authority.",
           "consequence": "LandClim estimates/SE remain context-only and cannot certify Rootsi/Neotoma predictions independently.",
-          "precise_next_acceptance_route": "Recover the authentic selected core-to-grid/window contribution ledger and qualify geometry/use; rerun browser only for a current UI claim.",
-          "negative_or_refused_result": "79 Rootsi candidates have unresolved contributor identity; 0 Swedish same-name physical identities are admitted.",
-          "matched_denominator": "2,515 full source features; LandClim II 1,875 cell-windows=75 centers×25 windows; 47 metrics yield 73,696 numeric/14,429 null pairs across 100 country-window slices."
+          "precise_next_acceptance_route": "Rebuild the map from qualified sources, then verify current lineage and browser behavior; separately recover authentic core-to-grid/window contributions and qualify geometry/use.",
+          "negative_or_refused_result": "Five features retain zero values where the current projection requires null; the current lineage producer refuses. The 79 Rootsi candidates lack resolved contributor identity and 0 Swedish same-name physical identities are admitted.",
+          "matched_denominator": "Current check: 2,510 matching features and five differing features out of 2,515. The prior ledger reports LandClim II 1,875 cell-windows and 73,696 numeric/14,429 null pairs across 100 country-window slices."
         },
         "evidence_pins": [
           {
