@@ -284,9 +284,12 @@ def write_static_atlas_assets(
             ("resources", len(part["records"]), part)
             for part in resource_transport.payloads
         )
+    if len(payloads) > ATLAS_STATIC_ASSETS_MAX_FILES:
+        raise ValueError("static atlas asset count exceeds its budget")
     resource_part_assets: dict[str, str] = {}
     assets: list[dict[str, object]] = []
     asset_paths: list[Path] = []
+    total_asset_bytes = 0
     for sequence, (domain, record_count, source_payload) in enumerate(payloads):
         asset_key = f"{domain}:{sequence}"
         payload: dict[str, object] = {
@@ -312,6 +315,11 @@ def write_static_atlas_assets(
             payload_json=payload_json,
             payload_encoding=payload_encoding,
         )
+        if len(script_bytes) > ATLAS_CHUNK_MAX_BYTES:
+            raise ValueError(f"static atlas chunk exceeds its byte budget: {asset_key}")
+        total_asset_bytes += len(script_bytes)
+        if total_asset_bytes > ATLAS_STATIC_ASSETS_MAX_BYTES:
+            raise ValueError("static atlas assets exceed their total byte budget")
         digest = hashlib.sha256(script_bytes).hexdigest()
         filename = f"{slug}.atlas-{domain}.{sequence:04d}.{digest[:16]}.js"
         path = output_dir / filename
