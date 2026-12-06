@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#798](https://github.com/bijux/bijux-pollenomics/pull/798) — Research export source identities
+
+Bind the research source lock to reviewed paper exports and ownership records.
+
 ### [#797](https://github.com/bijux/bijux-pollenomics/pull/797) — Published cereal reference contrast
 
 Record the Hellman regional cereal contrast and retain the reviewed paper export.
