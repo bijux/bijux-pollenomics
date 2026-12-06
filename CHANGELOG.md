@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#790](https://github.com/bijux/bijux-pollenomics/pull/790) — Shared diagram sanitizer refresh
+
+Prepare the accepted standards renderer refresh with DOMPurify 3.5.1.
+
 ### [#789](https://github.com/bijux/bijux-pollenomics/pull/789) — Atlas static write admission
 
 Enforce static chunk count and byte limits before writing excess output.
