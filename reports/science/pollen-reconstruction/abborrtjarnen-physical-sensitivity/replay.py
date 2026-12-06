@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import hashlib
 import json
 from pathlib import Path
@@ -124,6 +124,44 @@ def replay(root: Path) -> None:
             ):
                 if not np.allclose(actual, expected, rtol=0, atol=1e-10):
                     raise ValueError(f"Scenario mismatch: {radius} m, {wind} m/s")
+    for row in rows.values():
+        with localcontext() as context:
+            context.prec = 50
+            n0, n1 = map(Decimal, protocol["counts"])
+            a = 1 / (Decimal(str(protocol["ppe_point"][0])) * Decimal(str(row["k"][0])))
+            b = 1 / (Decimal(str(protocol["ppe_point"][1])) * Decimal(str(row["k"][1])))
+            denominator = n0 * a + n1 * b
+            gradient = [a * b * n1 / denominator**2, -a * b * n0 / denominator**2]
+            finite = []
+            for i, count in enumerate((n0, n1)):
+                h = count * Decimal(str(protocol["finite_difference_relative_step"]))
+                if i == 0:
+                    plus = (n0 + h) * a / ((n0 + h) * a + n1 * b)
+                    minus = (n0 - h) * a / ((n0 - h) * a + n1 * b)
+                else:
+                    plus = n0 * a / (n0 * a + (n1 + h) * b)
+                    minus = n0 * a / (n0 * a + (n1 - h) * b)
+                finite.append((plus - minus) / (2 * h))
+            gap = max(abs(float(finite[i] - gradient[i])) for i in range(2))
+        delta = 100 * (row["cover_fraction"][0] - rows[98, 3]["cover_fraction"][0])
+        if (
+            not np.allclose(
+                [float(x) for x in gradient],
+                [float(x) for x in row["gradient"]],
+                rtol=0,
+                atol=1e-15,
+            )
+            or not np.allclose(
+                [float(x) for x in finite],
+                [float(x) for x in row["finite_difference_gradient"]],
+                rtol=0,
+                atol=1e-15,
+            )
+            or abs(gap - row["maximum_gradient_difference"]) > 1e-20
+            or gap > protocol["gradient_absolute_tolerance"]
+            or abs(delta - row["betula_delta_percentage_points"]) > 1e-10
+        ):
+            raise ValueError("Scenario derived field mismatch")
     historic = bound(root / HISTORICAL, comparison_protocol["historical_report_sha256"])
     old = historic["cores"][0]["results"]
     profiles = {
@@ -134,6 +172,9 @@ def replay(root: Path) -> None:
         "metadata_radius_wind_4": (98, 4),
     }
     found = 0
+    comparisons = {item["profile"]: item for item in comparison["comparisons"]}
+    if set(comparisons) != set(profiles):
+        raise ValueError("Historical comparison inventory changed")
     for item in old:
         if (
             item["profile"] not in profiles
@@ -155,6 +196,26 @@ def replay(root: Path) -> None:
             )
         ):
             raise ValueError("Historical one-factor comparison differs")
+        observed = comparisons[item["profile"]]
+        cover_gap = float(
+            np.max(
+                np.abs(np.asarray(item["cover"]) - np.asarray(row["cover_fraction"]))
+            )
+        )
+        covariance_gap = float(
+            np.max(
+                np.abs(
+                    np.asarray(item["counting_covariance"])
+                    - np.asarray(row["counting_covariance"])
+                )
+            )
+        )
+        if (
+            abs(cover_gap - observed["max_cover_difference"]) > 1e-14
+            or abs(covariance_gap - observed["max_counting_covariance_difference"])
+            > 1e-18
+        ):
+            raise ValueError("Historical comparison gap differs")
         found += 1
     if found != 5:
         raise ValueError("Historical comparison inventory changed")

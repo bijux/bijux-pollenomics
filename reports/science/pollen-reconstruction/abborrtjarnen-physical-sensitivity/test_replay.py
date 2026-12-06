@@ -50,3 +50,48 @@ def test_changed_kernel_is_refused(
     monkeypatch.setattr(reader, "circular_receiver_annulus", altered)
     with pytest.raises(ValueError, match="Scenario mismatch"):
         reader.replay(ROOT)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "gradient",
+        "finite_difference_gradient",
+        "maximum_gradient_difference",
+        "betula_delta_percentage_points",
+    ],
+)
+def test_changed_derived_scenario_is_refused(
+    reader: ModuleType, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    original = reader.bound
+
+    def modified(path: Path, expected: str) -> dict[str, Any]:
+        value: dict[str, Any] = original(path, expected)
+        if path.name == "result.json":
+            row = value["rows"][0]
+            if isinstance(row[field], list):
+                row[field][0] = "1"
+            else:
+                row[field] = 1.0
+        return value
+
+    monkeypatch.setattr(reader, "bound", modified)
+    with pytest.raises(ValueError, match="Scenario derived field mismatch"):
+        reader.replay(ROOT)
+
+
+def test_changed_historical_gap_is_refused(
+    reader: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = reader.bound
+
+    def modified(path: Path, expected: str) -> dict[str, Any]:
+        value: dict[str, Any] = original(path, expected)
+        if path.name == "historical-comparison.json":
+            value["comparisons"][0]["max_cover_difference"] = 0.1
+        return value
+
+    monkeypatch.setattr(reader, "bound", modified)
+    with pytest.raises(ValueError, match="Historical comparison gap differs"):
+        reader.replay(ROOT)
