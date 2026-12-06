@@ -1,0 +1,614 @@
+[
+  {
+    "five_fraction": [
+      0.21848258179020943,
+      0.08626783217031635,
+      0.05317138395855491,
+      0.43861969415717184,
+      0.20345850792374737
+    ],
+    "five_panel_n": 1881,
+    "full_nisp": 2421,
+    "missing_five_owners": [],
+    "older": 100,
+    "owners": 2,
+    "sample_ids": [
+      173174,
+      173175
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.33249402686242535,
+      0.6675059731375746
+    ],
+    "two_panel_n": 1709,
+    "two_subcomposition_gap": 5.551115123125783e-17,
+    "younger": 0
+  },
+  {
+    "five_fraction": [
+      0.20099228147688006,
+      0.10028486006260552,
+      0.05835639347156827,
+      0.5222349930947914,
+      0.1181314718941549
+    ],
+    "five_panel_n": 2760,
+    "full_nisp": 3559,
+    "missing_five_owners": [],
+    "older": 350,
+    "owners": 3,
+    "sample_ids": [
+      173176,
+      173177,
+      173178
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.2779102621591767,
+      0.7220897378408233
+    ],
+    "two_panel_n": 2554,
+    "two_subcomposition_gap": 5.551115123125783e-17,
+    "younger": 100
+  },
+  {
+    "five_fraction": [
+      0.18885015409157715,
+      0.09532311510917642,
+      0.025970205318232884,
+      0.5780262367797603,
+      0.1118302887012533
+    ],
+    "five_panel_n": 2511,
+    "full_nisp": 3327,
+    "missing_five_owners": [],
+    "older": 700,
+    "owners": 3,
+    "sample_ids": [
+      173179,
+      173180,
+      173181
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.24625892300192279,
+      0.7537410769980771
+    ],
+    "two_panel_n": 2382,
+    "two_subcomposition_gap": 1.1102230246251565e-16,
+    "younger": 350
+  },
+  {
+    "five_fraction": [
+      0.2041556646201695,
+      0.07027612557625977,
+      0.03131997387492406,
+      0.6157384688010007,
+      0.07850976712764608
+    ],
+    "five_panel_n": 2726,
+    "full_nisp": 3572,
+    "missing_five_owners": [],
+    "older": 1200,
+    "owners": 3,
+    "sample_ids": [
+      173182,
+      173183,
+      173184
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.24900247031685627,
+      0.7509975296831437
+    ],
+    "two_panel_n": 2612,
+    "two_subcomposition_gap": 2.7755575615628914e-17,
+    "younger": 700
+  },
+  {
+    "five_fraction": [
+      0.26817974375266984,
+      0.09568004673629672,
+      0.028125405692082557,
+      0.5437299622593641,
+      0.06428484155958678
+    ],
+    "five_panel_n": 4039,
+    "full_nisp": 5688,
+    "missing_five_owners": [],
+    "older": 1700,
+    "owners": 5,
+    "sample_ids": [
+      173185,
+      173186,
+      173187,
+      173188,
+      173189
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.33030735039481707,
+      0.6696926496051829
+    ],
+    "two_panel_n": 3869,
+    "two_subcomposition_gap": 5.551115123125783e-17,
+    "younger": 1200
+  },
+  {
+    "five_fraction": [
+      0.3332858644978724,
+      0.06254218858598193,
+      0.021339086369743104,
+      0.5355599005737698,
+      0.0472729599726329
+    ],
+    "five_panel_n": 5803,
+    "full_nisp": 8009,
+    "missing_five_owners": [],
+    "older": 2200,
+    "owners": 7,
+    "sample_ids": [
+      173190,
+      173191,
+      173192,
+      173193,
+      173194,
+      173195,
+      173196
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.3835961201587842,
+      0.6164038798412158
+    ],
+    "two_panel_n": 5638,
+    "two_subcomposition_gap": 1.1102230246251565e-16,
+    "younger": 1700
+  },
+  {
+    "five_fraction": [
+      0.3944101752577479,
+      0.05298656453921555,
+      0.01780061987520284,
+      0.49548055383236,
+      0.03932208649547384
+    ],
+    "five_panel_n": 8737,
+    "full_nisp": 10278,
+    "missing_five_owners": [],
+    "older": 2700,
+    "owners": 9,
+    "sample_ids": [
+      173197,
+      173198,
+      173199,
+      173200,
+      173201,
+      173202,
+      173203,
+      173204,
+      173205
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.4432119162102328,
+      0.5567880837897672
+    ],
+    "two_panel_n": 8533,
+    "two_subcomposition_gap": 0.0,
+    "younger": 2200
+  },
+  {
+    "five_fraction": [
+      0.3596928268581907,
+      0.03620577039946083,
+      0.017820473966078134,
+      0.5563109708321213,
+      0.029969957944149035
+    ],
+    "five_panel_n": 8038,
+    "full_nisp": 8868,
+    "missing_five_owners": [],
+    "older": 3200,
+    "owners": 7,
+    "sample_ids": [
+      173206,
+      173207,
+      173208,
+      173209,
+      173210,
+      173211,
+      173212
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.3926761305631593,
+      0.6073238694368408
+    ],
+    "two_panel_n": 7886,
+    "two_subcomposition_gap": 1.1102230246251565e-16,
+    "younger": 2700
+  },
+  {
+    "five_fraction": [
+      0.4105777705084273,
+      0.030728258089279252,
+      0.018540710157734865,
+      0.517593867976803,
+      0.02255939326775559
+    ],
+    "five_panel_n": 8476,
+    "full_nisp": 9215,
+    "missing_five_owners": [],
+    "older": 3700,
+    "owners": 7,
+    "sample_ids": [
+      173213,
+      173214,
+      173215,
+      173216,
+      173217,
+      173218,
+      173219
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.44235112718859565,
+      0.5576488728114043
+    ],
+    "two_panel_n": 8331,
+    "two_subcomposition_gap": 5.551115123125783e-17,
+    "younger": 3200
+  },
+  {
+    "full_nisp": 7566,
+    "missing_five_owners": [
+      173221,
+      173225
+    ],
+    "older": 4200,
+    "owners": 6,
+    "sample_ids": [
+      173220,
+      173221,
+      173222,
+      173223,
+      173224,
+      173225
+    ],
+    "status": "five_refused_missing_native_measurement",
+    "two_fraction": [
+      0.4593927689467406,
+      0.5406072310532594
+    ],
+    "two_panel_n": 6821,
+    "younger": 3700
+  },
+  {
+    "full_nisp": 7321,
+    "missing_five_owners": [
+      173226
+    ],
+    "older": 4700,
+    "owners": 6,
+    "sample_ids": [
+      173226,
+      173227,
+      173228,
+      173229,
+      173230,
+      173231
+    ],
+    "status": "five_refused_missing_native_measurement",
+    "two_fraction": [
+      0.4594806308968032,
+      0.5405193691031968
+    ],
+    "two_panel_n": 6575,
+    "younger": 4200
+  },
+  {
+    "five_fraction": [
+      0.4176297363203216,
+      0.025241105889268676,
+      0.010599557998143131,
+      0.5199350898443638,
+      0.026594509947902793
+    ],
+    "five_panel_n": 5736,
+    "full_nisp": 6366,
+    "missing_five_owners": [],
+    "older": 5200,
+    "owners": 5,
+    "sample_ids": [
+      173232,
+      173233,
+      173234,
+      173235,
+      173236
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.44544091743365377,
+      0.5545590825663462
+    ],
+    "two_panel_n": 5662,
+    "two_subcomposition_gap": 1.1102230246251565e-16,
+    "younger": 4700
+  },
+  {
+    "five_fraction": [
+      0.4767963342347526,
+      0.019881526671758555,
+      0.006818265942003176,
+      0.46993994445949716,
+      0.026563928691988512
+    ],
+    "five_panel_n": 6295,
+    "full_nisp": 7066,
+    "missing_five_owners": [],
+    "older": 5700,
+    "owners": 6,
+    "sample_ids": [
+      173237,
+      173238,
+      173239,
+      173240,
+      173241,
+      173242
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.5036210663568909,
+      0.4963789336431093
+    ],
+    "two_panel_n": 6231,
+    "two_subcomposition_gap": 5.551115123125783e-17,
+    "younger": 5200
+  },
+  {
+    "five_fraction": [
+      0.5052518806510897,
+      0.038375525616289055,
+      0.0060431723643102125,
+      0.4331892669626927,
+      0.017140154405618245
+    ],
+    "five_panel_n": 5038,
+    "full_nisp": 5930,
+    "missing_five_owners": [],
+    "older": 6200,
+    "owners": 5,
+    "sample_ids": [
+      173243,
+      173244,
+      173245,
+      173246,
+      173247
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.538394849731192,
+      0.46160515026880805
+    ],
+    "two_panel_n": 4982,
+    "two_subcomposition_gap": 0.0,
+    "younger": 5700
+  },
+  {
+    "full_nisp": 6023,
+    "missing_five_owners": [
+      173251
+    ],
+    "older": 6700,
+    "owners": 5,
+    "sample_ids": [
+      173248,
+      173249,
+      173250,
+      173251,
+      173252
+    ],
+    "status": "five_refused_missing_native_measurement",
+    "two_fraction": [
+      0.5745318174102336,
+      0.4254681825897663
+    ],
+    "two_panel_n": 4976,
+    "younger": 6200
+  },
+  {
+    "five_fraction": [
+      0.5485204445521853,
+      0.030033317395175833,
+      0.006621280492889534,
+      0.3859329062255901,
+      0.02889205133415915
+    ],
+    "five_panel_n": 5506,
+    "full_nisp": 6959,
+    "missing_five_owners": [],
+    "older": 7200,
+    "owners": 5,
+    "sample_ids": [
+      173253,
+      173254,
+      173255,
+      173256,
+      173257
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.5869960700506175,
+      0.4130039299493825
+    ],
+    "two_panel_n": 5440,
+    "two_subcomposition_gap": 0.0,
+    "younger": 6700
+  },
+  {
+    "five_fraction": [
+      0.5383837951182606,
+      0.03332232927062113,
+      0.006701970620355919,
+      0.4030331213938303,
+      0.01855878359693225
+    ],
+    "five_panel_n": 3952,
+    "full_nisp": 5008,
+    "missing_five_owners": [],
+    "older": 7700,
+    "owners": 4,
+    "sample_ids": [
+      173258,
+      173259,
+      173260,
+      173261
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.5718866802531544,
+      0.4281133197468457
+    ],
+    "two_panel_n": 3909,
+    "two_subcomposition_gap": 0.0,
+    "younger": 7200
+  },
+  {
+    "five_fraction": [
+      0.5711669810762563,
+      0.02861658402728112,
+      0.010391197057029991,
+      0.36877353196618684,
+      0.021051705873245747
+    ],
+    "five_panel_n": 4121,
+    "full_nisp": 5313,
+    "missing_five_owners": [],
+    "older": 8200,
+    "owners": 4,
+    "sample_ids": [
+      173262,
+      173263,
+      173264,
+      173265
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.6076629032910567,
+      0.39233709670894334
+    ],
+    "two_panel_n": 4070,
+    "two_subcomposition_gap": 0.0,
+    "younger": 7700
+  },
+  {
+    "full_nisp": 4829,
+    "missing_five_owners": [
+      173269
+    ],
+    "older": 8700,
+    "owners": 4,
+    "sample_ids": [
+      173266,
+      173267,
+      173268,
+      173269
+    ],
+    "status": "five_refused_missing_native_measurement",
+    "two_fraction": [
+      0.5705450107137903,
+      0.42945498928620973
+    ],
+    "two_panel_n": 3606,
+    "younger": 8200
+  },
+  {
+    "five_fraction": [
+      0.36708632672016284,
+      0.015239686768056697,
+      0.03434472464784346,
+      0.5491212449652391,
+      0.034208016898697936
+    ],
+    "five_panel_n": 4022,
+    "full_nisp": 4889,
+    "missing_five_owners": [],
+    "older": 9200,
+    "owners": 4,
+    "sample_ids": [
+      173270,
+      173271,
+      173272,
+      173273
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.4006584731065825,
+      0.5993415268934176
+    ],
+    "two_panel_n": 3923,
+    "two_subcomposition_gap": 0.0,
+    "younger": 8700
+  },
+  {
+    "full_nisp": 5867,
+    "missing_five_owners": [
+      173277,
+      173278
+    ],
+    "older": 9700,
+    "owners": 5,
+    "sample_ids": [
+      173274,
+      173275,
+      173276,
+      173277,
+      173278
+    ],
+    "status": "five_refused_missing_native_measurement",
+    "two_fraction": [
+      0.2876099281628483,
+      0.7123900718371518
+    ],
+    "two_panel_n": 5473,
+    "younger": 9200
+  },
+  {
+    "full_nisp": 519,
+    "missing_five_owners": [
+      173279
+    ],
+    "older": 10200,
+    "owners": 1,
+    "sample_ids": [
+      173279
+    ],
+    "status": "five_refused_missing_native_measurement",
+    "two_fraction": [
+      0.21718308199216346,
+      0.7828169180078366
+    ],
+    "two_panel_n": 343,
+    "younger": 9700
+  },
+  {
+    "older": 10700,
+    "owners": 0,
+    "status": "empty",
+    "younger": 10200
+  },
+  {
+    "older": 11200,
+    "owners": 0,
+    "status": "empty",
+    "younger": 10700
+  },
+  {
+    "older": 11700,
+    "owners": 0,
+    "status": "empty",
+    "younger": 11200
+  }
+]

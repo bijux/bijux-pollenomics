@@ -295,6 +295,57 @@ geometry, source selection or physical-model uncertainty. Missing age bounds,
 parameter applicability, basin support, source-use conditions and qualified
 scientific acceptance remain separate.
 
+## Literal-panel support and sample sensitivity
+
+The same `[0,100)` cal BP window admits the two native owners under both a
+Betula/Pinus panel and a strict five-taxon panel. The five-panel counts are
+**578 Betula, 31 Cyperaceae, 65 Juniperus communis, 1,131 Pinus sylvestris and
+76 Poaceae**: **1,881 selected grains** of 2,421 reported pollen grains. The
+[five-panel host product](pollen-reconstruction/abborrtjarnen-panel-support/five-panel-product/manifest.json)
+reports 21.848%, 8.627%, 5.317%, 43.862% and 20.346% respectively on that
+modeled closure. Its manifest SHA-256 is
+`bc512d66f5b28897d7b81ec0c92026722de464dc2e6e06241d07cf58169dc478`.
+Using the retained unrounded coefficients, re-closing Betula and Pinus from
+the five-panel calculation agrees with the direct two-panel calculation to
+within **1.12 × 10⁻¹⁶** in fraction units on the common owners. This is a
+closure check, not an independent vegetation comparison.
+
+The [source census](pollen-reconstruction/abborrtjarnen-panel-support/summary.json)
+accounts for all 107 native owners under chronology 11516. One negative point
+age falls outside the declared nonnegative grid. Of 25 windows, 22 are occupied
+and three empty; **16 occupied windows** have a complete five-taxon panel for
+every owner, while **six entire windows** are refused for eight absent native
+measurements. The missing entries remain absent, not zero. The two-panel
+support includes all 22 occupied windows; the
+[window ledger](pollen-reconstruction/abborrtjarnen-panel-support/windows.json)
+keeps each population and denominator separate.
+
+The [leave-one-out ledger](pollen-reconstruction/abborrtjarnen-panel-support/leave-one-out.json)
+contains 105 labeled two-panel subset calculations across the multi-owner
+windows and one singleton refusal. In `[0,100)`, omitting sample 173174 changes
+the Betula fraction by **−1.534595 percentage points**; omitting 173175 changes
+it by **+1.630332 points**. These are sensitivity calculations on deliberately
+reduced sets, not full-window host products. The host reader refuses a request
+that presents such a subset as the complete native cohort. The sole owner of
+`[9700,10200)`, sample 173279, cannot be left out while retaining a positive
+denominator.
+
+The [replay](pollen-reconstruction/abborrtjarnen-panel-support/replay.py)
+re-reads the native source, both host products and the retained ledgers; it
+checks the current fixed-site consumer against independent Decimal closure,
+the native missingness and the host's subset and zero-fill refusals. From a
+complete checkout with the host and LRA packages installed, run:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-panel-support/replay.py --input-root .
+```
+
+These are conditional panel and selection comparisons, not source age
+intervals, calibrated chronology uncertainty, complete vegetation cover or
+measured accuracy. Basin, parameter and source-use qualification remain
+separate; the public native source is not replaced with the separately scoped
+original recorded-zero dataset.
+
 ## Comparing two conditional regional kernels
 
 The same retained ABB point-age product also permits a numerical kernel
@@ -344,7 +395,7 @@ separate.
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts. A recent two-taxon ABB panel supports the separately declared fixed-total counting sensitivity and partial kernel comparison.
+**Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts. A recent ABB panel supports separately declared fixed-total counting, literal-panel support and partial kernel comparisons.
 
 **Unsupported claim.** Historical ABB LRA input or a fixed 500-grain denominator. General missing-to-zero rules, species-level equivalence, biological absence, independent measurements and automatic historical core admission are not established.
 

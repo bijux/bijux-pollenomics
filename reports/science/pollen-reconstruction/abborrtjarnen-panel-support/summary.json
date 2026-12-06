@@ -1,0 +1,109 @@
+{
+  "empty_windows": 3,
+  "first_window": {
+    "five_fraction": [
+      0.21848258179020943,
+      0.08626783217031635,
+      0.05317138395855491,
+      0.43861969415717184,
+      0.20345850792374737
+    ],
+    "five_panel_n": 1881,
+    "full_nisp": 2421,
+    "missing_five_owners": [],
+    "older": 100,
+    "owners": 2,
+    "sample_ids": [
+      173174,
+      173175
+    ],
+    "status": "five_complete",
+    "two_fraction": [
+      0.33249402686242535,
+      0.6675059731375746
+    ],
+    "two_panel_n": 1709,
+    "two_subcomposition_gap": 5.551115123125783e-17,
+    "younger": 0
+  },
+  "five_complete_windows": 16,
+  "five_reader_manifest_sha256": "bc512d66f5b28897d7b81ec0c92026722de464dc2e6e06241d07cf58169dc478",
+  "five_refused_windows": 6,
+  "loo_computed": 105,
+  "loo_singleton_refusals": 1,
+  "max_common_subcomposition_absolute_gap": 1.1102230246251565e-16,
+  "missing_native_measurements": [
+    {
+      "labels": [
+        "Poaceae"
+      ],
+      "sample_id": 173221
+    },
+    {
+      "labels": [
+        "Juniperus communis"
+      ],
+      "sample_id": 173225
+    },
+    {
+      "labels": [
+        "Cyperaceae"
+      ],
+      "sample_id": 173226
+    },
+    {
+      "labels": [
+        "Juniperus communis"
+      ],
+      "sample_id": 173251
+    },
+    {
+      "labels": [
+        "Juniperus communis"
+      ],
+      "sample_id": 173269
+    },
+    {
+      "labels": [
+        "Juniperus communis"
+      ],
+      "sample_id": 173277
+    },
+    {
+      "labels": [
+        "Juniperus communis"
+      ],
+      "sample_id": 173278
+    },
+    {
+      "labels": [
+        "Cyperaceae"
+      ],
+      "sample_id": 173279
+    }
+  ],
+  "occupied_windows": 22,
+  "outside_window_grid": [
+    {
+      "age": -52,
+      "ageolder": null,
+      "ageyounger": null,
+      "counts": {
+        "Betula": 268,
+        "Cyperaceae": 7,
+        "Juniperus communis": 20,
+        "Pinus sylvestris": 575,
+        "Poaceae": 39
+      },
+      "full_nisp": 1157,
+      "missing": [],
+      "sample_id": 173173
+    }
+  ],
+  "protocol_sha256": "79af5e7a8b58df8affc2204192b57590e562cec145de878ad6c75c819738255b",
+  "scope": "conditional literal-panel comparison; not chronology uncertainty, full vegetation or field accuracy",
+  "source_sample_count": 107,
+  "total_windows": 25,
+  "two_reader_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+  "zero_filled_source_refusal": "invalid_point_source"
+}
