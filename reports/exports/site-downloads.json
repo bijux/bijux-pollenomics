@@ -95,8 +95,8 @@
     }
   ],
   "inputs": {
-    "reports/exports/papers/manifest.json": "db7d48f3f308502d0c773b81408c429289f1d79e6aaac02f8dee236eb3e4a9bd",
-    "reports/exports/papers/visual-review.json": "ca6693d6e3f654892ab23c7ed8291569a77d9fc1abc216b45ec5f646c4829ccc",
+    "reports/exports/papers/manifest.json": "60d77563cc643d225cf70cdac3622bcdde75410e863b7f975d7bc317b17a084f",
+    "reports/exports/papers/visual-review.json": "7592e8a12beec06c7d777b0b7b4c32180bdf1b246aae9f24b40be0b897fdfee3",
     "reports/science/paper-accounts.csv": "7eddabdca98385713acc11224abc2f5355567d44f9277da88a526dfedc622eb2"
   },
   "schema_version": "scientific-reader-downloads.v1",
