@@ -1,11 +1,14 @@
 """The local Solsø ledger retains separate source owners and refusals."""
 
+from pathlib import Path
+from typing import Any
+
 import pytest
 
 from bijux_pollenomics_dev.source_completion.solsoe_local_ledger import build_rows
 
 
-def sample(sample_id, dataset):
+def sample(sample_id: str, dataset: str) -> dict[str, Any]:
     return {
         "sample_id": sample_id,
         "dataset_id": dataset,
@@ -14,7 +17,9 @@ def sample(sample_id, dataset):
     }
 
 
-def claim(sample_id, dataset, age, younger, status):
+def claim(
+    sample_id: str, dataset: str, age: int, younger: int, status: str
+) -> dict[str, Any]:
     return {
         "subject_id": sample_id,
         "dataset_id": dataset,
@@ -30,7 +35,7 @@ def claim(sample_id, dataset, age, younger, status):
     }
 
 
-def observation(sample_id, dataset, name, value):
+def observation(sample_id: str, dataset: str, name: str, value: int) -> dict[str, Any]:
     return {
         "sample_id": sample_id,
         "dataset_id": dataset,
@@ -45,7 +50,7 @@ def observation(sample_id, dataset, name, value):
     }
 
 
-def test_rows_keep_core_denominators_and_refused_age_separate():
+def test_rows_keep_core_denominators_and_refused_age_separate() -> None:
     samples = [sample("a", "81"), sample("b", "83"), sample("c", "81")]
     claims = [
         claim("a", "81", 1500, 1400, "comparable"),
@@ -75,7 +80,7 @@ def test_rows_keep_core_denominators_and_refused_age_separate():
     assert rows[2]["age_reason"] == "negative_bp"
 
 
-def test_cross_core_observation_and_missing_count_refuse():
+def test_cross_core_observation_and_missing_count_refuse() -> None:
     samples = [sample("a", "81")]
     claims = [claim("a", "81", 1500, 1400, "comparable")]
     with pytest.raises(ValueError):
@@ -91,7 +96,7 @@ def test_cross_core_observation_and_missing_count_refuse():
         build_rows(samples, claims, [], {"a"}, {"81": "SOLSOE81"}, {"a": "claim-a"})
 
 
-def test_report_failure_does_not_publish_ledger(tmp_path):
+def test_report_failure_does_not_publish_ledger(tmp_path: Path) -> None:
     from bijux_pollenomics_dev.source_completion.solsoe_source_lineage import (
         _finish_publication,
     )
@@ -100,12 +105,16 @@ def test_report_failure_does_not_publish_ledger(tmp_path):
     output.mkdir()
     (output / "report.json").mkdir()
     ledger = tmp_path / "ledger.json"
+
+    def write_ledger() -> None:
+        ledger.write_text("incomplete")
+
     with pytest.raises(OSError):
-        _finish_publication(output, {}, lambda: ledger.write_text("incomplete"))
+        _finish_publication(output, {}, write_ledger)
     assert not ledger.exists()
 
 
-def test_report_and_ledger_destination_collision_is_refused(tmp_path):
+def test_report_and_ledger_destination_collision_is_refused(tmp_path: Path) -> None:
     from bijux_pollenomics_dev.source_completion.solsoe_source_lineage import publish
 
     output = tmp_path / "output"

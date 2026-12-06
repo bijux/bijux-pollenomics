@@ -3,20 +3,24 @@
 from copy import deepcopy
 import hashlib
 import json
+from pathlib import Path
+from typing import Any
 
 import pytest
 
 from bijux_pollenomics_dev.source_completion import solsoe_source_lineage as owner
 
 
-def _digest(value):
+def _digest(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
 
 
-def test_diagnostic_projection_preserves_original_cohort(tmp_path, monkeypatch):
-    historical = {
+def test_diagnostic_projection_preserves_original_cohort(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    historical: dict[str, Any] = {
         "candidate_sample_ids": ["one"],
         "sample_decisions": [{"sample_id": "one", "status": "candidate"}],
     }

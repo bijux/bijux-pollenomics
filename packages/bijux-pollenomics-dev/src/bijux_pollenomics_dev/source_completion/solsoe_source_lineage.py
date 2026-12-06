@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from collections.abc import Callable
 import csv
 import hashlib
 import json
@@ -11,7 +12,7 @@ import math
 import os
 from pathlib import Path
 import tempfile
-from typing import Any, Callable
+from typing import Any
 
 from bijux_pollenomics.analysis.lra.materialization.api import (
     inspect_neotoma_lra_pollen_screen,
