@@ -8,7 +8,7 @@
     "reports/science/landclim-paper.md": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce",
     "reports/science/love-theory-paper.md": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051",
     "reports/science/loveoptim-paper.md": "be0650eed38390a7589000a6846acd8146a0a2b8c74f9854305162ae461782c9",
-    "reports/science/namibia-pollen-vegetation-paper.md": "8d8656f923d29a07575a3d3639b41b22aac6d67959b174c4f8a6c9063f4c990a",
+    "reports/science/namibia-pollen-vegetation-paper.md": "641b67750b7871a3eea965ebcb19cfa9ebeab2db824863a615058569bde863bd",
     "reports/science/reveals-theory-paper.md": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46",
     "reports/science/smaland-historical-maps-paper.md": "c5f317c0c857d450a2193a07c34f57a795255887d310dba8bb9064f30b3bef8f",
     "reports/science/southern-sweden-validation-paper.md": "ba12fdb887f0fe231e33ca61bf5b4ef77b3d74462da684006b41efb392a087b1"
@@ -372,7 +372,7 @@
         {
           "kind": "diagram_pdf",
           "path": "diagram-001.pdf",
-          "sha256": "52636ab09a7987fc61b7453bb74eaa50b7899669c9f722466b328118158fe1fe"
+          "sha256": "a2964a2659e9b442a65d7fbf5707cd5d9a2bb8e858ccbc8fcaf01f226ee26468"
         },
         {
           "kind": "code",
@@ -380,32 +380,41 @@
           "sha256": "ac3e07e2aaac9d4c8abf8ba15552812305aefcd6222d4fb554bde7fcda59178c"
         }
       ],
-      "build_receipt_sha256": "6221b4b8b2773365aa5593248ded7e30b4e8322a82e3cce5b4747333e927d857",
+      "build_receipt_sha256": "74e35a1624bb681127d4ff9d2e64cb94d211e1ce4abdc672c4fcaaa88cb2dcf4",
       "canonical_report": "reports/science/namibia-pollen-vegetation-paper.md",
-      "canonical_source_sha256": "8d8656f923d29a07575a3d3639b41b22aac6d67959b174c4f8a6c9063f4c990a",
+      "canonical_source_sha256": "641b67750b7871a3eea965ebcb19cfa9ebeab2db824863a615058569bde863bd",
       "citation": "Tabares et al. (2021), Relative pollen productivity estimates of savanna taxa from southern Africa and their application to reconstruct shrub encroachment during the last century, The Holocene 31(7), 1100\u20131111",
       "code_blocks": 1,
       "diagrams": 1,
       "external_links": 8,
-      "latex_sha256": "fdf6fa75745402d3d9724420667fec8b2e0b8ba2fe381a87d58b7b78579d942e",
+      "latex_sha256": "72f2a74b21a373cfa0ddff519980160c6b0762133a2dba54fcc191c493fd4678",
       "local_repository_links": 35,
       "paper_id": "namibia-modern-pollen-vegetation-reference",
       "pdf": "namibia-modern-pollen-vegetation-reference.pdf",
-      "pdf_bytes": 111902,
-      "pdf_sha256": "a46d35e019e3898b378878277f1c84ccc1777aa0df731225f5dfe9ab9c2ffd25",
-      "producer_revision": "84a0f2bec7906a247573a2b73c111b752ec17491",
+      "pdf_bytes": 112120,
+      "pdf_sha256": "c5fa395060b79f6c824e8a6efcd57d28913f65946e5fc27e0fa61854f0de14e3",
+      "producer_revision": "2b7277386a6f5e1cb5a337f9e92f27ba7c666fa1",
       "producer_sha256": {
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__init__.py": "0432268c6fe5114aefbf73a43c3ef6e8564650daaf8eb3ca83528067a4d2c1a5",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "95a4d4c048fa94e0dcbba1d89bfb8a8782dcf81b74c443240f962f0311e76eef",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "7d6540cde865c22662fb7c1b979eeeb37f27514da71a83f37b329ceca10625b6",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/diagram.py": "5b089e9318f726bb0689b5677e97bd41919053bdc4125ba24e076865948319d4",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "22b93dc23c15d451758cce3824e7f17f07c82c27ce49bae3679c29d14d5217aa",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/render.py": "ca4d5f0504114b48d5007274648f9d41352722a14f6cb9c0b5b3c7909f4d0a5c",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py": "8b727d80101245494d9afb6527f507eb756ce9b3e9ae32f98f0060fc6b1d6862",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "bdce29be68c0de477887e53c7c30eeb9bbf5dea63fd287574001b0974c4830d4",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "73410a8c750aa925024bf62d730925237d847b455be43cd604cf16f93f02c440"
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "c8c339786d9c59bf2bcd3f39364a7b1598a2509c97a36cef400b9582be6a6587",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/render.py": "660c823f95e7e353a6a227004874e9b8728db5519fa466a8abaff211deb7aa59",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py": "1f0e45dc5c85025831c65872c377305e01e0a0216753771d962fa66e8e4eb0c1",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "503c6d24264f3196d35595238e631e9d2f0b6e208ea6a6ada5d15e66bfd2ca0e",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "1610b56fd9569edf6262d910047f89a77b8f5d96a46e3969b240ca29ff8a2c23"
       },
-      "source_revision": "84a0f2bec7906a247573a2b73c111b752ec17491",
-      "source_sha256": "8d8656f923d29a07575a3d3639b41b22aac6d67959b174c4f8a6c9063f4c990a"
+      "source_revision": "2b7277386a6f5e1cb5a337f9e92f27ba7c666fa1",
+      "source_sha256": "641b67750b7871a3eea965ebcb19cfa9ebeab2db824863a615058569bde863bd",
+      "tools": {
+        "dot": "dot - graphviz version 14.1.2 (0)",
+        "latexmk": "Latexmk, John Collins, 9 March 2026. Version 4.88",
+        "xelatex": "XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026)"
+      },
+      "python_dependencies": {
+        "markdown-it-py": "4.0.0"
+      },
+      "source_date_epoch": 1790812800
     }
   ],
   "producer_revision": "f02670c3e123effe1a277b3de422247e575d0ded",

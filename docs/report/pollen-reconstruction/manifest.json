@@ -3386,13 +3386,13 @@
     },
     {
       "path": "reports/exports/papers/manifest.json",
-      "sha256": "7b1cf745287a0b44f0df713048ae5c7d7b3b076590e8b285b7820331fcc74f8d",
-      "bytes": 29105
+      "sha256": "5a30d10a2c8af325448faee929a2540065f48f1ed435321e79f2fa3e26f8ff64",
+      "bytes": 29436
     },
     {
       "path": "reports/exports/papers/namibia-modern-pollen-vegetation-reference.pdf",
-      "sha256": "a46d35e019e3898b378878277f1c84ccc1777aa0df731225f5dfe9ab9c2ffd25",
-      "bytes": 111902
+      "sha256": "c5fa395060b79f6c824e8a6efcd57d28913f65946e5fc27e0fa61854f0de14e3",
+      "bytes": 112120
     },
     {
       "path": "reports/exports/papers/regional-reveals-theory.pdf",
@@ -3421,8 +3421,8 @@
     },
     {
       "path": "reports/exports/papers/visual-review.json",
-      "sha256": "59bf0aead022493d2cb8783f5bc01d2443c887bd179ca5fc049d66fcb1518db8",
-      "bytes": 55398
+      "sha256": "a19f105d415713acfac3c82fa0b21ab3220afa4bafd24c87330ecbd77ef942ad",
+      "bytes": 54948
     },
     {
       "path": "reports/science/aadr-nordic-entities/decisions.csv",

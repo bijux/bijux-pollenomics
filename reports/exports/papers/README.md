@@ -122,3 +122,7 @@ The REVEALS account was re-exported after its calculation, published theory,
 historical production and measured-vegetation evidence were listed separately.
 All five pages were inspected. The source-specific table check preserves those
 roles; it does not establish missing evidence or assess every claim in the paper.
+
+The Namibia account was re-exported to clarify the scope of the T1–T5 imagery
+dates. All ten pages were inspected; realized masks and per-site dates remain
+unavailable. This correction does not establish a Nordic validation result.
