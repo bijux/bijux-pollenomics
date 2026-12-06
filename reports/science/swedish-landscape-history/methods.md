@@ -374,6 +374,45 @@ attributed modeled results under CC BY 4.0, not proof of rights to underlying po
 inputs. A common cross-edition claim requires a qualified shared taxonomy,
 chronology and contributor packet.
 
+## A Marquer source candidate for the northern cell
+
+We also checked the older [Marquer et al. release](https://doi.org/10.1594/PANGAEA.900966)
+against the same 18–19°E, 68–69°N footprint and the same two printed window
+bounds. Of its 36 grid cells, 35 have an inferred square under the workbook
+geometry rule; only **GC33** has a positive-area overlap with this footprint.
+The remaining inferred squares do not overlap. Four of the 35 carry a
+longitude-sign conflict in their source metadata. GC17 is not assigned a
+square: its metadata points straddle 21°E, so its overlap remains unresolved.
+The inferred GC33 square is based on four metadata points, not an authoritative
+published polygon.
+
+The two products both use the label **Pinus**, but the common label alone
+does not establish the same taxon definition. Their native mean and standard
+error values are shown side by side below in percent; Marquer's workbook
+fractions were multiplied by 100 and rounded for display. These are source
+values, not a joined estimate or a test of a difference.
+
+| Printed window bounds | Marquer GC33 Pinus, mean / SE (%) | LandClim II grid 1434 Pinus, mean / SE (%) |
+| --- | ---: | ---: |
+| 5700–6200 BP | 44.8001 / 14.7195 | 53.789320399723 / 8.21766816171054 |
+| 2700–3200 BP | 22.8437 / 9.67748 | 28.3046525529592 / 8.17140871943067 |
+
+Marquer's `GC33-14` and `GC33-8` records occur at rows 815 and 809 in
+both `REVEALS 36GCs` and `SE_REVEALS 36GCs`; the workbook SHA-256 is
+`d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05`.
+The LandClim II archive identity and row 343 are given above. The Marquer
+deposit is attributed under CC BY 4.0; this does not establish rights to its
+underlying pollen inputs.
+
+This candidate fails the common-support join: the Marquer footprint is
+inferred, and matching labels and printed bounds do not authenticate taxon
+definitions, endpoint rules, chronology or contributor membership. All 54
+Marquer site rows in the [normalized sequence data](../../../data/landclim/normalized/nordic_pollen_site_sequences.csv)
+have unresolved temporal support; the grid's
+window label does not assign their sample ages. Marginal SEs do not provide
+cross-product covariance. Neither a reversal of the preceding open-land
+comparison nor independent vegetation accuracy follows from these rows.
+
 ## Source, verification and reproduction
 
 Data: **Fyfe, R. M., et al. (2021), A full Holocene record of transient gridded
