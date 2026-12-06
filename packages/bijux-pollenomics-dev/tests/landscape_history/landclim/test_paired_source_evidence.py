@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import importlib.util
 import csv
-from io import StringIO
+import importlib.util
 import os
-from pathlib import Path
 import subprocess
 import sys
+from io import StringIO
+from pathlib import Path
 
 import pytest
 
