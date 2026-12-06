@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[4]
 STUDY = ROOT / "reports/science/swedish-landscape-history"
 
 
-def inputs():
+def inputs() -> tuple[bytes, bytes, bytes, bytes]:
     return (
         (STUDY / "paired-source-cells.csv").read_bytes(),
         (STUDY / "trajectories.csv").read_bytes(),
@@ -23,19 +23,21 @@ def inputs():
     )
 
 
-def test_original_source_cells_and_fixed_figure_agree():
+def test_original_source_cells_and_fixed_figure_agree() -> None:
     result = verify_evidence(*inputs())
     assert result["grid_count"] == 8
     assert result["changes_pp"]["OL"] == pytest.approx(-11.3156570213, abs=1e-8)
     assert result["changes_pp"]["AL"] == pytest.approx(-3.1178531211, abs=1e-8)
 
 
-def test_missing_window_and_swapped_cereal_components_refuse(monkeypatch):
+def test_missing_window_and_swapped_cereal_components_refuse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     cells, trajectories, figure, components = inputs()
     rows = list(csv.DictReader(io.StringIO(cells.decode())))
     header = list(rows[0])
 
-    def data(values):
+    def data(values: list[dict[str, str]]) -> bytes:
         stream = io.StringIO(newline="")
         writer = csv.DictWriter(stream, fieldnames=header, lineterminator="\n")
         writer.writeheader()
@@ -60,7 +62,7 @@ def test_missing_window_and_swapped_cereal_components_refuse(monkeypatch):
         verify_evidence(inconsistent, trajectories, figure, components)
 
 
-def test_modified_plotted_line_refuses(monkeypatch):
+def test_modified_plotted_line_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
     cells, trajectories, figure, components = inputs()
     assert b"M 754.02 187.179355" in figure
     altered = figure.replace(b"M 754.02 187.179355", b"M 754.02 187.279355", 1)
@@ -69,7 +71,9 @@ def test_modified_plotted_line_refuses(monkeypatch):
         verify_evidence(cells, trajectories, altered, components)
 
 
-def test_paper_supplement_carries_independently_verifiable_inputs(tmp_path):
+def test_paper_supplement_carries_independently_verifiable_inputs(
+    tmp_path: Path,
+) -> None:
     import json
     import subprocess
     import sys
@@ -93,7 +97,7 @@ def test_paper_supplement_carries_independently_verifiable_inputs(tmp_path):
     assert "CC BY 4.0" in (output / "README.md").read_text()
 
 
-def test_supplement_cannot_be_attached_to_an_unrelated_paper(tmp_path):
+def test_supplement_cannot_be_attached_to_an_unrelated_paper(tmp_path: Path) -> None:
     from bijux_pollenomics_dev.reader_reports.export import ExportError, export_reports
 
     with pytest.raises(ExportError, match="matching paper"):
@@ -106,12 +110,14 @@ def test_supplement_cannot_be_attached_to_an_unrelated_paper(tmp_path):
         )
 
 
-def test_verifier_from_another_checkout_refuses(tmp_path):
+def test_verifier_from_another_checkout_refuses(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="does not belong"):
         evidence.write_evidence(tmp_path, tmp_path / "packet")
 
 
-def test_missing_support_cannot_be_filled_or_hidden(monkeypatch):
+def test_missing_support_cannot_be_filled_or_hidden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     cells, trajectories, figure, components = inputs()
     rows = list(csv.DictReader(io.StringIO(trajectories.decode())))
     missing = next(
