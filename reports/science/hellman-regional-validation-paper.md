@@ -35,6 +35,8 @@ Only **seven taxa** could be derived directly from those sources: *Pinus, Picea,
 
 The denominator removes water, cities, non-pollen-producing cover and vegetation outside the 26-taxon selection. The remaining area is reported as 55% of the Skåne square and 83% of the Småland square; the selected taxa represent approximately 70–90% of vegetation. Taxon cover is then renormalized to sum to 100% (pp. 26–27). It is not an unconditional percentage of every square kilometre in the survey square.
 
+For one directly reported crop-statistics component, Table 3 gives **41.07% Cerealia in Skåne** and **5.49% in Småland**, a difference of **35.58 percentage points** on the paper's separately normalized regional reference compositions. The printed error estimates are 0.51 and 0.13 percentage points respectively; they describe the paper's reference construction and do not establish uncertainty for the difference. *Secale* is reported separately. This contrast describes the published modern reference, not a newly run REVEALS result or a comparison with a repository estimate: no current prediction here has been qualified on the same period, 26-taxon denominator and survey support.
+
 Reference errors also have different meanings (pp. 24–26; Table 2). SCLC errors use half of one minus user accuracy from a regrouped national confusion matrix; forest errors use pixel-scale cross-validation; crop errors reflect incomplete knowledge of unsubsidized agricultural area. Some classes combine sources. These printed errors cannot be assigned one common standard-error distribution without further evidence.
 
 ## Model inputs, uncertainty and footprint
