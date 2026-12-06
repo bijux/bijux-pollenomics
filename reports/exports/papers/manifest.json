@@ -5,11 +5,11 @@
   "inventory_report_hashes": {
     "reports/science/hellman-regional-validation-paper.md": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16",
     "reports/science/hellman-sampling-design-paper.md": "e236a3945e51d65457dcd432e99186004d4de9c4543efc13a46755056d3730ef",
-    "reports/science/landclim-paper.md": "cd1e69f852aceb4727d1f30e1f6a76fda5cfb869d0a0e0ac42f3e012e170977a",
+    "reports/science/landclim-paper.md": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce",
     "reports/science/love-theory-paper.md": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051",
     "reports/science/loveoptim-paper.md": "633fec38e7adc0fcf6574436bfe6f14fcf06f01ad76944e907c72db667de9201",
     "reports/science/namibia-pollen-vegetation-paper.md": "8d8656f923d29a07575a3d3639b41b22aac6d67959b174c4f8a6c9063f4c990a",
-    "reports/science/reveals-theory-paper.md": "65cdf13c5225aeaa7a8102bee93f4e5d491ff7abce677d0cf1507fa4daf002a0",
+    "reports/science/reveals-theory-paper.md": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
     "reports/science/smaland-historical-maps-paper.md": "c5f317c0c857d450a2193a07c34f57a795255887d310dba8bb9064f30b3bef8f",
     "reports/science/southern-sweden-validation-paper.md": "ba12fdb887f0fe231e33ca61bf5b4ef77b3d74462da684006b41efb392a087b1"
   },
@@ -27,7 +27,7 @@
         {
           "kind": "diagram_pdf",
           "path": "diagram-001.pdf",
-          "sha256": "d3a3d49944efdb89c2232cf006682025f5fe9617de6df614662e2fbeac85b001"
+          "sha256": "bce2d18ddf919ea161c078fc7c430984ec9ab73c2b9a413083bb99381e327462"
         },
         {
           "kind": "code",
@@ -35,32 +35,32 @@
           "sha256": "872d649a3887b234440a4cbb6464230a40067204fcf55a45d47322682ee069df"
         }
       ],
-      "build_receipt_sha256": "02d88da2f061d6a6f7e57b618978884ab0a4a40e5838c1c94cb387bcf3d3fc5d",
+      "build_receipt_sha256": "462506934d703a008e17f4d589e88c3248c2e03e5d669cf828a8328eed2f89ff",
       "canonical_report": "reports/science/landclim-paper.md",
-      "canonical_source_sha256": "ef42e365021e2ed6a6a1283edd63510f948635d8aab173bd1f9820ca52a7b705",
+      "canonical_source_sha256": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce",
       "citation": "Githumbi et al. (2022), European pollen-based REVEALS land-cover reconstructions for the Holocene: methodology, mapping and potentials, ESSD 14, 1581\u20131619",
       "code_blocks": 1,
       "diagrams": 1,
       "external_links": 11,
-      "latex_sha256": "6dc9a65967fcf94b9a642aeffdc51cd011e05e65f21bf66c34906e8ea153b8b9",
+      "latex_sha256": "81adc8e422e460096f53725f30a0ab07ca6f47963374a979a930e0d40da74572",
       "local_repository_links": 88,
       "paper_id": "landclim-regional-reconstruction",
       "pdf": "landclim-regional-reconstruction.pdf",
-      "pdf_bytes": 119140,
-      "pdf_sha256": "dfeb680dc407fbf022675166204303c7f4303e74d752da7babe5e1cce8b6f693",
-      "producer_revision": "032f759a1613a01735258e9c6d26d5f550f35472",
+      "pdf_bytes": 119186,
+      "pdf_sha256": "7a229e259dc73f32094ca72092bbb047ba7bba944519e8453abd9da587047430",
+      "producer_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
       "producer_sha256": {
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__init__.py": "0432268c6fe5114aefbf73a43c3ef6e8564650daaf8eb3ca83528067a4d2c1a5",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "9c5fff6795d5b233e128e44e13a682c0ecdcdfcaf2ceed65ea95de5e1df2840f",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "e52aba451309fb0f24087e9c326754c2de1d6b6075b77a5823664b95f09203ce",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/diagram.py": "5b089e9318f726bb0689b5677e97bd41919053bdc4125ba24e076865948319d4",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "b14bd18f699da4959def5c7e4ea8b8d8750377bee7c06503f3a5e352b385e9a5",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "06b2c7a85f44b5b8689a2c7efd11ce10c3882a5184e70f8faceb0c4d59e832df",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/render.py": "660c823f95e7e353a6a227004874e9b8728db5519fa466a8abaff211deb7aa59",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py": "1f0e45dc5c85025831c65872c377305e01e0a0216753771d962fa66e8e4eb0c1",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "503c6d24264f3196d35595238e631e9d2f0b6e208ea6a6ada5d15e66bfd2ca0e",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "1610b56fd9569edf6262d910047f89a77b8f5d96a46e3969b240ca29ff8a2c23"
       },
-      "source_revision": "032f759a1613a01735258e9c6d26d5f550f35472",
-      "source_sha256": "ef42e365021e2ed6a6a1283edd63510f948635d8aab173bd1f9820ca52a7b705",
+      "source_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
+      "source_sha256": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce",
       "tools": {
         "dot": "dot - graphviz version 14.1.2 (0)",
         "latexmk": "Latexmk, John Collins, 9 March 2026. Version 4.88",
@@ -69,7 +69,7 @@
       "python_dependencies": {
         "markdown-it-py": "4.0.0"
       },
-      "source_date_epoch": 1794907563
+      "source_date_epoch": 1790812800
     },
     {
       "account_status": "full_paper_account_simulation_inputs_open",
@@ -125,32 +125,41 @@
           "sha256": "3175d99afc1a1c2ba431ea806b129a13d43ab9981f6c154dd84530cf077a1866"
         }
       ],
-      "build_receipt_sha256": "37bb4564c3e399a1e7aecc68b1183fd0aa85f521eff2e1d99a4928b56991b0d3",
+      "build_receipt_sha256": "4a94b5bbb4d8eb9bba581c5534bf95c5d245309873503b1dbe60926176980e8d",
       "canonical_report": "reports/science/reveals-theory-paper.md",
-      "canonical_source_sha256": "65cdf13c5225aeaa7a8102bee93f4e5d491ff7abce677d0cf1507fa4daf002a0",
+      "canonical_source_sha256": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
       "citation": "Sugita (2007a), Theory of quantitative reconstruction of vegetation I: pollen from large sites REVEALS regional vegetation composition, The Holocene 17(2), 229\u2013241",
       "code_blocks": 3,
       "diagrams": 0,
       "external_links": 8,
-      "latex_sha256": "98016c7c7a3d979184344c3dff0fb4903c489d5876739c50c0dbe4066ed99b64",
-      "local_repository_links": 20,
+      "latex_sha256": "e1c1fab049efdc222ebe9ec661669cff9abd4a50cccdc22285156cee4c8c71fd",
+      "local_repository_links": 21,
       "paper_id": "regional-reveals-theory",
       "pdf": "regional-reveals-theory.pdf",
-      "pdf_bytes": 59210,
-      "pdf_sha256": "8dc37bd6a0575e31ea95ebd71f82bac3b015122dfcafd022ef425175238740a7",
-      "producer_revision": "84a0f2bec7906a247573a2b73c111b752ec17491",
+      "pdf_bytes": 60634,
+      "pdf_sha256": "c91b42f6b5c2ae4d5cd2ca67c8f2a7069fe3df5594a73aba9a4967d0941e4604",
+      "producer_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
       "producer_sha256": {
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__init__.py": "0432268c6fe5114aefbf73a43c3ef6e8564650daaf8eb3ca83528067a4d2c1a5",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "95a4d4c048fa94e0dcbba1d89bfb8a8782dcf81b74c443240f962f0311e76eef",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "e52aba451309fb0f24087e9c326754c2de1d6b6075b77a5823664b95f09203ce",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/diagram.py": "5b089e9318f726bb0689b5677e97bd41919053bdc4125ba24e076865948319d4",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "22b93dc23c15d451758cce3824e7f17f07c82c27ce49bae3679c29d14d5217aa",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/render.py": "ca4d5f0504114b48d5007274648f9d41352722a14f6cb9c0b5b3c7909f4d0a5c",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py": "8b727d80101245494d9afb6527f507eb756ce9b3e9ae32f98f0060fc6b1d6862",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "bdce29be68c0de477887e53c7c30eeb9bbf5dea63fd287574001b0974c4830d4",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "73410a8c750aa925024bf62d730925237d847b455be43cd604cf16f93f02c440"
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "06b2c7a85f44b5b8689a2c7efd11ce10c3882a5184e70f8faceb0c4d59e832df",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/render.py": "660c823f95e7e353a6a227004874e9b8728db5519fa466a8abaff211deb7aa59",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py": "1f0e45dc5c85025831c65872c377305e01e0a0216753771d962fa66e8e4eb0c1",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "503c6d24264f3196d35595238e631e9d2f0b6e208ea6a6ada5d15e66bfd2ca0e",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "1610b56fd9569edf6262d910047f89a77b8f5d96a46e3969b240ca29ff8a2c23"
       },
-      "source_revision": "84a0f2bec7906a247573a2b73c111b752ec17491",
-      "source_sha256": "65cdf13c5225aeaa7a8102bee93f4e5d491ff7abce677d0cf1507fa4daf002a0"
+      "source_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
+      "source_sha256": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
+      "tools": {
+        "dot": "dot - graphviz version 14.1.2 (0)",
+        "latexmk": "Latexmk, John Collins, 9 March 2026. Version 4.88",
+        "xelatex": "XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026)"
+      },
+      "python_dependencies": {
+        "markdown-it-py": "4.0.0"
+      },
+      "source_date_epoch": 1790812800
     },
     {
       "account_status": "full_paper_account_scientific_gates_open",

@@ -23,7 +23,7 @@ The [manifest](manifest.json) binds each PDF to its canonical source and
 committed renderer, compiler versions, deterministic clock and build receipts.
 The [layout record](visual-review.json) records model inspection of every page,
 font embedding, representative Unicode, extractable text order and citations.
-The library contains **nine PDFs and 54 pages**. Every paper includes its
+The library contains **nine PDFs and 55 pages**. Every paper includes its
 nine-field scientific verification and limits account. The five Sugita, Hellman
 and Namibia exports reflect their supplied full primary sources; their **29
 pages** were individually inspected after native text, font, citation and
@@ -106,3 +106,8 @@ contrast was added. The five pages were inspected with their text, fonts, links
 and bounds; the source paper and datasets are not included. The exported contrast
 remains a description of the published reference, not a validation of repository
 predictions or scientific acceptance.
+
+The REVEALS and LandClim accounts were re-exported after their example residuals
+were reconciled and the REVEALS account added a conditional scalar equation check.
+All 17 affected pages were inspected with their text, fonts, links and bounds;
+these exports do not establish original simulation replay or scientific acceptance.

@@ -1,12 +1,12 @@
 {
   "files": [
     {
-      "bytes": 119140,
+      "bytes": 119186,
       "canonical_source": "reports/science/landclim-paper.md",
       "path": "reports/exports/papers/landclim-regional-reconstruction.pdf",
-      "sha256": "dfeb680dc407fbf022675166204303c7f4303e74d752da7babe5e1cce8b6f693",
+      "sha256": "7a229e259dc73f32094ca72092bbb047ba7bba944519e8453abd9da587047430",
       "site_uri": "assets/science/papers/landclim-regional-reconstruction.pdf",
-      "source_sha256": "ef42e365021e2ed6a6a1283edd63510f948635d8aab173bd1f9820ca52a7b705"
+      "source_sha256": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce"
     },
     {
       "bytes": 86801,
@@ -17,12 +17,12 @@
       "source_sha256": "51086eeb97b54eeb342e4826bc90da9d6fb349164c304567afeffe8fab4134a7"
     },
     {
-      "bytes": 59210,
+      "bytes": 60634,
       "canonical_source": "reports/science/reveals-theory-paper.md",
       "path": "reports/exports/papers/regional-reveals-theory.pdf",
-      "sha256": "8dc37bd6a0575e31ea95ebd71f82bac3b015122dfcafd022ef425175238740a7",
+      "sha256": "c91b42f6b5c2ae4d5cd2ca67c8f2a7069fe3df5594a73aba9a4967d0941e4604",
       "site_uri": "assets/science/papers/regional-reveals-theory.pdf",
-      "source_sha256": "65cdf13c5225aeaa7a8102bee93f4e5d491ff7abce677d0cf1507fa4daf002a0"
+      "source_sha256": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45"
     },
     {
       "bytes": 60608,
@@ -95,8 +95,8 @@
     }
   ],
   "inputs": {
-    "reports/exports/papers/manifest.json": "60d77563cc643d225cf70cdac3622bcdde75410e863b7f975d7bc317b17a084f",
-    "reports/exports/papers/visual-review.json": "7592e8a12beec06c7d777b0b7b4c32180bdf1b246aae9f24b40be0b897fdfee3",
+    "reports/exports/papers/manifest.json": "ae872a4b272a5898d4e24ae61bd699e503a76b78ae3afc273cf92d739d960085",
+    "reports/exports/papers/visual-review.json": "a8532d004afeb882400c131b31917311caa96aa37136924ae73abf995766c630",
     "reports/science/paper-accounts.csv": "7eddabdca98385713acc11224abc2f5355567d44f9277da88a526dfedc622eb2"
   },
   "schema_version": "scientific-reader-downloads.v1",
