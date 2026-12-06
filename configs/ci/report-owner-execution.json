@@ -6,7 +6,7 @@
       "owner_id": "countries/denmark/solsoe-source-lineage/report-products",
       "source_arguments": [],
       "source_paths": {
-        "report.json": "docs/report/countries/denmark/solsoe-source-lineage/report.json"
+        "report.json": "docs/report/countries/denmark/solsoe-source-lineage/source-correspondence.json"
       },
       "timeout_seconds": 240
     },

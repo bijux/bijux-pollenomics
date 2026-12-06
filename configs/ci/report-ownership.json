@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2272,
-  "paths_sha256": "d5563c062fd567eae51297e18b1f7a72d13f21bd5c6237b5788e5905fd7d98b2",
+  "path_count": 2273,
+  "paths_sha256": "9ee9dcc143f5b245d6bf446f3efb39068e9b156ffbad259562e6b31a576bd8ec",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -17326,25 +17326,39 @@
       "verification": "Read the three authored Sols\u00f8 pages against their retained report identities and stated source limits. This ownership classification does not approve the 79-sample historical correspondence, age model, basin geometry, source rights or LRA admission. Scientific wrapper prose has a shared generated terminal account-route block. After the domain producer or authored body is prepared, use the maintained render_route(raw_bytes, load_routes()[logical_docs_report_path]) for each declared Markdown reader, or publish_scientific_routes(report_tree_root) for a complete layout; the actual portal publisher applies the same postprocessor before path inventory and layout validation. Retain original authored/scientific body bytes and domain machine manifests. Validate declared canonical account paths and complete embedded scientific fields with the maintained scientific_routes and scientific_limits validators; routing is not biological or source-rights admission. The reader-route resource and focused test_scientific_routes.py guard the contract. Each scientific wrapper now has an individual nine-field qualification bound to its exact authored body and public retained evidence in scientific_accounts.json. The maintained postprocessor refuses changed authored/evidence identities, empty/self/cross-wrapper rendered-hash evidence and incomplete fields. Validate the complete candidate through validate_reader_routes(require_individual_qualifications=True); its source/boundary guards are test_scientific_qualifications.py, test_scientific_routes.py and test_runtime_isolation.py. This qualifies the current prose/retained-source account, with zero new model or R runs and no qualified human decision. Preserve negative/scientific/rights/denominator limits; review changed source facts before replacing qualification pins. When comparing generated prose to a tracked wrapper, use verified_authored_reader with the exact authority so malformed, altered or arbitrary trailing HTML cannot be peeled silently. Domain reference/replay and numerical authority remain separate from the shared postprocessor receipt."
     },
     {
-      "owner_id": "countries/denmark/solsoe-source-lineage/report-products",
-      "role": "generated_owner",
+      "owner_id": "countries/denmark/solsoe-source-lineage/historical-report",
+      "role": "retained_source",
       "paths": [
         "docs/report/countries/denmark/solsoe-source-lineage/report.json"
       ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "Retain the earlier Sols\u00f8 source-lineage report and its exact manifest identity for existing source-capture and scientific-account references; it is not the output of the current configured owner."
+    },
+    {
+      "owner_id": "countries/denmark/solsoe-source-lineage/report-products",
+      "role": "generated_owner",
+      "paths": [
+        "docs/report/countries/denmark/solsoe-source-lineage/source-correspondence.json"
+      ],
       "producer_paths": [
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/solsoe_local_ledger.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/solsoe_source_lineage.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/materialization/api.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/materialization/neotoma/pollen_screen.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/materialization/reading.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/configuration.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/collection/receipt/predecessor.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/reading.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/review/repository_output_policy.py"
       ],
       "producer_inputs": [
+        "data/landclim/provenance/landclim-raw-predecessor.json",
         "data/landclim/raw/landclim_i_land_cover_types.xlsx",
         "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "data/landclim/raw/landclim_ii_contributors.xlsx",
         "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
         "data/landclim/raw/landclim_ii_reveals_results.zip",
         "data/landclim/raw/landclim_ii_site_metadata.xlsx",
@@ -17382,9 +17396,10 @@
         "data/neotoma/relational/surfaces/sites/part-00001.json",
         "data/neotoma/relational/surfaces/variables/part-00001.json",
         "docs/report/regions/nordic/direct-pollen/cohort.csv",
-        "docs/report/regions/nordic/direct-pollen/manifest.json"
+        "docs/report/regions/nordic/direct-pollen/manifest.json",
+        "docs/report/source-relations/neotoma/pollen-screen/report.json"
       ],
-      "verification": "From repository root, run `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m bijux_pollenomics_dev.source_completion.solsoe_source_lineage --repository . --output artifacts/jobs/solsoe-parent-owner-check` with an absent output directory, then byte-compare its report.json to the tracked parent report. This maintained producer reads the governed LandClim raw receipt/asset inventory, all raw and normalized Neotoma source files through the pollen-screen dependency, and the Nordic direct-pollen cohort/manifest. This declares a local producer route only; the 79-sample historical author sequence, site-age basin and external source capture remain unproved."
+      "verification": "Run the configured owner into an absent artifact directory and compare source-correspondence.json to this current source-bound product. The separately retained report.json preserves the earlier input-manifest identity and historical citations. The 79-row historical selection, sample-age basin, source rights and LRA admission remain unproved."
     },
     {
       "owner_id": "countries/sweden/bjaresjo-context-screen/reader-accounts",
