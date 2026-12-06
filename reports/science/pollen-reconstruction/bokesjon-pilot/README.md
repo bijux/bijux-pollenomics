@@ -20,6 +20,42 @@ The [public source packet](../../../../data/neotoma/raw/bokesjon-core-sources/RE
 and [independent verification](independent-check.json) retain the exact identities.
 This assessment does not merge database membership with physical-field acceptance.
 
+## A conditional recent-window REVEALS calculation
+
+The public Bökesjön pollen dataset 54001 provides a separate, recent-window
+calculation under the named calibrated-BP chronology 38422. In the first
+declared nonnegative window, `[0,100)` cal BP, native samples 552391 and 552390
+have point ages 10 and 59 years BP (relative to 1950 CE); neither reports age
+bounds. Their literal Betula, Fraxinus and Ulmus counts are respectively
+`202/6/7` and `153/3/4`.
+The pooled panel contains **375 grains**, with **695 outside the panel** of
+1,070 total reported pollen grains. The native source contains 52 owners: 50
+have nonnegative point ages and two fall outside the nonnegative window grid.
+
+With a declared 160 m lake diameter, 100 km extent, neutral GPM and the public
+LandClim parameter table, the [reader product](regional-point-reveals/manifest.json)
+reports **78.475% Betula, 9.314% Fraxinus and 12.211% Ulmus** on this three-taxon
+modeled panel. Its manifest SHA-256 is
+`7955b4a0480a08cc59654f36c4081720a72a3be65e05fb007a112ee6241b81ae`;
+the [request](regional-point-reveals/request.json) binds the native source,
+chronology, sample IDs, literal counts and parameter evidence. A separate
+decimal calculation from the emitted coefficients reproduces the displayed
+values. Two cold executions agree on the scientific manifest and numerical
+tables; changing the pooled count is refused by the source binding.
+
+This is a point-membership scenario with unknown age bounds and a declared
+static basin, not a reconstruction of historical basin shape or a measured
+vegetation comparison. The deterministic repeated draws do not estimate
+uncertainty. The panel omits most reported pollen mass and does not establish
+whole-landscape cover; source-use terms, taxon applicability, basin support
+and qualified scientific review retain their separate requirements. It does
+not replace the 2700–3200 cal BP pilot: those three native samples contain
+2,553 reported pollen grains, and a complete forest/open/cereal profile
+remains unadmitted.
+
+The separate [Bussjösjön point-age case](../bussjosjon-point-reveals/README.md)
+uses its own chronology, two-taxon panel and source denominators.
+
 ## What the taxon check changes
 
 The selected samples contain **2,553 reported pollen counts at BOKE** and
@@ -95,11 +131,11 @@ The source audit called no LRA engine; the separate basin comparison made three 
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** The complete source-native BOKE/KRAG taxon window, public core/chronology/rights identities and literal parameter availability are independently checked; three declared static-basin profiles have a checked conditional two-tree sensitivity result.
+**Supported claim.** The complete source-native BOKE/KRAG taxon window, public core/chronology/rights identities and literal parameter availability are independently checked; three declared static-basin profiles have a checked conditional two-tree sensitivity result. A separate recent BOKE window has a source-bound three-taxon point-age reader result.
 
 **Unsupported claim.** A scientifically admitted full forest/open/cereal reconstruction, observed ancient basin, calibrated age/parameter uncertainty, untouched confirmation or measured vegetation accuracy.
 
-**Actual verification performed.** 93 focused pilot tests; producer 13.37 s / 176 MB and independent observer 14.23 s / 107 MB; all 35 pins, 792 native slots, 29 controls, 2 DOIs, 31 LandClim targets, 110 European reference rows and private workbook cells checked; 20,646 scalar comparisons, maximum count error 0.
+**Actual verification performed.** 93 focused pilot tests; producer 13.37 s / 176 MB and independent observer 14.23 s / 107 MB; all 35 pins, 792 native slots, 29 controls, 2 DOIs, 31 LandClim targets, 110 European reference rows and private workbook cells checked; 20,646 scalar comparisons, maximum count error 0. The separate recent window was executed through the host reader, reconciled against its native source, and checked by independent Decimal arithmetic and refusal controls.
 
 **Remaining input or review.** Qualified taxon/denominator/parameter and static-basin/regional applicability decisions remain absent; reviewed sources supply no matched ancient non-pollen cover vector. Resolver: BOKE/KRAG source custodians, qualified palynology/chronology/basin reviewers and an independent vegetation-reference owner. Reopen when: A scoped justified source/profile decision or compatible independent measured cover packet is supplied.
 
@@ -113,7 +149,7 @@ The source audit called no LRA engine; the separate basin comparison made three 
 
 **Matched denominator.** 148 source samples: 52 BOKE + 96 KRAG; 7 selected samples: 3 + 4; 792 taxon/sample slots: 218 reported positive + 574 omitted candidates; reported NISP 2,553 + 3,973. Workbook 2,556 and 12 explicit crop-zero cells remain separate.
 
-Retained evidence: [reports/science/pollen-reconstruction/bokesjon-pilot/result.json](result.json), [reports/science/pollen-reconstruction/bokesjon-pilot/native-count-slots.csv](native-count-slots.csv), [reports/science/pollen-reconstruction/bokesjon-pilot/parameter-coverage.json](parameter-coverage.json), [reports/science/pollen-reconstruction/bokesjon-pilot/independent-check.json](independent-check.json).
+Retained evidence: [reports/science/pollen-reconstruction/bokesjon-pilot/result.json](result.json), [reports/science/pollen-reconstruction/bokesjon-pilot/native-count-slots.csv](native-count-slots.csv), [reports/science/pollen-reconstruction/bokesjon-pilot/parameter-coverage.json](parameter-coverage.json), [reports/science/pollen-reconstruction/bokesjon-pilot/independent-check.json](independent-check.json), [recent point-age reader product](regional-point-reveals/manifest.json).
 
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
