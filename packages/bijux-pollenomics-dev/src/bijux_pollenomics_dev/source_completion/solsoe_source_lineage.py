@@ -8,8 +8,10 @@ import csv
 import hashlib
 import json
 import math
+import os
+import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from bijux_pollenomics.analysis.lra.materialization.api import (
     inspect_neotoma_lra_pollen_screen,
@@ -28,6 +30,7 @@ from .nordic_direct_pollen import (
     _sha,
     _site_coordinate,
 )
+from .solsoe_local_ledger import build_rows
 
 LANDCLIM_I = Path("data/landclim/raw/landclim_i_land_cover_types.xlsx")
 LANDCLIM_II = Path("data/landclim/raw/landclim_ii_site_metadata.xlsx")
@@ -117,9 +120,140 @@ def _surface_rows(
     return result
 
 
-def publish(repository: Path, output: Path) -> dict[str, Any]:
+def _write_local_ledger(
+    repository: Path,
+    destination: Path,
+    samples: list[dict[str, Any]],
+    claims: dict[str, list[dict[str, Any]]],
+    selected: set[str],
+    datasets: dict[str, dict[str, Any]],
+    collections: dict[str, dict[str, Any]],
+    chosen_claims: dict[str, str],
+    profile: dict[str, Any],
+    relational_root: Path,
+    manifest: dict[str, Any],
+    hashes: dict[str, str],
+) -> None:
+    """Write restricted local derivation, never an LRA admission or source release."""
+    artifact_root = (repository / "artifacts").resolve(strict=True)
+    parent = destination.parent.resolve(strict=True)
+    if not parent.is_relative_to(artifact_root) or destination.name in {"", ".", ".."}:
+        raise ValueError("Solsø local ledger must be inside repository artifacts")
+    lineage = repository / "docs/report/countries/denmark/solsoe-source-lineage"
+    age_path = lineage / "pangaea-epd-age-join/report.json"
+    pollen_path = lineage / "pangaea-pollen-profile/report.json"
+    primary_samples = lineage / "pangaea-pollen-profile/samples.csv"
+    expected = {
+        age_path: "5039c9ff04263799f5b1e95c2027cdba710203c561220d9bfbea884bf6d52f49",
+        pollen_path: "e71e6ef7fb52afd2abf5540d1a003d4008e9520e58a39980296cba88d1003c2b",
+        primary_samples: "a4f41777c1b4cbe104aaa7fb78355b9d7ad249bb81b4ace401eb07e9cceef010",
+    }
+    if any(_sha(path) != digest for path, digest in expected.items()):
+        raise ValueError("Solsø retained source lineage identity differs")
+    age_join = json.loads(age_path.read_bytes())
+    if (
+        age_join["neotoma_source"]["relational_manifest_sha256"]
+        != hashes["manifest.json"]
+        or age_join["core_depth_matches"] != {"SOLSOE81": 66, "SOLSOE83": 26}
+        or age_join["published_negative_younger_bound_sample_ids"]
+        != ["neotoma:sample:352996"]
+    ):
+        raise ValueError("Solsø retained age lineage differs")
+    rows = build_rows(
+        samples,
+        [claim for values in claims.values() for claim in values],
+        _surface_rows(relational_root, manifest, hashes, "observations"),
+        selected,
+        {
+            key: collections[row["collection_unit_id"]]["source_payload"]["handle"]
+            for key, row in datasets.items()
+        },
+        chosen_claims,
+    )
+    if Counter(row["core"] for row in rows) != {
+        "SOLSOE81": 66,
+        "SOLSOE83": 26,
+    } or Counter(row["core"] for row in rows if row["selected"]) != {
+        "SOLSOE81": 65,
+        "SOLSOE83": 26,
+    }:
+        raise ValueError("Solsø local core denominators differ")
+    refused = [row for row in rows if not row["selected"]]
+    if len(refused) != 1 or (
+        refused[0]["sample_id"],
+        refused[0]["younger_bp"],
+        refused[0]["age_reason"],
+        refused[0]["bin_id"],
+    ) != ("neotoma:sample:352996", -41, "negative_bp", None):
+        raise ValueError("Solsø local age refusal differs")
+    selected_rows = [row for row in rows if row["selected"]]
+    if (
+        len({row["bin_id"] for row in selected_rows}) != 24
+        or sum(row["reported_pollen_grains"] for row in selected_rows) != 129768
+        or sum(row["panel_grains"] for row in selected_rows) != 38295
+    ):
+        raise ValueError("Solsø local pollen denominators differ")
+    for bin_id, cell in profile["bins"].items():
+        members = [row for row in selected_rows if str(row["bin_id"]) == bin_id]
+        if (
+            sum(row["reported_pollen_grains"] for row in members)
+            != cell["all_pollen_nisp"]
+            or sum(row["panel_grains"] for row in members) != cell["closed_nisp"]
+        ):
+            raise ValueError("Solsø local bin differs from held-out reader")
+    with primary_samples.open(newline="", encoding="utf-8") as stream:
+        primary = {row["neotoma_sample_id"]: row for row in csv.DictReader(stream)}
+    core81 = [row for row in rows if row["core"] == "SOLSOE81"]
+    if len(primary) != 66 or any(
+        row["sample_id"] not in primary
+        or str(row["depth_source_units"]) != primary[row["sample_id"]]["depth_cm"]
+        or row["reported_pollen_grains"]
+        > int(primary[row["sample_id"]]["source_count_sum"])
+        for row in core81
+    ):
+        raise ValueError("Solsø local rows differ from retained primary count lineage")
+    payload = {
+        "scope": "local observed-pollen source analysis; no redistribution or LRA admission",
+        "historical_79_selection": "unresolved",
+        "lra_admitted_samples": 0,
+        "lineage_sha256": {
+            str(path.relative_to(repository)): value for path, value in expected.items()
+        },
+        "rows": rows,
+    }
+    target = parent / destination.name
+    fd, staged_name = tempfile.mkstemp(prefix=".solsoe-ledger-", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write("\n")
+        os.link(staged_name, target)
+    finally:
+        os.unlink(staged_name)
+
+
+def _finish_publication(
+    output: Path, report: dict[str, Any], write_ledger: Callable[[], None] | None
+) -> None:
+    """Publish the private ledger only after the owner report is complete."""
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    if write_ledger is not None:
+        write_ledger()
+
+
+def publish(
+    repository: Path, output: Path, *, local_ledger: Path | None = None
+) -> dict[str, Any]:
     """Retain source-owned area, core and age differences without LRA admission."""
     repository = repository.resolve()
+    if (
+        local_ledger is not None
+        and local_ledger.resolve() == (output / "report.json").resolve()
+    ):
+        raise ValueError("Solsø local ledger and owner report must be distinct")
     i_path = repository / LANDCLIM_I
     raw_landclim = repository / LANDCLIM_I.parent
     predecessor = repository / "data/landclim/provenance/landclim-raw-predecessor.json"
@@ -175,7 +309,7 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         ]
     if len(danish_cohort) != 1 or danish_cohort[0]["site_id"] != SITE_ID:
         raise ValueError("Danish held-out site identity changed")
-    _, metadata, hashes, screen_hash, screen_denominators = _neotoma_candidates(
+    profiles, metadata, hashes, screen_hash, screen_denominators = _neotoma_candidates(
         repository / RELATIONAL, repository / RAW
     )
     identity = direct_manifest["input_identity"]
@@ -435,9 +569,26 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
             },
         ],
     }
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+
+    def write_ledger() -> None:
+        assert local_ledger is not None
+        _write_local_ledger(
+            repository,
+            local_ledger,
+            samples,
+            claims_by_sample,
+            selected_ids,
+            datasets,
+            collections,
+            metadata["DK"]["selected_age_claim_ids"],
+            profiles["DK:neotoma:site:3432"],
+            relational_root,
+            relational_manifest,
+            hashes,
+        )
+
+    _finish_publication(
+        output, report, write_ledger if local_ledger is not None else None
     )
     return report
 
@@ -447,8 +598,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--local-ledger", type=Path)
     args = parser.parse_args()
-    report = publish(args.repository, args.output)
+    report = publish(args.repository, args.output, local_ledger=args.local_ledger)
     print(json.dumps({"cores": len(report["neotoma"]["cores"])}))
 
 
