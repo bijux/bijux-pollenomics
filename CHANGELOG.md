@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#812](https://github.com/bijux/bijux-pollenomics/pull/812) — WHH05 window sensitivity
+
+Document the retained sample assignments under an explicit endpoint assumption.
+
 ### [#811](https://github.com/bijux/bijux-pollenomics/pull/811) — Abborrtjärnen physical sensitivity
 
 Retain a bounded radius and wind sensitivity with counting-only covariance.

@@ -31,6 +31,19 @@ table has 31 means and a 31-by-31 covariance axis. We have not approved those
 parameters for a different core or established the sample's complete source
 counting denominator.
 
+We also compared all eight retained WHH05 sample ages with the 25 pairs in
+the [window correspondence](../../../docs/report/publication-replay/landclim-window-alignment/window-correspondence.csv).
+Using the author's half-open intervals and, for this sensitivity check,
+assuming the same endpoint convention for the published bounds, each sample
+falls in exactly one interval on each axis and all eight keep the same window
+label. The retained prepared vectors for those eight windows contain 2,448
+grains in total; the 1500 BP vector accounts for 297 of them. This comparison
+holds the retained sample ages and preparation fixed. It does not rerun
+preparation or establish the archive's endpoint convention or historical
+sample membership. For example, an age exactly at 1750 BP belongs to the
+next author interval under the half-open rule, while closing both intervals
+would count it twice; this is a boundary control, not a WHH05 sample.
+
 The author REVEALS calculation for grid 512 uses nine sites, not WHH05 alone.
 The independent [R/native execution](../../../docs/report/publication-replay/landclim-example-reexecution/README.md)
 retains a WHH05 site estimate in eight of its 25 windows. Its ordered site
