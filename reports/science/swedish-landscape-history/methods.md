@@ -402,6 +402,15 @@ geometry rule; only **GC33** has a positive-area overlap with this footprint.
 The remaining inferred squares do not overlap. Four of the 35 carry a
 longitude-sign conflict in their source metadata. GC17 is not assigned a
 square: its metadata points straddle 21°E, so its overlap remains unresolved.
+
+The current PANGAEA 900966 description says the Metadata GPS coordinates
+identify grid-cell northwest corners. In the pinned workbook, however, those
+columns are labeled Site Name, Lat. and Long.: GC33 has four named rows but
+three distinct coordinate pairs, and the two GC17 rows lie on opposite sides
+of 21°E. Those statements do not resolve to one repeated northwest corner per
+grid. We retain the source discrepancy; neither the coordinate meaning nor
+an authoritative polygon follows from choosing one interpretation. The linked
+deposit page is live and was not captured as an immutable version.
 The inferred GC33 square is based on four metadata points, not an authoritative
 published polygon.
 
@@ -422,6 +431,28 @@ both `REVEALS 36GCs` and `SE_REVEALS 36GCs`; the workbook SHA-256 is
 The LandClim II archive identity and row 343 are given above. The Marquer
 deposit is attributed under CC BY 4.0; this does not establish rights to its
 underlying pollen inputs.
+
+The inventory can also return the workbook's original numeric strings and
+1-based column positions. For example, from the repository root with the host
+package installed:
+
+```sh
+python - <<'PYCODE'
+from pathlib import Path
+from bijux_pollenomics.collection.sources.landclim.time_windows.marquer_inventory import inventory_marquer_workbook
+
+source = Path("data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx")
+rows = inventory_marquer_workbook(source, source_literals=True)["records"]
+for row in rows:
+    if row["record_id"] in {"GC33-14", "GC33-8"}:
+        print(row["record_id"], row["mean_locator"],
+              row["source_literals"]["means"]["Pinus"], row["error_locator"],
+              row["source_literals"]["standard_errors"]["Pinus"])
+PYCODE
+```
+
+The strings preserve the workbook's stored representation; they do not imply
+additional measurement precision. Unavailable cells remain absent.
 
 This candidate fails the common-support join: the Marquer footprint is
 inferred, and matching labels and printed bounds do not authenticate taxon

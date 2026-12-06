@@ -1,5 +1,6 @@
 """The source inventory retains records when one grid support is refused."""
 
+from collections.abc import Callable
 import os
 from pathlib import Path
 
@@ -101,3 +102,50 @@ def test_changed_record_population_is_refused(
     monkeypatch.setattr(marquer_inventory, "read_xlsx_sheet_rows", altered)
     with pytest.raises(ValueError):
         inventory_marquer_workbook(WORKBOOK)
+
+
+def test_source_literals_preserve_exact_workbook_cells_without_changing_defaults() -> (
+    None
+):
+    baseline = inventory_marquer_workbook(WORKBOOK)
+    selected = inventory_marquer_workbook(WORKBOOK, source_literals=True)
+    assert len(selected["records"]) == 900
+    for original, with_literals in zip(
+        baseline["records"], selected["records"], strict=True
+    ):
+        assert {
+            k: v for k, v in with_literals.items() if k != "source_literals"
+        } == original
+    assert {k: v for k, v in selected.items() if k != "records"} == {
+        k: v for k, v in baseline.items() if k != "records"
+    }
+    rows = {r["record_id"]: r for r in selected["records"]}
+    token = rows["GC33-14"]["source_literals"]["means"]["Pinus"]
+    assert token == {"value": "0.44800099999999998", "column": 17}
+    assert rows["GC33-14"]["mean_locator"] == {"sheet": "REVEALS 36GCs", "row": 815}
+    assert rows["GC33-8"]["source_literals"]["standard_errors"]["Pinus"] == {
+        "value": "9.6774799999999994E-2",
+        "column": 17,
+    }
+    empty = [r for r in selected["records"] if not r["means"]]
+    assert len(empty) == 40
+    assert all(not r["source_literals"]["means"] for r in empty)
+
+
+@pytest.mark.parametrize("replacement", ["", "No data", "0.5"])
+def test_source_literals_refuse_missing_nonnumeric_or_changed_cell(
+    replacement: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original: Callable[[bytes, str], list[list[str]]] = marquer_inventory.__dict__[
+        "_read_xlsx_sheet_rows_bytes"
+    ]
+
+    def altered(payload: bytes, sheet: str) -> list[list[str]]:
+        rows = original(payload, sheet)
+        if sheet == "REVEALS 36GCs":
+            rows[814][16] = replacement
+        return rows
+
+    monkeypatch.setattr(marquer_inventory, "_read_xlsx_sheet_rows_bytes", altered)
+    with pytest.raises(ValueError):
+        inventory_marquer_workbook(WORKBOOK, source_literals=True)

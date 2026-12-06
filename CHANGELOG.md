@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#830](https://github.com/bijux/bijux-pollenomics/pull/830) — Marquer source reviewer supplement
+
+Add an opt-in workbook-literal packet with explicit geometry limitations.
+
 ### [#829](https://github.com/bijux/bijux-pollenomics/pull/829) — LandClim tree proxy and native PFTs
 
 Compare the fixed-support tree-associated proxy with native PFT groups.

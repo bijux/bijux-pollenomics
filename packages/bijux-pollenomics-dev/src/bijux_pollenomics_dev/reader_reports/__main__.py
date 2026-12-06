@@ -31,6 +31,11 @@ def main() -> None:
         help="Include the bounded LandClim reviewer evidence with its paper export",
     )
     parser.add_argument(
+        "--include-marquer-evidence",
+        action="store_true",
+        help="Include the bounded Marquer source workbook supplement",
+    )
+    parser.add_argument(
         "--source-date-epoch", help="Override SOURCE_DATE_EPOCH for this export"
     )
     args = parser.parse_args()
@@ -40,6 +45,7 @@ def main() -> None:
             or args.paper_id
             or args.source_date_epoch
             or args.include_landclim_evidence
+            or args.include_marquer_evidence
         ):
             parser.error("source binding checks do not compile or select a paper")
         root = repository_root(args.repository)
@@ -61,6 +67,8 @@ def main() -> None:
         parser.error(
             "LandClim evidence requires --paper-id landclim-regional-reconstruction"
         )
+    if args.include_marquer_evidence and not args.include_landclim_evidence:
+        parser.error("Marquer evidence requires --include-landclim-evidence")
     result = export_reports(
         args.repository,
         args.inventory,
@@ -68,6 +76,7 @@ def main() -> None:
         paper_id=args.paper_id,
         source_date_epoch=args.source_date_epoch,
         include_landclim_evidence=args.include_landclim_evidence,
+        include_marquer_evidence=args.include_marquer_evidence,
     )
     print(result)
 
