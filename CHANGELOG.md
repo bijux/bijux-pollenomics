@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#832](https://github.com/bijux/bijux-pollenomics/pull/832) — Namibia reference support
+
+Clarify the article’s ring design and the scope of its imagery dates.
+
 ### [#831](https://github.com/bijux/bijux-pollenomics/pull/831) — Required REVEALS precision shard
 
 Run and reconcile a bounded installed-engine check from developer lint.
