@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#788](https://github.com/bijux/bijux-pollenomics/pull/788) — Collection summary assembly date
+
+Correct the reader date to match the checked-in summary.
+
 ### [#787](https://github.com/bijux/bijux-pollenomics/pull/787) — Qualified source read bounds
 
 Bound declared-size reads and preserve the reviewed optimizer source correspondence.

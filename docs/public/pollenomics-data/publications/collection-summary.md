@@ -15,7 +15,7 @@ source roots, acquisition metadata, and hashes for captured and normalized
 material.
 
 The checked-in summary names collection version **v66**, generated on
-**2026-06-22**, and seven collected families: AADR, boundaries, LandClim,
+**2026-09-29**, and seven collected families: AADR, boundaries, LandClim,
 Neotoma, RAÄ, SEAD, and SVAR. These are collection members. Animal ancient-DNA
 curation has its own project, paper, supplement, and sample governance under
 `data/adna/` and is not made complete merely by this seven-family summary.
