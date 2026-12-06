@@ -295,11 +295,56 @@ geometry, source selection or physical-model uncertainty. Missing age bounds,
 parameter applicability, basin support, source-use conditions and qualified
 scientific acceptance remain separate.
 
+## Comparing two conditional regional kernels
+
+The same retained ABB point-age product also permits a numerical kernel
+comparison for the 578 Betula and 1,131 Pinus sylvestris panel grains. The
+other 712 grains remain outside that panel. Both calculations use the declared
+98 m basin radius, 100 km cutoff, wind and public parameter values in the
+[comparison protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/protocol.json),
+but their geometric support is not identical.
+
+| Conditional calculation | Betula cover on the two-taxon panel |
+| --- | ---: |
+| Source-compatible lake annuli and LOESS curve | 33.249403% |
+| Same lake annuli with the direct GPM curve | 33.252412% |
+| Circular receiving disk and centered land annulus | 33.291651% |
+
+Replacing the interpolated curve within the same source-style annuli changes
+Betula by **+0.003009 percentage points**. The remaining **+0.039239 points**
+combine differences in receiver geometry, discretization and cutoff
+conventions; they are not a single geometry effect. In particular, the
+source-style receiver annuli stop and normalize at 96 m, while the other
+calculation averages the full 98 m disk. The source-style cutoff is evaluated
+at each receiver annulus; the disk calculation uses a centered land annulus.
+
+An independent circle-overlap discretization places the disk's Betula value
+between approximately **33.291281% and 33.292069%** when its factor bounds are
+propagated in opposite directions. This bounds that geometric discretization,
+not binary64 roundoff. The disk consumer's adaptive quadrature error is an
+estimate, not a certified total error bound. The remaining difference is not
+fully attributed, so this is a partial comparison rather than a completed
+kernel-error decomposition. The [replay](pollen-reconstruction/abborrtjarnen-kernel-comparison/replay.py)
+re-reads the source-bound host product and checks the existing lake, disk and
+fixed-site cover consumers against the retained
+[results](pollen-reconstruction/abborrtjarnen-kernel-comparison/result.json)
+and [support limits](pollen-reconstruction/abborrtjarnen-kernel-comparison/support-limits.json).
+From a complete checkout with the host and LRA packages installed, run:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/replay.py --input-root .
+```
+
+This comparison does not authenticate the basin, equate either geometry with
+historical production inputs, or validate modeled cover against vegetation.
+Source use, parameter applicability and qualified scientific acceptance remain
+separate.
+
 
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts. A recent two-taxon ABB panel supports the separately declared fixed-total counting sensitivity.
+**Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts. A recent two-taxon ABB panel supports the separately declared fixed-total counting sensitivity and partial kernel comparison.
 
 **Unsupported claim.** Historical ABB LRA input or a fixed 500-grain denominator. General missing-to-zero rules, species-level equivalence, biological absence, independent measurements and automatic historical core admission are not established.
 

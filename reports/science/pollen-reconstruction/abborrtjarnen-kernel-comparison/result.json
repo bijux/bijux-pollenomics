@@ -1,0 +1,44 @@
+{
+  "direct_source_cover_percent": [
+    "33.252411985172570263967634800789261621330141117151",
+    "66.747588014827429736032365199210738378669858882849"
+  ],
+  "disk_cover_percent": [
+    "33.291651225191432141679222935024532996761879849520",
+    "66.708348774808567858320777064975467003238120150481"
+  ],
+  "enclosure_scope": "Monotone circle-overlap discretization; binary64 roundoff is not rigorously bounded",
+  "protocol_sha256": "b71dd106ff5381adeb57eef87bbd8617da1262626c845e379d5b0afe70dbdf66",
+  "rows": [
+    {
+      "disk_factor": 0.28761174084469354,
+      "disk_quad_estimate": 3.0182933653099997e-10,
+      "geometry_and_integration_delta": 0.0018878294270909257,
+      "independent_overlap_lower": 0.28761017799822725,
+      "independent_overlap_upper": 0.28761446763536636,
+      "interpolation_delta": 0.00012869275594384888,
+      "overlap_width": 4.289637139109903e-06,
+      "source_lake_direct_gpm": 0.2857239114176026,
+      "source_lake_loess": 0.28559521866165877,
+      "taxon": "Betula"
+    },
+    {
+      "disk_factor": 0.23672714705606668,
+      "disk_quad_estimate": 4.0363475974465843e-10,
+      "geometry_and_integration_delta": 0.0019691093576586494,
+      "independent_overlap_lower": 0.23672544395336498,
+      "independent_overlap_upper": 0.23673031137264763,
+      "interpolation_delta": 0.00013755077203667088,
+      "overlap_width": 4.867419282655883e-06,
+      "source_lake_direct_gpm": 0.23475803769840803,
+      "source_lake_loess": 0.23462048692637136,
+      "taxon": "Pinus sylvestris"
+    }
+  ],
+  "scientific_scope": "conditional panel comparison, not measured vegetation or historical replay",
+  "source_cover_percent": [
+    "33.249402686242532733915345637813293016534166441133",
+    "66.750597313757467266084654362186706983465833558863"
+  ],
+  "source_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12"
+}

@@ -1,0 +1,12 @@
+{
+  "audit_result_sha256": "fb31cd8d686af97d070daa4e5e15b511b9c4fede1a034cedebd1145f1aef613b",
+  "comparison_scope": "conditional same-panel factor sensitivity; not independent measured vegetation",
+  "consumer": "bijux_pollenomics_lra.reconstruction.fixed_site_covariance.fixed_site_cover_covariance",
+  "cover_fraction": [
+    0.33291651225191426,
+    0.6670834877480857
+  ],
+  "enclosure_limit": "bounds geometric discretization, not binary64 roundoff",
+  "independent_overlap_betula_percent_lower": "33.291280899187947748170897477899863734488895921504",
+  "independent_overlap_betula_percent_upper": "33.292068759113862011346296760679006069160538203120"
+}

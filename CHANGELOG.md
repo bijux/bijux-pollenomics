@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#806](https://github.com/bijux/bijux-pollenomics/pull/806) — Abborrtjärnen regional kernel comparison
+
+Retain a bounded comparison of source-style annuli and a circular receiving disk.
+
 ### [#805](https://github.com/bijux/bijux-pollenomics/pull/805) — Norwegian account owner replay
 
 Document the configured reference and replay checks for the retained Norwegian account.

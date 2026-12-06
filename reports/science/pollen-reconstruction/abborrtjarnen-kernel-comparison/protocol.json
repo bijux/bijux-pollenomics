@@ -1,0 +1,18 @@
+{
+  "case": "abb-19913-window-0-100",
+  "source_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+  "taxa": ["Betula", "Pinus sylvestris"],
+  "counts": [578, 1131],
+  "ppe": [5.106, 6.058],
+  "fall_speed_m_s": [0.024, 0.031],
+  "receiver_radius_m": 98,
+  "land_inner_radius_m": 98,
+  "land_outer_radius_m": 100000,
+  "wind_m_s": 3,
+  "gpm_diffusion_coefficient": 0.12,
+  "gpm_turbulence_parameter": 0.25,
+  "source_lake_step_m": 2,
+  "comparison": "source-compatible LOESS and lake annuli; same source annuli with direct GPM; circular receiving-disk annulus and independent disk-overlap integral",
+  "disk_integration_check": "independent disk-overlap quadrature with explicit monotone interval enclosure; report enclosure width and numerical precision limits",
+  "limits": "conditional modeled factor and panel cover; no field accuracy, basin admission, historical equivalence or causal interpretation of unlike geometries"
+}
