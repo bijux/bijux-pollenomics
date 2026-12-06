@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#833](https://github.com/bijux/bijux-pollenomics/pull/833) — Namibia imagery date scope
+
+Carry the T1–T5 validation imagery scope through the retained paper.
+
 ### [#832](https://github.com/bijux/bijux-pollenomics/pull/832) — Namibia reference support
 
 Clarify the article’s ring design and the scope of its imagery dates.
