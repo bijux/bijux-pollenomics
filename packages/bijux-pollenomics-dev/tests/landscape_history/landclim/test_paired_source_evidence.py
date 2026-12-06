@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from zipfile import ZipFile
 
 import pytest
 
@@ -208,3 +209,75 @@ def test_opt_in_median_output_comes_from_the_same_source_reader(
     assert summary["weighted_mean_change_pp"]["Cerealia.t"] == pytest.approx(
         -0.097583030652, abs=1e-10
     )
+
+
+def test_tree_proxy_and_native_pfts_keep_the_same_matched_cells(
+    repository: Path,
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence import (
+        build_evidence,
+        tree_class_comparison,
+    )
+
+    result = tree_class_comparison(repository, build_evidence(repository))
+    assert len(result["grid_ids"]) == 8
+    assert len(result["source_rows"]) == 16
+    assert result["source_rows"][0]["mean_locator"].endswith(
+        "TW2.RV.estimates.jun21.csv!row=221"
+    )
+    assert result["source_rows"][0]["quality_locator"].startswith("GC_quality_by_TW!E")
+    assert len(result["tree_taxa"]) == 14
+    assert result["metrics"]["tree_assigned"]["change_pp"] == pytest.approx(
+        12.600333177750265, abs=1e-10
+    )
+    assert result["metrics"]["ET"]["change_pp"] == pytest.approx(
+        7.777695148708677, abs=1e-10
+    )
+    assert result["metrics"]["ST"]["change_pp"] == pytest.approx(
+        3.5379618725856936, abs=1e-10
+    )
+    assert result["metrics"]["OL"]["change_pp"] == pytest.approx(
+        -11.315657021294172, abs=1e-10
+    )
+
+
+@pytest.mark.parametrize("column", ["Picea", "ET", "ST"])
+def test_tree_comparison_refuses_a_changed_native_taxon(
+    monkeypatch: pytest.MonkeyPatch, repository: Path, column: str
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim import (
+        paired_source_evidence as evidence,
+    )
+
+    original = evidence._read_member
+
+    def altered(archive: ZipFile, member: str) -> dict[str, tuple[int, dict[str, str]]]:
+        result = original(archive, member)
+        result["829"][1][column] = "0"
+        return result
+
+    monkeypatch.setattr(evidence, "_read_member", altered)
+    with pytest.raises(ValueError, match="Native.*differs"):
+        evidence.tree_class_comparison(repository, evidence.build_evidence(repository))
+
+
+def test_opt_in_tree_comparison_uses_the_same_reader(repository: Path) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence",
+            "--repository",
+            str(repository),
+            "--tree-class-comparison",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    summary = json.loads(result.stdout)
+    assert len(summary["source_rows"]) == 16
+    assert summary["metrics"]["OL"]["change_pp"] == pytest.approx(
+        -11.315657021294172, abs=1e-10
+    )
+    assert "not measured forest" in summary["scope"]

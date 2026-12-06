@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#829](https://github.com/bijux/bijux-pollenomics/pull/829) — LandClim tree proxy and native PFTs
+
+Compare the fixed-support tree-associated proxy with native PFT groups.
+
 ### [#828](https://github.com/bijux/bijux-pollenomics/pull/828) — REVEALS paper evidence roles
 
 Distinguish checked calculation, published correspondence and unavailable evidence.

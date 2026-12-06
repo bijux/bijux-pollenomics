@@ -254,6 +254,25 @@ missing fixed recent cohort, which requires support in all eight recent windows.
 At 61–64°N five cells match the two windows but only four belong to the fixed
 recent cohort; the fifth, 1079, is not eligible in every recent window.
 
+For those same eight southern matched cells, the 14-taxon tree-associated
+proxy increases from **33.71% to 46.31%** (+12.60 percentage points). The
+archive's native evergreen-tree (ET) group increases from **15.58% to
+23.36%** (+7.78 points), and its summer-green-tree (ST) group from **23.58%
+to 27.12%** (+3.54 points). Published open land decreases from **60.83% to
+49.52%** (−11.32 points). ET and ST are source PFT groupings that include tall
+shrubs; their sum is not the 14-taxon proxy and neither is a direct measurement
+of forest. The proxy uses the listed conifer and broadleaved-tree taxa on the
+same 31-taxon denominator. All values use the same whole-cell area weights,
+source windows and high-quality cells; they do not estimate national land cover.
+
+The matched-source reader can reproduce these native groups and the proxy:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python3.12 -m bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence \
+  --repository . --tree-class-comparison
+```
+
 These are published modeled cover estimates over center-selected whole cells,
 not independent vegetation observations or a national land-area census. Cell
 signs and leave-one-out ranges describe spatial sensitivity, not confidence
