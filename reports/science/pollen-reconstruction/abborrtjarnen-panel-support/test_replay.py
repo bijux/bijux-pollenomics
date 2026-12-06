@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -58,3 +59,27 @@ def test_wrong_native_source_is_refused(
     source.write_bytes(b"not the pinned native source")
     with pytest.raises(ValueError, match="Native pollen source changed"):
         copied_reader.verify(fake_root)
+
+
+def test_changed_common_parameter_is_refused(copied_reader: ModuleType) -> None:
+    two = json.loads(
+        (INPUT_ROOT / copied_reader.TWO_PRODUCT / "request.json").read_bytes()
+    )
+    five = json.loads(
+        (copied_reader.HERE / "five-panel-product/request.json").read_bytes()
+    )
+    two["parameters"][0]["ppe"] = 5.2
+    with pytest.raises(ValueError, match="Common panel parameter differs"):
+        copied_reader._check_parameters(INPUT_ROOT, two, five)
+
+
+def test_changed_public_parameter_is_refused(copied_reader: ModuleType) -> None:
+    two = json.loads(
+        (INPUT_ROOT / copied_reader.TWO_PRODUCT / "request.json").read_bytes()
+    )
+    five = json.loads(
+        (copied_reader.HERE / "five-panel-product/request.json").read_bytes()
+    )
+    five["parameters"][1]["fallspeed_m_s"] = 0.1
+    with pytest.raises(ValueError, match="Literal parameter value differs"):
+        copied_reader._check_parameters(INPUT_ROOT, two, five)

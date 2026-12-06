@@ -46,6 +46,35 @@ def _factors(product: Path) -> dict[str, Decimal]:
     return factors
 
 
+def _check_parameters(root: Path, two: dict[str, Any], five: dict[str, Any]) -> None:
+    """Bind literal parameter rows and the common axes to the public table."""
+    references = [row for row in five["evidence"] if row["evidence_id"] == "parameters"]
+    if len(references) != 1 or references[0]["role"] != "parameters":
+        raise ValueError("Parameter evidence is ambiguous")
+    with (root / references[0]["path"]).open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    five_parameters = {row["taxon"]: row for row in five["parameters"]}
+    if len(five_parameters) != len(five["parameters"]):
+        raise ValueError("Duplicate five-panel parameter")
+    for name, parameter in five_parameters.items():
+        matches = [
+            row for row in rows if row["Plant taxa/Pollen-morphological types"] == name
+        ]
+        if len(matches) != 1:
+            raise ValueError("Literal parameter row is missing or ambiguous")
+        source = matches[0]
+        mean, sd = source["PPE (SD)"].split(" (", 1)
+        if (
+            Decimal(str(parameter["ppe"])) != Decimal(mean)
+            or Decimal(str(parameter["ppe_sd"])) != Decimal(sd.removesuffix(")"))
+            or Decimal(str(parameter["fallspeed_m_s"])) != Decimal(source["FSP (m/s)"])
+        ):
+            raise ValueError("Literal parameter value differs from public table")
+    for parameter in two["parameters"]:
+        if parameter != five_parameters.get(parameter["taxon"]):
+            raise ValueError("Common panel parameter differs")
+
+
 def _decimal_cover(
     counts: list[int],
     names: list[str],
@@ -126,6 +155,7 @@ def verify(input_root: Path) -> dict[str, Any]:
     request_five = json.loads((five / "request.json").read_bytes())
     validate_request(request_two, input_root=input_root)
     validate_request(request_five, input_root=input_root)
+    _check_parameters(input_root, request_two, request_five)
     if (
         request_two["taxa"] != protocol["panels"]["two"]
         or request_five["taxa"] != protocol["panels"]["five"]
