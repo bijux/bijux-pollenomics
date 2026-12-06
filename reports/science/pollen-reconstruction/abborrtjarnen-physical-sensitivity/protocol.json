@@ -1,0 +1,22 @@
+{
+  "case": "abb-19913-window-0-100-physical-grid",
+  "source_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+  "taxa": ["Betula", "Pinus sylvestris"],
+  "counts": [578, 1131],
+  "source_panel_n": 1709,
+  "full_reported_pollen_nisp": 2421,
+  "radii_m": [49, 98, 196],
+  "wind_m_s": [2, 3, 4],
+  "land_outer_radius_m": 100000,
+  "land_inner_radius": "receiver radius for each scenario",
+  "receiver": "uniformly weighted circular disk; isotropic conditional GPM",
+  "diffusion_coefficient": 0.12,
+  "turbulence_parameter": 0.25,
+  "fall_speed_m_s": [0.024, 0.031],
+  "ppe_point": [5.106, 6.058],
+  "ppe_covariance": "not inferred; zero matrix is a counting-only control",
+  "comparison": "each cell against 98 m and 3 m/s baseline; independent decimal closure and counting covariance; centered finite-difference gradient control",
+  "finite_difference_relative_step": 0.00001,
+  "gradient_absolute_tolerance": 0.000000001,
+  "limits": "conditional scenarios, not probabilities, chronology uncertainty, full vegetation or field validation"
+}

@@ -1380,7 +1380,11 @@
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/leave-one-out.json": "71f77e2c15f9fc4254702ada6029a76a74041d6ff24f0cc1fbb41df9caff15a1",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/protocol.json": "79af5e7a8b58df8affc2204192b57590e562cec145de878ad6c75c819738255b",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/summary.json": "2e4068fdbddd5db6c5b86c212704d4639ccf3e86e3ba891b9e70242b94cb7678",
-    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/windows.json": "c9dd50e47a638aa7eaff44c782fb7d83a7d7e4bb0a0e656d55ac589b11f8a41b"
+    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/windows.json": "c9dd50e47a638aa7eaff44c782fb7d83a7d7e4bb0a0e656d55ac589b11f8a41b",
+    "reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/historical-comparison-protocol.json": "68aee459133bea13e6eafe06d6664e7dd7560a7bedef8deae0ecbca279c6a4d0",
+    "reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/historical-comparison.json": "1c84bc8685786754e5c47a5dfe7f8da1027a81b87c5a818fda91c209c4ab064d",
+    "reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/protocol.json": "0b46b07dace86f11a1e50c7b624ae6aed8236b30cbe6bd60d084768e7c84bdf1",
+    "reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/result.json": "b2c5c8ba5ea00e1abf86de29ced6bb2cbc0d1dc36423f668b28340e084d1e281"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -2304,6 +2308,8 @@
     "reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/test_replay.py",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/replay.py",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/test_replay.py",
+    "reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/replay.py",
+    "reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/test_replay.py",
     "reports/science/pollen-reconstruction/bokesjon-pilot/README.md",
     "reports/science/pollen-reconstruction/bokesjon-pilot/basin-sensitivity/README.md",
     "reports/science/pollen-reconstruction/bokesjon-pilot/methods.md",

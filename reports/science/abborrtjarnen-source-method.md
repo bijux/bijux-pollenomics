@@ -392,6 +392,37 @@ Source use, parameter applicability and qualified scientific acceptance remain
 separate.
 
 
+## Receiver radius and wind together
+
+For the same conditional ABB point-age window, Betula and *Pinus sylvestris*
+contribute 1,709 grains of the reported 2,421 pollen NISP. Crossing receiver
+radii of 49, 98 and 196 m with wind speeds of 2, 3 and 4 m/s gives nine
+finite fixed-site scenarios. Betula ranges from 28.72% to 35.86% of this
+**two-taxon panel**, with 33.29% at 98 m and 3 m/s. These are prescribed
+scenarios, not probabilities or estimates of total vegetation.
+
+Five one-factor cases agree with the retained static-basin report: cover
+differences are at most 8.6 × 10⁻¹³ and counting covariance differences at
+most 3.9 × 10⁻¹⁶. The four combined cases add interaction contrasts relative
+to the two one-factor effects: +0.219, −0.112, −0.227 and +0.118 percentage
+points for (49 m, 2 m/s), (49 m, 4 m/s), (196 m, 2 m/s) and (196 m, 4 m/s),
+respectively. This compares retained outputs; it does not replay the historic
+execution. Neither these contrasts nor the adaptive quadrature error estimates
+are uncertainty bounds.
+
+The counting covariance holds the panel count fixed. A zero PPE covariance is
+only a counting-only control; source SD versus SEM and cross-taxon dependence
+remain unresolved, so this is not full uncertainty. Basin geometry, point-age
+support, parameter applicability, source-use rights and qualified scientific
+acceptance remain conditional. The frozen [protocol](pollen-reconstruction/abborrtjarnen-physical-sensitivity/protocol.json),
+[results](pollen-reconstruction/abborrtjarnen-physical-sensitivity/result.json)
+and [comparison](pollen-reconstruction/abborrtjarnen-physical-sensitivity/historical-comparison.json)
+are checked through the host reader and physical consumers by:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/replay.py --input-root .
+```
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

@@ -1,0 +1,52 @@
+{
+  "comparison_protocol_sha256": "68aee459133bea13e6eafe06d6664e7dd7560a7bedef8deae0ecbca279c6a4d0",
+  "comparisons": [
+    {
+      "profile": "metadata_radius_wind_3",
+      "max_cover_difference": 3.4916514124461173e-14,
+      "max_counting_covariance_difference": 1.3525422101756668e-17
+    },
+    {
+      "profile": "half_metadata_radius_wind_3",
+      "max_cover_difference": 3.3861802251067274e-15,
+      "max_counting_covariance_difference": 1.3010426069826053e-18
+    },
+    {
+      "profile": "double_metadata_radius_wind_3",
+      "max_cover_difference": 2.809974475326271e-13,
+      "max_counting_covariance_difference": 1.110494075168278e-16
+    },
+    {
+      "profile": "metadata_radius_wind_2",
+      "max_cover_difference": 8.578693311278585e-13,
+      "max_counting_covariance_difference": 3.8390243674996105e-16
+    },
+    {
+      "profile": "metadata_radius_wind_4",
+      "max_cover_difference": 9.103828801926284e-15,
+      "max_counting_covariance_difference": 3.1170812458958252e-18
+    }
+  ],
+  "interactions": [
+    {
+      "radius_m": 49,
+      "wind_m_s": 2,
+      "betula_interaction_percentage_points": 0.21905953290182367
+    },
+    {
+      "radius_m": 49,
+      "wind_m_s": 4,
+      "betula_interaction_percentage_points": -0.11246771408066536
+    },
+    {
+      "radius_m": 196,
+      "wind_m_s": 2,
+      "betula_interaction_percentage_points": -0.22713857743663368
+    },
+    {
+      "radius_m": 196,
+      "wind_m_s": 4,
+      "betula_interaction_percentage_points": 0.11775066315725269
+    }
+  ]
+}
