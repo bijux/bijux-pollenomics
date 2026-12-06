@@ -20,6 +20,38 @@ The [public source packet](../../../../data/neotoma/raw/bokesjon-core-sources/RE
 and [independent verification](independent-check.json) retain the exact identities.
 This assessment does not merge database membership with physical-field acceptance.
 
+## A conditional recent-window REVEALS calculation
+
+The public Bökesjön pollen dataset 54001 provides a separate, recent-window
+calculation under the named calibrated-BP chronology 38422. In the first
+declared nonnegative window, `[0,100)` cal BP, native samples 552391 and 552390
+have point ages 10 and 59 years BP; neither reports age bounds. Their literal
+Betula, Fraxinus and Ulmus counts are respectively `202/6/7` and `153/3/4`.
+The pooled panel contains **375 grains**, with **695 outside the panel** of
+1,070 total reported pollen grains. The native source contains 52 owners: 50
+have nonnegative point ages and two fall outside the nonnegative window grid.
+
+With a declared 160 m lake diameter, 100 km extent, neutral GPM and the public
+LandClim parameter table, the [reader product](regional-point-reveals/manifest.json)
+reports **78.475% Betula, 9.314% Fraxinus and 12.211% Ulmus** on this three-taxon
+modeled panel. Its manifest SHA-256 is
+`7955b4a0480a08cc59654f36c4081720a72a3be65e05fb007a112ee6241b81ae`;
+the [request](regional-point-reveals/request.json) binds the native source,
+chronology, sample IDs, literal counts and parameter evidence. A separate
+decimal calculation from the emitted coefficients reproduces the displayed
+values. Two cold executions agree on the scientific manifest and numerical
+tables; changing the pooled count is refused by the source binding.
+
+This is a point-membership scenario with unknown age bounds and a declared
+static basin, not a reconstruction of historical basin shape or a measured
+vegetation comparison. The deterministic repeated draws do not estimate
+uncertainty. The panel omits most reported pollen mass and does not establish
+whole-landscape cover; source-use terms, taxon applicability, basin support
+and qualified scientific review retain their separate requirements. It does
+not replace the 2700–3200 cal BP pilot: those three native samples contain
+2,553 reported pollen grains, and a complete forest/open/cereal profile
+remains unadmitted.
+
 ## What the taxon check changes
 
 The selected samples contain **2,553 reported pollen counts at BOKE** and

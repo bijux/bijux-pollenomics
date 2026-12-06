@@ -1,0 +1,62 @@
+{
+  "algorithm": "REVEALS",
+  "parameters": {
+    "basin_diameter_m": 160,
+    "basin_type": "lake",
+    "distance_weighting": "gpm neutral",
+    "equation": "Sugita-2007-B1",
+    "fall_speed_contract": {
+      "distance_weighting": "gpm neutral",
+      "domain_m_s": [
+        0.006,
+        0.15
+      ],
+      "operation": "regional-reveals",
+      "reference_scope": "disqover-0.9.14-gpm-kernel-and-b1",
+      "source_wrapper_domain_m_s": [
+        0.01,
+        0.15
+      ],
+      "wrapper_admission": "expanded-python-domain"
+    },
+    "fall_speed_profile": "landclimii-2016-gpm-neutral-analytical-v1",
+    "iterations": 2,
+    "paired_pollen_draws": false,
+    "paired_ppe_draws": false,
+    "region_cutoff_m": 100000.0,
+    "retain_samples": false,
+    "seed": 7,
+    "seed_contract": "numpy-entropy-snapshot-v1",
+    "stochastic": false,
+    "typed_input_identity": {
+      "digests": {
+        "params": "10de5666d82363655db79ab93fcfd7333bd15d564fdc14092277e4fc3d9e4fdb",
+        "pollen": "10688031a0b96076f962f820b463647934187d8596c5bfabba99de9aa85984c8"
+      },
+      "refusals": {},
+      "version": "typed-scientific-input-v1"
+    }
+  },
+  "inputs": {
+    "params": "a9619a4b3af9946b8ba5a037945044fea4f67d16341abbb7e64729d03f54431d",
+    "pollen": "e178032b298a2b298dfdac50278d4eddd3fc7696c0b34008e8fd959328bafdbe"
+  },
+  "stochastic": false,
+  "seed": 7,
+  "compatibility_mode": "landclimii-gpm-neutral-expanded-regional-v1",
+  "package": "bijux-pollenomics-lra",
+  "package_version": "0.1.9.dev2950",
+  "reference_package": "disqover",
+  "reference_version": "0.9.14",
+  "reference_archive_sha256": "ea496ae82807b52c9dd3d4b39b4dfa294bfac4068e20184ce56187bff70caf5c",
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-06T18:13:39.469702+00:00",
+  "runtime": {
+    "numerical_backend": "python-numpy-scipy",
+    "numpy": "2.5.3",
+    "pandas": "3.1.1",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.16",
+    "scipy": "1.18.1"
+  }
+}
