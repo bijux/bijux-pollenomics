@@ -47,6 +47,12 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B -m \
 
 The separately declared [fixed regional-source study](../krageholm-regional-coupled/README.md) has now consumed this exact nineteen-owner panel. It keeps Krageholm regional-only while excluding complete transitive families of held-out small sites. All eighteen target folds and fifty-four method dispositions remain visible: nine method slots score in 2700–3200 cal BP and forty-five refuse because required local compositions fail. Its independent check qualifies the declared calculation conditional on saved kernels and distances; this source-support audit itself remains unchanged.
 
+The separate [point-age geometry sensitivity](geometry-sensitivity/README.md)
+uses the four owners in the first window and preserves their reported bounds.
+It compares a declared radius with a clearly labelled approximation to the
+separate area statement, without asserting historical geometry or interval
+membership.
+
 No measured vegetation, historical shoreline, basin/core equivalence or regional representativeness has been established. The study's 837 m static-circle profile remains a declared hypothesis. Counts and source ages do not supply missing geometry, rights or qualified field decisions; the completed calculation must not be repeated merely because this source account previously described it as prospective.
 
 

@@ -1,0 +1,11 @@
+{
+  "question": "Same KRAG point-selected Betula/Ulmus window under declared 837 m radius versus a 1539 m diameter circle, nearest-metre approximation to a 186 hectare circle (exact diameter 1538.9040103942164 m)",
+  "age": "selected point ages; source bounds retained but not propagated",
+  "geometry": "conditional circles, not historical geometry",
+  "diameters_m": [
+    1674,
+    1539
+  ],
+  "other_inputs": "same source, counts, parameters, extent, kernel and seed",
+  "rights": "existing retained source only; no new publication permission"
+}
