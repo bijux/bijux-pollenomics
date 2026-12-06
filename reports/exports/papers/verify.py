@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -27,18 +28,55 @@ def digest(path: Path) -> str:
 def committed_bytes(revision: str, relative: str) -> bytes:
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Invalid source revision")
-    result = subprocess.run(
-        [
-            "git",
-            "--no-replace-objects",
-            "show",
-            f"{source_revision(ROOT, revision)}:{relative}",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        check=True,
-        timeout=10,
-    )
+    resolved = source_revision(ROOT, revision)
+    environment = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    try:
+        result = subprocess.run(
+            ["git", "--no-replace-objects", "show", f"{resolved}:{relative}"],
+            cwd=ROOT,
+            env=environment,
+            capture_output=True,
+            check=True,
+            timeout=10,
+        )
+    except subprocess.CalledProcessError as error:
+        available = subprocess.run(
+            ["git", "--no-replace-objects", "cat-file", "-e", f"{resolved}^{{commit}}"],
+            cwd=ROOT,
+            env=environment,
+            capture_output=True,
+            check=False,
+            timeout=10,
+        )
+        detail = f"revision {revision}, resolved revision {resolved}, path {relative}"
+        if available.returncode:
+            raise ValueError(
+                f"Historical source revision is unavailable: {detail}"
+            ) from error
+        tree = subprocess.run(
+            [
+                "git",
+                "--no-replace-objects",
+                "--literal-pathspecs",
+                "ls-tree",
+                "-z",
+                resolved,
+                "--",
+                relative,
+            ],
+            cwd=ROOT,
+            env=environment,
+            capture_output=True,
+            check=False,
+            timeout=10,
+        )
+        if tree.returncode == 0 and not tree.stdout:
+            raise ValueError(
+                f"Historical source path is unavailable: {detail}"
+            ) from error
+        raise ValueError(
+            f"Historical source object is unavailable: {detail}"
+        ) from error
     return result.stdout
 
 
@@ -71,6 +109,7 @@ def verify_producer(manifest: dict[str, Any], paper: dict[str, Any]) -> None:
             "HEAD",
         ],
         cwd=ROOT,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
         capture_output=True,
         check=False,
         timeout=10,
