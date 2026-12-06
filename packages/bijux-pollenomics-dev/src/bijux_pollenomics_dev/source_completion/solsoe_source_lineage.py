@@ -5,11 +5,15 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.analysis.lra.materialization.api import (
+    inspect_neotoma_lra_pollen_screen,
+)
 from bijux_pollenomics.analysis.lra_validation.spatial import SiteCoordinate
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
@@ -32,6 +36,60 @@ RAW = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")
 COHORT = Path("docs/report/regions/nordic/direct-pollen/cohort.csv")
 DIRECT_MANIFEST = Path("docs/report/regions/nordic/direct-pollen/manifest.json")
 SITE_ID = "neotoma:site:3432"
+FROZEN_SCREEN_SHA256 = (
+    "8f455c330e0b5be663eef1c6595ac32b168e9508517d8225f294460ad21c8480"
+)
+CURRENT_SCREEN_SHA256 = (
+    "67645e9c79c7ae03abfdc3139225cba71950eb7e2f3f966f9bb646116b8b1378"
+)
+FROZEN_SCREEN = Path("docs/report/source-relations/neotoma/pollen-screen/report.json")
+
+
+def require_frozen_screen_correspondence(
+    current: dict[str, Any], historical_path: Path, expected_sha256: str
+) -> None:
+    """Verify this exact diagnostic extension preserves the frozen cohort."""
+
+    def canonical(value: object) -> bytes:
+        return json.dumps(
+            value, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()
+
+    if (
+        expected_sha256 != FROZEN_SCREEN_SHA256
+        or hashlib.sha256(canonical(current)).hexdigest() != CURRENT_SCREEN_SHA256
+    ):
+        raise ValueError("Solsø current pollen screen identity differs")
+    if (
+        historical_path.is_symlink()
+        or not historical_path.is_file()
+        or historical_path.stat().st_size > 16 * 1024**2
+    ):
+        raise ValueError("Solsø frozen pollen screen unavailable")
+    historical = json.loads(historical_path.read_bytes())
+    if hashlib.sha256(canonical(historical)).hexdigest() != FROZEN_SCREEN_SHA256:
+        raise ValueError("Solsø frozen pollen screen identity differs")
+    decisions = current.get("sample_decisions")
+    if (
+        not isinstance(current.get("source_chronology_quality"), dict)
+        or not isinstance(decisions, list)
+        or any(
+            not isinstance(row, dict) or not isinstance(row.get("source_quality"), dict)
+            for row in decisions
+        )
+    ):
+        raise ValueError("Solsø diagnostic screen shape differs")
+    projected = {
+        key: value
+        for key, value in current.items()
+        if key != "source_chronology_quality"
+    }
+    projected["sample_decisions"] = [
+        {key: value for key, value in row.items() if key != "source_quality"}
+        for row in decisions
+    ]
+    if canonical(projected) != canonical(historical):
+        raise ValueError("Solsø diagnostic screen projection differs")
 
 
 def _required(row: dict[str, str | None], field: str) -> str:
@@ -63,7 +121,16 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     """Retain source-owned area, core and age differences without LRA admission."""
     repository = repository.resolve()
     i_path = repository / LANDCLIM_I
-    inventory = read_landclim_study_inventory(repository / LANDCLIM_I.parent)
+    raw_landclim = repository / LANDCLIM_I.parent
+    predecessor = repository / "data/landclim/provenance/landclim-raw-predecessor.json"
+    if predecessor.is_file() and _sha(raw_landclim / "landclim_sources.json") != _sha(
+        predecessor
+    ):
+        inventory = read_landclim_study_inventory(
+            raw_landclim, predecessor_receipt=predecessor
+        )
+    else:
+        inventory = read_landclim_study_inventory(raw_landclim)
     require_landclim_site_radius_metres(repository / LANDCLIM_I.parent)
     ii_records = [
         record
@@ -114,10 +181,18 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     identity = direct_manifest["input_identity"]
     if (
         hashes != identity["relational_file_sha256"]
-        or screen_hash != identity["pollen_screen_sha256"]
         or screen_denominators != identity["source_screen_country_denominators"]
     ):
         raise ValueError("Nordic held-out source closure changed")
+    if screen_hash != identity["pollen_screen_sha256"]:
+        if screen_hash != CURRENT_SCREEN_SHA256:
+            raise ValueError("Solsø current pollen screen identity differs")
+        current = inspect_neotoma_lra_pollen_screen(
+            raw_root=repository / RAW, normalized_root=repository / RELATIONAL
+        ).as_dict()
+        require_frozen_screen_correspondence(
+            current, repository / FROZEN_SCREEN, identity["pollen_screen_sha256"]
+        )
     selected_site = next(
         (site for site in metadata["DK"]["sites"] if site["site_id"] == SITE_ID),
         None,
