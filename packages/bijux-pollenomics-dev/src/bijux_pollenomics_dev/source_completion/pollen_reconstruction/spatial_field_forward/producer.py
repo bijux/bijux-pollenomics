@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable
+import hashlib
 import inspect
 import json
 from pathlib import Path
@@ -39,7 +40,7 @@ from ..swedish_static_basin.sources import (
 from . import geometry, inputs, prediction, scoring, sources
 
 
-def source_revision(repository: Path) -> str:
+def source_revision(repository: Path, *, checked_forward: bool = False) -> str:
     """Require committed consumed source and identify its existing Git revision."""
     owned = list(Path(__file__).parent.glob("*.py"))
     functions: list[Callable[..., Any]] = [
@@ -57,6 +58,14 @@ def source_revision(repository: Path) -> str:
         explicit_panel,
         read_xlsx_sheet_rows,
     ]
+    if checked_forward:
+        from bijux_pollenomics_lra.models.errors import ValidationError
+        from bijux_pollenomics_lra.models.results import ForwardResult
+        from bijux_pollenomics_lra.reconstruction.checked_two_taxon_forward import (
+            checked_two_taxon_forward,
+        )
+
+        functions.extend((checked_two_taxon_forward, ValidationError, ForwardResult))
     owned.extend(Path(inspect.getfile(f)) for f in functions)
     owned.append(repository / sources.PROTOCOL)
     relative = sorted({str(p.resolve().relative_to(repository)) for p in owned})
@@ -77,12 +86,58 @@ def source_revision(repository: Path) -> str:
     return revision
 
 
-def publish(repository: Path, source_root: Path, output: Path) -> dict[str, Any]:
+def publish(
+    repository: Path,
+    source_root: Path,
+    output: Path,
+    *,
+    forward_profile: str | None = None,
+) -> dict[str, Any]:
     """Close all predictions before calling the separate observed-data scorer."""
+    checked = forward_profile is not None
+    if checked:
+        from bijux_pollenomics_lra.reconstruction.checked_two_taxon_forward import (
+            PROFILE as checked_profile,
+        )
+        from bijux_pollenomics_lra.reconstruction.checked_two_taxon_forward import (
+            checked_two_taxon_forward,
+        )
+
+        if forward_profile != checked_profile:
+            raise ValueError("Unsupported spatial forward profile")
     started = time.monotonic()
     repository = repository.resolve()
     destination = require_absent_artifact_output(repository, output)
-    revision = source_revision(repository)
+    revision = (
+        source_revision(repository, checked_forward=True)
+        if checked
+        else source_revision(repository)
+    )
+    profile = None
+    if checked:
+        import platform
+
+        import numpy as np
+
+        from bijux_pollenomics_lra.models.errors import ValidationError
+        from bijux_pollenomics_lra.models.results import ForwardResult
+
+        source = Path(inspect.getfile(checked_two_taxon_forward)).resolve()
+        results_source = Path(inspect.getfile(ForwardResult)).resolve()
+        errors_source = Path(inspect.getfile(ValidationError)).resolve()
+        profile = {
+            "id": checked_profile,
+            "source_path": source.relative_to(repository).as_posix(),
+            "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            "results_source_sha256": hashlib.sha256(
+                results_source.read_bytes()
+            ).hexdigest(),
+            "errors_source_sha256": hashlib.sha256(
+                errors_source.read_bytes()
+            ).hexdigest(),
+            "python_version": platform.python_version(),
+            "numpy_version": np.__version__,
+        }
     prepared = inputs.prepare_inputs(sources.load_sources(repository, source_root))
     geometry_started = time.monotonic()
     geometries = geometry.geometry_inputs(prepared["protocol"], prepared["fall"])
@@ -103,9 +158,21 @@ def publish(repository: Path, source_root: Path, output: Path) -> dict[str, Any]
     for g in geometries:
         for window in prepared["windows"]:
             target, anchors = inputs.predictor_inputs(prepared, g["core"], window)
-            contexts.append(
-                prediction.predict(target, anchors, g, homogeneous, prepared["ppe"])
-            )
+            if checked:
+                context = prediction.predict(
+                    target,
+                    anchors,
+                    g,
+                    homogeneous,
+                    prepared["ppe"],
+                    forward_model=checked_two_taxon_forward,
+                    structured_refusals=True,
+                )
+            else:
+                context = prediction.predict(
+                    target, anchors, g, homogeneous, prepared["ppe"]
+                )
+            contexts.append(context)
     packet = {
         "schema_version": "spatial-field-forward-predictions.v1",
         "source_commit": revision,
@@ -117,11 +184,20 @@ def publish(repository: Path, source_root: Path, output: Path) -> dict[str, Any]
         "geometry_elapsed_seconds": geometry_elapsed,
         "contexts": contexts,
     }
+    if profile is not None:
+        packet["schema_version"] = "spatial-field-forward-predictions.v2"
+        packet["forward_profile"] = profile
     destination.mkdir(parents=True)
     prediction_path = destination / "prediction-freeze.json"
     prediction_path.write_text(json.dumps(packet, indent=2, allow_nan=False) + "\n")
     observations = list(prepared["cells"].values())
-    scored = scoring.score_frozen(prediction_path, observations)
+    scored = (
+        scoring.score_frozen(
+            prediction_path, observations, expected_forward_profile=profile
+        )
+        if profile is not None
+        else scoring.score_frozen(prediction_path, observations)
+    )
     result = {
         "schema_version": "spatial-field-forward-result.v1",
         "status": "conditional_development_spatial_forward_comparison",
@@ -143,9 +219,17 @@ def publish(repository: Path, source_root: Path, output: Path) -> dict[str, Any]
         "untouched_validation_or_vegetation_accuracy_claim": False,
         "historical_core_admission_changed": False,
     }
+    if profile is not None:
+        result["schema_version"] = "spatial-field-forward-result.v2"
+        result["forward_profile"] = profile
     sources.bound_inputs(repository, source_root, prepared["protocol"])
     sources.require(
-        source_revision(repository) == revision,
+        (
+            source_revision(repository, checked_forward=True)
+            if checked
+            else source_revision(repository)
+        )
+        == revision,
         "Consumed scientific source changed during execution",
     )
     result["elapsed_seconds"] = time.monotonic() - started

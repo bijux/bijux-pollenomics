@@ -74,6 +74,24 @@ cover supplied to `forward_deposition` remains a closed fraction vector.
 
 ## Result and uncertainty boundaries
 
+The spatial-field forward experiment also offers the opt-in
+`exact-binary64-one-ring-two-taxon-forward.v1` profile. Pass its `PROFILE`
+constant as `forward_profile` to the experiment's `producer.publish` function.
+It calculates each eligible two-taxon forward call from the exact values of
+its binary64 inputs and rounds the results to binary64. It refuses positive
+results that round to zero or overflow. Unsupported shapes and source value types
+are refused. The default producer continues to use the existing forward method.
+
+The checked experiment records its profile, direct implementation and result/error
+source hashes, Python and NumPy versions, and a source revision. Its scorer must
+receive the trusted expected profile when reading a checked packet; refusals carry
+a reason code. These fields bind the selected metadata, but do not authenticate
+the packet or prove that its predictions were computed by that implementation.
+The profile does not certify input preparation, geometry, spatial aggregation,
+interval bounds, scientific validity, or complete transitive source closure.
+Previously captured outputs retain their recorded identities; replay against
+modified current source has not been established.
+
 `PreparedForwardInputs` exposes `taxa`, `local_k` `(local_rings,taxa)`, local
 `terrestrial_fraction`, `ppe` and already PPE-weighted `regional_deposition`.
 It also retains full K/fractions, ring bounds, supplied regional cover,

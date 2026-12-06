@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#785](https://github.com/bijux/bijux-pollenomics/pull/785) — Checked spatial forward profile
+
+Add an opt-in checked two-taxon forward profile with bound refusal handling.
+
 ### [#784](https://github.com/bijux/bijux-pollenomics/pull/784) — Neotoma point temporal posture
 
 Qualify site extrema and projected counts across authored readers.
