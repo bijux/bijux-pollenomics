@@ -257,12 +257,16 @@ def median_cell_changes(evidence: SourceEvidence) -> MedianSummary:
 
 
 class TreeMetric(TypedDict):
+    """Area-weighted means and their matched-window difference."""
+
     older_pp: float
     younger_pp: float
     change_pp: float
 
 
 class TreeSourceRow(TypedDict):
+    """Exact archive tokens and quality location for one cell and window."""
+
     grid_id: str
     window: str
     mean_locator: str
@@ -271,6 +275,8 @@ class TreeSourceRow(TypedDict):
 
 
 class TreeComparison(TypedDict):
+    """Same-cohort tree proxy and native land-cover group comparison."""
+
     grid_ids: list[str]
     older_window: str
     younger_window: str
