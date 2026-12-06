@@ -101,17 +101,20 @@ def check_install(root: Path) -> None:
         raise ValueError("Required installed engine is missing")
     installed = Path(engine.origin).resolve().parent
     records = installed_dist.files or []
-    editable = installed_dist.read_text("direct_url.json")
-    direct_engine = json.loads(editable) if editable is not None else {}
-    if direct_engine.get("dir_info") == {"editable": True}:
-        engine_url = urlsplit(direct_engine.get("url", ""))
-        expected = (root / "packages/bijux-pollenomics-lra").resolve(strict=True)
-        if (
-            engine_url.scheme != "file"
-            or engine_url.netloc not in {"", "localhost"}
-            or Path(unquote(engine_url.path)).resolve() != expected
-            or installed != expected / "src/bijux_pollenomics_lra"
-        ):
+    metadata = installed_dist.read_text("direct_url.json")
+    direct_engine = json.loads(metadata) if metadata is not None else {}
+    engine_url = urlsplit(direct_engine.get("url", ""))
+    expected = (root / "packages/bijux-pollenomics-lra").resolve(strict=True)
+    source_kind = direct_engine.get("dir_info")
+    if (
+        engine_url.scheme != "file"
+        or engine_url.netloc not in {"", "localhost"}
+        or Path(unquote(engine_url.path)).resolve() != expected
+        or source_kind not in ({}, {"editable": True})
+    ):
+        raise ValueError("Required engine installation source differs from checkout")
+    if source_kind == {"editable": True}:
+        if installed != expected / "src/bijux_pollenomics_lra":
             raise ValueError("Required editable engine differs from checkout")
     else:
         init_record = next(
