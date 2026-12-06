@@ -52,6 +52,9 @@ not replace the 2700–3200 cal BP pilot: those three native samples contain
 2,553 reported pollen grains, and a complete forest/open/cereal profile
 remains unadmitted.
 
+The separate [Bussjösjön point-age case](../bussjosjon-point-reveals/README.md)
+uses its own chronology, two-taxon panel and source denominators.
+
 ## What the taxon check changes
 
 The selected samples contain **2,553 reported pollen counts at BOKE** and
@@ -127,11 +130,11 @@ The source audit called no LRA engine; the separate basin comparison made three 
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** The complete source-native BOKE/KRAG taxon window, public core/chronology/rights identities and literal parameter availability are independently checked; three declared static-basin profiles have a checked conditional two-tree sensitivity result.
+**Supported claim.** The complete source-native BOKE/KRAG taxon window, public core/chronology/rights identities and literal parameter availability are independently checked; three declared static-basin profiles have a checked conditional two-tree sensitivity result. A separate recent BOKE window has a source-bound three-taxon point-age reader result.
 
 **Unsupported claim.** A scientifically admitted full forest/open/cereal reconstruction, observed ancient basin, calibrated age/parameter uncertainty, untouched confirmation or measured vegetation accuracy.
 
-**Actual verification performed.** 93 focused pilot tests; producer 13.37 s / 176 MB and independent observer 14.23 s / 107 MB; all 35 pins, 792 native slots, 29 controls, 2 DOIs, 31 LandClim targets, 110 European reference rows and private workbook cells checked; 20,646 scalar comparisons, maximum count error 0.
+**Actual verification performed.** 93 focused pilot tests; producer 13.37 s / 176 MB and independent observer 14.23 s / 107 MB; all 35 pins, 792 native slots, 29 controls, 2 DOIs, 31 LandClim targets, 110 European reference rows and private workbook cells checked; 20,646 scalar comparisons, maximum count error 0. The separate recent window was executed through the host reader, reconciled against its native source, and checked by independent Decimal arithmetic and refusal controls.
 
 **Remaining input or review.** Qualified taxon/denominator/parameter and static-basin/regional applicability decisions remain absent; reviewed sources supply no matched ancient non-pollen cover vector. Resolver: BOKE/KRAG source custodians, qualified palynology/chronology/basin reviewers and an independent vegetation-reference owner. Reopen when: A scoped justified source/profile decision or compatible independent measured cover packet is supplied.
 
@@ -145,7 +148,7 @@ The source audit called no LRA engine; the separate basin comparison made three 
 
 **Matched denominator.** 148 source samples: 52 BOKE + 96 KRAG; 7 selected samples: 3 + 4; 792 taxon/sample slots: 218 reported positive + 574 omitted candidates; reported NISP 2,553 + 3,973. Workbook 2,556 and 12 explicit crop-zero cells remain separate.
 
-Retained evidence: [reports/science/pollen-reconstruction/bokesjon-pilot/result.json](result.json), [reports/science/pollen-reconstruction/bokesjon-pilot/native-count-slots.csv](native-count-slots.csv), [reports/science/pollen-reconstruction/bokesjon-pilot/parameter-coverage.json](parameter-coverage.json), [reports/science/pollen-reconstruction/bokesjon-pilot/independent-check.json](independent-check.json).
+Retained evidence: [reports/science/pollen-reconstruction/bokesjon-pilot/result.json](result.json), [reports/science/pollen-reconstruction/bokesjon-pilot/native-count-slots.csv](native-count-slots.csv), [reports/science/pollen-reconstruction/bokesjon-pilot/parameter-coverage.json](parameter-coverage.json), [reports/science/pollen-reconstruction/bokesjon-pilot/independent-check.json](independent-check.json), [recent point-age reader product](regional-point-reveals/manifest.json).
 
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 

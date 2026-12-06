@@ -1,0 +1,18 @@
+{
+  "deposition_factors.csv": {
+    "sha256": "9b1051ec6e1ae133163a4ef84fb4dedffa0b7472cbc3e83cdeafae8478c0632a",
+    "bytes": 59
+  },
+  "reconstruction.csv": {
+    "sha256": "dd11c00f12a53f006ecceb695e26f3447e4a6c6705dc5bcf39a046ee156dc076",
+    "bytes": 229
+  },
+  "result_contract.json": {
+    "sha256": "a8924b7e4bbcf33a7e372473fbc0da683bde5df05be88c6661f0f638a557b253",
+    "bytes": 242
+  },
+  "run_manifest.json": {
+    "sha256": "65ad6bff81241b5c578c48eb13f51983c8ffe85dfae154ecf1bd9373fe90293a",
+    "bytes": 1982
+  }
+}
