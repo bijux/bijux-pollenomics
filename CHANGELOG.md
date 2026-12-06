@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#821](https://github.com/bijux/bijux-pollenomics/pull/821) — Abborrtjärnen source-R comparison
+
+Compare the retained point-age REVEALS case with sourced author functions.
+
 ### [#820](https://github.com/bijux/bijux-pollenomics/pull/820) — Paired LRA rational oracle
 
 Check the REVEALS-to-LOVE handoff against independent synthetic arithmetic.
