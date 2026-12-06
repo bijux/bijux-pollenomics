@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#827](https://github.com/bijux/bijux-pollenomics/pull/827) — Retained paper source diagnostics
+
+Distinguish unavailable historical Git revisions, paths and objects without fetching.
+
 ### [#826](https://github.com/bijux/bijux-pollenomics/pull/826) — Regional pollen input validation
 
 Separate regional pollen input checks from the numerical caller.

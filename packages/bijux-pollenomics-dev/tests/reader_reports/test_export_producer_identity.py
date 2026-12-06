@@ -121,3 +121,88 @@ def test_source_path_outside_renderer_owner_is_rejected(
     source_history["producer_sha256"] = {"README.md": "0" * 64}
     with pytest.raises(ValueError, match="Historical export producer changed"):
         VERIFIER.verify_producer(source_history, {})
+
+
+def test_missing_source_revision_reports_exact_identity_and_path(
+    source_history: dict[str, Any],
+) -> None:
+    missing = "a" * 40
+    with pytest.raises(
+        ValueError, match="Historical source revision is unavailable"
+    ) as exc:
+        VERIFIER.committed_bytes(missing, PRODUCER)
+    assert missing in str(exc.value)
+    assert PRODUCER in str(exc.value)
+
+
+def test_missing_source_path_is_distinct_from_missing_revision(
+    source_history: dict[str, Any],
+) -> None:
+    revision = source_history["successor"]
+    with pytest.raises(
+        ValueError, match="Historical source path is unavailable"
+    ) as exc:
+        VERIFIER.committed_bytes(revision, "missing/path.py")
+    assert revision in str(exc.value)
+    assert "missing/path.py" in str(exc.value)
+
+
+def test_historical_source_bytes_still_use_original_revision(
+    source_history: dict[str, Any],
+) -> None:
+    assert VERIFIER.committed_bytes(source_history["producer_revision"], PRODUCER) == (
+        b'"""Original renderer."""\n'
+    )
+
+
+def test_shallow_history_does_not_substitute_current_source(
+    source_history: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shallow = tmp_path / "shallow"
+    subprocess.run(
+        ["git", "clone", "--quiet", "--depth=1", tmp_path.as_uri(), str(shallow)],
+        check=True,
+        capture_output=True,
+    )
+    assert _git(shallow, "rev-parse", "--is-shallow-repository") == "true"
+    monkeypatch.setattr(VERIFIER, "ROOT", shallow)
+    with pytest.raises(
+        ValueError, match="Historical source revision is unavailable"
+    ) as exc:
+        VERIFIER.committed_bytes(source_history["producer_revision"], PRODUCER)
+    assert source_history["producer_revision"] in str(exc.value)
+    assert PRODUCER in str(exc.value)
+    assert VERIFIER.committed_bytes(source_history["successor"], PRODUCER) == (
+        b'"""Successor renderer."""\n'
+    )
+
+
+def test_missing_blob_is_not_reported_as_missing_path(
+    source_history: dict[str, Any], tmp_path: Path
+) -> None:
+    revision = source_history["successor"]
+    blob = _git(tmp_path, "rev-parse", f"{revision}:{PRODUCER}")
+    (tmp_path / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    with pytest.raises(
+        ValueError, match="Historical source object is unavailable"
+    ) as exc:
+        VERIFIER.committed_bytes(revision, PRODUCER)
+    assert revision in str(exc.value)
+    assert PRODUCER in str(exc.value)
+
+
+def test_historical_git_checks_disable_lazy_fetch(
+    source_history: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[dict[str, Any]] = []
+    original = subprocess.run
+
+    def observed(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[Any]:
+        if args and "--no-replace-objects" in args[0]:
+            calls.append(kwargs)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(VERIFIER.subprocess, "run", observed)
+    VERIFIER.verify_producer(source_history, {})
+    assert calls
+    assert all(call["env"]["GIT_NO_LAZY_FETCH"] == "1" for call in calls)
