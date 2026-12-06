@@ -50,7 +50,8 @@ and its installed NumPy dependency, run the following from the repository
 root in an environment with NumPy installed. This calculation was run at
 repository revision `f305a15f6eace4e5facbbcb06b3270f5f701906b`; the listed
 hashes check its direct inputs, not every transitive import. They distinguish
-the calculation from the earlier pinned R/Python execution.
+the calculation from the earlier pinned R/Python execution. The PDF wraps
+long code lines, so copy the command from the [canonical Markdown source](loveoptim-paper.md).
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-lra/src \
