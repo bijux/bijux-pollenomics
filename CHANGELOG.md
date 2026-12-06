@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#805](https://github.com/bijux/bijux-pollenomics/pull/805) — Norwegian account owner replay
+
+Document the configured reference and replay checks for the retained Norwegian account.
+
 ### [#804](https://github.com/bijux/bijux-pollenomics/pull/804) — Abborrtjärnen counting sensitivity
 
 Retain a source-bound, fixed-total counting sensitivity and replay for the selected pollen panel.
