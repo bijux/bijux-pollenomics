@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#810](https://github.com/bijux/bijux-pollenomics/pull/810) — LandClim edition source labels
+
+Document a bounded northern-cell side-by-side without assuming cross-edition category equivalence.
+
 ### [#809](https://github.com/bijux/bijux-pollenomics/pull/809) — LandClim workbook source literals
 
 Expose original workbook cell text alongside the existing cell-lineage values on request.

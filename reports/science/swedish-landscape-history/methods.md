@@ -325,6 +325,55 @@ Its v3 stdout includes per-cell whole and represented areas, the runtime version
 labels, all 15 whole-weighted and represented-area comparisons, and unchanged
 cohort identities. The existing default mode does not require the extra.
 
+## A northern cross-edition source check
+
+We inspected the 18–19°E, 68–69°N physical cell for two named source
+windows. LandClim I identifies it as grid 1434 and records **Open Grass/Herb**
+as a fraction of the grid cell; LandClim II's grid 1434 has center 18.5°E,
+68.5°N and reports **OL** in percentage-cover units. Multiplying the LandClim I
+fractions by 100 gives the following source-label comparison; the LandClim I
+values are displayed rounded from the native workbook tokens:
+
+| Source window | LandClim I Open Grass/Herb, mean / SE (%) | LandClim II OL, mean / SE (%) | II minus I means (percentage points) |
+| --- | ---: | ---: | ---: |
+| 5700–6200 BP | 5.31815 / 8.53791 | 8.17797246222652 / 4.14606241229368 | +2.85982246222652 |
+| 2700–3200 BP | 15.0811 / 12.3445 | 21.6964236216535 / 5.72333419413133 | +6.6153236216535 |
+
+These are differences of native labels, **not an admitted harmonized
+cross-edition contrast**. The identical printed interval bounds and derived
+one-degree footprint do not establish the same contributing samples, endpoint rules,
+taxon definitions or reconstruction inputs. On both selected rows each
+edition's reported open-category **mean** equals its GL mean, with LSE and AL
+means zero; that arithmetic does not authenticate equivalent taxon membership.
+LandClim I's GL SEs are 8.78031% and 12.1922%, respectively, and differ from
+its Open Grass/Herb SEs in the table; LandClim II's OL and GL SEs coincide on
+these rows. We do not infer an SE aggregation rule from the mean identity. The
+paper/deposit/archive PFT differences and unresolved `ISTS`/deciduous Quercus
+mapping remain in the [PFT crosswalk](../publication-correspondence/pft-crosswalk/README.md).
+The marginal SEs do not supply paired cross-edition covariance or a test of
+significance. Neither product is an independent vegetation observation.
+
+For LandClim I, the land-cover and PFT mean/SE sheets named for each window
+place the selected cell at row 15; their source workbooks are bound by the
+inspector described below. At that row the land-cover workbook's `Cell label`
+is `NOR 10 (+SWE 1)` and the PFT workbook's is `NOR 10`; both have the
+physical cell label `18°E 69°N`. These labels do not establish contributor
+identities. For LandClim II, the paired mean/SE members
+`TW14` and `TW8` in the [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075)
+archive both place grid 1434 at row 343. LandClim II's archive supplies center
+coordinates; its square is a derived footprint, not an archived polygon. The
+source inventory checks the archive and receipt before returning the original
+tokens. The LandClim I land-cover and PFT workbook SHA-256 values are
+`851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081`
+and `49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8`;
+the LandClim II estimate archive is
+`c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86`.
+LandClim I is
+[PANGAEA 897303](https://doi.org/10.1594/PANGAEA.897303); both deposits are
+attributed modeled results under CC BY 4.0, not proof of rights to underlying pollen
+inputs. A common cross-edition claim requires a qualified shared taxonomy,
+chronology and contributor packet.
+
 ## Source, verification and reproduction
 
 Data: **Fyfe, R. M., et al. (2021), A full Holocene record of transient gridded
