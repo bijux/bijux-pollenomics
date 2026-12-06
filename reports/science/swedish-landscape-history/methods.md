@@ -452,6 +452,14 @@ dependencies. The dataset license does not establish rights to underlying
 pollen inputs. The command prints JSON to standard output and does not modify
 retained maps, reports or source files.
 
+Add `--source-literals` to include the original workbook cell text alongside
+the existing numeric values for both means and standard errors. The inspector
+checks that each literal converts to its selected numeric value and rechecks
+both workbook hashes. For example, the 0–100 BP summergreen-tree mean is stored
+as `0.68131799999999998`, while its binary64 value is printed as `0.681318`.
+The literal records source representation; it does not add measurement
+precision or change the default output.
+
 The retained Swedish fieldwork synthesis counts SEAD chronology features under
 a closed numeric overlap rule. An opt-in sensitivity joins those exact legacy
 feature IDs to the bounded SEAD chronology policy and separates eligible

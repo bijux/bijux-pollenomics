@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#809](https://github.com/bijux/bijux-pollenomics/pull/809) — LandClim workbook source literals
+
+Expose original workbook cell text alongside the existing cell-lineage values on request.
+
 ### [#808](https://github.com/bijux/bijux-pollenomics/pull/808) — Abborrtjärnen panel support
 
 Retain source-bound panel, window and labeled leave-one-out sensitivity evidence.
