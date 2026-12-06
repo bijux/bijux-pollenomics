@@ -1,0 +1,6 @@
+{
+  "historical_report_sha256": "8ccd776179ab48e1cd5258086046ed0cf58281482aecd83595800c83275790dd",
+  "case": "ABB native point-age window [0,100) calibrated BP",
+  "comparison": "Compare five overlapping single-factor radius or wind cases against the retained static-basin report using cover and counting covariance only. Require identical native panel counts and full pollen denominator; absolute tolerance 1e-10. Do not compare source-derived PPE variance or claim historical execution replay.",
+  "interactions": "For each nonbaseline radius and wind, calculate cover(r,w)-cover(r,3)-cover(98,w)+cover(98,3), in percentage points. These are deterministic scenario contrasts, not probabilities or uncertainty bounds."
+}
