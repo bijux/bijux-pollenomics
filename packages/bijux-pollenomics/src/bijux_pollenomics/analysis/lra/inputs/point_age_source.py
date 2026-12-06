@@ -1,0 +1,182 @@
+"""Bind a point-age REVEALS request to its retained native Neotoma rows."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+from ....core.filesystem import BoundedInputTree
+from ..engine.errors import LRARefusal
+
+_MAX_SOURCE_BYTES = 32 * 1024 * 1024
+_AGE_TYPES = {
+    "calendar_bp": "Calendar years BP",
+    "calibrated_bp": "Calibrated radiocarbon years BP",
+}
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate source key")
+        result[key] = value
+    return result
+
+
+def validate_point_source(payload: dict[str, Any], root: Path) -> None:
+    """Check selected owners, point ages, literal taxon counts and full NISP.
+
+    This authenticates correspondence to retained bytes, not original acquisition,
+    chronology uncertainty, parameter applicability or use rights.
+    """
+    sample = payload["regional"]["samples"][0]
+    source = sample.get("native_source")
+    if payload["data_kind"] == "synthetic":
+        if source is not None:
+            raise LRARefusal(
+                "invalid_point_source",
+                "Synthetic requests cannot declare native source rows",
+            )
+        return
+    if source is None or len(payload["regional"]["samples"]) != 1:
+        raise LRARefusal(
+            "invalid_point_source", "One native pooled source declaration is required"
+        )
+    try:
+        ref = next(
+            ref
+            for ref in payload["evidence"]
+            if ref["evidence_id"] == sample["raw_evidence_id"]
+        )
+        if ref["role"] != "raw_snapshot":
+            raise ValueError("raw source role differs")
+        path = root / ref["path"]
+        with BoundedInputTree(
+            path.parent, max_bytes=_MAX_SOURCE_BYTES, max_files=1, selected=path.name
+        ) as tree:
+            tree.validate()
+            raw = tree.read(path, max_bytes=_MAX_SOURCE_BYTES)
+            tree.validate()
+        if hashlib.sha256(raw).hexdigest() != ref["sha256"]:
+            raise ValueError("native bytes differ")
+        document = json.loads(raw, object_pairs_hook=_unique)
+        matches = [
+            row["site"]
+            for row in document["rows"]
+            if row["site"]["dataset"]["datasetid"] == source["dataset_id"]
+        ]
+        if len(matches) != 1:
+            raise ValueError("dataset identity is not unique")
+        site = matches[0]
+        unit = site["collectionunit"]
+        if (
+            str(site["siteid"]) != sample["site_id"]
+            or unit["collectionunitid"] != source["collection_unit_id"]
+        ):
+            raise ValueError("site or collection unit differs")
+        if unit["dataset"]["datasetid"] != source["dataset_id"]:
+            raise ValueError("collection unit dataset differs")
+        chronologies = [
+            row["chronology"]
+            for row in unit["chronologies"]
+            if row["chronology"]["chronologyid"] == source["chronology_id"]
+        ]
+        if (
+            len(chronologies) != 1
+            or chronologies[0]["chronology"]["modelagetype"]
+            != _AGE_TYPES[sample["age_type"]]
+        ):
+            raise ValueError("collection unit chronology differs")
+        rows = unit["dataset"]["samples"]
+        if len(source["taxon_ids"]) != len(payload["taxa"]) or len(
+            source["sample_ids"]
+        ) != len(sample["age_points_bp"]):
+            raise ValueError("native axes differ")
+        window = next(
+            row
+            for row in payload["temporal_matching"]["bins"]
+            if row["bin_id"] == sample["bin_id"]
+        )
+        eligible = []
+        seen = set()
+        for owner in rows:
+            native_id = owner["sampleid"]
+            if (
+                isinstance(native_id, bool)
+                or not isinstance(native_id, int)
+                or native_id in seen
+            ):
+                raise ValueError("native sample identities are invalid or duplicated")
+            seen.add(native_id)
+            ages = [
+                age
+                for age in owner["ages"]
+                if age["chronologyid"] == source["chronology_id"]
+            ]
+            if len(ages) != 1 or ages[0]["agetype"] != _AGE_TYPES[sample["age_type"]]:
+                raise ValueError("point-window cohort has an unknown chronology")
+            point = ages[0]["age"]
+            if (
+                isinstance(point, bool)
+                or not isinstance(point, (int, float))
+                or not math.isfinite(point)
+            ):
+                raise ValueError("point-window cohort has an invalid age")
+            if window["younger_bp"] <= point < window["older_bp"]:
+                eligible.append(native_id)
+        if set(eligible) != set(source["sample_ids"]):
+            raise ValueError("native point-window membership differs")
+        counts = [0] * len(payload["taxa"])
+        full_nisp = 0
+        for sample_id, point in zip(
+            source["sample_ids"], sample["age_points_bp"], strict=True
+        ):
+            owners = [row for row in rows if row["sampleid"] == sample_id]
+            if len(owners) != 1:
+                raise ValueError("native sample identity is not unique")
+            owner = owners[0]
+            ages = [
+                age
+                for age in owner["ages"]
+                if age["chronologyid"] == source["chronology_id"]
+            ]
+            if (
+                len(ages) != 1
+                or ages[0]["age"] != point
+                or ages[0]["agetype"] != _AGE_TYPES[sample["age_type"]]
+                or ages[0].get("ageyounger") is not None
+                or ages[0].get("ageolder") is not None
+            ):
+                raise ValueError("point age or missing bounds differ")
+            pollen = [
+                cell
+                for cell in owner["datum"]
+                if cell["element"] == "pollen" and cell["units"] == "NISP"
+            ]
+            for cell in pollen:
+                value = cell["value"]
+                if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                    raise ValueError("invalid native pollen count")
+                full_nisp += value
+            for index, (taxon_id, label) in enumerate(
+                zip(source["taxon_ids"], payload["taxa"], strict=True)
+            ):
+                cells = [cell for cell in pollen if cell["taxonid"] == taxon_id]
+                if len(cells) != 1 or cells[0]["variablename"] != label:
+                    raise ValueError("literal taxon cell missing or ambiguous")
+                counts[index] += cells[0]["value"]
+        if counts != sample["counts"] or full_nisp != source["full_pollen_nisp"]:
+            raise ValueError("native counts or full pollen denominator differ")
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        OverflowError,
+        StopIteration,
+    ) as exc:
+        raise LRARefusal("invalid_point_source", str(exc)) from exc

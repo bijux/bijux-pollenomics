@@ -1,0 +1,264 @@
+"""Point chronology must not be presented as a source interval."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
+from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
+from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
+from bijux_pollenomics.reporting.lra_products.contracts import LRAPresentationRefusal
+from bijux_pollenomics.reporting.lra_products.workflow import render_lra_report
+
+from ..support import request_fixture
+
+
+def point_request(root: Path) -> dict[str, Any]:
+    request = request_fixture(root)
+    request["schema_version"] = "lra-point-reveals-request.v1"
+    sample = request["regional"]["samples"][0]
+    del sample["age_support_bp"]
+    sample["age_points_bp"] = [5410, 5590]
+    sample["age_bounds_status"] = "not_reported"
+    return request
+
+
+def test_point_request_reaches_product_reader_without_invented_intervals(
+    tmp_path: Path,
+) -> None:
+    request = point_request(tmp_path)
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    verified = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    manifest = verified.manifest()
+    assert (
+        manifest["units"]["age_support"]
+        == "typed BP point estimates; bounds not reported; present=1950 CE"
+    )
+    assert manifest["scientific_acceptance"] == "not_evaluated"
+    assert (
+        manifest["chronology_posture"]
+        == "conditional_point_membership_bounds_not_reported"
+    )
+    saved = json.loads((product.directory / "request.json").read_text())
+    sample = saved["regional"]["samples"][0]
+    assert sample["age_points_bp"] == [5410, 5590]
+    assert sample["age_bounds_status"] == "not_reported"
+    assert "age_support_bp" not in sample
+
+    geometry = tmp_path / "geometry.json"
+    geometry.write_text("{}")
+    with pytest.raises(LRAPresentationRefusal) as error:
+        render_lra_report(
+            product.directory,
+            expected_manifest_sha256=product.manifest_sha256,
+            geometry_path=geometry,
+            expected_geometry_sha256=hashlib.sha256(geometry.read_bytes()).hexdigest(),
+            destination=tmp_path / "presentation",
+        )
+    assert error.value.reason_code == "invalid_lra_presentation"
+    assert not (tmp_path / "presentation").exists()
+
+
+@pytest.mark.parametrize("points", [[5399], [5600], [5601], [], [float("nan")]])
+def test_point_request_refuses_missing_invalid_or_outside_bin(
+    tmp_path: Path, points: list[float]
+) -> None:
+    request = point_request(tmp_path)
+    request["regional"]["samples"][0]["age_points_bp"] = points
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
+def test_point_request_cannot_claim_observed_bounds(tmp_path: Path) -> None:
+    request = point_request(tmp_path)
+    request["regional"]["samples"][0]["age_support_bp"] = [[5410, 5410]]
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
+def test_point_request_cannot_be_used_as_paired_uncertainty_support(
+    tmp_path: Path,
+) -> None:
+    request = point_request(tmp_path)
+    request["operation"] = "lra"
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
+def source_request(root: Path) -> dict[str, Any]:
+    request = point_request(root)
+    request["data_kind"] = "source_observations"
+    request["regional"]["samples"][0]["site_id"] = "7"
+    request["regional"]["samples"][0]["age_type"] = "calibrated_bp"
+    request["regional"]["samples"][0]["counts"] = [60, 40]
+    request["regional"]["samples"][0]["native_source"] = {
+        "provider": "neotoma",
+        "dataset_id": 9,
+        "collection_unit_id": 8,
+        "chronology_id": 10,
+        "sample_ids": [11, 12],
+        "taxon_ids": [1, 2],
+        "full_pollen_nisp": 120,
+    }
+    rows = []
+    for identity, age, counts in [(11, 5410, [30, 20]), (12, 5590, [30, 20])]:
+        rows.append(
+            {
+                "sampleid": identity,
+                "ages": [
+                    {
+                        "chronologyid": 10,
+                        "age": age,
+                        "agetype": "Calibrated radiocarbon years BP",
+                        "ageyounger": None,
+                        "ageolder": None,
+                    }
+                ],
+                "datum": [
+                    {
+                        "taxonid": taxon,
+                        "variablename": name,
+                        "element": "pollen",
+                        "units": "NISP",
+                        "value": count,
+                    }
+                    for taxon, name, count in [
+                        (1, "Alnus", counts[0]),
+                        (2, "Betula", counts[1]),
+                        (3, "Other", 10),
+                    ]
+                ],
+            }
+        )
+    source = {
+        "rows": [
+            {
+                "site": {
+                    "siteid": 7,
+                    "dataset": {"datasetid": 9},
+                    "collectionunit": {
+                        "collectionunitid": 8,
+                        "chronologies": [
+                            {
+                                "chronology": {
+                                    "chronologyid": 10,
+                                    "chronology": {
+                                        "modelagetype": "Calibrated radiocarbon years BP"
+                                    },
+                                }
+                            }
+                        ],
+                        "dataset": {"datasetid": 9, "samples": rows},
+                    },
+                }
+            }
+        ]
+    }
+    raw = json.dumps(source).encode()
+    (root / "raw_snapshot.txt").write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    return request
+
+
+def test_source_point_membership_binds_native_ages_counts_and_denominator(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    assert validate_request(request, input_root=tmp_path).payload() == request
+    sample = request["regional"]["samples"][0]
+    sample["age_points_bp"][0] = 5411
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
+def test_native_product_distinguishes_pooled_row_from_source_owners(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "native-product"
+    )
+    manifest = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert manifest["included_sample_count"] == 1
+    assert manifest["native_source_sample_count"] == 2
+    assert manifest["native_full_pollen_nisp"] == 120
+
+
+def test_native_window_cannot_silently_omit_an_eligible_sample(tmp_path: Path) -> None:
+    request = source_request(tmp_path)
+    sample = request["regional"]["samples"][0]
+    sample["age_points_bp"] = [5410]
+    sample["counts"] = [30, 20]
+    sample["native_source"]["sample_ids"] = [11]
+    sample["native_source"]["full_pollen_nisp"] = 60
+    with pytest.raises(LRARefusal) as error:
+        validate_request(request, input_root=tmp_path)
+    assert error.value.reason_code == "invalid_point_source"
+
+
+@pytest.mark.parametrize("change", ["counts", "full_denominator", "unknown_source"])
+def test_source_point_membership_refuses_unbound_claims(
+    tmp_path: Path, change: str
+) -> None:
+    request = source_request(tmp_path)
+    sample = request["regional"]["samples"][0]
+    if change == "counts":
+        sample["counts"] = [61, 40]
+    elif change == "full_denominator":
+        sample["native_source"]["full_pollen_nisp"] = 100
+    else:
+        del sample["native_source"]
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "reported_bounds",
+        "missing_taxon",
+        "wrong_chronology",
+        "wrong_inner_dataset",
+        "wrong_chronology_model",
+        "unrepresentable_age",
+    ],
+)
+def test_rehashed_native_source_cannot_hide_changed_support(
+    tmp_path: Path, change: str
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    sample = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0]
+    if change == "reported_bounds":
+        sample["ages"][0]["ageyounger"] = 5400
+    elif change == "missing_taxon":
+        sample["datum"] = [row for row in sample["datum"] if row["taxonid"] != 2]
+    elif change == "wrong_chronology":
+        sample["ages"][0]["chronologyid"] = 99
+    elif change == "wrong_inner_dataset":
+        source["rows"][0]["site"]["collectionunit"]["dataset"]["datasetid"] = 99
+    elif change == "unrepresentable_age":
+        sample["ages"][0]["age"] = 10**400
+    else:
+        source["rows"][0]["site"]["collectionunit"]["chronologies"][0]["chronology"][
+            "chronology"
+        ]["modelagetype"] = "Radiocarbon years BP"
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal) as error:
+        validate_request(request, input_root=tmp_path)
+    assert error.value.reason_code == "invalid_point_source"

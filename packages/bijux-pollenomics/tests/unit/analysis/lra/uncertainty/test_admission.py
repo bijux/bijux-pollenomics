@@ -8,6 +8,7 @@ from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.uncertainty.admission import admit, revalidate
 from bijux_pollenomics.analysis.lra.uncertainty.contracts import JointLRAPlan
 
+from ..inputs.test_point_age_request import point_request
 from .test_contracts import fixture, update_base
 
 
@@ -58,3 +59,11 @@ def test_reread_detects_late_evidence_change(tmp_path: Path) -> None:
     (tmp_path / "law.txt").write_text("late")
     with pytest.raises(LRARefusal, match="law.txt"):
         revalidate(a, tmp_path)
+
+
+def test_point_age_product_cannot_enter_joint_uncertainty(tmp_path: Path) -> None:
+    _, plan = fixture(tmp_path)
+    base = point_request(tmp_path)
+    update_base(tmp_path, base, plan)
+    with pytest.raises(LRARefusal, match="paired/series"):
+        admit(JointLRAPlan.from_dict(plan), tmp_path)

@@ -16,7 +16,26 @@ def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
         if payload["schema_version"] == "lra-regional-draw-love-request.v1"
         else {"regional_cover": "percent"}
     )
+    native = (
+        payload["regional"]["samples"][0].get("native_source")
+        if payload["schema_version"] == "lra-point-reveals-request.v1"
+        else None
+    )
     return {
+        **(
+            {
+                "native_source_sample_count": len(native["sample_ids"]),
+                "native_full_pollen_nisp": native["full_pollen_nisp"],
+                "native_selection": "all native samples with selected point age in the declared half-open bin",
+            }
+            if native is not None
+            else {}
+        ),
+        **(
+            {"chronology_posture": "conditional_point_membership_bounds_not_reported"}
+            if payload["schema_version"] == "lra-point-reveals-request.v1"
+            else {}
+        ),
         **{
             key: payload[key]
             for key in (
@@ -42,7 +61,11 @@ def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
             **regional_units,
             "local_cover": "fraction",
             "distance": "metre",
-            "age_support": "typed BP intervals; present=1950 CE",
+            "age_support": (
+                "typed BP point estimates; bounds not reported; present=1950 CE"
+                if payload["schema_version"] == "lra-point-reveals-request.v1"
+                else "typed BP intervals; present=1950 CE"
+            ),
         },
     }
 

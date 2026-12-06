@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#794](https://github.com/bijux/bijux-pollenomics/pull/794) — Native pollen point-age support
+
+Bind point-age REVEALS requests to native pollen records and refuse mismatched inputs.
+
 ### [#793](https://github.com/bijux/bijux-pollenomics/pull/793) — Paired LandClim source evidence
 
 Trace the matched southern land-cover contrasts to their source cells and quality records.
