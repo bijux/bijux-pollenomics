@@ -1,11 +1,10 @@
 """Keep the current diagnostic screen tied to the original cohort."""
 
-from copy import deepcopy
 import hashlib
 import json
+from copy import deepcopy
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion import solsoe_source_lineage as owner
 
 

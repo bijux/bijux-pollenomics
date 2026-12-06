@@ -1,7 +1,6 @@
 """The local Solsø ledger retains separate source owners and refusals."""
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.solsoe_local_ledger import build_rows
 
 
