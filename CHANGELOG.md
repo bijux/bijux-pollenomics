@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#824](https://github.com/bijux/bijux-pollenomics/pull/824) — Neotoma chronology source support
+
+Separate native depth checks and retain a source-to-map chronology witness.
+
 ### [#823](https://github.com/bijux/bijux-pollenomics/pull/823) — Checked spatial forward comparison
 
 Document aggregate parity for the retained conditional spatial profile.
