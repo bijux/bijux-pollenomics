@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#816](https://github.com/bijux/bijux-pollenomics/pull/816) — Swedish conditional REVEALS status
+
+Link the separate point-age cases from the country evidence reader.
+
 ### [#815](https://github.com/bijux/bijux-pollenomics/pull/815) — Published-window output provenance
 
 Trace the retained correspondence gaps and standard-error token changes.
