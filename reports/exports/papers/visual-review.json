@@ -3,7 +3,7 @@
   "input_receipt_sha256": "62223aa9b20201055f54eab0015c5ede33affcb99db9b96c6159ddbfb5d51268",
   "inventory_sha256": "7fbbe7b2bcc8a2f8c4a9c7da9830fd145ae3f16bd7e2a60acb13d834614c0447",
   "overall_status": "layout_pass",
-  "page_count": 55,
+  "page_count": 56,
   "paper_count": 9,
   "papers": [
     {
@@ -232,147 +232,172 @@
     },
     {
       "all_fonts_embedded": true,
-      "embedded_font_count": 9,
+      "embedded_font_count": 11,
       "fonts": [
         {
+          "name": "ZNOIMV+STIXTwoText-Regular-Identity-H",
           "embedded": true,
-          "name": "NHKUCT+STIXTwoText-Regular-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "HBXMIV+Menlo-Regular",
           "embedded": true,
-          "name": "LGEHBC+Menlo-Regular",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "FGAALE+STIXTwoText-Bold-Identity-H",
           "embedded": true,
-          "name": "WSIFHN+STIXTwoText-Bold-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "MWHLAB+STIXTwoText-Italic-Identity-H",
           "embedded": true,
-          "name": "HROAID+STIXTwoText-Italic-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "TUMCEV+ArialMT",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "[none]",
+          "embedded": true,
           "subset": false,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "SGMGKO+ArialMT",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "[none]",
+          "embedded": true,
           "subset": false,
           "unicode_map": true
         },
         {
+          "name": "IDJXRV+ArialMT",
           "embedded": true,
-          "name": "CJSQVU+ArialMT",
+          "subset": true,
+          "unicode_map": true
+        },
+        {
+          "name": "ITQCUR+CMMI6",
+          "embedded": true,
+          "subset": true,
+          "unicode_map": false
+        },
+        {
+          "name": "XICRSB+CMSY6",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         }
       ],
       "input_pdf": "love-optimized-local-inference.pdf",
-      "input_pdf_sha256": "2704fbc853565deed64239eb7c3564c9bf79f49852a5b4b229f2d0bacfbad6bd",
-      "input_receipt_sha256": "62223aa9b20201055f54eab0015c5ede33affcb99db9b96c6159ddbfb5d51268",
+      "input_pdf_sha256": "d6834e12edb217ec325d1a5d82deb40def918083191c60ef3689b10899c1c0d2",
+      "input_receipt_sha256": "93011080e3739bbeea117445ebb87f3f4d77d4f106e35b778f713424408fed51",
       "missing_character_warnings": [],
       "overfull_warnings": [],
-      "page_count": 5,
-      "page_evidence_sha256": "f6958e4bca169c4184ac8da44432b209bd465012d4c40d47a49e20b870c05fd0",
+      "page_count": 6,
+      "page_evidence_sha256": "cc2c7fe4dde1be6b47424098fb61789e787761bd52034f0bb102448e71bc5584",
       "pages": [
         {
-          "height_pt": 841.89,
-          "image": "page-01.png",
-          "nonempty_word_count": 428,
-          "observation": "Full2024citation/source hash, eight-pond boundary and all method/evaluation flowchart nodes legible.",
           "page": 1,
+          "image": "page-1.png",
+          "png_sha256": "bb870721a2ceeb323531dce9cf9d97a80aac4015d7e4225979e97460091ceab2",
+          "text_sha256": "8c3ab3cf815465153e998b0c151c19950a2e74f96a3988e09981b9c1d1cb6a72",
+          "nonempty_word_count": 428,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "3764e3fd7eb188105267ac56392ad1e822b91678ea81240b26494b6ad2d64fc8",
           "source_footer_visible": true,
-          "text_sha256": "f0f01e8952860aeba1bc367473d94325d1b58428861f1fc39efbd3e26a5c15fa",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Paper identity, modeled scope and method flowchart."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-02.png",
-          "nonempty_word_count": 668,
-          "observation": "100draw simulations,30parameter cells and later Betula value above1 readable; latter remains explicitly not physical vegetation cover.",
           "page": 2,
+          "image": "page-2.png",
+          "png_sha256": "4d0a789a660a2b76279c2af47e12ecb79f31888ed4b43fa9838cfc05bdbced05",
+          "text_sha256": "54cf7335c193d1305c281e7f4e2868f2376c2ea1fd8407810be9555dfff4ddaf",
+          "nonempty_word_count": 709,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "54537ac9333d855927b237f2ff4b488d2cdd0879a3e8a9e010d17f0b119bd32a",
           "source_footer_visible": true,
-          "text_sha256": "4d0af2d2cab90096ce07579be711f75bcd8a8b3d68ab002a18ab135f1dabab13",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Source fixture, signed and conditioned findings."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-03.png",
-          "nonempty_word_count": 458,
-          "observation": "All four correspondence/platform/draw-comparison table rows legible; exact numerical exponents and negative scopes fit.",
           "page": 3,
+          "image": "page-3.png",
+          "png_sha256": "d4b654fc728457aee4c444d6cab691dcad95d0b292e92e5a638258c0c48ce3b0",
+          "text_sha256": "454baa3e840b9853276e798c13de094185e45ee1880461b72b4cb3a5e35cba5d",
+          "nonempty_word_count": 317,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "61ae1a48f59d3ac998414c63293e6d5e5d89d39ad291e98a8bc68a343dd16a8e",
           "source_footer_visible": true,
-          "text_sha256": "0af674fb79a574b60d160af50edd83f30b29db8864fc1bee74d922b248d00921",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Copyable-source link and opening recipe."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-04.png",
-          "nonempty_word_count": 450,
-          "observation": "Fifth ring-support row,2026versus2024source distinction, reproduction command and unsent review questions readable; verification block begins intact.",
           "page": 4,
+          "image": "page-4.png",
+          "png_sha256": "d5470257290b57f8fb22d85c45948e711d5ba1f7198268d652e2a34bdea8b832",
+          "text_sha256": "49a4a6cdac978421928862bcdaf4ec59a734209438ca845c229fc2c7d62f9f3e",
+          "nonempty_word_count": 427,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "8a2010db50b1cedb6c1c8d6f36245e0f3c12d4e2a9c0f97fe4c8e297bc16fa60",
           "source_footer_visible": true,
-          "text_sha256": "278fcd3d6d3a7763bde7f1aa04ad414554acf61a1aa76beb2a26781c11af7981",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Remaining recipe and original paper results."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-05.png",
-          "nonempty_word_count": 179,
-          "observation": "Remaining verification fields preserve unavailable originalFigure2 inputs and30/30versus9/10denominators; links/footer clear.",
           "page": 5,
+          "image": "page-5.png",
+          "png_sha256": "40618f3c8a36c8a59f46824531aef0735d9a537448cf99f64ebd2df1cf28e86e",
+          "text_sha256": "d48d0246fe7d61dce0236b5c4a07fcd73627c4c46b1c4683b750987132b6c68b",
+          "nonempty_word_count": 471,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "4962e7a2f8945989b797b1694ab8e312bbfec53b9d9119d070b34d5ade324112",
           "source_footer_visible": true,
-          "text_sha256": "f91b6caa99f930dd3a3b9dfe852c31b8c1da5f20d24a7e7800afd0472c86fa43",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Comparison results and model limitations."
+        },
+        {
+          "page": 6,
+          "image": "page-6.png",
+          "png_sha256": "db1a0e1f4a0a39ddde6a1ac14105278e6dd79b3d9362ef222147889492b1380c",
+          "text_sha256": "76fb67007a2662944e307ce2d5a3288fbee58cf7b8cfbd516f6d43111f2f43ee",
+          "nonempty_word_count": 321,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
+          "physical_page_bounds_pass": true,
+          "source_footer_visible": true,
+          "visual_status": "readable",
+          "observation": "Scientific verification limits and source footer."
         }
       ],
       "paper_id": "love-optimized-local-inference",
       "primary_source_url_annotated": true,
       "replacement_characters": 0,
       "repository_revision_in_annotations": true,
-      "review_scope": "All actual page images inspected by the model, with native text/fonts/annotations/Unicode/physical bounds evidence. No human comprehension, independent scientific endorsement, accessibility certification or release admission.",
+      "review_scope": "All six page images independently inspected, with native text, font, annotation and physical-bounds evidence. PDF code lines wrap; the pinned Markdown source link supplies the copyable recipe. One embedded math font lacks a Unicode map. No human comprehension, scientific acceptance or accessibility certification.",
       "review_status": "layout_pass",
       "source_hash_and_citation_year_on_page_one": true,
       "source_path_in_each_page_footer": true,
-      "source_revision": "f02670c3e123effe1a277b3de422247e575d0ded",
-      "source_sha256": "51086eeb97b54eeb342e4826bc90da9d6fb349164c304567afeffe8fab4134a7"
+      "source_revision": "95a6200a473dddbeb4158c17e7d159c079c0d23a",
+      "source_sha256": "be0650eed38390a7589000a6846acd8146a0a2b8c74f9854305162ae461782c9"
     },
     {
       "all_fonts_embedded": true,
