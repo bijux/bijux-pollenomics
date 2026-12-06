@@ -14,6 +14,8 @@ from jsonschema import Draft202012Validator
 
 from ....core.filesystem import BoundedInputTree, read_regular_file
 from ..engine.errors import LRARefusal
+from .point_age_schema import POINT_REVEALS_SCHEMA
+from .point_age_source import validate_point_source
 from .schema import REQUEST_SCHEMA
 
 
@@ -155,7 +157,7 @@ def _pollen(payload: dict[str, Any], roles: dict[str, str]) -> None:
                 or not 0 < sum(int(count) for count in row["counts"]) <= 2**53
             ):
                 _refuse("invalid_count_denominator", row["sample_id"])
-            if any(younger > older for younger, older in row["age_support_bp"]):
+            if any(younger > older for younger, older in row.get("age_support_bp", [])):
                 _refuse("reversed_age_interval", row["sample_id"])
             key = row["coordinate"]
             if isinstance(key, int) and int(float(key)) != key:
@@ -211,6 +213,13 @@ def _temporal_and_denominators(payload: dict[str, Any], roles: dict[str, str]) -
         )
     for row in samples:
         bounds = bins[row["bin_id"]]
+        if "age_points_bp" in row:
+            if any(
+                point < bounds["younger_bp"] or point >= bounds["older_bp"]
+                for point in row["age_points_bp"]
+            ):
+                _refuse("sample_outside_declared_bin", row["sample_id"])
+            continue
         if any(
             younger < bounds["younger_bp"] or older > bounds["older_bp"]
             for younger, older in row["age_support_bp"]
@@ -281,8 +290,13 @@ def validate_request(
         raise LRARefusal(
             "invalid_lra_json", "Request must contain finite JSON values"
         ) from exc
+    schema = (
+        POINT_REVEALS_SCHEMA
+        if copy.get("schema_version") == "lra-point-reveals-request.v1"
+        else REQUEST_SCHEMA
+    )
     errors = sorted(
-        Draft202012Validator(REQUEST_SCHEMA).iter_errors(copy),
+        Draft202012Validator(schema).iter_errors(copy),
         key=lambda error: str(error.path),
     )
     if errors:
@@ -307,6 +321,8 @@ def validate_request(
     roles = _evidence(copy, input_root.resolve())
     _pollen(copy, roles)
     _temporal_and_denominators(copy, roles)
+    if schema is POINT_REVEALS_SCHEMA:
+        validate_point_source(copy, input_root.resolve())
     parameters = [row["taxon"] for row in copy["parameters"]]
     if len(parameters) != len(set(parameters)) or set(parameters) != set(copy["taxa"]):
         _refuse(
