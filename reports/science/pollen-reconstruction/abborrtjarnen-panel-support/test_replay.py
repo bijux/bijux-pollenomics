@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -34,6 +35,65 @@ def test_changed_window_evidence_is_refused(copied_reader: ModuleType) -> None:
     path = copied_reader.HERE / "windows.json"
     path.write_text(path.read_text() + " ")
     with pytest.raises(ValueError, match="ABB panel evidence changed"):
+        copied_reader.verify(INPUT_ROOT)
+
+
+def test_rehashed_heldout_score_change_is_refused(
+    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = copied_reader.HERE / "heldout-scores.json"
+    data = json.loads(path.read_text())
+    data["folds"][0]["metrics"]["forward"]["hellinger"] += 0.1
+    raw = json.dumps(data).encode()
+    path.write_bytes(raw)
+    monkeypatch.setattr(
+        copied_reader, "HELDOUT_SCORES_SHA", hashlib.sha256(raw).hexdigest()
+    )
+    with pytest.raises(ValueError, match="held-out score differs"):
+        copied_reader.verify(INPUT_ROOT)
+
+
+def test_rehashed_fold_leakage_is_refused(
+    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = copied_reader.HERE / "heldout-predictions.json"
+    predictions = json.loads(path.read_text())
+    predictions["folds"][0]["train"] = [predictions["folds"][0]["target"]]
+    raw = json.dumps(predictions).encode()
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    monkeypatch.setattr(copied_reader, "HELDOUT_PREDICTIONS_SHA", digest)
+    scores_path = copied_reader.HERE / "heldout-scores.json"
+    scores = json.loads(scores_path.read_text())
+    scores["predictions_sha256"] = digest
+    scores_raw = json.dumps(scores).encode()
+    scores_path.write_bytes(scores_raw)
+    monkeypatch.setattr(
+        copied_reader, "HELDOUT_SCORES_SHA", hashlib.sha256(scores_raw).hexdigest()
+    )
+    with pytest.raises(ValueError, match="held-out fold membership differs"):
+        copied_reader.verify(INPUT_ROOT)
+
+
+def test_rehashed_prediction_axis_is_refused(
+    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = copied_reader.HERE / "heldout-predictions.json"
+    predictions = json.loads(path.read_text())
+    predictions["folds"][0]["forward"] = [predictions["folds"][0]["forward"][0]]
+    raw = json.dumps(predictions).encode()
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    monkeypatch.setattr(copied_reader, "HELDOUT_PREDICTIONS_SHA", digest)
+    scores_path = copied_reader.HERE / "heldout-scores.json"
+    scores = json.loads(scores_path.read_text())
+    scores["predictions_sha256"] = digest
+    scores_raw = json.dumps(scores).encode()
+    scores_path.write_bytes(scores_raw)
+    monkeypatch.setattr(
+        copied_reader, "HELDOUT_SCORES_SHA", hashlib.sha256(scores_raw).hexdigest()
+    )
+    with pytest.raises(ValueError, match="held-out prediction differs"):
         copied_reader.verify(INPUT_ROOT)
 
 

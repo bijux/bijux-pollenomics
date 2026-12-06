@@ -8,6 +8,7 @@ import csv
 from decimal import Decimal, localcontext
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,17 @@ import numpy as np
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
+from bijux_pollenomics.analysis.lra_validation.metrics import (
+    hellinger_distance,
+    score_pollen,
+)
+from bijux_pollenomics_lra.reconstruction.checked_two_taxon_forward import (
+    checked_two_taxon_forward,
+)
 from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     fixed_site_cover_covariance,
 )
+from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 HERE = Path(__file__).resolve().parent
 PROTOCOL_SHA = "79af5e7a8b58df8affc2204192b57590e562cec145de878ad6c75c819738255b"
@@ -28,6 +37,13 @@ LOO_SHA = "71f77e2c15f9fc4254702ada6029a76a74041d6ff24f0cc1fbb41df9caff15a1"
 TWO_PRODUCT = "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product"
 TWO_MANIFEST = "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12"
 FIVE_MANIFEST = "bc512d66f5b28897d7b81ec0c92026722de464dc2e6e06241d07cf58169dc478"
+HELDOUT_PROTOCOL_SHA = (
+    "0e9ec734339d7b8278988cb8921d28cb613c18934b8be08e5b81a2e2d569018c"
+)
+HELDOUT_PREDICTIONS_SHA = (
+    "bdf3e799567d3ff16e5d1b133cf14eee78279ff1755600e78ee2d65486fbe0b5"
+)
+HELDOUT_SCORES_SHA = "f30d74f406612ca9fefa060afde3c4354ae01e2a9fdd1a1975f1a5295417a1f9"
 
 
 def _read_bound(name: str, expected: str) -> Any:
@@ -118,6 +134,147 @@ def _refusal(request: dict[str, Any], root: Path, expected: str) -> None:
             return
         raise ValueError("Unexpected host refusal") from error
     raise ValueError("Host accepted a rejected source selection")
+
+
+def _heldout_check(
+    windows: dict[int, list[dict[str, Any]]],
+    edges: list[int],
+    factors: dict[str, Decimal],
+    ppes: dict[str, Decimal],
+    saved_loo: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Recheck exposed ABB folds without calling their tie vegetation validation."""
+    protocol = _read_bound("heldout-protocol.json", HELDOUT_PROTOCOL_SHA)
+    predictions = _read_bound("heldout-predictions.json", HELDOUT_PREDICTIONS_SHA)
+    scores = _read_bound("heldout-scores.json", HELDOUT_SCORES_SHA)
+    names = ["Betula", "Pinus sylvestris"]
+    if (
+        protocol["panel"] != names
+        or protocol["source_sha256"]
+        != "d96046c88b497ba07082120e446fecacad0d9b5533d8960bdbc03811976ea435"
+        or protocol["product_manifest_sha256"] != TWO_MANIFEST
+        or protocol["fold_ledger_sha256"] != LOO_SHA
+        or protocol["dataset"] != 19913
+        or protocol["chronology"] != 11516
+        or protocol["tolerance"] != 1e-12
+        or predictions["protocol_sha256"] != HELDOUT_PROTOCOL_SHA
+        or scores["predictions_sha256"] != HELDOUT_PREDICTIONS_SHA
+    ):
+        raise ValueError("ABB held-out protocol or identities differ")
+    predicted_rows = predictions["folds"]
+    score_rows = scores["folds"]
+    if len(predicted_rows) != 105 or len(score_rows) != 105:
+        raise ValueError("ABB held-out case count differs")
+    refusals = [item for item in saved_loo if "status" in item]
+    if predictions["refusals"] != refusals or scores["refusals"] != refusals:
+        raise ValueError("ABB held-out singleton refusal differs")
+    coefficients = [float(factors[name]) for name in names]
+    productivity = [float(ppes[name]) for name in names]
+    position = 0
+    max_gap = 0.0
+    for index, rows in windows.items():
+        if len(rows) < 2:
+            continue
+        for target in rows:
+            kept = [row for row in rows if row["sample_id"] != target["sample_id"]]
+            counts = [sum(row["counts"][name] for row in kept) for name in names]
+            observed = [target["counts"][name] for name in names]
+            expected = predicted_rows[position]
+            scored = score_rows[position]
+            if (
+                expected["window"] != [edges[index], edges[index + 1]]
+                or expected["train"] != [row["sample_id"] for row in kept]
+                or expected["target"] != target["sample_id"]
+                or expected["train_counts"] != counts
+                or scored["window"] != expected["window"]
+                or scored["train"] != expected["train"]
+                or scored["target"] != expected["target"]
+                or scored["observed_counts"] != observed
+            ):
+                raise ValueError("ABB held-out fold membership differs")
+            cover = (
+                reveals_cover(counts, productivity, coefficients, round_digits=None)
+                / 100
+            ).tolist()
+            forward = checked_two_taxon_forward(
+                cover, [0.0, 0.0], [coefficients], [1.0], productivity
+            ).pollen_fraction.tolist()
+            direct = [value / sum(counts) for value in counts]
+            gap = max(abs(a - b) for a, b in zip(forward, direct, strict=True))
+            if (
+                gap > 1e-12
+                or isinstance(expected["max_gap"], bool)
+                or not isinstance(expected["max_gap"], (int, float))
+                or not math.isfinite(expected["max_gap"])
+                or not math.isclose(expected["max_gap"], gap, rel_tol=0, abs_tol=1e-12)
+                or any(
+                    not isinstance(expected[key], list)
+                    or len(expected[key]) != 2
+                    or any(
+                        isinstance(v, bool)
+                        or not isinstance(v, (int, float))
+                        or not math.isfinite(v)
+                        for v in expected[key]
+                    )
+                    or not np.allclose(expected[key], value, rtol=0, atol=1e-12)
+                    for key, value in (
+                        ("reveals", cover),
+                        ("forward", forward),
+                        ("direct", direct),
+                    )
+                )
+            ):
+                raise ValueError("ABB held-out prediction differs")
+            max_gap = max(max_gap, gap)
+            obs = dict(zip(names, observed, strict=True))
+            obs_fraction = {key: value / sum(observed) for key, value in obs.items()}
+            for name, vector in (("forward", forward), ("direct", direct)):
+                pred = dict(zip(names, vector, strict=True))
+                measured = score_pollen(pred, obs)
+                impossible = any(value and pred[key] == 0 for key, value in obs.items())
+                log_score = (
+                    None
+                    if impossible
+                    else sum(
+                        value * math.log(pred[key])
+                        for key, value in obs.items()
+                        if value
+                    )
+                )
+                actual = {
+                    "hellinger": hellinger_distance(pred, obs_fraction),
+                    "log_likelihood_without_constant": log_score,
+                    "deviance": measured.count_conditioned_deviance,
+                    "zero_probability_conflict": bool(impossible),
+                }
+                held = scored["metrics"][name]
+                if set(held) != set(actual) or any(
+                    (
+                        held[key] is not value
+                        if value is None or isinstance(value, bool)
+                        else not isinstance(held[key], (int, float))
+                        or isinstance(held[key], bool)
+                        or not math.isfinite(held[key])
+                        or not math.isclose(
+                            held[key],
+                            value,
+                            rel_tol=0,
+                            abs_tol=1e-9
+                            if key == "log_likelihood_without_constant"
+                            else 1e-12,
+                        )
+                    )
+                    for key, value in actual.items()
+                ):
+                    raise ValueError("ABB held-out score differs")
+            position += 1
+    if position != 105:
+        raise ValueError("ABB held-out score coverage differs")
+    return {
+        "heldout_scores": position,
+        "heldout_singleton_refusals": len(refusals),
+        "heldout_max_prediction_gap": max_gap,
+    }
 
 
 def verify(input_root: Path) -> dict[str, Any]:
@@ -362,6 +519,7 @@ def verify(input_root: Path) -> dict[str, Any]:
         != "conditional literal-panel comparison; not chronology uncertainty, full vegetation or field accuracy"
     ):
         raise ValueError("Panel comparison summary differs")
+    heldout = _heldout_check(windows, edges, factors_two, ppes, saved_loo)
     return {
         "source_owners": len(source_samples),
         "occupied_windows": sum(bool(rows) for rows in windows.values()),
@@ -375,6 +533,7 @@ def verify(input_root: Path) -> dict[str, Any]:
         "leave_one_out_cases": loo_index - singletons,
         "singleton_refusals": singletons,
         "maximum_subcomposition_gap": largest_gap,
+        **heldout,
     }
 
 

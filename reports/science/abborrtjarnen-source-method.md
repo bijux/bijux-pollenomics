@@ -330,10 +330,30 @@ that presents such a subset as the complete native cohort. The sole owner of
 `[9700,10200)`, sample 173279, cannot be left out while retaining a positive
 denominator.
 
+### A pollen prediction tie on the same support
+
+For those same folds, the separate [protocol](pollen-reconstruction/abborrtjarnen-panel-support/heldout-protocol.json)
+fixes the two-taxon source, coefficients and scoring rules. The retained
+[predictions](pollen-reconstruction/abborrtjarnen-panel-support/heldout-predictions.json)
+were written before the separate [scoring pass](pollen-reconstruction/abborrtjarnen-panel-support/heldout-scores.json).
+The source observations and fold identities had already been exposed by the
+panel analysis; this is not an untouched confirmation cohort.
+
+In each fold, an unrounded REVEALS inverse followed by the checked one-ring
+forward calculation uses the same PPE and deposition factors. It reproduces
+the direct training pollen proportions to within **1.12 × 10⁻¹⁶** in fraction
+units across **105 scored folds**. The resulting Hellinger and count-conditioned
+multinomial log-likelihood scores tie within numerical precision; the log score
+omits the common combinatorial term and uses no pseudocounts. All 105 target
+panels and predictions have positive counts/probabilities. The singleton remains
+one explicit refusal, with no score. This algebraic tie supplies no evidence of
+improved prediction, measured vegetation accuracy or a qualified basin.
+
 The [replay](pollen-reconstruction/abborrtjarnen-panel-support/replay.py)
 re-reads the native source, both host products and the retained ledgers; it
 checks the current fixed-site consumer against independent Decimal closure,
-the native missingness and the host's subset and zero-fill refusals. From a
+the native missingness, the host's subset and zero-fill refusals, and the
+prediction and score calculations above. From a
 complete checkout with the host and LRA packages installed, run:
 
 ```sh
