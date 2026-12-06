@@ -8,9 +8,11 @@ from dataclasses import dataclass
 from decimal import Decimal
 import hashlib
 from io import TextIOWrapper
+import json
 from math import fsum, isclose
 from pathlib import Path
 import sys
+from typing import TypedDict
 from zipfile import ZipFile
 
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
@@ -56,6 +58,19 @@ class SourceEvidence:
 
     rows: tuple[SourceCell, ...]
     changes: dict[str, float]
+
+
+class MedianSummary(TypedDict):
+    """Different summaries over one fixed, paired source cohort."""
+
+    grid_ids: list[str]
+    older_window: str
+    younger_window: str
+    median_change_pp: dict[str, str]
+    weighted_mean_change_pp: dict[str, float]
+    median_rule: str
+    source_archive_sha256: str
+    quality_workbook_sha256: str
 
 
 def _hashes(root: Path) -> dict[Path, str]:
@@ -195,12 +210,65 @@ def build_evidence(repository: Path) -> SourceEvidence:
     return SourceEvidence(tuple(rows), changes)
 
 
+def median_cell_changes(evidence: SourceEvidence) -> MedianSummary:
+    """Summarize the same eight source pairs without area-weighting the median."""
+    pairs = {(row.grid_id, row.window): row for row in evidence.rows}
+    expected = {(grid, window) for grid in GRIDS for _, window, _ in WINDOWS}
+    if (
+        len(evidence.rows) != len(expected)
+        or set(pairs) != expected
+        or any(row.quality != "high" for row in evidence.rows)
+        or any(
+            pairs[grid, "100-350 BP"].weight_km2 <= 0
+            or pairs[grid, "100-350 BP"].weight_km2
+            != pairs[grid, "0-100 BP"].weight_km2
+            for grid in GRIDS
+        )
+    ):
+        raise ValueError("Southern matched source cohort differs")
+    medians: dict[str, str] = {}
+    for name in VARIABLES:
+        changes = [
+            Decimal(pairs[grid, "0-100 BP"].values[name])
+            - Decimal(pairs[grid, "100-350 BP"].values[name])
+            for grid in GRIDS
+        ]
+        if any(not value.is_finite() for value in changes):
+            raise ValueError("Nonfinite source cell change")
+        weighted = fsum(
+            pairs[grid, "100-350 BP"].weight_km2 * float(change)
+            for grid, change in zip(GRIDS, changes, strict=True)
+        ) / fsum(pairs[grid, "100-350 BP"].weight_km2 for grid in GRIDS)
+        if not isclose(weighted, evidence.changes[name], rel_tol=0, abs_tol=1e-12):
+            raise ValueError("Matched weighted change differs")
+        changes.sort()
+        medians[name] = str((changes[3] + changes[4]) / 2)
+    return {
+        "grid_ids": list(GRIDS),
+        "older_window": "100-350 BP",
+        "younger_window": "0-100 BP",
+        "median_change_pp": medians,
+        "weighted_mean_change_pp": evidence.changes,
+        "median_rule": "midpoint of fourth and fifth sorted cell changes; unweighted",
+        "source_archive_sha256": SOURCE_HASHES[ARCHIVE],
+        "quality_workbook_sha256": SOURCE_HASHES[QUALITY],
+    }
+
+
 def main() -> None:
     """Print a compact CSV of source tokens; never overwrite source files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
+    parser.add_argument(
+        "--median-cell-change",
+        action="store_true",
+        help="print a same-cohort unweighted cell median and weighted mean as JSON",
+    )
     args = parser.parse_args()
     result = build_evidence(args.repository)
+    if args.median_cell_change:
+        print(json.dumps(median_cell_changes(result), indent=2, sort_keys=True))
+        return
     denominator = fsum(
         row.weight_km2 for row in result.rows if row.window == "100-350 BP"
     )

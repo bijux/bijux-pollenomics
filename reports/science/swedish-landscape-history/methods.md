@@ -492,6 +492,25 @@ source cell SEs cannot establish uncertainty for the paired aggregate without
 covariance. The no-data and zero-mass exceptions described above remain
 excluded. Full-cell weights do not turn this cohort into a national mean.
 
+For the same eight source-matched cells, an unweighted median of the individual
+younger-minus-older cell changes gives a different summary from the whole-cell
+area-weighted mean. With eight cells, the median is the midpoint of the fourth
+and fifth sorted changes; it is not an area-weighted national change.
+
+| Source measure | Median cell change (percentage points) | Area-weighted mean change (percentage points) |
+| --- | ---: | ---: |
+| Open land | −11.363 | −11.316 |
+| Total cereals | −1.300 | −3.118 |
+| Rye | −0.749 | −3.020 |
+| Non-rye cereal type | +0.106 | −0.098 |
+
+The non-rye sign differs between these estimators, consistent with the four
+decreasing and four increasing cells and the leave-one-out range above. This
+is another sensitivity of the same exposed modeled cells, not independent
+confirmation, a confidence interval or observed crop area. The cereal and rye
+medians are smaller declines in magnitude than their weighted means; their
+estimands should not be interchanged.
+
 With the project dependencies and retained source inputs available, reproduce
 and compare the table from a complete checkout using:
 
@@ -502,6 +521,17 @@ PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
 cmp artifacts/paired-source-cells.csv \
   reports/science/swedish-landscape-history/paired-source-cells.csv
 ```
+
+To print the median and weighted mean as JSON, run the opt-in path separately:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -m bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence \
+  --repository . --median-cell-change
+```
+
+It reuses the archive and quality checks. The original CSV output remains
+available without the flag.
 
 The reader checks the archive and quality-workbook identities, physical cells,
 source tokens and matched aggregate against the existing diagnostic. The
