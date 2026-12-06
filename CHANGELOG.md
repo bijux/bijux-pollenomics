@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#797](https://github.com/bijux/bijux-pollenomics/pull/797) — Published cereal reference contrast
+
+Record the Hellman regional cereal contrast and retain the reviewed paper export.
+
 ### [#796](https://github.com/bijux/bijux-pollenomics/pull/796) — LandClim reviewer evidence
 
 Add a source-bound supplemental packet to the LandClim paper export.
