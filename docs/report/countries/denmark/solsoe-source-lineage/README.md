@@ -1,10 +1,12 @@
 # Solsø pollen cores and published basin metadata
 
 Our source decision is in `reports/science/solsoe-lra-input.md`. The
-[source-bound machine result](report.json) retains the LandClim I/II and
-Neotoma site/core identities, reported basin fields, sample denominators,
-source hashes and zero LRA admission. We use the 91 selected Neotoma samples
-for observed-pollen development only.
+[source-bound machine result](source-correspondence.json) retains the LandClim
+I/II and Neotoma site/core identities, reported basin fields, sample
+denominators, source hashes and zero LRA admission. We use the 91 selected
+Neotoma samples for observed-pollen development only. The separately
+[retained earlier result](report.json) preserves its original input-manifest
+identity for historical citations.
 
 The primary checks remain available here:
 
@@ -33,7 +35,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Unsupported claim.** The link does not identify the 79 published LandClim II source samples, authenticate author chronology or convert static site area/radius into sample-age basin geometry.
 
-**Actual verification performed.** Read this pointer and retained machine lineage account and pinned their current bytes; no LandClim/Neotoma source join or numerical producer was rerun. A separate retained current closed central-point source replay and independent observer returned native zero; this pointer does not rerun that source operation.
+**Actual verification performed.** The maintained owner was run against the current source receipts; its source-bound output matches the current machine report. The earlier machine report remains pinned for historical citations and differs in its recorded input-manifest identity. A separate retained closed central-point source replay and independent observer returned native zero; this pointer does not rerun that source operation.
 
 **Remaining input or review.** The linked account still needs exact author sample/core selection, source-owned chronology, dated basin geometry and qualified taxonomy/count/rights decisions.
 
@@ -46,6 +48,8 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 **Negative or refused result.** The 79-vs 92 sample mismatch and zero LRA admission remain explicit; static 2.5 ha/89 m fields do not resolve them.
 
 **Matched denominator.** Own experiment population 0. Linked LandClim II79 samples/25 windows versus Neotoma 92 samples from two cores,91 selected observed-pollen candidates; LRA-admitted 0.
+
+- [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/source-correspondence.json](source-correspondence.json) (SHA-256 `658439b5e4decf4d93084b0e4f7ab070f74dfded22649027e50a0192bf80d18f`).
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/report.json](report.json) (SHA-256 `508c3808131dddc4f4c455a42c4f16af37fe0e01793ff7e3da9562bfda9238e6`).
 

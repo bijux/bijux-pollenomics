@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#802](https://github.com/bijux/bijux-pollenomics/pull/802) — Solsø current report custody
+
+Separate the current source correspondence from the retained historical report and bind its owner inputs.
+
 ### [#801](https://github.com/bijux/bijux-pollenomics/pull/801) — Swedish point-age pollen cases
 
 Retain conditional Bökesjön and Bussjösjön reader products with their source support and limits.
