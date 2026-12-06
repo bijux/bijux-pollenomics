@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#800](https://github.com/bijux/bijux-pollenomics/pull/800) — Lazy reporting compatibility imports
+
+Preserve reporting aliases while deferring service imports until they are needed.
+
 ### [#799](https://github.com/bijux/bijux-pollenomics/pull/799) — REVEALS lake equation correspondence
 
 Check published lake settings against the deposition consumer and refresh the affected paper accounts.
