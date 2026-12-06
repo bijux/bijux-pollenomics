@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#808](https://github.com/bijux/bijux-pollenomics/pull/808) — Abborrtjärnen panel support
+
+Retain source-bound panel, window and labeled leave-one-out sensitivity evidence.
+
 ### [#807](https://github.com/bijux/bijux-pollenomics/pull/807) — Norwegian forward correspondence
 
 Add an opt-in checked forward comparison to the retained Norwegian account producer.
