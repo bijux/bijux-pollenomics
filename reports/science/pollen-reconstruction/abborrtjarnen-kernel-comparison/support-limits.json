@@ -1,0 +1,23 @@
+{
+  "source_style": {
+    "declared_receiver_radius_m": 98,
+    "receiver_annulus_step_m": 2,
+    "last_receiver_annulus_radius_m": 96,
+    "receiver_normalization_radius_m": 96,
+    "cutoff": "the source lake annulus evaluates the same 100000 m survival cutoff at each receiver point"
+  },
+  "disk_style": {
+    "receiver_radius_m": 98,
+    "land_inner_radius_m": 98,
+    "land_outer_radius_m": 100000,
+    "cutoff": "centered land annulus, averaged over the full receiving disk"
+  },
+  "interpretation": {
+    "source_direct_minus_source_loess": "same source-style annuli; isolates replacement of the interpolated survival curve with its direct GPM expression",
+    "disk_minus_source_direct": "combined receiver geometry, discretization and cutoff conventions; not a single geometry effect",
+    "independent_overlap_enclosure": "monotone geometric-discretization bounds evaluated in binary64; numerical roundoff is not rigorously bounded",
+    "quadrature_error": "adaptive quadrature reports an estimate, not a certified total error bound",
+    "status": "partial; do not claim exact A08 gap attribution or a fully certified numerical bound",
+    "scientific_scope": "conditional modeled panel comparison, not historical replay, regional acceptance or measured vegetation validation"
+  }
+}
