@@ -132,6 +132,27 @@ def verify_producer(manifest: dict[str, Any], paper: dict[str, Any]) -> None:
             raise ValueError(f"Historical export producer changed: {relative}")
 
 
+def verify_reveals_evidence_roles(source: bytes) -> None:
+    """Keep the registered paper's four bounded evidence roles distinct."""
+    text = source.decode("utf-8")
+    start = "## What this account establishes\n"
+    end = "## Error propagation and the maintained conditional law\n"
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise ValueError("REVEALS evidence roles are missing or duplicated")
+    block = text.split(start, 1)[1].split(end, 1)[0]
+    rows = [line for line in block.splitlines() if line.startswith("| ")]
+    expected = [
+        "| Evidence | Status | Reference |",
+        "| --- | --- | --- |",
+        "| reproducible calculation | Checked | [scalar calculation](../../packages/bijux-pollenomics-lra/tests/unit/dispersal/test_lake_publication_arithmetic.py) |",
+        "| published correspondence | Compared | [Sugita 2007a](https://doi.org/10.1177/0959683607075837) |",
+        "| historical production | Not established | none |",
+        "| measured vegetation | Not established | none |",
+    ]
+    if rows != expected:
+        raise ValueError("REVEALS evidence roles or source references differ")
+
+
 def main() -> None:
     manifest = json.loads((HERE / "manifest.json").read_text())
     review = json.loads((HERE / "visual-review.json").read_text())
@@ -212,6 +233,8 @@ def main() -> None:
             raise ValueError("Page-by-page review is incomplete")
         if any(page["visual_status"] != "readable" for page in visual["pages"]):
             raise ValueError("A PDF page is not accepted for layout")
+        if original["paper_id"] == "regional-reveals-theory":
+            verify_reveals_evidence_roles(historical_source)
         verify_producer(manifest, row)
     print(
         f"verified {len(papers)} standalone paper PDFs and their source/layout identities"

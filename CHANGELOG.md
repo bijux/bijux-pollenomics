@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#828](https://github.com/bijux/bijux-pollenomics/pull/828) — REVEALS paper evidence roles
+
+Distinguish checked calculation, published correspondence and unavailable evidence.
+
 ### [#827](https://github.com/bijux/bijux-pollenomics/pull/827) — Retained paper source diagnostics
 
 Distinguish unavailable historical Git revisions, paths and objects without fetching.
