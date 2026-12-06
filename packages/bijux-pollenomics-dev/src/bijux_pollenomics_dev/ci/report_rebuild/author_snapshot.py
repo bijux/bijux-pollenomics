@@ -53,7 +53,9 @@ def _snapshot_spec(value: object) -> dict[str, Any]:
 
 
 def _unchanged_file(path: Path, payload: bytes, label: str) -> None:
-    if _regular_path(path).read_bytes() != payload:
+    with _regular_path(path).open("rb") as stream:
+        current = stream.read(len(payload) + 1)
+    if current != payload:
         raise ReportRebuildError(f"author snapshot {label} changed during validation")
 
 
@@ -72,7 +74,11 @@ def validated_author_snapshot(
     if relative.startswith("external/"):
         raise ReportRebuildError("source descriptor overlaps external input namespace")
     descriptor_file = _regular_path(repository / relative)
-    descriptor_payload = descriptor_file.read_bytes()
+    descriptor_size = descriptor_file.stat().st_size
+    with descriptor_file.open("rb") as stream:
+        descriptor_payload = stream.read(descriptor_size + 1)
+    if len(descriptor_payload) != descriptor_size:
+        raise ReportRebuildError("author snapshot descriptor changed before parsing")
     descriptor = _object(descriptor_payload)
     if frozenset(descriptor) != FIELDS or descriptor["schema_version"] != SCHEMA:
         raise ReportRebuildError("author snapshot descriptor schema or fields differ")
@@ -93,7 +99,8 @@ def validated_author_snapshot(
     if not 1 <= manifest_spec["size"] <= 8 * 1024 * 1024:
         raise ReportRebuildError("author snapshot manifest size exceeds limits")
     manifest_file = _checked_file(directory, manifest_spec)
-    manifest_payload = manifest_file.read_bytes()
+    with manifest_file.open("rb") as stream:
+        manifest_payload = stream.read(manifest_spec["size"] + 1)
     if (
         len(manifest_payload) != manifest_spec["size"]
         or hashlib.sha256(manifest_payload).hexdigest() != manifest_spec["sha256"]

@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 import pytest
 
@@ -20,6 +20,41 @@ from bijux_pollenomics_dev.ci.report_rebuild.source_qualification import (
 
 DESCRIPTOR = Path("configs/ci/qualified-report-sources/author-snapshot.json")
 SOURCE_ID = "study/author-reference"
+
+
+def test_unchanged_recheck_does_not_read_past_previous_size(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "manifest"
+    path.write_bytes(b"a" * 1024)
+    original = Path.open
+    requests: list[tuple[int, int]] = []
+
+    class Spy:
+        def __init__(self, stream: BinaryIO) -> None:
+            self.stream = stream
+
+        def __enter__(self) -> Spy:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            self.stream.close()
+
+        def read(self, size: int = -1) -> bytes:
+            result = self.stream.read(size)
+            requests.append((size, len(result)))
+            return result
+
+    def opened(self: Path, *args: Any, **kwargs: Any) -> Any:
+        stream = original(self, *args, **kwargs)
+        if self == path and args and args[0] == "rb":
+            return Spy(stream)
+        return stream
+
+    monkeypatch.setattr(Path, "open", opened)
+    with pytest.raises(ReportRebuildError, match="changed during validation"):
+        author_snapshot._unchanged_file(path, b"a", "manifest")
+    assert requests == [(2, 2)]
 
 
 def _write(path: Path, value: object) -> None:
@@ -73,6 +108,61 @@ def _repin_manifest(
     _write(directory / "snapshot-manifest.json", manifest)
     descriptor["manifest"] = _spec(directory, "snapshot-manifest.json")
     _write(repository / DESCRIPTOR, descriptor)
+
+
+@pytest.mark.parametrize("target", ["descriptor", "manifest"])
+@pytest.mark.parametrize("mutation", ["grow", "truncate"])
+def test_initial_reads_refuse_changes_after_open(
+    packet: tuple[Path, Path, dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+    target: str,
+    mutation: str,
+) -> None:
+    repository, store, descriptor = packet
+    path = (
+        repository / DESCRIPTOR
+        if target == "descriptor"
+        else store / SOURCE_ID / "snapshot-manifest.json"
+    )
+    limit = (
+        path.stat().st_size
+        if target == "descriptor"
+        else descriptor["manifest"]["size"]
+    )
+    original = Path.open
+    observed: list[tuple[int, int]] = []
+
+    class Spy:
+        def __init__(self, stream: BinaryIO) -> None:
+            self.stream = stream
+
+        def __enter__(self) -> Spy:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            self.stream.close()
+
+        def read(self, size: int = -1) -> bytes:
+            data = self.stream.read(size)
+            observed.append((size, len(data)))
+            return data
+
+    def opened(self: Path, *args: Any, **kwargs: Any) -> Any:
+        stream = original(self, *args, **kwargs)
+        if self == path and args and args[0] == "rb" and "buffering" not in kwargs:
+            if mutation == "grow":
+                with original(self, "ab") as output:
+                    output.write(b"x" * 4096)
+            else:
+                with original(self, "wb"):
+                    pass
+            return Spy(stream)
+        return stream
+
+    monkeypatch.setattr(Path, "open", opened)
+    with pytest.raises(ReportRebuildError, match="changed before parsing"):
+        author_snapshot.validated_author_snapshot(repository, store, DESCRIPTOR)
+    assert observed == [(limit + 1, limit + 1 if mutation == "grow" else 0)]
 
 
 def test_complete_snapshot_is_read_in_place_including_empty_marker(

@@ -31,6 +31,13 @@ from .source_roles.atlas_runtime_transport import (
     ATLAS_RUNTIME_TRANSPORT_SOURCES,
     validated_atlas_runtime_transport_source,
 )
+from .source_roles.author_snapshot_reader import (
+    HISTORICAL as AUTHOR_SNAPSHOT_HISTORICAL,
+)
+from .source_roles.author_snapshot_reader import (
+    SOURCE as AUTHOR_SNAPSHOT_READER,
+)
+from .source_roles.author_snapshot_reader import validated_author_snapshot_reader
 from .source_roles.documentation import (
     DOCUMENTED_SOURCE_STRINGS,
     _documented_source_matches,
@@ -59,6 +66,15 @@ from .source_roles.propagation_qualification import (
     PROPAGATION_QUALIFICATION_SOURCE,
     validated_propagation_qualification_source,
 )
+from .source_roles.qualification_dispatch_reader import (
+    HISTORICAL as QUALIFICATION_DISPATCH_HISTORICAL,
+)
+from .source_roles.qualification_dispatch_reader import (
+    SOURCE as QUALIFICATION_DISPATCH_READER,
+)
+from .source_roles.qualification_dispatch_reader import (
+    validated_qualification_dispatch_reader,
+)
 from .source_roles.qualified_source_reader import (
     SOURCE as QUALIFIED_SOURCE_READER,
 )
@@ -86,6 +102,15 @@ from .source_roles.scoring_protocols import (
 from .source_roles.sead_join_identity import (
     SEAD_JOIN_IDENTITY_SOURCES,
     validated_declared_join_identity_source,
+)
+from .source_roles.two_grid_descriptor_reader import (
+    HISTORICAL as TWO_GRID_DESCRIPTOR_HISTORICAL,
+)
+from .source_roles.two_grid_descriptor_reader import (
+    SOURCE as TWO_GRID_DESCRIPTOR_READER,
+)
+from .source_roles.two_grid_descriptor_reader import (
+    validated_two_grid_descriptor_reader,
 )
 from .spatial_source_exports import spatial_export_extension_matches
 
@@ -564,6 +589,27 @@ def validated_current_scientific_source(
         return custody_role
     if name == QUALIFIED_SOURCE_READER:
         return validated_qualified_source_reader(
+            repository, historical, logical, source_buffer
+        )
+    if name == AUTHOR_SNAPSHOT_READER and historical == {
+        "path": name,
+        **AUTHOR_SNAPSHOT_HISTORICAL,
+    }:
+        return validated_author_snapshot_reader(
+            repository, historical, logical, source_buffer
+        )
+    if name == QUALIFICATION_DISPATCH_READER and historical == {
+        "path": name,
+        **QUALIFICATION_DISPATCH_HISTORICAL,
+    }:
+        return validated_qualification_dispatch_reader(
+            repository, historical, logical, source_buffer
+        )
+    if name == TWO_GRID_DESCRIPTOR_READER and historical == {
+        "path": name,
+        **TWO_GRID_DESCRIPTOR_HISTORICAL,
+    }:
+        return validated_two_grid_descriptor_reader(
             repository, historical, logical, source_buffer
         )
     current = _regular_confined_file(repository, name, "current scientific source")
