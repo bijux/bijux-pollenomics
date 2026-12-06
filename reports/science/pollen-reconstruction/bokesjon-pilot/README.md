@@ -25,8 +25,9 @@ This assessment does not merge database membership with physical-field acceptanc
 The public Bökesjön pollen dataset 54001 provides a separate, recent-window
 calculation under the named calibrated-BP chronology 38422. In the first
 declared nonnegative window, `[0,100)` cal BP, native samples 552391 and 552390
-have point ages 10 and 59 years BP; neither reports age bounds. Their literal
-Betula, Fraxinus and Ulmus counts are respectively `202/6/7` and `153/3/4`.
+have point ages 10 and 59 years BP (relative to 1950 CE); neither reports age
+bounds. Their literal Betula, Fraxinus and Ulmus counts are respectively
+`202/6/7` and `153/3/4`.
 The pooled panel contains **375 grains**, with **695 outside the panel** of
 1,070 total reported pollen grains. The native source contains 52 owners: 50
 have nonnegative point ages and two fall outside the nonnegative window grid.

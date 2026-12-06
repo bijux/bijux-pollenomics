@@ -12,8 +12,8 @@ included or treated as licensed by that policy.
 
 Under the named calibrated-BP chronology 38418, the first declared nonnegative
 window `[0,100)` contains samples 552110 and 552109, with point ages 14.4 and
-54.2 years BP and no reported age bounds. Their literal Betula/Ulmus counts
-are `20/5` and `32/3`: the pooled **60 panel grains** are part of **1,838 total
+54.2 years BP (relative to 1950 CE) and no reported age bounds. Their literal
+Betula/Ulmus counts are `20/5` and `32/3`: the pooled **60 panel grains** are part of **1,838 total
 reported pollen grains**, leaving **1,778 outside the panel**. Across all 69
 source owners, three have negative point ages, 60 have nonnegative ages and
 both selected labels, and six have nonnegative ages but lack the complete
