@@ -7,7 +7,6 @@ from typing import Any
 
 from .schema import REQUEST_SCHEMA
 
-
 POINT_REVEALS_SCHEMA: dict[str, Any] = deepcopy(REQUEST_SCHEMA)
 POINT_REVEALS_SCHEMA["$id"] = (
     "https://bijux.io/bijux-pollenomics/schemas/lra-point-reveals-request.v1.json"

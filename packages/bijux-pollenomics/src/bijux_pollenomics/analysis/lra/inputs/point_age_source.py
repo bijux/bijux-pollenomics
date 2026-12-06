@@ -171,5 +171,12 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 counts[index] += cells[0]["value"]
         if counts != sample["counts"] or full_nisp != source["full_pollen_nisp"]:
             raise ValueError("native counts or full pollen denominator differ")
-    except (OSError, ValueError, KeyError, TypeError, OverflowError, StopIteration) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        OverflowError,
+        StopIteration,
+    ) as exc:
         raise LRARefusal("invalid_point_source", str(exc)) from exc
