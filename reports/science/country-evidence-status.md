@@ -38,6 +38,27 @@ independent measured vegetation, calibrated uncertainty or qualified
 historical/field source admission. The missing source and review gates below
 therefore remain open.
 
+## Separate Swedish point-age REVEALS calculations
+
+Two later source-bound Swedish calculations use different panels and are not
+part of the country pollen or physical-forward populations above. Both select
+the first `[0,100)` calibrated-BP window by reported point ages, with 1950 CE
+as the BP datum; neither supplies age bounds or establishes historical basin
+geometry. Their static basin sizes and parameter profiles are declared
+conditions, not qualified reconstructions of the past landscape.
+
+| Source and reader | Selected panel and reported pollen | Conditional modeled panel |
+| --- | --- | --- |
+| [Bökesjön](pollen-reconstruction/bokesjon-pilot/README.md#a-conditional-recent-window-reveals-calculation), [product](pollen-reconstruction/bokesjon-pilot/regional-point-reveals/manifest.json) | Two samples; 375 Betula/Fraxinus/Ulmus grains of 1,070 reported pollen grains | 78.475% / 9.314% / 12.211% |
+| [Bussjösjön](pollen-reconstruction/bussjosjon-point-reveals/README.md), [product](pollen-reconstruction/bussjosjon-point-reveals/product/manifest.json) | Two samples; 60 Betula/Ulmus grains of 1,838 reported pollen grains | 56.550% / 43.450% |
+
+The percentages close only within each stated panel; the remaining reported
+pollen is not zero vegetation. Source-use permissions, taxon and parameter
+applicability, basin support and qualified scientific acceptance remain
+separate decisions. These outputs do not establish full vegetation cover,
+chronology uncertainty or accuracy against independent measured vegetation.
+They do not change the study-specific admission or score counts in the matrix.
+
 | Evidence needed for a stronger country claim | Current disposition and source route |
 | --- | --- |
 | A named REVEALS/LOVE input | **Zero samples admitted to LRA in these studies.** The [LRA source decisions](source-cohorts.md#lra-source-gate) require one physical core and time window with selected ages, historical basin geometry, eligible counts and taxon denominator, PPE/fall speeds, and permitted use. Danish **Solsø** still lacks the actual 79 historical input rows, selected chronology and dated basin ([decision](solsoe-lra-input.md)); Finnish **Laihalampi** has a 150-sample single-core lead but no selected age vector or dated basin ([decision](laihalampi-lra-input/README.md)); Norwegian **Dalmutladdo** has 72 matched samples and 11 matched radiocarbon controls, while historical basin and printed-interval dispositions remain open ([decision](dalmutladdo-lra-input/README.md)); Swedish **ABB/ABBO, BUS and BOKE** have site or depth correspondences without qualified same-window age, basin, denominator and parameter packets ([Swedish source questions](../../docs/report/pollen-reconstruction/swedish-source-questions.csv)). This is an admission refusal for these cohorts, not a finding that the LRA engine cannot operate. |
