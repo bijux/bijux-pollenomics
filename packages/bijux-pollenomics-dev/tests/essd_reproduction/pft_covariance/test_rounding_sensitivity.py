@@ -88,3 +88,25 @@ def test_exact_threshold_includes_boundary() -> None:
         "still_excluded": 1,
         "not_excluded": 1,
     }
+
+
+def test_swapped_receipt_views_refuse_current_analysis(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The current consumer must not interpret a predecessor view as current."""
+    from bijux_pollenomics.collection.sources.landclim.collection.receipt import (
+        predecessor as receipt,
+    )
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    capture = receipt.capture_receipt_views
+
+    def swapped(raw: Path, predecessor: Path) -> receipt.LandClimReceiptViews:
+        views = capture(raw, predecessor)
+        return receipt.LandClimReceiptViews(views.successor, views.predecessor)
+
+    monkeypatch.setattr(receipt, "capture_receipt_views", swapped)
+    with pytest.raises(ValueError, match="Current archive receipt changed"):
+        diagnostic(root)

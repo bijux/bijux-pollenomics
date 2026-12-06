@@ -5,9 +5,6 @@ import shutil
 
 import pytest
 
-from bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor import (
-    capture_predecessor_assets,
-)
 from bijux_pollenomics.collection.sources.landclim.published_inventory import (
     LandClimPublishedInventoryRefusal,
     read_landclim_published_inventory,
@@ -142,8 +139,12 @@ def test_consumer_parses_captured_bytes_after_source_is_replaced(
     shutil.copytree(RAW, root)
     owner = study if kind == "study" else published
 
-    def capture(raw_dir: Path, predecessor: Path) -> dict[str, bytes]:
-        retained = capture_predecessor_assets(raw_dir, predecessor)
+    def capture(raw_dir: Path, predecessor: Path) -> object:
+        from bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor import (
+            capture_receipt_views,
+        )
+
+        retained = capture_receipt_views(raw_dir, predecessor)
         member = (
             "landclim_ii_site_metadata.xlsx"
             if kind == "study"
@@ -152,7 +153,7 @@ def test_consumer_parses_captured_bytes_after_source_is_replaced(
         (root / member).write_bytes(b"replacement")
         return retained
 
-    monkeypatch.setattr(owner, "capture_predecessor_assets", capture)
+    monkeypatch.setattr(owner, "capture_receipt_views", capture)
     result = (
         owner.read_landclim_study_inventory(root, predecessor_receipt=PREDECESSOR)
         if kind == "study"
@@ -166,3 +167,76 @@ def test_consumer_parses_captured_bytes_after_source_is_replaced(
         else "0333fec471bcf4c0fcd173de006a2efebe3f9fda545c4f0893bf10e288417c23"
     )
     assert result.sha256 == expected
+
+
+def test_receipt_views_share_verified_assets_and_enforce_epoch_membership() -> None:
+    from bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor import (
+        capture_receipt_views,
+    )
+
+    views = capture_receipt_views(RAW, PREDECESSOR)
+    assert len(views.predecessor.assets) == 7
+    assert len(views.successor.assets) == 8
+    assert (
+        views.predecessor.receipt_sha256
+        == "eb4350724c176d0dbcb7e441f2d21489bdae1cfff7ebe3088eab27093f315677"
+    )
+    assert (
+        views.successor.receipt_sha256
+        == "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e"
+    )
+    for name in views.predecessor.assets:
+        assert views.predecessor.asset(name) is views.successor.asset(name)
+    with pytest.raises(ValueError, match="not in.*receipt"):
+        views.predecessor.asset("landclim_ii_contributors.xlsx")
+    with pytest.raises(TypeError):
+        views.predecessor.assets["landclim_ii_contributors.xlsx"] = b"wrong"  # type: ignore[index]
+    from bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor import (
+        LandClimReceiptView,
+    )
+
+    with pytest.raises(ValueError, match="immutable byte"):
+        LandClimReceiptView(views.predecessor.receipt_sha256, {"x": bytearray(b"x")})  # type: ignore[dict-item]
+
+
+def test_both_real_inventories_retain_distinct_receipt_epochs() -> None:
+    for reader in READERS:
+        before = reader(RAW, predecessor_receipt=PREDECESSOR)
+        after = reader(RAW, predecessor_receipt=PREDECESSOR, receipt_epoch="successor")
+        assert before.records == after.records
+        assert before.receipt_sha256 != after.receipt_sha256
+        assert (
+            after.receipt_sha256
+            == "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e"
+        )
+        assert before.sha256 != after.sha256
+        assert not after.scientifically_accepted
+        assert not after.publication_allowed
+        reopen = (
+            reopen_landclim_study_inventory
+            if reader is read_landclim_study_inventory
+            else reopen_landclim_published_inventory
+        )
+        with pytest.raises(ValueError, match="does not match"):
+            reopen(
+                before.canonical_bytes,
+                RAW,
+                predecessor_receipt=PREDECESSOR,
+                receipt_epoch="successor",
+            )
+        with pytest.raises(ValueError, match="receipt epoch"):
+            reader(RAW, predecessor_receipt=PREDECESSOR, receipt_epoch="unknown")
+        with pytest.raises(ValueError, match="predecessor receipt"):
+            reader(RAW, receipt_epoch="successor")
+
+
+def test_successor_contributor_missing_refuses_both_views(tmp_path: Path) -> None:
+    from bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor import (
+        capture_receipt_views,
+    )
+
+    root = tmp_path / "raw"
+    shutil.copytree(RAW, root)
+    (root / "landclim_ii_contributors.xlsx").unlink()
+    with pytest.raises(ValueError, match="inventories differ"):
+        capture_receipt_views(root, PREDECESSOR)

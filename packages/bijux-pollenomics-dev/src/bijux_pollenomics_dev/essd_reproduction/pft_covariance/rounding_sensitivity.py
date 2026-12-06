@@ -10,12 +10,16 @@ from collections import Counter
 import csv
 from fractions import Fraction
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
 from typing import Any
 import zipfile
 
+from bijux_pollenomics.collection.sources.landclim.collection.receipt import (
+    predecessor as receipt,
+)
 from bijux_pollenomics_dev.essd_reproduction import pft_crosswalk as source
 from bijux_pollenomics_dev.landscape_history.landclim import (
     paired_sensitivity as paired,
@@ -24,6 +28,7 @@ from bijux_pollenomics_dev.landscape_history.landclim.inputs import WINDOWS, loa
 
 from . import archive
 
+PREDECESSOR_RECEIPT = "data/landclim/provenance/landclim-raw-predecessor.json"
 REPORT = "reports/science/publication-correspondence/pft-crosswalk/joint-covariance/report.json"
 REFUSALS = "reports/science/publication-correspondence/pft-crosswalk/joint-covariance/refusals.csv"
 PINS = {
@@ -32,6 +37,7 @@ PINS = {
     str(
         source.SOURCE_RECEIPT
     ): "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e",
+    PREDECESSOR_RECEIPT: "eb4350724c176d0dbcb7e441f2d21489bdae1cfff7ebe3088eab27093f315677",
     REPORT: "692d3f384df5835f1836c5491291a971f1171b9bc68575acbb77f6ba38b5d3fe",
     REFUSALS: "c5bccd0e2fe939cb8300e52a1ea405fa7230f267d07b5d8254c2d38bc4b6f742",
 }
@@ -63,6 +69,7 @@ def _calculation_pins() -> dict[str, str]:
         ("pft_crosswalk", source),
         ("pft_covariance.archive", archive),
         ("rounding_sensitivity", own),
+        ("landclim_receipt_predecessor", receipt),
     ):
         if module.__file__ is None:
             raise ValueError("Calculation source path unavailable")
@@ -82,11 +89,17 @@ def diagnostic(repository: Path) -> dict[str, Any]:
     if _pins(repository) != PINS:
         raise ValueError("Retained input identity changed")
     calculation_pins = _calculation_pins()
-    # This prospective consumer validates the current receipt separately.  The
-    # historical producer deliberately retains its earlier, different receipt pin.
-    receipt = json.loads((repository / source.SOURCE_RECEIPT).read_bytes())
-    datasets = [d for d in receipt["datasets"] if d["dataset_id"] == "937075"]
-    assets = [a for a in receipt["assets"] if a["filename"] == source.ARCHIVE.name]
+    # The successor view shares one captured payload with the historical view.
+    views = receipt.capture_receipt_views(
+        repository / "data/landclim/raw", repository / PREDECESSOR_RECEIPT
+    )
+    if views.successor.receipt_sha256 != PINS[str(source.SOURCE_RECEIPT)]:
+        raise ValueError("Current archive receipt changed")
+    receipt_record = json.loads((repository / source.SOURCE_RECEIPT).read_bytes())
+    datasets = [d for d in receipt_record["datasets"] if d["dataset_id"] == "937075"]
+    assets = [
+        a for a in receipt_record["assets"] if a["filename"] == source.ARCHIVE.name
+    ]
     if (
         len(datasets) != 1
         or datasets[0]["doi"] != "https://doi.org/10.1594/PANGAEA.937075"
@@ -96,7 +109,7 @@ def diagnostic(repository: Path) -> dict[str, Any]:
         or assets[0]["sha256"] != PINS[str(source.ARCHIVE)]
     ):
         raise ValueError("Current archive receipt changed")
-    source._source_mapping((repository / source.MAPPING).read_bytes())
+    source._source_mapping(views.successor.asset(source.MAPPING.name))
     cells = load_cells(repository)
     with (repository / paired.DISPOSITIONS).open(
         newline="", encoding="utf-8"
@@ -127,7 +140,7 @@ def diagnostic(repository: Path) -> dict[str, Any]:
     assessed: list[dict[str, Any]] = []
     expected_deficits: dict[tuple[str, int], Fraction] = {}
     literals: dict[tuple[str, int], tuple[str, ...]] = {}
-    with zipfile.ZipFile(repository / source.ARCHIVE) as data:
+    with zipfile.ZipFile(BytesIO(views.successor.asset(source.ARCHIVE.name))) as data:
         members = source._members(data)
         header: list[str] | None = None
         for window in range(1, 26):
@@ -220,7 +233,7 @@ def diagnostic(repository: Path) -> dict[str, Any]:
         "schema_version": "swedish-landclim-se-envelope-sensitivity.v1",
         "scope": "Hypothetical uniform absolute ±epsilon on each recorded ET/ST/OL standard error, in percentage points, under a conditional constant total. This necessary triangle condition does not establish full covariance feasibility or infer provider rounding.",
         "source_attribution": "Fyfe et al. (2021), PANGAEA 937075, https://doi.org/10.1594/PANGAEA.937075, CC BY 4.0. Historical modeled estimates; no historical model rerun or field validation.",
-        "identity_scope": "Input and calculation hashes are checked before and after; they do not bind each read to one open file or authenticate the loaded runtime. The historical producer pins an older receipt and was not replayed; this consumer independently checks the current receipt and archive.",
+        "identity_scope": "The successor receipt and its eight assets are captured and checked together; the archive and mapping are read from that capture. Other inputs and direct calculation modules are checked before and after, without authenticating the loaded runtime. The historical producer pins an older receipt and was not replayed.",
         "population": {
             "total": len(cells),
             "assessed": len(assessed),
