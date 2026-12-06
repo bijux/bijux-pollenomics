@@ -25,7 +25,7 @@ The [layout record](visual-review.json) records model inspection of every page,
 font embedding, representative Unicode, extractable text order and citations.
 The library contains **nine PDFs and 55 pages**. Every paper includes its
 nine-field scientific verification and limits account. The five Sugita, Hellman
-and Namibia exports reflect their supplied full primary sources; their **29
+and Namibia exports reflect their supplied full primary sources; their **30
 pages** were individually inspected after native text, font, citation and
 physical-bounds checks. Three other PDFs retain their exact historical bytes,
 source/producer/build identities and page-review records. Three inherited
