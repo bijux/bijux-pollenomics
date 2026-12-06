@@ -2,9 +2,9 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#790](https://github.com/bijux/bijux-pollenomics/pull/790) — Shared diagram sanitizer refresh
+### [#790](https://github.com/bijux/bijux-pollenomics/pull/790) — Dependency and standards refresh
 
-Prepare the accepted standards renderer refresh with DOMPurify 3.5.1.
+Prepare the DOMPurify 3.5.1 renderer refresh, update the accepted action pins and allow Shapely 2.2 for landscape geometry.
 
 ### [#789](https://github.com/bijux/bijux-pollenomics/pull/789) — Atlas static write admission
 
