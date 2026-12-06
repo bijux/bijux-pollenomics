@@ -28,6 +28,84 @@ The paper's Table 2 prints ten taxon PPE, PPE standard-deviation and fall-speed 
 
 The separate packaged `LOVEexample` has **one local** and **one regional** pollen row. Its Betula entries are **594 of 999 local** and **424 of 1,000 regional grains** in their respective ten-taxon count sums. Those are observed *fixture pollen proportions*, not Betula vegetation fractions. With the same packaged Betula PPE/fall-speed row, explicit local count and PPE draws, a supplied regional-cover vector and the example's eighth ring (bounds **7.5–10.5 in the fixture's native distance units**), source R `LOVEr` gives a two-repeat mean Betula estimate of **9.88732518130799** in fractional-cover units; current Python gives **9.8873251813080092** on exactly paired inputs. Ring 8 is one of three source-valid local extents among the first ten. The closeness tests calculation correspondence, while a fraction above one is **not physically valid vegetation cover**. We retain it without clipping; no Figure 2 pond or observed landscape is represented by this row. [Exact shared input](../../docs/report/method-certification/paired-love-draws/setup.json); [R Betula row](../../docs/report/method-certification/paired-love-draws/r-values.csv); [Python Betula row](../../docs/report/method-certification/paired-love-draws/python-values.csv); [paired-draw result](../../docs/report/method-certification/paired-love-draws/README.md).
 
+For the same two ring-8 draws, the current analytical engine returns signed
+Betula values **10.1762337076** and **9.5984166551** in fractional-cover
+units. Applying the separately declared conditioning rule to each complete
+ten-taxon draw—set negative values to zero, then close positive mass to
+100%—gives **71.7728559%** and **81.7832980%**, with a two-draw mean of
+**76.7780769%**. Clipping and closing the mean instead gives **81.1643303%**;
+the order changes the answer by 4.38625 percentage points. Among the ten
+requested rings, three support both draws: six attempted, six valid and zero
+failed draw/ring cases; the other 14 draw/ring combinations are unsupported.
+An all-nonpositive supported vector is refused for zero positive mass.
+
+This is a new conditional calculation from the retained supplied draws, not
+an R replay of conditioned outputs. The historical R comparison above is of
+raw summaries; no raw covariance is attached to the conditioned mean. Two
+draws are not a calibrated uncertainty distribution, and conditioning does
+not establish a physical basin, measured vegetation or the paper's simulation.
+
+To reproduce the conditioned calculation with the current source checkout
+and its installed NumPy dependency, run the following from the repository
+root in an environment with NumPy installed. This calculation was run at
+repository revision `f305a15f6eace4e5facbbcb06b3270f5f701906b`; the listed
+hashes check its direct inputs, not every transitive import. They distinguish
+the calculation from the earlier pinned R/Python execution.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-lra/src \
+  python - <<'PY'
+import csv, hashlib, json, warnings
+from pathlib import Path
+import numpy as np
+from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
+from bijux_pollenomics_lra.reconstruction.composition import LoveCoverDrawError, condition_love_cover
+from bijux_pollenomics_lra.resources.examples import load_love_example
+
+paths = {
+    'docs/report/method-certification/paired-love-draws/draws.json': '904a7833ab0396e4a44f6bb8501a7b1180c48cdadb4714189aa2b41abd3d0351',
+    'docs/report/method-certification/paired-love-draws/r-values.csv': '3422da89a5e9ab9dee7b0ced0dc2f02196b712071d8a66d445a7e55b42ec2422',
+    'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/analytical.py': 'f92d60fa0e3cd7366df308430532b4004f1375d0165334aee1b857284b81a09c',
+    'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/composition.py': '099a4071270b0751d297a3cf71a438f80922b06027b6a4077691d491c85573ee',
+    'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexamplePollen.json': '40e94bd1b261097ba6417054975f60a6d525b239cf3604079030e0929f0e0fcc',
+    'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexampleParams.json': '34e861280b7a6ee4bc2d938f2f7c891ea057c44cdc3bfd60e5c27eadca915430',
+    'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexampleRings.json': 'bd574247e704e446dd2d3d70895aeefeae6d6d9f067436e289692cf3a5048445',
+}
+for path, digest in paths.items():
+    assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
+d = json.loads(Path('docs/report/method-certification/paired-love-draws/draws.json').read_text())
+local, regional, params, rings = load_love_example()
+assert list(local.columns[1:]) == d['taxa']
+with warnings.catch_warnings():
+    warnings.simplefilter('ignore', RuntimeWarning)
+    result = LOVEr(local, regional, params, rings, 10, repeats=2, stochastic=True,
+        regional_cover_draws=np.broadcast_to(d['regional_cover'], (2, 10)).copy(),
+        local_ppe_draws=np.array(d['local_ppe']),
+        local_count_draws=np.array(d['local_counts']), return_samples=True)
+conditioned, status = condition_love_cover(result['samples'], result['valid_ring'].to_numpy(dtype=bool))
+index = list(local.columns[1:]).index('Betula')
+with open('docs/report/method-certification/paired-love-draws/r-values.csv', newline='') as source:
+    r_mean = {(int(row['ring']), row['taxon']): float(row['value'])
+              for row in csv.DictReader(source) if row['field'] == 'Mean' and row['value']}
+gap = max(abs(result['samples'][:, ring, taxon].mean() - r_mean[(ring + 1, name)])
+          for ring in (7, 8, 9) for taxon, name in enumerate(local.columns[1:]))
+assert gap <= 3e-10
+print('largest raw R mean gap:', gap)
+print('ring 8 signed:', result['samples'][:, 7, index])
+print('ring 8 conditioned percent:', 100 * conditioned[:, 7, index])
+wrong = np.maximum(result['samples'][:, 7, :].mean(axis=0), 0)
+print('conditioned mean / condition-after-mean percent:',
+      100 * conditioned[:, 7, index].mean(), 100 * wrong[index] / wrong.sum())
+print('valid / unsupported:', (status == 'valid').sum(), (status == 'unsupported').sum())
+try:
+    condition_love_cover(np.array([[[-1.0, 0.0]]]), np.array([True]))
+except LoveCoverDrawError as exc:
+    print('zero-positive control:', exc.reason_code, exc.draw_status.tolist())
+else:
+    raise AssertionError('zero-positive control was accepted')
+PY
+```
+
 ## What the original paper found
 
 Across the **eight simulated ponds**, the authors report broadly similar local-cover estimates from command-line LOVE, `LOVEr` and `LOVEoptim`, with `LOVEoptim` slightly more accurate than `LOVEr` for inner rings. They associate that difference in their simulation with analytical results outside 0–100% at small extents; their constrained optimized outputs remain within that range. Their **100–500 m** finding is an empirical range for *this* simulated map, dispersal choice and pond layout, not an accepted radius for another region. They note that including all rings tends to approach regional composition and that the link between best extent and pond size is weak in their test. [Paper, Sect. 3 and Fig. 2](https://doi.org/10.3390/quat7020018).
