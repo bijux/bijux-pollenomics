@@ -14,6 +14,9 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+from bijux_pollenomics.collection.intake.workbooks import (
+    read_xlsx_sheet_rows_bytes as _read_xlsx_sheet_rows_bytes,
+)
 from bijux_pollenomics.collection.sources.boundaries.store import (
     load_repository_country_boundaries,
 )
@@ -36,7 +39,12 @@ def _digest(path: Path) -> str:
 
 
 def inspect_cell(
-    repository: Path, *, physical_cell: str, source_grid_id: str, window: str
+    repository: Path,
+    *,
+    physical_cell: str,
+    source_grid_id: str,
+    window: str,
+    source_literals: bool = False,
 ) -> dict[str, Any]:
     """Return paired source locators for one exact Nordic-selected cell/window."""
     if any(
@@ -86,7 +94,7 @@ def inspect_cell(
             "LandClim I selected physical, window, group or source identity differs"
         )
     props = cast(dict[str, Any], feature["properties"])
-    return {
+    result: dict[str, Any] = {
         "schema": "landclim-i-value-lineage-v1",
         "dataset_doi": "https://doi.org/10.1594/PANGAEA.897303",
         "dataset_attribution": (
@@ -108,6 +116,40 @@ def inspect_cell(
         "owner_sha256": dict(_OWNER_PINS),
         "scope": "Nordic selection under existing boundary classifier; no authoritative country assignment, source authentication or atomic read is claimed.",
     }
+    if source_literals:
+        literals: dict[str, dict[str, dict[str, str]]] = {}
+        for component in records:
+            group = cast(str, component["group"])
+            workbook = raw / cast(str, component["workbook"])
+            payload = workbook.read_bytes()
+            if hashlib.sha256(payload).hexdigest() != WORKBOOK_PINS[workbook.name]:
+                raise ValueError(
+                    "LandClim I workbook identity changed before literal read"
+                )
+            group_literals: dict[str, dict[str, str]] = {}
+            for kind, field, columns in (
+                ("mean", "values", "mean_columns"),
+                ("standard_error", "standard_errors", "standard_error_columns"),
+            ):
+                locator = cast(dict[str, Any], component[kind])
+                rows = _read_xlsx_sheet_rows_bytes(payload, locator["sheet"])
+                native = rows[locator["row"] - 1]
+                tokens: dict[str, str] = {}
+                for label, column in cast(dict[str, int], component[columns]).items():
+                    token = native[column - 1]
+                    if not token or float(token) != result[field][group][label]:
+                        raise ValueError(
+                            "LandClim I native literal differs from selected value"
+                        )
+                    tokens[label] = token
+                group_literals[kind] = tokens
+            literals[group] = group_literals
+        if any(
+            _digest(raw / name) != expected for name, expected in WORKBOOK_PINS.items()
+        ):
+            raise ValueError("LandClim I workbook identity changed during literal read")
+        result["source_literals"] = literals
+    return result
 
 
 def main() -> None:
@@ -117,6 +159,7 @@ def main() -> None:
     parser.add_argument("--physical-cell", required=True)
     parser.add_argument("--source-grid-id", required=True)
     parser.add_argument("--window", required=True)
+    parser.add_argument("--source-literals", action="store_true")
     args = parser.parse_args()
     print(
         json.dumps(
@@ -125,6 +168,7 @@ def main() -> None:
                 physical_cell=args.physical_cell,
                 source_grid_id=args.source_grid_id,
                 window=args.window,
+                source_literals=args.source_literals,
             ),
             indent=2,
         )

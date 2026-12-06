@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows_bytes
 from bijux_pollenomics.collection.sources.landclim.time_windows import (
     landclim_i,
     read_xlsx_sheet_rows,
@@ -96,6 +97,57 @@ def test_native_sample_has_four_exact_rows() -> None:
                     float(source_row[column - 1])
                     == result[field][component["group"]][variable]
                 )
+
+
+def test_native_literals_preserve_exact_excel_decimal_text() -> None:
+    result = landclim_i_lineage.inspect_cell(
+        ROOT,
+        physical_cell=PHYSICAL,
+        source_grid_id="1434",
+        window="0-100 BP",
+        source_literals=True,
+    )
+    literal = result["source_literals"]["land_cover_types"]["mean"]["Summergreen Trees"]
+    assert literal == "0.68131799999999998"
+    assert float(literal) == result["values"]["land_cover_types"]["Summergreen Trees"]
+    without_literals = dict(result)
+    without_literals.pop("source_literals")
+    assert without_literals == landclim_i_lineage.inspect_cell(
+        ROOT, physical_cell=PHYSICAL, source_grid_id="1434", window="0-100 BP"
+    )
+
+
+def test_native_literals_refuse_changed_cell_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = read_xlsx_sheet_rows_bytes
+
+    def altered(payload: bytes, sheet: str) -> list[list[str]]:
+        rows = original(payload, sheet)
+        if sheet == "0-100BPSE":
+            rows[14][6] = "0.987654321"
+        return rows
+
+    monkeypatch.setattr(landclim_i_lineage, "_read_xlsx_sheet_rows_bytes", altered)
+    with pytest.raises(ValueError, match="native literal differs"):
+        landclim_i_lineage.inspect_cell(
+            ROOT,
+            physical_cell=PHYSICAL,
+            source_grid_id="1434",
+            window="0-100 BP",
+            source_literals=True,
+        )
+
+
+def test_duplicate_grid_id_does_not_replace_physical_identity() -> None:
+    with pytest.raises(ValueError, match="identity"):
+        landclim_i_lineage.inspect_cell(
+            ROOT,
+            physical_cell=PHYSICAL,
+            source_grid_id="522",
+            window="5700-6200 BP",
+            source_literals=True,
+        )
 
 
 def test_changed_workbook_pin_refuses_before_read(
