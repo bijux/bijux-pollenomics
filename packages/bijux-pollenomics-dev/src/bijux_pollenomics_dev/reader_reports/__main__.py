@@ -26,11 +26,21 @@ def main() -> None:
         help="Export one inventory paper while retaining every source hash",
     )
     parser.add_argument(
+        "--include-landclim-evidence",
+        action="store_true",
+        help="Include the bounded LandClim reviewer evidence with its paper export",
+    )
+    parser.add_argument(
         "--source-date-epoch", help="Override SOURCE_DATE_EPOCH for this export"
     )
     args = parser.parse_args()
     if args.check_retained_sources:
-        if args.output is not None or args.paper_id or args.source_date_epoch:
+        if (
+            args.output is not None
+            or args.paper_id
+            or args.source_date_epoch
+            or args.include_landclim_evidence
+        ):
             parser.error("source binding checks do not compile or select a paper")
         root = repository_root(args.repository)
         manifest = json.loads(
@@ -44,12 +54,20 @@ def main() -> None:
         return
     if args.output is None:
         parser.error("--output is required for PDF export")
+    if (
+        args.include_landclim_evidence
+        and args.paper_id != "landclim-regional-reconstruction"
+    ):
+        parser.error(
+            "LandClim evidence requires --paper-id landclim-regional-reconstruction"
+        )
     result = export_reports(
         args.repository,
         args.inventory,
         args.output,
         paper_id=args.paper_id,
         source_date_epoch=args.source_date_epoch,
+        include_landclim_evidence=args.include_landclim_evidence,
     )
     print(result)
 
