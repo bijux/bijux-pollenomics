@@ -117,3 +117,8 @@ comparison. Its six pages were inspected, and the wrapped command links to the
 copyable canonical Markdown source. All fonts are embedded; one math font lacks
 a Unicode map. The two-draw comparison remains a fixture calculation, not a
 conditioned R replay or ecological validation.
+
+The REVEALS account was re-exported after its calculation, published theory,
+historical production and measured-vegetation evidence were listed separately.
+All five pages were inspected. The source-specific table check preserves those
+roles; it does not establish missing evidence or assess every claim in the paper.

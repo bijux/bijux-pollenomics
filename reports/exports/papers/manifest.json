@@ -9,7 +9,7 @@
     "reports/science/love-theory-paper.md": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051",
     "reports/science/loveoptim-paper.md": "be0650eed38390a7589000a6846acd8146a0a2b8c74f9854305162ae461782c9",
     "reports/science/namibia-pollen-vegetation-paper.md": "8d8656f923d29a07575a3d3639b41b22aac6d67959b174c4f8a6c9063f4c990a",
-    "reports/science/reveals-theory-paper.md": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
+    "reports/science/reveals-theory-paper.md": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46",
     "reports/science/smaland-historical-maps-paper.md": "c5f317c0c857d450a2193a07c34f57a795255887d310dba8bb9064f30b3bef8f",
     "reports/science/southern-sweden-validation-paper.md": "ba12fdb887f0fe231e33ca61bf5b4ef77b3d74462da684006b41efb392a087b1"
   },
@@ -150,20 +150,20 @@
           "sha256": "3175d99afc1a1c2ba431ea806b129a13d43ab9981f6c154dd84530cf077a1866"
         }
       ],
-      "build_receipt_sha256": "4a94b5bbb4d8eb9bba581c5534bf95c5d245309873503b1dbe60926176980e8d",
+      "build_receipt_sha256": "11da621a60ca3fca6654b15eafa13448c8a9b33f842e53aab2440733759e986e",
       "canonical_report": "reports/science/reveals-theory-paper.md",
-      "canonical_source_sha256": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
+      "canonical_source_sha256": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46",
       "citation": "Sugita (2007a), Theory of quantitative reconstruction of vegetation I: pollen from large sites REVEALS regional vegetation composition, The Holocene 17(2), 229\u2013241",
       "code_blocks": 3,
       "diagrams": 0,
-      "external_links": 8,
-      "latex_sha256": "e1c1fab049efdc222ebe9ec661669cff9abd4a50cccdc22285156cee4c8c71fd",
-      "local_repository_links": 21,
+      "external_links": 9,
+      "latex_sha256": "399793018c0bdd8d969c1e7aa887f19db834d3205615cd32bba1f964580080d2",
+      "local_repository_links": 22,
       "paper_id": "regional-reveals-theory",
       "pdf": "regional-reveals-theory.pdf",
-      "pdf_bytes": 60634,
-      "pdf_sha256": "c91b42f6b5c2ae4d5cd2ca67c8f2a7069fe3df5594a73aba9a4967d0941e4604",
-      "producer_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
+      "pdf_bytes": 61824,
+      "pdf_sha256": "03dc2c015f34502562491dd1955287424d24d6fb9983ec0c0c1339d33335aaa3",
+      "producer_revision": "4ed5f32f9beb962d5939ca72ebe06988d5ed4595",
       "producer_sha256": {
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__init__.py": "0432268c6fe5114aefbf73a43c3ef6e8564650daaf8eb3ca83528067a4d2c1a5",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "e52aba451309fb0f24087e9c326754c2de1d6b6075b77a5823664b95f09203ce",
@@ -174,8 +174,8 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "503c6d24264f3196d35595238e631e9d2f0b6e208ea6a6ada5d15e66bfd2ca0e",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "1610b56fd9569edf6262d910047f89a77b8f5d96a46e3969b240ca29ff8a2c23"
       },
-      "source_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
-      "source_sha256": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
+      "source_revision": "4ed5f32f9beb962d5939ca72ebe06988d5ed4595",
+      "source_sha256": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46",
       "tools": {
         "dot": "dot - graphviz version 14.1.2 (0)",
         "latexmk": "Latexmk, John Collins, 9 March 2026. Version 4.88",
