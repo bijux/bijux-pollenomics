@@ -361,6 +361,37 @@ but their geometric support is not identical.
 | Same lake annuli with the direct GPM curve | 33.252412% |
 | Circular receiving disk and centered land annulus | 33.291651% |
 
+We separately ran the original DISQOVER 0.9.14 R `DispersalFactorK` and
+`REVEALSinR` source functions on the same point-age request, lake diameter,
+panel counts and neutral-GPM profile. Their Betula and Pinus factors were
+`0.28559521866165871` and `0.23462048692637136`; the retained Python factors
+were `0.28559521866165877` and `0.23462048692637136`, a maximum absolute
+difference of about `5.6e-17`. R returned **33.249% / 66.751%** after its
+three-decimal rounding, matching the retained Python product. The table above
+instead shows the separately calculated unrounded composition.
+
+This check sources two unmodified R files from the pinned archive and replaces
+the random pollen and PPE samplers with fixed-input callbacks. It used R
+4.6.2, not the earlier retained 4.6.0 package execution; it did not load an
+installed DISQOVER namespace, recreate the 2007 simulation, or estimate
+uncertainty. The two identical iterations are not independent samples. Wrong
+fall-speed units and an unmatched taxon label both refused in the source
+wrapper. To repeat the bounded check with R, `jsonlite`, `tar` and `shasum`
+available, use a new absent destination:
+
+```sh
+mkdir -p artifacts/jobs
+Rscript --vanilla \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/source_reveals.R \
+  . artifacts/jobs/abb-source-reveals
+```
+
+The [source comparison](pollen-reconstruction/abborrtjarnen-kernel-comparison/source_reveals.R)
+checks the exact archive, source members, retained point-age request and two
+numeric product hashes before and after the calculation. It writes the two
+source files and a small result receipt to that destination. These checks are
+not an atomic read or authentication of all R runtime dependencies.
+
 Replacing the interpolated curve within the same source-style annuli changes
 Betula by **+0.003009 percentage points**. The remaining **+0.039239 points**
 combine differences in receiver geometry, discretization and cutoff
