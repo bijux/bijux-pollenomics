@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#801](https://github.com/bijux/bijux-pollenomics/pull/801) — Swedish point-age pollen cases
+
+Retain conditional Bökesjön and Bussjösjön reader products with their source support and limits.
+
 ### [#800](https://github.com/bijux/bijux-pollenomics/pull/800) — Lazy reporting compatibility imports
 
 Preserve reporting aliases while deferring service imports until they are needed.
