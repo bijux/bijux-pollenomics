@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import secrets
 import stat
 import sys
+from threading import RLock
 from types import TracebackType
 
 from .namespaces import validate_regular_namespace
@@ -60,7 +61,9 @@ class OwnedTreeWriter:
     This writer exclusively owns its unpredictable private creation
     names; other writers may compete for canonical names. Open directory
     descriptors, exact inode checks and exclusive attachment preserve those
-    competing entries. Failures retain all private owned evidence.
+    competing entries. Failures retain all private owned evidence. Concurrent
+    writes through this instance share its byte and file limits; callers must
+    coordinate closing, publication and any subclass-owned state separately.
     """
 
     def __init__(self, root: Path, *, max_bytes: int, max_files: int) -> None:
@@ -81,6 +84,8 @@ class OwnedTreeWriter:
         self.root = Path(root)
         self._max_bytes, self._max_files = max_bytes, max_files
         self._bytes = 0
+        self._write_lock = RLock()
+        self._writing = False
         self._directory_creations = 0
         self._files: set[str] = set()
         self._file_identities: dict[str, tuple[int, int, int, int, int]] = {}
@@ -298,6 +303,17 @@ class OwnedTreeWriter:
 
     def write_bytes(self, relative: str, content: bytes) -> None:
         """Create one exclusive regular file beneath the owned directory descriptors."""
+        with self._write_lock:
+            if self._writing:
+                raise ValueError("Owned writes cannot be reentrant")
+            self._writing = True
+            try:
+                self._write_bytes(relative, content)
+            finally:
+                self._writing = False
+
+    def _write_bytes(self, relative: str, content: bytes) -> None:
+        """Perform one write while holding this instance's admission lock."""
         parts = self._parts(relative)
         if type(content) is not bytes:
             raise ValueError("Owned writes require an immutable byte buffer")
