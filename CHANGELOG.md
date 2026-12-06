@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#807](https://github.com/bijux/bijux-pollenomics/pull/807) — Norwegian forward correspondence
+
+Add an opt-in checked forward comparison to the retained Norwegian account producer.
+
 ### [#806](https://github.com/bijux/bijux-pollenomics/pull/806) — Abborrtjärnen regional kernel comparison
 
 Retain a bounded comparison of source-style annuli and a circular receiving disk.
