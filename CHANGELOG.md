@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#815](https://github.com/bijux/bijux-pollenomics/pull/815) — Published-window output provenance
+
+Trace the retained correspondence gaps and standard-error token changes.
+
 ### [#814](https://github.com/bijux/bijux-pollenomics/pull/814) — Marquer source comparison limits
 
 Document source-labeled northern-cell values and their support limitations.
