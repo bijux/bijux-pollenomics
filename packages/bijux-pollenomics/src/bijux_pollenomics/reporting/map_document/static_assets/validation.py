@@ -36,7 +36,8 @@ from .source_resources import SourceResourcePayloads, validate_source_resource_p
 
 def validate_static_atlas_assets(assets: StaticAtlasAssets) -> dict[str, object]:
     """Fail closed when a generated static asset violates identity or size budgets."""
-    manifest_bytes = assets.manifest_path.read_bytes()
+    with assets.manifest_path.open("rb") as stream:
+        manifest_bytes = stream.read(ATLAS_BOOTSTRAP_MAX_BYTES + 1)
     if len(manifest_bytes) > ATLAS_BOOTSTRAP_MAX_BYTES:
         raise ValueError("static atlas bootstrap exceeds its byte budget")
     if json.loads(manifest_bytes) != assets.manifest:
@@ -137,7 +138,8 @@ def validate_static_atlas_assets(assets: StaticAtlasAssets) -> dict[str, object]
             or not 0 < expected_decoded_byte_count <= ATLAS_CHUNK_MAX_BYTES
         ):
             raise ValueError("static atlas decoded payload byte count is invalid")
-        payload = path.read_bytes()
+        with path.open("rb") as stream:
+            payload = stream.read(ATLAS_CHUNK_MAX_BYTES + 1)
         byte_count = len(payload)
         total_bytes += byte_count
         if byte_count > ATLAS_CHUNK_MAX_BYTES:
