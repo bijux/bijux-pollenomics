@@ -36,7 +36,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
     sample = payload["regional"]["samples"][0]
     source = sample.get("native_source")
     if payload["data_kind"] == "synthetic":
-        if source is not None:
+        if source is not None or sample["age_bounds_status"] != "not_reported":
             raise LRARefusal(
                 "invalid_point_source",
                 "Synthetic requests cannot declare native source rows",
@@ -96,6 +96,9 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             source["sample_ids"]
         ) != len(sample["age_points_bp"]):
             raise ValueError("native axes differ")
+        bounds = sample.get("reported_age_bounds_bp")
+        if bounds is not None and len(bounds) != len(source["sample_ids"]):
+            raise ValueError("native age bounds axis differs")
         window = next(
             row
             for row in payload["temporal_matching"]["bins"]
@@ -132,8 +135,8 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             raise ValueError("native point-window membership differs")
         counts = [0] * len(payload["taxa"])
         full_nisp = 0
-        for sample_id, point in zip(
-            source["sample_ids"], sample["age_points_bp"], strict=True
+        for index, (sample_id, point) in enumerate(
+            zip(source["sample_ids"], sample["age_points_bp"], strict=True)
         ):
             owners = [row for row in rows if row["sampleid"] == sample_id]
             if len(owners) != 1:
@@ -148,10 +151,25 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 len(ages) != 1
                 or ages[0]["age"] != point
                 or ages[0]["agetype"] != _AGE_TYPES[sample["age_type"]]
-                or ages[0].get("ageyounger") is not None
-                or ages[0].get("ageolder") is not None
             ):
-                raise ValueError("point age or missing bounds differ")
+                raise ValueError("point age differs")
+            native_bounds = [ages[0].get("ageyounger"), ages[0].get("ageolder")]
+            if bounds is None:
+                if native_bounds != [None, None]:
+                    raise ValueError("point age or missing bounds differ")
+            else:
+                younger, older = bounds[index]
+                if (
+                    not math.isfinite(younger)
+                    or not math.isfinite(older)
+                    or not younger <= point <= older
+                    or any(
+                        isinstance(value, bool) or not isinstance(value, (int, float))
+                        for value in native_bounds
+                    )
+                    or native_bounds != [younger, older]
+                ):
+                    raise ValueError("reported age bounds differ")
             pollen = [
                 cell
                 for cell in owner["datum"]
