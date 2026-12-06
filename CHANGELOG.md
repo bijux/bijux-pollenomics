@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#803](https://github.com/bijux/bijux-pollenomics/pull/803) — LandClim lineage reader discrepancy
+
+Distinguish retained lineage evidence from the current five-cell atlas mismatch.
+
 ### [#802](https://github.com/bijux/bijux-pollenomics/pull/802) — Solsø current report custody
 
 Separate the current source correspondence from the retained historical report and bind its owner inputs.
