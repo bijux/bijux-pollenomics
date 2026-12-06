@@ -32,6 +32,12 @@ Cyperaceae and Calluna vulgaris in grids 512 and 562 respectively. The
 [generated numerical interpretation](../../../docs/report/publication-replay/landclim-published-window-provenance/REPORT.md)
 records medians and further calculation detail.
 
+For the largest mean gaps, grid 512 has 45.897505558566% in the author
+example and 36.69963440592% in the archive for Cyperaceae; grid 562 has
+13.3884574844132% and 23.9411569257323% respectively for Calluna vulgaris.
+The signed author-minus-archive gaps are therefore +9.197871152646 and
+−10.5526994413191 percentage points.
+
 ## What this changes
 
 We retain a source-version question rather than diagnosing a Python-only
@@ -73,6 +79,25 @@ matches the historical raw Markdown, while its CSV has three tiny changes in
 author-R standard errors (at most 5 × 10⁻¹⁶ percentage points) and its JSON
 also records changed input identities. The [reader Markdown](../../../docs/report/publication-replay/landclim-published-window-provenance/REPORT.md)
 adds a scientific qualification to the raw Markdown and is a distinct file.
+
+In that CSV comparison, the manifest-pinned historical output SHA-256 is
+`dfecc6d9a36f4f458e2d09a05f4764cb138e42df39f39e646c528025bdc07eb0`;
+the current run's CSV SHA-256 is
+`4e94395f4aca4ba7888b7a5ffb6b6e076af3da6e52e5497eb25490843c9e9257`.
+Its three changed author-R SE values are:
+
+| Grid and taxon | Historical output (percentage points) | Current output (percentage points) | Current minus historical (percentage points) |
+| --- | ---: | ---: | ---: |
+| 512 Betula | 0.043679140970969200 | 0.043679140970969100 | −1 × 10⁻¹⁶ |
+| 512 Pinus | 0.062823651361932800 | 0.06282365136193300 | +2 × 10⁻¹⁶ |
+| 562 Pinus | 0.06535255182928100 | 0.065352551829280500 | −5 × 10⁻¹⁶ |
+
+These are output differences between the recorded runs, not evidence of
+which historical input or writer caused them. They are much smaller than
+the archive gaps. Without the archive-producing inputs and uncertainty
+calculation, the individual contributions of source revisions, preparation,
+settings and covariance remain unidentified; we cannot rank them or assign
+the remaining discrepancy to any one cause.
 
 The qualified owner exposes both modes. Set `BIJUX_SOURCE_ROOT` to an
 authorized source root containing `landclim/author-reference`, then run:
