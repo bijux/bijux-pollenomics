@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#831](https://github.com/bijux/bijux-pollenomics/pull/831) — Required REVEALS precision shard
+
+Run and reconcile a bounded installed-engine check from developer lint.
+
 ### [#830](https://github.com/bijux/bijux-pollenomics/pull/830) — Marquer source reviewer supplement
 
 Add an opt-in workbook-literal packet with explicit geometry limitations.
