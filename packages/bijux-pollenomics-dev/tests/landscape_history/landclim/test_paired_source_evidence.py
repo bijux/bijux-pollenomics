@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 from io import StringIO
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -62,6 +63,64 @@ def test_native_rows_reconcile_to_the_matched_diagnostic(repository: Path) -> No
     assert selected.values["Cerealia.t"] == "1.31926132515118"
 
 
+def test_median_cell_changes_keep_the_exact_matched_source_cohort(
+    repository: Path,
+) -> None:
+    from dataclasses import replace
+
+    from bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence import (
+        build_evidence,
+        median_cell_changes,
+    )
+
+    evidence = build_evidence(repository)
+    result = median_cell_changes(evidence)
+    assert result["grid_ids"] == [
+        "779",
+        "829",
+        "830",
+        "831",
+        "832",
+        "878",
+        "880",
+        "882",
+    ]
+    assert {
+        key: float(value) for key, value in result["median_change_pp"].items()
+    } == pytest.approx(
+        {
+            "OL": -11.36325759874115,
+            "AL": -1.299657836898795,
+            "Secale": -0.7490571579994035,
+            "Cerealia.t": 0.1057537625783755,
+        },
+        abs=1e-12,
+    )
+    assert result["weighted_mean_change_pp"] == pytest.approx(
+        evidence.changes, abs=1e-12
+    )
+    assert (
+        float(result["median_change_pp"]["Cerealia.t"])
+        > 0
+        > evidence.changes["Cerealia.t"]
+    )
+    with pytest.raises(ValueError, match="matched source cohort"):
+        median_cell_changes(replace(evidence, rows=evidence.rows[:-1]))
+    with pytest.raises(ValueError, match="matched source cohort"):
+        median_cell_changes(
+            replace(evidence, rows=evidence.rows[:-1] + (evidence.rows[0],))
+        )
+    with pytest.raises(ValueError, match="matched source cohort"):
+        median_cell_changes(
+            replace(
+                evidence,
+                rows=(replace(evidence.rows[0], quality="low"), *evidence.rows[1:]),
+            )
+        )
+    with pytest.raises(ValueError, match="weighted change differs"):
+        median_cell_changes(replace(evidence, changes={**evidence.changes, "AL": 0.0}))
+
+
 def test_changed_source_identity_is_refused(
     monkeypatch: pytest.MonkeyPatch, repository: Path
 ) -> None:
@@ -115,3 +174,37 @@ def test_rendered_table_matches_the_source_reader(repository: Path) -> None:
     rows = list(csv.DictReader(StringIO(result.stdout)))
     assert len(rows) == 16
     assert {row["window_bp1950"] for row in rows} == {"100-350 BP", "0-100 BP"}
+
+
+def test_opt_in_median_output_comes_from_the_same_source_reader(
+    repository: Path,
+) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence",
+            "--repository",
+            str(repository),
+            "--median-cell-change",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    summary = json.loads(result.stdout)
+    assert len(summary["grid_ids"]) == 8
+    assert (
+        summary["source_archive_sha256"]
+        == "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86"
+    )
+    assert (
+        summary["quality_workbook_sha256"]
+        == "6b805ee27f07d3d047bb785ae5315388b1d3a4b123d510a27f77a86915bc7488"
+    )
+    assert float(summary["median_change_pp"]["Cerealia.t"]) == pytest.approx(
+        0.1057537625783755, abs=1e-12
+    )
+    assert summary["weighted_mean_change_pp"]["Cerealia.t"] == pytest.approx(
+        -0.097583030652, abs=1e-10
+    )
