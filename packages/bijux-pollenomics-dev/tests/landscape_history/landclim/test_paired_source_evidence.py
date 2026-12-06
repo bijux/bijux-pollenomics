@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+from io import StringIO
 import os
+from pathlib import Path
 import subprocess
 import sys
-from io import StringIO
-from pathlib import Path
 
 import pytest
 

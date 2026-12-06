@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
-import sys
 from dataclasses import dataclass
 from decimal import Decimal
+import hashlib
 from io import TextIOWrapper
 from math import fsum, isclose
 from pathlib import Path
+import sys
 from zipfile import ZipFile
 
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
