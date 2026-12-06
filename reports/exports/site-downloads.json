@@ -33,12 +33,12 @@
       "source_sha256": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051"
     },
     {
-      "bytes": 52654,
+      "bytes": 53385,
       "canonical_source": "reports/science/hellman-regional-validation-paper.md",
       "path": "reports/exports/papers/southern-sweden-regional-validation.pdf",
-      "sha256": "11313be8894bf1800291c94fee01d4089d063dd24bf5f5c5fce5e3556664cf40",
+      "sha256": "17252a4d5d07516dd26e35c05fd3c9a4a5a6c1f58cecb1310b9948987c5b459a",
       "site_uri": "assets/science/papers/southern-sweden-regional-validation.pdf",
-      "source_sha256": "11a1640002b4dd0daafe9286e0552d7f5e0a52221949b6ddff47a65cde80aaea"
+      "source_sha256": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16"
     },
     {
       "bytes": 49657,

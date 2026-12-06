@@ -3386,8 +3386,8 @@
     },
     {
       "path": "reports/exports/papers/manifest.json",
-      "sha256": "64797bf678ccdc4b8e2f5462896bd6200c96ee2a0dbf502a7bf0aee0c080f2bc",
-      "bytes": 25291
+      "sha256": "60d77563cc643d225cf70cdac3622bcdde75410e863b7f975d7bc317b17a084f",
+      "bytes": 26854
     },
     {
       "path": "reports/exports/papers/namibia-modern-pollen-vegetation-reference.pdf",
@@ -3406,8 +3406,8 @@
     },
     {
       "path": "reports/exports/papers/southern-sweden-regional-validation.pdf",
-      "sha256": "11313be8894bf1800291c94fee01d4089d063dd24bf5f5c5fce5e3556664cf40",
-      "bytes": 52654
+      "sha256": "17252a4d5d07516dd26e35c05fd3c9a4a5a6c1f58cecb1310b9948987c5b459a",
+      "bytes": 53385
     },
     {
       "path": "reports/exports/papers/southern-sweden-sampling-design.pdf",
@@ -3421,8 +3421,8 @@
     },
     {
       "path": "reports/exports/papers/visual-review.json",
-      "sha256": "ca6d3738950e6e69a103cf8e4b79f6e2f929b45ed10198e4690e090a9752a9dd",
-      "bytes": 56188
+      "sha256": "7592e8a12beec06c7d777b0b7b4c32180bdf1b246aae9f24b40be0b897fdfee3",
+      "bytes": 55615
     },
     {
       "path": "reports/science/aadr-nordic-entities/decisions.csv",

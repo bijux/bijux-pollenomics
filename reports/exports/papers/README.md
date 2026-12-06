@@ -100,3 +100,9 @@ lookup proves exact Git revision/path existence without opening linked raw
 payloads. It does not verify their contents or online availability. Developer
 lint now refuses stale canonical Markdown bindings before its Python checks;
 the full paper verifier remains authoritative for the PDF and provenance.
+
+The Hellman regional account was re-exported after its published cereal-reference
+contrast was added. The five pages were inspected with their text, fonts, links
+and bounds; the source paper and datasets are not included. The exported contrast
+remains a description of the published reference, not a validation of repository
+predictions or scientific acceptance.

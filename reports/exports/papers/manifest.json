@@ -3,7 +3,7 @@
   "diagram_layout": "Source flowchart edges and labels retained; layout reflowed top-to-bottom for A4 readability.",
   "inventory": "reports/science/paper-accounts.csv",
   "inventory_report_hashes": {
-    "reports/science/hellman-regional-validation-paper.md": "a7ac2a189497310267d366e7961e7c963786c074a759f479d6d20ee467de65ab",
+    "reports/science/hellman-regional-validation-paper.md": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16",
     "reports/science/hellman-sampling-design-paper.md": "e236a3945e51d65457dcd432e99186004d4de9c4543efc13a46755056d3730ef",
     "reports/science/landclim-paper.md": "cd1e69f852aceb4727d1f30e1f6a76fda5cfb869d0a0e0ac42f3e012e170977a",
     "reports/science/love-theory-paper.md": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051",
@@ -201,32 +201,41 @@
     {
       "account_status": "full_paper_account_scientific_gates_open",
       "assets": [],
-      "build_receipt_sha256": "4cd77039b43c4701b16533dd9f7345a525df28d0789bbf743059e906e5808cbd",
+      "build_receipt_sha256": "b04032e6acaa1aa04c4bfcfc79688bfa4513f65e0565e4f6e9c2224bfa4cce0b",
       "canonical_report": "reports/science/hellman-regional-validation-paper.md",
-      "canonical_source_sha256": "11a1640002b4dd0daafe9286e0552d7f5e0a52221949b6ddff47a65cde80aaea",
+      "canonical_source_sha256": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16",
       "citation": "Hellman et al. (2008a), The REVEALS model, a new tool to estimate past regional plant abundance from pollen data in large lakes: validation in southern Sweden, Journal of Quaternary Science 23(1), 21\u201342",
       "code_blocks": 0,
       "diagrams": 0,
       "external_links": 2,
-      "latex_sha256": "4c7ff13c9631a45aad5c10d6c51aeb6a5e193174bfc450f6f00257e4f0e9e6e1",
+      "latex_sha256": "7a273824bf222fbce82de6c94cbc687db90c6f6353267d6a1dbde207e5aa4d0a",
       "local_repository_links": 8,
       "paper_id": "southern-sweden-regional-validation",
       "pdf": "southern-sweden-regional-validation.pdf",
-      "pdf_bytes": 52654,
-      "pdf_sha256": "11313be8894bf1800291c94fee01d4089d063dd24bf5f5c5fce5e3556664cf40",
-      "producer_revision": "31606e73a89ee00c5f35e3a0747e6d8dbba52da2",
+      "pdf_bytes": 53385,
+      "pdf_sha256": "17252a4d5d07516dd26e35c05fd3c9a4a5a6c1f58cecb1310b9948987c5b459a",
+      "producer_revision": "27ea45ff24774cd8db09e87b59f2c35fc2db7c54",
       "producer_sha256": {
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__init__.py": "0432268c6fe5114aefbf73a43c3ef6e8564650daaf8eb3ca83528067a4d2c1a5",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "95a4d4c048fa94e0dcbba1d89bfb8a8782dcf81b74c443240f962f0311e76eef",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "e52aba451309fb0f24087e9c326754c2de1d6b6075b77a5823664b95f09203ce",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/diagram.py": "5b089e9318f726bb0689b5677e97bd41919053bdc4125ba24e076865948319d4",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "22b93dc23c15d451758cce3824e7f17f07c82c27ce49bae3679c29d14d5217aa",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/export.py": "06b2c7a85f44b5b8689a2c7efd11ce10c3882a5184e70f8faceb0c4d59e832df",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/render.py": "660c823f95e7e353a6a227004874e9b8728db5519fa466a8abaff211deb7aa59",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py": "1f0e45dc5c85025831c65872c377305e01e0a0216753771d962fa66e8e4eb0c1",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "503c6d24264f3196d35595238e631e9d2f0b6e208ea6a6ada5d15e66bfd2ca0e",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "5e1bd4b72ddecfcf111dd239e11c6d517edda16b6ffa57e0b449311a308f1404"
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "1610b56fd9569edf6262d910047f89a77b8f5d96a46e3969b240ca29ff8a2c23"
       },
-      "source_revision": "31606e73a89ee00c5f35e3a0747e6d8dbba52da2",
-      "source_sha256": "11a1640002b4dd0daafe9286e0552d7f5e0a52221949b6ddff47a65cde80aaea"
+      "source_revision": "27ea45ff24774cd8db09e87b59f2c35fc2db7c54",
+      "source_sha256": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16",
+      "tools": {
+        "dot": "dot - graphviz version 14.1.2 (0)",
+        "latexmk": "Latexmk, John Collins, 9 March 2026. Version 4.88",
+        "xelatex": "XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026)"
+      },
+      "python_dependencies": {
+        "markdown-it-py": "4.0.0"
+      },
+      "source_date_epoch": 1790812800
     },
     {
       "account_status": "full_paper_account_scientific_gates_open",
