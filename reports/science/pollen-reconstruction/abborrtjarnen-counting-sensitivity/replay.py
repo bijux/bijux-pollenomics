@@ -31,6 +31,31 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _same_number(value: object, expected: float) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return False
+    try:
+        number = float(value)
+    except (ValueError, OverflowError):
+        return False
+    return math.isfinite(number) and math.isclose(
+        number, expected, rel_tol=0, abs_tol=1e-15
+    )
+
+
+def _same_array(value: object, expected: np.ndarray) -> bool:
+    try:
+        raw = np.asarray(value)
+        if raw.dtype.kind not in "iuf":
+            return False
+        actual = np.asarray(raw, dtype=float)
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return actual.shape == expected.shape and bool(
+        np.isfinite(actual).all() and np.allclose(actual, expected, rtol=0, atol=1e-15)
+    )
+
+
 def verify(input_root: Path) -> dict[str, Any]:
     """Re-read and reproduce the frozen plug-in experiment without changing it."""
     if _digest(HERE / "protocol.json") != PROTOCOL_SHA256:
@@ -139,11 +164,54 @@ def verify(input_root: Path) -> dict[str, Any]:
     ):
         raise ValueError("Counting sensitivity check failed")
     summary = json.loads((HERE / "summary.json").read_bytes())
+    summary_fields = {
+        "protocol_sha256",
+        "observation_draws_sha256",
+        "attempted",
+        "valid",
+        "failed",
+        "input_panel_n",
+        "cover_plugin",
+        "counting_covariance",
+        "ppe_covariance",
+        "counting_covariance_eigenvalues",
+        "counting_covariance_row_sums",
+        "exact_nonlinear_mean",
+        "exact_nonlinear_variance",
+        "monte_carlo_mean",
+        "monte_carlo_variance",
+        "monte_carlo_mean_se",
+        "monte_carlo_variance_se",
+        "delta_vs_exact_variance",
+        "small_control_n2_mean",
+        "wrong_n1_mean",
+        "scope",
+    }
+    numeric_fields = (
+        "monte_carlo_mean",
+        "monte_carlo_variance",
+        "monte_carlo_mean_se",
+        "monte_carlo_variance_se",
+        "delta_vs_exact_variance",
+    )
     # Two equal-probability draws with unequal response weights have a
     # different nonlinear mean from a wrongly substituted one-grain effort.
     small_mean = Fraction(1, 2) * Fraction(2, 3) + Fraction(1, 4)
     if (
-        summary["protocol_sha256"] != PROTOCOL_SHA256
+        not isinstance(summary, dict)
+        or set(summary) != summary_fields
+        or summary["scope"]
+        != "conditional fixed-total count sensitivity; not total uncertainty or vegetation validation"
+        or any(
+            type(summary[name]) is not int
+            for name in ("attempted", "valid", "failed", "input_panel_n")
+        )
+        or any(type(summary[name]) not in (int, float) for name in numeric_fields)
+        or any(
+            not isinstance(summary[name], str)
+            for name in ("exact_nonlinear_mean", "exact_nonlinear_variance")
+        )
+        or summary["protocol_sha256"] != PROTOCOL_SHA256
         or summary["observation_draws_sha256"] != DRAWS_SHA256
         or summary["attempted"] != len(draws)
         or summary["valid"] != len(cover)
@@ -152,16 +220,28 @@ def verify(input_root: Path) -> dict[str, Any]:
         or summary["small_control_n2_mean"] != str(small_mean)
         or summary["wrong_n1_mean"] != str(Fraction(1, 2))
         or small_mean == Fraction(1, 2)
-        or abs(summary["monte_carlo_mean"] - mean) > 1e-15
-        or abs(summary["monte_carlo_variance"] - variance) > 1e-15
-        or abs(float(summary["exact_nonlinear_mean"]) - float(exact_mean)) > 1e-15
-        or abs(float(summary["exact_nonlinear_variance"]) - float(exact_variance))
-        > 1e-15
-        or not np.allclose(
-            summary["counting_covariance"],
-            covariance.counting_covariance,
-            rtol=0,
-            atol=1e-15,
+        or not _same_number(summary["monte_carlo_mean"], mean)
+        or not _same_number(summary["monte_carlo_variance"], variance)
+        or not _same_number(summary["monte_carlo_mean_se"], mean_se)
+        or not _same_number(summary["monte_carlo_variance_se"], variance_se)
+        or not _same_number(summary["exact_nonlinear_mean"], float(exact_mean))
+        or not _same_number(summary["exact_nonlinear_variance"], float(exact_variance))
+        or not _same_number(
+            summary["delta_vs_exact_variance"],
+            float(covariance.counting_covariance[0, 0]) - float(exact_variance),
+        )
+        or not _same_array(summary["cover_plugin"], covariance.cover)
+        or not _same_array(
+            summary["counting_covariance"], covariance.counting_covariance
+        )
+        or not _same_array(summary["ppe_covariance"], covariance.ppe_covariance)
+        or not _same_array(
+            summary["counting_covariance_eigenvalues"],
+            np.linalg.eigvalsh(covariance.counting_covariance),
+        )
+        or not _same_array(
+            summary["counting_covariance_row_sums"],
+            covariance.counting_covariance.sum(axis=1),
         )
     ):
         raise ValueError("Retained counting summary differs")

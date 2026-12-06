@@ -2283,6 +2283,7 @@
     "reports/science/paper-accounts.md",
     "reports/science/pollen-prediction.md",
     "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/replay.py",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/test_replay.py",
     "reports/science/pollen-reconstruction/bokesjon-pilot/README.md",
     "reports/science/pollen-reconstruction/bokesjon-pilot/basin-sensitivity/README.md",
     "reports/science/pollen-reconstruction/bokesjon-pilot/methods.md",
