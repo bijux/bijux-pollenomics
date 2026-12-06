@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 import importlib
 import os
 from pathlib import Path
+from threading import Event, Thread
 from typing import Any
 
 import pytest
@@ -21,6 +24,91 @@ def tree(tmp_path: Path, **kwargs: Any) -> Any:
         max_bytes=kwargs.get("max_bytes", 100),
         max_files=kwargs.get("max_files", 10),
     )
+
+
+@pytest.mark.parametrize("max_bytes,max_files", [(4, 2), (8, 1)])
+def test_concurrent_writes_cannot_exceed_instance_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, max_bytes: int, max_files: int
+) -> None:
+    with tree(tmp_path, max_bytes=max_bytes, max_files=max_files) as writer:
+        original: Callable[..., int] = writer._directory
+        entered, second_started, second_entered = Event(), Event(), Event()
+
+        def delayed(parts: Any, *, create: bool) -> int:
+            if create:
+                if not entered.is_set():
+                    entered.set()
+                    assert second_started.wait(5)
+                    second_entered.wait(0.5)
+                else:
+                    second_entered.set()
+            return original(parts, create=create)
+
+        monkeypatch.setattr(writer, "_directory", delayed)
+
+        def second() -> None:
+            second_started.set()
+            writer.write_bytes("second", b"data")
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(writer.write_bytes, "first", b"data")
+            assert entered.wait(5)
+            other = pool.submit(second)
+            first.result(timeout=5)
+            with pytest.raises(ValueError, match="finite budget"):
+                other.result(timeout=5)
+        assert (writer.root / "first").read_bytes() == b"data"
+        assert not (writer.root / "second").exists()
+
+
+def test_failed_write_releases_lock_and_retains_its_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        original = os.write
+
+        def fail_once(descriptor: int, content: Any) -> int:
+            monkeypatch.setattr(os, "write", original)
+            raise OSError("injected write failure")
+
+        monkeypatch.setattr(os, "write", fail_once)
+        with pytest.raises(OSError, match="injected write failure"):
+            writer.write_bytes("incomplete", b"data")
+        failures: list[BaseException] = []
+
+        def write_from_another_thread() -> None:
+            try:
+                writer.write_bytes("complete", b"data")
+            except BaseException as exc:
+                failures.append(exc)
+
+        thread = Thread(target=write_from_another_thread, daemon=True)
+        thread.start()
+        thread.join(timeout=5)
+        assert not thread.is_alive()
+        assert not failures
+        with pytest.raises(ValueError, match="finite budget"):
+            writer.write_bytes("excess", b"x")
+        assert (writer.root / "incomplete").exists()
+        assert (writer.root / "complete").read_bytes() == b"data"
+
+
+def test_reentrant_write_refuses_without_deadlock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with tree(tmp_path) as writer:
+        original: Callable[..., int] = writer._directory
+
+        def reenter(parts: Any, *, create: bool) -> int:
+            if create:
+                with pytest.raises(ValueError, match="cannot be reentrant"):
+                    writer.write_bytes("nested", b"data")
+            return original(parts, create=create)
+
+        monkeypatch.setattr(writer, "_directory", reenter)
+        writer.write_bytes("outer", b"data")
+        assert (writer.root / "outer").read_bytes() == b"data"
+        assert not (writer.root / "nested").exists()
 
 
 def test_exclusive_nested_writes_and_descriptor_close(tmp_path: Path) -> None:

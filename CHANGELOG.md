@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#786](https://github.com/bijux/bijux-pollenomics/pull/786) — Owned writer budget concurrency
+
+Serialize same-instance writes to preserve byte and file limits.
+
 ### [#785](https://github.com/bijux/bijux-pollenomics/pull/785) — Checked spatial forward profile
 
 Add an opt-in checked two-taxon forward profile with bound refusal handling.
