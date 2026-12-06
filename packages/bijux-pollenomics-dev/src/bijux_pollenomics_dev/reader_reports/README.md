@@ -26,6 +26,14 @@ SOURCE_DATE_EPOCH=1790812800 PYTHONDONTWRITEBYTECODE=1 \
   --output artifacts/jobs/paper-pdf-export
 ```
 
+For the LandClim paper, add `--paper-id landclim-regional-reconstruction
+--include-landclim-evidence` to place a bounded reviewer supplement beside
+the PDF. Its `README.md` and `verify.py` travel with the source-token table,
+canonical trajectory data and existing fixed-support SVG. The verifier checks
+the eight-cell contrast and plotted southern-panel points without the archive
+mirror. It checks retained outputs, not the historical input reconstruction or
+a fresh rendering; the packet records the source attribution and limitations.
+
 The inventory and all canonical reports must match the identified committed
 revision. `--paper-id` selects one paper while still checking the complete
 inventory. Local citation targets are resolved inside the repository and

@@ -203,9 +203,12 @@ def export_reports(
     *,
     paper_id: str | None = None,
     source_date_epoch: str | None = None,
+    include_landclim_evidence: bool = False,
 ) -> Path:
     """Render inventoried reports into exclusive artifacts with source receipts."""
     root = repository_root(repository)
+    if include_landclim_evidence and paper_id != "landclim-regional-reconstruction":
+        raise ExportError("LandClim evidence requires its matching paper")
     inventory, inventory_hash, papers = load_inventory(root, inventory_value)
     output = output_directory(root, output_value)
     if paper_id is not None:
@@ -218,6 +221,20 @@ def export_reports(
     _verify_revision_input(root, revision, inventory, inventory_hash)
     for paper in papers:
         _verify_revision_input(root, revision, paper.path, paper.source_sha256)
+    supplement_verifier_sha256 = None
+    if include_landclim_evidence:
+        for relative in (
+            "reports/science/swedish-landscape-history/paired-source-cells.csv",
+            "reports/science/swedish-landscape-history/trajectories.csv",
+            "reports/science/swedish-landscape-history/figures/recent-trajectories.svg",
+            "reports/science/swedish-landscape-history/agricultural-indicators/trajectories.csv",
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/landclim_evidence.py",
+        ):
+            path = root / relative
+            digest = file_sha256(path)
+            _verify_revision_input(root, revision, path, digest)
+            if relative.endswith("/landclim_evidence.py"):
+                supplement_verifier_sha256 = digest
     epoch = _epoch(source_date_epoch)
     versions = _versions(root)
     # Bind the rendering entry points and dependencies, not unrelated reader tools.
@@ -281,6 +298,15 @@ def export_reports(
         "producer_sha256": producer_hashes,
         "papers": receipts,
     }
+    if include_landclim_evidence:
+        from bijux_pollenomics_dev.reader_reports.landclim_evidence import (
+            write_evidence,
+        )
+
+        evidence = write_evidence(root, output / "landclim-evidence")
+        if evidence["verifier_sha256"] != supplement_verifier_sha256:
+            raise ExportError("LandClim evidence verifier changed during export")
+        receipt["landclim_reviewer_evidence"] = evidence
     result = output / "receipt.json"
     result.write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n",

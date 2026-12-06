@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#796](https://github.com/bijux/bijux-pollenomics/pull/796) — LandClim reviewer evidence
+
+Add a source-bound supplemental packet to the LandClim paper export.
+
 ### [#795](https://github.com/bijux/bijux-pollenomics/pull/795) — Solsø source lineage
 
 Reconcile retained source receipts and record the screened pollen cohort in a private local ledger.
