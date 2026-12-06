@@ -232,6 +232,7 @@ def test_source_point_membership_refuses_unbound_claims(
         "wrong_chronology",
         "wrong_inner_dataset",
         "wrong_chronology_model",
+        "unrepresentable_age",
     ],
 )
 def test_rehashed_native_source_cannot_hide_changed_support(
@@ -249,6 +250,8 @@ def test_rehashed_native_source_cannot_hide_changed_support(
         sample["ages"][0]["chronologyid"] = 99
     elif change == "wrong_inner_dataset":
         source["rows"][0]["site"]["collectionunit"]["dataset"]["datasetid"] = 99
+    elif change == "unrepresentable_age":
+        sample["ages"][0]["age"] = 10**400
     else:
         source["rows"][0]["site"]["collectionunit"]["chronologies"][0]["chronology"][
             "chronology"
