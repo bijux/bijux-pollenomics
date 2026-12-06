@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Prepare the DOMPurify 3.5.1 renderer refresh, update the accepted action pins and allow Shapely 2.2 for landscape geometry.
 
+### [#791](https://github.com/bijux/bijux-pollenomics/pull/791) — LandClim correspondence replay
+
+Distinguish current-input correspondence from exact-pinned replay and report input drift.
+
 ### [#789](https://github.com/bijux/bijux-pollenomics/pull/789) — Atlas static write admission
 
 Enforce static chunk count and byte limits before writing excess output.

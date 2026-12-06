@@ -66,10 +66,48 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src \
 ```
 
 The [governed manifest](../../../docs/report/publication-replay/landclim-published-window-provenance/manifest.json)
-binds the upstream ledgers, private crosswalk and producer. The producer now
-writes LF CSV, and all three governed outputs match a source-checked replay
-byte for byte. This owner replay does not authenticate the missing historical
-raw inputs behind the published archive.
+records the historical upstream ledgers, private crosswalk, producer and raw
+outputs. Current author CSV and JSON differ from those recorded inputs. A
+fresh current-input run retains those current identities: its raw Markdown
+matches the historical raw Markdown, while its CSV has three tiny changes in
+author-R standard errors (at most 5 × 10⁻¹⁶ percentage points) and its JSON
+also records changed input identities. The [reader Markdown](../../../docs/report/publication-replay/landclim-published-window-provenance/REPORT.md)
+adds a scientific qualification to the raw Markdown and is a distinct file.
+
+The qualified owner exposes both modes. Set `BIJUX_SOURCE_ROOT` to an
+authorized source root containing `landclim/author-reference`, then run:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src \
+  python -B -m bijux_pollenomics_dev.source_completion.essd.published_window_provenance \
+  --repository . --source-root "${BIJUX_SOURCE_ROOT:?set the qualified source root}" \
+  --source-descriptor configs/ci/qualified-report-sources/landclim-author-snapshot.json \
+  --mode current --output artifacts/landclim-current-correspondence
+```
+
+For the separate exact-input check, use the same command with `--mode
+exact-pinned` and a different absent output directory. Exact mode requires the
+recorded input and output identities and refuses
+different bytes; `--mode current` uses the present ledgers and records their
+identities. Neither mode authenticates the missing historical raw inputs
+behind the published archive. Source qualification and redistribution rights
+remain separate; the hash checks do not bind every read to one open file.
+
+The optional qualified-source integration check exercises the real numerical
+writer with a synthetic manifest pinned to the identified current inputs and
+outputs, and tests a changed-window refusal. It does not authenticate historical
+production. With the source root set as above and an absent scratch directory:
+
+```sh
+BIJUX_LANDCLIM_REPOSITORY="$PWD" BIJUX_LANDCLIM_SOURCE_ROOT="$BIJUX_SOURCE_ROOT" \
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m pytest -p no:cacheprovider --basetemp artifacts/landclim-replay-check \
+  packages/bijux-pollenomics-dev/tests/source_completion/essd/test_published_window_real_replay.py
+```
+
+Select a different absent `--basetemp` for each run; pytest replaces its
+basetemp. Without both configured source and repository paths, these checks
+are skipped rather than reported as passed.
 
 
 <!-- scientific-verification-and-limits:begin -->

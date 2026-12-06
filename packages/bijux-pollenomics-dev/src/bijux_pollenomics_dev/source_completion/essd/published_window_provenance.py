@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import runpy
 import sys
 import tempfile
+from typing import cast
 
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
@@ -41,6 +43,10 @@ INPUTS = (
     PUBLISHED / "report.json",
 )
 OUTPUTS = ("REPORT.md", "paper-correspondence.csv", "report.json")
+MANIFEST = Path(
+    "docs/report/publication-replay/landclim-published-window-provenance/manifest.json"
+)
+MANIFEST_SHA256 = "93875fa4fbe5ace6b10776a06db8aa41428e2afd527f67958f39b84c3f523818"
 
 
 def _sha(path: Path) -> str:
@@ -56,9 +62,13 @@ def run(
     source_root: Path,
     source_descriptor: Path,
     output: Path,
+    *,
+    mode: str = "current",
 ) -> None:
     """Invoke only the original 124-value writer with frozen correspondence inputs."""
     repository = _regular_path(repository, directory=True)
+    if mode not in ("current", "exact-pinned"):
+        raise ValueError("Unknown correspondence replay mode")
     destination = require_absent_artifact_output(repository, output)
     if source_descriptor != DESCRIPTOR:
         raise ValueError("author snapshot descriptor differs")
@@ -84,7 +94,54 @@ def run(
         raise ValueError("ESSD provenance writer identity differs")
     inputs = {path.as_posix(): _regular_path(repository / path) for path in INPUTS}
     inputs.update(qualified.inputs)
+    pinned_outputs = None
+    exact_pins = None
+    if mode == "exact-pinned":
+        manifest_path = _regular_path(repository / MANIFEST)
+        manifest_bytes = manifest_path.read_bytes()
+        if hashlib.sha256(manifest_bytes).hexdigest() != MANIFEST_SHA256:
+            raise ValueError("Exact replay manifest identity differs")
+        manifest = json.loads(manifest_bytes)
+        if (
+            manifest.get("schema_version")
+            != "landclim-published-window-provenance-custody.v1"
+        ):
+            raise ValueError("Exact replay manifest schema differs")
+        pins = manifest["repository_inputs"]
+        for path in (CORE_PATH, *INPUTS):
+            actual = repository / path
+            pin = pins[path.as_posix()]
+            digest = _sha(actual)
+            if actual.stat().st_size != pin["bytes"] or digest != pin["sha256"]:
+                raise ValueError(
+                    f"Exact replay input identity differs: {path}; "
+                    f"expected {pin['sha256']}, observed {digest}"
+                )
+        pin = manifest["private_crosswalk"]
+        digest = _sha(crosswalk)
+        if crosswalk.stat().st_size != pin["bytes"] or digest != pin["sha256"]:
+            raise ValueError(
+                "Exact replay input identity differs: author crosswalk; "
+                f"expected {pin['sha256']}, observed {digest}"
+            )
+        exact_pins = {path.as_posix(): pins[path.as_posix()] for path in INPUTS}
+        exact_pins[crosswalk_key] = pin
+        exact_pins[MANIFEST.as_posix()] = {
+            "sha256": MANIFEST_SHA256,
+            "bytes": len(manifest_bytes),
+        }
+        pinned_outputs = manifest["outputs"]
+        if set(pinned_outputs) != set(OUTPUTS):
+            raise ValueError("Exact replay output manifest differs")
+        inputs[MANIFEST.as_posix()] = manifest_path
     before = producer_input_identity(inputs, repository)
+    if exact_pins is not None:
+        for label, pin in exact_pins.items():
+            identity = cast(dict[str, object], before[label])
+            if identity["sha256"] != pin["sha256"] or identity["size"] != pin["bytes"]:
+                raise ValueError(
+                    f"Exact replay input changed before execution: {label}"
+                )
     with tempfile.TemporaryDirectory(
         prefix=".published-window-provenance-", dir=destination.parent
     ) as staging:
@@ -119,6 +176,12 @@ def run(
             raise ValueError("ESSD provenance output population differs")
         for name in OUTPUTS:
             _regular_path(produced / name)
+            if pinned_outputs is not None:
+                pin = pinned_outputs[name]
+                if (produced / name).stat().st_size != pin["bytes"] or _sha(
+                    produced / name
+                ) != pin["sha256"]:
+                    raise ValueError(f"Exact replay output identity differs: {name}")
         after = validated_external_report_sources(
             repository, source_root, source_descriptor
         )
@@ -141,8 +204,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-root", required=True, type=Path)
     parser.add_argument("--source-descriptor", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument(
+        "--mode", choices=("current", "exact-pinned"), default="current"
+    )
     args = parser.parse_args(argv)
-    run(args.repository, args.source_root, args.source_descriptor, args.output)
+    run(
+        args.repository,
+        args.source_root,
+        args.source_descriptor,
+        args.output,
+        mode=args.mode,
+    )
     return 0
 
 
