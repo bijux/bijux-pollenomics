@@ -83,6 +83,38 @@ def test_lake_coefficient_and_cover_against_decimal() -> None:
     assert sum(expected_cover) == pytest.approx(1, rel=0, abs=1e-15)
 
 
+def test_sugita_lake_parameters_against_decimal() -> None:
+    """Check the paper's declared inputs, without claiming its simulation output."""
+    speeds = ("0.035", "0.056", "0.024", "0.035", "0.057")
+    with localcontext() as context:
+        context.prec = 70
+        pi = Decimal(
+            "3.141592653589793238462643383279502884197169399375105820974944592307816"
+        )
+
+        def coefficient(speed: str, radius: int) -> Decimal:
+            r, extent = Decimal(radius), Decimal(400000)
+            decay = Decimal("75.2") * Decimal(speed) / Decimal(3)
+            integrals = tuple(
+                _lower_gamma_eight(decay * value.sqrt().sqrt().sqrt())
+                for value in (extent - r, extent + r, 2 * r)
+            )
+            return 4 * pi * r / decay**8 * (integrals[0] - integrals[1] + integrals[2])
+
+        expected = np.array([float(coefficient(speed, 750)) for speed in speeds])
+        wrong_radius = float(coefficient(speeds[0], 375))
+
+    actual = publication_deposition(
+        np.array([float(speed) for speed in speeds]), 750, "lake", 3, 400000
+    )
+    np.testing.assert_allclose(actual, expected, rtol=0, atol=3e-8)
+    assert expected[0] == pytest.approx(237594.73368644534, rel=0, abs=1e-8)
+    assert wrong_radius == pytest.approx(70424.40055981129, rel=0, abs=1e-8)
+    alternative = publication_deposition(np.array([0.035]), 375, "lake", 3, 400000)
+    assert alternative[0] == pytest.approx(wrong_radius, rel=0, abs=3e-8)
+    assert abs(actual[0] - alternative[0]) > 160000
+
+
 @pytest.mark.parametrize("radius,extent", [(0, 65536), (256, 256), (257, 256)])
 def test_lake_support_requires_positive_ordered_radii(radius: int, extent: int) -> None:
     """Refuse an empty or invalid regional interval."""

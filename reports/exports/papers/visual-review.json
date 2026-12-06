@@ -3,185 +3,185 @@
   "input_receipt_sha256": "62223aa9b20201055f54eab0015c5ede33affcb99db9b96c6159ddbfb5d51268",
   "inventory_sha256": "7fbbe7b2bcc8a2f8c4a9c7da9830fd145ae3f16bd7e2a60acb13d834614c0447",
   "overall_status": "layout_pass",
-  "page_count": 54,
+  "page_count": 55,
   "paper_count": 9,
   "papers": [
     {
       "paper_id": "landclim-regional-reconstruction",
       "input_pdf": "landclim-regional-reconstruction.pdf",
-      "input_pdf_sha256": "dfeb680dc407fbf022675166204303c7f4303e74d752da7babe5e1cce8b6f693",
-      "source_sha256": "ef42e365021e2ed6a6a1283edd63510f948635d8aab173bd1f9820ca52a7b705",
-      "source_revision": "032f759a1613a01735258e9c6d26d5f550f35472",
-      "input_receipt_sha256": "02d88da2f061d6a6f7e57b618978884ab0a4a40e5838c1c94cb387bcf3d3fc5d",
+      "input_pdf_sha256": "7a229e259dc73f32094ca72092bbb047ba7bba944519e8453abd9da587047430",
+      "source_sha256": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce",
+      "source_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
+      "input_receipt_sha256": "462506934d703a008e17f4d589e88c3248c2e03e5d669cf828a8328eed2f89ff",
       "review_status": "layout_pass",
       "page_count": 12,
       "pages": [
         {
           "page": 1,
           "image": "page-01.png",
-          "png_sha256": "551511fbb20956cc675e4ceb65da6995156af45dae39c0a96d6d834922cb581b",
-          "text_sha256": "a23ab761ba13644e58ce491950a011f54db7e9e18482e4340d1f2a5700e935bd",
+          "png_sha256": "51a21e9501a5d4738d93f1f6b5e3a0fdd10868e677715e21e1834bc0d0436cc4",
+          "text_sha256": "26d4c522ef402bd9aab196271e7e1237fdc7f99353edccfe93acf53b3b0370d9",
           "nonempty_word_count": 459,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Paper/source identity, independent input and vegetation distinctions, sediment/window definitions. Fresh current source-qualification export page inspected."
+          "observation": "Study scope and regional estimate."
         },
         {
           "page": 2,
           "image": "page-02.png",
-          "png_sha256": "04c19c930cfdd7ed0b42271c556e2cef653872c46fe6a4bdcdeeb35e27753ff4",
-          "text_sha256": "d3f04fc764313af780323c84277017ca035be618ba4d5c825e9386aeb3fd1e89",
+          "png_sha256": "4686748e6cf787217bde82785c543fa4483f29913f466f3014ac0bf025fac79c",
+          "text_sha256": "ee0bebc211f1a60ef5524e0c51eb2262a25a422f70075582d355d6b4a58fc5f0",
           "nonempty_word_count": 392,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Six-node workflow with optional branches; REVEALS/LOVE/PFT/SE definitions. Fresh current source-qualification export page inspected."
+          "observation": "REVEALS/LOVE workflow and regional support."
         },
         {
           "page": 3,
           "image": "page-03.png",
-          "png_sha256": "45c33e6f1ed16de1d74b02185cc39c81843aca0fedbbed59031afdeb0b9f630b",
-          "text_sha256": "ba2d884656861656402abd021cf93da1d03bc93bde112c927eeeda6d22ebcdc4",
-          "nonempty_word_count": 681,
+          "png_sha256": "6533f0a67c651f233780b822de78ce64d4ad8913158a39091eb2d549c9785b95",
+          "text_sha256": "7edc985c54793e46f705545657fcb35e16f52b2f6a110366aac784cb1cf4573d",
+          "nonempty_word_count": 683,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "WHH05 count/taxon normalization and recorded R/native comparison and exact-window archive gaps. Fresh current source-qualification export page inspected."
+          "observation": "Author example and residual comparison."
         },
         {
           "page": 4,
           "image": "page-04.png",
-          "png_sha256": "71f938809d800b4765d63f1e39c9414f6700cc495bb37eb188743da46468c56e",
-          "text_sha256": "abf076a31427a2d02124fe5f1ee95ea8984ecd15de5edbc6ed7dd139dfc200a8",
+          "png_sha256": "dbf7fb8dc7aea1d8d15c1ac0b0acf51ade58fe7e22a9dbe88bb7ef84f9dc1fee",
+          "text_sha256": "37302a71ad303d062962366493c79a32e511ceda9fc0ba052cf76602d47d9851",
           "nonempty_word_count": 565,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Conditional 5611/8031 covariance refusal, separate2467zero andtwo negative-native rows, assets table. Fresh current source-qualification export page inspected."
+          "observation": "Archive grouping, covariance and retained inputs."
         },
         {
           "page": 5,
           "image": "page-05.png",
-          "png_sha256": "ad2c65c9603a085767370fc1ddbb7e7fd3dd85213bb8a1f8f47ef2b305413e50",
-          "text_sha256": "7c70298a2cce85bc97cfdadac0918a78a7c42429e63eac807842f11506e4b1f7",
+          "png_sha256": "92fac091b072d17fbee1ecc28037818df8383dbc40b7d6ce324a47d79261290f",
+          "text_sha256": "55da982a071f0a2cea75ab8b98a159057e5c5e9a5fcb44276464f3671f87c999",
           "nonempty_word_count": 532,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Asset-table continuation, source workbook distinctions and strict literal-panel coverage table. Fresh current source-qualification export page inspected."
+          "observation": "Swedish sources and conditional reconstructions."
         },
         {
           "page": 6,
           "image": "page-06.png",
-          "png_sha256": "f9b70d2cefc3c12b46a149a9695bb36e8288100789593c72de2695eb19664a0c",
-          "text_sha256": "f95271f8ec30bb9848597e3a1b85db4cbe52b8c7f31aee54d23fc691a8cc2be9",
+          "png_sha256": "cb3b72f016929aeb5c0299afa7d1ee736e87a5b0f7e31c9124909b211182f20f",
+          "text_sha256": "a48192e95a42b715bd7b2cc5a281eda9a3777b6e725f87e09ff290b9f13e9a10",
           "nonempty_word_count": 623,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Wider-panel assumptions, denominator/target table and physical/uncertainty assumptions. Fresh current source-qualification export page inspected."
+          "observation": "Alternative panels and physical assumptions."
         },
         {
           "page": 7,
           "image": "page-07.png",
-          "png_sha256": "e5f2cce6f948ffda3faba6f5864de55d42b3a74b09f34b54f5441478a581e761",
-          "text_sha256": "83121fcf9db3e9f0e898a4d97b1b969fdf7b72581cd5b2d95f63b4d4cbfb8a84",
+          "png_sha256": "31ec007cc960e9c4ee8dbfbd2f51dad7c2894b1f5e16998e9630c2419560ec6f",
+          "text_sha256": "54ba227c3e8e6d74aa54d07e33b5147fd59ad88ee64c565d7b6d06125c854c32",
           "nonempty_word_count": 578,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Chronology and fixed-source alternatives remain conditional; Nordic source support. Fresh current source-qualification export page inspected."
+          "observation": "Uncertainty and source provenance limitations."
         },
         {
           "page": 8,
           "image": "page-08.png",
-          "png_sha256": "27c38c39dde152d54e7529b1d51f71a8a51d15dc514431d1c0ebac3f144472cc",
-          "text_sha256": "97141f87a40948a6b7ebbcfea841979aa56aebd1e961fbeaba6663480bc37e6d",
+          "png_sha256": "7bd061139294e697ead98ab6697bb64744b44acbf0a30bef25354cb9f7ccf0f3",
+          "text_sha256": "95aaa9b97617dfb6983fcd1566b8fd7eb18752e7f66743b239d291e8ac008481",
           "nonempty_word_count": 462,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Nordic panel/source table, chronology and independent physical/scalar limits. Fresh current source-qualification export page inspected."
+          "observation": "Nordic source scenarios and limits."
         },
         {
           "page": 9,
           "image": "page-09.png",
-          "png_sha256": "77a34a920e7accad8a22fc7dc92cc0390395afabe2a5150828077d7d4e2ae931",
-          "text_sha256": "e7f7edbc2a3783033d6b0f2c3fedd3f40811eeba018e32dd8eac176c3b7c85d4",
+          "png_sha256": "386abe3bd79eff227928b1b5f5ab21f3ae04f011ce87f08d182f6c0281852b0c",
+          "text_sha256": "f7c4bfe8b06e23617af535f0006fb13acfe387cee3ed0ad005c0b4459b638d32",
           "nonempty_word_count": 530,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Four-row evidence/required-input table readable, with existing conditional two-taxon BOKE/KRAG LOVE calculations explicitly separate from source/geometry qualification and independently measured vegetation accuracy. Historical-input distinctions below table remain complete."
+          "observation": "Missing inputs and comparison boundaries."
         },
         {
           "page": 10,
           "image": "page-10.png",
-          "png_sha256": "bca7da8263003662cac8995e7e45d5050a5128edbb7a211d5bd6fcb0a86f33bf",
-          "text_sha256": "81a5801c80ac8848f0bb13edc6d9b45247b64a4f14f8e3066ed2659b3961dfef",
+          "png_sha256": "4551a5c71da2c02cef22fd83219e083a10173c2c4297b83d74c1e7d1a0f89796",
+          "text_sha256": "9d50a83be2642419c58ec990bf66bfa4faa94da9a33caf62b7abf32de8b0850e",
           "nonempty_word_count": 487,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Replay instructions retained as text; source/reviewer routes and input requirements. Fresh current source-qualification export page inspected."
+          "observation": "Evidence routes, rights and open questions."
         },
         {
           "page": 11,
           "image": "page-11.png",
-          "png_sha256": "2e3fe51b750d380f4795976ae498ac66453aecba3ef773b8e5e7d116c3f7f27a",
-          "text_sha256": "b6f49f71f752e5787ae16ffc90f826a66deb46991d29fa40fda5c83cd4497cbd",
+          "png_sha256": "a81b3df7a419c5aa14f832f9ad48b56551c496072443a62ad4513aff08260a06",
+          "text_sha256": "6c9056e8ef2edd8eefe2f2d9aef1b71f22e058e08c6e0f3d98cebe608a5ad208",
           "nonempty_word_count": 495,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Nine-field scientific verification and limits; conditional covariance result/denominators. Fresh current source-qualification export page inspected."
+          "observation": "Scientific verification and limits."
         },
         {
           "page": 12,
           "image": "page-12.png",
-          "png_sha256": "29ab1bb6a621e7806f6a769d5a7b2b60ca03a1a4f3b796a2b5717903fa436bea",
-          "text_sha256": "06fa3005bfebb12ec1c2b6170ced15ee18fa809568fd24927e9aae1e8754b9da",
+          "png_sha256": "57f2d22baa37d5b2dec4d17c6e7f0c66dc11b9bf0ec6b360c7048aa0969ca2f1",
+          "text_sha256": "758f86f2b1830c88661a5de90aed633ceb250a8d0f020ac9303ef9c7eafdc0db",
           "nonempty_word_count": 35,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Retained evidence links continue without truncation; explicit no scientific requalification. Fresh current source-qualification export page inspected."
+          "observation": "Retained evidence and qualification limits."
         }
       ],
       "all_fonts_embedded": true,
       "embedded_font_count": 7,
-      "fonts_native_log_sha256": "2c23b592df35f15c0df394f9833cd50350480b07dc9108101e5500eccf6187d2",
+      "fonts_native_log_sha256": "4f628f0c2707bdd1cf07bb067c00634606a76ca1c8396c95323327896abf070e",
       "missing_character_warnings": [],
       "overfull_warnings": [],
-      "citation_annotation_count": 119,
-      "repository_citation_annotation_count": 106,
+      "citation_annotation_count": 118,
+      "repository_citation_annotation_count": 105,
       "citation_scope": "Exact commit/path Git metadata existence and encoded PDF annotations; no linked source-body reads or online availability verification.",
-      "inspection_scope": "Every page of this fresh LandClim source-qualification export was visually inspected. Earlier PDFs/reviews remain separate preserved epochs; no numerical/scientific-source replay.",
+      "inspection_scope": "All pages inspected; source, text, font, annotation and physical bounds checked. This does not establish accessibility or scientific acceptance.",
       "fonts": [
         {
           "name": "ZNOIMV+STIXTwoText-Regular-Identity-H",
@@ -225,7 +225,10 @@
           "subset": true,
           "unicode_map": true
         }
-      ]
+      ],
+      "page_evidence_sha256": "77f637c77daf73227d81f76eda3d8db9f6fe97965309d54ce42f472bdb0b31a8",
+      "replacement_characters": 0,
+      "repository_revision_in_annotations": true
     },
     {
       "all_fonts_embedded": true,
@@ -376,95 +379,108 @@
       "embedded_font_count": 5,
       "fonts": [
         {
+          "name": "ZNOIMV+STIXTwoText-Regular-Identity-H",
           "embedded": true,
-          "name": "NHKUCT+STIXTwoText-Regular-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "HBXMIV+Menlo-Regular",
           "embedded": true,
-          "name": "LGEHBC+Menlo-Regular",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "FGAALE+STIXTwoText-Bold-Identity-H",
           "embedded": true,
-          "name": "WSIFHN+STIXTwoText-Bold-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "MWHLAB+STIXTwoText-Italic-Identity-H",
           "embedded": true,
-          "name": "HROAID+STIXTwoText-Italic-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "IDJXRV+ArialMT",
           "embedded": true,
-          "name": "CJSQVU+ArialMT",
           "subset": true,
           "unicode_map": true
         }
       ],
       "input_pdf": "regional-reveals-theory.pdf",
-      "input_pdf_sha256": "8dc37bd6a0575e31ea95ebd71f82bac3b015122dfcafd022ef425175238740a7",
-      "input_receipt_sha256": "37bb4564c3e399a1e7aecc68b1183fd0aa85f521eff2e1d99a4928b56991b0d3",
+      "input_pdf_sha256": "c91b42f6b5c2ae4d5cd2ca67c8f2a7069fe3df5594a73aba9a4967d0941e4604",
+      "input_receipt_sha256": "4a94b5bbb4d8eb9bba581c5534bf95c5d245309873503b1dbe60926176980e8d",
       "missing_character_warnings": [],
       "overfull_warnings": [],
-      "page_count": 4,
-      "page_evidence_sha256": "a654fbe86d230ab9a610f7bb434ba9762cb09f5c1cbd552e7951402b5763dd58",
+      "page_count": 5,
+      "page_evidence_sha256": "c57f702e40ab3b0072916cce5e2eef9ae0245a471fd8d28ea3a1204928506c6f",
       "pages": [
         {
-          "height_pt": 841.89,
-          "image": "page-1.png",
-          "nonempty_word_count": 473,
-          "observation": "Full citation, source identity, conditional regional estimand and complete source receipt are readable; the flow and closed-inverse equation remain intact.",
           "page": 1,
+          "image": "page-1.png",
+          "png_sha256": "d9deb632edf6d4d8fe89c4d8b34471d930fe773e0857c596a473f59fb267a21d",
+          "text_sha256": "61ae8a5232d2a709eaf2e9c0fb885223f47cab03c2960a469d77fa12276e3372",
+          "nonempty_word_count": 473,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "b118e8d41028d2ff8280534bc767f552a37e8d1f9235913345e0195321528232",
           "source_footer_visible": true,
-          "text_sha256": "b7c4a311e7af85bac5615166295d9470f5f37126d8e4ba7a442956b4322c59ae",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Source, theory and original paper scope."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-2.png",
-          "nonempty_word_count": 509,
-          "observation": "Lake gamma expression, transport assumptions and full published-setting table fit; numerical values, source-size contradiction and citations remain legible.",
           "page": 2,
+          "image": "page-2.png",
+          "png_sha256": "a819ddf9f2c8c4bb84ae0f509a658a06d7451201de50858124c716118f5bced1",
+          "text_sha256": "119c0107a749c2c9c14bbf8cfa38b27ab6ba4e23d9a68a17a514389719da4280",
+          "nonempty_word_count": 579,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "e395ab3112486ded0582f78ad82633ec99294a339d7b26c6794dc4e58fd60b97",
           "source_footer_visible": true,
-          "text_sha256": "0acc582d2ff519cd083cdbaf1a54ec2a30a1268aa6b86a5cf85e3a742144dba8",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Published parameter settings and numerical correspondence."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-3.png",
-          "nonempty_word_count": 629,
-          "observation": "Printed B3 discrepancy and distinct maintained covariance law are readable; WHH05 trace, numerical exponents and original/later denominators remain separate.",
           "page": 3,
+          "image": "page-3.png",
+          "png_sha256": "0c79f0a0d4cf1ead638e73c6e731734082c191960a80b9ac0122555ae81f1e27",
+          "text_sha256": "ec7ac0f792a5e805ff8b875303e7385b6d74f47db292d6477fba4c4dfdac57e5",
+          "nonempty_word_count": 583,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "0a43e60094719cfd984df00927ed9345e33532690e621292e3e6290755b7709c",
           "source_footer_visible": true,
-          "text_sha256": "943a50685ab4fdd8088fd16f6e6be34496c7fd19fda7306fd06862d38f153538",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Numerical correspondence limits and author example."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-4.png",
-          "nonempty_word_count": 406,
-          "observation": "Reproduction command, original numerical-input gap and all nine scientific-limit fields with retained-evidence links are readable; footer remains separate.",
           "page": 4,
+          "image": "page-4.png",
+          "png_sha256": "eed12f9e6fd06868c2e8e3d2668dea03be3065cf8ac4f2308c82ea9e10495602",
+          "text_sha256": "47c0f465d846574749956a10b22081ce0240bd34bec26f347b85aac369c43beb",
+          "nonempty_word_count": 464,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "a104a6adb20fe88cf249b7ba74b00ed4f4050ccbe4f8f4715979c5dce3229043",
           "source_footer_visible": true,
-          "text_sha256": "676df6549491ae4e327b472a755769cfdc82a47be40d9795cc1df086020bb60e",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Unresolved POLLSCAPE inputs and scientific limits."
+        },
+        {
+          "page": 5,
+          "image": "page-5.png",
+          "png_sha256": "c01f32761942493b9066d409b2faeccd91e0c28e1f3317fd038176720b0f1236",
+          "text_sha256": "d40f789df5e2393092c2b91bfd3bcc92d2405412a7ddaa3600140406361fb162",
+          "nonempty_word_count": 27,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
+          "physical_page_bounds_pass": true,
+          "source_footer_visible": true,
+          "visual_status": "readable",
+          "observation": "Retained evidence and qualification limits."
         }
       ],
       "paper_id": "regional-reveals-theory",
@@ -475,8 +491,12 @@
       "review_status": "layout_pass",
       "source_hash_and_citation_year_on_page_one": true,
       "source_path_in_each_page_footer": true,
-      "source_revision": "84a0f2bec7906a247573a2b73c111b752ec17491",
-      "source_sha256": "65cdf13c5225aeaa7a8102bee93f4e5d491ff7abce677d0cf1507fa4daf002a0"
+      "source_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
+      "source_sha256": "39b246eed560ba2057fb995d31ce9ff8ec0f70dc8c2e8b2f9eeec79784e83c45",
+      "fonts_native_log_sha256": "e2551b11c79edcbd45c15bc2edbce340e0bf993918de17db4c2ed9782408941d",
+      "citation_annotation_count": 34,
+      "repository_citation_annotation_count": 24,
+      "inspection_scope": "All pages inspected; source, text, font, annotation and physical bounds checked. This does not establish accessibility or scientific acceptance."
     },
     {
       "all_fonts_embedded": true,
