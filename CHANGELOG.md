@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#804](https://github.com/bijux/bijux-pollenomics/pull/804) — Abborrtjärnen counting sensitivity
+
+Retain a source-bound, fixed-total counting sensitivity and replay for the selected pollen panel.
+
 ### [#803](https://github.com/bijux/bijux-pollenomics/pull/803) — LandClim lineage reader discrepancy
 
 Distinguish retained lineage evidence from the current five-cell atlas mismatch.
