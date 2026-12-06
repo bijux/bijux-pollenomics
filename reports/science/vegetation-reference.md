@@ -36,9 +36,12 @@ We separately acquired the original CC BY 4.0 [Namibian modern soil-pollen and
 vegetation tables](../../docs/report/vegetation-reference/namibia-pollen-vegetation/README.md)
 from PANGAEA. Their source-bound join contains ten pollen sites and 150
 site-radius vegetation rows, yielding 750 five-taxon pairs. These are actual
-published observations, but their soil samples, savanna taxa, calculated
-vegetation areas and unspecified sample/image dates do not match any Nordic
-lake prediction. Repeated radius rows are not independent pollen samples.
+published observations, but their soil samples, savanna taxa and calculated
+vegetation areas do not match any Nordic lake prediction. For the article’s
+later validation comparison, northern Karstveld sites T1–T5 used imagery from
+2012–2015; exact per-site image and soil-sampling dates for the ten-site source
+join remain unavailable. Repeated radius rows are not
+independent pollen samples.
 We retain the joined rows as an out-of-domain development source without a
 model score or a selected pollen-source radius. We then compared the conditional
 five-taxon pollen and vegetation compositions at each of the publisher's 15
@@ -46,9 +49,11 @@ radius labels. The [site-level descriptive distances](../../docs/report/vegetati
 retain ten sites per label; their mean Hellinger distances are **0.3664** at
 100 m, **0.3427** at 400 m and **0.3777** at 1,500 m. The
 [source-bound calculation](../../docs/report/vegetation-reference/namibia-pollen-vegetation/radius-sensitivity.json)
-does not determine whether the publisher's areas describe rings or cumulative
-disks and does not choose a pollen-source radius. It compares two observed
-subcompositions; it is not a model prediction score.
+alone does not establish the realized mapped areas or choose a pollen-source
+radius. The source article describes fifteen concentric 100 m rings; the
+realized masks and area-transformation arrays remain unavailable. The
+calculation compares pollen and mapped-vegetation subcompositions; it is not a
+model prediction score.
 
 ## Fixed forest-plot development comparison
 
