@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#811](https://github.com/bijux/bijux-pollenomics/pull/811) — Abborrtjärnen physical sensitivity
+
+Retain a bounded radius and wind sensitivity with counting-only covariance.
+
 ### [#810](https://github.com/bijux/bijux-pollenomics/pull/810) — LandClim edition source labels
 
 Document a bounded northern-cell side-by-side without assuming cross-edition category equivalence.
