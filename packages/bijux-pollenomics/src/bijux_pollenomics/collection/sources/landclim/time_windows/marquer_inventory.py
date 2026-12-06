@@ -13,14 +13,19 @@ from pathlib import Path
 import re
 from typing import Any
 
-from . import _require_uncertainty_pair, marquer
+from ....intake.workbooks import (
+    read_xlsx_sheet_rows_bytes as _read_xlsx_sheet_rows_bytes,
+)
+from . import _require_uncertainty_pair, clean_optional_text, marquer
 from . import read_xlsx_sheet_rows as read_xlsx_sheet_rows
 
 _WORKBOOK_SHA256 = "d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05"
 _OWNER_SHA256 = "405b57e9e6279447973a8c913cbd347602dace0c0b08b4ed674b006426cfb108"
 
 
-def inventory_marquer_workbook(path: Path) -> dict[str, Any]:
+def inventory_marquer_workbook(
+    path: Path, *, source_literals: bool = False
+) -> dict[str, Any]:
     """Account for the pinned workbook's grid support and paired source rows."""
     if hashlib.sha256(path.read_bytes()).hexdigest() != _WORKBOOK_SHA256:
         raise ValueError("Marquer workbook identity mismatch")
@@ -101,7 +106,7 @@ def inventory_marquer_workbook(path: Path) -> dict[str, Any]:
     mean_rows, error_rows = index(means), index(errors)
     if set(mean_rows) != set(error_rows):
         raise ValueError("Marquer paired record identities differ")
-    records = []
+    records: list[dict[str, Any]] = []
     for key, (number, row) in mean_rows.items():
         match = re.fullmatch(r"GC(\d+)-(\d+)", key)
         if match is None or match[1] not in metadata_rows or match[2] not in windows:
@@ -127,6 +132,46 @@ def inventory_marquer_workbook(path: Path) -> dict[str, Any]:
     actual = {(row["cell_id"], row["window_code"]) for row in records}
     if len(records) != len(actual) or actual != expected:
         raise ValueError("Marquer grid and window records are incomplete")
+    if source_literals:
+        payload = path.read_bytes()
+        if hashlib.sha256(payload).hexdigest() != _WORKBOOK_SHA256:
+            raise ValueError("Marquer workbook identity changed before literal read")
+        literal_sheets = {
+            sheet: _read_xlsx_sheet_rows_bytes(payload, sheet)
+            for sheet in ("REVEALS 36GCs", "SE_REVEALS 36GCs")
+        }
+        for record in records:
+            literals: dict[str, dict[str, dict[str, object]]] = {}
+            for field, locator_name in (
+                ("means", "mean_locator"),
+                ("standard_errors", "error_locator"),
+            ):
+                locator = record[locator_name]
+                sheet = literal_sheets[locator["sheet"]]
+                row = sheet[locator["row"] - 1]
+                if not row or row[0].strip() != record["record_id"]:
+                    raise ValueError("Marquer literal row identity differs")
+                if marquer._marquer_numeric_values(sheet[0], row) != record[field]:
+                    raise ValueError("Marquer literal population or value differs")
+                tokens: dict[str, dict[str, object]] = {}
+                for column, header in enumerate(sheet[0][1:], start=2):
+                    label = clean_optional_text(header)
+                    if label not in record[field]:
+                        continue
+                    token = row[column - 1] if column <= len(row) else ""
+                    if (
+                        not token
+                        or float(token) != record[field][label]
+                        or label in tokens
+                    ):
+                        raise ValueError("Marquer literal differs from selected value")
+                    tokens[label] = {"value": token, "column": column}
+                if set(tokens) != set(record[field]):
+                    raise ValueError("Marquer literal population differs")
+                literals[field] = tokens
+            record["source_literals"] = literals
+        if hashlib.sha256(path.read_bytes()).hexdigest() != _WORKBOOK_SHA256:
+            raise ValueError("Marquer workbook identity changed during literal read")
     return {
         "schema": "marquer-source-inventory-v1",
         "dataset_doi": "https://doi.org/10.1594/PANGAEA.900966",

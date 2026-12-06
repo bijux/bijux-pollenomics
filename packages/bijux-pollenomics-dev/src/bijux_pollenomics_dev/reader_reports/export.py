@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 from typing import Any
 
 from .render import ReportRenderer, document_latex
@@ -96,6 +97,31 @@ def _verify_revision_input(
         raise ExportError(
             f"source does not match repository revision {revision}: {relative}"
         )
+
+
+def _bound_marquer_modules(root: Path, revision: str) -> dict[str, str]:
+    """Bind every loaded first-party host module to this exact checkout revision."""
+    host = root / "packages/bijux-pollenomics/src"
+    sources: dict[str, str] = {}
+    for name, module in tuple(sys.modules.items()):
+        if name != "bijux_pollenomics" and not name.startswith("bijux_pollenomics."):
+            continue
+        filename = getattr(module, "__file__", None)
+        if filename is None:
+            continue
+        path = Path(filename).resolve()
+        if not path.is_relative_to(host) or path.suffix != ".py":
+            raise ExportError(
+                f"Marquer imported host module belongs to another checkout: {name}"
+            )
+        digest = file_sha256(path)
+        _verify_revision_input(root, revision, path, digest)
+        sources[path.relative_to(root).as_posix()] = digest
+        if len(sources) > 512:
+            raise ExportError("Marquer host source closure exceeds its bound")
+    if not sources:
+        raise ExportError("Marquer host source closure is empty")
+    return sources
 
 
 def _versions(root: Path) -> dict[str, str]:
@@ -204,11 +230,14 @@ def export_reports(
     paper_id: str | None = None,
     source_date_epoch: str | None = None,
     include_landclim_evidence: bool = False,
+    include_marquer_evidence: bool = False,
 ) -> Path:
     """Render inventoried reports into exclusive artifacts with source receipts."""
     root = repository_root(repository)
     if include_landclim_evidence and paper_id != "landclim-regional-reconstruction":
         raise ExportError("LandClim evidence requires its matching paper")
+    if include_marquer_evidence and not include_landclim_evidence:
+        raise ExportError("Marquer evidence requires the LandClim supplement")
     inventory, inventory_hash, papers = load_inventory(root, inventory_value)
     output = output_directory(root, output_value)
     if paper_id is not None:
@@ -235,6 +264,22 @@ def export_reports(
             _verify_revision_input(root, revision, path, digest)
             if relative.endswith("/landclim_evidence.py"):
                 supplement_verifier_sha256 = digest
+    marquer_input_hashes: dict[str, str] = {}
+    if include_marquer_evidence:
+        for relative in (
+            "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/time_windows/__init__.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/time_windows/marquer.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/time_windows/marquer_inventory.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/time_windows/values.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/core/text.py",
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/marquer_evidence.py",
+        ):
+            path = root / relative
+            digest = file_sha256(path)
+            _verify_revision_input(root, revision, path, digest)
+            marquer_input_hashes[relative] = digest
     epoch = _epoch(source_date_epoch)
     versions = _versions(root)
     # Bind the rendering entry points and dependencies, not unrelated reader tools.
@@ -254,6 +299,9 @@ def export_reports(
             )
         )
     }
+    if include_marquer_evidence:
+        for relative, expected in producer_hashes.items():
+            _verify_revision_input(root, revision, root / relative, expected)
     output.mkdir(parents=True)
     environment = dict(os.environ)
     environment.update(
@@ -307,6 +355,21 @@ def export_reports(
         if evidence["verifier_sha256"] != supplement_verifier_sha256:
             raise ExportError("LandClim evidence verifier changed during export")
         receipt["landclim_reviewer_evidence"] = evidence
+    if include_marquer_evidence:
+        from bijux_pollenomics_dev.reader_reports.marquer_evidence import (
+            write_evidence as write_marquer_evidence,
+        )
+
+        marquer_receipt = write_marquer_evidence(root, output / "marquer-evidence")
+        loaded_sources = _bound_marquer_modules(root, revision)
+        for relative, expected in marquer_input_hashes.items():
+            if file_sha256(root / relative) != expected:
+                raise ExportError(f"Marquer source changed during export: {relative}")
+        receipt["marquer_reviewer_evidence"] = {
+            "input_sha256": marquer_input_hashes,
+            "loaded_host_sources_sha256": loaded_sources,
+            **marquer_receipt,
+        }
     result = output / "receipt.json"
     result.write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
