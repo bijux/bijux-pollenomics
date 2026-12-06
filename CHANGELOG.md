@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#822](https://github.com/bijux/bijux-pollenomics/pull/822) — Abborrtjärnen pollen fold replay
+
+Check retained inverse-forward and direct pollen comparisons across eligible folds.
+
 ### [#821](https://github.com/bijux/bijux-pollenomics/pull/821) — Abborrtjärnen source-R comparison
 
 Compare the retained point-age REVEALS case with sourced author functions.

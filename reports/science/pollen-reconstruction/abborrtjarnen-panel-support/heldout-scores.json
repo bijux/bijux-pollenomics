@@ -1,0 +1,3324 @@
+{
+  "predictions_sha256": "bdf3e799567d3ff16e5d1b133cf14eee78279ff1755600e78ee2d65486fbe0b5",
+  "folds": [
+    {
+      "window": [
+        0,
+        100
+      ],
+      "train": [
+        173175
+      ],
+      "target": 173174,
+      "observed_counts": [
+        294,
+        535
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02384863293214489,
+          "log_likelihood_without_constant": -540.9780783951403,
+          "deviance": 3.801461949833559,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02384863293214489,
+          "log_likelihood_without_constant": -540.9780783951403,
+          "deviance": 3.801461949833559,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        0,
+        100
+      ],
+      "train": [
+        173174
+      ],
+      "target": 173175,
+      "observed_counts": [
+        284,
+        596
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02384863293214489,
+          "log_likelihood_without_constant": -555.4261014448541,
+          "deviance": 3.9738881560061827,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02384863293214489,
+          "log_likelihood_without_constant": -555.4261014448541,
+          "deviance": 3.9738881560061827,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        100,
+        350
+      ],
+      "train": [
+        173177,
+        173178
+      ],
+      "target": 173176,
+      "observed_counts": [
+        253,
+        602
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.01507644444660714,
+          "log_likelihood_without_constant": -520.0718793106105,
+          "deviance": 1.5652921873068877,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.01507644444660714,
+          "log_likelihood_without_constant": -520.0718793106105,
+          "deviance": 1.5652921873068877,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        100,
+        350
+      ],
+      "train": [
+        173176,
+        173178
+      ],
+      "target": 173177,
+      "observed_counts": [
+        258,
+        678
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.009238059527289637,
+          "log_likelihood_without_constant": -551.4248279868971,
+          "deviance": 0.6363522744728378,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.009238059527289668,
+          "log_likelihood_without_constant": -551.424827986897,
+          "deviance": 0.6363522744727241,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        100,
+        350
+      ],
+      "train": [
+        173176,
+        173177
+      ],
+      "target": 173178,
+      "observed_counts": [
+        212,
+        551
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0058680440665159475,
+          "log_likelihood_without_constant": -450.9705189897095,
+          "deviance": 0.2096223867826872,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.005868044066515916,
+          "log_likelihood_without_constant": -450.9705189897095,
+          "deviance": 0.20962238678278133,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        350,
+        700
+      ],
+      "train": [
+        173180,
+        173181
+      ],
+      "target": 173179,
+      "observed_counts": [
+        194,
+        584
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.002050183856017972,
+          "log_likelihood_without_constant": -436.95964497808507,
+          "deviance": 0.026131994533280967,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0020501838560180057,
+          "log_likelihood_without_constant": -436.959644978085,
+          "deviance": 0.026131994533194813,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        350,
+        700
+      ],
+      "train": [
+        173179,
+        173181
+      ],
+      "target": 173180,
+      "observed_counts": [
+        200,
+        562
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.013635689117596427,
+          "log_likelihood_without_constant": -439.1946407225262,
+          "deviance": 1.1417564783266307,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.01363568911759641,
+          "log_likelihood_without_constant": -439.1946407225262,
+          "deviance": 1.1417564783266307,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        350,
+        700
+      ],
+      "train": [
+        173179,
+        173180
+      ],
+      "target": 173181,
+      "observed_counts": [
+        204,
+        638
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0110895541186454,
+          "log_likelihood_without_constant": -466.6221655752348,
+          "deviance": 0.8233942027835113,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.011089554118645366,
+          "log_likelihood_without_constant": -466.6221655752348,
+          "deviance": 0.8233942027836001,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        700,
+        1200
+      ],
+      "train": [
+        173183,
+        173184
+      ],
+      "target": 173182,
+      "observed_counts": [
+        206,
+        623
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.006362816094436786,
+          "log_likelihood_without_constant": -464.931329309699,
+          "deviance": 0.2675853555528871,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.006362816094436751,
+          "log_likelihood_without_constant": -464.93132930969904,
+          "deviance": 0.2675853555529777,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        700,
+        1200
+      ],
+      "train": [
+        173182,
+        173184
+      ],
+      "target": 173183,
+      "observed_counts": [
+        220,
+        716
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.023922808513402064,
+          "log_likelihood_without_constant": -512.5142133797382,
+          "deviance": 4.2303742761075895,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.023922808513402043,
+          "log_likelihood_without_constant": -512.5142133797381,
+          "deviance": 4.230374276107433,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        700,
+        1200
+      ],
+      "train": [
+        173182,
+        173183
+      ],
+      "target": 173184,
+      "observed_counts": [
+        237,
+        610
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.030986732445246693,
+          "log_likelihood_without_constant": -505.3864401167293,
+          "deviance": 6.612338135106349,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.030986732445246676,
+          "log_likelihood_without_constant": -505.3864401167293,
+          "deviance": 6.612338135106249,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1200,
+        1700
+      ],
+      "train": [
+        173186,
+        173187,
+        173188,
+        173189
+      ],
+      "target": 173185,
+      "observed_counts": [
+        234,
+        556
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.03789048324159835,
+          "log_likelihood_without_constant": -484.4899906987964,
+          "deviance": 8.952552763158536,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.03789048324159835,
+          "log_likelihood_without_constant": -484.4899906987964,
+          "deviance": 8.952552763158536,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1200,
+        1700
+      ],
+      "train": [
+        173185,
+        173187,
+        173188,
+        173189
+      ],
+      "target": 173186,
+      "observed_counts": [
+        199,
+        595
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.08278438428533888,
+          "log_likelihood_without_constant": -468.1196840071485,
+          "deviance": 42.154224393493024,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.08278438428533885,
+          "log_likelihood_without_constant": -468.1196840071486,
+          "deviance": 42.15422439349311,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1200,
+        1700
+      ],
+      "train": [
+        173185,
+        173186,
+        173188,
+        173189
+      ],
+      "target": 173187,
+      "observed_counts": [
+        289,
+        543
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.010792836558579827,
+          "log_likelihood_without_constant": -537.6899227700613,
+          "deviance": 0.7780111908710801,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.010792836558579797,
+          "log_likelihood_without_constant": -537.6899227700613,
+          "deviance": 0.7780111908710801,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1200,
+        1700
+      ],
+      "train": [
+        173185,
+        173186,
+        173187,
+        173189
+      ],
+      "target": 173188,
+      "observed_counts": [
+        275,
+        372
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0783778153346236,
+          "log_likelihood_without_constant": -457.4024906282722,
+          "deviance": 32.47000746821418,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.07837781533462362,
+          "log_likelihood_without_constant": -457.4024906282722,
+          "deviance": 32.47000746821429,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1200,
+        1700
+      ],
+      "train": [
+        173185,
+        173186,
+        173187,
+        173188
+      ],
+      "target": 173189,
+      "observed_counts": [
+        303,
+        503
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.03738379908133937,
+          "log_likelihood_without_constant": -538.158569019949,
+          "deviance": 9.113936378228644,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.03738379908133937,
+          "log_likelihood_without_constant": -538.158569019949,
+          "deviance": 9.113936378228644,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173191,
+        173192,
+        173193,
+        173194,
+        173195,
+        173196
+      ],
+      "target": 173190,
+      "observed_counts": [
+        216,
+        526
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.08447256509452443,
+          "log_likelihood_without_constant": -468.19705350300137,
+          "deviance": 41.33697806524046,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.08447256509452443,
+          "log_likelihood_without_constant": -468.19705350300137,
+          "deviance": 41.33697806524046,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173190,
+        173192,
+        173193,
+        173194,
+        173195,
+        173196
+      ],
+      "target": 173191,
+      "observed_counts": [
+        288,
+        512
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.025231483477807192,
+          "log_likelihood_without_constant": -524.7597541271632,
+          "deviance": 4.050396584403607,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.025231483477807213,
+          "log_likelihood_without_constant": -524.7597541271632,
+          "deviance": 4.050396584403543,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173190,
+        173191,
+        173193,
+        173194,
+        173195,
+        173196
+      ],
+      "target": 173192,
+      "observed_counts": [
+        274,
+        498
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02941537605298054,
+          "log_likelihood_without_constant": -504.7934051095622,
+          "deviance": 5.306543998086617,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02941537605298054,
+          "log_likelihood_without_constant": -504.7934051095622,
+          "deviance": 5.306543998086617,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173190,
+        173191,
+        173192,
+        173194,
+        173195,
+        173196
+      ],
+      "target": 173193,
+      "observed_counts": [
+        277,
+        556
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.04924975995351069,
+          "log_likelihood_without_constant": -537.73439542695,
+          "deviance": 15.962784638373293,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.049249759953510726,
+          "log_likelihood_without_constant": -537.73439542695,
+          "deviance": 15.962784638373165,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173190,
+        173191,
+        173192,
+        173193,
+        173195,
+        173196
+      ],
+      "target": 173194,
+      "observed_counts": [
+        368,
+        434
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.057852741055860336,
+          "log_likelihood_without_constant": -564.0261737863558,
+          "deviance": 21.68183864630707,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.057852741055860336,
+          "log_likelihood_without_constant": -564.0261737863558,
+          "deviance": 21.68183864630707,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173190,
+        173191,
+        173192,
+        173193,
+        173194,
+        173196
+      ],
+      "target": 173195,
+      "observed_counts": [
+        415,
+        459
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0721880234453645,
+          "log_likelihood_without_constant": -623.1292855485236,
+          "deviance": 36.85333907823144,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.07218802344536447,
+          "log_likelihood_without_constant": -623.1292855485237,
+          "deviance": 36.853339078231585,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        1700,
+        2200
+      ],
+      "train": [
+        173190,
+        173191,
+        173192,
+        173193,
+        173194,
+        173195
+      ],
+      "target": 173196,
+      "observed_counts": [
+        359,
+        456
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0427092554040778,
+          "log_likelihood_without_constant": -565.1209598325237,
+          "deviance": 11.984212294145607,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.042709255404077766,
+          "log_likelihood_without_constant": -565.1209598325238,
+          "deviance": 11.984212294145763,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173198,
+        173199,
+        173200,
+        173201,
+        173202,
+        173203,
+        173204,
+        173205
+      ],
+      "target": 173197,
+      "observed_counts": [
+        362,
+        460
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0072103104325184795,
+          "log_likelihood_without_constant": -564.0820273524962,
+          "deviance": 0.34162491898035086,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0072103104325184795,
+          "log_likelihood_without_constant": -564.0820273524962,
+          "deviance": 0.34162491898035086,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173199,
+        173200,
+        173201,
+        173202,
+        173203,
+        173204,
+        173205
+      ],
+      "target": 173198,
+      "observed_counts": [
+        344,
+        445
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.010628997423904388,
+          "log_likelihood_without_constant": -540.7669927520262,
+          "deviance": 0.7123026101147616,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.010628997423904388,
+          "log_likelihood_without_constant": -540.7669927520262,
+          "deviance": 0.7123026101147616,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173200,
+        173201,
+        173202,
+        173203,
+        173204,
+        173205
+      ],
+      "target": 173199,
+      "observed_counts": [
+        421,
+        569
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.019583193760550212,
+          "log_likelihood_without_constant": -676.6268234661999,
+          "deviance": 3.0306395340311383,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.01958319376055019,
+          "log_likelihood_without_constant": -676.6268234661999,
+          "deviance": 3.0306395340312307,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173199,
+        173201,
+        173202,
+        173203,
+        173204,
+        173205
+      ],
+      "target": 173200,
+      "observed_counts": [
+        423,
+        442
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.031132025616523305,
+          "log_likelihood_without_constant": -602.724127590347,
+          "deviance": 6.721007418379159,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.031132025616523305,
+          "log_likelihood_without_constant": -602.724127590347,
+          "deviance": 6.721007418379159,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173199,
+        173200,
+        173202,
+        173203,
+        173204,
+        173205
+      ],
+      "target": 173201,
+      "observed_counts": [
+        414,
+        500
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0027097457006467675,
+          "log_likelihood_without_constant": -629.5114317063499,
+          "deviance": 0.05370354406556199,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0027097457006467675,
+          "log_likelihood_without_constant": -629.5114317063499,
+          "deviance": 0.05370354406556199,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173199,
+        173200,
+        173201,
+        173203,
+        173204,
+        173205
+      ],
+      "target": 173202,
+      "observed_counts": [
+        440,
+        539
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 8.880220239636577e-05,
+          "log_likelihood_without_constant": -673.5769363566574,
+          "deviance": 6.176130454904616e-05,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 8.880220239634406e-05,
+          "log_likelihood_without_constant": -673.5769363566575,
+          "deviance": 6.176130464674578e-05,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173199,
+        173200,
+        173201,
+        173202,
+        173204,
+        173205
+      ],
+      "target": 173203,
+      "observed_counts": [
+        453,
+        528
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.009807471142590897,
+          "log_likelihood_without_constant": -677.4853705979335,
+          "deviance": 0.7555168100655258,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.009807471142590897,
+          "log_likelihood_without_constant": -677.4853705979335,
+          "deviance": 0.7555168100655258,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173199,
+        173200,
+        173201,
+        173202,
+        173203,
+        173205
+      ],
+      "target": 173204,
+      "observed_counts": [
+        510,
+        544
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.027766018292603244,
+          "log_likelihood_without_constant": -733.2855052809224,
+          "deviance": 6.5137184282928615,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.027766018292603244,
+          "log_likelihood_without_constant": -733.2855052809224,
+          "deviance": 6.5137184282928615,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2200,
+        2700
+      ],
+      "train": [
+        173197,
+        173198,
+        173199,
+        173200,
+        173201,
+        173202,
+        173203,
+        173204
+      ],
+      "target": 173205,
+      "observed_counts": [
+        469,
+        670
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.031116932907052385,
+          "log_likelihood_without_constant": -776.0609215295833,
+          "deviance": 8.789589725011368,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.031116932907052385,
+          "log_likelihood_without_constant": -776.0609215295833,
+          "deviance": 8.789589725011368,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173207,
+        173208,
+        173209,
+        173210,
+        173211,
+        173212
+      ],
+      "target": 173206,
+      "observed_counts": [
+        555,
+        785
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.013337988128180076,
+          "log_likelihood_without_constant": -909.9362451240265,
+          "deviance": 1.911820332491608,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.013337988128180133,
+          "log_likelihood_without_constant": -909.9362451240266,
+          "deviance": 1.9118203324916792,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173206,
+        173208,
+        173209,
+        173210,
+        173211,
+        173212
+      ],
+      "target": 173207,
+      "observed_counts": [
+        319,
+        558
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02869685102540279,
+          "log_likelihood_without_constant": -577.7789688310512,
+          "deviance": 5.741198635567386,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02869685102540282,
+          "log_likelihood_without_constant": -577.7789688310513,
+          "deviance": 5.741198635567628,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173206,
+        173207,
+        173209,
+        173210,
+        173211,
+        173212
+      ],
+      "target": 173208,
+      "observed_counts": [
+        420,
+        716
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02467754298536067,
+          "log_likelihood_without_constant": -751.1557095570378,
+          "deviance": 5.50511810809634,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02467754298536067,
+          "log_likelihood_without_constant": -751.1557095570378,
+          "deviance": 5.50511810809634,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173206,
+        173207,
+        173208,
+        173210,
+        173211,
+        173212
+      ],
+      "target": 173209,
+      "observed_counts": [
+        354,
+        689
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.050070201007164035,
+          "log_likelihood_without_constant": -678.5232820126496,
+          "deviance": 20.67068484922177,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.050070201007164035,
+          "log_likelihood_without_constant": -678.5232820126496,
+          "deviance": 20.67068484922177,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173206,
+        173207,
+        173208,
+        173209,
+        173211,
+        173212
+      ],
+      "target": 173210,
+      "observed_counts": [
+        455,
+        707
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.006140471164582158,
+          "log_likelihood_without_constant": -778.0684366214875,
+          "deviance": 0.35007952093925,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.006140471164582158,
+          "log_likelihood_without_constant": -778.0684366214875,
+          "deviance": 0.35007952093925,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173206,
+        173207,
+        173208,
+        173209,
+        173210,
+        173212
+      ],
+      "target": 173211,
+      "observed_counts": [
+        518,
+        641
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.04045188760781609,
+          "log_likelihood_without_constant": -804.4547637187397,
+          "deviance": 15.272471329058234,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.04045188760781609,
+          "log_likelihood_without_constant": -804.4547637187397,
+          "deviance": 15.272471329058234,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        2700,
+        3200
+      ],
+      "train": [
+        173206,
+        173207,
+        173208,
+        173209,
+        173210,
+        173211
+      ],
+      "target": 173212,
+      "observed_counts": [
+        524,
+        645
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.04160840674052153,
+          "log_likelihood_without_constant": -812.165734181523,
+          "deviance": 16.300200276348647,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.04160840674052155,
+          "log_likelihood_without_constant": -812.165734181523,
+          "deviance": 16.30020027634876,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173214,
+        173215,
+        173216,
+        173217,
+        173218,
+        173219
+      ],
+      "target": 173213,
+      "observed_counts": [
+        684,
+        861
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.005210177575729969,
+          "log_likelihood_without_constant": -1060.918937430415,
+          "deviance": 0.335347757627968,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.005210177575730004,
+          "log_likelihood_without_constant": -1060.918937430415,
+          "deviance": 0.3353477576283517,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173213,
+        173215,
+        173216,
+        173217,
+        173218,
+        173219
+      ],
+      "target": 173214,
+      "observed_counts": [
+        425,
+        581
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02125689408058238,
+          "log_likelihood_without_constant": -686.9754968945829,
+          "deviance": 3.627617309555795,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02125689408058238,
+          "log_likelihood_without_constant": -686.9754968945829,
+          "deviance": 3.627617309555795,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173213,
+        173214,
+        173216,
+        173217,
+        173218,
+        173219
+      ],
+      "target": 173215,
+      "observed_counts": [
+        617,
+        597
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.04939271970889106,
+          "log_likelihood_without_constant": -853.1972322784832,
+          "deviance": 23.762614354972612,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0493927197088911,
+          "log_likelihood_without_constant": -853.1972322784829,
+          "deviance": 23.762614354972357,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173213,
+        173214,
+        173215,
+        173217,
+        173218,
+        173219
+      ],
+      "target": 173216,
+      "observed_counts": [
+        465,
+        685
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.03674682655905402,
+          "log_likelihood_without_constant": -782.1280656673848,
+          "deviance": 12.365117828479498,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.03674682655905402,
+          "log_likelihood_without_constant": -782.1280656673848,
+          "deviance": 12.365117828479498,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173213,
+        173214,
+        173215,
+        173216,
+        173218,
+        173219
+      ],
+      "target": 173217,
+      "observed_counts": [
+        619,
+        528
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0747367414797559,
+          "log_likelihood_without_constant": -817.1245564627156,
+          "deviance": 51.39677740799692,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.07473674147975592,
+          "log_likelihood_without_constant": -817.1245564627155,
+          "deviance": 51.396777407996666,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173213,
+        173214,
+        173215,
+        173216,
+        173217,
+        173219
+      ],
+      "target": 173218,
+      "observed_counts": [
+        560,
+        548
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.04636159370266626,
+          "log_likelihood_without_constant": -777.4945321842674,
+          "deviance": 19.104878687438458,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.04636159370266626,
+          "log_likelihood_without_constant": -777.4945321842674,
+          "deviance": 19.104878687438458,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3200,
+        3700
+      ],
+      "train": [
+        173213,
+        173214,
+        173215,
+        173216,
+        173217,
+        173218
+      ],
+      "target": 173219,
+      "observed_counts": [
+        368,
+        793
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.11117230068792772,
+          "log_likelihood_without_constant": -781.3167291591878,
+          "deviance": 112.39825882107408,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.11117230068792772,
+          "log_likelihood_without_constant": -781.3167291591878,
+          "deviance": 112.39825882107408,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3700,
+        4200
+      ],
+      "train": [
+        173221,
+        173222,
+        173223,
+        173224,
+        173225
+      ],
+      "target": 173220,
+      "observed_counts": [
+        515,
+        570
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.007486805633839135,
+          "log_likelihood_without_constant": -750.9134585751872,
+          "deviance": 0.4867490138268735,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.007486805633839135,
+          "log_likelihood_without_constant": -750.9134585751872,
+          "deviance": 0.4867490138268735,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3700,
+        4200
+      ],
+      "train": [
+        173220,
+        173222,
+        173223,
+        173224,
+        173225
+      ],
+      "target": 173221,
+      "observed_counts": [
+        563,
+        535
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.03962990778144281,
+          "log_likelihood_without_constant": -767.6260169980749,
+          "deviance": 13.814928395599068,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.03962990778144284,
+          "log_likelihood_without_constant": -767.6260169980748,
+          "deviance": 13.814928395598827,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3700,
+        4200
+      ],
+      "train": [
+        173220,
+        173221,
+        173223,
+        173224,
+        173225
+      ],
+      "target": 173222,
+      "observed_counts": [
+        494,
+        636
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.024343785013725295,
+          "log_likelihood_without_constant": -776.9838264069231,
+          "deviance": 5.346535907715946,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.024343785013725295,
+          "log_likelihood_without_constant": -776.9838264069231,
+          "deviance": 5.346535907715946,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3700,
+        4200
+      ],
+      "train": [
+        173220,
+        173221,
+        173222,
+        173224,
+        173225
+      ],
+      "target": 173223,
+      "observed_counts": [
+        624,
+        524
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.06620794618157216,
+          "log_likelihood_without_constant": -811.5239187111645,
+          "deviance": 40.303761800467896,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.06620794618157216,
+          "log_likelihood_without_constant": -811.5239187111645,
+          "deviance": 40.303761800467896,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3700,
+        4200
+      ],
+      "train": [
+        173220,
+        173221,
+        173222,
+        173223,
+        173225
+      ],
+      "target": 173224,
+      "observed_counts": [
+        454,
+        572
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.019446243201771945,
+          "log_likelihood_without_constant": -705.9179438290395,
+          "deviance": 3.0991008186847324,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.019446243201771966,
+          "log_likelihood_without_constant": -705.9179438290394,
+          "deviance": 3.099100818684633,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        3700,
+        4200
+      ],
+      "train": [
+        173220,
+        173221,
+        173222,
+        173223,
+        173224
+      ],
+      "target": 173225,
+      "observed_counts": [
+        527,
+        807
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.06269291265072574,
+          "log_likelihood_without_constant": -915.887246843329,
+          "deviance": 41.66775220013278,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.06269291265072574,
+          "log_likelihood_without_constant": -915.887246843329,
+          "deviance": 41.66775220013278,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4200,
+        4700
+      ],
+      "train": [
+        173227,
+        173228,
+        173229,
+        173230,
+        173231
+      ],
+      "target": 173226,
+      "observed_counts": [
+        460,
+        591
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.023817550868732506,
+          "log_likelihood_without_constant": -722.6924417615162,
+          "deviance": 4.760312838178422,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.02381755086873253,
+          "log_likelihood_without_constant": -722.6924417615161,
+          "deviance": 4.760312838178322,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4200,
+        4700
+      ],
+      "train": [
+        173226,
+        173228,
+        173229,
+        173230,
+        173231
+      ],
+      "target": 173227,
+      "observed_counts": [
+        551,
+        743
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.035437463508110424,
+          "log_likelihood_without_constant": -889.1154775857098,
+          "deviance": 12.959923851052224,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.035437463508110424,
+          "log_likelihood_without_constant": -889.1154775857098,
+          "deviance": 12.959923851052224,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4200,
+        4700
+      ],
+      "train": [
+        173226,
+        173227,
+        173229,
+        173230,
+        173231
+      ],
+      "target": 173228,
+      "observed_counts": [
+        598,
+        448
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.08919547523955991,
+          "log_likelihood_without_constant": -747.5214661308613,
+          "deviance": 66.56388567528063,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.08919547523955991,
+          "log_likelihood_without_constant": -747.5214661308613,
+          "deviance": 66.56388567528063,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4200,
+        4700
+      ],
+      "train": [
+        173226,
+        173227,
+        173228,
+        173230,
+        173231
+      ],
+      "target": 173229,
+      "observed_counts": [
+        556,
+        584
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.018728837711685167,
+          "log_likelihood_without_constant": -791.44493786962,
+          "deviance": 3.20209252338325,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.018728837711685167,
+          "log_likelihood_without_constant": -791.44493786962,
+          "deviance": 3.20209252338325,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4200,
+        4700
+      ],
+      "train": [
+        173226,
+        173227,
+        173228,
+        173229,
+        173231
+      ],
+      "target": 173230,
+      "observed_counts": [
+        478,
+        583
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.012974627233586718,
+          "log_likelihood_without_constant": -730.9388263112526,
+          "deviance": 1.4275040301392536,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.012974627233586741,
+          "log_likelihood_without_constant": -730.9388263112526,
+          "deviance": 1.427504030139147,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4200,
+        4700
+      ],
+      "train": [
+        173226,
+        173227,
+        173228,
+        173229,
+        173230
+      ],
+      "target": 173231,
+      "observed_counts": [
+        420,
+        563
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.03225637108101394,
+          "log_likelihood_without_constant": -675.0046977903122,
+          "deviance": 8.158684129614002,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.03225637108101397,
+          "log_likelihood_without_constant": -675.0046977903123,
+          "deviance": 8.158684129614258,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4700,
+        5200
+      ],
+      "train": [
+        173233,
+        173234,
+        173235,
+        173236
+      ],
+      "target": 173232,
+      "observed_counts": [
+        383,
+        684
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.08220341799089612,
+          "log_likelihood_without_constant": -725.042686452376,
+          "deviance": 56.984865646834066,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.08220341799089612,
+          "log_likelihood_without_constant": -725.042686452376,
+          "deviance": 56.984865646834066,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4700,
+        5200
+      ],
+      "train": [
+        173232,
+        173234,
+        173235,
+        173236
+      ],
+      "target": 173233,
+      "observed_counts": [
+        565,
+        664
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.007200311300305298,
+          "log_likelihood_without_constant": -848.1412006387094,
+          "deviance": 0.5100546642874804,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.007200311300305298,
+          "log_likelihood_without_constant": -848.1412006387094,
+          "deviance": 0.5100546642874804,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4700,
+        5200
+      ],
+      "train": [
+        173232,
+        173233,
+        173235,
+        173236
+      ],
+      "target": 173234,
+      "observed_counts": [
+        386,
+        616
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.057875635164497966,
+          "log_likelihood_without_constant": -681.2220241099669,
+          "deviance": 26.645180103880392,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.057875635164497966,
+          "log_likelihood_without_constant": -681.2220241099669,
+          "deviance": 26.645180103880392,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4700,
+        5200
+      ],
+      "train": [
+        173232,
+        173233,
+        173234,
+        173236
+      ],
+      "target": 173235,
+      "observed_counts": [
+        605,
+        680
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0174713745325521,
+          "log_likelihood_without_constant": -890.0753815212502,
+          "deviance": 3.1424296348730394,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.017471374532552122,
+          "log_likelihood_without_constant": -890.0753815212503,
+          "deviance": 3.1424296348731815,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        4700,
+        5200
+      ],
+      "train": [
+        173232,
+        173233,
+        173234,
+        173235
+      ],
+      "target": 173236,
+      "observed_counts": [
+        619,
+        460
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.10679153062969131,
+          "log_likelihood_without_constant": -785.480311143218,
+          "deviance": 98.66457516740098,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.10679153062969136,
+          "log_likelihood_without_constant": -785.480311143218,
+          "deviance": 98.6645751674011,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5200,
+        5700
+      ],
+      "train": [
+        173238,
+        173239,
+        173240,
+        173241,
+        173242
+      ],
+      "target": 173237,
+      "observed_counts": [
+        604,
+        504
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.030224997632328523,
+          "log_likelihood_without_constant": -767.5322699528065,
+          "deviance": 8.087951273989205,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.030224997632328523,
+          "log_likelihood_without_constant": -767.5322699528065,
+          "deviance": 8.087951273989205,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5200,
+        5700
+      ],
+      "train": [
+        173237,
+        173239,
+        173240,
+        173241,
+        173242
+      ],
+      "target": 173238,
+      "observed_counts": [
+        608,
+        433
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0631037651506828,
+          "log_likelihood_without_constant": -723.3005126308415,
+          "deviance": 33.027577326332846,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0631037651506828,
+          "log_likelihood_without_constant": -723.3005126308415,
+          "deviance": 33.027577326332846,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5200,
+        5700
+      ],
+      "train": [
+        173237,
+        173238,
+        173240,
+        173241,
+        173242
+      ],
+      "target": 173239,
+      "observed_counts": [
+        525,
+        552
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.019292173137214583,
+          "log_likelihood_without_constant": -747.7845875688993,
+          "deviance": 3.207099354055792,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.019292173137214583,
+          "log_likelihood_without_constant": -747.7845875688993,
+          "deviance": 3.207099354055792,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5200,
+        5700
+      ],
+      "train": [
+        173237,
+        173238,
+        173239,
+        173241,
+        173242
+      ],
+      "target": 173240,
+      "observed_counts": [
+        530,
+        442
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.029563218841417813,
+          "log_likelihood_without_constant": -673.1439773236713,
+          "deviance": 6.787833471871693,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.029563218841417813,
+          "log_likelihood_without_constant": -673.1439773236713,
+          "deviance": 6.787833471871693,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5200,
+        5700
+      ],
+      "train": [
+        173237,
+        173238,
+        173239,
+        173240,
+        173242
+      ],
+      "target": 173241,
+      "observed_counts": [
+        444,
+        570
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.06104425792436973,
+          "log_likelihood_without_constant": -710.092972851002,
+          "deviance": 30.180811027930048,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.06104425792436973,
+          "log_likelihood_without_constant": -710.092972851002,
+          "deviance": 30.180811027930048,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5200,
+        5700
+      ],
+      "train": [
+        173237,
+        173238,
+        173239,
+        173240,
+        173241
+      ],
+      "target": 173242,
+      "observed_counts": [
+        467,
+        552
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.04376811560827027,
+          "log_likelihood_without_constant": -710.5714235110632,
+          "deviance": 15.607423066876748,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.04376811560827027,
+          "log_likelihood_without_constant": -710.5714235110632,
+          "deviance": 15.607423066876748,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5700,
+        6200
+      ],
+      "train": [
+        173244,
+        173245,
+        173246,
+        173247
+      ],
+      "target": 173243,
+      "observed_counts": [
+        466,
+        509
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.058834901064301975,
+          "log_likelihood_without_constant": -688.4072444664948,
+          "deviance": 27.07451234072161,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.058834901064301975,
+          "log_likelihood_without_constant": -688.4072444664948,
+          "deviance": 27.07451234072161,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5700,
+        6200
+      ],
+      "train": [
+        173243,
+        173245,
+        173246,
+        173247
+      ],
+      "target": 173244,
+      "observed_counts": [
+        538,
+        417
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.016351455893444493,
+          "log_likelihood_without_constant": -655.289229178992,
+          "deviance": 2.039517754069635,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.016351455893444476,
+          "log_likelihood_without_constant": -655.289229178992,
+          "deviance": 2.0395177540697276,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5700,
+        6200
+      ],
+      "train": [
+        173243,
+        173244,
+        173246,
+        173247
+      ],
+      "target": 173245,
+      "observed_counts": [
+        568,
+        494
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.008946473329170533,
+          "log_likelihood_without_constant": -733.8823097873169,
+          "deviance": 0.6804975963272923,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.008946473329170474,
+          "log_likelihood_without_constant": -733.8823097873169,
+          "deviance": 0.6804975963274345,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5700,
+        6200
+      ],
+      "train": [
+        173243,
+        173244,
+        173245,
+        173247
+      ],
+      "target": 173246,
+      "observed_counts": [
+        624,
+        416
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.049821531754155,
+          "log_likelihood_without_constant": -710.1986472410977,
+          "deviance": 20.533027102941986,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.049821531754155,
+          "log_likelihood_without_constant": -710.1986472410977,
+          "deviance": 20.533027102941986,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        5700,
+        6200
+      ],
+      "train": [
+        173243,
+        173244,
+        173245,
+        173246
+      ],
+      "target": 173247,
+      "observed_counts": [
+        518,
+        432
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.000440402407876392,
+          "log_likelihood_without_constant": -654.5925927516558,
+          "deviance": 0.0014739973331776568,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.00044040240787637054,
+          "log_likelihood_without_constant": -654.592592751656,
+          "deviance": 0.00147399733327358,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6200,
+        6700
+      ],
+      "train": [
+        173249,
+        173250,
+        173251,
+        173252
+      ],
+      "target": 173248,
+      "observed_counts": [
+        526,
+        363
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.009512736360988074,
+          "log_likelihood_without_constant": -601.5010729243339,
+          "deviance": 0.6425945812979599,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.009512736360988107,
+          "log_likelihood_without_constant": -601.501072924334,
+          "deviance": 0.6425945812981944,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6200,
+        6700
+      ],
+      "train": [
+        173248,
+        173250,
+        173251,
+        173252
+      ],
+      "target": 173249,
+      "observed_counts": [
+        686,
+        534
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.017520947916416143,
+          "log_likelihood_without_constant": -837.6479541963533,
+          "deviance": 3.003793587491977,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.017520947916416202,
+          "log_likelihood_without_constant": -837.6479541963533,
+          "deviance": 3.003793587491792,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6200,
+        6700
+      ],
+      "train": [
+        173248,
+        173249,
+        173251,
+        173252
+      ],
+      "target": 173250,
+      "observed_counts": [
+        531,
+        405
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.011877271765139578,
+          "log_likelihood_without_constant": -640.8082736180984,
+          "deviance": 1.058166185380216,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.011877271765139544,
+          "log_likelihood_without_constant": -640.8082736180985,
+          "deviance": 1.058166185380454,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6200,
+        6700
+      ],
+      "train": [
+        173248,
+        173249,
+        173250,
+        173252
+      ],
+      "target": 173251,
+      "observed_counts": [
+        572,
+        410
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0015151719368157487,
+          "log_likelihood_without_constant": -667.2557418263385,
+          "deviance": 0.01803113564488701,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0015151719368157487,
+          "log_likelihood_without_constant": -667.2557418263385,
+          "deviance": 0.01803113564488701,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6200,
+        6700
+      ],
+      "train": [
+        173248,
+        173249,
+        173250,
+        173251
+      ],
+      "target": 173252,
+      "observed_counts": [
+        575,
+        374
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.022313159516563166,
+          "log_likelihood_without_constant": -638.2313138924067,
+          "deviance": 3.765611406193109,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.022313159516563166,
+          "log_likelihood_without_constant": -638.2313138924067,
+          "deviance": 3.765611406193109,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6700,
+        7200
+      ],
+      "train": [
+        173254,
+        173255,
+        173256,
+        173257
+      ],
+      "target": 173253,
+      "observed_counts": [
+        715,
+        659
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.06965027324905942,
+          "log_likelihood_without_constant": -978.1743319079457,
+          "deviance": 53.863231136881154,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.06965027324905947,
+          "log_likelihood_without_constant": -978.1743319079455,
+          "deviance": 53.8632311368809,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6700,
+        7200
+      ],
+      "train": [
+        173253,
+        173255,
+        173256,
+        173257
+      ],
+      "target": 173254,
+      "observed_counts": [
+        528,
+        330
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.01902942168102283,
+          "log_likelihood_without_constant": -572.9051243351655,
+          "deviance": 2.4764414867469497,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.019029421681022805,
+          "log_likelihood_without_constant": -572.9051243351655,
+          "deviance": 2.476441486747021,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6700,
+        7200
+      ],
+      "train": [
+        173253,
+        173254,
+        173256,
+        173257
+      ],
+      "target": 173255,
+      "observed_counts": [
+        668,
+        390
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.03433436517552033,
+          "log_likelihood_without_constant": -701.3481216450082,
+          "deviance": 9.908743774449135,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.03433436517552031,
+          "log_likelihood_without_constant": -701.3481216450082,
+          "deviance": 9.90874377444922,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6700,
+        7200
+      ],
+      "train": [
+        173253,
+        173254,
+        173255,
+        173257
+      ],
+      "target": 173256,
+      "observed_counts": [
+        678,
+        336
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.06771652231578519,
+          "log_likelihood_without_constant": -662.3451074394757,
+          "deviance": 36.629839362912406,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0677165223157852,
+          "log_likelihood_without_constant": -662.3451074394756,
+          "deviance": 36.62983936291235,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        6700,
+        7200
+      ],
+      "train": [
+        173253,
+        173254,
+        173255,
+        173256
+      ],
+      "target": 173257,
+      "observed_counts": [
+        638,
+        498
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.028613080519890914,
+          "log_likelihood_without_constant": -782.5038595297797,
+          "deviance": 7.474787757413978,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.028613080519890914,
+          "log_likelihood_without_constant": -782.5038595297797,
+          "deviance": 7.474787757413978,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7200,
+        7700
+      ],
+      "train": [
+        173259,
+        173260,
+        173261
+      ],
+      "target": 173258,
+      "observed_counts": [
+        439,
+        393
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0457247111023642,
+          "log_likelihood_without_constant": -582.4229708854584,
+          "deviance": 13.993599853665415,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0457247111023642,
+          "log_likelihood_without_constant": -582.4229708854584,
+          "deviance": 13.993599853665415,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7200,
+        7700
+      ],
+      "train": [
+        173258,
+        173260,
+        173261
+      ],
+      "target": 173259,
+      "observed_counts": [
+        700,
+        423
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.045621264334504336,
+          "log_likelihood_without_constant": -753.1643038751582,
+          "deviance": 18.555327941690962,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.045621264334504336,
+          "log_likelihood_without_constant": -753.1643038751582,
+          "deviance": 18.555327941690962,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7200,
+        7700
+      ],
+      "train": [
+        173258,
+        173259,
+        173261
+      ],
+      "target": 173260,
+      "observed_counts": [
+        551,
+        360
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.02498473772750816,
+          "log_likelihood_without_constant": -613.5507078067786,
+          "deviance": 4.530919136536987,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.024984737727508134,
+          "log_likelihood_without_constant": -613.5507078067787,
+          "deviance": 4.530919136537065,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7200,
+        7700
+      ],
+      "train": [
+        173258,
+        173259,
+        173260
+      ],
+      "target": 173261,
+      "observed_counts": [
+        570,
+        473
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.030821788817249354,
+          "log_likelihood_without_constant": -722.4152972751438,
+          "deviance": 7.959718276643969,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.030821788817249354,
+          "log_likelihood_without_constant": -722.4152972751438,
+          "deviance": 7.959718276643969,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7700,
+        8200
+      ],
+      "train": [
+        173263,
+        173264,
+        173265
+      ],
+      "target": 173262,
+      "observed_counts": [
+        481,
+        411
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.06862030738086392,
+          "log_likelihood_without_constant": -632.5470493764126,
+          "deviance": 34.01845438773549,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.06862030738086392,
+          "log_likelihood_without_constant": -632.5470493764126,
+          "deviance": 34.01845438773549,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7700,
+        8200
+      ],
+      "train": [
+        173262,
+        173264,
+        173265
+      ],
+      "target": 173263,
+      "observed_counts": [
+        740,
+        461
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.002466946892766183,
+          "log_likelihood_without_constant": -799.7942810683592,
+          "deviance": 0.058440716867014686,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.002466946892766183,
+          "log_likelihood_without_constant": -799.7942810683592,
+          "deviance": 0.058440716867014686,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7700,
+        8200
+      ],
+      "train": [
+        173262,
+        173263,
+        173265
+      ],
+      "target": 173264,
+      "observed_counts": [
+        488,
+        335
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.01887245573859046,
+          "log_likelihood_without_constant": -557.3324281752355,
+          "deviance": 2.3542424714803545,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.01887245573859046,
+          "log_likelihood_without_constant": -557.3324281752355,
+          "deviance": 2.3542424714803545,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        7700,
+        8200
+      ],
+      "train": [
+        173262,
+        173263,
+        173264
+      ],
+      "target": 173265,
+      "observed_counts": [
+        789,
+        365
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.07181660503350211,
+          "log_likelihood_without_constant": -743.5235077915451,
+          "deviance": 46.757694160050875,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.07181660503350215,
+          "log_likelihood_without_constant": -743.5235077915452,
+          "deviance": 46.757694160051045,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8200,
+        8700
+      ],
+      "train": [
+        173267,
+        173268,
+        173269
+      ],
+      "target": 173266,
+      "observed_counts": [
+        436,
+        442
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.07547680546300985,
+          "log_likelihood_without_constant": -628.7328792373737,
+          "deviance": 40.34031200852573,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.07547680546300985,
+          "log_likelihood_without_constant": -628.7328792373737,
+          "deviance": 40.34031200852573,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8200,
+        8700
+      ],
+      "train": [
+        173266,
+        173268,
+        173269
+      ],
+      "target": 173267,
+      "observed_counts": [
+        523,
+        408
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.014501976227267512,
+          "log_likelihood_without_constant": -638.9840452514104,
+          "deviance": 1.5695419386270828,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.014501976227267486,
+          "log_likelihood_without_constant": -638.9840452514102,
+          "deviance": 1.5695419386269052,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8200,
+        8700
+      ],
+      "train": [
+        173266,
+        173267,
+        173269
+      ],
+      "target": 173268,
+      "observed_counts": [
+        668,
+        346
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.08251595330838947,
+          "log_likelihood_without_constant": -678.0310307761868,
+          "deviance": 54.40389627878872,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.08251595330838947,
+          "log_likelihood_without_constant": -678.0310307761868,
+          "deviance": 54.40389627878872,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8200,
+        8700
+      ],
+      "train": [
+        173266,
+        173267,
+        173268
+      ],
+      "target": 173269,
+      "observed_counts": [
+        453,
+        330
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0015795265288999934,
+          "log_likelihood_without_constant": -533.0410043637676,
+          "deviance": 0.015624437513401812,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.0015795265288999708,
+          "log_likelihood_without_constant": -533.0410043637676,
+          "deviance": 0.015624437513548362,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8700,
+        9200
+      ],
+      "train": [
+        173271,
+        173272,
+        173273
+      ],
+      "target": 173270,
+      "observed_counts": [
+        483,
+        342
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.161250709552574,
+          "log_likelihood_without_constant": -646.6831115923019,
+          "deviance": 173.89026731158748,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.16125070955257403,
+          "log_likelihood_without_constant": -646.6831115923019,
+          "deviance": 173.89026731158737,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8700,
+        9200
+      ],
+      "train": [
+        173270,
+        173272,
+        173273
+      ],
+      "target": 173271,
+      "observed_counts": [
+        439,
+        556
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.033021342276518255,
+          "log_likelihood_without_constant": -687.1497678605167,
+          "deviance": 8.726316662081942,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.033021342276518255,
+          "log_likelihood_without_constant": -687.1497678605167,
+          "deviance": 8.726316662081942,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8700,
+        9200
+      ],
+      "train": [
+        173270,
+        173271,
+        173273
+      ],
+      "target": 173272,
+      "observed_counts": [
+        379,
+        735
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.0676356492908126,
+          "log_likelihood_without_constant": -734.3711928446735,
+          "deviance": 40.19719013914889,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.06763564929081255,
+          "log_likelihood_without_constant": -734.3711928446734,
+          "deviance": 40.19719013914883,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        8700,
+        9200
+      ],
+      "train": [
+        173270,
+        173271,
+        173272
+      ],
+      "target": 173273,
+      "observed_counts": [
+        295,
+        694
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.10662655665069921,
+          "log_likelihood_without_constant": -646.551695474503,
+          "deviance": 87.7085444232199,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.10662655665069921,
+          "log_likelihood_without_constant": -646.551695474503,
+          "deviance": 87.7085444232199,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        9200,
+        9700
+      ],
+      "train": [
+        173275,
+        173276,
+        173277,
+        173278
+      ],
+      "target": 173274,
+      "observed_counts": [
+        274,
+        803
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.037820003253160345,
+          "log_likelihood_without_constant": -616.8536089476493,
+          "deviance": 12.111796199599311,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.037820003253160345,
+          "log_likelihood_without_constant": -616.8536089476493,
+          "deviance": 12.111796199599311,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        9200,
+        9700
+      ],
+      "train": [
+        173274,
+        173276,
+        173277,
+        173278
+      ],
+      "target": 173275,
+      "observed_counts": [
+        392,
+        819
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.030421581206914818,
+          "log_likelihood_without_constant": -767.0169068737546,
+          "deviance": 9.078202608970159,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.030421581206914818,
+          "log_likelihood_without_constant": -767.0169068737546,
+          "deviance": 9.078202608970159,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        9200,
+        9700
+      ],
+      "train": [
+        173274,
+        173275,
+        173277,
+        173278
+      ],
+      "target": 173276,
+      "observed_counts": [
+        336,
+        697
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.030647799139411954,
+          "log_likelihood_without_constant": -655.5207057339474,
+          "deviance": 7.859352362164984,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.030647799139411954,
+          "log_likelihood_without_constant": -655.5207057339474,
+          "deviance": 7.859352362164984,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        9200,
+        9700
+      ],
+      "train": [
+        173274,
+        173275,
+        173276,
+        173278
+      ],
+      "target": 173277,
+      "observed_counts": [
+        395,
+        779
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.042477752428034476,
+          "log_likelihood_without_constant": -758.4020297402856,
+          "deviance": 17.237166307961118,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.042477752428034456,
+          "log_likelihood_without_constant": -758.4020297402857,
+          "deviance": 17.237166307961388,
+          "zero_probability_conflict": false
+        }
+      }
+    },
+    {
+      "window": [
+        9200,
+        9700
+      ],
+      "train": [
+        173274,
+        173275,
+        173276,
+        173277
+      ],
+      "target": 173278,
+      "observed_counts": [
+        206,
+        772
+      ],
+      "metrics": {
+        "forward": {
+          "hellinger": 0.08094910508007504,
+          "log_likelihood_without_constant": -528.0848398727603,
+          "deviance": 49.22989193697984,
+          "zero_probability_conflict": false
+        },
+        "direct": {
+          "hellinger": 0.08094910508007498,
+          "log_likelihood_without_constant": -528.0848398727603,
+          "deviance": 49.2298919369797,
+          "zero_probability_conflict": false
+        }
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "older": 10200,
+      "sample_id": 173279,
+      "status": "one_sample_leave_one_out_undefined",
+      "younger": 9700
+    }
+  ]
+}

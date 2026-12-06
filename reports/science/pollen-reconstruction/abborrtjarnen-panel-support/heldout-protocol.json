@@ -1,0 +1,16 @@
+{
+  "question": "Do unrounded same-kernel REVEALS inverse and forward predictions differ from direct training pollen proportions on the existing ABB leave-one-out windows?",
+  "source": "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-004.json",
+  "source_sha256": "d96046c88b497ba07082120e446fecacad0d9b5533d8960bdbc03811976ea435",
+  "product": "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product",
+  "product_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+  "fold_ledger": "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/leave-one-out.json",
+  "fold_ledger_sha256": "71f77e2c15f9fc4254702ada6029a76a74041d6ff24f0cc1fbb41df9caff15a1",
+  "dataset": 19913,
+  "chronology": 11516,
+  "panel": ["Betula", "Pinus sylvestris"],
+  "comparison": "For each listed fold, train on all kept native owners, freeze unrounded inverse-then-forward and direct proportions, then separately score the omitted owner; preserve singleton and zero-probability refusals.",
+  "metrics": "Hellinger and count-conditioned multinomial log likelihood without combinatorial constant; no pseudocounts",
+  "tolerance": 1e-12,
+  "limits": "Data and fold identities were previously exposed by earlier panel analysis; this is a numerical tie check, not an untouched prediction test, historical basin qualification or measured vegetation validation."
+}

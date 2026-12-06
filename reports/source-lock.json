@@ -1403,7 +1403,10 @@
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/declared-radius/numerical/run_manifest.json": "d5248e72171509549a80857e4642062311376a673ac6d499d46c7188652830aa",
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/declared-radius/request.json": "7244c33735377e8bf13e57fe2b2bbaf6bb1a5a908ce421f2ab58bdad8ee2c309",
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/declared-radius/scientific_manifest.json": "76a64984f323357da3d3e1379e7d651f3844a6daa41e3be8414e531cfc06c674",
-    "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/protocol.json": "240b4051451a6e17d784f959e1bc61cb228498099a77fe9bec3a03b93678f0a0"
+    "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/protocol.json": "240b4051451a6e17d784f959e1bc61cb228498099a77fe9bec3a03b93678f0a0",
+    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-protocol.json": "0e9ec734339d7b8278988cb8921d28cb613c18934b8be08e5b81a2e2d569018c",
+    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-predictions.json": "bdf3e799567d3ff16e5d1b133cf14eee78279ff1755600e78ee2d65486fbe0b5",
+    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-scores.json": "f30d74f406612ca9fefa060afde3c4354ae01e2a9fdd1a1975f1a5295417a1f9"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
