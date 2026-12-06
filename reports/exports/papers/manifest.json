@@ -150,20 +150,20 @@
           "sha256": "3175d99afc1a1c2ba431ea806b129a13d43ab9981f6c154dd84530cf077a1866"
         }
       ],
-      "build_receipt_sha256": "11da621a60ca3fca6654b15eafa13448c8a9b33f842e53aab2440733759e986e",
+      "build_receipt_sha256": "3cfa870db98f0ddf6519e2b9c93fe36ed6811e7170971bd427704742a6dffb5f",
       "canonical_report": "reports/science/reveals-theory-paper.md",
       "canonical_source_sha256": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46",
       "citation": "Sugita (2007a), Theory of quantitative reconstruction of vegetation I: pollen from large sites REVEALS regional vegetation composition, The Holocene 17(2), 229\u2013241",
       "code_blocks": 3,
       "diagrams": 0,
       "external_links": 9,
-      "latex_sha256": "399793018c0bdd8d969c1e7aa887f19db834d3205615cd32bba1f964580080d2",
+      "latex_sha256": "dc8b1129f70356b553a39fd2a841706d02ff6f54f372606699bbdd26aa0421d7",
       "local_repository_links": 22,
       "paper_id": "regional-reveals-theory",
       "pdf": "regional-reveals-theory.pdf",
-      "pdf_bytes": 61824,
-      "pdf_sha256": "03dc2c015f34502562491dd1955287424d24d6fb9983ec0c0c1339d33335aaa3",
-      "producer_revision": "4ed5f32f9beb962d5939ca72ebe06988d5ed4595",
+      "pdf_bytes": 61823,
+      "pdf_sha256": "1361122b563bf1083e333543c5b41c216b47a6a516919fef9bb41697ed0c34f8",
+      "producer_revision": "164e6b136e98b35cfa30246a3298ae82b888105c",
       "producer_sha256": {
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__init__.py": "0432268c6fe5114aefbf73a43c3ef6e8564650daaf8eb3ca83528067a4d2c1a5",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/__main__.py": "e52aba451309fb0f24087e9c326754c2de1d6b6075b77a5823664b95f09203ce",
@@ -174,7 +174,7 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_routes.py": "503c6d24264f3196d35595238e631e9d2f0b6e208ea6a6ada5d15e66bfd2ca0e",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/source.py": "1610b56fd9569edf6262d910047f89a77b8f5d96a46e3969b240ca29ff8a2c23"
       },
-      "source_revision": "4ed5f32f9beb962d5939ca72ebe06988d5ed4595",
+      "source_revision": "164e6b136e98b35cfa30246a3298ae82b888105c",
       "source_sha256": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46",
       "tools": {
         "dot": "dot - graphviz version 14.1.2 (0)",

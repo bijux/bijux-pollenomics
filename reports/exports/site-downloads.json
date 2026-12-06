@@ -17,10 +17,10 @@
       "source_sha256": "be0650eed38390a7589000a6846acd8146a0a2b8c74f9854305162ae461782c9"
     },
     {
-      "bytes": 61824,
+      "bytes": 61823,
       "canonical_source": "reports/science/reveals-theory-paper.md",
       "path": "reports/exports/papers/regional-reveals-theory.pdf",
-      "sha256": "03dc2c015f34502562491dd1955287424d24d6fb9983ec0c0c1339d33335aaa3",
+      "sha256": "1361122b563bf1083e333543c5b41c216b47a6a516919fef9bb41697ed0c34f8",
       "site_uri": "assets/science/papers/regional-reveals-theory.pdf",
       "source_sha256": "8138d54c07cab0438918664cad546e2d8b24e355f28f9dd0fcd2b2ffaa7e8e46"
     },
@@ -95,8 +95,8 @@
     }
   ],
   "inputs": {
-    "reports/exports/papers/manifest.json": "d81db3f2c5ff4b62640a6c2dbdb46b6603d8bfa5b3b5bbffa2336e59fc4c7fa7",
-    "reports/exports/papers/visual-review.json": "b4b80f8db15ff86ba1fd68438bb35b09e5bb2388af68e0949f881bb0f814e1a2",
+    "reports/exports/papers/manifest.json": "7b1cf745287a0b44f0df713048ae5c7d7b3b076590e8b285b7820331fcc74f8d",
+    "reports/exports/papers/visual-review.json": "59bf0aead022493d2cb8783f5bc01d2443c887bd179ca5fc049d66fcb1518db8",
     "reports/science/paper-accounts.csv": "7eddabdca98385713acc11224abc2f5355567d44f9277da88a526dfedc622eb2"
   },
   "schema_version": "scientific-reader-downloads.v1",
