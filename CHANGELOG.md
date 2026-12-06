@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#818](https://github.com/bijux/bijux-pollenomics/pull/818) — Reported age bounds and Krageholm sensitivity
+
+Retain source age bounds and document conditional point-age geometry scenarios.
+
 ### [#817](https://github.com/bijux/bijux-pollenomics/pull/817) — LOVE paired-draw conditioning
 
 Document a reproducible signed and per-draw conditioned comparison.

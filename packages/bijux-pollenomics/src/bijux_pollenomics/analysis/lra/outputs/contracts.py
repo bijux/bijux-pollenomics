@@ -21,6 +21,10 @@ def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
         if payload["schema_version"] == "lra-point-reveals-request.v1"
         else None
     )
+    reported_bounds = (
+        payload["schema_version"] == "lra-point-reveals-request.v1"
+        and payload["regional"]["samples"][0]["age_bounds_status"] == "reported"
+    )
     return {
         **(
             {
@@ -32,7 +36,13 @@ def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
             else {}
         ),
         **(
-            {"chronology_posture": "conditional_point_membership_bounds_not_reported"}
+            {
+                "chronology_posture": (
+                    "conditional_point_membership_reported_bounds_not_propagated"
+                    if reported_bounds
+                    else "conditional_point_membership_bounds_not_reported"
+                )
+            }
             if payload["schema_version"] == "lra-point-reveals-request.v1"
             else {}
         ),
@@ -62,7 +72,11 @@ def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
             "local_cover": "fraction",
             "distance": "metre",
             "age_support": (
-                "typed BP point estimates; bounds not reported; present=1950 CE"
+                (
+                    "typed BP point estimates; reported bounds not propagated; present=1950 CE"
+                    if reported_bounds
+                    else "typed BP point estimates; bounds not reported; present=1950 CE"
+                )
                 if payload["schema_version"] == "lra-point-reveals-request.v1"
                 else "typed BP intervals; present=1950 CE"
             ),

@@ -196,6 +196,59 @@ def test_native_product_distinguishes_pooled_row_from_source_owners(
     assert manifest["native_full_pollen_nisp"] == 120
 
 
+def test_source_point_membership_preserves_reported_bounds(tmp_path: Path) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    owners = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    bounds = [[5300, 5500], [5500, 5700]]
+    for owner, (younger, older) in zip(owners, bounds, strict=True):
+        owner["ages"][0].update(ageyounger=younger, ageolder=older)
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    sample = request["regional"]["samples"][0]
+    sample["age_bounds_status"] = "reported"
+    sample["reported_age_bounds_bp"] = bounds
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "bounded"
+    )
+    manifest = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert (
+        manifest["chronology_posture"]
+        == "conditional_point_membership_reported_bounds_not_propagated"
+    )
+    assert "not propagated" in manifest["units"]["age_support"]
+    for altered in (None, [[5301, 5500], [5500, 5700]], [[5300, 5500]]):
+        changed = json.loads(json.dumps(request))
+        item = changed["regional"]["samples"][0]
+        if altered is None:
+            del item["reported_age_bounds_bp"]
+        else:
+            item["reported_age_bounds_bp"] = altered
+        with pytest.raises(LRARefusal):
+            validate_request(changed, input_root=tmp_path)
+    source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0]["ages"][0][
+        "ageyounger"
+    ] = 5299
+    changed_raw = json.dumps(source).encode()
+    path.write_bytes(changed_raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(changed_raw).hexdigest()
+    with pytest.raises(LRARefusal, match="reported age bounds differ"):
+        validate_request(request, input_root=tmp_path)
+
+
+def test_synthetic_request_cannot_claim_source_reported_bounds(tmp_path: Path) -> None:
+    request = point_request(tmp_path)
+    sample = request["regional"]["samples"][0]
+    sample["age_bounds_status"] = "reported"
+    sample["reported_age_bounds_bp"] = [[5300, 5500], [5500, 5700]]
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
 def test_native_window_cannot_silently_omit_an_eligible_sample(tmp_path: Path) -> None:
     request = source_request(tmp_path)
     sample = request["regional"]["samples"][0]

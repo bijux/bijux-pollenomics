@@ -1,4 +1,4 @@
-"""Exploratory REVEALS with point ages and no reported chronology bounds."""
+"""Exploratory REVEALS with explicit point-age membership."""
 
 from __future__ import annotations
 
@@ -24,7 +24,24 @@ _sample["properties"]["age_points_bp"] = {
     "items": {"type": "number"},
     "minItems": 1,
 }
-_sample["properties"]["age_bounds_status"] = {"const": "not_reported"}
+_sample["properties"]["age_bounds_status"] = {"enum": ["not_reported", "reported"]}
+_sample["properties"]["reported_age_bounds_bp"] = {
+    "type": "array",
+    "items": {
+        "type": "array",
+        "items": {"type": "number"},
+        "minItems": 2,
+        "maxItems": 2,
+    },
+    "minItems": 1,
+}
+_sample["allOf"] = [
+    {
+        "if": {"properties": {"age_bounds_status": {"const": "reported"}}},
+        "then": {"required": ["reported_age_bounds_bp"]},
+        "else": {"not": {"required": ["reported_age_bounds_bp"]}},
+    }
+]
 _sample["properties"]["native_source"] = {
     "type": "object",
     "properties": {
