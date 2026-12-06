@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#826](https://github.com/bijux/bijux-pollenomics/pull/826) — Regional pollen input validation
+
+Separate regional pollen input checks from the numerical caller.
+
 ### [#825](https://github.com/bijux/bijux-pollenomics/pull/825) — LandClim matched-cell median
 
 Compare median cell changes with area-weighted means on the same support.
