@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#819](https://github.com/bijux/bijux-pollenomics/pull/819) — Bjäresjösjön bounded chronology
+
+Document the eligible and held archaeological display context.
+
 ### [#818](https://github.com/bijux/bijux-pollenomics/pull/818) — Reported age bounds and Krageholm sensitivity
 
 Retain source age bounds and document conditional point-age geometry scenarios.

@@ -85,6 +85,51 @@ endpoints for a source display check only; this does not qualify historical
 land use, a chronology for the pollen core, or an archaeological weight in a
 lake ranking.
 
+For that same 350–700 BP window, the separate bounded-chronology sensitivity
+narrows the 266 legacy display features to **230 eligible interior features
+at 11 sites**. No eligible feature touches only a window boundary. Another
+**36 features at eight sites** have held, legacy point-shaped anchors that
+overlap the window; their actual temporal membership is unknown. The held
+population within 20 km is 45 features at 11 sites in total, including those
+36 legacy-anchor overlaps. Site counts overlap between categories and must
+not be added. Eligibility here is for the bounded numeric display check, not
+an ecological event, a pollen-core join or source-use approval.
+
+We ran the existing `bounded_sead` sensitivity on repository revision
+`27d625fb3309f6c3ce3fc2df07dc9987e612839f` with its exact historical country
+authority. Across its retained input it accounted for 7,244 legacy features,
+6,255 eligible and 989 held groups, and 150 target-window rows. These features
+are a retained numeric subset, not the full 25,109-claim capture. This is a
+bounded readback, not a fresh SEAD acquisition or an authentication of new
+source rights. The historical boundary identity is distinct from the current
+country authority; replacing it with current boundaries is refused.
+
+To reproduce, restore the six public Natural Earth authority files from the
+named Git revision into a new local directory, then run the existing consumer
+from the repository root in an environment with the host package installed:
+
+```sh
+set -eu
+authority=artifacts/jobs/sead-retained-country-authority
+mkdir -p artifacts/jobs
+mkdir "$authority"
+mkdir "$authority/raw" "$authority/normalized"
+for path in raw/source_manifest.json raw/sweden.geojson raw/denmark.geojson \
+  raw/norway.geojson raw/finland.geojson normalized/nordic_country_boundaries.geojson
+do
+  git show "49e0c9cff27bf417a0f98e3c28d756cf32562fba:data/boundaries/$path" > "$authority/$path"
+done
+PYTHONDONTWRITEBYTECODE=1 python -m \
+  bijux_pollenomics.analysis.fieldwork.land_use.bounded_sead \
+  --repository . --historical-boundary-root "$authority"
+```
+
+The consumer authenticates that authority and its other source identities; the
+command prints all 150 rows. The [country accounting](../../docs/report/source-relations/sead/chronology-country-accounting/README.md)
+separately describes the captured site denominators and outstanding chronology
+and release limits. The selected site's proximity does not make the captured
+archaeology an observation of lake vegetation.
+
 ## Our decision and next evidence
 
 We retained the spatial and nominal time screen, but set the ecological and
