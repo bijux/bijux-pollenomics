@@ -20,11 +20,6 @@ install_runtime_aliases(
     local_submodules=_LOCAL_SUBMODULES,
 )
 
-for _name in getattr(_runtime_module, "__all__", ()):
-    if _name == "__version__":
-        continue
-    globals()[_name] = getattr(_runtime_module, _name)
-
 try:
     __version__ = metadata.version(_ALIAS_PACKAGE)
 except metadata.PackageNotFoundError:

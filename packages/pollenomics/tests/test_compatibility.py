@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -21,6 +23,54 @@ from pollenomics.reporting.models import MultiCountryMapReport as AliasMapReport
 
 
 class PollenomicsCompatibilityTests(unittest.TestCase):
+    def test_reporting_import_defers_publication_service(self) -> None:
+        repository = Path(__file__).resolve().parents[3]
+        paths = [
+            repository / "packages/pollenomics/src",
+            repository / "packages/bijux-pollenomics/src",
+        ]
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; import pollenomics.reporting; assert 'bijux_pollenomics.reporting.service' not in sys.modules",
+            ],
+            cwd=repository,
+            env={
+                **os.environ,
+                "PYTHONPATH": os.pathsep.join(map(str, paths)),
+                "PYTHONDONTWRITEBYTECODE": "1",
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_reporting_exports_preserve_canonical_identity(self) -> None:
+        import pickle
+
+        import bijux_pollenomics.reporting as runtime
+        import bijux_pollenomics.reporting.models as runtime_models
+        import pollenomics.reporting as alias
+        import pollenomics.reporting.models as models
+
+        self.assertEqual(alias.__all__, runtime.__all__)
+        namespace: dict[str, object] = {}
+        exec("from pollenomics.reporting import *", namespace)  # noqa: S102
+        for name in runtime.__all__:
+            self.assertIs(namespace[name], getattr(runtime, name))
+            self.assertIn(name, dir(alias))
+        for name in ("SampleRecord", "LocalitySummary", "dataclass", "Path"):
+            self.assertIs(getattr(models, name), getattr(runtime_models, name))
+        report = models.MultiCountryMapReport(
+            "title", "slug", "v", "date", (), {}, 0, Path(".")
+        )
+        self.assertEqual(pickle.loads(pickle.dumps(report)), report)  # noqa: S301
+        missing_name = "not_a_reporting_export"
+        with self.assertRaises(AttributeError):
+            getattr(alias, missing_name)
+
     def test_import_surface_re_exports_runtime_api(self) -> None:
         self.assertTrue(callable(collect_data))
         self.assertIsInstance(__version__, str)
