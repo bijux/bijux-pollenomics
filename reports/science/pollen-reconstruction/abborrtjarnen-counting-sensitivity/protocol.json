@@ -1,0 +1,29 @@
+{
+  "case": "abb-19913-window-0-100",
+  "comparison": "independent exact binomial nonlinear moments using the effective binary64 first-taxon probability; Monte Carlo mean and variance within three Monte Carlo standard errors; delta discrepancy separately reported",
+  "coverage": 0.95,
+  "coverage_scope": "marginal hypothetical count bounds only; no vegetation uncertainty or empirical coverage claim",
+  "effort": 1709,
+  "fraction_declaration_scope": "observed-count plug-in law; not an independent prediction or held-out test",
+  "fraction_declaration_sha256": "166e3e02a7c357ef30bb1123ea04a779586a7448b66ccd4cfabb74b3cbe7546b",
+  "fraction_precision": "count fractions converted by the existing binary64 observation workflow; exact reference uses its effective binary64 probability",
+  "law": "conditional multinomial with plug-in observed panel fractions",
+  "limits": "conditional sensitivity, not prediction, observation validation, ecological accuracy, or total uncertainty",
+  "pooled_counts": [
+    578,
+    1131
+  ],
+  "repeats": 10000,
+  "sample_ids": [
+    173174,
+    173175
+  ],
+  "seed": 7,
+  "source_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+  "source_product": "source-product",
+  "taxa": [
+    "Betula",
+    "Pinus sylvestris"
+  ],
+  "uncertainty": "fixed-total counting only; deterministic source coefficients and PPE"
+}

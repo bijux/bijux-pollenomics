@@ -1,0 +1,50 @@
+{
+  "attempted": 10000,
+  "counting_covariance": [
+    [
+      0.00012877442742169627,
+      -0.00012877442742169627
+    ],
+    [
+      -0.00012877442742169627,
+      0.00012877442742169627
+    ]
+  ],
+  "counting_covariance_eigenvalues": [
+    0.0,
+    0.00025754885484339255
+  ],
+  "counting_covariance_row_sums": [
+    0.0,
+    0.0
+  ],
+  "cover_plugin": [
+    0.33249402686242535,
+    0.6675059731375746
+  ],
+  "delta_vs_exact_variance": -1.3331668296439128e-09,
+  "exact_nonlinear_mean": "0.3324973430832635621376452620009249920058959573507851328385834425621248",
+  "exact_nonlinear_variance": "0.0001287757605885259244799254763282294367790259796424169203643865824989",
+  "failed": 0,
+  "input_panel_n": 1709,
+  "monte_carlo_mean": 0.3322665545581091,
+  "monte_carlo_mean_se": 0.00011482084214107801,
+  "monte_carlo_variance": 0.00013183825789986355,
+  "monte_carlo_variance_se": 1.8817527806187971e-06,
+  "observation_draws_sha256": "51659d0ad825f18264c383699ceae60013d16dcb042d330dba48d57ecee1cd13",
+  "ppe_covariance": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ]
+  ],
+  "protocol_sha256": "244f4484cb026193a3d284c0fded947b2301d196e649b180bde562400e30538f",
+  "scope": "conditional fixed-total count sensitivity; not total uncertainty or vegetation validation",
+  "small_control_n2_mean": "7/12",
+  "valid": 10000,
+  "wrong_n1_mean": "1/2"
+}
