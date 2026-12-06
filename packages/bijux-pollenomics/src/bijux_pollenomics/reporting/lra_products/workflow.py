@@ -253,11 +253,6 @@ def render_lra_report(
         manifest, product = capture_product(product_directory, expected_manifest_sha256)
         geometry_bytes = bound_bytes(geometry_path, expected_geometry_sha256)
         request = json_object(product["request.json"])
-        if request.get("schema_version") == "lra-point-reveals-request.v1":
-            raise LRAPresentationRefusal(
-                "point_age_presentation_not_supported",
-                "Point estimates without reported age bounds cannot be presented as source intervals",
-            )
         schema = (
             REGIONAL_DRAW_LOVE_REQUEST_SCHEMA
             if request.get("schema_version") == "lra-regional-draw-love-request.v1"

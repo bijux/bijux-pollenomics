@@ -65,7 +65,7 @@ def test_point_request_reaches_product_reader_without_invented_intervals(
             expected_geometry_sha256=hashlib.sha256(geometry.read_bytes()).hexdigest(),
             destination=tmp_path / "presentation",
         )
-    assert error.value.reason_code == "point_age_presentation_not_supported"
+    assert error.value.reason_code == "invalid_lra_presentation"
     assert not (tmp_path / "presentation").exists()
 
 
