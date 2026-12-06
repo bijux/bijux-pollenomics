@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#789](https://github.com/bijux/bijux-pollenomics/pull/789) — Atlas static write admission
+
+Enforce static chunk count and byte limits before writing excess output.
+
 ### [#788](https://github.com/bijux/bijux-pollenomics/pull/788) — Collection summary assembly date
 
 Correct the reader date to match the checked-in summary.
