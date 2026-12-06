@@ -29,6 +29,26 @@ The original numerical report's pending flag is retained unchanged because it pr
 
 Producer module: `bijux_pollenomics_dev.source_completion.pollen_reconstruction.norwegian_one_family_forward.producer`. Its pinned source descriptor is `configs/ci/qualified-report-sources/norwegian-one-family-forward.json`; the ordinary artifact output contains only report.json, comparisons.json, assumptions.json and source-account.json.
 
+At clean repository commit `ccf3631ab872f0c17de43e56d466c6284192c6ca`, the configured report owner ran separate reference and replay lanes against the 36-file qualified snapshot. Both reproduced the four tracked account products byte for byte. A different source root without that snapshot was refused before output. This checks the retained account writer and source identities; it does not rerun the model, physical integration or numerical oracle, and it does not establish analytical rights.
+
+To repeat the configured check from a clean checkout, set `source_root` to the separate qualified snapshot store containing `nordic/norwegian-one-family-forward/manifest.json`, and use an unused artifact directory:
+
+```sh
+source_root="/path/to/qualified-scientific-sources"
+mkdir -p artifacts/jobs/norwegian-forward-owner
+python -m bijux_pollenomics_dev.ci.report_rebuild plan \
+  --repo-root . --policy configs/ci/reproducible-report-build.json \
+  --output artifacts/jobs/norwegian-forward-owner/plan.json
+for lane in reference replay; do
+  python -m bijux_pollenomics_dev.ci.report_rebuild.configured_owner \
+    --repository . --plan artifacts/jobs/norwegian-forward-owner/plan.json \
+    --lane "$lane" --owner-id pollen-reconstruction/norwegian-one-family-forward/account-products \
+    --source-root "$source_root" --evidence-root "artifacts/jobs/norwegian-forward-owner/$lane"
+done
+```
+
+Each lane validates the snapshot and compares its four output bytes with the tracked products. A new commit needs a new bound plan and receipts; the result above belongs to the named commit.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
