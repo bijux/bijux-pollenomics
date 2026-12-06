@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#790](https://github.com/bijux/bijux-pollenomics/pull/790) — Dependency and standards refresh
 
-Prepare the DOMPurify 3.5.1 renderer refresh, update the accepted action pins and allow Shapely 2.2 for landscape geometry.
+Refresh the DOMPurify renderer and action pins, allow Shapely 2.2, and align Redocly 2.86 with the accepted shared policy.
 
 ### [#791](https://github.com/bijux/bijux-pollenomics/pull/791) — LandClim correspondence replay
 
