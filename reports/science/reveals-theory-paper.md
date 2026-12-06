@@ -44,6 +44,17 @@ These are published settings and denominators, not recovered random landscapes o
 
 A separate [scalar calculation check](../../packages/bijux-pollenomics-lra/tests/unit/dispersal/test_lake_publication_arithmetic.py) uses the paper's five fall speeds, wind of 3 m/s, 750 m lake radius and 400 km extent with the literal Appendix A expression. In the recorded run, a 70-digit decimal evaluation and the maintained `publication_deposition` consumer differ by at most **2.35 × 10⁻⁸** in that expression's factor convention. For Poaceae the independent factor is **237,594.733686** at 750 m; using 375 m as the radius gives **70,424.400560**, a different support. These are calculated intermediate factors, not numerical values printed by the paper or a reproduction of its POLLSCAPE runs; physical units, basin applicability and ecological validation remain open.
 
+## What this account establishes
+
+| Evidence | Status | Reference |
+| --- | --- | --- |
+| reproducible calculation | Checked | [scalar calculation](../../packages/bijux-pollenomics-lra/tests/unit/dispersal/test_lake_publication_arithmetic.py) |
+| published correspondence | Compared | [Sugita 2007a](https://doi.org/10.1177/0959683607075837) |
+| historical production | Not established | none |
+| measured vegetation | Not established | none |
+
+The calculation checks the stated inputs and formula. The published paper supplies settings and methods; it does not supply the original simulation inputs or an independent vegetation measurement. Neither a citation nor an archived model result establishes those missing evidence roles.
+
 ## Error propagation and the maintained conditional law
 
 Appendix B, pp. 238–239, treats the dispersal factors as fixed and includes uncertainty in multinomial grain proportions and PPE estimates. Equation B2 retains covariance between a corrected taxon term and its closure denominator; B4 retains cross-taxon multinomial and PPE covariance. Some covariance terms and the multisite mean/variance are approximated by a **delta-method/Monte Carlo hybrid**. The article does not specify the executable, complete joint sampling law, draw count or seed needed to reproduce that hybrid exactly. The paper's description of independently obtained PPE estimates does not establish that PPE and pollen counts are statistically independent in every application. [Appendix B](https://doi.org/10.1177/0959683607075837).
