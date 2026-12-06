@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#820](https://github.com/bijux/bijux-pollenomics/pull/820) — Paired LRA rational oracle
+
+Check the REVEALS-to-LOVE handoff against independent synthetic arithmetic.
+
 ### [#819](https://github.com/bijux/bijux-pollenomics/pull/819) — Bjäresjösjön bounded chronology
 
 Document the eligible and held archaeological display context.
