@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#817](https://github.com/bijux/bijux-pollenomics/pull/817) — LOVE paired-draw conditioning
+
+Document a reproducible signed and per-draw conditioned comparison.
+
 ### [#816](https://github.com/bijux/bijux-pollenomics/pull/816) — Swedish conditional REVEALS status
 
 Link the separate point-age cases from the country evidence reader.
