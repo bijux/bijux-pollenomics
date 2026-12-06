@@ -249,11 +249,57 @@ profile**, with their provenance and terms retained. They do not retrospectively
 change those refusals, supply historical LandClim inputs, or admit the core
 to a historical LRA reconstruction.
 
+## Counting sensitivity for the recent two-taxon window
+
+The named native ABB dataset 19913 has two source samples in `[0,100)` cal BP
+under chronology 11516. Their Betula/Pinus sylvestris panel has **578/1,131**
+grains: **1,709 selected grains** out of **2,421 reported pollen grains**,
+with **712 outside the panel**. The calibrated point ages are 19 and 90 years
+BP relative to 1950 CE; their source bounds are unreported. The retained
+[host product](pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/manifest.json)
+uses a declared 196 m lake diameter and a 100 km neutral-GPM extent. This is a
+conditional basin scenario, not an admitted regional vegetation estimate.
+
+A [frozen counting protocol](pollen-reconstruction/abborrtjarnen-counting-sensitivity/protocol.json)
+uses the observed panel fractions as a plug-in multinomial law with fixed
+effort 1,709, seed 7 and 10,000 draws. All **10,000 draws were valid**; the
+retained [draws](pollen-reconstruction/abborrtjarnen-counting-sensitivity/draws.json)
+carry their identities and fixed totals. The fixed-site first-order counting
+covariance has diagonal **0.0001287744** and off-diagonal **−0.0001287744**
+in fraction-squared units. Its eigenvalues are 0 and approximately
+0.0002575489, and both rows sum to zero. PPE covariance was set to zero for
+this counting-only calculation; it is not evidence that PPE is certain.
+
+An independent exact binomial enumeration at the effective binary64
+probability gives Betula mean **0.3324973431** and nonlinear variance
+**0.0001287757606**. The sampled mean **0.3322665546** and variance
+**0.0001318382579** are within the protocol's three Monte Carlo standard-error
+criteria. The first-order delta variance differs from the nonlinear variance
+by approximately **−1.33 × 10⁻⁹**. A small exact two-grain control has mean
+`7/12`, while substituting a one-grain effort gives `1/2`.
+
+The [replay](pollen-reconstruction/abborrtjarnen-counting-sensitivity/replay.py)
+checks the source-bound product, observation-draw reader, fixed-total law,
+seeded replay and exact enumeration against the retained
+[summary](pollen-reconstruction/abborrtjarnen-counting-sensitivity/summary.json).
+From a complete checkout with the LRA and host packages installed, run:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/replay.py --input-root .
+```
+
+This is a fixed-total plug-in sensitivity, not a held-out prediction,
+posterior predictive analysis, empirical interval coverage, total uncertainty
+or validation against vegetation. It does not propagate chronology, PPE,
+geometry, source selection or physical-model uncertainty. Missing age bounds,
+parameter applicability, basin support, source-use conditions and qualified
+scientific acceptance remain separate.
+
 
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts.
+**Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts. A recent two-taxon ABB panel supports the separately declared fixed-total counting sensitivity.
 
 **Unsupported claim.** Historical ABB LRA input or a fixed 500-grain denominator. General missing-to-zero rules, species-level equivalence, biological absence, independent measurements and automatic historical core admission are not established.
 
@@ -267,11 +313,11 @@ to a historical LRA reconstruction.
 
 **Precise next acceptance route.** For historical ABB/LandClim reproduction, authenticate the same-core/window age, basin, denominator, PPE and rights packet using the existing LRA prerequisite consumer. A separately declared local noncommercial conditional profile may use the qualified original zero counterparts with exact provenance while preserving the strict native-only results; this does not grant historical admission.
 
-**Negative or refused result.** Zero ABB LRA samples admitted; candidate sample 173174 denominator remains 1,219 or 1,215 under alternate indeterminable treatment. The strict native-only five-taxon profile retains 99/107 complete source panels and 2668/32000 undefined joint-age rows; original recorded zeros do not retrospectively change those results.
+**Negative or refused result.** The historical-input prerequisite admits zero ABB LRA samples; candidate sample 173174 denominator remains 1,219 or 1,215 under alternate indeterminable treatment. The separate conditional point-age calculation does not establish historical admission. The strict native-only five-taxon profile retains 99/107 complete source panels and 2668/32000 undefined joint-age rows; original recorded zeros do not retrospectively change those results.
 
-**Matched denominator.** 107 source depths; 1,206 pollen NISP for sample 173174; 1,190 mapped to 13 author targets, 16 excluded. Joint sensitivity: 107 samples, 16 taxa, four fixed bins and four frozen predictors; 123,480 finite configurations are not independent observations. Separate original-source comparison: 107 rows by five axes = 535 slots, partitioned into 527 matching reported counts and eight explicit original zeros (five Juniperus-type, two Cyperaceae and one Poaceae); these are linked exports, not additional independent measurements.
+**Matched denominator.** 107 source depths; 1,206 pollen NISP for sample 173174; 1,190 mapped to 13 author targets, 16 excluded. Joint sensitivity: 107 samples, 16 taxa, four fixed bins and four frozen predictors; 123,480 finite configurations are not independent observations. Separate original-source comparison: 107 rows by five axes = 535 slots, partitioned into 527 matching reported counts and eight explicit original zeros (five Juniperus-type, two Cyperaceae and one Poaceae); these are linked exports, not additional independent measurements. The separate counting sensitivity uses two source samples, 1,709 panel grains and 2,421 total pollen NISP.
 
-Retained evidence: [docs/report/source-relations/neotoma/abbo-native-correspondence/README.md](../../docs/report/source-relations/neotoma/abbo-native-correspondence/README.md), [docs/report/source-relations/neotoma/abbo-age-controls/README.md](../../docs/report/source-relations/neotoma/abbo-age-controls/README.md), [reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json](chronology/abborrtjarne-joint-prediction-age-sensitivity.json), [reports/science/abborrtjarnen-source-counts/protocol.json](abborrtjarnen-source-counts/protocol.json), [packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_source_counts/comparison.py](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_source_counts/comparison.py), [packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_abborrtjarnen_source_counts_result.py](../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_abborrtjarnen_source_counts_result.py).
+Retained evidence: [docs/report/source-relations/neotoma/abbo-native-correspondence/README.md](../../docs/report/source-relations/neotoma/abbo-native-correspondence/README.md), [docs/report/source-relations/neotoma/abbo-age-controls/README.md](../../docs/report/source-relations/neotoma/abbo-age-controls/README.md), [reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json](chronology/abborrtjarne-joint-prediction-age-sensitivity.json), [reports/science/abborrtjarnen-source-counts/protocol.json](abborrtjarnen-source-counts/protocol.json), [packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_source_counts/comparison.py](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_source_counts/comparison.py), [packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_abborrtjarnen_source_counts_result.py](../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_abborrtjarnen_source_counts_result.py), [counting sensitivity](pollen-reconstruction/abborrtjarnen-counting-sensitivity/summary.json).
 
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 

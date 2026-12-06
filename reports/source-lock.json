@@ -1352,7 +1352,19 @@
     "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product/numerical/result_contract.json": "a8924b7e4bbcf33a7e372473fbc0da683bde5df05be88c6661f0f638a557b253",
     "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product/numerical/run_manifest.json": "65ad6bff81241b5c578c48eb13f51983c8ffe85dfae154ecf1bd9373fe90293a",
     "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product/request.json": "dbdd22f0e0886f3934b3aea48ad77b6bec3d4dc0cab68d2f224330cd64a8df45",
-    "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product/scientific_manifest.json": "01c324f9bae83cf4f2f136fef9a0d9658c1abfc7a18eaf59553c0c2da857842e"
+    "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product/scientific_manifest.json": "01c324f9bae83cf4f2f136fef9a0d9658c1abfc7a18eaf59553c0c2da857842e",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/draws.json": "51659d0ad825f18264c383699ceae60013d16dcb042d330dba48d57ecee1cd13",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/pollen-fractions.json": "166e3e02a7c357ef30bb1123ea04a779586a7448b66ccd4cfabb74b3cbe7546b",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/protocol.json": "244f4484cb026193a3d284c0fded947b2301d196e649b180bde562400e30538f",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/manifest.json": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/checksums.json": "e1414dcfbc3322e977df0f333707d5b785c4ec27b0a72d4bb7e79bf65ef7432d",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/deposition_factors.csv": "ca073ae130aa6fee9b41dac1d411a6a428d7b64e4e0f53cab6228c5c307387e9",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/reconstruction.csv": "e62d634cb0cfac84851bb930a66b26d0ff50397124710250cc98a4487019d589",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/result_contract.json": "a8924b7e4bbcf33a7e372473fbc0da683bde5df05be88c6661f0f638a557b253",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/run_manifest.json": "10480cee83390185065258d24bed20504e3af0a32e341a0274096c792ee8f0f1",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/request.json": "ea08b5e75b7e87f04dff258c6b89323436fe29738d0ed81453324b7a16692b8e",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/scientific_manifest.json": "a63200d2aee83918dfe8f68622b86add9a6aa9214deb4cadd809b56493ae8583",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/summary.json": "ea5fa9f10913631beea1b1b9a3144a78dbcaa2251ea71dc4b853ecb3294eccd9"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -2270,6 +2282,7 @@
     "reports/science/nordic-source-attribution/qualify.py",
     "reports/science/paper-accounts.md",
     "reports/science/pollen-prediction.md",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/replay.py",
     "reports/science/pollen-reconstruction/bokesjon-pilot/README.md",
     "reports/science/pollen-reconstruction/bokesjon-pilot/basin-sensitivity/README.md",
     "reports/science/pollen-reconstruction/bokesjon-pilot/methods.md",
