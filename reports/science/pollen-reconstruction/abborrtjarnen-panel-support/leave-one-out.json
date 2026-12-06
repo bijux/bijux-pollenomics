@@ -1,0 +1,1639 @@
+[
+  {
+    "betula_delta": -0.01534595355060031,
+    "betula_fraction": 0.31714807331182504,
+    "kept_panel_n": 880,
+    "kept_sample_ids": [
+      173175
+    ],
+    "older": 100,
+    "omitted_sample_id": 173174,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 0
+  },
+  {
+    "betula_delta": 0.016303317301003428,
+    "betula_fraction": 0.3487973441634288,
+    "kept_panel_n": 829,
+    "kept_sample_ids": [
+      173174
+    ],
+    "older": 100,
+    "omitted_sample_id": 173175,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 0
+  },
+  {
+    "betula_delta": -0.006378766142620673,
+    "betula_fraction": 0.271531496016556,
+    "kept_panel_n": 1699,
+    "kept_sample_ids": [
+      173177,
+      173178
+    ],
+    "older": 350,
+    "omitted_sample_id": 173176,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 100
+  },
+  {
+    "betula_delta": 0.004258744464419151,
+    "betula_fraction": 0.28216900662359584,
+    "kept_panel_n": 1618,
+    "kept_sample_ids": [
+      173176,
+      173178
+    ],
+    "older": 350,
+    "omitted_sample_id": 173177,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 100
+  },
+  {
+    "betula_delta": 0.002205270498276013,
+    "betula_fraction": 0.2801155326574527,
+    "kept_panel_n": 1791,
+    "kept_sample_ids": [
+      173176,
+      173177
+    ],
+    "older": 350,
+    "omitted_sample_id": 173178,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 100
+  },
+  {
+    "betula_delta": 0.0008102903283294938,
+    "betula_fraction": 0.24706921333025228,
+    "kept_panel_n": 1604,
+    "kept_sample_ids": [
+      173180,
+      173181
+    ],
+    "older": 700,
+    "omitted_sample_id": 173179,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 350
+  },
+  {
+    "betula_delta": -0.005301014955085337,
+    "betula_fraction": 0.24095790804683745,
+    "kept_panel_n": 1620,
+    "kept_sample_ids": [
+      173179,
+      173181
+    ],
+    "older": 700,
+    "omitted_sample_id": 173180,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 350
+  },
+  {
+    "betula_delta": 0.004733786600426476,
+    "betula_fraction": 0.25099270960234926,
+    "kept_panel_n": 1540,
+    "kept_sample_ids": [
+      173179,
+      173180
+    ],
+    "older": 700,
+    "omitted_sample_id": 173181,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 350
+  },
+  {
+    "betula_delta": 0.0024498304752504085,
+    "betula_fraction": 0.2514523007921067,
+    "kept_panel_n": 1783,
+    "kept_sample_ids": [
+      173183,
+      173184
+    ],
+    "older": 1200,
+    "omitted_sample_id": 173182,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 700
+  },
+  {
+    "betula_delta": 0.010361189151405631,
+    "betula_fraction": 0.2593636594682619,
+    "kept_panel_n": 1676,
+    "kept_sample_ids": [
+      173182,
+      173184
+    ],
+    "older": 1200,
+    "omitted_sample_id": 173183,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 700
+  },
+  {
+    "betula_delta": -0.01230684489764447,
+    "betula_fraction": 0.2366956254192118,
+    "kept_panel_n": 1765,
+    "kept_sample_ids": [
+      173182,
+      173183
+    ],
+    "older": 1200,
+    "omitted_sample_id": 173184,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 700
+  },
+  {
+    "betula_delta": 0.010127797481216227,
+    "betula_fraction": 0.3404351478760333,
+    "kept_panel_n": 3079,
+    "kept_sample_ids": [
+      173186,
+      173187,
+      173188,
+      173189
+    ],
+    "older": 1700,
+    "omitted_sample_id": 173185,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1200
+  },
+  {
+    "betula_delta": 0.021869125273942358,
+    "betula_fraction": 0.3521764756687594,
+    "kept_panel_n": 3075,
+    "kept_sample_ids": [
+      173185,
+      173187,
+      173188,
+      173189
+    ],
+    "older": 1700,
+    "omitted_sample_id": 173186,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1200
+  },
+  {
+    "betula_delta": -0.003083089949708906,
+    "betula_fraction": 0.32722426044510816,
+    "kept_panel_n": 3037,
+    "kept_sample_ids": [
+      173185,
+      173186,
+      173188,
+      173189
+    ],
+    "older": 1700,
+    "omitted_sample_id": 173187,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1200
+  },
+  {
+    "betula_delta": -0.017718324292779197,
+    "betula_fraction": 0.31258902610203787,
+    "kept_panel_n": 3222,
+    "kept_sample_ids": [
+      173185,
+      173186,
+      173187,
+      173189
+    ],
+    "older": 1700,
+    "omitted_sample_id": 173188,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1200
+  },
+  {
+    "betula_delta": -0.010413946070485514,
+    "betula_fraction": 0.31989340432433155,
+    "kept_panel_n": 3063,
+    "kept_sample_ids": [
+      173185,
+      173186,
+      173187,
+      173188
+    ],
+    "older": 1700,
+    "omitted_sample_id": 173189,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1200
+  },
+  {
+    "betula_delta": 0.01485789457920933,
+    "betula_fraction": 0.3984540147379935,
+    "kept_panel_n": 4896,
+    "kept_sample_ids": [
+      173191,
+      173192,
+      173193,
+      173194,
+      173195,
+      173196
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173190,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": 0.004879511968417349,
+    "betula_fraction": 0.38847563212720154,
+    "kept_panel_n": 4838,
+    "kept_sample_ids": [
+      173190,
+      173192,
+      173193,
+      173194,
+      173195,
+      173196
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173191,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": 0.005482739219720811,
+    "betula_fraction": 0.389078859378505,
+    "kept_panel_n": 4866,
+    "kept_sample_ids": [
+      173190,
+      173191,
+      173193,
+      173194,
+      173195,
+      173196
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173192,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": 0.009851641480504436,
+    "betula_fraction": 0.39344776163928863,
+    "kept_panel_n": 4805,
+    "kept_sample_ids": [
+      173190,
+      173191,
+      173192,
+      173194,
+      173195,
+      173196
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173193,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": -0.011402211864313727,
+    "betula_fraction": 0.37219390829447047,
+    "kept_panel_n": 4836,
+    "kept_sample_ids": [
+      173190,
+      173191,
+      173192,
+      173193,
+      173195,
+      173196
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173194,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": -0.015525011135196776,
+    "betula_fraction": 0.3680711090235874,
+    "kept_panel_n": 4764,
+    "kept_sample_ids": [
+      173190,
+      173191,
+      173192,
+      173193,
+      173194,
+      173196
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173195,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": -0.008534931016727976,
+    "betula_fraction": 0.3750611891420562,
+    "kept_panel_n": 4823,
+    "kept_sample_ids": [
+      173190,
+      173191,
+      173192,
+      173193,
+      173194,
+      173195
+    ],
+    "older": 2200,
+    "omitted_sample_id": 173196,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 1700
+  },
+  {
+    "betula_delta": 0.0009737561127106664,
+    "betula_fraction": 0.4441856723229435,
+    "kept_panel_n": 7711,
+    "kept_sample_ids": [
+      173198,
+      173199,
+      173200,
+      173201,
+      173202,
+      173203,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173197,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": 0.0013771979048290972,
+    "betula_fraction": 0.4445891141150619,
+    "kept_panel_n": 7744,
+    "kept_sample_ids": [
+      173197,
+      173199,
+      173200,
+      173201,
+      173202,
+      173203,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173198,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": 0.0031803295443404433,
+    "betula_fraction": 0.44639224575457326,
+    "kept_panel_n": 7543,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173200,
+      173201,
+      173202,
+      173203,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173199,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": -0.004439572370802558,
+    "betula_fraction": 0.43877234383943026,
+    "kept_panel_n": 7668,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173199,
+      173201,
+      173202,
+      173203,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173200,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": -0.0004073772734772274,
+    "betula_fraction": 0.4428045389367556,
+    "kept_panel_n": 7619,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173199,
+      173200,
+      173202,
+      173203,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173201,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": 1.429549169318367e-05,
+    "betula_fraction": 0.443226211701926,
+    "kept_panel_n": 7554,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173199,
+      173200,
+      173201,
+      173203,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173202,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": -0.001583580012082808,
+    "betula_fraction": 0.44162833619815,
+    "kept_panel_n": 7552,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173199,
+      173200,
+      173201,
+      173202,
+      173204,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173203,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": -0.004823069901150223,
+    "betula_fraction": 0.4383888463090826,
+    "kept_panel_n": 7479,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173199,
+      173200,
+      173201,
+      173202,
+      173203,
+      173205
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173204,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": 0.005805288971777012,
+    "betula_fraction": 0.4490172051820098,
+    "kept_panel_n": 7394,
+    "kept_sample_ids": [
+      173197,
+      173198,
+      173199,
+      173200,
+      173201,
+      173202,
+      173203,
+      173204
+    ],
+    "older": 2700,
+    "omitted_sample_id": 173205,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2200
+  },
+  {
+    "betula_delta": -0.0031295098050051484,
+    "betula_fraction": 0.38954662075815416,
+    "kept_panel_n": 6546,
+    "kept_sample_ids": [
+      173207,
+      173208,
+      173209,
+      173210,
+      173211,
+      173212
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173206,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": 0.004364966929168601,
+    "betula_fraction": 0.3970410974923279,
+    "kept_panel_n": 7009,
+    "kept_sample_ids": [
+      173206,
+      173208,
+      173209,
+      173210,
+      173211,
+      173212
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173207,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": 0.004870191515333744,
+    "betula_fraction": 0.39754632207849305,
+    "kept_panel_n": 6750,
+    "kept_sample_ids": [
+      173206,
+      173207,
+      173209,
+      173210,
+      173211,
+      173212
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173208,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": 0.009007837013438158,
+    "betula_fraction": 0.40168396757659747,
+    "kept_panel_n": 6843,
+    "kept_sample_ids": [
+      173206,
+      173207,
+      173208,
+      173210,
+      173211,
+      173212
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173209,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": 0.0012448401690842714,
+    "betula_fraction": 0.3939209707322436,
+    "kept_panel_n": 6724,
+    "kept_sample_ids": [
+      173206,
+      173207,
+      173208,
+      173209,
+      173211,
+      173212
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173210,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": -0.008246213063915264,
+    "betula_fraction": 0.38442991749924404,
+    "kept_panel_n": 6727,
+    "kept_sample_ids": [
+      173206,
+      173207,
+      173208,
+      173209,
+      173210,
+      173212
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173211,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": -0.008556287529573325,
+    "betula_fraction": 0.384119843033586,
+    "kept_panel_n": 6717,
+    "kept_sample_ids": [
+      173206,
+      173207,
+      173208,
+      173209,
+      173210,
+      173211
+    ],
+    "older": 3200,
+    "omitted_sample_id": 173212,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 2700
+  },
+  {
+    "betula_delta": 0.001354832983464671,
+    "betula_fraction": 0.4437059601720603,
+    "kept_panel_n": 6786,
+    "kept_sample_ids": [
+      173214,
+      173215,
+      173216,
+      173217,
+      173218,
+      173219
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173213,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": 0.003591340580358038,
+    "betula_fraction": 0.4459424677689537,
+    "kept_panel_n": 7325,
+    "kept_sample_ids": [
+      173213,
+      173215,
+      173216,
+      173217,
+      173218,
+      173219
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173214,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": -0.010127183837025766,
+    "betula_fraction": 0.4322239433515699,
+    "kept_panel_n": 7117,
+    "kept_sample_ids": [
+      173213,
+      173214,
+      173216,
+      173217,
+      173218,
+      173219
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173215,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": 0.0070819454697745865,
+    "betula_fraction": 0.44943307265837024,
+    "kept_panel_n": 7181,
+    "kept_sample_ids": [
+      173213,
+      173214,
+      173215,
+      173217,
+      173218,
+      173219
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173216,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": -0.014480469642482174,
+    "betula_fraction": 0.4278706575461135,
+    "kept_panel_n": 7184,
+    "kept_sample_ids": [
+      173213,
+      173214,
+      173215,
+      173216,
+      173218,
+      173219
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173217,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": -0.008676030271032753,
+    "betula_fraction": 0.4336750969175629,
+    "kept_panel_n": 7223,
+    "kept_sample_ids": [
+      173213,
+      173214,
+      173215,
+      173216,
+      173217,
+      173219
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173218,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": 0.021280425312064588,
+    "betula_fraction": 0.46363155250066024,
+    "kept_panel_n": 7170,
+    "kept_sample_ids": [
+      173213,
+      173214,
+      173215,
+      173216,
+      173217,
+      173218
+    ],
+    "older": 3700,
+    "omitted_sample_id": 173219,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3200
+  },
+  {
+    "betula_delta": -0.0016777160843332584,
+    "betula_fraction": 0.4577150528624073,
+    "kept_panel_n": 5736,
+    "kept_sample_ids": [
+      173221,
+      173222,
+      173223,
+      173224,
+      173225
+    ],
+    "older": 4200,
+    "omitted_sample_id": 173220,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3700
+  },
+  {
+    "betula_delta": -0.008994671906615792,
+    "betula_fraction": 0.4503980970401248,
+    "kept_panel_n": 5723,
+    "kept_sample_ids": [
+      173220,
+      173222,
+      173223,
+      173224,
+      173225
+    ],
+    "older": 4200,
+    "omitted_sample_id": 173221,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3700
+  },
+  {
+    "betula_delta": 0.005668597151876453,
+    "betula_fraction": 0.46506136609861704,
+    "kept_panel_n": 5691,
+    "kept_sample_ids": [
+      173220,
+      173221,
+      173223,
+      173224,
+      173225
+    ],
+    "older": 4200,
+    "omitted_sample_id": 173222,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3700
+  },
+  {
+    "betula_delta": -0.015704528050867916,
+    "betula_fraction": 0.44368824089587267,
+    "kept_panel_n": 5673,
+    "kept_sample_ids": [
+      173220,
+      173221,
+      173222,
+      173224,
+      173225
+    ],
+    "older": 4200,
+    "omitted_sample_id": 173223,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3700
+  },
+  {
+    "betula_delta": 0.004112885705573166,
+    "betula_fraction": 0.46350565465231375,
+    "kept_panel_n": 5795,
+    "kept_sample_ids": [
+      173220,
+      173221,
+      173222,
+      173223,
+      173225
+    ],
+    "older": 4200,
+    "omitted_sample_id": 173224,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3700
+  },
+  {
+    "betula_delta": 0.017166838346277635,
+    "betula_fraction": 0.4765596072930182,
+    "kept_panel_n": 5487,
+    "kept_sample_ids": [
+      173220,
+      173221,
+      173222,
+      173223,
+      173224
+    ],
+    "older": 4200,
+    "omitted_sample_id": 173225,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 3700
+  },
+  {
+    "betula_delta": 0.005351476871612804,
+    "betula_fraction": 0.464832107768416,
+    "kept_panel_n": 5524,
+    "kept_sample_ids": [
+      173227,
+      173228,
+      173229,
+      173230,
+      173231
+    ],
+    "older": 4700,
+    "omitted_sample_id": 173226,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4200
+  },
+  {
+    "betula_delta": 0.00979566780138419,
+    "betula_fraction": 0.4692762986981874,
+    "kept_panel_n": 5281,
+    "kept_sample_ids": [
+      173226,
+      173228,
+      173229,
+      173230,
+      173231
+    ],
+    "older": 4700,
+    "omitted_sample_id": 173227,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4200
+  },
+  {
+    "betula_delta": -0.01997589000816047,
+    "betula_fraction": 0.4395047408886427,
+    "kept_panel_n": 5529,
+    "kept_sample_ids": [
+      173226,
+      173227,
+      173229,
+      173230,
+      173231
+    ],
+    "older": 4700,
+    "omitted_sample_id": 173228,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4200
+  },
+  {
+    "betula_delta": -0.004576654295321059,
+    "betula_fraction": 0.45490397660148213,
+    "kept_panel_n": 5435,
+    "kept_sample_ids": [
+      173226,
+      173227,
+      173228,
+      173230,
+      173231
+    ],
+    "older": 4700,
+    "omitted_sample_id": 173229,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4200
+  },
+  {
+    "betula_delta": 0.002945738308276158,
+    "betula_fraction": 0.46242636920507935,
+    "kept_panel_n": 5514,
+    "kept_sample_ids": [
+      173226,
+      173227,
+      173228,
+      173229,
+      173231
+    ],
+    "older": 4700,
+    "omitted_sample_id": 173230,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4200
+  },
+  {
+    "betula_delta": 0.006772172192609949,
+    "betula_fraction": 0.46625280308941314,
+    "kept_panel_n": 5592,
+    "kept_sample_ids": [
+      173226,
+      173227,
+      173228,
+      173229,
+      173230
+    ],
+    "older": 4700,
+    "omitted_sample_id": 173231,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4200
+  },
+  {
+    "betula_delta": 0.02151190306808559,
+    "betula_fraction": 0.46695282050173936,
+    "kept_panel_n": 4595,
+    "kept_sample_ids": [
+      173233,
+      173234,
+      173235,
+      173236
+    ],
+    "older": 5200,
+    "omitted_sample_id": 173232,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4700
+  },
+  {
+    "betula_delta": -0.0021952293057079797,
+    "betula_fraction": 0.4432456881279458,
+    "kept_panel_n": 4433,
+    "kept_sample_ids": [
+      173232,
+      173234,
+      173235,
+      173236
+    ],
+    "older": 5200,
+    "omitted_sample_id": 173233,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4700
+  },
+  {
+    "betula_delta": 0.014278165230414641,
+    "betula_fraction": 0.4597190826640684,
+    "kept_panel_n": 4660,
+    "kept_sample_ids": [
+      173232,
+      173233,
+      173235,
+      173236
+    ],
+    "older": 5200,
+    "omitted_sample_id": 173234,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4700
+  },
+  {
+    "betula_delta": -0.005572292523911226,
+    "betula_fraction": 0.43986862490974254,
+    "kept_panel_n": 4377,
+    "kept_sample_ids": [
+      173232,
+      173233,
+      173234,
+      173236
+    ],
+    "older": 5200,
+    "omitted_sample_id": 173235,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4700
+  },
+  {
+    "betula_delta": -0.02860194940364985,
+    "betula_fraction": 0.4168389680300039,
+    "kept_panel_n": 4583,
+    "kept_sample_ids": [
+      173232,
+      173233,
+      173234,
+      173235
+    ],
+    "older": 5200,
+    "omitted_sample_id": 173236,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 4700
+  },
+  {
+    "betula_delta": -0.00759169586643299,
+    "betula_fraction": 0.49602937049045787,
+    "kept_panel_n": 5123,
+    "kept_sample_ids": [
+      173238,
+      173239,
+      173240,
+      173241,
+      173242
+    ],
+    "older": 5700,
+    "omitted_sample_id": 173237,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5200
+  },
+  {
+    "betula_delta": -0.01484699315122806,
+    "betula_fraction": 0.4887740732056628,
+    "kept_panel_n": 5190,
+    "kept_sample_ids": [
+      173237,
+      173239,
+      173240,
+      173241,
+      173242
+    ],
+    "older": 5700,
+    "omitted_sample_id": 173238,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5200
+  },
+  {
+    "betula_delta": 0.0047175573286105665,
+    "betula_fraction": 0.5083386236855014,
+    "kept_panel_n": 5154,
+    "kept_sample_ids": [
+      173237,
+      173238,
+      173240,
+      173241,
+      173242
+    ],
+    "older": 5700,
+    "omitted_sample_id": 173239,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5200
+  },
+  {
+    "betula_delta": -0.006513905913496321,
+    "betula_fraction": 0.49710716044339454,
+    "kept_panel_n": 5259,
+    "kept_sample_ids": [
+      173237,
+      173238,
+      173239,
+      173241,
+      173242
+    ],
+    "older": 5700,
+    "omitted_sample_id": 173240,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5200
+  },
+  {
+    "betula_delta": 0.014035437895081548,
+    "betula_fraction": 0.5176565042519724,
+    "kept_panel_n": 5217,
+    "kept_sample_ids": [
+      173237,
+      173238,
+      173239,
+      173240,
+      173242
+    ],
+    "older": 5700,
+    "omitted_sample_id": 173241,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5200
+  },
+  {
+    "betula_delta": 0.010121492282582079,
+    "betula_fraction": 0.5137425586394729,
+    "kept_panel_n": 5212,
+    "kept_sample_ids": [
+      173237,
+      173238,
+      173239,
+      173240,
+      173241
+    ],
+    "older": 5700,
+    "omitted_sample_id": 173242,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5200
+  },
+  {
+    "betula_delta": 0.016298583761995444,
+    "betula_fraction": 0.5546934334931874,
+    "kept_panel_n": 4007,
+    "kept_sample_ids": [
+      173244,
+      173245,
+      173246,
+      173247
+    ],
+    "older": 6200,
+    "omitted_sample_id": 173243,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5700
+  },
+  {
+    "betula_delta": -0.004417431182607845,
+    "betula_fraction": 0.5339774185485842,
+    "kept_panel_n": 4027,
+    "kept_sample_ids": [
+      173243,
+      173245,
+      173246,
+      173247
+    ],
+    "older": 6200,
+    "omitted_sample_id": 173244,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5700
+  },
+  {
+    "betula_delta": 0.0026937630554234593,
+    "betula_fraction": 0.5410886127866155,
+    "kept_panel_n": 3920,
+    "kept_sample_ids": [
+      173243,
+      173244,
+      173246,
+      173247
+    ],
+    "older": 6200,
+    "omitted_sample_id": 173245,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5700
+  },
+  {
+    "betula_delta": -0.014599066149913464,
+    "betula_fraction": 0.5237957835812785,
+    "kept_panel_n": 3942,
+    "kept_sample_ids": [
+      173243,
+      173244,
+      173245,
+      173247
+    ],
+    "older": 6200,
+    "omitted_sample_id": 173246,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5700
+  },
+  {
+    "betula_delta": -0.00011853509888637426,
+    "betula_fraction": 0.5382763146323056,
+    "kept_panel_n": 4032,
+    "kept_sample_ids": [
+      173243,
+      173244,
+      173245,
+      173246
+    ],
+    "older": 6200,
+    "omitted_sample_id": 173247,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 5700
+  },
+  {
+    "betula_delta": -0.002377710157692392,
+    "betula_fraction": 0.5721541072525412,
+    "kept_panel_n": 4087,
+    "kept_sample_ids": [
+      173249,
+      173250,
+      173251,
+      173252
+    ],
+    "older": 6700,
+    "omitted_sample_id": 173248,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6200
+  },
+  {
+    "betula_delta": 0.006031583721442635,
+    "betula_fraction": 0.5805634011316763,
+    "kept_panel_n": 3756,
+    "kept_sample_ids": [
+      173248,
+      173250,
+      173251,
+      173252
+    ],
+    "older": 6700,
+    "omitted_sample_id": 173249,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6200
+  },
+  {
+    "betula_delta": 0.003135825348298815,
+    "betula_fraction": 0.5776676427585324,
+    "kept_panel_n": 4040,
+    "kept_sample_ids": [
+      173248,
+      173249,
+      173251,
+      173252
+    ],
+    "older": 6700,
+    "omitted_sample_id": 173250,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6200
+  },
+  {
+    "betula_delta": -0.0004188861246722242,
+    "betula_fraction": 0.5741129312855614,
+    "kept_panel_n": 3994,
+    "kept_sample_ids": [
+      173248,
+      173249,
+      173250,
+      173252
+    ],
+    "older": 6700,
+    "omitted_sample_id": 173251,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6200
+  },
+  {
+    "betula_delta": -0.005940866610766871,
+    "betula_fraction": 0.5685909507994668,
+    "kept_panel_n": 4027,
+    "kept_sample_ids": [
+      173248,
+      173249,
+      173250,
+      173251
+    ],
+    "older": 6700,
+    "omitted_sample_id": 173252,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6200
+  },
+  {
+    "betula_delta": 0.024737285140686405,
+    "betula_fraction": 0.6117333551913039,
+    "kept_panel_n": 4066,
+    "kept_sample_ids": [
+      173254,
+      173255,
+      173256,
+      173257
+    ],
+    "older": 7200,
+    "omitted_sample_id": 173253,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6700
+  },
+  {
+    "betula_delta": -0.004173239607613177,
+    "betula_fraction": 0.5828228304430043,
+    "kept_panel_n": 4582,
+    "kept_sample_ids": [
+      173253,
+      173255,
+      173256,
+      173257
+    ],
+    "older": 7200,
+    "omitted_sample_id": 173254,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6700
+  },
+  {
+    "betula_delta": -0.00925911381078015,
+    "betula_fraction": 0.5777369562398373,
+    "kept_panel_n": 4382,
+    "kept_sample_ids": [
+      173253,
+      173254,
+      173256,
+      173257
+    ],
+    "older": 7200,
+    "omitted_sample_id": 173255,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6700
+  },
+  {
+    "betula_delta": -0.017355820619117113,
+    "betula_fraction": 0.5696402494315004,
+    "kept_panel_n": 4426,
+    "kept_sample_ids": [
+      173253,
+      173254,
+      173255,
+      173257
+    ],
+    "older": 7200,
+    "omitted_sample_id": 173256,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6700
+  },
+  {
+    "betula_delta": 0.008375325442427584,
+    "betula_fraction": 0.5953713954930451,
+    "kept_panel_n": 4304,
+    "kept_sample_ids": [
+      173253,
+      173254,
+      173255,
+      173256
+    ],
+    "older": 7200,
+    "omitted_sample_id": 173257,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 6700
+  },
+  {
+    "betula_delta": 0.01371468485193883,
+    "betula_fraction": 0.5856013651050932,
+    "kept_panel_n": 3077,
+    "kept_sample_ids": [
+      173259,
+      173260,
+      173261
+    ],
+    "older": 7700,
+    "omitted_sample_id": 173258,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7200
+  },
+  {
+    "betula_delta": -0.01827206154622829,
+    "betula_fraction": 0.5536146187069261,
+    "kept_panel_n": 2786,
+    "kept_sample_ids": [
+      173258,
+      173260,
+      173261
+    ],
+    "older": 7700,
+    "omitted_sample_id": 173259,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7200
+  },
+  {
+    "betula_delta": -0.008135837387637124,
+    "betula_fraction": 0.5637508428655172,
+    "kept_panel_n": 2998,
+    "kept_sample_ids": [
+      173258,
+      173259,
+      173261
+    ],
+    "older": 7700,
+    "omitted_sample_id": 173260,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7200
+  },
+  {
+    "betula_delta": 0.011566865135385407,
+    "betula_fraction": 0.5834535453885398,
+    "kept_panel_n": 2866,
+    "kept_sample_ids": [
+      173258,
+      173259,
+      173260
+    ],
+    "older": 7700,
+    "omitted_sample_id": 173261,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7200
+  },
+  {
+    "betula_delta": 0.02104710788498343,
+    "betula_fraction": 0.6287100111760401,
+    "kept_panel_n": 3178,
+    "kept_sample_ids": [
+      173263,
+      173264,
+      173265
+    ],
+    "older": 8200,
+    "omitted_sample_id": 173262,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7700
+  },
+  {
+    "betula_delta": -0.0010078360405882947,
+    "betula_fraction": 0.6066550672504684,
+    "kept_panel_n": 2869,
+    "kept_sample_ids": [
+      173262,
+      173264,
+      173265
+    ],
+    "older": 8200,
+    "omitted_sample_id": 173263,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7700
+  },
+  {
+    "betula_delta": 0.00530448881436707,
+    "betula_fraction": 0.6129673921054237,
+    "kept_panel_n": 3247,
+    "kept_sample_ids": [
+      173262,
+      173263,
+      173265
+    ],
+    "older": 8200,
+    "omitted_sample_id": 173264,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7700
+  },
+  {
+    "betula_delta": -0.0278202199970492,
+    "betula_fraction": 0.5798426832940075,
+    "kept_panel_n": 2916,
+    "kept_sample_ids": [
+      173262,
+      173263,
+      173264
+    ],
+    "older": 8200,
+    "omitted_sample_id": 173265,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 7700
+  },
+  {
+    "betula_delta": 0.025937853184676007,
+    "betula_fraction": 0.5964828638984663,
+    "kept_panel_n": 2728,
+    "kept_sample_ids": [
+      173267,
+      173268,
+      173269
+    ],
+    "older": 8700,
+    "omitted_sample_id": 173266,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8200
+  },
+  {
+    "betula_delta": 0.005260203221994608,
+    "betula_fraction": 0.5758052139357849,
+    "kept_panel_n": 2675,
+    "kept_sample_ids": [
+      173266,
+      173268,
+      173269
+    ],
+    "older": 8700,
+    "omitted_sample_id": 173267,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8200
+  },
+  {
+    "betula_delta": -0.0321582318576612,
+    "betula_fraction": 0.5383867788561291,
+    "kept_panel_n": 2592,
+    "kept_sample_ids": [
+      173266,
+      173267,
+      173269
+    ],
+    "older": 8700,
+    "omitted_sample_id": 173268,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8200
+  },
+  {
+    "betula_delta": -0.0004809954736016975,
+    "betula_fraction": 0.5700640152401886,
+    "kept_panel_n": 2823,
+    "kept_sample_ids": [
+      173266,
+      173267,
+      173268
+    ],
+    "older": 8700,
+    "omitted_sample_id": 173269,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8200
+  },
+  {
+    "betula_delta": -0.04727569608647403,
+    "betula_fraction": 0.35338277702010845,
+    "kept_panel_n": 3098,
+    "kept_sample_ids": [
+      173271,
+      173272,
+      173273
+    ],
+    "older": 9200,
+    "omitted_sample_id": 173270,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8700
+  },
+  {
+    "betula_delta": -0.011620237178185111,
+    "betula_fraction": 0.38903823592839737,
+    "kept_panel_n": 2928,
+    "kept_sample_ids": [
+      173270,
+      173272,
+      173273
+    ],
+    "older": 9200,
+    "omitted_sample_id": 173271,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8700
+  },
+  {
+    "betula_delta": 0.026306440061644287,
+    "betula_fraction": 0.42696491316822677,
+    "kept_panel_n": 2809,
+    "kept_sample_ids": [
+      173270,
+      173271,
+      173273
+    ],
+    "older": 9200,
+    "omitted_sample_id": 173272,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8700
+  },
+  {
+    "betula_delta": 0.03644436634736503,
+    "betula_fraction": 0.4371028394539475,
+    "kept_panel_n": 2934,
+    "kept_sample_ids": [
+      173270,
+      173271,
+      173272
+    ],
+    "older": 9200,
+    "omitted_sample_id": 173273,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 8700
+  },
+  {
+    "betula_delta": 0.00932927797797739,
+    "betula_fraction": 0.2969392061408257,
+    "kept_panel_n": 4396,
+    "kept_sample_ids": [
+      173275,
+      173276,
+      173277,
+      173278
+    ],
+    "older": 9700,
+    "omitted_sample_id": 173274,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 9200
+  },
+  {
+    "betula_delta": -0.008657886246121183,
+    "betula_fraction": 0.2789520419167271,
+    "kept_panel_n": 4262,
+    "kept_sample_ids": [
+      173274,
+      173276,
+      173277,
+      173278
+    ],
+    "older": 9700,
+    "omitted_sample_id": 173275,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 9200
+  },
+  {
+    "betula_delta": -0.00744999882956493,
+    "betula_fraction": 0.2801599293332834,
+    "kept_panel_n": 4440,
+    "kept_sample_ids": [
+      173274,
+      173275,
+      173277,
+      173278
+    ],
+    "older": 9700,
+    "omitted_sample_id": 173276,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 9200
+  },
+  {
+    "betula_delta": -0.011765937966623563,
+    "betula_fraction": 0.27584399019622474,
+    "kept_panel_n": 4299,
+    "kept_sample_ids": [
+      173274,
+      173275,
+      173276,
+      173278
+    ],
+    "older": 9700,
+    "omitted_sample_id": 173277,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 9200
+  },
+  {
+    "betula_delta": 0.017713975233960455,
+    "betula_fraction": 0.30532390339680876,
+    "kept_panel_n": 4495,
+    "kept_sample_ids": [
+      173274,
+      173275,
+      173276,
+      173277
+    ],
+    "older": 9700,
+    "omitted_sample_id": 173278,
+    "scope": "subset sensitivity, not a full native point-window cohort",
+    "younger": 9200
+  },
+  {
+    "older": 10200,
+    "sample_id": 173279,
+    "status": "one_sample_leave_one_out_undefined",
+    "younger": 9700
+  }
+]

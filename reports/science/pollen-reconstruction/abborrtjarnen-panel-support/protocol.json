@@ -1,0 +1,20 @@
+{
+  "case": "abb-19913-literal-panel-comparison",
+  "source": "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-004.json",
+  "source_sha256": "d96046c88b497ba07082120e446fecacad0d9b5533d8960bdbc03811976ea435",
+  "dataset_id": 19913,
+  "collection_unit_id": 14910,
+  "chronology_id": 11516,
+  "point_age_reference": "calibrated years BP relative to 1950 CE; bounds not reported",
+  "window_edges_bp": [0,100,350,700,1200,1700,2200,2700,3200,3700,4200,4700,5200,5700,6200,6700,7200,7700,8200,8700,9200,9700,10200,10700,11200,11700],
+  "interval_rule": "left-closed right-open; no measured ages moved",
+  "panels": {"two": ["Betula", "Pinus sylvestris"], "five": ["Betula", "Cyperaceae", "Juniperus communis", "Pinus sylvestris", "Poaceae"]},
+  "admission": "a full window is five-panel comparable only when every eligible owner reports each literal target; missing source measurements are never zero-filled",
+  "basin_diameter_m": 196,
+  "region_cutoff_m": 100000,
+  "distance_weighting": "gpm neutral",
+  "seed": 7,
+  "iterations": 2,
+  "comparison": "same-cohort subcomposition from retained unrounded coefficients; two-tax full support versus strict-five complete windows; individual leave-one-out sensitivity only where at least two owners",
+  "limits": "conditional panel response, not chronology bounds, posterior uncertainty, whole vegetation, basin admission or measured ecological accuracy"
+}
