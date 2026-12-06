@@ -3381,13 +3381,13 @@
     },
     {
       "path": "reports/exports/papers/love-optimized-local-inference.pdf",
-      "sha256": "2704fbc853565deed64239eb7c3564c9bf79f49852a5b4b229f2d0bacfbad6bd",
-      "bytes": 86801
+      "sha256": "d6834e12edb217ec325d1a5d82deb40def918083191c60ef3689b10899c1c0d2",
+      "bytes": 97798
     },
     {
       "path": "reports/exports/papers/manifest.json",
-      "sha256": "ae872a4b272a5898d4e24ae61bd699e503a76b78ae3afc273cf92d739d960085",
-      "bytes": 27185
+      "sha256": "5350585f258412ac3142ca59ed046168d0901c9d1b23898b19e60ffd63718df3",
+      "bytes": 29105
     },
     {
       "path": "reports/exports/papers/namibia-modern-pollen-vegetation-reference.pdf",
@@ -3421,8 +3421,8 @@
     },
     {
       "path": "reports/exports/papers/visual-review.json",
-      "sha256": "a8532d004afeb882400c131b31917311caa96aa37136924ae73abf995766c630",
-      "bytes": 54869
+      "sha256": "b9fcfb883a6002ca596034f9d869dcf8893a3d813faaa8f021dc895bc21c8e9e",
+      "bytes": 55391
     },
     {
       "path": "reports/science/aadr-nordic-entities/decisions.csv",

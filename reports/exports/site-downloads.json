@@ -9,12 +9,12 @@
       "source_sha256": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce"
     },
     {
-      "bytes": 86801,
+      "bytes": 97798,
       "canonical_source": "reports/science/loveoptim-paper.md",
       "path": "reports/exports/papers/love-optimized-local-inference.pdf",
-      "sha256": "2704fbc853565deed64239eb7c3564c9bf79f49852a5b4b229f2d0bacfbad6bd",
+      "sha256": "d6834e12edb217ec325d1a5d82deb40def918083191c60ef3689b10899c1c0d2",
       "site_uri": "assets/science/papers/love-optimized-local-inference.pdf",
-      "source_sha256": "51086eeb97b54eeb342e4826bc90da9d6fb349164c304567afeffe8fab4134a7"
+      "source_sha256": "be0650eed38390a7589000a6846acd8146a0a2b8c74f9854305162ae461782c9"
     },
     {
       "bytes": 60634,
@@ -95,8 +95,8 @@
     }
   ],
   "inputs": {
-    "reports/exports/papers/manifest.json": "ae872a4b272a5898d4e24ae61bd699e503a76b78ae3afc273cf92d739d960085",
-    "reports/exports/papers/visual-review.json": "a8532d004afeb882400c131b31917311caa96aa37136924ae73abf995766c630",
+    "reports/exports/papers/manifest.json": "5350585f258412ac3142ca59ed046168d0901c9d1b23898b19e60ffd63718df3",
+    "reports/exports/papers/visual-review.json": "b9fcfb883a6002ca596034f9d869dcf8893a3d813faaa8f021dc895bc21c8e9e",
     "reports/science/paper-accounts.csv": "7eddabdca98385713acc11224abc2f5355567d44f9277da88a526dfedc622eb2"
   },
   "schema_version": "scientific-reader-downloads.v1",
