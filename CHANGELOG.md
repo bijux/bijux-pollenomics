@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#825](https://github.com/bijux/bijux-pollenomics/pull/825) — LandClim matched-cell median
+
+Compare median cell changes with area-weighted means on the same support.
+
 ### [#824](https://github.com/bijux/bijux-pollenomics/pull/824) — Neotoma chronology source support
 
 Separate native depth checks and retain a source-to-map chronology witness.
