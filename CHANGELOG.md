@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#793](https://github.com/bijux/bijux-pollenomics/pull/793) — Paired LandClim source evidence
+
+Trace the matched southern land-cover contrasts to their source cells and quality records.
+
 ### [#792](https://github.com/bijux/bijux-pollenomics/pull/792) — Laihalampi source replay
 
 Document how to reproduce and independently check the native pollen account.
