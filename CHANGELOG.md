@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#787](https://github.com/bijux/bijux-pollenomics/pull/787) — Qualified source read bounds
+
+Bound declared-size reads and preserve the reviewed optimizer source correspondence.
+
 ### [#786](https://github.com/bijux/bijux-pollenomics/pull/786) — Owned writer budget concurrency
 
 Serialize same-instance writes to preserve byte and file limits.
