@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#795](https://github.com/bijux/bijux-pollenomics/pull/795) — Solsø source lineage
+
+Reconcile retained source receipts and record the screened pollen cohort in a private local ledger.
+
 ### [#794](https://github.com/bijux/bijux-pollenomics/pull/794) — Native pollen point-age support
 
 Bind point-age REVEALS requests to native pollen records and refuse mismatched inputs.
