@@ -71,6 +71,108 @@ logs are outside the committed numerical summary.
 
 ## Original three-place development comparison
 
+### Checked one-ring forwarding on the same exposed cases
+
+We reran the existing producer with its opt-in
+`exact-binary64-one-ring-two-taxon-forward.v1` profile on the frozen BOKE,
+BUS and Danish SOLSOE83 packet. All **147** source samples remain accounted
+for: **59** selected and **88** outside the requested windows. The run
+returned all **18** place/window contexts and **54** scored family outcomes,
+including 18 direct-pollen rows and 36 forward-family rows. These are repeated
+comparisons at three physical places, not 54 independent sites.
+
+We joined the new outcomes to the retained [legacy scores](scores.csv) by
+context and family, checking place, sample IDs and status before comparing
+the two predicted fractions, two observed fractions, two signed errors and
+three score metrics. All 54 rows matched that support. The largest absolute
+point difference was `1.1102230246251565e-16` for a predicted fraction,
+signed error, MAE or TV, and `5.551115123125783e-17` for Hellinger distance.
+For MAE, five centre-forward rows increased and seven decreased at this
+floating-point scale; six were identical. Four spatial-forward rows decreased
+and 14 were identical. These signs do not establish an improved or worsened
+scientific predictor. The original ranges and their unresolved comparisons
+remain separate from this point-value check.
+
+The run used repository revision `2c2ee06033d665aa282076bbbf54de1d2e2ec84b`;
+its prediction and result SHA-256 values were respectively
+`a371abd4c29af2031f825d089681cfacd00e22fc59f15b2d5a6c449ffbf35776` and
+`70096240b27041fc54645df91d747bf095d424421fd70697e1459c8acb191fe1`.
+The local run took 4.67 seconds, with 276,119,552 bytes of posthoc child RSS.
+Its two producer files total 352,086 bytes; with the 1,087-byte execution
+receipt, retained output totals 353,173 bytes. RSS is an observed postcheck,
+not an operating-system memory cap. The prediction packet contains source
+counts and remains local;
+the aggregate account here does not redistribute that packet. The source
+packet, fixed geometry, previously exposed target outcomes, chronology and
+source-use rights retain the limits described below. This does not establish
+measured vegetation accuracy, historical geometry or independent validation.
+
+With an authorized copy of the exact source store and the host, developer and
+LRA packages installed from the same checkout, the following invokes the
+existing owner into a new absent destination. It prints only aggregate
+comparisons; the owner retains its detailed local artifacts under `artifacts/`.
+Set `BIJUX_SOURCE_ROOT` to the authorized source-store root before running it.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python - <<'PY'
+import csv, hashlib, json, os
+from collections import Counter, defaultdict
+from pathlib import Path
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.producer import publish
+
+root = Path.cwd()
+legacy = root / 'reports/science/pollen-reconstruction/spatial-field-forward/scores.csv'
+assert hashlib.sha256(legacy.read_bytes()).hexdigest() == '144ed988bc604c9eb8fe807aa6b2b80b198eb953dc54d2d8da7782982cd9965c'
+protocol = root / 'reports/science/pollen-reconstruction/spatial-field-forward/protocol.json'
+assert hashlib.sha256(protocol.read_bytes()).hexdigest() == '39d3bc46bfa42f06e157e4c8fe25a39299db290b49e1485093e3c398c99c620c'
+cores = {core['id']: core for core in json.loads(protocol.read_bytes())['cores']}
+with legacy.open(newline='') as source:
+    rows = list(csv.DictReader(source))
+old = {(row['context_id'], row['family']): row for row in rows}
+result = publish(root, Path(os.environ['BIJUX_SOURCE_ROOT']),
+                 root / 'artifacts/jobs/spatial-forward-checked',
+                 forward_profile='exact-binary64-one-ring-two-taxon-forward.v1')
+new = {(row['context_id'], row['family']): row for row in result['scores']}
+assert len(old) == len(rows) == len(new) == len(result['scores']) == 54
+assert old.keys() == new.keys()
+fields = {
+    'predicted_Betula': ('predicted_fraction', 0),
+    'predicted_Ulmus': ('predicted_fraction', 1),
+    'observed_Betula': ('observed_fraction', 0),
+    'observed_Ulmus': ('observed_fraction', 1),
+    'signed_error_Betula': ('signed_fraction_error', 0),
+    'signed_error_Ulmus': ('signed_fraction_error', 1),
+    'mean_absolute_fraction_error': ('mean_absolute_fraction_error', None),
+    'total_variation': ('total_variation', None),
+    'hellinger_distance': ('hellinger_distance', None),
+}
+gaps = {name: 0.0 for name in fields}
+directions = defaultdict(Counter)
+for key, row in new.items():
+    prior = old[key]
+    assert row['status'] == prior['status'] == 'scored'
+    assert row['core'] == prior['core']
+    assert row['sample_ids'] == [int(x) for x in prior['sample_ids'].split(';')]
+    assert tuple(row['window']) == (int(prior['window_younger_native_bp']),
+                                    int(prior['window_older_native_bp']))
+    assert cores[row['core']]['dataset_id'] == int(prior['dataset_id'])
+    assert cores[row['core']]['chronology_id'] == int(prior['chronology_id'])
+    delta = row['mean_absolute_fraction_error'] - float(prior['mean_absolute_fraction_error'])
+    directions[row['family']]['increased' if delta > 0 else 'decreased' if delta < 0 else 'equal'] += 1
+    for name, (field, index) in fields.items():
+        value = row[field] if index is None else row[field][index]
+        gaps[name] = max(gaps[name], abs(value - float(prior[name])))
+print('matched contexts / family outcomes:', result['requested_contexts'], len(new))
+print('maximum absolute gaps:', gaps)
+print('MAE direction counts:', dict(directions))
+PY
+```
+
+The owner requires an absent output under `artifacts/` and verifies its
+declared source identities. An external supervisor is still needed to enforce
+the 180-second process deadline; the memory and output limits are postchecks.
+
 [protocol.json](protocol.json) fixes the question, source identities, original sample IDs, geometry, three prediction families, metrics and resource budgets before execution. [result.json](result.json) exports the compact derived population, geometry and complete-family summaries. [scores.csv](scores.csv) retains every context/family identity, both predicted and observed fractions, both signed errors, all three scalar metrics and their numerical ranges. It contains 54 rows and no copied native count table. Full frozen predictions and the original terminal result remain in `artifacts/physical-core/spatial-field-forward/native-run/`.
 
 The six native BP windows are [2700,3200), [3200,3700), [3700,4200), [4200,4700), [4700,5200), [5200,5700). Named source point ages remain fixed. AD 1950 is a declared reference interpretation; no CE conversion, chronology refit or age uncertainty was introduced. Every place is excluded from its own field construction, including all SOLSOE81 material from the SOLSOE83 physical place. Two other places supply each target's anchors. Prediction packets contain target geometry and sample identities without matching target counts; the producer closes `prediction-freeze.json` before the separate scorer opens it and receives the target observations. The score rows retain that prediction file's SHA-256.

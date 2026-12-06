@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#823](https://github.com/bijux/bijux-pollenomics/pull/823) — Checked spatial forward comparison
+
+Document aggregate parity for the retained conditional spatial profile.
+
 ### [#822](https://github.com/bijux/bijux-pollenomics/pull/822) — Abborrtjärnen pollen fold replay
 
 Check retained inverse-forward and direct pollen comparisons across eligible folds.
