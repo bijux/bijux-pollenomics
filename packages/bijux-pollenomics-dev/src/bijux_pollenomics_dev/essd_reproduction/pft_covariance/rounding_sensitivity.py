@@ -20,6 +20,7 @@ import zipfile
 from bijux_pollenomics.collection.sources.landclim.collection.receipt import (
     predecessor as receipt,
 )
+from bijux_pollenomics.core.filesystem import regular_inputs as bounded_inputs
 from bijux_pollenomics_dev.essd_reproduction import pft_crosswalk as source
 from bijux_pollenomics_dev.landscape_history.landclim import (
     paired_sensitivity as paired,
@@ -78,6 +79,11 @@ def _calculation_pins(*, use_receipt_views: bool) -> dict[str, str]:
             raise ValueError("Receipt source path unavailable")
         pins["landclim_receipt_predecessor"] = hashlib.sha256(
             Path(receipt.__file__).read_bytes()
+        ).hexdigest()
+        if bounded_inputs.__file__ is None:
+            raise ValueError("Bounded input source path unavailable")
+        pins["bounded_regular_inputs"] = hashlib.sha256(
+            Path(bounded_inputs.__file__).read_bytes()
         ).hexdigest()
     return pins
 
@@ -253,7 +259,11 @@ def diagnostic(repository: Path, *, use_receipt_views: bool = False) -> dict[str
         raise ValueError("Input or calculation identity changed during analysis")
     if (
         views is not None
-        and hashlib.sha256((repository / PREDECESSOR_RECEIPT).read_bytes()).hexdigest()
+        and hashlib.sha256(
+            bounded_inputs.read_regular_file(
+                repository / PREDECESSOR_RECEIPT, max_bytes=65536
+            )
+        ).hexdigest()
         != PREDECESSOR_SHA256
     ):
         raise ValueError("Historical receipt changed during analysis")

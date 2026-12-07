@@ -131,3 +131,19 @@ def test_current_analysis_does_not_require_historical_receipt(
     assert diagnostic(root)["population"]["assessed"] == 567
     with pytest.raises(ValueError, match="historical receipt unavailable"):
         diagnostic(root, use_receipt_views=True)
+
+
+def test_changed_receipt_after_capture_refuses_view_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The optional shared view rechecks its historical receipt before returning."""
+    from bijux_pollenomics.core.filesystem import regular_inputs as bounded_inputs
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    monkeypatch.setattr(
+        bounded_inputs, "read_regular_file", lambda *_a, **_kw: b"changed"
+    )
+    with pytest.raises(ValueError, match="Historical receipt changed"):
+        diagnostic(root, use_receipt_views=True)
