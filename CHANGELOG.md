@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#843](https://github.com/bijux/bijux-pollenomics/pull/843) — Reviewer table headings
+
+Keep adjacent report headings with the first table row in PDF exports.
+
 ### [#842](https://github.com/bijux/bijux-pollenomics/pull/842) — LandClim study product receipts
 
 Validate retained study products against the authenticated predecessor receipt.
