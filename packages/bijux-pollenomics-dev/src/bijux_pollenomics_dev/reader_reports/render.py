@@ -211,7 +211,9 @@ class ReportRenderer:
             raise RenderError("unclosed link")
         return "".join(output)
 
-    def _table(self, tokens: list[Token], start: int) -> tuple[str, int]:
+    def _table(
+        self, tokens: list[Token], start: int, heading: str | None = None
+    ) -> tuple[str, int]:
         rows: list[list[str]] = []
         header_rows = 0
         row: list[str] | None = None
@@ -272,6 +274,13 @@ class ReportRenderer:
             r"\renewcommand{\arraystretch}{1.22}",
         ]
         result.append(r"\begin{longtable}{" + spec + "}")
+        if heading is not None:
+            result.append(
+                rf"\multicolumn{{{columns}}}{{@{{}}p{{\linewidth}}@{{}}}}"
+                + r"{\normalfont"
+                + heading.strip()
+                + r"} \\"
+            )
         result.append(r"\hline")
         result.append(
             " & ".join(r"\textbf{" + cell + "}" for cell in rows[0]) + r" \\ \hline"
@@ -335,7 +344,14 @@ class ReportRenderer:
             token = tokens[index]
             kind = token.type
             if kind == "table_open":
-                rendered, index = self._table(tokens, index)
+                heading = None
+                if (
+                    index > 0
+                    and tokens[index - 1].type == "heading_close"
+                    and tokens[index - 1].tag in {"h2", "h3"}
+                ):
+                    heading = pieces.pop()
+                rendered, index = self._table(tokens, index, heading)
                 pieces.append(rendered)
                 continue
             if kind == "heading_open":
