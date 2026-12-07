@@ -41,6 +41,63 @@ def copy_exposure_metadata(root: Path) -> dict[str, Any]:
     return declared
 
 
+def test_current_owner_requires_bounded_reader_and_exposure_inputs() -> None:
+    owner_path = ROOT / "configs/ci/report-ownership.json"
+    data = json.loads(owner_path.read_bytes())
+    owners = data if isinstance(data, list) else data["owners"]
+    selected = [row for row in owners if row.get("owner_id") == subject.OWNER]
+    assert len(selected) == 1
+    subject._validate_current_owner(selected)
+    changed = deepcopy(selected)
+    changed[0]["producer_inputs"].remove(
+        "data/landclim/review/rootsi-candidate-inputs/rootsi-crosswalk.csv"
+    )
+    with pytest.raises(ReportRebuildError):
+        subject._validate_current_owner(changed)
+    changed = deepcopy(selected)
+    changed[0]["producer_paths"].remove(
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py"
+    )
+    with pytest.raises(ReportRebuildError):
+        subject._validate_current_owner(changed)
+
+
+def test_possible_leveanie_exposure_preserves_historical_lead() -> None:
+    historical, current = current_reports()
+    lead = current["epd_metadata_screen"]["named_leads"][3]
+    lead["possible_prior_source_processing"] = subject._leveanie_exposure(ROOT)
+    subject.validate_current_report(ROOT, historical, current)
+    assert (
+        lead["decision"]
+        == "metadata_lead_only_core_alias_and_selected_age_model_unresolved"
+    )
+    assert (
+        lead["possible_prior_source_processing"]["cross_archive_physical_core_identity"]
+        == "unresolved"
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("cross_archive_physical_core_identity", "established"),
+        ("status", "confirmed_exposure_of_pangaea_core"),
+        ("target_measurement_values_opened_by_this_check", True),
+        ("fitting_or_tuning_exposure", "established"),
+        ("workbook_sha256", "0" * 64),
+    ],
+)
+def test_leveanie_possible_exposure_cannot_promote_identity_or_modify_evidence(
+    field: str, value: object
+) -> None:
+    historical, current = current_reports()
+    current["epd_metadata_screen"]["named_leads"][3][
+        "possible_prior_source_processing"
+    ][field] = value
+    with pytest.raises(ReportRebuildError):
+        subject.validate_current_report(ROOT, historical, current)
+
+
 def test_current_refusal_reads_only_declared_exposure_metadata(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -62,8 +119,40 @@ def test_current_refusal_reads_only_declared_exposure_metadata(
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", metadata_only)
+    read = subject.read_regular_file
+
+    def capture(path: Path, *, max_bytes: int) -> bytes:
+        assert path in expected
+        assert path.suffix.lower() not in {".xls", ".xlsx"}
+        opened.add(path)
+        return read(path, max_bytes=max_bytes)
+
+    monkeypatch.setattr(subject, "read_regular_file", capture)
     subject.validate_current_report(ROOT, historical, current)
     assert opened == expected
+
+
+def test_observer_refuses_substitution_between_evidence_captures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    declared = copy_exposure_metadata(tmp_path)
+    historical, current = current_reports()
+    crosswalk = tmp_path / declared["prior_processing_evidence"]["crosswalk"]["path"]
+    read = subject.read_regular_file
+    changed = False
+
+    def swap_after_capture(path: Path, *, max_bytes: int) -> bytes:
+        nonlocal changed
+        raw = read(path, max_bytes=max_bytes)
+        if path == crosswalk and not changed:
+            path.write_bytes(raw.replace(b"Garaselet", b"FalseSite"))
+            changed = True
+        return raw
+
+    monkeypatch.setattr(subject, "read_regular_file", swap_after_capture)
+    with pytest.raises(ReportRebuildError):
+        subject.validate_current_report(tmp_path, historical, current)
+    assert changed
 
 
 @pytest.mark.parametrize(

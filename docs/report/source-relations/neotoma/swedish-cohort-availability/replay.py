@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 import re
 from typing import Any
 import xml.etree.ElementTree as ET
+
+from bijux_pollenomics.core.filesystem import read_regular_file
 
 FAMILY = Path("docs/report/source-relations/neotoma/swedish-cohort-availability")
 RELATIONAL = Path("data/neotoma/relational")
@@ -181,33 +184,40 @@ def _pangaea_title(hit: dict[str, Any]) -> str:
     return title.text
 
 
-def _garasel_prior_processing(
+def _processing_metadata(
     repository: Path, declared: dict[str, Any]
-) -> dict[str, Any]:
-    """Read identity and completed-processing metadata, never a target workbook."""
+) -> tuple[dict[str, Any], bytes, dict[str, Any]]:
+    """Capture and authenticate bounded metadata buffers before parsing."""
     evidence = declared["prior_processing_evidence"]
     expected_paths = {
         "crosswalk": "data/landclim/review/rootsi-candidate-inputs/rootsi-crosswalk.csv",
         "census": "reports/science/publication-correspondence/rootsi-feature-census/report.json",
     }
-    paths = {}
+    captured = {}
     for role, expected in expected_paths.items():
         item = evidence[role]
         if item["path"] != expected:
             raise ValueError("prior-processing metadata path changed")
-        path = repository / expected
-        if path.is_symlink() or not path.is_file() or _sha(path) != item["sha256"]:
+        raw = read_regular_file(repository / expected, max_bytes=1_000_000)
+        if hashlib.sha256(raw).hexdigest() != item["sha256"]:
             raise ValueError("prior-processing metadata identity changed")
-        paths[role] = path
-    census = _read_json(paths["census"])
+        captured[role] = raw
+    census = json.loads(captured["census"])
     if census["canonical_crosswalk"] != evidence["crosswalk"]:
         raise ValueError("census and crosswalk source identities differ")
-    with paths["crosswalk"].open(encoding="utf-8", newline="") as stream:
-        identities = [
-            row
-            for row in csv.DictReader(stream)
-            if row["rootsi_sequence_label_raw"].upper() == "GARASEL"
-        ]
+    return evidence, captured["crosswalk"], census
+
+
+def _garasel_prior_processing(
+    repository: Path, declared: dict[str, Any]
+) -> dict[str, Any]:
+    """Read identity and completed-processing metadata, never a target workbook."""
+    evidence, crosswalk, census = _processing_metadata(repository, declared)
+    identities = [
+        row
+        for row in csv.DictReader(StringIO(crosswalk.decode("utf-8"), newline=""))
+        if row["rootsi_sequence_label_raw"].upper() == "GARASEL"
+    ]
     if len(identities) != 1:
         raise ValueError("GARASEL crosswalk identity is missing or duplicated")
     identity = identities[0]
@@ -232,6 +242,56 @@ def _garasel_prior_processing(
         "workbook_bytes": entry["bytes"],
         "sheet": entry["sheet"],
         "metadata_source_locator": identity["rootsi_source_locator"],
+        "site_name_raw": identity["rootsi_site_name_raw"],
+        "latitude_raw": identity["rootsi_latitude_raw"],
+        "longitude_raw": identity["rootsi_longitude_raw"],
+        "completed_census_source_commit": census["source_commit"],
+        "evidence_inputs": evidence,
+        "processing_scope": entry["value_origin"],
+        "fitting_or_tuning_exposure": "not_established_by_these_records",
+        "target_measurement_values_opened_by_this_check": False,
+    }
+
+
+def _leveanie_candidate_processing(
+    repository: Path, declared: dict[str, Any]
+) -> dict[str, Any]:
+    """Bind possible prior processing without claiming shared physical identity."""
+    evidence, crosswalk, census = _processing_metadata(repository, declared)
+    rows = [
+        row
+        for row in csv.DictReader(StringIO(crosswalk.decode("utf-8"), newline=""))
+        if row["rootsi_sequence_label_raw"].upper() == "LEVEANIE"
+    ]
+    if len(rows) != 1:
+        raise ValueError("LEVEANIE crosswalk identity is missing or duplicated")
+    identity = rows[0]
+    entries = [
+        row
+        for row in census["workbooks"]
+        if row["archive_member"] == "rootsi/LEVEANIE.xls"
+    ]
+    if len(entries) != 1:
+        raise ValueError("LEVEANIE processing evidence is missing or duplicated")
+    entry = entries[0]
+    if (
+        identity["typed_workbook_member"] != entry["archive_member"]
+        or identity["typed_workbook_sha256"] != entry["sha256"]
+        or int(identity["typed_workbook_bytes"]) != entry["bytes"]
+        or identity["rootsi_source_locator"] != entry["metadata_source_locator"]
+        or entry["status"] != "computed"
+        or entry["value_origin"]
+        != "decoded cached values; literal/formula origin unavailable"
+    ):
+        raise ValueError("LEVEANIE processing identity differs")
+    return {
+        "status": "candidate_prior_numeric_processing",
+        "cross_archive_physical_core_identity": "unresolved",
+        "matching_basis": "same named handle; physical identity not established",
+        "workbook_member": entry["archive_member"],
+        "workbook_sha256": entry["sha256"],
+        "workbook_bytes": entry["bytes"],
+        "metadata_source_locator": entry["metadata_source_locator"],
         "site_name_raw": identity["rootsi_site_name_raw"],
         "latitude_raw": identity["rootsi_latitude_raw"],
         "longitude_raw": identity["rootsi_longitude_raw"],
@@ -278,6 +338,7 @@ def _epd_screen(
 ) -> dict[str, Any]:
     manifest, root = _epd_sources(declared, private_root)
     prior_processing = _garasel_prior_processing(repository, declared)
+    leveanie_processing = _leveanie_candidate_processing(repository, declared)
     retained_handles = _retained_core_handles(repository, declared)
     search = _read_json(root / "pangaea-sweden-pollen-profiles.json")
     if (
@@ -396,6 +457,9 @@ def _epd_screen(
                 prior_processing,
             )
         )
+    for lead in leads:
+        if lead["core_handle"] == "LEVEANIE":
+            lead["possible_prior_source_processing"] = leveanie_processing
     generic = _read_json(root / "pangaea-schonen-pollen-metadata.jsonld")
     if generic["identifier"] != "https://doi.org/10.1594/PANGAEA.761854":
         raise ValueError("generic Schonen metadata identity changed")

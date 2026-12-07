@@ -67,6 +67,58 @@ def _inputs(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     return {"prior_processing_evidence": evidence}, census
 
 
+def test_leveanie_possible_processing_preserves_identity_uncertainty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    producer = runpy.run_path(str(PRODUCER))
+    declared, census = _inputs(tmp_path)
+    path = tmp_path / _CROSSWALK
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    row = dict(rows[0])
+    row.update(
+        rootsi_sequence_label_raw="LEVEANIE",
+        rootsi_site_name_raw="Leveäniemi",
+        rootsi_source_locator="rootsi/Metadata table_SWE_climate.xlsx!45",
+        typed_workbook_member="rootsi/LEVEANIE.xls",
+        typed_workbook_sha256="e" * 64,
+        typed_workbook_bytes="18944",
+    )
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerows([rows[0], row])
+    declared["prior_processing_evidence"]["crosswalk"]["sha256"] = sha256(
+        path.read_bytes()
+    ).hexdigest()
+    census["canonical_crosswalk"] = declared["prior_processing_evidence"]["crosswalk"]
+    census["workbooks"].append(
+        {
+            **census["workbooks"][0],
+            "archive_member": row["typed_workbook_member"],
+            "sha256": row["typed_workbook_sha256"],
+            "bytes": 18944,
+            "metadata_source_locator": row["rootsi_source_locator"],
+        }
+    )
+    cp = tmp_path / _CENSUS
+    cp.write_text(json.dumps(census))
+    declared["prior_processing_evidence"]["census"]["sha256"] = sha256(
+        cp.read_bytes()
+    ).hexdigest()
+    original = Path.open
+
+    def metadata_only(target: Path, *args: Any, **kwargs: Any) -> Any:
+        assert target.suffix.lower() not in {".xls", ".xlsx"}
+        return original(target, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", metadata_only)
+    evidence = producer["_leveanie_candidate_processing"](tmp_path, declared)
+    assert evidence["workbook_member"] == "rootsi/LEVEANIE.xls"
+    assert evidence["cross_archive_physical_core_identity"] == "unresolved"
+    assert evidence["target_measurement_values_opened_by_this_check"] is False
+
+
 def test_metadata_evidence_never_opens_target_workbook_or_cells(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -82,11 +134,40 @@ def test_metadata_evidence_never_opens_target_workbook_or_cells(
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", metadata_only)
+    globals_ = producer["_garasel_prior_processing"].__globals__
+    read = globals_["read_regular_file"]
+
+    def capture(path: Path, *, max_bytes: int) -> bytes:
+        assert path.suffix.lower() not in {".xls", ".xlsx"}
+        opened.append(path)
+        return read(path, max_bytes=max_bytes)
+
+    monkeypatch.setitem(globals_, "read_regular_file", capture)
     result = producer["_garasel_prior_processing"](tmp_path, declared)
     assert set(opened) == {tmp_path / _CROSSWALK, tmp_path / _CENSUS}
     assert result["workbook_member"] == "rootsi/GARASEL.xls"
     assert result["target_measurement_values_opened_by_this_check"] is False
     assert result["fitting_or_tuning_exposure"] == "not_established_by_these_records"
+
+
+def test_producer_parses_authenticated_capture_after_path_substitution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    producer = runpy.run_path(str(PRODUCER))
+    declared, _ = _inputs(tmp_path)
+    globals_ = producer["_garasel_prior_processing"].__globals__
+    read = globals_["read_regular_file"]
+
+    def swap_after_capture(path: Path, *, max_bytes: int) -> bytes:
+        raw = read(path, max_bytes=max_bytes)
+        if path == tmp_path / _CROSSWALK:
+            path.write_bytes(raw.replace(b"Garaselet", b"FalseSite"))
+        return raw
+
+    monkeypatch.setitem(globals_, "read_regular_file", swap_after_capture)
+    result = producer["_garasel_prior_processing"](tmp_path, declared)
+    assert result["site_name_raw"] == "Garaselet (Byskeälven)"
+    assert b"FalseSite" in (tmp_path / _CROSSWALK).read_bytes()
 
 
 @pytest.mark.parametrize("selected_age", [False, True])

@@ -61,8 +61,8 @@
     },
     {
       "path": "configs/ci/report-ownership.json",
-      "sha256": "fed636b116dd883359d37a5e593658fe1faaaac77cd592f6530340c5128f3d13",
-      "bytes": 7400390
+      "sha256": "54faeb463a1c04272267e8c02278a48bf2b9d6f5915337c82a20c240888cbcfc",
+      "bytes": 5743406
     },
     {
       "path": "configs/release_evidence_policy.json",
@@ -3146,8 +3146,8 @@
     },
     {
       "path": "docs/report/source-relations/neotoma/swedish-cohort-availability/report.json",
-      "sha256": "91c21717d160d5f6e217696367de484dd1cb1848a438e9e0b68031bcaf9da528",
-      "bytes": 9356
+      "sha256": "189282f0e37b22b2e875ca8ea5b783a58ac148c38bbea05a1f86cae29427df16",
+      "bytes": 10844
     },
     {
       "path": "docs/report/source-relations/neotoma/swedish-cohort-availability/sources.json",
