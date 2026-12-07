@@ -33,10 +33,10 @@
       "source_sha256": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051"
     },
     {
-      "bytes": 53251,
+      "bytes": 53250,
       "canonical_source": "reports/science/hellman-regional-validation-paper.md",
       "path": "reports/exports/papers/southern-sweden-regional-validation.pdf",
-      "sha256": "8becf5f6051ebcababab86589083ae7f5addd44d967166d6cea0a4e103a09065",
+      "sha256": "2bdf0da95e497ed4f61492140ac91b36c9237681a71487ae90564d34530ad5c3",
       "site_uri": "assets/science/papers/southern-sweden-regional-validation.pdf",
       "source_sha256": "aa42f72867cb124d4ca4a4dcc28ccf64df25ebcb6230ea0c75bf9e1d472dd8dc"
     },
@@ -44,7 +44,7 @@
       "bytes": 49591,
       "canonical_source": "reports/science/hellman-sampling-design-paper.md",
       "path": "reports/exports/papers/southern-sweden-sampling-design.pdf",
-      "sha256": "5532df56b0a2f06a40643f14f45714b29e5fae7d62520b089f53f351299b7a90",
+      "sha256": "26465fbec203922d842f1610b6af204fe4870de20596f90c6634ff1907da7a39",
       "site_uri": "assets/science/papers/southern-sweden-sampling-design.pdf",
       "source_sha256": "51326b6f4c12b118a502133bf43f69e9576b4b01f34702b007201e9f00b105a2"
     },
@@ -95,8 +95,8 @@
     }
   ],
   "inputs": {
-    "reports/exports/papers/manifest.json": "e1991fa3aed5d10114adc0cab76a7b99e1b8da22f35a7742befc34b17519b788",
-    "reports/exports/papers/visual-review.json": "febd038532dd8d72a49948b575d244e266d753cc28d3ad238c9d7d2add6a3516",
+    "reports/exports/papers/manifest.json": "a78cd364b98961c921d9ca25ea723db73edee159ce9f9343c29462f280387b01",
+    "reports/exports/papers/visual-review.json": "3e7f1d24bea90ef719c28e4604dd9d8120e6e775f6273a351249901746d07a2b",
     "reports/science/paper-accounts.csv": "7eddabdca98385713acc11224abc2f5355567d44f9277da88a526dfedc622eb2"
   },
   "schema_version": "scientific-reader-downloads.v1",

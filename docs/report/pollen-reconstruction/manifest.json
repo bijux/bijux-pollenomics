@@ -3386,7 +3386,7 @@
     },
     {
       "path": "reports/exports/papers/manifest.json",
-      "sha256": "e1991fa3aed5d10114adc0cab76a7b99e1b8da22f35a7742befc34b17519b788",
+      "sha256": "a78cd364b98961c921d9ca25ea723db73edee159ce9f9343c29462f280387b01",
       "bytes": 29767
     },
     {
@@ -3406,12 +3406,12 @@
     },
     {
       "path": "reports/exports/papers/southern-sweden-regional-validation.pdf",
-      "sha256": "8becf5f6051ebcababab86589083ae7f5addd44d967166d6cea0a4e103a09065",
-      "bytes": 53251
+      "sha256": "2bdf0da95e497ed4f61492140ac91b36c9237681a71487ae90564d34530ad5c3",
+      "bytes": 53250
     },
     {
       "path": "reports/exports/papers/southern-sweden-sampling-design.pdf",
-      "sha256": "5532df56b0a2f06a40643f14f45714b29e5fae7d62520b089f53f351299b7a90",
+      "sha256": "26465fbec203922d842f1610b6af204fe4870de20596f90c6634ff1907da7a39",
       "bytes": 49591
     },
     {
@@ -3421,7 +3421,7 @@
     },
     {
       "path": "reports/exports/papers/visual-review.json",
-      "sha256": "febd038532dd8d72a49948b575d244e266d753cc28d3ad238c9d7d2add6a3516",
+      "sha256": "3e7f1d24bea90ef719c28e4604dd9d8120e6e775f6273a351249901746d07a2b",
       "bytes": 55143
     },
     {
