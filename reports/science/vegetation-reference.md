@@ -21,8 +21,9 @@ therefore not calculated a repository vegetation accuracy score.
 
 We also screened the separately published [Swedish National Forest Inventory
 sample-tree dataset](https://doi.org/10.5878/k65t-qb32), version 1. Its
-catalogue describes field observations of trees at least 10 cm in diameter,
-including 1923–1929 transects, with species, tree dimensions, land-cover
+catalogue describes field observations of trees at least 10 cm in diameter at
+breast height (DBH), including 1923–1929 transects, with species, tree
+dimensions, land-cover
 class and expansion factors for tree numbers and volume. The catalogue also
 describes plot numbers connected to geographical coordinates as scrambled.
 It lists the data as CC0 1.0. We reviewed the catalogue metadata, not the
