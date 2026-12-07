@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#848](https://github.com/bijux/bijux-pollenomics/pull/848) — SEAD receipt test inventory
+
+Follow the receipt test's current path in the reconstruction manifest.
+
 ### [#847](https://github.com/bijux/bijux-pollenomics/pull/847) — Report catalog identities
 
 Bind the current report execution and ownership catalogs in the reconstruction manifest.
