@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#849](https://github.com/bijux/bijux-pollenomics/pull/849) — Reproduced report identities
+
+Bind the current Nordic source-measures and synthetic propagation reports in the reconstruction manifest.
+
 ### [#848](https://github.com/bijux/bijux-pollenomics/pull/848) — SEAD receipt test inventory
 
 Follow the receipt test's current path in the reconstruction manifest.
