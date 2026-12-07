@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#840](https://github.com/bijux/bijux-pollenomics/pull/840) — Swedish forest inventory reference
+
+Screen historical sample-tree metadata against the ABB vegetation-reference requirements.
+
 ### [#839](https://github.com/bijux/bijux-pollenomics/pull/839) — LEVEANIE exposure evidence
 
 Disclose the candidate prior-processing link and authenticate its captured metadata.

@@ -19,6 +19,28 @@ The [EMPD2–NFI decision](../../docs/report/validation/empd2-nfi-pairing/report
 retains **zero admitted measured pairs** among 16 nearby candidates. We have
 therefore not calculated a repository vegetation accuracy score.
 
+We also screened the separately published [Swedish National Forest Inventory
+sample-tree dataset](https://doi.org/10.5878/k65t-qb32), version 1. Its
+catalogue describes field observations of trees at least 10 cm in diameter at
+breast height (DBH), including 1923–1929 transects, with species, tree
+dimensions, land-cover
+class and expansion factors for tree numbers and volume. The catalogue also
+describes plot numbers connected to geographical coordinates as scrambled.
+It lists the data as CC0 1.0. We reviewed the catalogue metadata, not the
+data file.
+
+Those early transects are closer in time to one ABB source point, 19 BP
+(approximately 1931 CE using the 1950 datum), than the modern plot surveys,
+but they do not establish the same observation year. ABB's other selected
+point is 90 BP, approximately 1860 CE. The catalogue does not establish
+Betula/Pinus landscape-cover fractions, a nonforest and understory denominator,
+or the sampled footprint and weights within ABB's declared 100 km extent.
+Tree numbers and volume cannot be substituted for cover, and the plot-number
+description does not establish a lake-matched location. This separate screen
+adds **no admitted measured pair** and does not change the 16-lead EMPD2–NFI
+denominator. A matched measurement and source-specific support would be
+needed before scoring this comparison.
+
 The maintained outcome-blind source replay and independent observer on source
 commit `97be88f37a117a518c8c4639ccca98927e13cb24` both returned native zero;
 the [retained source witness](vegetation-reference/empd2-nfi-pairing-source.json)
