@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#839](https://github.com/bijux/bijux-pollenomics/pull/839) — LEVEANIE exposure evidence
+
+Disclose the candidate prior-processing link and authenticate its captured metadata.
+
 ### [#838](https://github.com/bijux/bijux-pollenomics/pull/838) — Bounded source and executable reads
 
 Bound author snapshot and development executable reads to their declared or observed sizes.
