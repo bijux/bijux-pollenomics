@@ -33,9 +33,13 @@ def validated_external_report_sources(
     relative = require_relative_path(descriptor_path.as_posix(), "source descriptor")
     if relative.startswith("external/"):
         raise ReportRebuildError("source descriptor overlaps external input namespace")
-    descriptor = _object(
-        _regular_path(repository.resolve(strict=True) / relative).read_bytes()
-    )
+    descriptor_file = _regular_path(repository.resolve(strict=True) / relative)
+    descriptor_size = descriptor_file.stat().st_size
+    with descriptor_file.open("rb") as stream:
+        descriptor_payload = stream.read(descriptor_size + 1)
+    if len(descriptor_payload) != descriptor_size:
+        raise ReportRebuildError("qualified source descriptor changed before dispatch")
+    descriptor = _object(descriptor_payload)
     schema = descriptor.get("schema_version")
     if schema == LEGACYAGE_SCHEMA:
         return validated_legacyage_sources(repository, source_root, descriptor_path)

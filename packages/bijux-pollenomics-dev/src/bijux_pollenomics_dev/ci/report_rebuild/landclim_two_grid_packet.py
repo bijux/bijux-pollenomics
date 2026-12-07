@@ -61,7 +61,11 @@ def validated_landclim_two_grid_packet(
     repository = _regular_path(repository, directory=True)
     relative = require_relative_path(descriptor_path.as_posix(), "two-grid descriptor")
     descriptor_file = _regular_path(repository / relative)
-    payload = descriptor_file.read_bytes()
+    descriptor_size = descriptor_file.stat().st_size
+    with descriptor_file.open("rb") as stream:
+        payload = stream.read(descriptor_size + 1)
+    if len(payload) != descriptor_size:
+        raise ReportRebuildError("two-grid packet descriptor changed")
     descriptor = _object(payload)
     if (
         frozenset(descriptor) != FIELDS
@@ -75,7 +79,13 @@ def validated_landclim_two_grid_packet(
     ):
         raise ReportRebuildError("two-grid packet scope or schema differs")
     author_file = _regular_path(repository / AUTHOR_DESCRIPTOR)
-    if hashlib.sha256(author_file.read_bytes()).hexdigest() != AUTHOR_DESCRIPTOR_SHA256:
+    author_size = author_file.stat().st_size
+    with author_file.open("rb") as stream:
+        author_payload = stream.read(author_size + 1)
+    if (
+        len(author_payload) != author_size
+        or hashlib.sha256(author_payload).hexdigest() != AUTHOR_DESCRIPTOR_SHA256
+    ):
         raise ReportRebuildError("two-grid author descriptor identity differs")
     author = validated_author_snapshot(repository, source_root, AUTHOR_DESCRIPTOR)
     root = _regular_path(source_root, directory=True)
@@ -118,6 +128,8 @@ def validated_landclim_two_grid_packet(
         )
     for spec in specs:
         _checked_file(directory, spec)
-    if descriptor_file.read_bytes() != payload:
+    with descriptor_file.open("rb") as stream:
+        current = stream.read(len(payload) + 1)
+    if current != payload:
         raise ReportRebuildError("two-grid packet descriptor changed")
     return QualifiedReportSources(root, inputs, hashlib.sha256(payload).hexdigest())

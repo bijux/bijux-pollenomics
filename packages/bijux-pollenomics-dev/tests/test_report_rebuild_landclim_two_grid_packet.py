@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from typing import Any, BinaryIO
 
 import pytest
 
@@ -89,6 +90,55 @@ def validate(packet: Packet) -> QualifiedReportSources:
     return subject.validated_landclim_two_grid_packet(
         packet.repository, packet.source_root, packet.descriptor
     )
+
+
+@pytest.mark.parametrize("target", ["descriptor", "author", "recheck"])
+@pytest.mark.parametrize("mutation", ["grow", "truncate"])
+def test_descriptor_reads_refuse_changes_after_open(
+    packet: Packet, monkeypatch: pytest.MonkeyPatch, target: str, mutation: str
+) -> None:
+    path = packet.repository / (
+        subject.AUTHOR_DESCRIPTOR if target == "author" else packet.descriptor
+    )
+    limit = path.stat().st_size
+    original = Path.open
+    count = 0
+    observed: list[tuple[int, int]] = []
+
+    class Spy:
+        def __init__(self, stream: BinaryIO) -> None:
+            self.stream = stream
+
+        def __enter__(self) -> Spy:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            self.stream.close()
+
+        def read(self, size: int = -1) -> bytes:
+            body = self.stream.read(size)
+            observed.append((size, len(body)))
+            return body
+
+    def opened(self: Path, *args: Any, **kwargs: Any) -> Any:
+        nonlocal count
+        stream = original(self, *args, **kwargs)
+        if self == path and args and args[0] == "rb":
+            count += 1
+            if count == (2 if target == "recheck" else 1):
+                if mutation == "grow":
+                    with original(self, "ab") as out:
+                        out.write(b"x" * 4096)
+                else:
+                    with original(self, "wb"):
+                        pass
+                return Spy(stream)
+        return stream
+
+    monkeypatch.setattr(Path, "open", opened)
+    with pytest.raises(ReportRebuildError, match="descriptor.*(changed|differs)"):
+        validate(packet)
+    assert observed == [(limit + 1, limit + 1 if mutation == "grow" else 0)]
 
 
 def test_unselected_packet_does_not_enter_source_dispatch_imports() -> None:

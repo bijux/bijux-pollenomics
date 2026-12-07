@@ -388,6 +388,7 @@ def start_development_attempt(
     spec: dict[str, object],
     *,
     executable_descriptor: int | None = None,
+    executable_size: int | None = None,
 ) -> str:
     """Reserve a unique development trial and persist its full planned inputs."""
     if set(spec) != _START_FIELDS:
@@ -472,7 +473,10 @@ def start_development_attempt(
         raise ExperimentLedgerError("invocation_thread_budget_not_enforced")
     try:
         validate_attempt_against_design(
-            design, spec, executable_descriptor=executable_descriptor
+            design,
+            spec,
+            executable_descriptor=executable_descriptor,
+            executable_size=executable_size,
         )
     except DevelopmentDesignError as exc:
         raise ExperimentLedgerError(exc.reason_code) from exc

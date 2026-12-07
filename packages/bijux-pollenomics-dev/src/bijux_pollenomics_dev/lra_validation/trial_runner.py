@@ -18,6 +18,7 @@ import sys
 import time
 from typing import Any, cast
 
+from .development_design import DevelopmentDesignError, bounded_executable_blocks
 from .experiment_ledger import (
     ExperimentLedgerError,
     finish_development_attempt,
@@ -49,19 +50,27 @@ def _declared_executable_sha256(spec: dict[str, object]) -> str:
 
 
 def _freeze_executable(
-    ledger_root: Path, run_id: str, descriptor: int, expected_sha256: str
+    ledger_root: Path,
+    run_id: str,
+    descriptor: int,
+    expected_sha256: str,
+    expected_size: int,
 ) -> Path:
     frozen = ledger_root / run_id / ".development-executable"
     destination = os.open(frozen, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o500)
     digest = hashlib.sha256()
     try:
-        os.lseek(descriptor, 0, os.SEEK_SET)
-        while block := os.read(descriptor, 1024 * 1024):
+        for block in bounded_executable_blocks(descriptor, expected_size):
             digest.update(block)
             offset = 0
             while offset < len(block):
                 offset += os.write(destination, block[offset:])
         os.fsync(destination)
+    except DevelopmentDesignError as exc:
+        frozen.unlink(missing_ok=True)
+        raise ExperimentLedgerError(
+            "executable_identity_changed_before_launch"
+        ) from exc
     except BaseException:
         frozen.unlink(missing_ok=True)
         raise
@@ -131,8 +140,12 @@ def run_development_trial(plan: dict[str, object]) -> int:
     except OSError as exc:
         raise ExperimentLedgerError("declared_executable_unreadable") from exc
     try:
+        executable_size = os.fstat(executable_descriptor).st_size
         run_id = start_development_attempt(
-            Path(ledger_root), spec, executable_descriptor=executable_descriptor
+            Path(ledger_root),
+            spec,
+            executable_descriptor=executable_descriptor,
+            executable_size=executable_size,
         )
     except BaseException:
         os.close(executable_descriptor)
@@ -165,6 +178,7 @@ def run_development_trial(plan: dict[str, object]) -> int:
             run_id,
             executable_descriptor,
             _declared_executable_sha256(spec),
+            executable_size,
         )
         if _interruption_signal() is None:
             process = subprocess.Popen(
