@@ -56,13 +56,13 @@
     },
     {
       "path": "configs/ci/report-owner-execution.json",
-      "sha256": "c880c779d32eb2ccb75c289c32e353c15868280fc4522a5f197a1eebf668c6bb",
-      "bytes": 132593
+      "sha256": "b31becd50bc59062e22876fc1b652fd987989af25d41504c729fdb0699232095",
+      "bytes": 132381
     },
     {
       "path": "configs/ci/report-ownership.json",
-      "sha256": "54faeb463a1c04272267e8c02278a48bf2b9d6f5915337c82a20c240888cbcfc",
-      "bytes": 5743406
+      "sha256": "8718b94c30030177b8be1e0b93b38ce266c625b422a5aabb3d28f8b1699251f6",
+      "bytes": 5744416
     },
     {
       "path": "configs/release_evidence_policy.json",
