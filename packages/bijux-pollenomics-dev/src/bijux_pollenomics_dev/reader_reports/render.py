@@ -277,7 +277,7 @@ class ReportRenderer:
         if heading is not None:
             result.append(
                 rf"\multicolumn{{{columns}}}{{@{{}}p{{\linewidth}}@{{}}}}"
-                + r"{\normalfont"
+                r"{\normalfont"
                 + heading.strip()
                 + r"} \\"
             )
