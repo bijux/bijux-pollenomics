@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#834](https://github.com/bijux/bijux-pollenomics/pull/834) — Laihalampi chronology status
+
+Distinguish the current Neotoma chronology from the unbound historical selection.
+
 ### [#833](https://github.com/bijux/bijux-pollenomics/pull/833) — Namibia imagery date scope
 
 Carry the T1–T5 validation imagery scope through the retained paper.
