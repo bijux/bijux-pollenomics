@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import read_regular_file
+
 ROOT = Path(__file__).resolve().parents[5]
 PRODUCER = (
     ROOT / "docs/report/source-relations/neotoma/swedish-cohort-availability/replay.py"
@@ -135,7 +137,7 @@ def test_metadata_evidence_never_opens_target_workbook_or_cells(
 
     monkeypatch.setattr(Path, "open", metadata_only)
     globals_ = producer["_garasel_prior_processing"].__globals__
-    read = globals_["read_regular_file"]
+    read = read_regular_file
 
     def capture(path: Path, *, max_bytes: int) -> bytes:
         assert path.suffix.lower() not in {".xls", ".xlsx"}
@@ -156,7 +158,7 @@ def test_producer_parses_authenticated_capture_after_path_substitution(
     producer = runpy.run_path(str(PRODUCER))
     declared, _ = _inputs(tmp_path)
     globals_ = producer["_garasel_prior_processing"].__globals__
-    read = globals_["read_regular_file"]
+    read = read_regular_file
 
     def swap_after_capture(path: Path, *, max_bytes: int) -> bytes:
         raw = read(path, max_bytes=max_bytes)

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.pollen_source import (
     swedish_cohort as subject,
@@ -119,7 +120,7 @@ def test_current_refusal_reads_only_declared_exposure_metadata(
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", metadata_only)
-    read = subject.read_regular_file
+    read = read_regular_file
 
     def capture(path: Path, *, max_bytes: int) -> bytes:
         assert path in expected
@@ -138,7 +139,7 @@ def test_observer_refuses_substitution_between_evidence_captures(
     declared = copy_exposure_metadata(tmp_path)
     historical, current = current_reports()
     crosswalk = tmp_path / declared["prior_processing_evidence"]["crosswalk"]["path"]
-    read = subject.read_regular_file
+    read = read_regular_file
     changed = False
 
     def swap_after_capture(path: Path, *, max_bytes: int) -> bytes:
