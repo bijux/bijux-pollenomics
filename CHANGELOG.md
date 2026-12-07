@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#845](https://github.com/bijux/bijux-pollenomics/pull/845) — Swedish pollen overlap provenance
+
+Refresh the current sequence-table identity through the Swedish overlap reader and source references.
+
 ### [#844](https://github.com/bijux/bijux-pollenomics/pull/844) — Site-mean holdout replay
 
 Restore the replay's producer identity check and preserve its captured source correspondence.

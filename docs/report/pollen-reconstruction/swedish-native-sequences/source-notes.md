@@ -90,7 +90,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-native-sequences/manifest.json](manifest.json) (SHA-256 `9f9a29740c56ec64dc089e50d57514071146fc3945a90d3e3b270dedfb5e722b`).
 
-- [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-native-sequences/source-overlap.json](source-overlap.json) (SHA-256 `6c3e60cb4144fbde19eaf7ee3ce044343d6d181d7f102ac38a49c4f887b09cc5`).
+- [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-native-sequences/source-overlap.json](source-overlap.json) (SHA-256 `5f503d7eed51b8389a90d3e8b68f9d5f3102dbcf290a16a601fc16c92872b47e`).
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-native-sequences/sites.json](sites.json) (SHA-256 `9956683a701d5ed576836e1f37d894dce81d8e6cb1050a10dfc3980190140b37`).
 
