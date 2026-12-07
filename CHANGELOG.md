@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#850](https://github.com/bijux/bijux-pollenomics/pull/850) — LRA reference identities
+
+Bind the current LRA reference documents and live oracle runner in the reconstruction manifest.
+
 ### [#849](https://github.com/bijux/bijux-pollenomics/pull/849) — Reproduced report identities
 
 Bind the current Nordic source-measures and synthetic propagation reports in the reconstruction manifest.
