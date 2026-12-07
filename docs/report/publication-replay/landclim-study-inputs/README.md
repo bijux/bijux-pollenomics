@@ -34,12 +34,20 @@ pinned raw workbook and receipt into a new artifact directory:
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
   .venv/bin/python -m bijux_pollenomics_dev.essd_reproduction.study_inputs \
   --raw-dir data/landclim/raw \
+  --predecessor-receipt data/landclim/provenance/landclim-raw-predecessor.json \
   --output artifacts/landclim-study-inputs/replay
 ```
 
-`validate_study_input_products` rebuilds the five generated files from those
-raw parents and compares their bytes to this retained directory. The source
-workbook and acquisition receipt are identified by SHA-256 in the manifest.
+The current raw directory holds the successor receipt and an additional asset.
+The explicit predecessor receipt authenticates its seven historical assets
+against that directory; it does not substitute the successor identity in the
+retained product. To compare the retained files, call
+`validate_retained_study_input_products(raw_dir, retained_dir,
+predecessor_receipt=receipt_path)`. This checks the five product files exactly
+and requires a regular `README.md`; it does not authenticate the reader page's
+contents. `validate_study_input_products` remains strict about accepting only
+the five generated files. The source workbook and acquisition receipt are
+identified by SHA-256 in the manifest.
 This inventory is a source-accounting result. It does not reproduce the
 published LRA calculations, establish the historical 1,128 input closures,
 clear sequence-specific rights or measure vegetation accuracy.

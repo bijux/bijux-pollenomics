@@ -372,10 +372,20 @@ def _manifest(
     }
 
 
-def build_study_input_products(raw_dir: Path) -> dict[str, bytes]:
+def build_study_input_products(
+    raw_dir: Path, *, predecessor_receipt: Path | None = None
+) -> dict[str, bytes]:
     """Build five deterministic metadata-only ESSD products."""
-    inventory = _validate_inventory(read_landclim_study_inventory(Path(raw_dir)))
-    reopened = reopen_landclim_study_inventory(inventory.canonical_bytes, Path(raw_dir))
+    inventory = _validate_inventory(
+        read_landclim_study_inventory(
+            Path(raw_dir), predecessor_receipt=predecessor_receipt
+        )
+    )
+    reopened = reopen_landclim_study_inventory(
+        inventory.canonical_bytes,
+        Path(raw_dir),
+        predecessor_receipt=predecessor_receipt,
+    )
     if reopened != inventory:
         raise StudyInputProductError(
             "LandClim inventory did not reopen from its authenticated parents"
@@ -389,16 +399,23 @@ def build_study_input_products(raw_dir: Path) -> dict[str, bytes]:
     return {_MANIFEST: _json_bytes(_manifest(inventory, peers)), **peers}
 
 
-def _validate_directory(output: Path, expected: dict[str, bytes]) -> dict[str, bytes]:
+def _validate_directory(
+    output: Path, expected: dict[str, bytes], *, retained_reader: bool = False
+) -> dict[str, bytes]:
     if output.is_symlink() or not output.is_dir():
         raise StudyInputProductError(
             "ESSD study-input product must be a direct regular directory"
         )
     children = list(output.iterdir())
-    if {path.name for path in children} != set(_OUTPUT_NAMES):
+    names = set(_OUTPUT_NAMES) | ({"README.md"} if retained_reader else set())
+    if {path.name for path in children} != names:
         raise StudyInputProductError(
             "ESSD study-input product file inventory does not match"
         )
+    if retained_reader:
+        reader = output / "README.md"
+        if reader.is_symlink() or not reader.is_file():
+            raise StudyInputProductError("ESSD retained reader is unsafe")
     for name in _OUTPUT_NAMES:
         path = output / name
         if path.is_symlink() or not path.is_file():
@@ -410,9 +427,32 @@ def _validate_directory(output: Path, expected: dict[str, bytes]) -> dict[str, b
     return expected
 
 
-def validate_study_input_products(raw_dir: Path, output: Path) -> dict[str, bytes]:
+def validate_study_input_products(
+    raw_dir: Path, output: Path, *, predecessor_receipt: Path | None = None
+) -> dict[str, bytes]:
     """Rebuild from raw parents and exact-compare all five product files."""
-    return _validate_directory(Path(output), build_study_input_products(Path(raw_dir)))
+    return _validate_directory(
+        Path(output),
+        build_study_input_products(
+            Path(raw_dir), predecessor_receipt=predecessor_receipt
+        ),
+    )
+
+
+def validate_retained_study_input_products(
+    raw_dir: Path, output: Path, *, predecessor_receipt: Path
+) -> dict[str, bytes]:
+    """Compare five historical products beside one regular reader page.
+
+    The reader page itself is not authenticated by this product validator.
+    """
+    return _validate_directory(
+        Path(output),
+        build_study_input_products(
+            Path(raw_dir), predecessor_receipt=predecessor_receipt
+        ),
+        retained_reader=True,
+    )
 
 
 def _fsync_directory(path: Path) -> None:
@@ -441,9 +481,13 @@ def _require_new_output(output: Path) -> None:
         raise FileExistsError(f"Refusing to replace existing output: {output}")
 
 
-def publish_study_input_products(raw_dir: Path, output: Path) -> JsonObject:
+def publish_study_input_products(
+    raw_dir: Path, output: Path, *, predecessor_receipt: Path | None = None
+) -> JsonObject:
     """Atomically publish a new, source-bound five-file ESSD bundle."""
-    products = build_study_input_products(Path(raw_dir))
+    products = build_study_input_products(
+        Path(raw_dir), predecessor_receipt=predecessor_receipt
+    )
     output = Path(output).absolute()
     _refuse_symlink_ancestors(output)
     _require_new_output(output)
@@ -472,9 +516,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Publish the bounded metadata/refusal bundle from the pinned raw directory."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", required=True, type=Path)
+    parser.add_argument("--predecessor-receipt", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
-    manifest = publish_study_input_products(args.raw_dir, args.output)
+    manifest = publish_study_input_products(
+        args.raw_dir, args.output, predecessor_receipt=args.predecessor_receipt
+    )
     contract = cast(JsonObject, manifest["output_contract"])
     print(
         json.dumps(
