@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#836](https://github.com/bijux/bijux-pollenomics/pull/836) — Bounded atlas validation reads
+
+Limit bootstrap and chunk reads before checking their size budgets.
+
 ### [#835](https://github.com/bijux/bijux-pollenomics/pull/835) — LandClim receipt views
 
 Share authenticated assets between historical and current receipt readers.
