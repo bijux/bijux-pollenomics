@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#841](https://github.com/bijux/bijux-pollenomics/pull/841) — Read-only LRA cache hits
+
+Reuse verified LRA cache products without creating a lock for warm reads.
+
 ### [#840](https://github.com/bijux/bijux-pollenomics/pull/840) — Swedish forest inventory reference
 
 Screen historical sample-tree metadata against the ABB vegetation-reference requirements.

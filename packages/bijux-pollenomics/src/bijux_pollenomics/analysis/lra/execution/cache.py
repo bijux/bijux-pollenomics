@@ -27,6 +27,20 @@ class CachedLRAProduct:
     cache_hit: bool
 
 
+def _verified_product(
+    destination: Path, lookup: Mapping[str, object], key: str
+) -> LRAProduct:
+    verified = read_lra_product(destination)
+    scientific = verified.manifest()["scientific_identity"]
+    if any(
+        scientific.get(field) != value
+        for field, value in lookup.items()
+        if field != "schema_version"
+    ):
+        raise LRARefusal("lra_cache_identity_mismatch", key)
+    return verified.product
+
+
 def run_lra_cached(
     payload: Mapping[str, object], *, input_root: Path, cache_root: Path
 ) -> CachedLRAProduct:
@@ -56,9 +70,18 @@ def run_lra_cached(
         json.dumps(lookup, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     cache_root = cache_root.absolute()
-    cache_root.mkdir(parents=True, exist_ok=True)
     destination = cache_root / key
     reservation = cache_root / f".{key}.cache.lock"
+    if destination.exists() or destination.is_symlink():
+        if reservation.exists() or reservation.is_symlink():
+            raise LRARefusal("lra_cache_busy", key)
+        product = _verified_product(destination, lookup, key)
+        validate_request(request.payload(), input_root=input_root)
+        verify_code_identity(binding, identity)
+        if reservation.exists() or reservation.is_symlink():
+            raise LRARefusal("lra_cache_busy", key)
+        return CachedLRAProduct(product, key, True)
+    cache_root.mkdir(parents=True, exist_ok=True)
     try:
         descriptor = os.open(reservation, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     except FileExistsError as exc:
@@ -67,16 +90,7 @@ def run_lra_cached(
     try:
         hit = destination.exists() or destination.is_symlink()
         if hit:
-            verified = read_lra_product(destination)
-            manifest = verified.manifest()
-            scientific = manifest["scientific_identity"]
-            if any(
-                scientific.get(field) != value
-                for field, value in lookup.items()
-                if field != "schema_version"
-            ):
-                raise LRARefusal("lra_cache_identity_mismatch", key)
-            product = verified.product
+            product = _verified_product(destination, lookup, key)
         else:
             result = reconstruct(binding, request)
             validate_request(request.payload(), input_root=input_root)
