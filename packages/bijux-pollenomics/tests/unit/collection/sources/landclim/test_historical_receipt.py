@@ -200,9 +200,28 @@ def test_receipt_views_share_verified_assets_and_enforce_epoch_membership() -> N
 
 
 def test_both_real_inventories_retain_distinct_receipt_epochs() -> None:
-    for reader in READERS:
+    from bijux_pollenomics.collection.sources.landclim.published_inventory import (
+        read_landclim_published_successor_inventory,
+    )
+    from bijux_pollenomics.collection.sources.landclim.study_inventory import (
+        read_landclim_study_successor_inventory,
+    )
+
+    cases = (
+        (
+            read_landclim_study_inventory,
+            read_landclim_study_successor_inventory,
+            reopen_landclim_study_inventory,
+        ),
+        (
+            read_landclim_published_inventory,
+            read_landclim_published_successor_inventory,
+            reopen_landclim_published_inventory,
+        ),
+    )
+    for reader, successor_reader, reopen in cases:
         before = reader(RAW, predecessor_receipt=PREDECESSOR)
-        after = reader(RAW, predecessor_receipt=PREDECESSOR, receipt_epoch="successor")
+        after = successor_reader(RAW, predecessor_receipt=PREDECESSOR)
         assert before.records == after.records
         assert before.receipt_sha256 != after.receipt_sha256
         assert (
@@ -212,22 +231,8 @@ def test_both_real_inventories_retain_distinct_receipt_epochs() -> None:
         assert before.sha256 != after.sha256
         assert not after.scientifically_accepted
         assert not after.publication_allowed
-        reopen = (
-            reopen_landclim_study_inventory
-            if reader is read_landclim_study_inventory
-            else reopen_landclim_published_inventory
-        )
         with pytest.raises(ValueError, match="does not match"):
-            reopen(
-                before.canonical_bytes,
-                RAW,
-                predecessor_receipt=PREDECESSOR,
-                receipt_epoch="successor",
-            )
-        with pytest.raises(ValueError, match="receipt epoch"):
-            reader(RAW, predecessor_receipt=PREDECESSOR, receipt_epoch="unknown")
-        with pytest.raises(ValueError, match="predecessor receipt"):
-            reader(RAW, receipt_epoch="successor")
+            reopen(after.canonical_bytes, RAW, predecessor_receipt=PREDECESSOR)
 
 
 def test_successor_contributor_missing_refuses_both_views(tmp_path: Path) -> None:

@@ -82,32 +82,13 @@ _EXPECTED_NEGATIVE_MEAN_ROWS = 2
 
 
 def read_landclim_published_inventory(
-    raw_dir: Path,
-    *,
-    predecessor_receipt: Path | None = None,
-    receipt_epoch: str = "predecessor",
+    raw_dir: Path, *, predecessor_receipt: Path | None = None
 ) -> LandClimPublishedEstimateInventory:
-    """Authenticate paired estimates under an explicit receipt epoch."""
-    if receipt_epoch not in {"predecessor", "successor"}:
-        raise LandClimPublishedInventoryRefusal("Unknown LandClim receipt epoch")
-    if predecessor_receipt is None and receipt_epoch != "predecessor":
-        raise LandClimPublishedInventoryRefusal(
-            "Successor selection requires predecessor receipt"
-        )
+    """Authenticate every paired published estimate and uncertainty value."""
     if predecessor_receipt is not None:
-        try:
-            views = capture_receipt_views(raw_dir, predecessor_receipt)
-            view = (
-                views.predecessor if receipt_epoch == "predecessor" else views.successor
-            )
-            with ZipFile(BytesIO(view.asset(_ARCHIVE))) as archive:
-                return _inventory_from_archive(
-                    archive, view.receipt_sha256, _ARCHIVE_SHA256
-                )
-        except (BadZipFile, OSError, ValueError) as error:
-            raise LandClimPublishedInventoryRefusal(
-                f"LandClim published inventory source refused: {error}"
-            ) from error
+        return _read_captured_published_inventory(
+            raw_dir, predecessor_receipt, successor=False
+        )
     return _read_landclim_published_inventory(
         raw_dir,
         expected_receipt_sha256=_RECEIPT_SHA256,
@@ -115,12 +96,36 @@ def read_landclim_published_inventory(
     )
 
 
+def read_landclim_published_successor_inventory(
+    raw_dir: Path, *, predecessor_receipt: Path
+) -> LandClimPublishedEstimateInventory:
+    """Authenticate the named successor receipt without changing historical identity."""
+    return _read_captured_published_inventory(
+        raw_dir, predecessor_receipt, successor=True
+    )
+
+
+def _read_captured_published_inventory(
+    raw_dir: Path, predecessor_receipt: Path, *, successor: bool
+) -> LandClimPublishedEstimateInventory:
+    try:
+        views = capture_receipt_views(raw_dir, predecessor_receipt)
+        view = views.successor if successor else views.predecessor
+        with ZipFile(BytesIO(view.asset(_ARCHIVE))) as archive:
+            return _inventory_from_archive(
+                archive, view.receipt_sha256, _ARCHIVE_SHA256
+            )
+    except (BadZipFile, OSError, ValueError) as error:
+        raise LandClimPublishedInventoryRefusal(
+            f"LandClim published inventory source refused: {error}"
+        ) from error
+
+
 def reopen_landclim_published_inventory(
     canonical_bytes: bytes,
     raw_dir: Path,
     *,
     predecessor_receipt: Path | None = None,
-    receipt_epoch: str = "predecessor",
 ) -> LandClimPublishedEstimateInventory:
     """Reconstruct from pinned raw parents and require exact canonical bytes."""
     if type(canonical_bytes) is not bytes:
@@ -128,7 +133,7 @@ def reopen_landclim_published_inventory(
             "LandClim published inventory canonical payload must be exact bytes"
         )
     product = read_landclim_published_inventory(
-        raw_dir, predecessor_receipt=predecessor_receipt, receipt_epoch=receipt_epoch
+        raw_dir, predecessor_receipt=predecessor_receipt
     )
     if product.canonical_bytes != canonical_bytes:
         raise LandClimPublishedInventoryRefusal(
