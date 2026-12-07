@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ....intake.workbooks import read_xlsx_sheet_rows, read_xlsx_sheet_rows_bytes
 from ..catalog import LANDCLIM_DATASET_METADATA
-from ..collection.receipt.predecessor import capture_predecessor_assets
+from ..collection.receipt.predecessor import capture_receipt_views
 from ..collection.receipt.validation import validate_landclim_raw_receipt
 from .contracts import (
     LandClimStudyInventoryRefusal,
@@ -91,20 +91,36 @@ def read_landclim_study_inventory(
 ) -> LandClimStudyMetadataInventory:
     """Authenticate and retain the pinned 1,128-row publication metadata sheet."""
     if predecessor_receipt is not None:
-        try:
-            captured = capture_predecessor_assets(raw_dir, predecessor_receipt)
-            rows = read_xlsx_sheet_rows_bytes(captured[_WORKBOOK], _SHEET)
-        except (OSError, ValueError) as error:
-            raise LandClimStudyInventoryRefusal(
-                f"LandClim historical study source refused: {error}"
-            ) from error
-        return _inventory_from_rows(
-            rows, receipt_sha256=_RECEIPT_SHA256, workbook_sha256=_WORKBOOK_SHA256
+        return _read_captured_study_inventory(
+            raw_dir, predecessor_receipt, successor=False
         )
     return _read_landclim_study_inventory(
         raw_dir,
         expected_receipt_sha256=_RECEIPT_SHA256,
         expected_workbook_sha256=_WORKBOOK_SHA256,
+    )
+
+
+def read_landclim_study_successor_inventory(
+    raw_dir: Path, *, predecessor_receipt: Path
+) -> LandClimStudyMetadataInventory:
+    """Authenticate the named successor receipt without changing historical identity."""
+    return _read_captured_study_inventory(raw_dir, predecessor_receipt, successor=True)
+
+
+def _read_captured_study_inventory(
+    raw_dir: Path, predecessor_receipt: Path, *, successor: bool
+) -> LandClimStudyMetadataInventory:
+    try:
+        views = capture_receipt_views(raw_dir, predecessor_receipt)
+        view = views.successor if successor else views.predecessor
+        rows = read_xlsx_sheet_rows_bytes(view.asset(_WORKBOOK), _SHEET)
+    except (OSError, ValueError) as error:
+        raise LandClimStudyInventoryRefusal(
+            f"LandClim study receipt source refused: {error}"
+        ) from error
+    return _inventory_from_rows(
+        rows, receipt_sha256=view.receipt_sha256, workbook_sha256=_WORKBOOK_SHA256
     )
 
 
@@ -123,7 +139,10 @@ def require_landclim_site_radius_metres(raw_dir: Path) -> None:
 
 
 def reopen_landclim_study_inventory(
-    canonical_bytes: bytes, raw_dir: Path, *, predecessor_receipt: Path | None = None
+    canonical_bytes: bytes,
+    raw_dir: Path,
+    *,
+    predecessor_receipt: Path | None = None,
 ) -> LandClimStudyMetadataInventory:
     """Reconstruct an inventory and require an exact canonical-byte match."""
     if type(canonical_bytes) is not bytes:

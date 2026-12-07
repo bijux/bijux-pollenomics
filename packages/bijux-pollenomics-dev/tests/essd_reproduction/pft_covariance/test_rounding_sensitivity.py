@@ -88,3 +88,62 @@ def test_exact_threshold_includes_boundary() -> None:
         "still_excluded": 1,
         "not_excluded": 1,
     }
+
+
+def test_swapped_receipt_views_refuse_current_analysis(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The current consumer must not interpret a predecessor view as current."""
+    from bijux_pollenomics.collection.sources.landclim.collection.receipt import (
+        predecessor as receipt,
+    )
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    capture = receipt.capture_receipt_views
+
+    def swapped(raw: Path, predecessor: Path) -> receipt.LandClimReceiptViews:
+        views = capture(raw, predecessor)
+        return receipt.LandClimReceiptViews(views.successor, views.predecessor)
+
+    monkeypatch.setattr(receipt, "capture_receipt_views", swapped)
+    with pytest.raises(ValueError, match="Current archive receipt changed"):
+        diagnostic(root, use_receipt_views=True)
+
+
+def test_current_analysis_does_not_require_historical_receipt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The independent current result survives an unavailable predecessor."""
+    from bijux_pollenomics.collection.sources.landclim.collection.receipt import (
+        predecessor as receipt,
+    )
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+
+    def unavailable(raw: Path, predecessor: Path) -> receipt.LandClimReceiptViews:
+        raise ValueError("historical receipt unavailable")
+
+    monkeypatch.setattr(receipt, "capture_receipt_views", unavailable)
+    assert diagnostic(root)["population"]["assessed"] == 567
+    with pytest.raises(ValueError, match="historical receipt unavailable"):
+        diagnostic(root, use_receipt_views=True)
+
+
+def test_changed_receipt_after_capture_refuses_view_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The optional shared view rechecks its historical receipt before returning."""
+    from bijux_pollenomics.core.filesystem import regular_inputs as bounded_inputs
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    monkeypatch.setattr(
+        bounded_inputs, "read_regular_file", lambda *_a, **_kw: b"changed"
+    )
+    with pytest.raises(ValueError, match="Historical receipt changed"):
+        diagnostic(root, use_receipt_views=True)

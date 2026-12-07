@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from bijux_pollenomics.core.filesystem import BoundedInputTree, read_regular_file
 
@@ -14,12 +17,44 @@ _RECEIPT = "landclim_sources.json"
 _CONTRIBUTOR = "landclim_ii_contributors.xlsx"
 
 
-def capture_predecessor_assets(
-    raw_dir: Path, predecessor_receipt: Path
-) -> dict[str, bytes]:
-    """Capture the known eight-file successor and its exact seven-file predecessor.
+@dataclass(frozen=True)
+class LandClimReceiptView:
+    """One exact receipt epoch and the immutable assets admitted by it."""
 
-    This only establishes byte correspondence for these two named receipt epochs;
+    receipt_sha256: str
+    assets: Mapping[str, bytes]
+
+    def __post_init__(self) -> None:
+        """Keep the asset membership independent of mutable caller dictionaries."""
+        if any(
+            type(name) is not str or type(value) is not bytes
+            for name, value in self.assets.items()
+        ):
+            raise ValueError("LandClim view requires immutable byte assets")
+        object.__setattr__(self, "assets", MappingProxyType(dict(self.assets)))
+
+    def asset(self, name: str) -> bytes:
+        """Return only a member recorded by this receipt epoch."""
+        try:
+            return self.assets[name]
+        except KeyError as error:
+            raise ValueError(f"LandClim asset not in this receipt: {name}") from error
+
+
+@dataclass(frozen=True)
+class LandClimReceiptViews:
+    """Two receipt-specific views sharing one verified asset capture."""
+
+    predecessor: LandClimReceiptView
+    successor: LandClimReceiptView
+
+
+def capture_receipt_views(
+    raw_dir: Path, predecessor_receipt: Path
+) -> LandClimReceiptViews:
+    """Capture exact predecessor and successor views without duplicating assets.
+
+    This establishes correspondence for the two named receipt epochs only;
     it does not establish rights or scientific admission.
     """
     predecessor = read_regular_file(predecessor_receipt, max_bytes=65536)
@@ -53,4 +88,17 @@ def capture_predecessor_assets(
                 raise ValueError(f"LandClim current asset digest differs: {name}")
             captured[name] = raw
         tree.check()
-    return captured
+    return LandClimReceiptViews(
+        predecessor=LandClimReceiptView(
+            _PREDECESSOR,
+            MappingProxyType({name: captured[name] for name in old_assets}),
+        ),
+        successor=LandClimReceiptView(_SUCCESSOR, MappingProxyType(captured)),
+    )
+
+
+def capture_predecessor_assets(
+    raw_dir: Path, predecessor_receipt: Path
+) -> dict[str, bytes]:
+    """Preserve the legacy eight-asset return contract for existing callers."""
+    return dict(capture_receipt_views(raw_dir, predecessor_receipt).successor.assets)

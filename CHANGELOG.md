@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#835](https://github.com/bijux/bijux-pollenomics/pull/835) — LandClim receipt views
+
+Share authenticated assets between historical and current receipt readers.
+
 ### [#834](https://github.com/bijux/bijux-pollenomics/pull/834) — Laihalampi chronology status
 
 Distinguish the current Neotoma chronology from the unbound historical selection.
