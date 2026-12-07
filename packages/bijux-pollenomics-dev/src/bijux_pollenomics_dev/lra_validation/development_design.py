@@ -7,6 +7,7 @@ thresholds, or authorize outcome access.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 import hashlib
 import json
@@ -302,12 +303,36 @@ def validate_development_design(
     return FrozenDevelopmentDesign(canonical_design_json, digest, payload)
 
 
+def bounded_executable_blocks(descriptor: int, expected_size: int) -> Iterator[bytes]:
+    """Read the captured size plus an overflow sentinel, restoring the offset."""
+    if type(expected_size) is not int or expected_size < 0:
+        raise DevelopmentDesignError("declared_executable_digest_mismatch")
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    try:
+        if os.fstat(descriptor).st_size != expected_size:
+            raise DevelopmentDesignError("declared_executable_digest_mismatch")
+        remaining = expected_size
+        while remaining:
+            block = os.read(descriptor, min(1024 * 1024, remaining))
+            if not block:
+                raise DevelopmentDesignError("declared_executable_digest_mismatch")
+            remaining -= len(block)
+            yield block
+        if os.read(descriptor, 1):
+            raise DevelopmentDesignError("declared_executable_digest_mismatch")
+        if os.fstat(descriptor).st_size != expected_size:
+            raise DevelopmentDesignError("declared_executable_digest_mismatch")
+    finally:
+        os.lseek(descriptor, 0, os.SEEK_SET)
+
+
 def validate_attempt_against_design(
     design: FrozenDevelopmentDesign,
     attempt: dict[str, object],
     *,
     verify_executable_bytes: bool = True,
     executable_descriptor: int | None = None,
+    executable_size: int | None = None,
 ) -> tuple[str, ...]:
     """Refuse any trial choice not enumerated by the frozen design."""
     authoritative = validate_development_design(
@@ -359,11 +384,14 @@ def validate_attempt_against_design(
             try:
                 if executable_descriptor is None:
                     with executable.open("rb") as stream:
-                        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                        info = os.fstat(stream.fileno())
+                        if not stat.S_ISREG(info.st_mode):
                             raise DevelopmentDesignError(
                                 "declared_executable_not_regular_file"
                             )
-                        for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        for block in bounded_executable_blocks(
+                            stream.fileno(), info.st_size
+                        ):
                             digest.update(block)
                 else:
                     descriptor_stat = os.fstat(executable_descriptor)
@@ -375,10 +403,13 @@ def validate_attempt_against_design(
                         raise DevelopmentDesignError(
                             "declared_executable_not_regular_file"
                         )
-                    os.lseek(executable_descriptor, 0, os.SEEK_SET)
-                    while block := os.read(executable_descriptor, 1024 * 1024):
+                    size = (
+                        descriptor_stat.st_size
+                        if executable_size is None
+                        else executable_size
+                    )
+                    for block in bounded_executable_blocks(executable_descriptor, size):
                         digest.update(block)
-                    os.lseek(executable_descriptor, 0, os.SEEK_SET)
             except OSError as exc:
                 raise DevelopmentDesignError("declared_executable_unreadable") from exc
             if digest.hexdigest() != declared["executable_sha256"]:

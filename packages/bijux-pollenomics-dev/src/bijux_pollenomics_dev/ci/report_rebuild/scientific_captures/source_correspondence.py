@@ -38,6 +38,10 @@ from .source_roles.author_snapshot_reader import (
     SOURCE as AUTHOR_SNAPSHOT_READER,
 )
 from .source_roles.author_snapshot_reader import validated_author_snapshot_reader
+from .source_roles.development_executable_reader import (
+    is_historical_executable_reader,
+    validated_development_executable_reader,
+)
 from .source_roles.documentation import (
     DOCUMENTED_SOURCE_STRINGS,
     _documented_source_matches,
@@ -610,6 +614,10 @@ def validated_current_scientific_source(
         **TWO_GRID_DESCRIPTOR_HISTORICAL,
     }:
         return validated_two_grid_descriptor_reader(
+            repository, historical, logical, source_buffer
+        )
+    if is_historical_executable_reader(historical):
+        return validated_development_executable_reader(
             repository, historical, logical, source_buffer
         )
     current = _regular_confined_file(repository, name, "current scientific source")
