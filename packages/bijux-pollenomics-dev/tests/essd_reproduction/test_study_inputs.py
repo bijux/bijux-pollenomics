@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 from typing import cast
 
@@ -23,8 +24,13 @@ from bijux_pollenomics_dev.essd_reproduction.study_inputs import (
     validate_study_input_products,
 )
 
-REPOSITORY = Path(__file__).resolve().parents[4]
+REPOSITORY = Path(
+    os.environ.get(
+        "BIJUX_LANDCLIM_REPOSITORY", str(Path(__file__).resolve().parents[4])
+    )
+)
 RAW_DIR = REPOSITORY / "data/landclim/raw"
+PREDECESSOR = REPOSITORY / "data/landclim/provenance/landclim-raw-predecessor.json"
 OUTPUT_NAMES = {
     "manifest.json",
     "records.jsonl",
@@ -67,7 +73,7 @@ def _cell(record: JsonObject, column: str) -> JsonObject:
 
 @pytest.fixture(scope="module")
 def products() -> dict[str, bytes]:
-    return build_study_input_products(RAW_DIR)
+    return build_study_input_products(RAW_DIR, predecessor_receipt=PREDECESSOR)
 
 
 def test_bundle_has_exact_deterministic_inventory(
@@ -97,7 +103,9 @@ def test_bundle_has_exact_deterministic_inventory(
         name = cast(str, row["path"])
         assert row["byte_count"] == len(products[name])
         assert row["sha256"] == hashlib.sha256(products[name]).hexdigest()
-    assert products == build_study_input_products(RAW_DIR)
+    assert products == build_study_input_products(
+        RAW_DIR, predecessor_receipt=PREDECESSOR
+    )
 
 
 def test_records_preserve_every_row_and_null_zero_spelling(
@@ -131,7 +139,7 @@ def test_records_preserve_every_row_and_null_zero_spelling(
 def test_crosswalk_is_one_to_one_and_never_invents_source_identity(
     products: dict[str, bytes],
 ) -> None:
-    inventory = read_landclim_study_inventory(RAW_DIR)
+    inventory = read_landclim_study_inventory(RAW_DIR, predecessor_receipt=PREDECESSOR)
     crosswalk = _csv(products["primary-source-crosswalk.csv"])
     assert len(crosswalk) == 1128
     assert [int(row["worksheet_row"]) for row in crosswalk] == list(range(2, 1130))
@@ -209,24 +217,35 @@ def test_atomic_publication_validates_and_refuses_existing_or_symlink(
     tmp_path: Path,
 ) -> None:
     output = tmp_path / "study-inputs"
-    manifest = publish_study_input_products(RAW_DIR, output)
+    manifest = publish_study_input_products(
+        RAW_DIR, output, predecessor_receipt=PREDECESSOR
+    )
     assert manifest["schema_version"] == "essd-study-input-metadata-manifest.v1"
     assert {path.name for path in output.iterdir()} == OUTPUT_NAMES
-    assert set(validate_study_input_products(RAW_DIR, output)) == OUTPUT_NAMES
+    assert (
+        set(
+            validate_study_input_products(
+                RAW_DIR, output, predecessor_receipt=PREDECESSOR
+            )
+        )
+        == OUTPUT_NAMES
+    )
     with pytest.raises(FileExistsError, match="Refusing to replace"):
-        publish_study_input_products(RAW_DIR, output)
+        publish_study_input_products(RAW_DIR, output, predecessor_receipt=PREDECESSOR)
 
     symlink = tmp_path / "symlink-output"
     symlink.symlink_to(tmp_path / "absent", target_is_directory=True)
     with pytest.raises(FileExistsError, match="Refusing to replace"):
-        publish_study_input_products(RAW_DIR, symlink)
+        publish_study_input_products(RAW_DIR, symlink, predecessor_receipt=PREDECESSOR)
 
     real_parent = tmp_path / "real-parent"
     real_parent.mkdir()
     linked_parent = tmp_path / "linked-parent"
     linked_parent.symlink_to(real_parent, target_is_directory=True)
     with pytest.raises(StudyInputProductError, match="symlinked ESSD output ancestor"):
-        publish_study_input_products(RAW_DIR, linked_parent / "bundle")
+        publish_study_input_products(
+            RAW_DIR, linked_parent / "bundle", predecessor_receipt=PREDECESSOR
+        )
 
 
 def test_atomic_publication_rechecks_target_before_replace(
@@ -242,7 +261,7 @@ def test_atomic_publication_rechecks_target_before_replace(
 
     monkeypatch.setattr(study_inputs, "_validate_directory", inject_target)
     with pytest.raises(FileExistsError, match="Refusing to replace"):
-        publish_study_input_products(RAW_DIR, output)
+        publish_study_input_products(RAW_DIR, output, predecessor_receipt=PREDECESSOR)
     assert output.is_dir()
     assert list(tmp_path.glob(".raced-output-*")) == []
 
@@ -272,14 +291,26 @@ def test_validator_refuses_coherent_generated_claim_rehash(
         ).encode("utf-8")
     )
     with pytest.raises(StudyInputProductError, match="does not match raw parents"):
-        validate_study_input_products(RAW_DIR, output)
+        validate_study_input_products(RAW_DIR, output, predecessor_receipt=PREDECESSOR)
 
 
 def test_direct_module_cli_publishes_the_same_bounded_product(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     output = tmp_path / "cli-output"
-    assert main(["--raw-dir", str(RAW_DIR), "--output", str(output)]) == 0
+    assert (
+        main(
+            [
+                "--raw-dir",
+                str(RAW_DIR),
+                "--predecessor-receipt",
+                str(PREDECESSOR),
+                "--output",
+                str(output),
+            ]
+        )
+        == 0
+    )
     receipt = json.loads(capsys.readouterr().out)
     assert receipt == {
         "output": str(output),
