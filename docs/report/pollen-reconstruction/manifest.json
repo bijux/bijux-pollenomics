@@ -6479,7 +6479,7 @@
     "packages/bijux-pollenomics/tests/unit/collection/sources/rootsi/cells/test_layout.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/rootsi/test_metadata.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/rootsi/test_policy.py",
-    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_receipts.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/receipts/test_capture.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_repository_materialization.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/scoped/plans/full_tables/test_compatibility.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/scoped/plans/joins/test_compatibility.py",
