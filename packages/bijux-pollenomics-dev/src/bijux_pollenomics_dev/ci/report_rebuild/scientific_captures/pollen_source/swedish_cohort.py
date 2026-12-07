@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics_dev.ci.rebuild_reports import InventoryEntry
 
 from ...contracts import JsonObject, ReportRebuildError
@@ -546,17 +548,22 @@ def _garasel_exposure(repository: Path) -> dict[str, Any]:
         _exact(set(pin), {"path", "sha256"})
         _exact(pin["path"], relative)
         source = _file(repository, relative)
-        _exact(hashlib.sha256(source.read_bytes()).hexdigest(), pin["sha256"])
-        sources[role] = source
-    with sources["crosswalk"].open(encoding="utf-8", newline="") as stream:
-        identities = [
-            row
-            for row in csv.DictReader(stream)
-            if row.get("rootsi_sequence_label_raw", "").upper() == "GARASEL"
-        ]
+        try:
+            raw = read_regular_file(source, max_bytes=1_000_000)
+        except (OSError, ValueError) as error:
+            raise ReportRebuildError("Prior-processing metadata unavailable") from error
+        _exact(hashlib.sha256(raw).hexdigest(), pin["sha256"])
+        sources[role] = raw
+    identities = [
+        row
+        for row in csv.DictReader(
+            StringIO(sources["crosswalk"].decode("utf-8"), newline="")
+        )
+        if row.get("rootsi_sequence_label_raw", "").upper() == "GARASEL"
+    ]
     _require(len(identities) == 1, "One GARASEL crosswalk identity required")
     identity = identities[0]
-    census = _json(sources["census"])
+    census = _object(json.loads(sources["census"]))
     _exact(census.get("canonical_crosswalk"), evidence["crosswalk"])
     _exact(census.get("schema_version"), "rootsi-cached-feature-census.v1")
     _exact(census.get("source_commit"), "6bc07eb8e6b1599739473ff1478f45cb68fa9333")
@@ -609,6 +616,90 @@ def _garasel_exposure(repository: Path) -> dict[str, Any]:
     }
 
 
+def _leveanie_exposure(repository: Path) -> dict[str, Any]:
+    """Read completed-processing metadata without reopening workbook observations."""
+    declared = _json(_file(repository, SOURCE_DECLARATION))
+    evidence = _object(declared.get("prior_processing_evidence"))
+    paths = {
+        "crosswalk": "data/landclim/review/rootsi-candidate-inputs/rootsi-crosswalk.csv",
+        "census": "reports/science/publication-correspondence/rootsi-feature-census/report.json",
+    }
+    _exact(set(evidence), set(paths))
+    sources = {}
+    for role, relative in paths.items():
+        pin = _object(evidence[role])
+        _exact(set(pin), {"path", "sha256"})
+        _exact(pin["path"], relative)
+        source = _file(repository, relative)
+        try:
+            raw = read_regular_file(source, max_bytes=1_000_000)
+        except (OSError, ValueError) as error:
+            raise ReportRebuildError("Prior-processing metadata unavailable") from error
+        _exact(hashlib.sha256(raw).hexdigest(), pin["sha256"])
+        sources[role] = raw
+    identities = [
+        row
+        for row in csv.DictReader(
+            StringIO(sources["crosswalk"].decode("utf-8"), newline="")
+        )
+        if row.get("rootsi_sequence_label_raw", "").upper() == "LEVEANIE"
+    ]
+    _require(len(identities) == 1, "One LEVEANIE crosswalk identity required")
+    identity = identities[0]
+    census = _object(json.loads(sources["census"]))
+    _exact(census.get("canonical_crosswalk"), evidence["crosswalk"])
+    _exact(census.get("schema_version"), "rootsi-cached-feature-census.v1")
+    _exact(census.get("source_commit"), "6bc07eb8e6b1599739473ff1478f45cb68fa9333")
+    workbooks = census.get("workbooks")
+    _require(isinstance(workbooks, list), "Completed workbook metadata required")
+    assert isinstance(workbooks, list)
+    entries = [
+        _object(row)
+        for row in workbooks
+        if _object(row).get("archive_member") == "rootsi/LEVEANIE.xls"
+    ]
+    _require(len(entries) == 1, "One completed LEVEANIE workbook required")
+    entry = entries[0]
+    origin = "decoded cached values; literal/formula origin unavailable"
+    for key, expected in {
+        "archive_member": "rootsi/LEVEANIE.xls",
+        "bytes": 18944,
+        "metadata_source_locator": "rootsi/Metadata table_SWE_climate.xlsx!45",
+        "status": "computed",
+        "sheet": "Sheet1",
+        "value_origin": origin,
+    }.items():
+        _exact(entry.get(key), expected)
+    _exact(identity.get("typed_workbook_member"), entry["archive_member"])
+    _exact(identity.get("typed_workbook_bytes"), str(entry["bytes"]))
+    _exact(identity.get("typed_workbook_sha256"), entry.get("sha256"))
+    _exact(identity.get("rootsi_source_locator"), entry["metadata_source_locator"])
+    workbook_sha = entry.get("sha256")
+    _require(
+        isinstance(workbook_sha, str)
+        and len(workbook_sha) == 64
+        and all(char in "0123456789abcdef" for char in workbook_sha),
+        "Workbook data identity required",
+    )
+    return {
+        "status": "candidate_prior_numeric_processing",
+        "cross_archive_physical_core_identity": "unresolved",
+        "matching_basis": "same named handle; physical identity not established",
+        "workbook_member": entry["archive_member"],
+        "workbook_sha256": workbook_sha,
+        "workbook_bytes": entry["bytes"],
+        "metadata_source_locator": entry["metadata_source_locator"],
+        "site_name_raw": identity.get("rootsi_site_name_raw"),
+        "latitude_raw": identity.get("rootsi_latitude_raw"),
+        "longitude_raw": identity.get("rootsi_longitude_raw"),
+        "completed_census_source_commit": census["source_commit"],
+        "evidence_inputs": evidence,
+        "processing_scope": origin,
+        "fitting_or_tuning_exposure": "not_established_by_these_records",
+        "target_measurement_values_opened_by_this_check": False,
+    }
+
+
 def validate_current_report(
     repository: Path, historical: dict[str, Any], current: dict[str, Any]
 ) -> None:
@@ -640,6 +731,12 @@ def validate_current_report(
                 "prior_source_processing": exposure,
                 "untouched_confirmation_eligible": False,
                 "untouched_status_restored_by_age_or_rights_repair": False,
+            }
+            _exact(new, expected)
+        elif old["core_handle"] == "LEVEANIE":
+            expected = {
+                **old,
+                "possible_prior_source_processing": _leveanie_exposure(repository),
             }
             _exact(new, expected)
         else:
@@ -833,6 +930,35 @@ def validate_native_records(
                 )
 
 
+def _validate_current_owner(owners: list[JsonObject]) -> None:
+    """Bind current added metadata inputs while retaining the original criterion."""
+    selected = [row for row in owners if row.get("owner_id") == OWNER]
+    _require(len(selected) == 1, "One exact current owner required")
+    expected = dict(ORIGINAL_OWNER)
+    original_paths = ORIGINAL_OWNER["producer_paths"]
+    original_inputs = ORIGINAL_OWNER["producer_inputs"]
+    assert isinstance(original_paths, list) and isinstance(original_inputs, list)
+    expected["producer_paths"] = sorted(
+        [
+            *original_paths,
+            "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/__init__.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/anchors.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py",
+        ]
+    )
+    expected["producer_inputs"] = sorted(
+        [
+            *original_inputs,
+            "data/landclim/review/rootsi-candidate-inputs/rootsi-crosswalk.csv",
+            "reports/science/publication-correspondence/rootsi-feature-census/report.json",
+        ]
+    )
+    _exact(selected[0], expected)
+    _validate_original_owner(
+        [ORIGINAL_OWNER if row is selected[0] else row for row in owners]
+    )
+
+
 def _validate_original_owner(owners: list[JsonObject]) -> None:
     """Require the complete original unresolved contract, including unchanged criteria."""
     selected = [row for row in owners if row.get("owner_id") == OWNER]
@@ -914,7 +1040,7 @@ def validated_swedish_cohort_capture(
     selected = [row for row in owners if row.get("owner_id") == OWNER]
     if not selected and not present:
         return (), {}
-    _validate_original_owner(owners)
+    _validate_current_owner(owners)
     if not present:
         return (), {}
     path = _file(repository, CAPTURE)

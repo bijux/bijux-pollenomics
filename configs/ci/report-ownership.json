@@ -48804,14 +48804,19 @@
         "docs/report/source-relations/neotoma/swedish-cohort-availability/report.json"
       ],
       "producer_paths": [
-        "docs/report/source-relations/neotoma/swedish-cohort-availability/replay.py"
+        "docs/report/source-relations/neotoma/swedish-cohort-availability/replay.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/anchors.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py"
       ],
       "producer_inputs": [
+        "data/landclim/review/rootsi-candidate-inputs/rootsi-crosswalk.csv",
         "data/neotoma/relational/manifest.json",
         "data/neotoma/relational/surfaces/collection_units/part-00001.json",
         "data/neotoma/relational/surfaces/datasets/part-00001.json",
         "data/neotoma/relational/surfaces/sites/part-00001.json",
-        "docs/report/source-relations/neotoma/swedish-cohort-availability/sources.json"
+        "docs/report/source-relations/neotoma/swedish-cohort-availability/sources.json",
+        "reports/science/publication-correspondence/rootsi-feature-census/report.json"
       ],
       "verification": "Replay requires --private-root: private source-manifest.json plus seven source records, EPD source-manifest.json and 17 metadata/age-table files. Those are not repository-confined; keep unresolved until exact private capture custody, permission and byte comparison are independently bound. Metadata-only refusal is not fresh-cohort acceptance."
     },

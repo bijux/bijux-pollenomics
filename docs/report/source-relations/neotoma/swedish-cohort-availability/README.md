@@ -29,6 +29,14 @@ core. These are the retained 1 October 2026 metadata declarations, not a new
 rights decision. GARASEL still contributes zero admitted prediction samples;
 repairing its core, age or use metadata cannot undo prior numeric processing.
 
+The LEVEANIE profile is also a candidate match to the Rootsi metadata row 45:
+the handle and site name agree, and the recorded coordinates agree to their
+stated precision. The existing feature census reports prior numeric processing
+of the hash-bound Rootsi `LEVEANIE.xls` workbook. The cross-archive physical
+core identity is not established, so this is a possible exposure to resolve,
+not proof that the PANGAEA profile and that workbook are the same core. The
+selected age sequence and source-use rights remain unresolved.
+
 We opened metadata only, before any new candidate pollen observation or count table. This result does not validate an independent holdout or admit LRA inputs. The next candidate needs a distinct physical core, a source-linked selected calibrated sample-age sequence, permitted use, and a frozen prediction protocol before target counts are inspected. The research need remains open.
 
 ## GARASEL prior-processing refusal
@@ -77,8 +85,9 @@ The historical report capture predates the recorded GARASEL exposure. Its
 immutable publication, source declaration and original failed observer remain
 historical evidence. The current report consumer now validates that history
 separately, then permits only the independently metadata-bound stricter GARASEL
-refusal and scoped wording in the current report. All other scientific fields
-and the five other lead dictionaries must agree exactly. The historical source
+refusal and scoped wording in the current report. All other original scientific fields and lead dispositions must agree exactly;
+LEVEANIE additionally carries the metadata-bound candidate exposure described
+above. The historical source
 declaration permits only its separately checked exposure-metadata addendum;
 its earlier fields and other source identities remain exact. Current inventory
 bytes must identify the actual current report, rather than its old capture.
@@ -142,7 +151,7 @@ cmp docs/report/source-relations/neotoma/swedish-cohort-availability/report.json
 
 Native source hierarchy, chronology, units, taxon/count/parameter correspondence and unresolved physical/historical/review acceptance.
 
-**Supported claim.** This metadata-only search identifies no qualified fresh physical core. GARASEL's hash-bound Rootsi workbook identity has recorded prior numeric processing and is refused as untouched.
+**Supported claim.** This metadata-only search identifies no qualified fresh physical core. GARASEL's hash-bound Rootsi workbook identity has recorded prior numeric processing and is refused as untouched. LEVEANIE has a possible prior-processing link; shared physical-core identity remains unresolved.
 
 **Unsupported claim.** Missing a Neotoma handle does not establish independence. This exposure record does not prove fitting/tuning or scientific count admission; repairing GARASEL's ages or rights does not restore untouched status.
 
@@ -160,7 +169,7 @@ Native source hierarchy, chronology, units, taxon/count/parameter correspondence
 
 **Matched denominator.** 102 queried dataset records/99 sites; 66 metadata titles: 62 retained handles, 3 unmatched named handles, 1 generic; 37 final-age events all retained.
 
-- [Retained qualification evidence: docs/report/source-relations/neotoma/swedish-cohort-availability/report.json](report.json) (SHA-256 `91c21717d160d5f6e217696367de484dd1cb1848a438e9e0b68031bcaf9da528`).
+- [Retained qualification evidence: docs/report/source-relations/neotoma/swedish-cohort-availability/report.json](report.json) (SHA-256 `189282f0e37b22b2e875ca8ea5b783a58ac148c38bbea05a1f86cae29427df16`).
 
 - [Retained qualification evidence: docs/report/source-relations/neotoma/swedish-cohort-availability/sources.json](sources.json) (SHA-256 `231eed502626c85799e8f2981f60f3a062237960b6c155119c5c67b2c37239ff`).
 
