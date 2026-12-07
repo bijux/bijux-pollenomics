@@ -42,6 +42,11 @@ from .source_roles.development_executable_reader import (
     is_historical_executable_reader,
     validated_development_executable_reader,
 )
+from .source_roles.lra_cache_read_hit import (
+    HISTORICAL as LRA_CACHE_HISTORICAL,
+)
+from .source_roles.lra_cache_read_hit import SOURCE as LRA_CACHE_SOURCE
+from .source_roles.lra_cache_read_hit import validated_lra_cache_read_hit
 from .source_roles.documentation import (
     DOCUMENTED_SOURCE_STRINGS,
     _documented_source_matches,
@@ -618,6 +623,13 @@ def validated_current_scientific_source(
         )
     if is_historical_executable_reader(historical):
         return validated_development_executable_reader(
+            repository, historical, logical, source_buffer
+        )
+    if name == LRA_CACHE_SOURCE and historical == {
+        "path": name,
+        **LRA_CACHE_HISTORICAL,
+    }:
+        return validated_lra_cache_read_hit(
             repository, historical, logical, source_buffer
         )
     current = _regular_confined_file(repository, name, "current scientific source")

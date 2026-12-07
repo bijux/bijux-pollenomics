@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from contextlib import ExitStack
 import copy
+import os
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -15,6 +17,7 @@ from bijux_pollenomics.analysis.lra.engine.discovery import (
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.execution import cache
 from bijux_pollenomics.analysis.lra.outputs.publication import LRAProduct
+from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 
 from ..outputs.test_publication import Result, binding
 from ..support import request_fixture
@@ -77,6 +80,58 @@ def test_warm_cache_skips_computation_and_parameter_changes_do_not(
         )
         assert other.cache_key != first.cache_key and not other.cache_hit
         assert reconstruct.call_count == 2
+
+
+def test_verified_warm_hit_does_not_create_a_cache_lock(tmp_path: Path) -> None:
+    engine = binding(tmp_path)
+    payload = request_fixture(tmp_path)
+    root = tmp_path / "cache"
+    with (
+        patch.object(cache, "load_engine", return_value=engine),
+        patch.object(cache, "validate_engine_configuration"),
+        patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
+    ):
+        first = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        original_open = os.open
+
+        def refuse_lock(path: Any, *args: Any, **kwargs: Any) -> int:
+            if os.fsdecode(path).endswith(".cache.lock"):
+                raise AssertionError("A warm hit attempted to create a cache lock")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(os, "open", side_effect=refuse_lock):
+            warm = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        assert warm.cache_hit
+        assert warm.product == first.product
+        assert reconstruct.call_count == 1
+
+
+def test_warm_hit_refuses_lock_appearing_during_verification(tmp_path: Path) -> None:
+    engine = binding(tmp_path)
+    payload = request_fixture(tmp_path)
+    root = tmp_path / "cache"
+    with (
+        patch.object(cache, "load_engine", return_value=engine),
+        patch.object(cache, "validate_engine_configuration"),
+        patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
+    ):
+        first = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        lock = root / f".{first.cache_key}.cache.lock"
+        original_read = read_lra_product
+
+        def acquire_after_read(path: Path) -> Any:
+            verified = original_read(path)
+            lock.write_text("another owner")
+            return verified
+
+        with (
+            patch.object(cache, "read_lra_product", side_effect=acquire_after_read),
+            pytest.raises(LRARefusal) as error,
+        ):
+            cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        assert error.value.reason_code == "lra_cache_busy"
+        assert lock.read_text() == "another owner"
+        assert reconstruct.call_count == 1
 
 
 @pytest.mark.parametrize("change", ["source", "code", "runtime", "corrupt", "busy"])
