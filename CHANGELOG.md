@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#844](https://github.com/bijux/bijux-pollenomics/pull/844) — Site-mean holdout replay
+
+Restore the replay's producer identity check and preserve its captured source correspondence.
+
 ### [#843](https://github.com/bijux/bijux-pollenomics/pull/843) — Reviewer table headings
 
 Keep adjacent report headings with the first table row in PDF exports.
