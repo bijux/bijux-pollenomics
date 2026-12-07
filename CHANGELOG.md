@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#847](https://github.com/bijux/bijux-pollenomics/pull/847) — Report catalog identities
+
+Bind the current report execution and ownership catalogs in the reconstruction manifest.
+
 ### [#846](https://github.com/bijux/bijux-pollenomics/pull/846) — LegacyAge source custody
 
 Bind the current LegacyAge source descriptors in the reconstruction manifest.
