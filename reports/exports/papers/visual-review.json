@@ -648,102 +648,102 @@
       "embedded_font_count": 4,
       "fonts": [
         {
-          "embedded": true,
           "name": "ZNOIMV+STIXTwoText-Regular-Identity-H",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "HBXMIV+Menlo-Regular",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "FGAALE+STIXTwoText-Bold-Identity-H",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         },
         {
-          "embedded": true,
           "name": "MWHLAB+STIXTwoText-Italic-Identity-H",
+          "embedded": true,
           "subset": true,
           "unicode_map": true
         }
       ],
       "input_pdf": "southern-sweden-regional-validation.pdf",
-      "input_pdf_sha256": "17252a4d5d07516dd26e35c05fd3c9a4a5a6c1f58cecb1310b9948987c5b459a",
-      "input_receipt_sha256": "b04032e6acaa1aa04c4bfcfc79688bfa4513f65e0565e4f6e9c2224bfa4cce0b",
+      "input_pdf_sha256": "8b795c38b990d6ad0b5fc2557b32d6b6ed108fbd03a70641e02ea5567497aff4",
+      "input_receipt_sha256": "8b766ecb956f18097d8355625f4d90b86e47a79809c38e054996b096b9cdfa4e",
       "missing_character_warnings": [],
       "overfull_warnings": [],
       "page_count": 5,
-      "page_evidence_sha256": "b39dc22ed1e7aa1dd5dd1b2d064600788dba9cd159b093a536da892676c173a0",
+      "page_evidence_sha256": "018712ecd74e06c4cc725320c0508ec6972acefb01ef26ed359e38f83e733a52",
       "pages": [
         {
-          "height_pt": 841.89,
-          "image": "page-1.png",
-          "nonempty_word_count": 487,
-          "observation": "Source identity, lake radii and original study scope.",
           "page": 1,
+          "image": "page-1.png",
+          "png_sha256": "2171817d77fe7992d10f5824eab39038e60089d9936551dbbe2666bad88caef3",
+          "text_sha256": "4ded8612bbd4b974a330bdd2c9aa2e20f14f90c5caed91dd7a402e36f7d915cf",
+          "nonempty_word_count": 487,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "68d6e51a157e9ef1f7f3a5d4e58c780ee4aaed352566000e5c8ec66b0e8f0561",
           "source_footer_visible": true,
-          "text_sha256": "7ced483babcc5249a969fdac7e91261a66bf72877b0a118677b32cdfb61058d4",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Study, source and limitations are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-2.png",
-          "nonempty_word_count": 683,
-          "observation": "Sample population, regional denominators and printed cereal contrast.",
           "page": 2,
-          "physical_page_bounds_pass": true,
+          "image": "page-2.png",
           "png_sha256": "2567c42842d0d883c6f4ce4193ddaaf5028d182697eec653141ae8e36348692a",
-          "source_footer_visible": true,
           "text_sha256": "9be7941af4aa31129d81ac67a1c59a58662d08e5656a723bd764c86dca225ed3",
+          "nonempty_word_count": 683,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
+          "physical_page_bounds_pass": true,
+          "source_footer_visible": true,
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Method, site and support information is readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-3.png",
-          "nonempty_word_count": 598,
-          "observation": "Model and uncertainty limits, published comparison and correspondence.",
           "page": 3,
-          "physical_page_bounds_pass": true,
+          "image": "page-3.png",
           "png_sha256": "a601cfe0e98578070cfbb8b700894608e111ac0af330a66643678da73b58a50f",
-          "source_footer_visible": true,
           "text_sha256": "14dbff56b666b66b4af89642243377c53e98d250ccc916b71488fddd0bee8586",
+          "nonempty_word_count": 598,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
+          "physical_page_bounds_pass": true,
+          "source_footer_visible": true,
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Published validation values and uncertainty limits are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-4.png",
-          "nonempty_word_count": 615,
-          "observation": "Original data gaps, rights and scientific verification limits.",
           "page": 4,
+          "image": "page-4.png",
+          "png_sha256": "c0f3d97d855470558d90b17c2611e4dce07ba1df25bd89bf41f997e878e5a8cd",
+          "text_sha256": "30f4487bfafcc2dfcce264c6fe3d49bb6eb36f8772e13543f0bc108549afe64f",
+          "nonempty_word_count": 615,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "db7f3c5fb62d37bbd45f52b08670eae756bbfff290637758f4614cb58983db5f",
           "source_footer_visible": true,
-          "text_sha256": "51e597556b7ca9d27a801bf808be6ba9e879c743a4a76b7fa68c2468625cde0e",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Historical source status and missing input description are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-5.png",
-          "nonempty_word_count": 177,
-          "observation": "Remaining acceptance conditions and evidence links.",
           "page": 5,
+          "image": "page-5.png",
+          "png_sha256": "62aaf8f303de073c24b919d3c992503f71a944a36bb81c7c5676d73d0ce7098c",
+          "text_sha256": "519cbc378a7a5d644b35cfb50d3ac6acd6d785a6be1d3703440a5b158dc6c473",
+          "nonempty_word_count": 166,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "2643ad35afc2ed463d6bdb2dd98bd1e0d8f1611c051273266486e237c8510070",
           "source_footer_visible": true,
-          "text_sha256": "f126c56ef4f577eaf3d66ccaad4ea72c2fe5b61e0b00c938f3d2bf2c827f68a4",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Scientific scope, evidence and limitations are readable."
         }
       ],
       "paper_id": "southern-sweden-regional-validation",
@@ -756,110 +756,113 @@
       "scope": "Machine font/text/page-bound checks and model inspection of all five pages; no human comprehension, accessibility, online availability or scientific acceptance claimed.",
       "source_hash_and_citation_year_on_page_one": true,
       "source_path_in_each_page_footer": true,
-      "source_revision": "27ea45ff24774cd8db09e87b59f2c35fc2db7c54",
-      "source_sha256": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16"
+      "source_revision": "cff5cec68a6a0b5b957834c078786de993edb697",
+      "source_sha256": "aa42f72867cb124d4ca4a4dcc28ccf64df25ebcb6230ea0c75bf9e1d472dd8dc",
+      "fonts_native_log_sha256": "6ada882acd2df0e4918f017a8b6e7831b2483848d6fb44ceebd801d7597fc872",
+      "citation_annotation_count": 12,
+      "repository_citation_annotation_count": 8
     },
     {
       "all_fonts_embedded": true,
       "embedded_font_count": 4,
       "fonts": [
         {
+          "name": "ZNOIMV+STIXTwoText-Regular-Identity-H",
           "embedded": true,
-          "name": "LQWGOG+STIXTwoText-Regular-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "HBXMIV+Menlo-Regular",
           "embedded": true,
-          "name": "YJAIHQ+Menlo-Regular",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "FGAALE+STIXTwoText-Bold-Identity-H",
           "embedded": true,
-          "name": "RTOJKH+STIXTwoText-Bold-Identity-H",
           "subset": true,
           "unicode_map": true
         },
         {
+          "name": "MWHLAB+STIXTwoText-Italic-Identity-H",
           "embedded": true,
-          "name": "BUUPDA+STIXTwoText-Italic-Identity-H",
           "subset": true,
           "unicode_map": true
         }
       ],
       "input_pdf": "southern-sweden-sampling-design.pdf",
-      "input_pdf_sha256": "27aee6a5c9b5971574fd01e6f288790dd7d78bf1e6a13f8beb6fd94d37e66d81",
-      "input_receipt_sha256": "a69fb8d208ed2fc16096fd8c7ceca1d31ca19e2302f120c66e4ecd494c04e2c4",
+      "input_pdf_sha256": "dc11c74576d5a34b1a2b1305aabb8103922d4bca8a2869b5e6520b759a8e02c4",
+      "input_receipt_sha256": "cfeb424d488e4f3b8eaa9951a65082c0b6f8ca22238247cfdc717b3f2d3c98bb",
       "missing_character_warnings": [],
       "overfull_warnings": [],
       "page_count": 5,
-      "page_evidence_sha256": "5942d5b38cb9738997fb91f2ec449e2754cda7ba56e0e395c9cf9551acdde63c",
+      "page_evidence_sha256": "81e4a7f27f7cd1a7fe099806c62398d26d679528b1ef02328313c6df0c6eff83",
       "pages": [
         {
-          "height_pt": 841.89,
-          "image": "page-1.png",
-          "nonempty_word_count": 458,
-          "observation": "Readable article identity, source receipt and shared-observation scope.",
           "page": 1,
+          "image": "page-1.png",
+          "png_sha256": "20dce801439d4357e7820882d2dcd5aa8879896db23530a9904aaf7b4bb728bb",
+          "text_sha256": "ba4e7453b5736c4d5ab980afcbb5597e66413ab07e2191160e32d6ba73f7ed18",
+          "nonempty_word_count": 458,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "ad0c7fec0daf006aae05ef87f8304bfd064edbacab72d042ca9a725f003b87b3",
           "source_footer_visible": true,
-          "text_sha256": "536b7c96f7d2f0ed8c37657f57f6a89d3b8ba270ee9f994138b1aae5eb2d8b83",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Study, source and limitations are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-2.png",
-          "nonempty_word_count": 484,
-          "observation": "Readable six-design and source-disagreement tables with distinct region/sample populations.",
           "page": 2,
+          "image": "page-2.png",
+          "png_sha256": "aa1cbc951e631b81b4a563b8e129181beffff12b499231486b718f8ddd96f775",
+          "text_sha256": "a6614ec18222baa6cefe5f846779e6f430a074429f392eae02eb261a2b608559",
+          "nonempty_word_count": 484,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "6f92d77869634ab6d4e0db09b7df8f0ac93186824a6be13e7621158dab42cf4b",
           "source_footer_visible": true,
-          "text_sha256": "eab8081fe547baec3a470f486972bbc1178bfc81ea3ccd90d5ed26951065741c",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Sampling design and source relationships are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-3.png",
-          "nonempty_word_count": 670,
-          "observation": "Readable parameters, uncertainty, support distinctions and conditional published results.",
           "page": 3,
+          "image": "page-3.png",
+          "png_sha256": "573e1dff6b13e7975ae96ccc905206bdcbeec769d65c12ac04d5acabd33fddf8",
+          "text_sha256": "5eeda45407877633f1513b5fb8ae3f51156ef0103743fda1bcd9b1b73cb17099",
+          "nonempty_word_count": 670,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "3ebe92220a25d542272bb502dc7dbf8fcf7fcbcc7efcf8f63406934a6387525f",
           "source_footer_visible": true,
-          "text_sha256": "f49b9b4f9efb123a17800f91fd15a0c28779d241c16086b40896aee91493628c",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Parameter and support comparisons are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-4.png",
-          "nonempty_word_count": 560,
-          "observation": "Readable correspondence status and remaining original-data/validation limits.",
           "page": 4,
+          "image": "page-4.png",
+          "png_sha256": "34d437c89fd218095d84d866f817f8f86244fd2323ada2d24a9776f478bbe3a5",
+          "text_sha256": "56fac0300df022ef6afe79791e66f4882c1b972bfd2d2298906121938b13047f",
+          "nonempty_word_count": 556,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "6cfdd06b3c6ef32e24ad4c3eecfa303374c4c15c97f62a690cd5d2970ced0574",
           "source_footer_visible": true,
-          "text_sha256": "d9494363d4995dc86537f4056f0f4bca80c95ec676efa96b1dfa16c7f9c06c6e",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Historical source status and missing input description are readable."
         },
         {
-          "height_pt": 841.89,
-          "image": "page-5.png",
-          "nonempty_word_count": 161,
-          "observation": "Readable remaining source constraints, negative result and retained-evidence links; footer visible.",
           "page": 5,
+          "image": "page-5.png",
+          "png_sha256": "5849c80f230147e8cf9a9a4b36ebd03064feb2424059f2bc628002e1fe3f364a",
+          "text_sha256": "de415c09b918c6b59285227959e5c9fe6a3658467dad7d65d9f2a43942580eca",
+          "nonempty_word_count": 161,
+          "width_pt": 595.28,
+          "height_pt": 841.89,
           "physical_page_bounds_pass": true,
-          "png_sha256": "4b8f725798ae1dbe58f7e79fa89ae3a09a7203029fc57ad1dbfe57cf2c526c0d",
           "source_footer_visible": true,
-          "text_sha256": "72f57a905f4e6623647fe363995280fd684dabeb0a99e54d6016b924ac1af58a",
           "visual_status": "readable",
-          "width_pt": 595.28
+          "observation": "Scientific scope, evidence and limitations are readable."
         }
       ],
       "paper_id": "southern-sweden-sampling-design",
@@ -872,8 +875,11 @@
       "scope": "Machine font/text/page-bound checks and model inspection of all five pages; no human comprehension, accessibility, online availability or scientific acceptance claimed.",
       "source_hash_and_citation_year_on_page_one": true,
       "source_path_in_each_page_footer": true,
-      "source_revision": "31606e73a89ee00c5f35e3a0747e6d8dbba52da2",
-      "source_sha256": "0566598b6e94fd68e4f413dc40f01515bdf2f929bdbb07b96ffa1089ed199289"
+      "source_revision": "cff5cec68a6a0b5b957834c078786de993edb697",
+      "source_sha256": "51326b6f4c12b118a502133bf43f69e9576b4b01f34702b007201e9f00b105a2",
+      "fonts_native_log_sha256": "b6700fbb1cbe1c50cb083dd725211432f991f4d21bc469a9dc488c485f0daa7b",
+      "citation_annotation_count": 16,
+      "repository_citation_annotation_count": 11
     },
     {
       "all_fonts_embedded": true,

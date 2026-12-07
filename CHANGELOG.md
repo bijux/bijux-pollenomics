@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#837](https://github.com/bijux/bijux-pollenomics/pull/837) — Hellman source enquiry status
+
+Clarify the recorded enquiry status in both source accounts and their retained papers.
+
 ### [#836](https://github.com/bijux/bijux-pollenomics/pull/836) — Bounded atlas validation reads
 
 Limit bootstrap and chunk reads before checking their size budgets.

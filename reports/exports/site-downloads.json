@@ -33,20 +33,20 @@
       "source_sha256": "0e2b36ddda4eb639d618c7b1dda4e2ecd1cf049d6dcf0f0c96992a90ce89a051"
     },
     {
-      "bytes": 53385,
+      "bytes": 53249,
       "canonical_source": "reports/science/hellman-regional-validation-paper.md",
       "path": "reports/exports/papers/southern-sweden-regional-validation.pdf",
-      "sha256": "17252a4d5d07516dd26e35c05fd3c9a4a5a6c1f58cecb1310b9948987c5b459a",
+      "sha256": "8b795c38b990d6ad0b5fc2557b32d6b6ed108fbd03a70641e02ea5567497aff4",
       "site_uri": "assets/science/papers/southern-sweden-regional-validation.pdf",
-      "source_sha256": "2b6e1a6dc0c0701a02901007050341805c5d025307b6632531ddea255300ef16"
+      "source_sha256": "aa42f72867cb124d4ca4a4dcc28ccf64df25ebcb6230ea0c75bf9e1d472dd8dc"
     },
     {
-      "bytes": 49657,
+      "bytes": 49591,
       "canonical_source": "reports/science/hellman-sampling-design-paper.md",
       "path": "reports/exports/papers/southern-sweden-sampling-design.pdf",
-      "sha256": "27aee6a5c9b5971574fd01e6f288790dd7d78bf1e6a13f8beb6fd94d37e66d81",
+      "sha256": "dc11c74576d5a34b1a2b1305aabb8103922d4bca8a2869b5e6520b759a8e02c4",
       "site_uri": "assets/science/papers/southern-sweden-sampling-design.pdf",
-      "source_sha256": "0566598b6e94fd68e4f413dc40f01515bdf2f929bdbb07b96ffa1089ed199289"
+      "source_sha256": "51326b6f4c12b118a502133bf43f69e9576b4b01f34702b007201e9f00b105a2"
     },
     {
       "bytes": 47212,
@@ -95,8 +95,8 @@
     }
   ],
   "inputs": {
-    "reports/exports/papers/manifest.json": "5a30d10a2c8af325448faee929a2540065f48f1ed435321e79f2fa3e26f8ff64",
-    "reports/exports/papers/visual-review.json": "a19f105d415713acfac3c82fa0b21ab3220afa4bafd24c87330ecbd77ef942ad",
+    "reports/exports/papers/manifest.json": "f3bf70dd68aed78e527dbd16ffe454a170d62ddb23b7344c4166cd76435c969a",
+    "reports/exports/papers/visual-review.json": "0225f835d3c2376960641ef8f2537841e19ddfa5295d82dc52ff1e2072c75b34",
     "reports/science/paper-accounts.csv": "7eddabdca98385713acc11224abc2f5355567d44f9277da88a526dfedc622eb2"
   },
   "schema_version": "scientific-reader-downloads.v1",

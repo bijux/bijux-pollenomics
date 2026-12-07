@@ -126,3 +126,7 @@ roles; it does not establish missing evidence or assess every claim in the paper
 The Namibia account was re-exported to clarify the scope of the T1–T5 imagery
 dates. All ten pages were inspected; realized masks and per-site dates remain
 unavailable. This correction does not establish a Nordic validation result.
+
+The two Hellman accounts were re-exported to clarify the recorded source
+correspondence. All ten pages were inspected; original input packets and a
+matched independent validation remain unavailable.

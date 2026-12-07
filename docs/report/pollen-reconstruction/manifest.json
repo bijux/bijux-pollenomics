@@ -3386,8 +3386,8 @@
     },
     {
       "path": "reports/exports/papers/manifest.json",
-      "sha256": "5a30d10a2c8af325448faee929a2540065f48f1ed435321e79f2fa3e26f8ff64",
-      "bytes": 29436
+      "sha256": "f3bf70dd68aed78e527dbd16ffe454a170d62ddb23b7344c4166cd76435c969a",
+      "bytes": 29767
     },
     {
       "path": "reports/exports/papers/namibia-modern-pollen-vegetation-reference.pdf",
@@ -3406,13 +3406,13 @@
     },
     {
       "path": "reports/exports/papers/southern-sweden-regional-validation.pdf",
-      "sha256": "17252a4d5d07516dd26e35c05fd3c9a4a5a6c1f58cecb1310b9948987c5b459a",
-      "bytes": 53385
+      "sha256": "8b795c38b990d6ad0b5fc2557b32d6b6ed108fbd03a70641e02ea5567497aff4",
+      "bytes": 53249
     },
     {
       "path": "reports/exports/papers/southern-sweden-sampling-design.pdf",
-      "sha256": "27aee6a5c9b5971574fd01e6f288790dd7d78bf1e6a13f8beb6fd94d37e66d81",
-      "bytes": 49657
+      "sha256": "dc11c74576d5a34b1a2b1305aabb8103922d4bca8a2869b5e6520b759a8e02c4",
+      "bytes": 49591
     },
     {
       "path": "reports/exports/papers/southern-sweden-validation-synthesis.pdf",
@@ -3421,8 +3421,8 @@
     },
     {
       "path": "reports/exports/papers/visual-review.json",
-      "sha256": "a19f105d415713acfac3c82fa0b21ab3220afa4bafd24c87330ecbd77ef942ad",
-      "bytes": 54948
+      "sha256": "0225f835d3c2376960641ef8f2537841e19ddfa5295d82dc52ff1e2072c75b34",
+      "bytes": 55143
     },
     {
       "path": "reports/science/aadr-nordic-entities/decisions.csv",
