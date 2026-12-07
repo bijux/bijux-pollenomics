@@ -42,11 +42,6 @@ from .source_roles.development_executable_reader import (
     is_historical_executable_reader,
     validated_development_executable_reader,
 )
-from .source_roles.lra_cache_read_hit import (
-    HISTORICAL as LRA_CACHE_HISTORICAL,
-)
-from .source_roles.lra_cache_read_hit import SOURCE as LRA_CACHE_SOURCE
-from .source_roles.lra_cache_read_hit import validated_lra_cache_read_hit
 from .source_roles.documentation import (
     DOCUMENTED_SOURCE_STRINGS,
     _documented_source_matches,
@@ -59,6 +54,11 @@ from .source_roles.import_facades import (
     PUBLIC_IMPORT_FACADE_SOURCES,
     validated_import_facade_source,
 )
+from .source_roles.lra_cache_read_hit import (
+    HISTORICAL as LRA_CACHE_HISTORICAL,
+)
+from .source_roles.lra_cache_read_hit import SOURCE as LRA_CACHE_SOURCE
+from .source_roles.lra_cache_read_hit import validated_lra_cache_read_hit
 from .source_roles.native_reference_transport import (
     NATIVE_REFERENCE_TRANSPORT_SOURCES,
     validated_native_reference_transport_source,
