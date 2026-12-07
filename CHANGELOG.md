@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#851](https://github.com/bijux/bijux-pollenomics/pull/851) — Package metadata identities
+
+Bind the current host and compatibility package metadata in the reconstruction manifest.
+
 ### [#850](https://github.com/bijux/bijux-pollenomics/pull/850) — LRA reference identities
 
 Bind the current LRA reference documents and live oracle runner in the reconstruction manifest.
