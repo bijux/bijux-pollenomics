@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#842](https://github.com/bijux/bijux-pollenomics/pull/842) — LandClim study product receipts
+
+Validate retained study products against the authenticated predecessor receipt.
+
 ### [#841](https://github.com/bijux/bijux-pollenomics/pull/841) — Read-only LRA cache hits
 
 Reuse verified LRA cache products without creating a lock for warm reads.
