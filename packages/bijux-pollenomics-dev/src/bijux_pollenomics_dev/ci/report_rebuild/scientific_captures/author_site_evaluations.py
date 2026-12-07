@@ -33,6 +33,55 @@ from .spatial_source_exports import (
 
 CAPTURE = "data/method-certification/author-site-evaluation-source-capture/capture.json"
 CAPTURE_SHA256 = "76617093d6c0802273453bd9c4cdc68d2486e04baa146c4893ae7e441a090f7b"
+HOLDOUT_REPLAY_SOURCE = (
+    "docs/report/pollen-reconstruction/author-example-site-mean-holdout/replay.py"
+)
+HOLDOUT_REPLAY_SHA256 = (
+    "ebaa48cb85d3d130168f8ed603ebe48fe31ce957e07b9b4ca9ff140b234c780a"
+)
+HOLDOUT_REPLAY_CHANGES = (
+    (
+        b')\nFILES = {"REPORT.md", "report.json", "scores.csv", "predictions.csv"}',
+        b")\n# The original replay manifest bound this exact producer, even though its\n"
+        b"# current manifest role is maintained source rather than retained evidence.\n"
+        b'PRODUCER_SHA256 = "b351802269ba2a74f74845c549dc2f6e5650f235c596bdb859f9826e0d05f690"\n'
+        b'FILES = {"REPORT.md", "report.json", "scores.csv", "predictions.csv"}',
+    ),
+    (
+        b'    entries = [item for item in report["files"] if item["path"] == PRODUCER]\n'
+        b'    if len(entries) != 1 or _sha256(REPOSITORY / PRODUCER) != entries[0]["sha256"]:\n'
+        b"        raise ValueError(\n"
+        b'            "observed pollen producer differs from governed report manifest"\n'
+        b"        )",
+        b"    producer = REPOSITORY / PRODUCER\n"
+        b"    if (\n"
+        b'        report["maintained_paths"].count(PRODUCER) != 1\n'
+        b"        or producer.is_symlink()\n"
+        b"        or not producer.is_file()\n"
+        b"        or _sha256(producer) != PRODUCER_SHA256\n"
+        b"    ):\n"
+        b"        raise ValueError(\n"
+        b'            "observed pollen producer differs from frozen replay identity or maintained source role"\n'
+        b"        )",
+    ),
+)
+
+
+def holdout_replay_matches(historical: bytes, current: bytes) -> bool:
+    """Admit only the reviewed producer-identity repair to the captured controller."""
+    if (
+        len(historical) != 6003
+        or hashlib.sha256(historical).hexdigest() != HOLDOUT_REPLAY_SHA256
+    ):
+        return False
+    projected = historical
+    for before, after in HOLDOUT_REPLAY_CHANGES:
+        if projected.count(before) != 1:
+            return False
+        projected = projected.replace(before, after, 1)
+    return projected == current
+
+
 EXPECTED_MEMBERS = 2406
 EXECUTIONS = {
     "uncertainty": (
@@ -437,6 +486,7 @@ def validated_author_site_evaluation_captures(
         )
     historical_generated = 0
     spatial_export_role_applied = False
+    holdout_replay_correspondence = False
     consumed_correspondences: list[JsonObject] = []
     counting_correspondences: list[JsonObject] = []
     for raw in projection:
@@ -468,6 +518,19 @@ def validated_author_site_evaluation_captures(
                     ).get("sha256")
                     == row.get("sha256")
                 )
+                if name == HOLDOUT_REPLAY_SOURCE:
+                    historical = source_buffer.read_source(historical_member)
+                    if (
+                        current.stat().st_nlink != 1
+                        or row.get("bytes") != 6003
+                        or row.get("sha256") != HOLDOUT_REPLAY_SHA256
+                        or not holdout_replay_matches(historical, current.read_bytes())
+                    ):
+                        raise ReportRebuildError(
+                            "Author holdout replay correspondence differs"
+                        )
+                    holdout_replay_correspondence = True
+                    continue
                 if name in {
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py",
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/__init__.py",
@@ -621,7 +684,9 @@ def validated_author_site_evaluation_captures(
         "current_scientific_projection": 177,
         "ordinary_current_byte_exact_members": 177
         - len(consumed_correspondences)
-        - len(counting_correspondences),
+        - len(counting_correspondences)
+        - int(holdout_replay_correspondence),
+        "holdout_replay_identity_correspondence": holdout_replay_correspondence,
         "finite_counting_api_correspondences": counting_correspondences,
         "reviewed_unconsumed_source_deltas": consumed_correspondences,
         "current_saved_score_qualification": consumed_qualification,
@@ -634,5 +699,5 @@ def validated_author_site_evaluation_captures(
             sorted("docs/report/" + entry.path for entry in retained_entries)
         ),
         "observed_eight_paths_sha256": canonical_json_sha256(sorted(names)),
-        "scope": "Three actual prior-exposed English author Python evaluations with original private-source authority retained separately. This authenticates all eight saved products while admitting only the seven other qualified outputs; the profile owner and its exact six-private-table lawful-custody criterion remain unresolved. The declared projection is177 current members. Changed metrics and old497 spatial export sources require their two finite consumed-definition proofs and the retained177-group/425-disposition MAE/TV qualification; the separately listed counting API additions preserve their original whole bytes outside four new bindings and one capability, and all other current members remain byte-exact. The spatial export extension also retains its separately reviewed named import/export predicate. This does not establish whole-current source equality or Hellinger equivalence. One separately authenticated historical539 version identity spans three aliases without current ignored-file equality. The named holdout Markdown report preserves its exact authored bytes and current independently qualified managed footer; the historical whole report remains exact in the capture. This transports completed native products; it executes no R/model/optimizer and grants no ecological, Nordic, rights or human release acceptance.",
+        "scope": "Three actual prior-exposed English author Python evaluations with original private-source authority retained separately. This authenticates all eight saved products while admitting only the seven other qualified outputs; the profile owner and its exact six-private-table lawful-custody criterion remain unresolved. The declared projection is177 current members. Changed metrics and old497 spatial export sources require their two finite consumed-definition proofs and the retained177-group/425-disposition MAE/TV qualification; the separately listed counting API additions preserve their original whole bytes outside four new bindings and one capability. The holdout replay correspondence permits only its exact producer-identity preflight repair; all other current members remain byte-exact. The spatial export extension also retains its separately reviewed named import/export predicate. This does not establish whole-current source equality or Hellinger equivalence. One separately authenticated historical539 version identity spans three aliases without current ignored-file equality. The named holdout Markdown report preserves its exact authored bytes and current independently qualified managed footer; the historical whole report remains exact in the capture. This transports completed native products; it executes no R/model/optimizer and grants no ecological, Nordic, rights or human release acceptance.",
     }

@@ -187,3 +187,47 @@ def test_generated_reader_requires_an_ordinary_owned_file(
         path.symlink_to(FAMILY / "REPORT.md")
     with pytest.raises(ValueError, match="regular file"):
         replay._render_report(products)
+
+
+def test_maintained_producer_retains_frozen_identity(
+    replay: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+    import json
+
+    source = tmp_path / "source"
+    (source / "author").mkdir(parents=True)
+    (source / "reference").mkdir()
+    snapshot = b"frozen source snapshot"
+    (source / "snapshot-manifest.json").write_bytes(snapshot)
+    buffered = tmp_path / "buffered.json"
+    buffered.write_text(
+        json.dumps(
+            {"private_source_manifest_sha256": hashlib.sha256(snapshot).hexdigest()}
+        )
+    )
+    report = tmp_path / "report.json"
+    report.write_text(json.dumps({"files": [], "maintained_paths": [replay.PRODUCER]}))
+    producer = replay.REPOSITORY / replay.PRODUCER
+    producer.parent.mkdir(parents=True)
+    producer.write_bytes(b"frozen producer")
+    monkeypatch.setattr(replay, "BUFFERED_MANIFEST", buffered)
+    monkeypatch.setattr(replay, "REPORT_MANIFEST", report)
+    monkeypatch.setattr(
+        replay,
+        "PRODUCER_SHA256",
+        hashlib.sha256(b"frozen producer").hexdigest(),
+        raising=False,
+    )
+    replay._check_inputs(source)
+    (source / "snapshot-manifest.json").write_bytes(b"changed snapshot")
+    with pytest.raises(ValueError, match="private source manifest"):
+        replay._check_inputs(source)
+    (source / "snapshot-manifest.json").write_bytes(snapshot)
+    producer.write_bytes(b"changed producer")
+    with pytest.raises(ValueError, match="producer"):
+        replay._check_inputs(source)
+    producer.unlink()
+    producer.symlink_to(buffered)
+    with pytest.raises(ValueError, match="producer"):
+        replay._check_inputs(source)

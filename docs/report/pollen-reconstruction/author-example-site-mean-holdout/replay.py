@@ -38,6 +38,9 @@ PRODUCER = (
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
     "essd_reproduction/observed_pollen_baseline.py"
 )
+# The original replay manifest bound this exact producer, even though its
+# current manifest role is maintained source rather than retained evidence.
+PRODUCER_SHA256 = "b351802269ba2a74f74845c549dc2f6e5650f235c596bdb859f9826e0d05f690"
 FILES = {"REPORT.md", "report.json", "scores.csv", "predictions.csv"}
 
 
@@ -63,10 +66,15 @@ def _check_inputs(source: Path) -> None:
         raise ValueError("source root needs author/ and reference/")
 
     report = json.loads(REPORT_MANIFEST.read_text(encoding="utf-8"))
-    entries = [item for item in report["files"] if item["path"] == PRODUCER]
-    if len(entries) != 1 or _sha256(REPOSITORY / PRODUCER) != entries[0]["sha256"]:
+    producer = REPOSITORY / PRODUCER
+    if (
+        report["maintained_paths"].count(PRODUCER) != 1
+        or producer.is_symlink()
+        or not producer.is_file()
+        or _sha256(producer) != PRODUCER_SHA256
+    ):
         raise ValueError(
-            "observed pollen producer differs from governed report manifest"
+            "observed pollen producer differs from frozen replay identity or maintained source role"
         )
 
 

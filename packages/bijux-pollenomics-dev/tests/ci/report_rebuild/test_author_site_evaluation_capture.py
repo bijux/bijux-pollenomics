@@ -361,3 +361,73 @@ def test_only_the_qualified_managed_footer_projects_the_saved_report(
     assert author._current_managed_reader(tmp_path, name, historical, current) is (
         damage == "none"
     )
+
+
+def test_holdout_controller_correspondence_is_exact_and_capture_specific() -> None:
+    """Reject changes outside the one recorded holdout preflight repair."""
+    current = (
+        Path(__file__).resolve().parents[5] / author.HOLDOUT_REPLAY_SOURCE
+    ).read_bytes()
+    old = current
+    for before, after in author.HOLDOUT_REPLAY_CHANGES:
+        assert old.count(after) == 1
+        old = old.replace(after, before, 1)
+    assert author.holdout_replay_matches(old, current)
+    assert not author.holdout_replay_matches(old + b"\n", current)
+    assert not author.holdout_replay_matches(old, current + b"\n")
+    assert not author.holdout_replay_matches(
+        old, current.replace(b"not producer.is_file()", b"False")
+    )
+    assert not author.holdout_replay_matches(
+        old, current.replace(b"b3518022", b"03518022")
+    )
+
+
+@pytest.mark.parametrize("damage", [None, "historical", "current", "pin", "other"])
+def test_capture_gate_admits_only_the_reviewed_holdout_repair(
+    constructed: Fixture, monkeypatch: pytest.MonkeyPatch, damage: str | None
+) -> None:
+    """The real projection loop keeps captured source and unrelated bytes strict."""
+    root, tracked, owners, calls = constructed
+    live = (
+        Path(__file__).resolve().parents[5] / author.HOLDOUT_REPLAY_SOURCE
+    ).read_bytes()
+    historical = live
+    for before, after in author.HOLDOUT_REPLAY_CHANGES:
+        historical = historical.replace(after, before, 1)
+    path = root / author.CAPTURE
+    capture = json.loads(path.read_text())
+    row = capture["current_scientific_source_projection"][0]
+    old_name = row["path"]
+    lane = next(iter(author.EXECUTIONS))
+    old_member = f"executions/{lane}/first-party-inputs/{old_name}"
+    member = f"executions/{lane}/first-party-inputs/{author.HOLDOUT_REPLAY_SOURCE}"
+    row.update(
+        path=author.HOLDOUT_REPLAY_SOURCE,
+        bytes=len(historical),
+        sha256=author.HOLDOUT_REPLAY_SHA256,
+    )
+    source_row = next(item for item in capture["members"] if item["path"] == old_member)
+    source_row.update(
+        path=member, bytes=len(historical), sha256=author.HOLDOUT_REPLAY_SHA256
+    )
+    calls["payloads"][member] = historical + (b" " if damage == "historical" else b"")
+    target = root / author.HOLDOUT_REPLAY_SOURCE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(live + (b" " if damage == "current" else b""))
+    if damage == "pin":
+        row["sha256"] = source_row["sha256"] = "0" * 64
+    if damage == "other":
+        (root / capture["current_scientific_source_projection"][1]["path"]).write_bytes(
+            b"changed"
+        )
+    encoded = json.dumps(capture).encode()
+    path.write_bytes(encoded)
+    monkeypatch.setattr(author, "CAPTURE_SHA256", hashlib.sha256(encoded).hexdigest())
+    if damage is None:
+        _, facts = ADMIT(root, tracked, owners)
+        assert facts["holdout_replay_identity_correspondence"] is True
+        assert facts["ordinary_current_byte_exact_members"] == SOURCE_COUNT - 2
+    else:
+        with pytest.raises(ReportRebuildError):
+            ADMIT(root, tracked, owners)
