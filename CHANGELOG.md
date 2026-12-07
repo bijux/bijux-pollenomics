@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#846](https://github.com/bijux/bijux-pollenomics/pull/846) — LegacyAge source custody
+
+Bind the current LegacyAge source descriptors in the reconstruction manifest.
+
 ### [#845](https://github.com/bijux/bijux-pollenomics/pull/845) — Swedish pollen overlap provenance
 
 Refresh the current sequence-table identity through the Swedish overlap reader and source references.
