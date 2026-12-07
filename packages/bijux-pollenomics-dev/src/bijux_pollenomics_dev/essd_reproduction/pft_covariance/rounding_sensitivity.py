@@ -37,10 +37,10 @@ PINS = {
     str(
         source.SOURCE_RECEIPT
     ): "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e",
-    PREDECESSOR_RECEIPT: "eb4350724c176d0dbcb7e441f2d21489bdae1cfff7ebe3088eab27093f315677",
     REPORT: "692d3f384df5835f1836c5491291a971f1171b9bc68575acbb77f6ba38b5d3fe",
     REFUSALS: "c5bccd0e2fe939cb8300e52a1ea405fa7230f267d07b5d8254c2d38bc4b6f742",
 }
+PREDECESSOR_SHA256 = "eb4350724c176d0dbcb7e441f2d21489bdae1cfff7ebe3088eab27093f315677"
 THRESHOLDS = tuple(map(Fraction, ("0", "0.0005", "0.005", "0.05", "0.5")))
 
 
@@ -62,18 +62,23 @@ def _pins(repository: Path) -> dict[str, str]:
     }
 
 
-def _calculation_pins() -> dict[str, str]:
+def _calculation_pins(*, use_receipt_views: bool) -> dict[str, str]:
     pins = paired._calculation_pins()
     own = sys.modules[__name__]
     for name, module in (
         ("pft_crosswalk", source),
         ("pft_covariance.archive", archive),
         ("rounding_sensitivity", own),
-        ("landclim_receipt_predecessor", receipt),
     ):
         if module.__file__ is None:
             raise ValueError("Calculation source path unavailable")
         pins[name] = hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+    if use_receipt_views:
+        if receipt.__file__ is None:
+            raise ValueError("Receipt source path unavailable")
+        pins["landclim_receipt_predecessor"] = hashlib.sha256(
+            Path(receipt.__file__).read_bytes()
+        ).hexdigest()
     return pins
 
 
@@ -83,18 +88,22 @@ def _threshold_counts(rows: list[dict[str, Any]], epsilon: Fraction) -> dict[str
     return {"still_excluded": excluded, "not_excluded": len(rows) - excluded}
 
 
-def diagnostic(repository: Path) -> dict[str, Any]:
+def diagnostic(repository: Path, *, use_receipt_views: bool = False) -> dict[str, Any]:
     """Read pinned native SEs and reconcile them to existing Swedish refusals."""
+    if type(use_receipt_views) is not bool:
+        raise ValueError("Receipt view selection must be boolean")
     repository = repository.resolve()
     if _pins(repository) != PINS:
         raise ValueError("Retained input identity changed")
-    calculation_pins = _calculation_pins()
-    # The successor view shares one captured payload with the historical view.
-    views = receipt.capture_receipt_views(
-        repository / "data/landclim/raw", repository / PREDECESSOR_RECEIPT
-    )
-    if views.successor.receipt_sha256 != PINS[str(source.SOURCE_RECEIPT)]:
-        raise ValueError("Current archive receipt changed")
+    calculation_pins = _calculation_pins(use_receipt_views=use_receipt_views)
+    views = None
+    if use_receipt_views:
+        # Only the explicit shared-view route requires historical custody.
+        views = receipt.capture_receipt_views(
+            repository / "data/landclim/raw", repository / PREDECESSOR_RECEIPT
+        )
+        if views.successor.receipt_sha256 != PINS[str(source.SOURCE_RECEIPT)]:
+            raise ValueError("Current archive receipt changed")
     receipt_record = json.loads((repository / source.SOURCE_RECEIPT).read_bytes())
     datasets = [d for d in receipt_record["datasets"] if d["dataset_id"] == "937075"]
     assets = [
@@ -109,7 +118,12 @@ def diagnostic(repository: Path) -> dict[str, Any]:
         or assets[0]["sha256"] != PINS[str(source.ARCHIVE)]
     ):
         raise ValueError("Current archive receipt changed")
-    source._source_mapping(views.successor.asset(source.MAPPING.name))
+    mapping_bytes = (
+        views.successor.asset(source.MAPPING.name)
+        if views is not None
+        else (repository / source.MAPPING).read_bytes()
+    )
+    source._source_mapping(mapping_bytes)
     cells = load_cells(repository)
     with (repository / paired.DISPOSITIONS).open(
         newline="", encoding="utf-8"
@@ -140,7 +154,12 @@ def diagnostic(repository: Path) -> dict[str, Any]:
     assessed: list[dict[str, Any]] = []
     expected_deficits: dict[tuple[str, int], Fraction] = {}
     literals: dict[tuple[str, int], tuple[str, ...]] = {}
-    with zipfile.ZipFile(BytesIO(views.successor.asset(source.ARCHIVE.name))) as data:
+    archive_input = (
+        BytesIO(views.successor.asset(source.ARCHIVE.name))
+        if views is not None
+        else repository / source.ARCHIVE
+    )
+    with zipfile.ZipFile(archive_input) as data:
         members = source._members(data)
         header: list[str] | None = None
         for window in range(1, 26):
@@ -227,13 +246,30 @@ def diagnostic(repository: Path) -> dict[str, Any]:
         {"epsilon_pp": str(epsilon), **_threshold_counts(assessed, epsilon)}
         for epsilon in THRESHOLDS
     ]
-    if _pins(repository) != PINS or _calculation_pins() != calculation_pins:
+    if (
+        _pins(repository) != PINS
+        or _calculation_pins(use_receipt_views=use_receipt_views) != calculation_pins
+    ):
         raise ValueError("Input or calculation identity changed during analysis")
+    if (
+        views is not None
+        and hashlib.sha256((repository / PREDECESSOR_RECEIPT).read_bytes()).hexdigest()
+        != PREDECESSOR_SHA256
+    ):
+        raise ValueError("Historical receipt changed during analysis")
+    input_pins = {
+        **PINS,
+        **({PREDECESSOR_RECEIPT: PREDECESSOR_SHA256} if views is not None else {}),
+    }
     return {
         "schema_version": "swedish-landclim-se-envelope-sensitivity.v1",
         "scope": "Hypothetical uniform absolute ±epsilon on each recorded ET/ST/OL standard error, in percentage points, under a conditional constant total. This necessary triangle condition does not establish full covariance feasibility or infer provider rounding.",
         "source_attribution": "Fyfe et al. (2021), PANGAEA 937075, https://doi.org/10.1594/PANGAEA.937075, CC BY 4.0. Historical modeled estimates; no historical model rerun or field validation.",
-        "identity_scope": "The successor receipt and its eight assets are captured and checked together; the archive and mapping are read from that capture. Other inputs and direct calculation modules are checked before and after, without authenticating the loaded runtime. The historical producer pins an older receipt and was not replayed.",
+        "identity_scope": (
+            "The successor receipt and its eight assets are captured and checked together; the archive and mapping are read from that capture. Other inputs and direct calculation modules are checked before and after, without authenticating the loaded runtime. The historical producer pins an older receipt and was not replayed."
+            if views is not None
+            else "Input and calculation hashes are checked before and after; they do not bind each read to one open file or authenticate the loaded runtime. The historical producer pins an older receipt and was not replayed; this consumer independently checks the current receipt and archive."
+        ),
         "population": {
             "total": len(cells),
             "assessed": len(assessed),
@@ -246,7 +282,7 @@ def diagnostic(repository: Path) -> dict[str, Any]:
         "thresholds": thresholds,
         "assessed_rows": assessed,
         "unassessed_rows": unknown,
-        "input_sha256": PINS,
+        "input_sha256": input_pins,
         "calculation_sha256": calculation_pins,
     }
 
@@ -255,8 +291,19 @@ def main() -> None:
     """Print the source-pinned sensitivity as JSON without creating a file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True, type=Path)
+    parser.add_argument(
+        "--use-receipt-views",
+        action="store_true",
+        help="also authenticate the retained historical receipt and use the shared successor capture",
+    )
     args = parser.parse_args()
-    print(json.dumps(diagnostic(args.repository), indent=2, allow_nan=False))
+    print(
+        json.dumps(
+            diagnostic(args.repository, use_receipt_views=args.use_receipt_views),
+            indent=2,
+            allow_nan=False,
+        )
+    )
 
 
 if __name__ == "__main__":
