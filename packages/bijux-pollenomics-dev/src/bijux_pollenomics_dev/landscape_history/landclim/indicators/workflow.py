@@ -68,20 +68,21 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(flattened)
 
 
-def run(repository: Path, output: Path) -> Path:
+def run(repository: Path, output: Path, *, baseline: Path | None = None) -> Path:
     """Refuse changed baseline bytes and preserve all frozen cohorts and gaps."""
     repository, output = repository.resolve(), output.resolve()
     if not output.is_relative_to(repository / "artifacts"):
         raise ValueError("Repository artifacts destination required")
     if output.exists():
         raise ValueError("Output destination must be absent")
-    baseline_pin = _pin(repository / BASE_CSV, BASE_CSV)
+    baseline_path = (repository / BASE_CSV if baseline is None else baseline).resolve()
+    baseline_pin = _pin(baseline_path, str(baseline_path))
     if baseline_pin["sha256"] != BASE_SHA256:
         raise ValueError("Frozen baseline identity changed")
     pins = [_pin(repository / name, name) for name in (*SOURCE_PATHS, *BASE_PATHS)]
     source_pins = _source_pins()
     cells = load_cells(repository)
-    rows = derive_rows(cells, read_base_rows(repository / BASE_CSV))
+    rows = derive_rows(cells, read_base_rows(baseline_path))
     protocol = {
         "schema_version": "swedish-agricultural-indicators-protocol.v1",
         "evidence_role": "components_of_published_modeled_vegetation;not_independent_validation",
@@ -116,6 +117,7 @@ def run(repository: Path, output: Path) -> Path:
     if (
         pins != [_pin(repository / name, name) for name in (*SOURCE_PATHS, *BASE_PATHS)]
         or source_pins != _source_pins()
+        or baseline_pin != _pin(baseline_path, str(baseline_path))
     ):
         raise ValueError(
             "Consumed source or calculation bytes changed during execution"
@@ -149,5 +151,7 @@ def run(repository: Path, output: Path) -> Path:
             for name in ("protocol.json", "trajectories.json", "trajectories.csv")
         ],
     }
+    if baseline is not None:
+        summary["selected_baseline"] = baseline_pin
     _write_json(output / "summary.json", summary)
     return output
