@@ -12,19 +12,29 @@ import pytest
 from .support import means
 
 
-def test_workflow_preserves_deterministic_source_bound_outputs(tmp_path: Path) -> None:
+def test_workflow_preserves_deterministic_source_bound_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from bijux_pollenomics.reporting.modeled_context import contracts, metric_families
     from bijux_pollenomics.reporting.modeled_context.metric_families import (
         PANGAEA_METRIC_KEYS,
     )
     from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
         SOURCE,
-        SOURCE_PATHS,
         WINDOWS,
     )
-    from bijux_pollenomics_dev.landscape_history.landclim.workflow import run
+    from bijux_pollenomics_dev.landscape_history.landclim.workflow import (
+        STUDY_SOURCE_PATHS,
+        run,
+    )
 
-    for name in SOURCE_PATHS:
+    # This fixture tests aggregation with invented rows, not published provenance.
+    monkeypatch.setattr(
+        "bijux_pollenomics_dev.landscape_history.landclim.workflow.reconcile_published_cells",
+        lambda _root, _cells: None,
+    )
+
+    for name in STUDY_SOURCE_PATHS:
         p = tmp_path / name
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("synthetic-source-reference\n")
