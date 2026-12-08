@@ -484,6 +484,39 @@ libraries, wheel build flags or resistance to concurrent filesystem changes.
 The wheel is available from the [python-flint release on PyPI](https://pypi.org/project/python-flint/0.9.0/);
 it is not included in this repository.
 
+A separate [centered-disk interval witness](pollen-reconstruction/abborrtjarnen-kernel-comparison/disk-enclosure-result.json)
+uses the full 98 m receiver and the centered 98–100000 m land annulus. Its
+0.125 m transition subdivision bounds the ideal direct-GPM factor within
+**0.28746370685471653–0.28801085449875537** for Betula and
+**0.23657090546367946–0.23719174982449990** for Pinus sylvestris. The
+endpoints are rounded outward. The acceptance function increases, stays at
+one, then decreases; the bound treats these regions separately and does not
+apply a global monotonicity assumption. Its outer transition ends at
+100098 m displacement, unlike the source-style receiver-centered cutoff.
+
+The [separate protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/disk-enclosure-protocol.json)
+and [optional producer](pollen-reconstruction/abborrtjarnen-kernel-comparison/disk_enclosure.py)
+use the same attributed public LandClim parameters and pinned python-flint
+wheel described above. The usual reader authenticates the saved result and
+checks its exact expanded bounds, nesting and observed retained-factor
+correspondence without importing FLINT. This is a consistency check, not an
+independent proof of the Arb implementation or the production float result.
+To repeat the bounded calculation, use the same verified wheel and 120-second
+external supervisor with:
+
+```sh
+python3.12 -I -S -B \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/disk_enclosure.py \
+  --input-root . \
+  --wheel artifacts/a08-source-annulus-enclosure/python_flint-0.9.0-cp310-abi3-macosx_11_0_arm64.whl \
+  --flint-root artifacts/a08-source-annulus-enclosure/wheel-content \
+  --output artifacts/abb-disk-annulus-reproduced.json
+```
+
+The two interval witnesses use different receiver weighting and cutoff
+conventions. Their difference is not a geometry-only attribution, a complete
+error decomposition, a historical replay or field validation.
+
 An independent circle-overlap discretization places the disk's Betula value
 between approximately **33.291281% and 33.292069%** when its factor bounds are
 propagated in opposite directions. This bounds that geometric discretization,

@@ -37,6 +37,12 @@ ENCLOSURE_PROTOCOL_SHA = (
 ENCLOSURE_RESULT_SHA = (
     "a30b465ae28c726dcb4c53c33cf5153567bb421ba3959d0d17faa23d56f3b07f"
 )
+DISK_ENCLOSURE_PROTOCOL_SHA = (
+    "5aacef20d5980256fbf984d907f998ed436d82b6951239ceda8828d5f0324246"
+)
+DISK_ENCLOSURE_RESULT_SHA = (
+    "3cdda2a7dd41e9d63e5b555572229465fe75c50a535766577eb781b0a0f30029"
+)
 SOURCE_PRODUCT = "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product"
 N_INTERVALS = 200_000
 
@@ -232,6 +238,92 @@ def _source_style_enclosure(
     }
 
 
+def _centered_disk_enclosure(
+    protocol: dict[str, Any], rows: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Authenticate the independent ideal centered-disk interval witness."""
+    declared = _read_bound("disk-enclosure-protocol.json", DISK_ENCLOSURE_PROTOCOL_SHA)
+    evidence = _read_bound("disk-enclosure-result.json", DISK_ENCLOSURE_RESULT_SHA)
+    script = HERE / "disk_enclosure.py"
+    if (
+        declared["source_protocol_sha256"] != PROTOCOL_SHA
+        or declared["source_result_sha256"] != RESULT_SHA
+        or declared["source_limits_sha256"] != LIMITS_SHA
+        or declared["receiver_radius_m"] != 98
+        or declared["land_inner_radius_m"] != 98
+        or declared["land_outer_radius_m"] != 100000
+        or declared["breakpoints_m"] != [0, 196, 99902, 100098]
+        or declared["subdivisions_per_2m_bin"] != [1, 4, 16]
+        or declared["precision_bits"] != 192
+        or evidence["protocol_sha256"] != DISK_ENCLOSURE_PROTOCOL_SHA
+        or evidence["script_sha256"] != hashlib.sha256(script.read_bytes()).hexdigest()
+        or evidence["wheel_sha256"] != declared["wheel_sha256"]
+        or evidence["precision_bits"] != 192
+        or evidence["goal_met"] is not True
+        or evidence["scope"]
+        != "ideal binary64-input centered disk-annulus; not production rounding or fixed-receiver cutoff"
+        or set(evidence["cases"]) != set(protocol["taxa"])
+    ):
+        raise ValueError("Centered-disk enclosure identity or scope differs")
+    for key, value in declared["inputs"].items():
+        number = float(key)
+        if (
+            number.hex() != value["hex"]
+            or list(number.as_integer_ratio()) != value["ratio"]
+        ):
+            raise ValueError("Centered-disk binary input differs")
+    if (
+        [float(x) for x in ("0.024", "0.031")] != protocol["fall_speed_m_s"]
+        or float("0.12") != protocol["gpm_diffusion_coefficient"]
+        or float("0.25") != protocol["gpm_turbulence_parameter"]
+        or float("3.0") != protocol["wind_m_s"]
+    ):
+        raise ValueError("Centered-disk source parameters differ")
+    bounds = {}
+    for row in rows:
+        name = row["taxon"]
+        case = evidence["cases"][name]
+        if set(case) != {"1", "4", "16"}:
+            raise ValueError("Centered-disk subdivisions differ")
+        intervals = []
+        for division in ("1", "4", "16"):
+            item = case[division]
+            lower_ball = _ball(item["lower_ball"])
+            upper_ball = _ball(item["upper_ball"])
+            width_ball = _ball(item["width_upper_ball"])
+            lower, upper = lower_ball[0], upper_ball[1]
+            least_width = upper_ball[0] - lower_ball[1]
+            greatest_width = upper_ball[1] - lower_ball[0]
+            if (
+                not (Fraction(0) <= lower < upper <= Fraction(1))
+                or width_ball[1] < least_width
+                or width_ball[0] > greatest_width
+            ):
+                raise ValueError("Centered-disk bounds or width differ")
+            intervals.append((lower, upper))
+        runtime = Fraction.from_float(float(row["disk_factor"]))
+        if (
+            not (
+                intervals[0][0]
+                < intervals[1][0]
+                < intervals[2][0]
+                < intervals[2][1]
+                < intervals[1][1]
+                < intervals[0][1]
+            )
+            or case["16"]["width_goal_met"] is not True
+            or intervals[2][1] - intervals[2][0] > Fraction(1, 1000)
+            or not intervals[2][0] < runtime < intervals[2][1]
+        ):
+            raise ValueError("Centered-disk nesting or comparison differs")
+        bounds[name] = {"lower": str(intervals[2][0]), "upper": str(intervals[2][1])}
+    return {
+        "taxa": protocol["taxa"],
+        "geometry": "98 m receiver, centered 98–100000 m land annulus",
+        "factor_bounds": bounds,
+    }
+
+
 def verify(input_root: Path) -> dict[str, Any]:
     """Re-read the retained product and compare the two declared kernel channels."""
     protocol = _read_bound("protocol.json", PROTOCOL_SHA)
@@ -369,6 +461,7 @@ def verify(input_root: Path) -> dict[str, Any]:
     return {
         "taxa": protocol["taxa"],
         "source_style_quadrature": _source_style_enclosure(protocol, rows),
+        "centered_disk_quadrature": _centered_disk_enclosure(protocol, rows),
         "source_percent": _cover(counts, ppes, source_values),
         "disk_percent": _cover(counts, ppes, disk_values),
         "status": "partial; combined support and numerical limitations remain",
