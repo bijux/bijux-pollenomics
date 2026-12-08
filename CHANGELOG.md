@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#853](https://github.com/bijux/bijux-pollenomics/pull/853) — Held-out pollen prediction order
+
+Add a controlled predictor-order witness to the Abborrtjärnen pollen replay.
+
 ### [#852](https://github.com/bijux/bijux-pollenomics/pull/852) — Reviewer table export safeguards
 
 Refuse oversized table content and emitted horizontal overflow warnings during reviewer PDF export.
