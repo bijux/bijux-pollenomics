@@ -1,8 +1,8 @@
 """Artifact destination and frozen-source refusal behavior."""
 
-from pathlib import Path
 import hashlib
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -100,7 +100,7 @@ def test_selected_baseline_is_recorded_only_for_explicit_input(
     )
     monkeypatch.setattr(workflow, "SOURCE_PATHS", ())
     monkeypatch.setattr(workflow, "BASE_PATHS", ())
-    monkeypatch.setattr(workflow, "_source_pins", lambda: [])
+    monkeypatch.setattr(workflow, "_source_pins", list)
     monkeypatch.setattr(workflow, "load_cells", lambda _: ())
     monkeypatch.setattr(workflow, "read_base_rows", lambda _: [])
     monkeypatch.setattr(workflow, "derive_rows", lambda *_: [{"metrics": {}}])
