@@ -92,7 +92,10 @@ def test_rehashed_source_enclosure_mutation_is_refused(
         copied_reader.verify(INPUT_ROOT)
 
 
-def test_optional_producer_refuses_wrong_wheel_before_output(tmp_path: Path) -> None:
+@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
+def test_optional_producer_refuses_wrong_wheel_before_output(
+    tmp_path: Path, producer: str
+) -> None:
     root = tmp_path / "input"
     artifacts = root / "artifacts"
     artifacts.mkdir(parents=True)
@@ -104,7 +107,7 @@ def test_optional_producer_refuses_wrong_wheel_before_output(tmp_path: Path) -> 
         "-I",
         "-S",
         "-B",
-        str(HERE / "annulus_enclosure.py"),
+        str(HERE / producer),
         "--input-root",
         str(root),
         "--wheel",
@@ -125,7 +128,10 @@ def test_optional_producer_refuses_wrong_wheel_before_output(tmp_path: Path) -> 
     assert not output.exists()
 
 
-def test_optional_producer_refuses_symlink_output_parent(tmp_path: Path) -> None:
+@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
+def test_optional_producer_refuses_symlink_output_parent(
+    tmp_path: Path, producer: str
+) -> None:
     root = tmp_path / "input"
     artifacts = root / "artifacts"
     artifacts.mkdir(parents=True)
@@ -139,7 +145,7 @@ def test_optional_producer_refuses_symlink_output_parent(tmp_path: Path) -> None
         "-I",
         "-S",
         "-B",
-        str(HERE / "annulus_enclosure.py"),
+        str(HERE / producer),
         "--input-root",
         str(root),
         "--wheel",
@@ -155,3 +161,40 @@ def test_optional_producer_refuses_symlink_output_parent(tmp_path: Path) -> None
     assert result.returncode != 0
     assert "parent.is_dir() and not parent.is_symlink()" in result.stderr
     assert not (external / "result.json").exists()
+
+
+def test_centered_disk_enclosure_is_consumed(copied_reader: ModuleType) -> None:
+    result = copied_reader.verify(INPUT_ROOT)
+    assert result["centered_disk_quadrature"]["taxa"] == ["Betula", "Pinus sylvestris"]
+    assert (
+        result["centered_disk_quadrature"]["geometry"]
+        == "98 m receiver, centered 98–100000 m land annulus"
+    )
+
+
+@pytest.mark.parametrize("mutation", ["wide", "swapped_taxa", "non_nested"])
+def test_rehashed_disk_enclosure_mutation_is_refused(
+    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    path = copied_reader.HERE / "disk-enclosure-result.json"
+    result = json.loads(path.read_bytes())
+    cases = result["cases"]
+    if mutation == "wide":
+        cases["Betula"]["16"]["lower_ball"] = "[0.28746370685471653 +/- 0.001]"
+        cases["Betula"]["16"]["width_upper_ball"] = (
+            "[0.00154714764403884 +/- 0.00000000000000001]"
+        )
+    elif mutation == "swapped_taxa":
+        cases["Betula"], cases["Pinus sylvestris"] = (
+            cases["Pinus sylvestris"],
+            cases["Betula"],
+        )
+    else:
+        cases["Betula"]["16"] = dict(cases["Betula"]["4"])
+    raw = json.dumps(result).encode()
+    path.write_bytes(raw)
+    monkeypatch.setattr(
+        copied_reader, "DISK_ENCLOSURE_RESULT_SHA", hashlib.sha256(raw).hexdigest()
+    )
+    with pytest.raises(ValueError, match="Centered-disk"):
+        copied_reader.verify(INPUT_ROOT)

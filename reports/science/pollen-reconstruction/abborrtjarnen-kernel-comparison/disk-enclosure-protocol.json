@@ -1,0 +1,78 @@
+{
+  "acceptance": "normalized overlap(receiver,outer,d) minus overlap(receiver,inner,d); piecewise monotone only",
+  "acceptance_rule": "both finest factor-width upper bounds <=0.001 and three subdivisions strictly nested, else unresolved",
+  "base": "0373c56ddd17f5af9fcfc3f5325d16c85e395d58",
+  "breakpoints_m": [
+    0,
+    196,
+    99902,
+    100098
+  ],
+  "endpoint_values": [
+    0,
+    1,
+    1,
+    0
+  ],
+  "file_size_cap_bytes": 1048576,
+  "flint_version": "0.9.0",
+  "input_semantics": "exact real rational values of recorded binary64 inputs; does not enclose production float rounding",
+  "inputs": {
+    "0.024": {
+      "hex": "0x1.89374bc6a7efap-6",
+      "ratio": [
+        3458764513820541,
+        144115188075855872
+      ]
+    },
+    "0.031": {
+      "hex": "0x1.fbe76c8b43958p-6",
+      "ratio": [
+        1116892707587883,
+        36028797018963968
+      ]
+    },
+    "0.12": {
+      "hex": "0x1.eb851eb851eb8p-4",
+      "ratio": [
+        1080863910568919,
+        9007199254740992
+      ]
+    },
+    "0.25": {
+      "hex": "0x1.0000000000000p-2",
+      "ratio": [
+        1,
+        4
+      ]
+    },
+    "3.0": {
+      "hex": "0x1.8000000000000p+1",
+      "ratio": [
+        3,
+        1
+      ]
+    }
+  },
+  "integral": "endpoint lower/upper monotone Stieltjes sums on transitions plus bounded flat mass S(196)-S(99902); no nonzero tail past 100098",
+  "land_inner_radius_m": 98,
+  "land_outer_radius_m": 100000,
+  "limitations": "ideal exact-input real arithmetic conditional on unaudited wheel/build/dynamic linkage; no production float error certificate, disk-to-source complete decomposition, rights or scientific acceptance",
+  "memory": "no hard RAM/swap cap; record observed usage if available",
+  "overlap": "independent outward Arb circle sector-minus-triangle identity; normalize by pi*R^2, reject indeterminate or disjoint bounds, no float clamp",
+  "precision_bits": 192,
+  "receiver_radius_m": 98,
+  "scope": "centered finite land annulus, uniform receiving disk; not source-style receiver-centered cutoff",
+  "source_limits_sha256": "1f7fdc5ab003598143146e09ab50c83940d3f0ef8095f3e39bb9a87c73117c28",
+  "source_protocol_sha256": "b71dd106ff5381adeb57eef87bbd8617da1262626c845e379d5b0afe70dbdf66",
+  "source_result_sha256": "fb31cd8d686af97d070daa4e5e15b511b9c4fede1a034cedebd1145f1aef613b",
+  "subdivisions_per_2m_bin": [
+    1,
+    4,
+    16
+  ],
+  "survival": "exp(-(4*f)/(t*u*sqrt(pi)*D)*d^(t/2))",
+  "transitions": "A increases on (0,196); A=1 on [196,99902]; A decreases on (99902,100098); A=0 afterward",
+  "wall_timeout_seconds": 120,
+  "wheel_sha256": "025fd4e77f2cbbf40f63b9cd7571aad3803deb57aecd72e7c397480fe84921a0"
+}
