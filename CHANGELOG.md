@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#856](https://github.com/bijux/bijux-pollenomics/pull/856) — ABB source curve correspondence
+
+Compare LOESS and direct GPM values through the conditional Abborrtjärnen reader.
+
 ### [#855](https://github.com/bijux/bijux-pollenomics/pull/855) — ABB centered-disk quadrature
 
 Bound the conditional centered-disk integral in the existing kernel comparison.
