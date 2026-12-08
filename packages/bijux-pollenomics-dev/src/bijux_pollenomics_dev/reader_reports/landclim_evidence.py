@@ -219,7 +219,14 @@ def verify_evidence(
     }
 
 
-def write_evidence(repository: Path, output: Path) -> dict[str, Any]:
+def write_evidence(
+    repository: Path,
+    output: Path,
+    *,
+    study: Path | None = None,
+    figures: Path | None = None,
+    indicators: Path | None = None,
+) -> dict[str, Any]:
     """Export one verified supplemental packet beside the canonical paper PDF."""
     root = Path(repository).resolve()
     expected_module = (
@@ -231,13 +238,23 @@ def write_evidence(repository: Path, output: Path) -> dict[str, Any]:
         or Path(__file__).resolve() != expected_module.resolve()
     ):
         raise ValueError("LandClim verifier does not belong to this checkout")
-    study = root / "reports/science/swedish-landscape-history"
+    canonical = root / "reports/science/swedish-landscape-history"
+    if any(value is not None for value in (study, figures, indicators)) and not all(
+        value is not None for value in (study, figures, indicators)
+    ):
+        raise ValueError("all LandClim evidence directories must be supplied together")
+    study = canonical if study is None else Path(study)
+    figures = canonical / "figures" if figures is None else Path(figures)
+    indicators = (
+        canonical / "agricultural-indicators"
+        if indicators is None
+        else Path(indicators)
+    )
     sources = {
-        "source-token-cells.csv": study / "paired-source-cells.csv",
+        "source-token-cells.csv": canonical / "paired-source-cells.csv",
         "trajectories.csv": study / "trajectories.csv",
-        "recent-trajectories.svg": study / "figures/recent-trajectories.svg",
-        "component-trajectories.csv": study
-        / "agricultural-indicators/trajectories.csv",
+        "recent-trajectories.svg": figures / "recent-trajectories.svg",
+        "component-trajectories.csv": indicators / "trajectories.csv",
     }
     if any(path.is_symlink() or not path.is_file() for path in sources.values()):
         raise ValueError("LandClim supplemental source missing or unsafe")
