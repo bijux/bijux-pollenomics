@@ -6,6 +6,12 @@ Markdown reports remain the editorial authority. Conversion preserves their
 text, tables, citations and the declared flowchart grammar; it refuses
 unsupported markup instead of dropping it.
 
+Tables use conservative measured height limits because a table row cannot
+split across pages. A long cell or heading may be refused even if a particular
+layout could fit it; shorten or split the source table and export again. The
+export also refuses horizontal overfull-box warnings emitted by XeLaTeX. These
+checks do not establish that every possible clipping case is detected.
+
 Install the developer package's `reports` extra, or use the repository's
 locked development environment. External prerequisites are `latexmk`,
 XeLaTeX and Graphviz `dot`, with the static STIX Two Text OpenType files

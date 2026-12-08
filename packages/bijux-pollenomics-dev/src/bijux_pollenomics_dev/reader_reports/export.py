@@ -143,6 +143,28 @@ def _versions(root: Path) -> dict[str, str]:
     return versions
 
 
+def _validate_compiler_log(path: Path) -> None:
+    """Reject emitted horizontal overflow and logs lacking a completion marker."""
+    completion = b"Output written on report.xdv"
+    overflow = b"Overfull \\hbox"
+    carry = b""
+    completed = False
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise ExportError("XeLaTeX did not produce a regular compiler log")
+        with path.open("rb") as stream:
+            while block := stream.read(65536):
+                chunk = carry + block
+                if overflow in chunk:
+                    raise ExportError("XeLaTeX reported an overfull horizontal box")
+                completed = completed or completion in chunk
+                carry = chunk[-(max(len(completion), len(overflow)) - 1) :]
+    except OSError as error:
+        raise ExportError("XeLaTeX compiler log is unreadable") from error
+    if not completed:
+        raise ExportError("XeLaTeX compiler log is incomplete")
+
+
 def _compile_paper(
     root: Path,
     paper: Paper,
@@ -198,6 +220,7 @@ def _compile_paper(
         timeout=180,
         log_prefix=directory / "latexmk",
     )
+    _validate_compiler_log(directory / "report.log")
     pdf = directory / "report.pdf"
     if not pdf.is_file() or pdf.stat().st_size == 0:
         raise ExportError(f"latexmk succeeded without PDF: {paper.paper_id}")

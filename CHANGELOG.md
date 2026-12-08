@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#852](https://github.com/bijux/bijux-pollenomics/pull/852) — Reviewer table export safeguards
+
+Refuse oversized table content and emitted horizontal overflow warnings during reviewer PDF export.
+
 ### [#851](https://github.com/bijux/bijux-pollenomics/pull/851) — Package metadata identities
 
 Bind the current host and compatibility package metadata in the reconstruction manifest.
