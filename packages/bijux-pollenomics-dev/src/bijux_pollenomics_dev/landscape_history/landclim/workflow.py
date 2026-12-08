@@ -23,15 +23,22 @@ from .classification import (
     classify_means,
 )
 from .inputs import SOURCE_PATHS, WINDOWS, CellWindow, load_cells
+from .source_correspondence import (
+    PREDECESSOR_RECEIPT,
+    SOURCE_MODULES,
+    reconcile_published_cells,
+)
 
 CALCULATION_FILES = (
     "__init__.py",
     "__main__.py",
     "classification.py",
     "inputs.py",
+    "source_correspondence.py",
     "aggregation.py",
     "workflow.py",
 )
+STUDY_SOURCE_PATHS = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
 
 
 def _pin(path: Path, label: str) -> dict[str, Any]:
@@ -50,14 +57,14 @@ def _source_pins() -> list[dict[str, Any]]:
         for name in CALCULATION_FILES
     ]
     dependencies = []
-    for module in (contracts, metric_families):
+    for module in (contracts, metric_families, *SOURCE_MODULES):
         location = module.__file__
         if location is None:
             raise ValueError("Calculation dependency has no source-file identity")
         dependencies.append(
             _pin(
                 Path(location),
-                f"packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/{module.__name__.rsplit('.', 1)[-1]}.py",
+                f"packages/bijux-pollenomics/src/{module.__name__.replace('.', '/')}.py",
             )
         )
     return own + dependencies
@@ -71,6 +78,13 @@ def _protocol() -> dict[str, Any]:
     return {
         "schema_version": "swedish-landscape-history-protocol.v1",
         "source_dataset": "10.1594/PANGAEA.937075",
+        "published_source_correspondence": (
+            "All selected grid/windows, coordinates, quality and 47 paired values "
+            "are checked against the exact predecessor-bridged published inventory. "
+            "The bridge requires its named predecessor and successor asset sets. "
+            "Calculation pins identify selected source files, not all transitive "
+            "dependencies or runtime libraries; this is not historical model replay."
+        ),
         "evidence_role": "derived_published_model;not_independent_vegetation_validation",
         "selection": "26governed Swedish-center cells x25published windows; whole cells assigned by center, not Swedish land intersections",
         "units": "percentage_cover",
@@ -164,9 +178,10 @@ def run(repository: Path, output: Path) -> Path:
         raise ValueError("Repository artifacts destination required")
     if output.exists():
         raise ValueError("Output destination must be absent")
-    pins = [_pin(repository / name, name) for name in SOURCE_PATHS]
+    pins = [_pin(repository / name, name) for name in STUDY_SOURCE_PATHS]
     source_pins = _source_pins()
     cells = load_cells(repository)
+    reconcile_published_cells(repository, cells)
     rows = aggregate(cells)
     protocol = _protocol()
     output.mkdir(parents=True)
@@ -182,7 +197,7 @@ def run(repository: Path, output: Path) -> Path:
     _write_cells(output / "cells.csv", cells)
     _write_trajectories(output / "trajectories.csv", rows)
     if (
-        pins != [_pin(repository / name, name) for name in SOURCE_PATHS]
+        pins != [_pin(repository / name, name) for name in STUDY_SOURCE_PATHS]
         or source_pins != _source_pins()
     ):
         raise ValueError(

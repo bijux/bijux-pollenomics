@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#860](https://github.com/bijux/bijux-pollenomics/pull/860) — LandClim study source correspondence
+
+Check Swedish study cells against the published inventory and quality workbook.
+
 ### [#859](https://github.com/bijux/bijux-pollenomics/pull/859) — LandClim reviewer source tokens
 
 Allow the reviewer export to check regenerated source-token evidence.
