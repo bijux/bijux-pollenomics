@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#854](https://github.com/bijux/bijux-pollenomics/pull/854) — ABB source-annulus quadrature
+
+Bound the conditional source-style distance quadrature in the existing kernel comparison.
+
 ### [#853](https://github.com/bijux/bijux-pollenomics/pull/853) — Held-out pollen prediction order
 
 Add a controlled predictor-order witness to the Abborrtjärnen pollen replay.
