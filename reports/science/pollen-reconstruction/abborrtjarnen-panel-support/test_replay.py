@@ -143,3 +143,143 @@ def test_changed_public_parameter_is_refused(copied_reader: ModuleType) -> None:
     five["parameters"][1]["fallspeed_m_s"] = 0.1
     with pytest.raises(ValueError, match="Literal parameter value differs"):
         copied_reader._check_parameters(INPUT_ROOT, two, five)
+
+
+def test_ordered_replay_seals_each_fold_before_scoring(
+    copied_reader: ModuleType, tmp_path: Path
+) -> None:
+    destination = tmp_path / "ordered"
+    result = copied_reader.verify(INPUT_ROOT, ordered_output=destination)
+    assert result["heldout_scores"] == 105
+    seals = sorted(destination.glob("fold-*.json"))
+    assert (destination / "seal-manifest.json").is_file()
+    assert len(seals) == 105
+    assert all("target_counts" not in json.loads(p.read_bytes()) for p in seals)
+
+
+def test_altered_seal_refuses_before_target_resolution(
+    copied_reader: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seal = tmp_path / "fold.json"
+    original = Path.read_bytes
+    calls: list[str] = []
+
+    def altered(path: Path) -> bytes:
+        body = original(path)
+        return body + b" " if path == seal else body
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="Sealed prediction changed"):
+        copied_reader._sealed_prediction(
+            seal,
+            {"target": 1, "forward": [0.25, 0.75]},
+            lambda: calls.append("target") or [1, 2],
+        )
+    assert calls == []
+
+
+def test_target_change_does_not_change_train_only_seal(
+    copied_reader: ModuleType, tmp_path: Path
+) -> None:
+    payload = {"target": 1, "training_ids": [2], "forward": [0.25, 0.75]}
+    first, first_target = copied_reader._sealed_prediction(
+        tmp_path / "first.json", payload, lambda: [1, 2]
+    )
+    second, second_target = copied_reader._sealed_prediction(
+        tmp_path / "second.json", payload, lambda: [9, 2]
+    )
+    assert first == second
+    assert first_target != second_target
+    assert (tmp_path / "first.json").read_bytes() == (
+        tmp_path / "second.json"
+    ).read_bytes()
+
+
+def test_ordered_replay_refuses_rehashed_target_in_training(
+    copied_reader: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = copied_reader.HERE / "heldout-predictions.json"
+    predictions = json.loads(path.read_text())
+    predictions["folds"][0]["train"] = [predictions["folds"][0]["target"]]
+    raw = json.dumps(predictions).encode()
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    monkeypatch.setattr(copied_reader, "HELDOUT_PREDICTIONS_SHA", digest)
+    output = tmp_path / "ordered-leak"
+    with pytest.raises(ValueError, match="held-out fold membership differs"):
+        copied_reader.verify(INPUT_ROOT, ordered_output=output)
+    assert list(output.iterdir()) == []
+
+
+def test_ordered_output_refuses_parent_alias(
+    copied_reader: ModuleType, tmp_path: Path
+) -> None:
+    alias = tmp_path / "alias"
+    alias.symlink_to(tmp_path, target_is_directory=True)
+    with pytest.raises(ValueError, match="parent must be an existing real directory"):
+        copied_reader.verify(INPUT_ROOT, ordered_output=alias / "ordered")
+    assert not (tmp_path / "ordered").exists()
+
+
+def test_wrong_matching_seal_refuses_without_reading_target(
+    copied_reader: ModuleType, tmp_path: Path
+) -> None:
+    path = tmp_path / "fold.json"
+    path.write_text('{"target": 1}')
+    called: list[str] = []
+    with pytest.raises(ValueError, match="identity differs"):
+        copied_reader._resolve_sealed_target(
+            path,
+            hashlib.sha256(path.read_bytes()).hexdigest(),
+            {"target": 2},
+            lambda: called.append("target") or [1, 2],
+        )
+    assert called == []
+
+
+def test_all_folds_are_sealed_before_score_packet_opens(
+    copied_reader: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = tmp_path / "ordered"
+    original = copied_reader._read_bound
+    opened: list[str] = []
+
+    def checked(name: str, expected: str) -> Any:
+        if name == "heldout-scores.json":
+            assert len(list(output.glob("fold-*.json"))) == 105
+            assert (output / "seal-manifest.json").is_file()
+            opened.append(name)
+        return original(name, expected)
+
+    monkeypatch.setattr(copied_reader, "_read_bound", checked)
+    result = copied_reader.verify(INPUT_ROOT, ordered_output=output)
+    assert result["heldout_scores"] == 105
+    assert opened
+
+
+def test_replaced_fold_after_write_refuses_before_any_target_access(
+    copied_reader: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = tmp_path / "ordered"
+    original_seal = copied_reader._sealed_prediction
+    original_resolve = copied_reader._resolve_sealed_target
+    target_reads: list[str] = []
+
+    def replace_after_write(path: Path, payload: dict[str, Any], resolve: Any) -> Any:
+        value = original_seal(path, payload, resolve)
+        if path.name == "fold-000.json":
+            path.write_bytes(path.read_bytes() + b" ")
+        return value
+
+    def watch_resolver(path: Path, digest: str, expected: Any, resolve: Any) -> Any:
+        def watch_target() -> Any:
+            target_reads.append("target")
+            return resolve()
+
+        return original_resolve(path, digest, expected, watch_target)
+
+    monkeypatch.setattr(copied_reader, "_sealed_prediction", replace_after_write)
+    monkeypatch.setattr(copied_reader, "_resolve_sealed_target", watch_resolver)
+    with pytest.raises(ValueError, match="Sealed prediction changed"):
+        copied_reader.verify(INPUT_ROOT, ordered_output=output)
+    assert target_reads == []

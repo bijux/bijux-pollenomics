@@ -9,6 +9,7 @@ from decimal import Decimal, localcontext
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -136,17 +137,77 @@ def _refusal(request: dict[str, Any], root: Path, expected: str) -> None:
     raise ValueError("Host accepted a rejected source selection")
 
 
+def _predict_training(
+    counts: list[int], coefficients: list[float], productivity: list[float]
+) -> tuple[list[float], list[float], list[float]]:
+    """Predict from training counts only; no target observation is an argument."""
+    cover = (
+        reveals_cover(counts, productivity, coefficients, round_digits=None) / 100
+    ).tolist()
+    forward = checked_two_taxon_forward(
+        cover, [0.0, 0.0], [coefficients], [1.0], productivity
+    ).pollen_fraction.tolist()
+    direct = [value / sum(counts) for value in counts]
+    return cover, forward, direct
+
+
+def _sealed_prediction(
+    destination: Path, payload: dict[str, Any], resolve_target: Any
+) -> tuple[dict[str, Any], list[int]]:
+    """Close and reauthenticate one train-only prediction before resolving its target.
+
+    The trusted extractor has already opened the previously exposed native source.
+    This boundary governs the predictor interface, not arbitrary filesystem access.
+    """
+    raw = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    digest = hashlib.sha256(raw).hexdigest()
+    with destination.open("xb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    sealed = destination.read_bytes()
+    if hashlib.sha256(sealed).hexdigest() != digest:
+        raise ValueError("Sealed prediction changed before target access")
+    value = json.loads(sealed)
+    if value != payload:
+        raise ValueError("Sealed prediction identity differs")
+    return value, resolve_target()
+
+
+def _resolve_sealed_target(
+    destination: Path,
+    expected_digest: str,
+    expected: dict[str, Any],
+    resolve_target: Any,
+) -> tuple[dict[str, Any], list[int]]:
+    """Authenticate the matching frozen record before invoking target access."""
+    raw = destination.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_digest:
+        raise ValueError("Sealed prediction changed before target access")
+    sealed = json.loads(raw)
+    if any(sealed.get(key) != value for key, value in expected.items()):
+        raise ValueError("Sealed prediction identity differs")
+    return sealed, resolve_target()
+
+
 def _heldout_check(
     windows: dict[int, list[dict[str, Any]]],
     edges: list[int],
     factors: dict[str, Decimal],
     ppes: dict[str, Decimal],
     saved_loo: list[dict[str, Any]],
+    ordered_output: Path | None = None,
 ) -> dict[str, Any]:
     """Recheck exposed ABB folds without calling their tie vegetation validation."""
     protocol = _read_bound("heldout-protocol.json", HELDOUT_PROTOCOL_SHA)
     predictions = _read_bound("heldout-predictions.json", HELDOUT_PREDICTIONS_SHA)
-    scores = _read_bound("heldout-scores.json", HELDOUT_SCORES_SHA)
+    scores = (
+        _read_bound("heldout-scores.json", HELDOUT_SCORES_SHA)
+        if ordered_output is None
+        else None
+    )
     names = ["Betula", "Pinus sylvestris"]
     if (
         protocol["panel"] != names
@@ -158,48 +219,151 @@ def _heldout_check(
         or protocol["chronology"] != 11516
         or protocol["tolerance"] != 1e-12
         or predictions["protocol_sha256"] != HELDOUT_PROTOCOL_SHA
-        or scores["predictions_sha256"] != HELDOUT_PREDICTIONS_SHA
+        or (
+            scores is not None
+            and scores["predictions_sha256"] != HELDOUT_PREDICTIONS_SHA
+        )
     ):
         raise ValueError("ABB held-out protocol or identities differ")
     predicted_rows = predictions["folds"]
-    score_rows = scores["folds"]
-    if len(predicted_rows) != 105 or len(score_rows) != 105:
+    score_rows = scores["folds"] if scores is not None else None
+    if len(predicted_rows) != 105 or (
+        score_rows is not None and len(score_rows) != 105
+    ):
         raise ValueError("ABB held-out case count differs")
     refusals = [item for item in saved_loo if "status" in item]
-    if predictions["refusals"] != refusals or scores["refusals"] != refusals:
+    if predictions["refusals"] != refusals or (
+        scores is not None and scores["refusals"] != refusals
+    ):
         raise ValueError("ABB held-out singleton refusal differs")
     coefficients = [float(factors[name]) for name in names]
     productivity = [float(ppes[name]) for name in names]
     position = 0
     max_gap = 0.0
+    seal_digests: list[str] = []
+    if ordered_output is not None:
+        for index, rows in windows.items():
+            if len(rows) < 2:
+                continue
+            for target in rows:
+                kept = [row for row in rows if row["sample_id"] != target["sample_id"]]
+                expected = predicted_rows[len(seal_digests)]
+                counts = [sum(row["counts"][name] for row in kept) for name in names]
+                ids = [row["sample_id"] for row in kept]
+                if (
+                    expected["window"] != [edges[index], edges[index + 1]]
+                    or expected["train"] != ids
+                    or expected["target"] != target["sample_id"]
+                    or expected["train_counts"] != counts
+                    or target["sample_id"] in ids
+                ):
+                    raise ValueError("ABB held-out fold membership differs")
+                cover, forward, direct = _predict_training(
+                    counts, coefficients, productivity
+                )
+                payload = {
+                    "protocol_sha256": HELDOUT_PROTOCOL_SHA,
+                    "source_sha256": protocol["source_sha256"],
+                    "replay_sha256": hashlib.sha256(
+                        Path(__file__).read_bytes()
+                    ).hexdigest(),
+                    "target": target["sample_id"],
+                    "window": expected["window"],
+                    "training_ids": ids,
+                    "training_counts": [
+                        [row["counts"][name] for name in names] for row in kept
+                    ],
+                    "taxa": names,
+                    "deposition": coefficients,
+                    "ppe": productivity,
+                    "reveals": cover,
+                    "forward": forward,
+                    "direct": direct,
+                }
+                path = ordered_output / f"fold-{len(seal_digests):03d}.json"
+                _sealed_prediction(path, payload, lambda: [])
+                seal_digests.append(
+                    hashlib.sha256(
+                        json.dumps(
+                            payload,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        ).encode()
+                    ).hexdigest()
+                )
+        if len(seal_digests) != 105:
+            raise ValueError("Ordered prediction population differs")
+        manifest = {
+            "protocol_sha256": HELDOUT_PROTOCOL_SHA,
+            "source_sha256": protocol["source_sha256"],
+            "replay_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "fold_sha256": seal_digests,
+        }
+        _sealed_prediction(ordered_output / "seal-manifest.json", manifest, lambda: [])
+        manifest_digest = hashlib.sha256(
+            json.dumps(
+                manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode()
+        ).hexdigest()
+        scores = _read_bound("heldout-scores.json", HELDOUT_SCORES_SHA)
+        if (
+            scores["predictions_sha256"] != HELDOUT_PREDICTIONS_SHA
+            or scores["refusals"] != refusals
+            or len(scores["folds"]) != 105
+        ):
+            raise ValueError("ABB held-out scoring identities differ")
+        score_rows = scores["folds"]
     for index, rows in windows.items():
         if len(rows) < 2:
             continue
         for target in rows:
             kept = [row for row in rows if row["sample_id"] != target["sample_id"]]
             counts = [sum(row["counts"][name] for row in kept) for name in names]
-            observed = [target["counts"][name] for name in names]
             expected = predicted_rows[position]
-            scored = score_rows[position]
             if (
                 expected["window"] != [edges[index], edges[index + 1]]
                 or expected["train"] != [row["sample_id"] for row in kept]
                 or expected["target"] != target["sample_id"]
                 or expected["train_counts"] != counts
-                or scored["window"] != expected["window"]
+            ):
+                raise ValueError("ABB held-out fold membership differs")
+            if ordered_output is None:
+                cover, forward, direct = _predict_training(
+                    counts, coefficients, productivity
+                )
+            if ordered_output is not None:
+                manifest_raw = (ordered_output / "seal-manifest.json").read_bytes()
+                if hashlib.sha256(manifest_raw).hexdigest() != manifest_digest:
+                    raise ValueError("Sealed manifest changed before target access")
+                sealed, observed = _resolve_sealed_target(
+                    ordered_output / f"fold-{position:03d}.json",
+                    seal_digests[position],
+                    {
+                        "target": target["sample_id"],
+                        "training_ids": [row["sample_id"] for row in kept],
+                        "taxa": names,
+                        "deposition": coefficients,
+                        "ppe": productivity,
+                    },
+                    lambda: [target["counts"][name] for name in names],
+                )
+                cover, forward, direct = (
+                    sealed["reveals"],
+                    sealed["forward"],
+                    sealed["direct"],
+                )
+            else:
+                observed = [target["counts"][name] for name in names]
+            assert score_rows is not None
+            scored = score_rows[position]
+            if (
+                scored["window"] != expected["window"]
                 or scored["train"] != expected["train"]
                 or scored["target"] != expected["target"]
                 or scored["observed_counts"] != observed
             ):
-                raise ValueError("ABB held-out fold membership differs")
-            cover = (
-                reveals_cover(counts, productivity, coefficients, round_digits=None)
-                / 100
-            ).tolist()
-            forward = checked_two_taxon_forward(
-                cover, [0.0, 0.0], [coefficients], [1.0], productivity
-            ).pollen_fraction.tolist()
-            direct = [value / sum(counts) for value in counts]
+                raise ValueError("ABB held-out observation differs")
             gap = max(abs(a - b) for a, b in zip(forward, direct, strict=True))
             if (
                 gap > 1e-12
@@ -277,8 +441,32 @@ def _heldout_check(
     }
 
 
-def verify(input_root: Path) -> dict[str, Any]:
+def verify(input_root: Path, *, ordered_output: Path | None = None) -> dict[str, Any]:
     """Re-read native records and both products; reject omitted or invented data."""
+    if ordered_output is not None:
+        artifact_root = input_root / "artifacts"
+        if artifact_root.is_symlink():
+            raise ValueError("Artifacts root cannot be a symlink")
+        root = artifact_root.resolve(strict=True)
+        destination = ordered_output.absolute()
+        if (
+            ".." in destination.parts
+            or not destination.is_relative_to(root)
+            or destination == root
+        ):
+            raise ValueError(
+                "Ordered output must be under the input artifacts directory"
+            )
+        parent = root
+        for part in destination.relative_to(root).parts[:-1]:
+            parent = parent / part
+            if parent.is_symlink() or not parent.is_dir():
+                raise ValueError(
+                    "Ordered output parent must be an existing real directory"
+                )
+        if destination.is_symlink():
+            raise ValueError("Ordered output cannot be a symlink")
+        ordered_output = destination
     protocol = _read_bound("protocol.json", PROTOCOL_SHA)
     expected = _read_bound("summary.json", SUMMARY_SHA)
     saved_windows = _read_bound("windows.json", WINDOWS_SHA)
@@ -519,7 +707,14 @@ def verify(input_root: Path) -> dict[str, Any]:
         != "conditional literal-panel comparison; not chronology uncertainty, full vegetation or field accuracy"
     ):
         raise ValueError("Panel comparison summary differs")
-    heldout = _heldout_check(windows, edges, factors_two, ppes, saved_loo)
+    replay_identity = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    if ordered_output is not None:
+        ordered_output.mkdir()
+    heldout = _heldout_check(
+        windows, edges, factors_two, ppes, saved_loo, ordered_output
+    )
+    if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != replay_identity:
+        raise ValueError("Replay source changed during ordered execution")
     return {
         "source_owners": len(source_samples),
         "occupied_windows": sum(bool(rows) for rows in windows.values()),
@@ -540,8 +735,13 @@ def verify(input_root: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-root", type=Path, required=True)
+    parser.add_argument("--ordered-output", type=Path)
     args = parser.parse_args()
-    print(json.dumps(verify(args.input_root), sort_keys=True))
+    print(
+        json.dumps(
+            verify(args.input_root, ordered_output=args.ordered_output), sort_keys=True
+        )
+    )
 
 
 if __name__ == "__main__":
