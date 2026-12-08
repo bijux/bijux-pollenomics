@@ -1,0 +1,67 @@
+{
+  "b1": {
+    "direct": {
+      "exact_percent": [
+        "166723618372459444193360396111536160/5013880450140050340061422536136011",
+        "334664426641545589812781857502064940/5013880450140050340061422536136011"
+      ],
+      "rounded_percent": [
+        33.252,
+        66.748
+      ],
+      "unrounded_percent": [
+        33.25241198517257,
+        66.74758801482743
+      ]
+    },
+    "loess": {
+      "exact_percent": [
+        "64086896429417370937362207946905200/1927460082040341135984217788052703",
+        "128659111774616742661059570858365100/1927460082040341135984217788052703"
+      ],
+      "rounded_percent": [
+        33.249,
+        66.751
+      ],
+      "unrounded_percent": [
+        33.24940268624253,
+        66.75059731375747
+      ]
+    }
+  },
+  "protocol_sha256": "3ecdcb1fadaf048c39614dd19cadc84cedf78d75111b55703d9dc3b4583e74d0",
+  "rows": [
+    {
+      "direct_factor_hex": "0x1.2494cf1ce52cfp-2",
+      "factor_delta": 0.00012869275594384888,
+      "first_array_shape": [
+        51
+      ],
+      "loess_factor_hex": "0x1.247312b02ee47p-2",
+      "predict_calls": 144,
+      "tail_scalar_hex": [
+        "0x1.8800000000000p+7",
+        "0x1.86a0000000000p+16"
+      ],
+      "trace_sha256": "42f84bcbaee48ba674d15c487b686f5a4a7ebeb50e359b8f8c0e056d2a729b3e"
+    },
+    {
+      "direct_factor_hex": "0x1.e0c8d2731a35ap-3",
+      "factor_delta": 0.00013755077203667088,
+      "first_array_shape": [
+        51
+      ],
+      "loess_factor_hex": "0x1.e080b4b290193p-3",
+      "predict_calls": 144,
+      "tail_scalar_hex": [
+        "0x1.8800000000000p+7",
+        "0x1.86a0000000000p+16"
+      ],
+      "trace_sha256": "42f84bcbaee48ba674d15c487b686f5a4a7ebeb50e359b8f8c0e056d2a729b3e"
+    }
+  ],
+  "scope": "exposed ABB conditional fixed source-style discrete geometry; no production unrounded result, global interpolation error or disk equivalence",
+  "script_sha256": "0c1aa0b6f8f4c28ce78457470bb13b3c57ac48e3502778af4f16bb8e1526f2c2",
+  "wrong_axis_changed": true,
+  "wrong_ppe_changed": true
+}

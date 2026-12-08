@@ -1,0 +1,44 @@
+{
+  "b1": "independent Fraction.from_float on runtime binary64 factors and PPE, counts exact; compare unrounded engine diagnostic <=1e-12 percentage points",
+  "base": "05ae702e9343888fecd4d015360cef82fab256aa",
+  "base_semantics": "historical accepted checkout when this protocol was frozen; no future HEAD equality required",
+  "bounded_output_bytes": 1048576,
+  "counts": [
+    578,
+    1131
+  ],
+  "distance_control": "instrument and compare all predictor calls including array shapes/order and 196m and 100000m scalars; preserve abs(diff), same source routine",
+  "fall_speed_binary_hex": [
+    "0x1.89374bc6a7efap-6",
+    "0x1.fbe76c8b43958p-6"
+  ],
+  "frozen_files": {
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py": "19a8005c128520af9e830ad0c30178aa6fae5932b2c02468fa5547a5bbdfb326",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/loess.py": "3c631b0c5877801b477c6bfec32773b7f60b5058946f5ff56aebf51de2a8ecf4",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/rounding.py": "d4370f315599b5a87f8c87fbed1a89b0bac4f324dbd687a4d36e5d6cbe39e231",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py": "bb0b59ab4e91612a671d66b67c7b3e071dcc6b39c37b0d351e18efafac866b60",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional_inputs.py": "4bd26cd11e4bf4c6a74a6e6889ea0ab4fe6d70fd3768a2261029ecfb3fd04fcb",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/reconstruction.csv": "e62d634cb0cfac84851bb930a66b26d0ff50397124710250cc98a4487019d589",
+    "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/request.json": "ea08b5e75b7e87f04dff258c6b89323436fe29738d0ed81453324b7a16692b8e",
+    "reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/protocol.json": "b71dd106ff5381adeb57eef87bbd8617da1262626c845e379d5b0afe70dbdf66",
+    "reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/result.json": "fb31cd8d686af97d070daa4e5e15b511b9c4fede1a034cedebd1145f1aef613b"
+  },
+  "geometry": "48 receivers r=2..96m, 2m annuli, 196m lake, pi*96^2 denominator, fixed-receiver 100000m cutoff",
+  "limits": "previously exposed source; no independent measured vegetation, historical reproduction, physical acceptance, rights determination or full error decomposition",
+  "max_wall_seconds": 120,
+  "memory": "not hard capped; report posthoc if available",
+  "ppe_binary_hex": [
+    "0x1.46c8b43958106p+2",
+    "0x1.83b645a1cac08p+2"
+  ],
+  "rounding": "independent nearest-even exact rational 0.001 pp only where proven away from half-step by more than measured binary difference; compare engine rounded outputs and LOESS source CSV; no general rounding claim",
+  "runtime": "CPython 3.12.16; NumPy 2.5.3; macOS arm64; no writes beyond bounded output",
+  "runtime_limitations": "Selected source file pins only; transitive host/engine, Python, NumPy and native runtime closure are not fully authenticated. Imports must resolve inside the requested checkout.",
+  "scope": "identical source-style discrete receiver annuli, LOESS predictor vs direct GPM predictor; no disk decomposition or independent physical claim",
+  "source_manifest_sha256": "2d454425f8758d3d1b29f4066eae706f6315907b2653eac2a2427a7b050b8b12",
+  "taxa": [
+    "Betula",
+    "Pinus sylvestris"
+  ],
+  "wrong_cases": "swapped taxon axis, changed PPE and mutated predictor-distance trace; reject/compare expected distinct results"
+}

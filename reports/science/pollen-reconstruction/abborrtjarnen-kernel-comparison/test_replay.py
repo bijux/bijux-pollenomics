@@ -198,3 +198,58 @@ def test_rehashed_disk_enclosure_mutation_is_refused(
     )
     with pytest.raises(ValueError, match="Centered-disk"):
         copied_reader.verify(INPUT_ROOT)
+
+
+def test_loess_b1_correspondence_is_consumed(copied_reader: ModuleType) -> None:
+    result = copied_reader.verify(INPUT_ROOT)
+    assert result["loess_b1_correspondence"]["taxa"] == ["Betula", "Pinus sylvestris"]
+    assert result["loess_b1_correspondence"]["predict_calls"] == 144
+
+
+@pytest.mark.parametrize("mutation", ["factor", "axis", "trace", "rounding"])
+def test_rehashed_loess_b1_mutation_is_refused(
+    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    path = copied_reader.HERE / "loess-b1-result.json"
+    result = json.loads(path.read_bytes())
+    if mutation == "factor":
+        result["rows"][0]["loess_factor_hex"] = (0.5).hex()
+    elif mutation == "axis":
+        result["rows"].reverse()
+    elif mutation == "trace":
+        result["rows"][0]["predict_calls"] = 143
+    else:
+        result["b1"]["loess"]["rounded_percent"][0] += 0.001
+    raw = json.dumps(result).encode()
+    path.write_bytes(raw)
+    monkeypatch.setattr(
+        copied_reader, "LOESS_B1_RESULT_SHA", hashlib.sha256(raw).hexdigest()
+    )
+    with pytest.raises(ValueError, match="Curve substitution|Scalar cover"):
+        copied_reader.verify(INPUT_ROOT)
+
+
+def test_loess_producer_refuses_symlink_output_parent(tmp_path: Path) -> None:
+    root = tmp_path / "input"
+    artifacts = root / "artifacts"
+    artifacts.mkdir(parents=True)
+    external = tmp_path / "external"
+    external.mkdir()
+    (artifacts / "alias").symlink_to(external, target_is_directory=True)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            str(HERE / "loess_b1_control.py"),
+            "--input-root",
+            str(root),
+            "--output",
+            str(artifacts / "alias" / "result.json"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "parent.is_dir() and not parent.is_symlink()" in result.stderr
+    assert not (external / "result.json").exists()

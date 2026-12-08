@@ -571,6 +571,16 @@ are checked through the host reader and physical consumers by:
 python -B reports/science/pollen-reconstruction/abborrtjarnen-physical-sensitivity/replay.py --input-root .
 ```
 
+The [curve-substitution control](pollen-reconstruction/abborrtjarnen-kernel-comparison/loess-b1-result.json) compares the fitted LOESS and direct neutral-GPM curves at the same calls in the existing source annulus routine. For this exposed ABB panel, all 144 calls per taxon have the same distance trace. The source-style 96 m normalization and 100 km fixed-receiver cutoff are retained. The source curve gives rounded Betula/Pinus cover of 33.249%/66.751%; substituting direct GPM gives 33.252%/66.748%. Independent rational arithmetic checks the binary64 factors and PPE values against the unrounded scalar diagnostic and verifies that these particular values are away from rounding ties. The direct unrounded result is a diagnostic, not a stored production output.
+
+The [protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/loess-b1-protocol.json) and [control](pollen-reconstruction/abborrtjarnen-kernel-comparison/loess_b1_control.py) pin selected source files and record the runtime; transitive Python, NumPy and native dependencies are not fully authenticated. Imports are checked for their checkout location after loading. Run the control with the specified CPython and NumPy versions and an absent destination under `artifacts/`:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/loess_b1_control.py --input-root . --output artifacts/abb-loess-b1-result.json
+```
+
+This comparison uses the same source helper for both curves. It is not a global interpolation error bound, a disk-geometry equivalence, a new unexposed case, or independent vegetation validation. The retained LandClim parameter attribution and the distinct source-use limits above still apply.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

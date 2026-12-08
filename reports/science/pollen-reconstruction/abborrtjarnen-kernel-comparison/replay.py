@@ -43,6 +43,10 @@ DISK_ENCLOSURE_PROTOCOL_SHA = (
 DISK_ENCLOSURE_RESULT_SHA = (
     "3cdda2a7dd41e9d63e5b555572229465fe75c50a535766577eb781b0a0f30029"
 )
+LOESS_B1_PROTOCOL_SHA = (
+    "3ecdcb1fadaf048c39614dd19cadc84cedf78d75111b55703d9dc3b4583e74d0"
+)
+LOESS_B1_RESULT_SHA = "2223bb957e70cc126d52f54f95f2f75b51e20bae4150ff979cb79cfa990eb1da"
 SOURCE_PRODUCT = "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product"
 N_INTERVALS = 200_000
 
@@ -324,6 +328,86 @@ def _centered_disk_enclosure(
     }
 
 
+def _loess_b1_correspondence(
+    protocol: dict[str, Any], rows: list[dict[str, Any]], input_root: Path
+) -> dict[str, Any]:
+    """Consume the bound same-helper curve substitution and scalar witness."""
+    declared = _read_bound("loess-b1-protocol.json", LOESS_B1_PROTOCOL_SHA)
+    evidence = _read_bound("loess-b1-result.json", LOESS_B1_RESULT_SHA)
+    script = HERE / "loess_b1_control.py"
+    if (
+        evidence["protocol_sha256"] != LOESS_B1_PROTOCOL_SHA
+        or hashlib.sha256(script.read_bytes()).hexdigest() != evidence["script_sha256"]
+        or declared["taxa"] != protocol["taxa"]
+        or declared["counts"] != protocol["counts"]
+        or declared["ppe_binary_hex"] != [float(v).hex() for v in protocol["ppe"]]
+        or declared["fall_speed_binary_hex"]
+        != [float(v).hex() for v in protocol["fall_speed_m_s"]]
+        or len(evidence["rows"]) != len(rows)
+        or not evidence["wrong_axis_changed"]
+        or not evidence["wrong_ppe_changed"]
+    ):
+        raise ValueError("Curve substitution lineage or panel differs")
+    for name, digest in declared["frozen_files"].items():
+        if hashlib.sha256((input_root / name).read_bytes()).hexdigest() != digest:
+            raise ValueError("Curve substitution source identity differs")
+    factors = {"loess": [], "direct": []}
+    for observed, original in zip(evidence["rows"], rows, strict=True):
+        source = float.fromhex(observed["loess_factor_hex"])
+        direct = float.fromhex(observed["direct_factor_hex"])
+        if (
+            abs(source - original["source_lake_loess"]) > 1e-13
+            or abs(direct - original["source_lake_direct_gpm"]) > 1e-13
+            or observed["factor_delta"] != direct - source
+            or observed["predict_calls"] != 144
+            or observed["first_array_shape"] != [51]
+            or observed["tail_scalar_hex"] != [float(196).hex(), float(100000).hex()]
+            or observed["trace_sha256"]
+            != "42f84bcbaee48ba674d15c487b686f5a4a7ebeb50e359b8f8c0e056d2a729b3e"
+        ):
+            raise ValueError("Curve substitution factor or trace differs")
+        factors["loess"].append(source)
+        factors["direct"].append(direct)
+    for label, values in factors.items():
+        weights = [
+            Fraction(n) / (Fraction.from_float(q) * Fraction.from_float(k))
+            for n, q, k in zip(
+                declared["counts"], map(float, protocol["ppe"]), values, strict=True
+            )
+        ]
+        exact = [100 * w / sum(weights) for w in weights]
+        witness = evidence["b1"][label]
+        for value, represented, unrounded, rounded in zip(
+            exact,
+            witness["exact_percent"],
+            witness["unrounded_percent"],
+            witness["rounded_percent"],
+            strict=True,
+        ):
+            error = abs(Fraction.from_float(float(unrounded)) - value)
+            scaled = value * 1000
+            tie = (
+                abs(scaled - scaled.numerator // scaled.denominator - Fraction(1, 2))
+                / 1000
+            )
+            if (
+                Fraction(represented) != value
+                or error > Fraction(1, 10**12)
+                or tie <= error
+                or Fraction(str(rounded)) != Fraction(round(scaled), 1000)
+            ):
+                raise ValueError("Scalar cover or rounding witness differs")
+    with (input_root / SOURCE_PRODUCT / "numerical/reconstruction.csv").open(
+        newline=""
+    ) as stream:
+        saved = list(csv.DictReader(stream))
+    if len(saved) != 1 or evidence["b1"]["loess"]["rounded_percent"] != [
+        float(saved[0][name + ".mean"]) for name in declared["taxa"]
+    ]:
+        raise ValueError("Scalar cover product differs")
+    return {"taxa": declared["taxa"], "predict_calls": 144, "b1": evidence["b1"]}
+
+
 def verify(input_root: Path) -> dict[str, Any]:
     """Re-read the retained product and compare the two declared kernel channels."""
     protocol = _read_bound("protocol.json", PROTOCOL_SHA)
@@ -462,6 +546,7 @@ def verify(input_root: Path) -> dict[str, Any]:
         "taxa": protocol["taxa"],
         "source_style_quadrature": _source_style_enclosure(protocol, rows),
         "centered_disk_quadrature": _centered_disk_enclosure(protocol, rows),
+        "loess_b1_correspondence": _loess_b1_correspondence(protocol, rows, input_root),
         "source_percent": _cover(counts, ppes, source_values),
         "disk_percent": _cover(counts, ppes, disk_values),
         "status": "partial; combined support and numerical limitations remain",
