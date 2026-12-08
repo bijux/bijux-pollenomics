@@ -360,6 +360,25 @@ complete checkout with the host and LRA packages installed, run:
 python -B reports/science/pollen-reconstruction/abborrtjarnen-panel-support/replay.py --input-root .
 ```
 
+To witness the current replay's predictor boundary on these exposed cases,
+pass an absent directory under `artifacts/` with `--ordered-output`. The
+replay supplies each predictor only its training counts and fixed parameters,
+closes 105 prediction records and a digest manifest, then opens the retained
+score packet and checks each matching record before resolving that fold's
+target. For example:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-panel-support/replay.py \
+  --input-root . --ordered-output artifacts/abb-pollen-order-check
+```
+
+The trusted extractor has already read the previously exposed native source,
+and the same process retains ordinary filesystem access. This witnesses the
+current predictor interface and execution order; it does not establish that
+the historical run or all participants lacked access to target observations,
+nor does it provide tamper-proof storage. The records contain training counts
+and remain subject to the source-use conditions.
+
 These are conditional panel and selection comparisons, not source age
 intervals, calibrated chronology uncertainty, complete vegetation cover or
 measured accuracy. Basin, parameter and source-use qualification remain
