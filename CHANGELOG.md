@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#859](https://github.com/bijux/bijux-pollenomics/pull/859) — LandClim reviewer source tokens
+
+Allow the reviewer export to check regenerated source-token evidence.
+
 ### [#858](https://github.com/bijux/bijux-pollenomics/pull/858) — LandClim indicator baseline input
 
 Allow the indicator producer to consume a verified regenerated baseline.
