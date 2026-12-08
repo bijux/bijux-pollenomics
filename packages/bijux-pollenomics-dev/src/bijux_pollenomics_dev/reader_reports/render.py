@@ -273,6 +273,42 @@ class ReportRenderer:
             r"\setlength{\tabcolsep}{3pt}",
             r"\renewcommand{\arraystretch}{1.22}",
         ]
+        # A longtable cannot split a row. Measure using the actual font and
+        # column width before typesetting; keep generous room for the first
+        # heading, repeated header, row padding, and longtable rules.
+        result.append(r"\begingroup\def\href#1#2{#2}%")
+        if heading is not None:
+            kind, content = heading.strip().split("{", 1)
+            if kind not in {r"\section*", r"\subsection*"} or not content.endswith("}"):
+                raise RenderError("table heading is not a supported section")
+            font = r"\Large\bfseries" if kind == r"\section*" else r"\large\bfseries"
+            result.append(
+                r"\setbox0=\vbox{\hsize=\linewidth\raggedright"
+                + font
+                + r"\noindent\strut "
+                + content[:-1]
+                + r"\par}%"
+            )
+            result.append(
+                r"\ifdim\dimexpr\ht0+\dp0\relax>.1\textheight"
+                r"\errmessage{Table row exceeds safe page height}\fi"
+            )
+        for row_index, cells in enumerate(rows):
+            for cell in cells:
+                body = r"\textbf{" + cell + "}" if row_index == 0 else cell
+                result.append(
+                    r"\setbox0=\vbox{\hsize="
+                    + width
+                    + r"\raggedright\noindent\strut "
+                    + body
+                    + r"\par}%"
+                )
+                limit = ".1" if row_index == 0 else ".55"
+                result.append(
+                    r"\ifdim\dimexpr\ht0+\dp0\relax>" + limit + r"\textheight"
+                    r"\errmessage{Table row exceeds safe page height}\fi"
+                )
+        result.append(r"\endgroup")
         result.append(r"\begin{longtable}{" + spec + "}")
         if heading is not None:
             result.append(
