@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#857](https://github.com/bijux/bijux-pollenomics/pull/857) — LandClim reviewer evidence inputs
+
+Allow the reviewer export to check separately generated LandClim evidence against retained identities.
+
 ### [#856](https://github.com/bijux/bijux-pollenomics/pull/856) — ABB source curve correspondence
 
 Compare LOESS and direct GPM values through the conditional Abborrtjärnen reader.
