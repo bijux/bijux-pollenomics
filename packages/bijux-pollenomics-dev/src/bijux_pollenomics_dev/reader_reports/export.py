@@ -254,11 +254,25 @@ def export_reports(
     source_date_epoch: str | None = None,
     include_landclim_evidence: bool = False,
     include_marquer_evidence: bool = False,
+    landclim_study: Path | None = None,
+    landclim_figures: Path | None = None,
+    landclim_indicators: Path | None = None,
 ) -> Path:
     """Render inventoried reports into exclusive artifacts with source receipts."""
     root = repository_root(repository)
     if include_landclim_evidence and paper_id != "landclim-regional-reconstruction":
         raise ExportError("LandClim evidence requires its matching paper")
+    if any(
+        value is not None
+        for value in (landclim_study, landclim_figures, landclim_indicators)
+    ) and (
+        not include_landclim_evidence
+        or not all(
+            value is not None
+            for value in (landclim_study, landclim_figures, landclim_indicators)
+        )
+    ):
+        raise ExportError("all LandClim evidence directories require its supplement")
     if include_marquer_evidence and not include_landclim_evidence:
         raise ExportError("Marquer evidence requires the LandClim supplement")
     inventory, inventory_hash, papers = load_inventory(root, inventory_value)
@@ -374,7 +388,13 @@ def export_reports(
             write_evidence,
         )
 
-        evidence = write_evidence(root, output / "landclim-evidence")
+        evidence = write_evidence(
+            root,
+            output / "landclim-evidence",
+            study=landclim_study,
+            figures=landclim_figures,
+            indicators=landclim_indicators,
+        )
         if evidence["verifier_sha256"] != supplement_verifier_sha256:
             raise ExportError("LandClim evidence verifier changed during export")
         receipt["landclim_reviewer_evidence"] = evidence

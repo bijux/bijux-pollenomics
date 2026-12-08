@@ -145,3 +145,94 @@ def test_missing_support_cannot_be_filled_or_hidden(
     monkeypatch.setattr(evidence, "FIGURE_SHA", hashlib.sha256(hidden).hexdigest())
     with pytest.raises(ValueError, match="hides the fixed-support gap"):
         verify_evidence(cells, trajectories, hidden, components)
+
+
+def test_supplement_reads_explicit_study_outputs_and_refuses_changed_bytes(
+    tmp_path: Path,
+) -> None:
+    """Rebuilt data reach the packet only when they match the retained identities."""
+    sources = inputs()
+    study = tmp_path / "study"
+    figures = tmp_path / "figures"
+    indicators = tmp_path / "indicators"
+    for directory in (study, figures, indicators):
+        directory.mkdir()
+    (study / "trajectories.csv").write_bytes(sources[1])
+    (figures / "recent-trajectories.svg").write_bytes(sources[2])
+    (indicators / "trajectories.csv").write_bytes(sources[3])
+    packet = tmp_path / "packet"
+    evidence.write_evidence(
+        ROOT, packet, study=study, figures=figures, indicators=indicators
+    )
+    assert (packet / "trajectories.csv").read_bytes() == sources[1]
+    assert (packet / "recent-trajectories.svg").read_bytes() == sources[2]
+    assert (packet / "component-trajectories.csv").read_bytes() == sources[3]
+    for index, path in enumerate(
+        (
+            study / "trajectories.csv",
+            figures / "recent-trajectories.svg",
+            indicators / "trajectories.csv",
+        ),
+        start=1,
+    ):
+        original = path.read_bytes()
+        path.write_bytes(original + b"changed")
+        refused = tmp_path / f"refused-{index}"
+        with pytest.raises(ValueError, match="input identity differs"):
+            evidence.write_evidence(
+                ROOT, refused, study=study, figures=figures, indicators=indicators
+            )
+        assert not refused.exists()
+        path.write_bytes(original)
+
+
+def test_partial_rebuilt_evidence_selection_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="all LandClim evidence directories"):
+        evidence.write_evidence(ROOT, tmp_path / "refused", study=tmp_path)
+    assert not (tmp_path / "refused").exists()
+
+
+def test_cli_routes_all_rebuilt_evidence_directories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import sys
+
+    from bijux_pollenomics_dev.reader_reports import __main__ as cli
+
+    received: dict[str, object] = {}
+
+    def fake_export(*args: object, **kwargs: object) -> Path:
+        received.update(kwargs)
+        return tmp_path / "packet"
+
+    monkeypatch.setattr(cli, "export_reports", fake_export)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "reader_reports",
+            "--repository",
+            str(ROOT),
+            "--inventory",
+            "inventory.csv",
+            "--output",
+            "artifacts/paper",
+            "--paper-id",
+            "landclim-regional-reconstruction",
+            "--include-landclim-evidence",
+            "--landclim-study",
+            str(tmp_path / "study"),
+            "--landclim-figures",
+            str(tmp_path / "figures"),
+            "--landclim-indicators",
+            str(tmp_path / "indicators"),
+        ],
+    )
+    cli.main()
+    assert received["landclim_study"] == tmp_path / "study"
+    assert received["landclim_figures"] == tmp_path / "figures"
+    assert received["landclim_indicators"] == tmp_path / "indicators"
+    monkeypatch.setattr(sys, "argv", sys.argv[:-2])
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    assert exc.value.code == 2

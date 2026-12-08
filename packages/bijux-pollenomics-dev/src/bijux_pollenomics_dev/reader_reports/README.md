@@ -40,6 +40,14 @@ the eight-cell contrast and plotted southern-panel points without the archive
 mirror. It checks retained outputs, not the historical input reconstruction or
 a fresh rendering; the packet records the source attribution and limitations.
 
+To check rebuilt files instead of the retained copies, supply all three options:
+`--landclim-study`, `--landclim-figures`, and `--landclim-indicators`, each
+pointing to the corresponding output directory. Relative paths are resolved
+from the command's working directory. The supplied trajectories and SVG must
+match the existing pinned evidence byte for byte; the source-token table and
+canonical Git revision checks remain in force. This establishes correspondence
+with the retained packet, not an independently authenticated fresh run.
+
 The inventory and all canonical reports must match the identified committed
 revision. `--paper-id` selects one paper while still checking the complete
 inventory. Local citation targets are resolved inside the repository and

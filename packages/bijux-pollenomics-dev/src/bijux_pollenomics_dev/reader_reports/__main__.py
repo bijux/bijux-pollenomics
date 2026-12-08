@@ -38,6 +38,9 @@ def main() -> None:
     parser.add_argument(
         "--source-date-epoch", help="Override SOURCE_DATE_EPOCH for this export"
     )
+    parser.add_argument("--landclim-study", type=Path)
+    parser.add_argument("--landclim-figures", type=Path)
+    parser.add_argument("--landclim-indicators", type=Path)
     args = parser.parse_args()
     if args.check_retained_sources:
         if (
@@ -46,6 +49,9 @@ def main() -> None:
             or args.source_date_epoch
             or args.include_landclim_evidence
             or args.include_marquer_evidence
+            or args.landclim_study
+            or args.landclim_figures
+            or args.landclim_indicators
         ):
             parser.error("source binding checks do not compile or select a paper")
         root = repository_root(args.repository)
@@ -67,6 +73,11 @@ def main() -> None:
         parser.error(
             "LandClim evidence requires --paper-id landclim-regional-reconstruction"
         )
+    supplied = (args.landclim_study, args.landclim_figures, args.landclim_indicators)
+    if any(supplied) and (not args.include_landclim_evidence or not all(supplied)):
+        parser.error(
+            "all LandClim evidence directories require --include-landclim-evidence"
+        )
     if args.include_marquer_evidence and not args.include_landclim_evidence:
         parser.error("Marquer evidence requires --include-landclim-evidence")
     result = export_reports(
@@ -77,6 +88,9 @@ def main() -> None:
         source_date_epoch=args.source_date_epoch,
         include_landclim_evidence=args.include_landclim_evidence,
         include_marquer_evidence=args.include_marquer_evidence,
+        landclim_study=args.landclim_study,
+        landclim_figures=args.landclim_figures,
+        landclim_indicators=args.landclim_indicators,
     )
     print(result)
 
