@@ -41,6 +41,7 @@ def main() -> None:
     parser.add_argument("--landclim-study", type=Path)
     parser.add_argument("--landclim-figures", type=Path)
     parser.add_argument("--landclim-indicators", type=Path)
+    parser.add_argument("--landclim-source-tokens", type=Path)
     args = parser.parse_args()
     if args.check_retained_sources:
         if (
@@ -52,6 +53,7 @@ def main() -> None:
             or args.landclim_study
             or args.landclim_figures
             or args.landclim_indicators
+            or args.landclim_source_tokens
         ):
             parser.error("source binding checks do not compile or select a paper")
         root = repository_root(args.repository)
@@ -74,7 +76,9 @@ def main() -> None:
             "LandClim evidence requires --paper-id landclim-regional-reconstruction"
         )
     supplied = (args.landclim_study, args.landclim_figures, args.landclim_indicators)
-    if any(supplied) and (not args.include_landclim_evidence or not all(supplied)):
+    if (any(supplied) or args.landclim_source_tokens) and (
+        not args.include_landclim_evidence or not all(supplied)
+    ):
         parser.error(
             "all LandClim evidence directories require --include-landclim-evidence"
         )
@@ -91,6 +95,7 @@ def main() -> None:
         landclim_study=args.landclim_study,
         landclim_figures=args.landclim_figures,
         landclim_indicators=args.landclim_indicators,
+        landclim_source_tokens=args.landclim_source_tokens,
     )
     print(result)
 

@@ -48,6 +48,18 @@ match the existing pinned evidence byte for byte; the source-token table and
 canonical Git revision checks remain in force. This establishes correspondence
 with the retained packet, not an independently authenticated fresh run.
 
+When those three directories are selected, `--landclim-source-tokens` may also
+name a source-token CSV produced into a new artifact file:
+
+```sh
+(set -C; python -B -m bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence \
+  --repository . > artifacts/landclim-source-tokens.csv)
+```
+
+The file must match the existing source-token hash exactly; the canonical
+source and revision checks still run. The matching hash does not authenticate
+the file's origin. Without this option the supplement reads the tracked table.
+
 The inventory and all canonical reports must match the identified committed
 revision. `--paper-id` selects one paper while still checking the complete
 inventory. Local citation targets are resolved inside the repository and

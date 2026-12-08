@@ -257,6 +257,7 @@ def export_reports(
     landclim_study: Path | None = None,
     landclim_figures: Path | None = None,
     landclim_indicators: Path | None = None,
+    landclim_source_tokens: Path | None = None,
 ) -> Path:
     """Render inventoried reports into exclusive artifacts with source receipts."""
     root = repository_root(repository)
@@ -264,7 +265,12 @@ def export_reports(
         raise ExportError("LandClim evidence requires its matching paper")
     if any(
         value is not None
-        for value in (landclim_study, landclim_figures, landclim_indicators)
+        for value in (
+            landclim_study,
+            landclim_figures,
+            landclim_indicators,
+            landclim_source_tokens,
+        )
     ) and (
         not include_landclim_evidence
         or not all(
@@ -394,6 +400,7 @@ def export_reports(
             study=landclim_study,
             figures=landclim_figures,
             indicators=landclim_indicators,
+            source_tokens=landclim_source_tokens,
         )
         if evidence["verifier_sha256"] != supplement_verifier_sha256:
             raise ExportError("LandClim evidence verifier changed during export")

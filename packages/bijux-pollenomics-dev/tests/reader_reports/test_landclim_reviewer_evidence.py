@@ -236,3 +236,106 @@ def test_cli_routes_all_rebuilt_evidence_directories(
     with pytest.raises(SystemExit) as exc:
         cli.main()
     assert exc.value.code == 2
+
+
+def test_supplement_consumes_selected_source_tokens_and_refuses_bad_input(
+    tmp_path: Path,
+) -> None:
+    cells, trajectories, figure, components = inputs()
+    study, figures, indicators = (
+        tmp_path / name for name in ("study", "figures", "indicators")
+    )
+    for directory in (study, figures, indicators):
+        directory.mkdir()
+    (study / "trajectories.csv").write_bytes(trajectories)
+    (figures / "recent-trajectories.svg").write_bytes(figure)
+    (indicators / "trajectories.csv").write_bytes(components)
+    source = tmp_path / "source.csv"
+    source.write_bytes(cells)
+    packet = tmp_path / "packet"
+    options = {
+        "study": study,
+        "figures": figures,
+        "indicators": indicators,
+        "source_tokens": source,
+    }
+    evidence.write_evidence(ROOT, packet, **options)
+    assert (packet / "source-token-cells.csv").read_bytes() == cells
+    source.write_bytes(cells + b"changed")
+    with pytest.raises(ValueError, match="input identity differs"):
+        evidence.write_evidence(ROOT, tmp_path / "altered", **options)
+    source.unlink()
+    with pytest.raises(ValueError, match="missing or unsafe"):
+        evidence.write_evidence(ROOT, tmp_path / "missing", **options)
+    with pytest.raises(ValueError, match="all LandClim evidence directories"):
+        evidence.write_evidence(ROOT, tmp_path / "partial", source_tokens=source)
+    assert not any(
+        (tmp_path / name).exists() for name in ("altered", "missing", "partial")
+    )
+
+
+def test_cli_routes_source_token_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import sys
+
+    from bijux_pollenomics_dev.reader_reports import __main__ as cli
+
+    received: dict[str, object] = {}
+
+    def capture(*args: object, **kwargs: object) -> Path:
+        received.update(kwargs)
+        return tmp_path / "export"
+
+    monkeypatch.setattr(cli, "export_reports", capture)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "reader_reports",
+            "--repository",
+            str(ROOT),
+            "--inventory",
+            "inventory.csv",
+            "--output",
+            "artifacts/paper",
+            "--paper-id",
+            "landclim-regional-reconstruction",
+            "--include-landclim-evidence",
+            "--landclim-study",
+            str(tmp_path / "study"),
+            "--landclim-figures",
+            str(tmp_path / "figures"),
+            "--landclim-indicators",
+            str(tmp_path / "indicators"),
+            "--landclim-source-tokens",
+            str(tmp_path / "source.csv"),
+        ],
+    )
+    cli.main()
+    assert received["landclim_source_tokens"] == tmp_path / "source.csv"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        sys.argv[: sys.argv.index("--landclim-study")]
+        + ["--landclim-source-tokens", str(tmp_path / "source.csv")],
+    )
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    assert exc.value.code == 2
+
+
+def test_exporter_refuses_source_tokens_without_rebuilt_directories(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics_dev.reader_reports.export import ExportError, export_reports
+
+    with pytest.raises(ExportError, match="all LandClim evidence directories"):
+        export_reports(
+            ROOT,
+            "reports/science/paper-accounts.csv",
+            tmp_path / "export",
+            paper_id="landclim-regional-reconstruction",
+            include_landclim_evidence=True,
+            landclim_source_tokens=tmp_path / "source.csv",
+        )

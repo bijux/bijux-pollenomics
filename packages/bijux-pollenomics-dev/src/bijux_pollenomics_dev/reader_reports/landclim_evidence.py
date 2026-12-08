@@ -226,6 +226,7 @@ def write_evidence(
     study: Path | None = None,
     figures: Path | None = None,
     indicators: Path | None = None,
+    source_tokens: Path | None = None,
 ) -> dict[str, Any]:
     """Export one verified supplemental packet beside the canonical paper PDF."""
     root = Path(repository).resolve()
@@ -239,9 +240,9 @@ def write_evidence(
     ):
         raise ValueError("LandClim verifier does not belong to this checkout")
     canonical = root / "reports/science/swedish-landscape-history"
-    if any(value is not None for value in (study, figures, indicators)) and not all(
-        value is not None for value in (study, figures, indicators)
-    ):
+    if any(
+        value is not None for value in (study, figures, indicators, source_tokens)
+    ) and not all(value is not None for value in (study, figures, indicators)):
         raise ValueError("all LandClim evidence directories must be supplied together")
     study = canonical if study is None else Path(study)
     figures = canonical / "figures" if figures is None else Path(figures)
@@ -251,7 +252,9 @@ def write_evidence(
         else Path(indicators)
     )
     sources = {
-        "source-token-cells.csv": canonical / "paired-source-cells.csv",
+        "source-token-cells.csv": canonical / "paired-source-cells.csv"
+        if source_tokens is None
+        else Path(source_tokens),
         "trajectories.csv": study / "trajectories.csv",
         "recent-trajectories.svg": figures / "recent-trajectories.svg",
         "component-trajectories.csv": indicators / "trajectories.csv",
