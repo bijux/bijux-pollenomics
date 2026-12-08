@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import csv
 from decimal import Decimal, localcontext
+from fractions import Fraction
 import hashlib
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 import numpy as np
@@ -29,6 +31,12 @@ PROTOCOL_SHA = "b71dd106ff5381adeb57eef87bbd8617da1262626c845e379d5b0afe70dbdf66
 RESULT_SHA = "fb31cd8d686af97d070daa4e5e15b511b9c4fede1a034cedebd1145f1aef613b"
 CONSUMER_SHA = "cef23000ad9e87e6d9fe19262f01e5f334474e57513219baac6a5bed225fd466"
 LIMITS_SHA = "1f7fdc5ab003598143146e09ab50c83940d3f0ef8095f3e39bb9a87c73117c28"
+ENCLOSURE_PROTOCOL_SHA = (
+    "d2d8f36635329bd67609019f719f8d80bffcbb5dc56817fd477bf78ab0e6977c"
+)
+ENCLOSURE_RESULT_SHA = (
+    "a30b465ae28c726dcb4c53c33cf5153567bb421ba3959d0d17faa23d56f3b07f"
+)
 SOURCE_PRODUCT = "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product"
 N_INTERVALS = 200_000
 
@@ -117,6 +125,111 @@ def _cover(counts: list[int], ppes: list[float], factors: list[float]) -> list[f
             for count, ppe, factor in zip(counts, ppes, factors, strict=True)
         ]
         return [float(100 * value / sum(weights)) for value in weights]
+
+
+def _ball(value: object) -> tuple[Fraction, Fraction]:
+    """Expand a recorded Arb display ball without narrowing its endpoints."""
+    if not isinstance(value, str):
+        raise ValueError("Invalid enclosure ball")
+    match = re.fullmatch(
+        r"\[([+-]?[0-9.]+(?:e[+-]?[0-9]+)?) \+/- ([0-9.]+(?:e[+-]?[0-9]+)?)\]", value
+    )
+    if match is None:
+        raise ValueError("Invalid enclosure ball")
+    center, radius = (Fraction(part) for part in match.groups())
+    if radius < 0:
+        raise ValueError("Invalid enclosure ball")
+    return center - radius, center + radius
+
+
+def _source_style_enclosure(
+    protocol: dict[str, Any], rows: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Authenticate and consume the distinct ideal source-style interval witness."""
+    declared = _read_bound("annulus-enclosure-protocol.json", ENCLOSURE_PROTOCOL_SHA)
+    evidence = _read_bound("annulus-enclosure-result.json", ENCLOSURE_RESULT_SHA)
+    script = HERE / "annulus_enclosure.py"
+    if (
+        declared["retained_protocol_sha256"] != PROTOCOL_SHA
+        or declared["retained_result_sha256"] != RESULT_SHA
+        or declared["basin_radius_m"] != 98
+        or declared["receiver_radii_m"] != list(range(2, 98, 2))
+        or declared["subdivisions_per_2m_bin"] != [1, 4, 16]
+        or declared["required_factor_bracket_width_at_finest"]
+        != "<=0.001 for each taxon or unresolved"
+        or evidence["protocol_sha256"] != ENCLOSURE_PROTOCOL_SHA
+        or evidence["script_sha256"] != hashlib.sha256(script.read_bytes()).hexdigest()
+        or evidence["wheel_sha256"] != declared["wheel_sha256"]
+        or evidence["precision_bits"] != 128
+        or evidence["goal_met"] is not True
+        or evidence["profile"]
+        != "binary64-exact-input ideal direct GPM; no production rounding or disk-geometry guarantee"
+        or set(evidence["cases"]) != set(protocol["taxa"])
+    ):
+        raise ValueError("Source-style enclosure identity or scope differs")
+    for key, value in declared["inputs"].items():
+        number = float(key)
+        if (
+            number.hex() != value["hex"]
+            or list(number.as_integer_ratio()) != value["ratio"]
+        ):
+            raise ValueError("Source-style binary input differs")
+    if (
+        [float(x) for x in ("0.024", "0.031")] != protocol["fall_speed_m_s"]
+        or float("0.12") != protocol["gpm_diffusion_coefficient"]
+        or float("0.25") != protocol["gpm_turbulence_parameter"]
+        or float("3.0") != protocol["wind_m_s"]
+    ):
+        raise ValueError("Source-style source parameters differ")
+    bounds = {}
+    for row in rows:
+        name = row["taxon"]
+        case = evidence["cases"][name]
+        if set(case) != {"1", "4", "16"}:
+            raise ValueError("Source-style subdivisions differ")
+        intervals = []
+        for division in ("1", "4", "16"):
+            item = case[division]
+            lower_ball = _ball(item["lower_ball"])
+            upper_ball = _ball(item["upper_ball"])
+            width_ball = _ball(item["width_upper_ball"])
+            lower, upper = lower_ball[0], upper_ball[1]
+            least_possible_width = upper_ball[0] - lower_ball[1]
+            greatest_possible_width = upper_ball[1] - lower_ball[0]
+            if (
+                not (Fraction(0) <= lower < upper <= Fraction(1))
+                or width_ball[1] < least_possible_width
+                or width_ball[0] > greatest_possible_width
+            ):
+                raise ValueError("Source-style bounds or width differ")
+            intervals.append((lower, upper))
+        if not (
+            intervals[0][0]
+            < intervals[1][0]
+            < intervals[2][0]
+            < intervals[2][1]
+            < intervals[1][1]
+            < intervals[0][1]
+        ):
+            raise ValueError("Source-style nesting differs")
+        midpoint = _ball(case["1"]["source_midpoint_ball"])
+        if (
+            case["16"]["width_goal_met"] is not True
+            or intervals[2][1] - intervals[2][0] > Fraction(1, 1000)
+            or midpoint[1] >= intervals[2][0]
+            or abs(
+                (midpoint[0] + midpoint[1]) / 2
+                - Fraction(str(row["source_lake_direct_gpm"]))
+            )
+            > Fraction(1, 10**12)
+        ):
+            raise ValueError("Source-style comparison differs")
+        bounds[name] = {"lower": str(intervals[2][0]), "upper": str(intervals[2][1])}
+    return {
+        "taxa": protocol["taxa"],
+        "geometry": "source receiver annuli, normalized at 96 m",
+        "factor_bounds": bounds,
+    }
 
 
 def verify(input_root: Path) -> dict[str, Any]:
@@ -255,6 +368,7 @@ def verify(input_root: Path) -> dict[str, Any]:
         raise ValueError("Receiving-disk overlap interval differs")
     return {
         "taxa": protocol["taxa"],
+        "source_style_quadrature": _source_style_enclosure(protocol, rows),
         "source_percent": _cover(counts, ppes, source_values),
         "disk_percent": _cover(counts, ppes, disk_values),
         "status": "partial; combined support and numerical limitations remain",

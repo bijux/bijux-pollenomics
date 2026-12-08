@@ -439,6 +439,51 @@ source-style receiver annuli stop and normalize at 96 m, while the other
 calculation averages the full 98 m disk. The source-style cutoff is evaluated
 at each receiver annulus; the disk calculation uses a centered land annulus.
 
+For the source-style calculation alone, a separate
+[frozen interval experiment](pollen-reconstruction/abborrtjarnen-kernel-comparison/annulus-enclosure-result.json)
+bounds the ideal direct-GPM integral at each of the same receiving points.
+It retains the 2 m receiver weights, 96 m normalization and receiver-centered
+100 km cutoff. At 0.125 m distance subdivision, the factor lies within
+**0.28586694399182666–0.28603573960277105** for Betula and
+**0.23490708133932531–0.23507689930903925** for Pinus sylvestris. The
+corresponding ideal 2 m midpoint factors are approximately 0.2857239114 and
+0.2347580377, below those bounds. The endpoint numbers are rounded outward.
+
+The [protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/annulus-enclosure-protocol.json)
+fixes the exact binary64 input rationals, outward ball arithmetic and finite
+work limits. Its [optional producer](pollen-reconstruction/abborrtjarnen-kernel-comparison/annulus_enclosure.py)
+uses python-flint 0.9.0 with a pinned macOS arm64 wheel; it requires an
+explicit local wheel, extracted package root and new artifact output, and a
+120-second external supervisor. The wheel and its build flags have not been
+independently audited. The usual reader checks the saved witness without
+installing FLINT; those checks authenticate and check consistency, not the
+interval arithmetic implementation. The experiment uses the attributed
+public LandClim parameter source PANGAEA.937075 (CC BY 4.0), and no private
+workbook. It bounds an ideal-real formula for the recorded binary inputs,
+not production NumPy rounding or the separate centered-disk integral. The
+remaining geometry and cutoff differences are not thereby decomposed.
+
+To reproduce the interval on macOS arm64 with Python 3.12, place the pinned
+`python_flint-0.9.0-cp310-abi3-macosx_11_0_arm64.whl` and its extracted
+contents in `artifacts/a08-source-annulus-enclosure/`. The wheel must match
+SHA-256 `025fd4e77f2cbbf40f63b9cd7571aad3803deb57aecd72e7c397480fe84921a0`;
+the producer verifies the package files before import. With an external
+120-second supervisor, run from a complete checkout:
+
+```sh
+python3.12 -I -S -B \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/annulus_enclosure.py \
+  --input-root . \
+  --wheel artifacts/a08-source-annulus-enclosure/python_flint-0.9.0-cp310-abi3-macosx_11_0_arm64.whl \
+  --flint-root artifacts/a08-source-annulus-enclosure/wheel-content \
+  --output artifacts/abb-annulus-reproduced.json
+```
+
+The producer checks known package files but does not attest dynamically linked
+libraries, wheel build flags or resistance to concurrent filesystem changes.
+The wheel is available from the [python-flint release on PyPI](https://pypi.org/project/python-flint/0.9.0/);
+it is not included in this repository.
+
 An independent circle-overlap discretization places the disk's Betula value
 between approximately **33.291281% and 33.292069%** when its factor bounds are
 propagated in opposite directions. This bounds that geometric discretization,

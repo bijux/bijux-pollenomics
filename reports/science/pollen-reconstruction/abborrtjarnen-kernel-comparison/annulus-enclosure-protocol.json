@@ -1,0 +1,114 @@
+{
+  "area_weight": "r^2-(r-2)^2, denominator 96^2",
+  "basin_radius_m": 98,
+  "bound": "per-bin monotone Stieltjes endpoint P weighted by nonnegative survival mass; same bounded tail S(R+r)-S(100000); outward Arb 128-bit balls",
+  "cutoff": "fixed-receiver displacement d=100000m, not disk-center cutoff",
+  "file_size_cap_bytes": 33554432,
+  "input_semantics": "exact real values of recorded binary64 as_integer_ratio, ideal formula only; production floating rounding not enclosed",
+  "inputs": {
+    "0.024": {
+      "hex": "0x1.89374bc6a7efap-6",
+      "ratio": [
+        3458764513820541,
+        144115188075855872
+      ]
+    },
+    "0.031": {
+      "hex": "0x1.fbe76c8b43958p-6",
+      "ratio": [
+        1116892707587883,
+        36028797018963968
+      ]
+    },
+    "0.12": {
+      "hex": "0x1.eb851eb851eb8p-4",
+      "ratio": [
+        1080863910568919,
+        9007199254740992
+      ]
+    },
+    "0.25": {
+      "hex": "0x1.0000000000000p-2",
+      "ratio": [
+        1,
+        4
+      ]
+    },
+    "3.0": {
+      "hex": "0x1.8000000000000p+1",
+      "ratio": [
+        3,
+        1
+      ]
+    }
+  },
+  "kernel_sha256": "19a8005c128520af9e830ad0c30178aa6fae5932b2c02468fa5547a5bbdfb326",
+  "memory": "not hard capped; report posthoc if available",
+  "outside_fraction": "0 at d<=R-r; 1 at d>=R+r; else 1-acos((d^2+r^2-R^2)/(2*d*r))/pi",
+  "prohibitions": "no disk overlap monotonicity/equivalence, no total error or A08 completion, no physical/source-use/scientific acceptance",
+  "receiver_radii_m": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    96
+  ],
+  "required_factor_bracket_width_at_finest": "<=0.001 for each taxon or unresolved",
+  "retained_protocol_sha256": "b71dd106ff5381adeb57eef87bbd8617da1262626c845e379d5b0afe70dbdf66",
+  "retained_result_sha256": "fb31cd8d686af97d070daa4e5e15b511b9c4fede1a034cedebd1145f1aef613b",
+  "scope": "source-style fixed-point outside-basin angular fraction only; not disk overlap difference",
+  "source_base": "0373c56ddd17f5af9fcfc3f5325d16c85e395d58",
+  "source_midpoint": "2m nodes, endpoint mean P, same source receiver weights and tail; compare retained direct result as observed binary-runtime difference only",
+  "subdivisions_per_2m_bin": [
+    1,
+    4,
+    16
+  ],
+  "survival": "exp(-(4*f)/(t*u*sqrt(pi)*D)*d^(t/2))",
+  "wall_timeout_seconds": 120,
+  "wheel_bytes": 7882651,
+  "wheel_sha256": "025fd4e77f2cbbf40f63b9cd7571aad3803deb57aecd72e7c397480fe84921a0"
+}

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 from types import ModuleType
 from typing import Any
 
@@ -50,3 +53,105 @@ def test_changed_direct_gpm_is_refused(
     monkeypatch.setattr(copied_reader, "_survival", wrong_speed)
     with pytest.raises(ValueError, match="Kernel factor or overlap check differs"):
         copied_reader.verify(INPUT_ROOT)
+
+
+def test_source_style_enclosure_is_consumed(copied_reader: ModuleType) -> None:
+    result = copied_reader.verify(INPUT_ROOT)
+    assert result["source_style_quadrature"]["taxa"] == ["Betula", "Pinus sylvestris"]
+    assert (
+        result["source_style_quadrature"]["geometry"]
+        == "source receiver annuli, normalized at 96 m"
+    )
+
+
+@pytest.mark.parametrize("mutation", ["wide", "swapped_taxa", "non_nested"])
+def test_rehashed_source_enclosure_mutation_is_refused(
+    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    path = copied_reader.HERE / "annulus-enclosure-result.json"
+    result = json.loads(path.read_bytes())
+    cases = result["cases"]
+    if mutation == "wide":
+        cases["Betula"]["16"]["lower_ball"] = "[0.28586694399182666 +/- 0.001]"
+        cases["Betula"]["16"]["width_upper_ball"] = (
+            "[0.00116879561094438 +/- 0.00000000000000001]"
+        )
+    elif mutation == "swapped_taxa":
+        cases["Betula"], cases["Pinus sylvestris"] = (
+            cases["Pinus sylvestris"],
+            cases["Betula"],
+        )
+    else:
+        cases["Betula"]["16"] = dict(cases["Betula"]["4"])
+    raw = json.dumps(result).encode()
+    path.write_bytes(raw)
+    monkeypatch.setattr(
+        copied_reader, "ENCLOSURE_RESULT_SHA", hashlib.sha256(raw).hexdigest()
+    )
+    with pytest.raises(ValueError, match="Source-style"):
+        copied_reader.verify(INPUT_ROOT)
+
+
+def test_optional_producer_refuses_wrong_wheel_before_output(tmp_path: Path) -> None:
+    root = tmp_path / "input"
+    artifacts = root / "artifacts"
+    artifacts.mkdir(parents=True)
+    wheel = tmp_path / "wrong.whl"
+    wheel.write_bytes(b"not the pinned wheel")
+    output = artifacts / "result.json"
+    command = [
+        sys.executable,
+        "-I",
+        "-S",
+        "-B",
+        str(HERE / "annulus_enclosure.py"),
+        "--input-root",
+        str(root),
+        "--wheel",
+        str(wheel),
+        "--flint-root",
+        str(tmp_path),
+        "--output",
+        str(output),
+    ]
+    result = subprocess.run(
+        command, capture_output=True, text=True, timeout=30, check=False
+    )
+    assert result.returncode != 0
+    assert (
+        'hashlib.sha256(wheel.read_bytes()).hexdigest() == protocol["wheel_sha256"]'
+        in result.stderr
+    )
+    assert not output.exists()
+
+
+def test_optional_producer_refuses_symlink_output_parent(tmp_path: Path) -> None:
+    root = tmp_path / "input"
+    artifacts = root / "artifacts"
+    artifacts.mkdir(parents=True)
+    external = tmp_path / "external"
+    external.mkdir()
+    alias = artifacts / "alias"
+    alias.symlink_to(external, target_is_directory=True)
+    output = alias / "result.json"
+    command = [
+        sys.executable,
+        "-I",
+        "-S",
+        "-B",
+        str(HERE / "annulus_enclosure.py"),
+        "--input-root",
+        str(root),
+        "--wheel",
+        str(tmp_path / "unused.whl"),
+        "--flint-root",
+        str(tmp_path),
+        "--output",
+        str(output),
+    ]
+    result = subprocess.run(
+        command, capture_output=True, text=True, timeout=30, check=False
+    )
+    assert result.returncode != 0
+    assert "parent.is_dir() and not parent.is_symlink()" in result.stderr
+    assert not (external / "result.json").exists()
