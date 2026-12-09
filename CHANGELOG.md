@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#884](https://github.com/bijux/bijux-pollenomics/pull/884) — shared PPE uncertainty support
+
+Refuse detectable uncertainty lost during float conversion before shared PPE sampling.
+
 ### [#883](https://github.com/bijux/bijux-pollenomics/pull/883) — Krageholm sedge denominator evidence
 
 Expose source-bound sedge and Cyperaceae counts without assuming a terrestrial denominator.

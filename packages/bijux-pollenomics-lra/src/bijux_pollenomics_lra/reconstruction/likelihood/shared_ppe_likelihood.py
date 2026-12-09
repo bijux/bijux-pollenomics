@@ -3,18 +3,26 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any, cast
 
 import numpy as np
+import pandas as pd
 
 from bijux_pollenomics_lra.dispersal.rounding import r_round
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.validation import integer, matrix, vector
+from bijux_pollenomics_lra.models.validation import (
+    _reject_masked_values,
+    integer,
+    matrix,
+    vector,
+)
 from bijux_pollenomics_lra.reconstruction.draws import rnorm_reveals
 from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
 from bijux_pollenomics_lra.reconstruction.likelihood.homogeneous_likelihood import (
     DEFAULT_MAX_MATRIX_BYTES,
     HomogeneousLikelihoodFit,
     _admit_matrix,
+    _refuse_lost_source_support,
     fit_homogeneous_likelihood,
 )
 
@@ -35,6 +43,123 @@ def _vector(value: object, name: str, size: int | None = None) -> np.ndarray:
     if size is not None and result.size != size:
         raise ValidationError(f"{name} differs from the taxon axis")
     return result.copy()
+
+
+def _snapshot_uncertainty(value: object, shape: tuple[int, ...]) -> tuple[object, bool]:
+    """Detach known containers within a bounded, cycle-aware traversal."""
+    known = (
+        list,
+        tuple,
+        np.ndarray,
+        np.ma.MaskedArray,
+        pd.Series,
+        pd.DataFrame,
+        pd.Index,
+        pd.arrays.NumpyExtensionArray,
+    )
+    if type(value) not in known:
+        return value, False
+    if type(value) in (list, tuple):
+        if len(cast(Any, value)) != shape[0]:
+            return value, False
+    elif getattr(value, "shape", None) != shape:
+        return value, False
+
+    remaining = max(1024, int(np.prod(shape)) * 64)
+    remaining_bytes = remaining * 8
+    active: set[int] = set()
+
+    def detach(item: object, depth: int) -> object:
+        nonlocal remaining, remaining_bytes
+        remaining -= 1
+        if remaining < 0 or depth > 64:
+            raise ValidationError(
+                "Uncertainty source exceeds snapshot traversal budget"
+            )
+        if type(item) not in known:
+            return item
+        identity = id(item)
+        if identity in active:
+            raise ValidationError("Uncertainty source contains a cycle")
+        active.add(identity)
+        known_item = cast(Any, item)
+        try:
+            if type(item) in (list, tuple):
+                children = [detach(child, depth + 1) for child in known_item]
+                return children if type(item) is list else tuple(children)
+            if type(item) in (pd.Series, pd.DataFrame):
+                usage = known_item.memory_usage(index=False, deep=False)
+                byte_count = (
+                    int(usage.sum()) if isinstance(usage, pd.Series) else int(usage)
+                )
+            else:
+                byte_count = int(known_item.nbytes)
+            remaining_bytes -= byte_count
+            if remaining_bytes < 0:
+                raise ValidationError(
+                    "Uncertainty source exceeds snapshot traversal budget"
+                )
+            if type(item) in (
+                pd.Series,
+                pd.DataFrame,
+                pd.Index,
+                pd.arrays.NumpyExtensionArray,
+            ):
+                array = known_item.to_numpy(copy=True)
+            else:
+                array = known_item.copy()
+            if array.dtype.kind == "O":
+                cells = array.data if type(array) is np.ma.MaskedArray else array
+                for index in np.ndindex(array.shape):
+                    cells[index] = detach(cells[index], depth + 1)
+            return array
+        finally:
+            active.remove(identity)
+
+    return detach(value, 0), True
+
+
+def _axis_hint(value: object) -> int | None:
+    """Read the size of recognized containers without coercing their elements."""
+    if isinstance(
+        value,
+        (
+            list,
+            tuple,
+            np.ndarray,
+            pd.Series,
+            pd.DataFrame,
+            pd.Index,
+            pd.arrays.NumpyExtensionArray,
+        ),
+    ) and type(value) in (
+        list,
+        tuple,
+        np.ndarray,
+        np.ma.MaskedArray,
+        pd.Series,
+        pd.DataFrame,
+        pd.Index,
+        pd.arrays.NumpyExtensionArray,
+    ):
+        try:
+            return len(value)
+        except TypeError:
+            return None
+    return None
+
+
+def _inspect_uncertainty(value: object, name: str) -> None:
+    """Refuse masked and detectable underflow before opaque conversion."""
+    _reject_masked_values(value, name)
+    try:
+        _refuse_lost_source_support(value, name)
+    except (TypeError, ValueError, OverflowError) as error:
+        if isinstance(error, ValidationError):
+            raise
+        raise ValidationError(
+            f"{name} must contain numeric values representable as floats"
+        ) from error
 
 
 def fit_shared_ppe_likelihood(
@@ -71,6 +196,8 @@ def fit_shared_ppe_likelihood(
     with positive aggregate mass below 2**53. This numerical domain preserves
     exact integer counts and their denominators in binary64; it is separate
     from the homogeneous point estimator's broader fractional-weight domain.
+    Detectable nonzero uncertainty rounded to zero is refused before sampling;
+    precision of opaque float-convertible values is not source-certified.
     ``max_matrix_bytes`` limits each constructed dense matrix from taxon,
     draw and background-ring axes. It excludes input conversion, solver
     workspace and total memory and does not impose a biological limit.
@@ -88,13 +215,42 @@ def fit_shared_ppe_likelihood(
             "Shared-PPE draws, nonnegative seed and positive capped attempts "
             "must be explicit integers"
         )
+    # Snapshot each recognizable uncertainty input before any opaque scalar
+    # in the nominal axis can mutate it. Bound each candidate by the same
+    # covariance and draw limits before allocating copies.
+    sd_hint = _axis_hint(ppe_sd)
+    covariance_hint = _axis_hint(ppe_covariance)
+    sd_source, sd_inspectable = ppe_sd, False
+    covariance_source, covariance_inspectable = ppe_covariance, False
+    if (
+        sd_hint is not None
+        and sd_hint >= 2
+        and sd_hint * sd_hint * 8 <= max_matrix_bytes
+        and draws * sd_hint * 8 <= max_matrix_bytes
+    ):
+        sd_source, sd_inspectable = _snapshot_uncertainty(ppe_sd, (sd_hint,))
+    if (
+        covariance_hint is not None
+        and covariance_hint >= 2
+        and covariance_hint * covariance_hint * 8 <= max_matrix_bytes
+        and draws * covariance_hint * 8 <= max_matrix_bytes
+    ):
+        covariance_source, covariance_inspectable = _snapshot_uncertainty(
+            ppe_covariance, (covariance_hint, covariance_hint)
+        )
     means = _vector(ppe_mean, "ppe_mean")
     size = means.size
     if size < 2 or np.any(means <= 0):
         raise ValidationError("Nominal PPE must be positive on at least two taxa")
     _admit_matrix(size, size, max_matrix_bytes, "Shared-PPE covariance")
     _admit_matrix(draws, size, max_matrix_bytes, "Shared-PPE draws")
-    sds = _vector(ppe_sd, "ppe_sd", size)
+    if sd_hint != size:
+        sd_source, sd_inspectable = ppe_sd, False
+    if covariance_hint != size:
+        covariance_source, covariance_inspectable = ppe_covariance, False
+    if sd_inspectable:
+        _inspect_uncertainty(sd_source, "ppe_sd")
+    sds = _vector(sd_source, "ppe_sd", size)
     if np.any(sds < 0):
         raise ValidationError("PPE standard deviations cannot be negative")
     with np.errstate(over="ignore", invalid="ignore"):
@@ -106,7 +262,9 @@ def fit_shared_ppe_likelihood(
             "Positive PPE variance underflows; rescale PPE and covariance units",
             reason_code="ppe_variance_not_representable",
         )
-    covariance = matrix(ppe_covariance, "ppe_covariance")
+    if covariance_inspectable:
+        _inspect_uncertainty(covariance_source, "ppe_covariance")
+    covariance = matrix(covariance_source, "ppe_covariance")
     if (
         covariance.shape != (size, size)
         or not np.isfinite(covariance).all()
