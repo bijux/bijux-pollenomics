@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#910](https://github.com/bijux/bijux-pollenomics/pull/910) — native pollen identity ambiguity
+
+Refuse point-age reconstructions when a sample's pollen count identities repeat and their counting relationship is unresolved, including source rows with distinct ecological groups.
+
 ### [#909](https://github.com/bijux/bijux-pollenomics/pull/909) — developer dependency type checks
 
 Type-check unchanged developer consumers against changed developer source before delivery.
