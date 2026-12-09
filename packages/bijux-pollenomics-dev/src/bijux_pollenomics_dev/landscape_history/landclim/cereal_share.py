@@ -1,14 +1,13 @@
 """Compare two cereal fractions on the same positive-open-land cells."""
 
-from collections.abc import Iterable
 import argparse
+from collections.abc import Iterable
 import hashlib
 import json
-import sys
-from pathlib import Path
-from typing import Any
 from math import fsum, isfinite
-from typing import TypedDict
+from pathlib import Path
+import sys
+from typing import Any, TypedDict
 
 
 class Shares(TypedDict):
