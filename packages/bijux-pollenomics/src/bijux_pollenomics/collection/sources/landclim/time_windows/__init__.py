@@ -8,6 +8,7 @@ from io import TextIOWrapper as TextIOWrapper
 import math as math
 from pathlib import Path as Path
 import re as re
+from typing import cast
 from zipfile import ZipFile as ZipFile
 
 from .....core.bp_time import mean_bp_year_from_interval as mean_bp_year_from_interval
@@ -48,6 +49,7 @@ from .landclim_i import (
 from .landclim_i import (
     _merge_landclim_i_time_windows,
 )
+from .landclim_i_source import capture_landclim_i_workbook
 from .landclim_ii import (
     _landclim_ii_standard_errors as _landclim_ii_standard_errors,
 )
@@ -110,14 +112,22 @@ def build_landclim_temporal_grid_geojson(
         )
     _merge_landclim_i_time_windows(
         features,
-        raw_paths["landclim_i_land_cover_types.xlsx"],
+        cast(
+            Path,
+            capture_landclim_i_workbook(raw_paths["landclim_i_land_cover_types.xlsx"]),
+        ),
         value_group="land_cover_types",
         bbox=bbox,
         country_boundaries=country_boundaries,
     )
     _merge_landclim_i_time_windows(
         features,
-        raw_paths["landclim_i_plant_functional_types.xlsx"],
+        cast(
+            Path,
+            capture_landclim_i_workbook(
+                raw_paths["landclim_i_plant_functional_types.xlsx"]
+            ),
+        ),
         value_group="plant_functional_types",
         bbox=bbox,
         country_boundaries=country_boundaries,

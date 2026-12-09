@@ -20,6 +20,9 @@ def test_public_builder_resolves_merge_steps_from_the_facade() -> None:
     boundaries: dict[str, dict[str, object]] = {}
     with (
         patch.object(time_windows, "_merge_marquer_time_windows") as marquer,
+        patch.object(
+            time_windows, "capture_landclim_i_workbook", side_effect=lambda path: path
+        ),
         patch.object(time_windows, "_merge_landclim_i_time_windows") as landclim_i,
         patch.object(time_windows, "_merge_landclim_ii_time_windows") as landclim_ii,
         patch.object(time_windows, "landclim_ii_quality_lookup", return_value={}),

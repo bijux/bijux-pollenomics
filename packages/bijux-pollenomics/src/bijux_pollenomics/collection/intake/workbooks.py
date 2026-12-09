@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 import re
@@ -16,10 +17,22 @@ RELATIONSHIP_ATTRIBUTE = (
 CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]+)(\d+)")
 
 
-def list_xlsx_sheet_names(path: Path) -> list[str]:
+@dataclass(frozen=True)
+class CapturedWorkbook:
+    """Immutable workbook bytes with their source name for provenance."""
+
+    name: str
+    payload: bytes
+
+    def __post_init__(self) -> None:
+        if type(self.payload) is not bytes:
+            raise ValueError("Workbook payload must be immutable bytes")
+
+
+def list_xlsx_sheet_names(path: Path | CapturedWorkbook) -> list[str]:
     """Return workbook sheet names in display order."""
-    path = Path(path)
-    with ZipFile(path) as workbook:
+    source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
+    with ZipFile(source) as workbook:
         workbook_document = ET.fromstring(workbook.read("xl/workbook.xml"))
         sheets = workbook_document.find("main:sheets", SPREADSHEET_NS)
         if sheets is None:
@@ -31,11 +44,14 @@ def list_xlsx_sheet_names(path: Path) -> list[str]:
         ]
 
 
-def read_xlsx_sheet_rows(path: Path, sheet_name: str) -> list[list[str]]:
+def read_xlsx_sheet_rows(
+    path: Path | CapturedWorkbook, sheet_name: str
+) -> list[list[str]]:
     """Read one worksheet from an XLSX file into row-oriented string values."""
-    path = Path(path)
-    with ZipFile(path) as workbook:
-        return _read_sheet_rows(workbook, sheet_name, path.name)
+    source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
+    with ZipFile(source) as workbook:
+        name = path.name if isinstance(path, CapturedWorkbook) else Path(path).name
+        return _read_sheet_rows(workbook, sheet_name, name)
 
 
 def read_xlsx_sheet_rows_bytes(payload: bytes, sheet_name: str) -> list[list[str]]:
