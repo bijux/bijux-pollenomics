@@ -31,6 +31,40 @@ the same 100 km extent, neutral GPM, public PPE and fall-speed table and two
 deterministic iterations. An independent Decimal calculation from the emitted
 factors gives 72.1697308375% and 72.2264254853% Betula before rounding.
 
+## Effect of weighting the four sample estimates
+
+For the same four source owners and the declared 1,674 m profile, pooling
+all 506 Betula and 36 Ulmus counts gives **72.170% Betula**. Computing a
+separate estimate for each owner and giving the four estimates equal weight
+gives **71.558%**, a change of **−0.612 percentage points** from the pooled
+estimate. The individual Betula estimates are 58.196%, 78.359%, 78.394%
+and 71.284%, respectively. These are two different weighting estimands;
+neither is a confidence interval or a demonstrated improvement in regional
+accuracy.
+
+The host validates each original owner in a separate half-open one-year
+technical bin around its recorded point age. Those bins isolate source rows;
+they do not establish one-year ecological support. All four point ages lie
+in the original 2700–3200 BP window, and all four reported age bounds cross
+that window. The calculation retains all owners and does not propagate age
+uncertainty or validate the physical regional source. Its full reported pollen
+N is 3,973 and its Betula–Ulmus panel N is 542, not a complete vegetation
+denominator.
+
+From the repository root, regenerate and reopen the pooled product and four
+single-owner products in a new artifacts directory:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -B -m \
+  bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_sample_weighting \
+  --repository "$PWD" --output "$PWD/artifacts/krageholm-sample-weighting"
+```
+
+The producer binds the retained request and public Neotoma source by SHA-256,
+reopens each product through the host reader, and compares its rounded value
+with a separate Decimal calculation from the emitted factors. The source and
+conditional-use qualifications above continue to apply.
+
 These are modeled percentages within the two-taxon panel, not full vegetation
 cover or measured vegetation accuracy. The point-age and basin choices,
 parameter applicability, source-use rights and qualified scientific acceptance
@@ -67,11 +101,11 @@ identity of all execution metadata.
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** The source-bound reader produces two conditional point-age panel calculations using the stated integer basin diameters.
+**Supported claim.** The source-bound reader produces two conditional point-age panel calculations using the stated integer basin diameters, and a conditional sample-weighting comparison at the declared diameter.
 
 **Unsupported claim.** Historical basin geometry, time-bin interval membership, full vegetation cover or measured vegetation accuracy.
 
-**Actual verification performed.** Native ages, bounds and counts were checked against the retained source; reader outputs were checked with an independent Decimal calculation from the emitted factors.
+**Actual verification performed.** Native ages, bounds and counts were checked against the retained source; reader outputs, including the sample-weighting comparison, were checked with an independent Decimal calculation from the emitted factors.
 
 **Remaining input or review.** Chronology, basin applicability, parameter transfer and source-use rights remain open. Resolver: source and scientific reviewers. Reopen when: the relevant chronology, geometry, parameter and use decisions are supplied.
 
