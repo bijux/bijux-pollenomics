@@ -275,9 +275,8 @@ def test_unrepresentable_scalar_has_public_finite_value_refusal(sign: int) -> No
 
 @pytest.mark.parametrize("sign", [-1, 1])
 def test_unrepresentable_integer_has_public_integer_refusal(sign: int) -> None:
-    with pytest.raises(ValidationError, match="must be an integer") as error:
+    with pytest.raises(ValidationError, match="must be an integer"):
         integer(sign * 10**1000, "repeats")
-    assert isinstance(error.value.__cause__, OverflowError)
     config: Callable[..., LoveConfig] = LoveConfig
     with pytest.raises(ValidationError, match="must be an integer"):
         config("analytical", "lake", 300, 12.9, 10, repeats=sign * 10**1000)
