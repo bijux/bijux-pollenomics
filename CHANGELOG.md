@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#879](https://github.com/bijux/bijux-pollenomics/pull/879) — Swedish latitude-band sensitivity
+
+Compare modeled turnover cancellation across fixed latitude-band boundaries.
+
 ### [#878](https://github.com/bijux/bijux-pollenomics/pull/878) — Swedish changing-support decomposition
 
 Separate available-cell changes into support and matched-cell components.
