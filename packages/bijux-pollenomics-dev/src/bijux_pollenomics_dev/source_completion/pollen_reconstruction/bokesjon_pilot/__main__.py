@@ -12,6 +12,10 @@ def main() -> None:
     parser.add_argument("--repository", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--workbook", type=Path)
+    parser.add_argument(
+        "--workbook-sha256",
+        help="Bind an explicitly supplied workbook by its lowercase SHA-256",
+    )
     parser.add_argument("--author-lookup", type=Path)
     parser.add_argument(
         "--legacyvegetation-2025",
@@ -24,6 +28,7 @@ def main() -> None:
             args.repository,
             args.output,
             workbook=args.workbook,
+            workbook_sha256=args.workbook_sha256,
             author_lookup=args.author_lookup,
             include_legacyvegetation_2025=args.legacyvegetation_2025,
         )

@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#896](https://github.com/bijux/bijux-pollenomics/pull/896) — caller-declared workbook integrity
+
+Allow an explicit integrity digest for a caller-supplied workbook edition.
+
 ### [#895](https://github.com/bijux/bijux-pollenomics/pull/895) — unlocated Marquer windows
 
 Retain source windows with unresolved grid geometry alongside qualified spatial features.

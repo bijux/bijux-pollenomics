@@ -20,6 +20,15 @@ The [public source packet](../../../../data/neotoma/raw/bokesjon-core-sources/RE
 and [independent verification](independent-check.json) retain the exact identities.
 This assessment does not merge database membership with physical-field acceptance.
 
+For a local audit, `--workbook` uses the protocol-pinned private edition by
+default. To inspect a separately supplied edition, also provide its independently
+recorded lowercase SHA-256 with `--workbook-sha256`. The caller-declared hash
+checks the supplied bytes; it does not establish their source identity, reuse
+rights or scientific admission. Keep private workbook inputs and resulting
+artifacts local. An alternate edition does not replace the pinned protocol.
+If a source changes during serialization, the audit refuses the run but can
+leave local output behind; inspect that output before using another destination.
+
 ## A conditional recent-window REVEALS calculation
 
 The public Bökesjön pollen dataset 54001 provides a separate, recent-window

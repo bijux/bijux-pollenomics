@@ -47,3 +47,87 @@ def test_changed_claim_requires_a_distinct_explicit_protocol(
         value["optional_private_sources"]["workbook"]["sha256"] = "0" * 64
     with pytest.raises(ValueError, match="protocol"):
         validate_protocol(value)
+
+
+def test_workbook_binding_keeps_protocol_default_and_accepts_explicit_integrity_pin(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        workflow,
+    )
+
+    workbook = tmp_path / "workbook.xls"
+    workbook.write_bytes(b"alternate workbook")
+    alternate = hashlib.sha256(workbook.read_bytes()).hexdigest()
+    protocol_pin = hashlib.sha256(b"protocol workbook").hexdigest()
+    with pytest.raises(ValueError, match="Private source identity"):
+        workflow._workbook_binding(workbook, None, protocol_pin)
+    assert workflow._workbook_binding(workbook, alternate, protocol_pin) == (
+        alternate,
+        "caller_declared_integrity",
+    )
+    assert workflow._workbook_binding(workbook, alternate, alternate) == (
+        alternate,
+        "caller_declared_integrity",
+    )
+    assert workflow._workbook_binding(workbook, None, alternate) == (
+        alternate,
+        "protocol_pinned",
+    )
+
+
+def test_workbook_binding_refuses_missing_malformed_and_wrong_pins(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        workflow,
+    )
+
+    workbook = tmp_path / "workbook.xls"
+    workbook.write_bytes(b"one edition")
+    with pytest.raises(ValueError, match="workbook"):
+        workflow._workbook_binding(None, "a" * 64, "b" * 64)
+    for invalid in ("", "0" * 63, "A" * 64, "z" * 64):
+        with pytest.raises(ValueError, match="SHA-256"):
+            workflow._workbook_binding(workbook, invalid, "b" * 64)
+    with pytest.raises(ValueError, match="Private source identity"):
+        workflow._workbook_binding(workbook, "a" * 64, "b" * 64)
+    assert workflow._workbook_binding(None, None, "b" * 64) == (None, None)
+
+
+def test_cli_passes_the_declared_workbook_digest(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from importlib import import_module
+    import sys
+
+    module = import_module(
+        "bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.__main__"
+    )
+    calls: list[dict[str, Any]] = []
+
+    def observe(*args: object, **kwargs: Any) -> Path:
+        calls.append(kwargs)
+        return tmp_path / "result"
+
+    monkeypatch.setattr(module, "run", observe)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bokesjon-pilot",
+            "--repository",
+            str(tmp_path),
+            "--output",
+            str(tmp_path / "output"),
+            "--workbook",
+            str(tmp_path / "input.xls"),
+            "--workbook-sha256",
+            "a" * 64,
+        ],
+    )
+    module.main()
+    assert calls[0]["workbook_sha256"] == "a" * 64
+    assert calls[0]["workbook"] == tmp_path / "input.xls"

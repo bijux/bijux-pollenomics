@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from typing import Any
@@ -84,6 +85,27 @@ def _pin(path: Path) -> dict[str, Any]:
     }
 
 
+def _workbook_binding(
+    workbook: Path | None, declared_sha256: str | None, protocol_sha256: str
+) -> tuple[str | None, str | None]:
+    """Bind a private workbook without claiming its caller-declared identity."""
+    if workbook is None:
+        if declared_sha256 is not None:
+            raise ValueError("A workbook is required with a declared digest")
+        return None, None
+    if declared_sha256 is not None and (
+        not isinstance(declared_sha256, str)
+        or re.fullmatch(r"[0-9a-f]{64}", declared_sha256) is None
+    ):
+        raise ValueError("Workbook SHA-256 must be 64 lowercase hexadecimal characters")
+    expected = protocol_sha256 if declared_sha256 is None else declared_sha256
+    if _pin(workbook)["sha256"] != expected:
+        raise ValueError("Private source identity changed: workbook")
+    return expected, (
+        "protocol_pinned" if declared_sha256 is None else "caller_declared_integrity"
+    )
+
+
 def _json(path: Path) -> Any:
     return json.loads(path.read_text())
 
@@ -102,6 +124,7 @@ def run(
     output: Path,
     *,
     workbook: Path | None = None,
+    workbook_sha256: str | None = None,
     author_lookup: Path | None = None,
     include_legacyvegetation_2025: bool = False,
 ) -> Path:
@@ -127,19 +150,25 @@ def run(
 
     protocol = _json(repository / PROTOCOL)
     validate_protocol(protocol)
+    workbook_digest, workbook_binding = _workbook_binding(
+        workbook,
+        workbook_sha256,
+        protocol["optional_private_sources"]["workbook"]["sha256"],
+    )
     inputs = [repository / row["path"] for row in protocol["inputs"]]
     for path, expected in zip(inputs, protocol["inputs"], strict=True):
         pin = _pin(path)
         if pin["bytes"] != expected["bytes"] or pin["sha256"] != expected["sha256"]:
             raise ValueError(f"Scientific source changed: {expected['path']}")
-    for name, path in (("workbook", workbook), ("author_lookup", author_lookup)):
-        if path is not None:
-            if (
-                _pin(path)["sha256"]
-                != protocol["optional_private_sources"][name]["sha256"]
-            ):
-                raise ValueError(f"Private source identity changed: {name}")
-            inputs.append(path)
+    if workbook is not None:
+        inputs.append(workbook)
+    if author_lookup is not None:
+        if (
+            _pin(author_lookup)["sha256"]
+            != protocol["optional_private_sources"]["author_lookup"]["sha256"]
+        ):
+            raise ValueError("Private source identity changed: author_lookup")
+        inputs.append(author_lookup)
     package = Path(__file__).parent
     code = [
         package / x
@@ -220,15 +249,13 @@ def run(
         )
     ]
     metadata = assess_metadata(retained, sources)
-    book = (
-        audit_workbook_window(
-            workbook,
-            window=window,
-            expected_sha256=protocol["optional_private_sources"]["workbook"]["sha256"],
+    book = None
+    if workbook is not None:
+        if workbook_digest is None:
+            raise ValueError("Private workbook integrity pin is missing")
+        book = audit_workbook_window(
+            workbook, window=window, expected_sha256=workbook_digest
         )
-        if workbook is not None
-        else None
-    )
     lookup = _csv(author_lookup, "latin-1") if author_lookup is not None else None
     parameters = {
         name: parameter_coverage(
@@ -267,6 +294,11 @@ def run(
             "scientific_admission": False,
             "independent_measured_pairs": 0,
             "engine_calls": 0,
+            **(
+                {"workbook_binding": workbook_binding}
+                if workbook_binding is not None
+                else {}
+            ),
             **(
                 {
                     "legacyvegetation_2025_reference": {
