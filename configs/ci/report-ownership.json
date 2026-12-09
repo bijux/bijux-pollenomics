@@ -30991,6 +30991,7 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/manifests.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/__init__.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/landclim_parameters.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/__init__.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/comparison.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/mapping.py",

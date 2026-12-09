@@ -30,7 +30,7 @@ from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
 )
 from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
 
-from ..swedish_static_basin.reconstruction import parameter_vectors
+from ..landclim_parameters import parameter_vectors
 from ..swedish_static_basin.sources import (
     explicit_panel,
     pollen_counts,
