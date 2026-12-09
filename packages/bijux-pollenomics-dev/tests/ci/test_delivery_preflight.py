@@ -430,3 +430,84 @@ def test_sparse_overlay_refuses_non_markdown_report_inventory_changes(
     (candidate / old).unlink()
     with pytest.raises(ValueError, match="report inventory"):
         delivery_preflight._primary_checkout(candidate, "HEAD", [old.as_posix()])
+
+
+def test_developer_changes_typecheck_candidate_consumers(tmp_path: Path) -> None:
+    """Unchanged developer consumers must see candidate developer source."""
+    candidate = tmp_path / "candidate"
+    primary = tmp_path / "primary"
+    changed = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/producer.py"
+    consumer = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/consumer.py"
+    for item in (changed, consumer):
+        path = candidate / item
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("value = 1\n")
+    with (
+        patch.object(
+            delivery_preflight, "_git", return_value=f"{changed}\0{consumer}\0"
+        ),
+        patch("bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run") as run,
+    ):
+        delivery_preflight.lint_dependent_developer(candidate, primary, [changed])
+    command = run.call_args.args[0]
+    assert (
+        str(candidate / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev")
+        in command
+    )
+    assert str(candidate / "packages/bijux-pollenomics-dev/tests") in command
+    assert run.call_args.kwargs["check"] is True
+    assert run.call_args.kwargs["cwd"] == candidate
+    assert run.call_args.kwargs["env"]["MYPYPATH"].split(":")[0] == str(
+        candidate / "packages/bijux-pollenomics-dev/src"
+    )
+
+
+def test_developer_dependency_check_refuses_incomplete_candidate(
+    tmp_path: Path,
+) -> None:
+    """A sparse developer tree cannot stand in for all candidate consumers."""
+    changed = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/producer.py"
+    with (
+        patch.object(delivery_preflight, "_git", return_value=f"{changed}\0"),
+        pytest.raises(ValueError, match="Complete candidate developer"),
+    ):
+        delivery_preflight.lint_dependent_developer(tmp_path, tmp_path, [changed])
+
+
+def test_developer_dependency_check_refuses_mixed_product_changes(
+    tmp_path: Path,
+) -> None:
+    """Primary product code cannot stand in for changed candidate product code."""
+    changes = [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/producer.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/api.py",
+    ]
+    with pytest.raises(ValueError, match="Combined product and developer"):
+        delivery_preflight.lint_dependent_developer(tmp_path, tmp_path, changes)
+
+
+def test_developer_dependency_check_catches_removed_import(tmp_path: Path) -> None:
+    """Real mypy must see a removed export in an unchanged consumer."""
+    import subprocess
+
+    candidate = tmp_path / "candidate"
+    primary = tmp_path / "primary"
+    src = candidate / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev"
+    tests = candidate / "packages/bijux-pollenomics-dev/tests"
+    src.mkdir(parents=True)
+    tests.mkdir(parents=True)
+    (tests / "test_placeholder.py").write_text(
+        "def test_placeholder() -> None:\n    pass\n"
+    )
+    (primary / "configs").mkdir(parents=True)
+    (primary / "configs/mypy.ini").write_text("[mypy]\n")
+    (src / "__init__.py").write_text("")
+    (src / "producer.py").write_text("def identity() -> int:\n    return 1\n")
+    (src / "consumer.py").write_text("from .producer import identity\n")
+    paths = [p.relative_to(candidate).as_posix() for p in src.glob("*.py")]
+    changes = ["packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/producer.py"]
+    with patch.object(delivery_preflight, "_git", return_value="\0".join(paths)):
+        delivery_preflight.lint_dependent_developer(candidate, primary, changes)
+        (src / "producer.py").write_text("other = 1\n")
+        with pytest.raises(subprocess.CalledProcessError):
+            delivery_preflight.lint_dependent_developer(candidate, primary, changes)
