@@ -195,6 +195,24 @@ receipt. Its failure remains immutable; read-only output and parameter-lineage
 checks qualify the saved result separately, without rerunning models. Original
 sources and full child bundles remain private.
 
+The attributed [Wieczorek–Herzschuh European reference](../../../../data/validation/pollen-productivity/wieczorek-herzschuh-2020/README.md)
+also supports a separate nominal comparison without borrowing an Ulmus value
+from another profile. The three selected public BOKE owners explicitly report
+570 Betula and 388 Quercus grains. Using those two taxa and the retained 160 m
+lake, neutral GPM and 100 km cutoff as a conditional regional REVEALS scenario,
+the v1 profile gives 47.9036% Betula and v2 gives 38.7291%. Each result uses
+values and fall speeds from its own source version. The deposited compiled-mean
+standard errors remain source metadata; they are not converted to a sampling
+SD or an uncertainty law. The continental profiles are not established as
+locally calibrated, the point-age membership and geometry remain conditional,
+and this closed two-taxon comparison is not full vegetation cover.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics-lra/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.european_nominal_profiles \
+  --repository .
+```
+
 ## What closes the pilot
 
 1. Select and justify a complete taxon/denominator/PPE profile and its uncertainty.
