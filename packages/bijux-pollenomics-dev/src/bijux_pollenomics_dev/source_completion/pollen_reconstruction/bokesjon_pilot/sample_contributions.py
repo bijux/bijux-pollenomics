@@ -213,12 +213,155 @@ def read_contributions(repository: Path) -> dict[str, Any]:
     }
 
 
+def read_sedge_review(repository: Path) -> dict[str, Any]:
+    """Compare source-owned sedge and family rows without a denominator rollup."""
+    protocol_raw = (repository / PROTOCOL).read_bytes()
+    if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
+        raise ValueError("BOKE/KRAG pilot protocol identity differs")
+    protocol = json.loads(protocol_raw)
+    if protocol["window_cal_bp"] != list(WINDOW) or protocol["identities"]["KRAG"] != {
+        "dataset_id": 23013,
+        "site_id": 3204,
+        "collection_unit_id": 16622,
+        "chronology_id": 13366,
+    }:
+        raise ValueError("Pilot source identity differs")
+    definitions = (
+        repository / "data/neotoma/raw/bokesjon-core-sources/taxon-definitions"
+    )
+    chain = (
+        (
+            33953,
+            26933,
+            "AQVP",
+            "d71b098aeb19ab2e6e89e4159ae06d1c9a8719fc0e28b55f34dff8aac17b3da6",
+        ),
+        (
+            26933,
+            40113,
+            "AQVP",
+            "a75e1f423a6f98e4a4827eb4e50518f117f429a3e7ad221ddd5e49cac0dd0ca9",
+        ),
+        (
+            40113,
+            40110,
+            None,
+            "ef593a791bf631377db2a464c378788d8d4e8bba72e8981425ac81a0a4b9d216",
+        ),
+        (
+            40110,
+            74,
+            None,
+            "790929877a8b36c544f92f93c24b02edb164468432ec6cc634eca62d202bb5b5",
+        ),
+        (
+            74,
+            None,
+            None,
+            "27b3703aba9095524683ea7f115afe509be5d91c26f64e60ed7f5c67885911c9",
+        ),
+    )
+    for taxon, parent, group, digest in chain:
+        path = definitions / f"taxon-{taxon}.json"
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Taxon definition identity differs")
+        rows = json.loads(raw)["data"]
+        if len(rows) != 1 or rows[0]["taxonid"] != taxon:
+            raise ValueError("Taxon definition owner differs")
+        if parent is not None and rows[0]["highertaxonid"] != parent:
+            raise ValueError("Taxon hierarchy differs")
+        if group is not None and rows[0]["ecolgroup"] != group:
+            raise ValueError("Taxon ecological group differs")
+    filename, size, digest, dataset, unit, chronology = SOURCES["KRAG"]
+    path = repository / "data/neotoma/raw/neotoma_pollen_dataset_downloads" / filename
+    raw_source = _pinned_bytes(path, size, digest)
+    native = audit_native_window(
+        json.loads(raw_source),
+        dataset_id=dataset,
+        collection_unit_id=unit,
+        chronology_id=chronology,
+        window=WINDOW,
+    )
+    if native["site_id"] != 3204 or native["unassignable_age_sample_ids"]:
+        raise ValueError("Native source identity or selection differs")
+    axis = {}
+    for taxon in (74, 427, 1947, 33953):
+        matches = [row for row in native["taxon_axis"] if row["taxon_id"] == taxon]
+        if len(matches) != 1:
+            raise ValueError("Unique taxon row required")
+        cells = matches[0]["cells"]
+        if [c["sample_id"] for c in cells] != native["selected_sample_ids"]:
+            raise ValueError("Taxon sample support differs")
+        axis[taxon] = cells
+    rows = []
+    for index, sample in enumerate(native["samples"]):
+        cells = {}
+        for name, taxon in (
+            ("family", 74),
+            ("sedge", 33953),
+            ("cereal_undifferentiated", 427),
+            ("cereal_type", 1947),
+        ):
+            cell = axis[taxon][index]
+            cells[name] = {"count": cell["count"], "state": cell["state"]}
+        rows.append(
+            {
+                "sample_id": sample["sample_id"],
+                "depth_cm": sample["depth"],
+                "reported_pollen_nisp": sample["pollen_N"],
+                "selected_age": next(
+                    age
+                    for age in sample["native_ages"]
+                    if age["chronologyid"] == chronology
+                ),
+                **cells,
+            }
+        )
+    return {
+        "schema_version": "krageholm-sedge-review.v1",
+        "source_sha256": digest,
+        "protocol_sha256": PROTOCOL_SHA256,
+        "dataset_id": dataset,
+        "collection_unit_id": unit,
+        "chronology_id": chronology,
+        "window_cal_bp_half_open": list(WINDOW),
+        "taxon_chain": [item[0] for item in chain],
+        "leaf_ecological_group": "AQVP",
+        "taxon_names": {
+            "74": "Cyperaceae",
+            "33953": "Schoenoplectus lacustris subsp. lacustris-type",
+            "427": "Poaceae (Cerealia) undiff.",
+            "1947": "Poaceae (Cerealia-type)",
+        },
+        "reported_pollen_nisp": native["window_native_pollen_N"],
+        "reported_cereal_nisp": sum(
+            cell["count"]
+            for row in rows
+            for cell in (row["cereal_undifferentiated"], row["cereal_type"])
+            if cell["count"] is not None
+        ),
+        "reported_sedge_nisp": sum(
+            row["sedge"]["count"] for row in rows if row["sedge"]["count"] is not None
+        ),
+        "terrestrial_denominator": None,
+        "interpretation": "Reported counts only; omitted cells are not zeros. Family co-occurrence and ancestry do not establish separate counts or terrestrial eligibility. Point-age selection does not establish certain window membership.",
+        "samples": rows,
+    }
+
+
 def main() -> None:
     """Print a compact account from the pinned public sources."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
+    parser.add_argument("--sedge-review", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(read_contributions(args.repository), indent=2, allow_nan=False))
+    result = (
+        read_sedge_review(args.repository)
+        if args.sedge_review
+        else read_contributions(args.repository)
+    )
+    print(json.dumps(result, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

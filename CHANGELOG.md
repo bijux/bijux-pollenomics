@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#883](https://github.com/bijux/bijux-pollenomics/pull/883) — Krageholm sedge denominator evidence
+
+Expose source-bound sedge and Cyperaceae counts without assuming a terrestrial denominator.
+
 ### [#882](https://github.com/bijux/bijux-pollenomics/pull/882) — Bökesjön dating-control brackets
 
 Expose observed control-depth brackets and named omission cases without fitting a chronology.
