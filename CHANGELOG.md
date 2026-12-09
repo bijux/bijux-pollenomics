@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#888](https://github.com/bijux/bijux-pollenomics/pull/888) — LRA workflow input preparation
+
+Separate LOVE preparation and regional PPE normalization into their input owners.
+
 ### [#887](https://github.com/bijux/bijux-pollenomics/pull/887) — report ownership source lock
 
 Restore the locked digest for the LandClim report ownership dependencies.
