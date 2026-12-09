@@ -300,11 +300,23 @@ retained export, recover its missing WFS pages, qualify provider units/CRS or
 establish how the provider defined `AREA`. The retained review attributes and
 all panel and catalogue quantities therefore remain unchanged.
 
+The [historical candidate review](https://github.com/bijux/bijux-pollenomics/blob/297fee2b1e204b30868dddb8464e5e2887c10c56/data/svar/review/lake_candidate_registry_review.json)
+reports `source_lake_count` of 40,523. In the same revision, the [WFS
+manifest](https://github.com/bijux/bijux-pollenomics/blob/297fee2b1e204b30868dddb8464e5e2887c10c56/data/svar/raw/svar_lake_registry_manifest.json)
+reports 40,565 matched and normalized features. The [contemporaneous
+producer](https://github.com/bijux/bijux-pollenomics/blob/297fee2b1e204b30868dddb8464e5e2887c10c56/packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lake_candidate_registry.py)
+defines the review count as rows remaining after its geometry,
+representative-point, identifier and name checks, before pollen and named
+target selection. The producer defines a screened-row count, but the
+manifest-to-review input lineage and the exact bytes used for the historical
+review remain unverified. The identities or reasons for any excluded rows are
+also unknown; the 42-count difference cannot be attributed to a particular
+filter or register change.
+
 The catalogue entries do not join pollen cores, establish palaeobasins,
-qualify the retained 40,565-lake export, reconcile the historical 40,523-lake
-population or change ranks. All forty questions and five unranked leads in
-the field dossier retain their existing status; no access, permit, safety
-or field decision has been supplied.
+qualify the retained 40,565-feature export or change ranks. All forty
+questions and five unranked leads in the field dossier retain their existing
+status; no access, permit, safety or field decision has been supplied.
 
 
 <!-- scientific-verification-and-limits:begin -->
