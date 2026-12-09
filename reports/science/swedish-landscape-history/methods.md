@@ -819,7 +819,10 @@ although no cell spans all eight recent windows; this result does not replace
 the eight-window refusal. The support terms describe changes in the included
 modeled cells and cannot identify vegetation conversion or causation. These
 whole-cell, Swedish-center modeled estimates are not measured land areas.
-The source is Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0.
+The source is Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0; this license does not establish rights to the underlying pollen records.
+
+The table is regenerated from the current checkout; the JSON hashes document
+the current execution, not a retained historical producer receipt.
 
 Regenerate the table with matching checkout sources and dependencies:
 

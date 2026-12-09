@@ -1,12 +1,23 @@
 """Changing support must not masquerade as within-cell change."""
 
 import pytest
-from test_turnover import cell
 
-from bijux_pollenomics_dev.landscape_history.landclim.inputs import WINDOWS
+from bijux_pollenomics_dev.landscape_history.landclim.classification import TAXA
+from bijux_pollenomics_dev.landscape_history.landclim.inputs import WINDOWS, CellWindow
 from bijux_pollenomics_dev.landscape_history.landclim.support_decomposition import (
     decompose,
 )
+
+
+def cell(
+    grid: str, latitude: float, window: tuple[int, int], first: float, second: float
+) -> CellWindow:
+    """Construct a closed synthetic pair of tree taxa on one source window."""
+    values = dict.fromkeys(TAXA, 0.0)
+    values["Pinus"] = first
+    values["Betula"] = second
+    values["AL"] = values["OL"] = 0.0
+    return CellWindow(grid, 15.5, latitude, *window, "high", values, {}, "eligible", "")
 
 
 def test_stationary_cells_turning_membership_and_empty_intersection() -> None:
@@ -62,33 +73,85 @@ def test_every_transition_matches_raw_archive_and_closes() -> None:
                         )
                     }
                 )
+    native_components = {
+        "conifers": ("Abies.alba", "Picea", "Pinus"),
+        "broadleaved_trees": (
+            "Alnus.glutinosa",
+            "Betula",
+            "Carpinus.betulus",
+            "Carpinus.orientalis",
+            "Castanea",
+            "Fagus.sylvatica",
+            "Fraxinus",
+            "Quercus.deciduous",
+            "Quercus.evergreen",
+            "Tilia",
+            "Ulmus",
+        ),
+        "shrubs_heath": (
+            "Buxus.sempervirens",
+            "Calluna.vulgaris",
+            "Corylus.avellana",
+            "Ericaceae",
+            "Juniperus",
+            "Phillyrea",
+            "Pistacia",
+            "Salix",
+        ),
+        "non_cereal_herbs": (
+            "Amanranthaceae.Chenopodiaceae",
+            "Artemisia",
+            "Cyperaceae",
+            "Filipendula",
+            "Plantago.lanceolata.type",
+            "Poaceae",
+            "Rumex.acetosa.t",
+        ),
+        "cereals": ("Cerealia.t", "Secale"),
+        "source_OL": ("OL",),
+        "source_AL": ("AL",),
+    }
+    native_components["tree_assigned"] = (
+        native_components["conifers"] + native_components["broadleaved_trees"]
+    )
+    native_components["other_non_tree"] = (
+        native_components["shrubs_heath"] + native_components["non_cereal_herbs"]
+    )
+    native_components["non_tree"] = (
+        native_components["other_non_tree"] + native_components["cereals"]
+    )
     for i in range(len(WINDOWS) - 1):
         for row in decompose(cells, WINDOWS[i + 1], WINDOWS[i]):
 
-            def raw_mean(ids: list[str], date: int) -> float | None:
+            def raw_mean(
+                ids: list[str], date: int, columns: tuple[str, ...]
+            ) -> float | None:
                 if not ids:
                     return None
                 w = [
                     math.cos(math.radians(float(native[date][g]["latDD"]))) for g in ids
                 ]
                 return sum(
-                    weight * float(native[date][grid]["OL"])
+                    weight
+                    * sum(float(native[date][grid][column]) for column in columns)
                     for grid, weight in zip(ids, w, strict=True)
                 ) / sum(w)
 
-            m = row["metrics"]["source_OL"]
-            for key, pop, date in (
-                ("older_mean", "older", i + 1),
-                ("older_intersection_mean", "intersection", i + 1),
-                ("younger_intersection_mean", "intersection", i),
-                ("younger_mean", "younger", i),
-            ):
-                expected = raw_mean(row[pop]["grid_ids"], date)
-                assert (
-                    m[key] == pytest.approx(expected)
-                    if expected is not None
-                    else m[key] is None
-                )
+            assert set(row["metrics"]) == set(native_components)
+            for metric, columns in native_components.items():
+                m = row["metrics"][metric]
+                for key, pop, date in (
+                    ("older_mean", "older", i + 1),
+                    ("older_intersection_mean", "intersection", i + 1),
+                    ("younger_intersection_mean", "intersection", i),
+                    ("younger_mean", "younger", i),
+                ):
+                    expected = raw_mean(row[pop]["grid_ids"], date, columns)
+                    assert (
+                        m[key] == pytest.approx(expected, abs=1e-10)
+                        if expected is not None
+                        else m[key] is None
+                    )
             for pop in ("older", "intersection", "younger"):
                 p = row[pop]
                 assert p["count"] == len(p["grid_ids"])
@@ -106,7 +169,54 @@ def test_every_transition_matches_raw_archive_and_closes() -> None:
                     ) == pytest.approx(values["difference_pp"], abs=1e-11)
                 else:
                     assert values["within_cell_pp"] is None
+    north = {
+        window: {
+            c.grid_id
+            for c in cells
+            if c.status == "eligible"
+            and 64 <= c.latitude < 67
+            and (c.younger_bp, c.older_bp) == window
+        }
+        for window in WINDOWS[:8]
+    }
+    pair = north[WINDOWS[1]] & north[WINDOWS[0]]
+    assert pair == {"1235", "1336"}
+    assert set.intersection(*north.values()) == set()
+    assert (
+        set(decompose(cells, WINDOWS[1], WINDOWS[0])[3]["intersection"]["grid_ids"])
+        == pair
+    )
     assert (
         summarize_turnover(cells, WINDOWS[1], WINDOWS[0])[3]["reason"]
         == "no_common_valid_cohort"
     )
+
+
+def test_committed_table_matches_producer_and_detects_corruption() -> None:
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    root = Path.cwd()
+    table = root / "reports/science/swedish-landscape-history/support-decomposition.csv"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bijux_pollenomics_dev.landscape_history.landclim.support_decomposition",
+            "--repository",
+            str(root),
+            "--csv",
+        ],
+        cwd=root,
+        env=os.environ.copy(),
+        check=True,
+        capture_output=True,
+    ).stdout
+    committed = table.read_bytes()
+    assert committed == result
+    corrupted = committed.replace(b"100-350,0-100", b"100-351,0-100", 1)
+    assert corrupted != committed
+    with pytest.raises(AssertionError):
+        assert corrupted == result
