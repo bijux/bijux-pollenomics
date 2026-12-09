@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — Swedish tree-associated classification bounds
+
+Bound modeled tree-associated changes under alternative Betula assignments on fixed Swedish grid cohorts.
+
 ### [#874](https://github.com/bijux/bijux-pollenomics/pull/874) — open-land contrast uncertainty bounds
 
 Bound the uncertainty of a paired modeled open-land contrast without assuming independence.

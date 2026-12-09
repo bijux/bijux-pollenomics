@@ -783,6 +783,20 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src:packages/bij
   python -m bijux_pollenomics_dev.landscape_history.landclim.directional_change --repository .
 ```
 
+## Ambiguous Betula and tree-associated change
+
+The tree-associated proxy assigns the operational conifer and broadleaved-tree groups to trees. To assess its Betula ambiguity, hold all other assignments fixed and allow any fraction of modeled Betula from zero to one. Corylus and Salix remain in shrubs/heath, as do the other members of that group; mixed life forms are not resolved here. No vegetation classification is inferred from pollen.
+
+For each fixed recent-cohort grid, a shared fraction stays the same across both dates but may differ across grids. Its lower and upper bounds independently choose zero or one according to the sign of that cell's Betula change. The independently varying scenario allows each date's fraction to differ, giving the opposite-date endpoints. Bounds are area-weighted differences in percentage points of modeled total cover, not probabilities, evidence of dwarf birch, measured forest area, or bounds on other sources of uncertainty. For the 100–350 to 0–100 BP transition:
+
+| Latitude | Grid IDs | Shared fraction, pp | Independently varying fractions, pp |
+| --- | --- | --- | --- |
+| 61–64°N | 1082, 1128, 1178, 1180 | +2.849 to +5.569 | −10.258 to +18.676 |
+| 64–67°N | none | unavailable | unavailable |
+| 67–70°N | 1386, 1387, 1434, 1436 | −4.835 to +0.476 | −33.393 to +29.035 |
+
+All seven recent transitions and all five bands can be regenerated using `python -m bijux_pollenomics_dev.landscape_history.landclim.forest_bounds --repository .`. The command reconciles Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), and pins inputs and calculation sources. The modeled archive is CC BY 4.0; this license does not establish rights to the underlying pollen records. The 64–67°N fixed cohort has no eligible common cells and is not replaced with a changing cohort.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
