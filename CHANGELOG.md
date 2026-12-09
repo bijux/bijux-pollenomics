@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#908](https://github.com/bijux/bijux-pollenomics/pull/908) — native pollen element consistency
+
+Reject conflicting native pollen element labels before a point-age reconstruction.
+
 ### [#907](https://github.com/bijux/bijux-pollenomics/pull/907) — Neotoma parameter report source capture
 
 Bind each input identity to the bytes used by the parameter candidate and coverage reports, retaining the existing historical reports.
