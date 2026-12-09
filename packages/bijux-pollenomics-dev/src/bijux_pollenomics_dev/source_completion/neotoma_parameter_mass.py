@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .parameter_source_capture import capture
+
 PARAMETERS = Path(
     "docs/report/source-relations/neotoma/parameter-candidates/report.json"
 )
@@ -19,6 +21,7 @@ DATASETS = ("19913", "53995", "54001")
 
 
 def _identity(path: Path, repository: Path) -> dict[str, object]:
+    """Retain the existing identity helper used by other report producers."""
     content = path.read_bytes()
     return {
         "path": path.relative_to(repository).as_posix(),
@@ -38,11 +41,11 @@ def _csv_text(rows: list[dict[str, object]]) -> str:
 def publish(repository: Path, output: Path) -> dict[str, object]:
     """Preserve native NISP denominators and unapproved literal-name leads."""
     repository = repository.resolve()
-    parameter_path = repository / PARAMETERS
-    config_path = repository / POLLEN / "config.json"
-    exclusion_path = repository / POLLEN / "exclusions.csv"
-    parameters = json.loads(parameter_path.read_text(encoding="utf-8"))
-    config = json.loads(config_path.read_text(encoding="utf-8"))
+    parameter_bytes, parameter_id = capture(repository, PARAMETERS)
+    config_bytes, config_id = capture(repository, POLLEN / "config.json")
+    exclusion_bytes, exclusion_id = capture(repository, POLLEN / "exclusions.csv")
+    parameters = json.loads(parameter_bytes.decode("utf-8"))
+    config = json.loads(config_bytes.decode("utf-8"))
     if (
         parameters["parameter_row_count"] != 31
         or parameters["exact_name_parameter_count"] != 20
@@ -67,7 +70,7 @@ def publish(repository: Path, output: Path) -> dict[str, object]:
         raise ValueError("Native NISP literal parameter set changed")
 
     excluded: dict[tuple[str, int], Counter[str]] = defaultdict(Counter)
-    with exclusion_path.open(encoding="utf-8", newline="") as handle:
+    with io.StringIO(exclusion_bytes.decode("utf-8"), newline="") as handle:
         for row in csv.DictReader(handle):
             dataset = row["dataset_id"]
             if dataset not in DATASETS:
@@ -79,15 +82,13 @@ def publish(repository: Path, output: Path) -> dict[str, object]:
 
     rows: list[dict[str, object]] = []
     site_rows: list[dict[str, object]] = []
-    inputs = [
-        _identity(parameter_path, repository),
-        _identity(config_path, repository),
-        _identity(exclusion_path, repository),
-    ]
+    inputs = [parameter_id, config_id, exclusion_id]
     for dataset in DATASETS:
-        prepared_path = repository / POLLEN / "prepared" / f"dataset-{dataset}.json"
-        inputs.append(_identity(prepared_path, repository))
-        prepared = json.loads(prepared_path.read_text(encoding="utf-8"))
+        prepared_bytes, prepared_id = capture(
+            repository, POLLEN / "prepared" / f"dataset-{dataset}.json"
+        )
+        inputs.append(prepared_id)
+        prepared = json.loads(prepared_bytes.decode("utf-8"))
         if (
             str(prepared["dataset_id"]) != dataset
             or str(prepared["site_id"]) != config["sites"][dataset]["site_id"]
