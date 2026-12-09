@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#893](https://github.com/bijux/bijux-pollenomics/pull/893) — regional PPE uncertainty support
+
+Preserve detectable regional PPE uncertainty through nested source conversion.
+
 ### [#892](https://github.com/bijux/bijux-pollenomics/pull/892) — analytical LOVE mean-cell status
 
 Expose raw analytical LOVE mean-cell status through the result and serialized output.
