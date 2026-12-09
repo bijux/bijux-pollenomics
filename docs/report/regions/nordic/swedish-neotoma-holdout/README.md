@@ -2,14 +2,17 @@
 
 The [locked protocol](protocol.json) selected Neotoma site 28874, collection
 unit 39243, using source metadata before the target pollen counts were read.
-Storasjö has two EPD pollen datasets, 54004 and 54005, from the same bog core.
-Each has 77 samples at the same 77 depths and with the same default calibrated
-ages. The [independent parallel-dataset review](parallel-dataset-review.json)
+Storasjö has two EPD pollen datasets, 54004 and 54005, for the same collection unit.
+Each has 77 samples at the same 77 depths. The holdout preparation checks equal
+selected default calibrated point-age values at corresponding depths; it does
+not establish full chronology equivalence. The
+[independent parallel-dataset review](parallel-dataset-review.json)
 finds identical source-name pollen NISP vectors at **77/77** matching depths:
 35,767 native pollen counts and 60 distinct source names in each dataset.
-Dataset 54004 supplies the one physical-core target; counting both would double
-the response without adding a separate core. The parallel dataset remains
-identified in the source audit.
+Dataset 54004 supplies this holdout's target; counting both matching series
+would double its name-aggregated response. Both dataset and sample owners remain
+identified in the source audit. Matching by name and depth does not establish
+physical sample identity, complete native-variable correspondence or source rights.
 
 The [input manifest](input-manifest.json) binds the exact Neotoma relational
 snapshot, author taxonomy lookup and previously retained 81-site DK/FI/NO
@@ -32,7 +35,9 @@ The [producer used at the freeze](reference/prediction-producer.py.txt) is
 retained at its exact commit `a5e42998d` source hash. Later edits to the live
 command do not change that historical prediction identity. The
 [parallel-dataset review producer](reference/parallel-dataset-review-producer.py.txt)
-is likewise retained at its exact commit `955730853` source hash.
+is likewise retained at its exact commit `955730853` source hash. The maintained
+producer now records each source sample owner and states the comparison scope;
+the historical producer remains unchanged.
 
 | Fixed method | Scored bins | Site mean absolute fraction error | Site Hellinger distance |
 | --- | ---: | ---: | ---: |
@@ -73,7 +78,9 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m \
 
 The [report manifest](manifest.json) lists all retained file digests. Compare
 each replay product byte-for-byte with its retained counterpart; the scorer
-must use the committed frozen prediction file. The private author lookup is
+must use the committed frozen prediction file. The maintained parallel review
+reproduces the current review account; its historical producer predates the
+additional sample-owner and scope fields. The private author lookup is
 authenticated by SHA-256 and is not copied into this report.
 
 
@@ -82,23 +89,23 @@ authenticated by SHA-256 and is not copied into this report.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained Storasjö development result counts one physical core once after matching both parallel datasets at all77depths and freezes three observed-pollen predictors before scoring.
+**Supported claim.** The retained Storasjö development result uses dataset 54004 once after matching reported-name pollen counts across both datasets at all 77 depths, and freezes three observed-pollen predictors before scoring. The source identifies a shared collection unit; each dataset's sample owners remain distinct.
 
-**Unsupported claim.** Two duplicate datasets are not two independent cores; this exposed-design bog result does not establish confirmatory method superiority, country-wide performance, LRA or vegetation accuracy.
+**Unsupported claim.** The parallel datasets do not establish independent replication; this exposed-design bog result does not establish confirmatory method superiority, country-wide performance, LRA or vegetation accuracy.
 
 **Actual verification performed.** Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer. A separate replay at commit 65d4752111915e1157315004d59603469af2d644 completed six maintained prepare, predict and score commands and two independent observers, all with exit 0. Common, inner and outer run results were 0. All ten native products per study family matched the retained bytes exactly. Only four preparation files per family receive retained source admission. Nine protocol, historical freeze, reference-text and verification files remain unresolved under their original study owners; no historical production or freeze certificate is inferred. Both protocols used the exact training-SE input. The original owner recipes incorrectly declared training-DK; those recipes and this correction remain explicit in the capsule and witness. The authored capsule preserves the original public source and controls and all 66,481 input identities. Runtime, private taxonomy lookup, relational inputs and 4,356 bytecode payloads remain omitted. The original generic outer receipt mentions EMPD2; its text is preserved, and the actual Swedish plan and eight command receipts establish the execution scope. These previously exposed direct-pollen development results do not establish untouched confirmation, ecological or field accuracy, vegetation truth, acquisition or reuse rights, human acceptance or LRA admission. Authoring the capsule is not a new native retention execution.
 
 **Remaining input or review.** A genuinely independent target and qualified source/physical/ecological evidence are required for stronger claims; the historical predictor/review bytes remain explicit custody.
 
-**Cause category.** Single-core development transfer with parallel-dataset deduplication.
+**Cause category.** Development transfer for a shared collection unit with one selected parallel dataset.
 
-**Consequence.** An additional repository dataset cannot double the response mass or provide replication when its source count vectors are identical.
+**Consequence.** The holdout uses the selected dataset once. The matching name-aggregated counts do not justify doubling the response or treating the parallel dataset as independent replication.
 
 **Precise next acceptance route.** Replay the parallel-dataset review and maintained study consumers, retain dataset54004as the single target and score committed predictions before evaluating independent confirmation separately.
 
-**Negative or refused result.** Dataset54005remains identified but excluded as duplicate support; prior Nordic outcomes informed the design and the core has no admitted vegetation label.
+**Negative or refused result.** Dataset 54005 remains identified but excluded from this target; prior Nordic outcomes informed the design and the collection unit has no admitted vegetation label.
 
-**Matched denominator.** One core with two77sample datasets matching77/77depths;one target contributes35,767native NISP=35,505assigned+253excluded+9unmapped,22bins/66method rows/31taxa.
+**Matched denominator.** One shared collection unit with two 77-sample datasets matching name-aggregated pollen counts at 77 depths; the selected target contributes 35,767 native NISP = 35,505 assigned + 253 excluded + 9 unmapped, with 22 bins, 66 method rows and 31 taxa.
 
 - [Retained qualification evidence: docs/report/regions/nordic/swedish-neotoma-holdout/report.json](report.json) (SHA-256 `4e208e1016cbc14544ebb45be11f5feffa2c5497b8c50c326d37643419638aab`).
 

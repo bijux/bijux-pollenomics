@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#894](https://github.com/bijux/bijux-pollenomics/pull/894) — Storasjö source comparison
+
+Preserve distinct sample owners and qualify name-aggregated pollen count comparisons.
+
 ### [#893](https://github.com/bijux/bijux-pollenomics/pull/893) — regional PPE uncertainty support
 
 Preserve detectable regional PPE uncertainty through nested source conversion.
