@@ -42,6 +42,59 @@
   },
   "surfaces": [
     {
+      "id": "conservative-repository-replay-inputs",
+      "paths": [
+        "packages/**",
+        "reports/**",
+        "data/**",
+        "configs/**",
+        "docs/**",
+        ".github/**",
+        ".bijux/**",
+        "makes/**",
+        "apis/**",
+        "presentation/**",
+        "README.md",
+        "pyproject.toml",
+        "uv.lock",
+        "Makefile",
+        "tox.ini",
+        "mkdocs.yml",
+        "mkdocs.shared.yml",
+        "LICENSE",
+        "NOTICE",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+        "CODE_OF_CONDUCT.md",
+        ".gitignore",
+        ".gitattributes"
+      ],
+      "gates": [
+        "path-selection",
+        "science"
+      ]
+    },
+    {
+      "id": "lra-numerical-engine",
+      "paths": [
+        "packages/bijux-pollenomics-lra/src/**",
+        "packages/bijux-pollenomics-lra/tests/**"
+      ],
+      "gates": [
+        "path-selection",
+        "science"
+      ]
+    },
+    {
+      "id": "repository-changelog",
+      "paths": [
+        "CHANGELOG.md"
+      ],
+      "gates": [
+        "path-selection"
+      ]
+    },
+    {
       "id": "raw-data-and-receipts",
       "paths": [
         "data/**/raw/**",

@@ -9,7 +9,7 @@ TEST_SOURCE_PATHS := src
 INTERROGATE_PATHS := src
 QUALITY_INTERROGATE_FLAGS = --config "$(MONOREPO_ROOT)/pyproject.toml"
 QUALITY_PATHS := src tests
-LINT_PRE_TARGETS += verify-retained-paper-sources verify-workspace-dependencies verify-required-reveals
+LINT_PRE_TARGETS += verify-retained-paper-sources verify-workspace-dependencies verify-required-reveals verify-selected-science
 # Audit qualified installed workspace scopes and every frozen registry fork.
 # Scoped installation constraints and exhaustive optional coverage are complementary.
 SECURITY_EXTRA_TARGETS := security-locked-dependencies
@@ -72,3 +72,8 @@ verify-required-reveals: ## Run the required same-checkout REVEALS precision sha
 	@cd "$(MONOREPO_ROOT)" && PYTHONDONTWRITEBYTECODE=1 \
 		"$(VENV_PYTHON)" -B -m bijux_pollenomics_dev.ci.test_shards.required_reveals
 .PHONY: verify-required-reveals
+
+verify-selected-science: ## Run the receipt-selected paired science replay.
+	@cd "$(MONOREPO_ROOT)" && PYTHONDONTWRITEBYTECODE=1 \
+		"$(VENV_PYTHON)" -B -m bijux_pollenomics_dev.ci.test_shards.selected_science
+.PHONY: verify-selected-science
