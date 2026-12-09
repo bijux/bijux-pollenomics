@@ -76,3 +76,51 @@ def test_inversion_compares_only_compatible_observed_ages() -> None:
     controls[1]["geochron"]["agetype"] = "Radiocarbon years BP"
     controls[1]["geochron"]["geochronage"] = 2200
     assert dating_control_review(controls)["radiocarbon_age_inversions"] == []
+
+
+def test_pilot_depth_brackets_retain_omission_scenarios() -> None:
+    root = Path(__file__).resolve().parents[6]
+    source = json.loads(
+        (
+            root
+            / "data/neotoma/raw/bokesjon-core-sources/neotoma-geochronologic-download.json"
+        ).read_bytes()
+    )
+    chronologies = source["data"][0]["site"]["collectionunit"]["chronologies"]
+    controls = next(
+        row["chronology"]["chroncontrols"]
+        for row in chronologies
+        if row["chronology"]["chronologyid"] == 38422
+    )
+    review = dating_control_review(controls)["pilot_depth_brackets"]
+    assert review["sample_depths_cm"] == [290, 300, 305]
+    assert review["full"]["shallower"] == {"depth_cm": 287.5, "control_ids": [117457]}
+    assert review["full"]["deeper"] == {"depth_cm": 312.5, "control_ids": [117458]}
+    assert review["omit_117457"]["shallower"] == {
+        "depth_cm": 267.5,
+        "control_ids": [117454, 117456],
+    }
+    assert review["omit_117458"]["deeper"] == {
+        "depth_cm": 317.5,
+        "control_ids": [117459],
+    }
+
+
+def test_pilot_brackets_refuse_missing_omission_or_intervening_control() -> None:
+    def control(identifier: int, depth: float) -> dict[str, Any]:
+        return {
+            "chroncontrolid": identifier,
+            "depth": depth,
+            "geochron": {
+                "geochrontype": "Carbon-14",
+                "agetype": "Radiocarbon years BP",
+                "geochronmaterialdated": "terrestrial plant macroremains",
+            },
+        }
+
+    controls = [control(117457, 287.5), control(117458, 312.5)]
+    review = dating_control_review(controls)["pilot_depth_brackets"]
+    assert review["full"] is not None
+    assert review["omit_117457"] is None
+    controls.append(control(123, 300))
+    assert dating_control_review(controls)["pilot_depth_brackets"]["full"] is None

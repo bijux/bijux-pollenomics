@@ -5,6 +5,56 @@ from math import isfinite
 from typing import Any
 
 
+def _pilot_depth_brackets(controls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Locate observed control centres around the declared pilot depths."""
+    eligible: list[tuple[float, int]] = []
+    for item in controls:
+        measurement = item["geochron"]
+        depth, identifier = item.get("depth"), item.get("chroncontrolid")
+        if (
+            isinstance(depth, (int, float))
+            and not isinstance(depth, bool)
+            and isfinite(depth)
+            and type(identifier) is int
+            and measurement.get("geochrontype") == "Carbon-14"
+            and measurement.get("agetype") == "Radiocarbon years BP"
+            and measurement.get("geochronmaterialdated")
+            == "terrestrial plant macroremains"
+        ):
+            eligible.append((depth, identifier))
+
+    def bracket(omitted: int | None) -> dict[str, Any] | None:
+        if omitted is not None and sum(i == omitted for _, i in eligible) != 1:
+            return None
+        kept = [(d, i) for d, i in eligible if i != omitted]
+        if any(290 <= d <= 305 for d, _ in kept):
+            return None
+        shallower = [d for d, _ in kept if d < 290]
+        deeper = [d for d, _ in kept if d > 305]
+        if not shallower or not deeper:
+            return None
+        low, high = max(shallower), min(deeper)
+        return {
+            "shallower": {
+                "depth_cm": low,
+                "control_ids": sorted(i for d, i in kept if d == low),
+            },
+            "deeper": {
+                "depth_cm": high,
+                "control_ids": sorted(i for d, i in kept if d == high),
+            },
+        }
+
+    return {
+        "sample_depths_cm": [290, 300, 305],
+        "selection": "Carbon-14, radiocarbon years BP, terrestrial plant macroremains; control depth centres",
+        "full": bracket(None),
+        "omit_117457": bracket(117457),
+        "omit_117458": bracket(117458),
+        "interpretation": "Observed depth brackets only; no fit, calibration, sample-age bounds or membership change.",
+    }
+
+
 def dating_control_review(controls: list[dict[str, Any]]) -> dict[str, Any]:
     """Retain source observations and flag descending reported radiocarbon ages."""
     observations = []
@@ -61,6 +111,7 @@ def dating_control_review(controls: list[dict[str, Any]]) -> dict[str, Any]:
     ]
     return {
         "observations": observations,
+        "pilot_depth_brackets": _pilot_depth_brackets(controls),
         "same_depth_groups": [
             {"depth_cm": depth, "control_ids": sorted(ids)}
             for depth, ids in sorted(depths.items())

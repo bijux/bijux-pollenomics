@@ -44,3 +44,14 @@ and flags decreases in reported radiocarbon ages at adjacent dated depths.
 The reported source thickness is retained; no depth-interval convention is
 inferred. Those flags do not calibrate dates or establish sample-age bounds.
 The public-data attribution above applies; the private workbook is not needed.
+
+The same review reports the nearest eligible observed control depth centres
+surrounding the three declared pilot depths (290, 300 and 305 cm), then repeats
+the comparison with each neighboring control omitted separately. Eligibility
+here is the source's Carbon-14, radiocarbon-years-BP and terrestrial plant
+macroremains labels; multiple controls at the same centre remain distinct.
+A missing omission target, missing side or intervening eligible control yields
+no common bracket. This is a depth-support screen, not a calibrated fit,
+sample-age interval, membership calculation or claim about the original fit.
+A qualified alternative fit still requires an explicit calibration curve,
+control eligibility and duplicate-depth treatment; these have not been supplied.
