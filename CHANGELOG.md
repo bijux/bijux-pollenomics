@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#887](https://github.com/bijux/bijux-pollenomics/pull/887) — report ownership source lock
+
+Restore the locked digest for the LandClim report ownership dependencies.
+
 ### [#886](https://github.com/bijux/bijux-pollenomics/pull/886) — exact integer refusal tests
 
 Align oversized integer refusal tests with the exact-integer validation contract.
