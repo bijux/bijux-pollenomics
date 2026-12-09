@@ -205,6 +205,7 @@ def run_love(
             "Kreg": analytical_raw["Kreg"],
             "Kloc": analytical_raw["Kloc"],
             "valid_ring": analytical_raw["valid_ring"],
+            "raw_outlier_draw_accounting": analytical_raw["OutlierDrawAccounting"],
             "raw_mean_cell_status": analytical_mean_status(
                 analytical_raw["Mean"], analytical_raw["valid_ring"]
             ),

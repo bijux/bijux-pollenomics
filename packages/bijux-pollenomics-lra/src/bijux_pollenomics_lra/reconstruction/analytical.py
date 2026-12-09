@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from fractions import Fraction
 from typing import NotRequired, TypedDict
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -53,6 +52,7 @@ class AnalyticalOutput(TypedDict):
     SD: pd.DataFrame
     Outlier: pd.Series
     OutlierQant: pd.Series
+    OutlierDrawAccounting: pd.DataFrame
     Kreg: pd.DataFrame
     Kloc: pd.DataFrame
     valid_ring: pd.Series
@@ -452,25 +452,37 @@ def LOVEr(
         include_sd=True,
         mean_na_rm=True,
     )
+    # A partial draw cannot establish the number of outlying taxa in its ring.
+    finite_draw = np.isfinite(samples).all(axis=2)
     outlier_count = np.sum((samples < 0) | (samples > 1), axis=2).astype(float)
-    outlier_count[:, ~valid_ring] = np.nan
+    complete = valid_ring & finite_draw.all(axis=0)
+    mean_outlier_count = np.full(maximum_ring, np.nan)
+    mean_outlier_count[complete] = outlier_count[:, complete].mean(axis=0)
+    finite_count = np.where(valid_ring, finite_draw.sum(axis=0), 0)
+    attempted = np.where(valid_ring, repeat_count, 0)
+    outlier_accounting = pd.DataFrame(
+        {
+            "supported": valid_ring,
+            "attempted": attempted,
+            "finite": finite_count,
+            "nonfinite": attempted - finite_count,
+        },
+        index=ring_index_values,
+    )
     q10 = summary["Q10"].to_numpy(dtype=float)
     q90 = summary["Q90"].to_numpy(dtype=float)
     inside_q10 = (q10 >= 0) & (q10 <= 1)
     inside_q90 = (q90 >= 0) & (q90 <= 1)
     outside_both = ~inside_q10 & ~inside_q90
     outlier_quantile = outside_both.sum(axis=1).astype(float)
-    outlier_quantile[np.isnan(q10).any(axis=1)] = np.nan
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        mean_outlier_count = np.nanmean(outlier_count, axis=0)
-
+    outlier_quantile[~complete | np.isnan(q10).any(axis=1)] = np.nan
     result: AnalyticalOutput = {
         "Mean": summary["mean"],
         "Q10": summary["Q10"],
         "Q90": summary["Q90"],
         "SD": summary["SD"],
         "Outlier": pd.Series(mean_outlier_count, index=ring_index_values),
+        "OutlierDrawAccounting": outlier_accounting,
         # Misspelling preserved because it is part of the source API.
         "OutlierQant": pd.Series(outlier_quantile, index=ring_index_values),
         "Kreg": pd.DataFrame(regional_k, index=ring_index_values, columns=taxa),
