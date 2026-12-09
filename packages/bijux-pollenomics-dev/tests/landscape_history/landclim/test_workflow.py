@@ -34,6 +34,15 @@ def test_workflow_preserves_deterministic_source_bound_outputs(
         lambda _root, _cells: None,
     )
 
+    monkeypatch.setattr(
+        "bijux_pollenomics_dev.landscape_history.landclim.workflow.source_tokens",
+        lambda _root, cells: {
+            (c.grid_id, (c.younger_bp, c.older_bp)): str(c.estimates["OL"])
+            for c in cells
+            if (c.younger_bp, c.older_bp) in WINDOWS[:8] and c.status == "eligible"
+        },
+    )
+
     for name in STUDY_SOURCE_PATHS:
         p = tmp_path / name
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -75,6 +84,10 @@ def test_workflow_preserves_deterministic_source_bound_outputs(
     run(tmp_path, out)
     second = tmp_path / "artifacts" / "second"
     run(tmp_path, second)
+    assert (out / "peak-openness.json").read_bytes() == (
+        second / "peak-openness.json"
+    ).read_bytes()
+    assert len(json.loads((out / "peak-openness.json").read_text())["bands"]) == 5
     a = json.loads((out / "trajectories.json").read_text())
     assert len(a["rows"]) == 25 * (4 + 5 + 6) * 3 * 2
     assert (out / "trajectories.json").read_bytes() == (

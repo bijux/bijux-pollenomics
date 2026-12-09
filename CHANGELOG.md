@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#877](https://github.com/bijux/bijux-pollenomics/pull/877) — LandClim peak openness
+
+Compare fixed-cohort regional and individual-cell open-land peak windows using published source tokens, with an accessible curve and table.
+
 ### [#876](https://github.com/bijux/bijux-pollenomics/pull/876) — Swedish paired sensitivity reader identity
 
 Restore the retained reader bytes required by the Swedish paired sensitivity diagnostic.

@@ -44,6 +44,13 @@ three methods in 5200–5700 cal BP. These are exposed pollen development
 scores; they do not evaluate reconstructed vegetation accuracy. Historical
 signed-profile and geographic-transfer results retain their own refusals.
 
+**When does modeled openness peak across fixed cells?**
+The [Swedish peak-openness comparison](landclim-peak-openness/README.md)
+contrasts a regional modeled-mean curve with the area of cells reaching their
+own peaks in each source window. In 61–64°N the regional maximum falls in
+100–350 BP, while three of four cells peak in 0–100 BP. Windows are discrete;
+this does not date an event or establish measured vegetation accuracy.
+
 ## Implementation correspondence and archive differences
 
 The installed Python publication profile matches the independent author-R
