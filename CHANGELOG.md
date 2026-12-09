@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — Swedish lake count denominators
+### [#863](https://github.com/bijux/bijux-pollenomics/pull/863) — Swedish lake count denominators
 
 Distinguish the candidate-review screening count from the WFS manifest count.
 
