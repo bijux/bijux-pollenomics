@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [Pull request pending](https://github.com/bijux/bijux-pollenomics/pulls) — SVAR count interpretation
+### [#868](https://github.com/bijux/bijux-pollenomics/pull/868) — SVAR count interpretation
 
 Correct the normalized-export reader to distinguish screened review rows from the full export census.
 
