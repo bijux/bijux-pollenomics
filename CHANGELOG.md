@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — BOKE/KRAG sample contributions
+### [#866](https://github.com/bijux/bijux-pollenomics/pull/866) — BOKE/KRAG sample contributions
 
 Expose per-sample native pollen and panel shares for the observed pilot window.
 
