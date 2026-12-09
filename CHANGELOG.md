@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#912](https://github.com/bijux/bijux-pollenomics/pull/912) — Bökesjön age-label tolerance
+
+Compare the inclusive age-label tolerance in decimal form and require the declared source chronology identity.
+
 ### [#912](https://github.com/bijux/bijux-pollenomics/pull/912) — LandClim paired grid locations
 
 Refuse invalid grid coordinates and modeled-cover comparisons when a grid center changes across source windows.
