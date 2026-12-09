@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 import hashlib
 import json
 from pathlib import PurePosixPath
@@ -11,6 +12,7 @@ from typing import Any, NoReturn
 
 from ..engine.errors import LRARefusal
 
+MAX_MASS_COMPONENT = 2**53 - 1
 PROFILE = "source-fixed-support-analytical-v1"
 LIMITS = {
     "max_cases": 16,
@@ -55,6 +57,15 @@ def positive(value: object, maximum: int) -> int:
     if type(value) is not int or not 1 <= value <= maximum:
         refuse("Require a bounded positive native integer")
     return value
+
+
+def source_case_mass(value: object) -> Fraction:
+    """Parse one exact mass within the declared source-case component bound."""
+    row = fields(value, {"numerator", "denominator"})
+    return Fraction(
+        positive(row["numerator"], MAX_MASS_COMPONENT),
+        positive(row["denominator"], MAX_MASS_COMPONENT),
+    )
 
 
 def identifier(value: object) -> str:
