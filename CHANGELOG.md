@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — modeled cereal fractions
+### [#871](https://github.com/bijux/bijux-pollenomics/pull/871) — modeled cereal fractions
 
 Compare modeled cereal fractions with matched cell and area denominators.
 
