@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#862](https://github.com/bijux/bijux-pollenomics/pull/862) — Intake evidence custody
+
+Bind receipt and archive verification to opened files while preserving historical producer identity.
+
 ### [#861](https://github.com/bijux/bijux-pollenomics/pull/861) — LandClim basin metadata correspondence
 
 Document the basin-type difference between the released grid 512 example and the published metadata.
