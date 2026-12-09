@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#889](https://github.com/bijux/bijux-pollenomics/pull/889) — delivery preflight parity
+
+Check candidate source locks, report ownership, changelog links and affected lint before delivery.
+
 ### [#888](https://github.com/bijux/bijux-pollenomics/pull/888) — LRA workflow input preparation
 
 Separate LOVE preparation and regional PPE normalization into their input owners.
