@@ -94,7 +94,11 @@ def test_paper_supplement_carries_independently_verifiable_inputs(
         receipt["figure_sha256"]
         == "9eac121672532a7d5c349a564b2010c4d2c352a9e849390628f1c5be794f3147"
     )
-    assert "CC BY 4.0" in (output / "README.md").read_text()
+    reader = (output / "README.md").read_text()
+    assert "CC BY 4.0" in reader
+    assert "[0.000000, 28.418637]" in reader
+    assert "spatial ranges" in reader
+    assert receipt["ol_contrast_sd_bounds_pp"] == ["0.000000", "28.418637"]
 
 
 def test_supplement_cannot_be_attached_to_an_unrelated_paper(tmp_path: Path) -> None:
@@ -339,3 +343,47 @@ def test_exporter_refuses_source_tokens_without_rebuilt_directories(
             include_landclim_evidence=True,
             landclim_source_tokens=tmp_path / "source.csv",
         )
+
+
+def test_marginal_sd_bounds_cover_perfect_correlations() -> None:
+    from fractions import Fraction
+
+    bounds = evidence.marginal_sd_bounds
+    assert bounds([(Fraction(1), "1"), (Fraction(-1), "1")]) == (
+        Fraction(0),
+        Fraction(2),
+    )
+    assert bounds([(Fraction(1), "3"), (Fraction(-1), "1")]) == (
+        Fraction(2),
+        Fraction(4),
+    )
+    assert bounds([(Fraction(1), "3"), (Fraction(-1), "2"), (Fraction(1), "1")]) == (
+        Fraction(0),
+        Fraction(6),
+    )
+    with pytest.raises(ValueError, match="standard error"):
+        bounds([(Fraction(1), "")])
+    with pytest.raises(ValueError, match="standard error"):
+        bounds([(Fraction(1), "-1")])
+
+
+def test_paired_ol_sd_bounds_use_source_standard_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cells, trajectories, figure, components = inputs()
+    result = verify_evidence(cells, trajectories, figure, components)
+    assert result["ol_contrast_sd_bounds_pp"] == ["0.000000", "28.418637"]
+    assert result["ol_spatial_ranges_pp"] == {
+        "100-350 BP": pytest.approx([33.8381901340672, 83.687672619345]),
+        "0-100 BP": pytest.approx([26.1875918656277, 89.8378153551851]),
+    }
+    rows = list(csv.DictReader(io.StringIO(cells.decode())))
+    rows[0]["OL_se"] = ""
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    missing = stream.getvalue().encode()
+    monkeypatch.setattr(evidence, "SOURCE_SHA", hashlib.sha256(missing).hexdigest())
+    with pytest.raises(ValueError, match="standard error"):
+        verify_evidence(missing, trajectories, figure, components)

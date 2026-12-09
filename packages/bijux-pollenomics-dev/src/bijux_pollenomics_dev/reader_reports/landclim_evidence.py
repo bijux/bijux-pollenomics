@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+from fractions import Fraction
 from math import fsum, isclose, isfinite
 from pathlib import Path
 import re
@@ -19,6 +20,31 @@ FIGURE_SHA = "9eac121672532a7d5c349a564b2010c4d2c352a9e849390628f1c5be794f3147"
 GRIDS = ("779", "829", "830", "831", "832", "878", "880", "882")
 WINDOWS = ("100-350 BP", "0-100 BP")
 SVG = "{http://www.w3.org/2000/svg}"
+
+
+def marginal_sd_bounds(terms: list[tuple[Fraction, str]]) -> tuple[Fraction, Fraction]:
+    """Bound a linear contrast SD over all positive-semidefinite correlations."""
+    lengths = []
+    for coefficient, token in terms:
+        try:
+            se = Fraction(token)
+        except (ValueError, ZeroDivisionError) as exc:
+            raise ValueError("Missing or invalid standard error") from exc
+        if se < 0:
+            raise ValueError("Invalid standard error")
+        lengths.append(abs(coefficient) * se)
+    if not lengths:
+        raise ValueError("No standard error terms")
+    total = sum(lengths, Fraction())
+    return max(Fraction(), 2 * max(lengths) - total), total
+
+
+def _outward_six(value: Fraction, *, upper: bool) -> str:
+    scaled = value * 1_000_000
+    integer = scaled.numerator // scaled.denominator
+    if upper and scaled.denominator != 1:
+        integer += 1
+    return f"{integer // 1_000_000}.{integer % 1_000_000:06d}"
 
 
 def verify_evidence(
@@ -78,6 +104,26 @@ def verify_evidence(
         for g in GRIDS
     ):
         raise ValueError("LandClim matched weights differ")
+    exact_weights = [Fraction(index[g, WINDOWS[0]]["weight_km2"]) for g in GRIDS]
+    if any(
+        Fraction(index[g, WINDOWS[1]]["weight_km2"]) != weight
+        for g, weight in zip(GRIDS, exact_weights, strict=True)
+    ):
+        raise ValueError("LandClim exact matched weights differ")
+    denominator = sum(exact_weights, Fraction())
+    terms = [
+        (sign * weight / denominator, index[g, window].get("OL_se", ""))
+        for window, sign in ((WINDOWS[0], -1), (WINDOWS[1], 1))
+        for g, weight in zip(GRIDS, exact_weights, strict=True)
+    ]
+    lower, upper = marginal_sd_bounds(terms)
+    spatial_ranges = {
+        window: [
+            min(float(index[g, window]["OL"]) for g in GRIDS),
+            max(float(index[g, window]["OL"]) for g in GRIDS),
+        ]
+        for window in WINDOWS
+    }
     trajectories = list(csv.DictReader(io.StringIO(trajectory_bytes.decode("utf-8"))))
     rows = sorted(
         (
@@ -212,6 +258,11 @@ def verify_evidence(
                 raise ValueError("LandClim plotted value differs from figure input")
     return {
         "grid_count": 8,
+        "ol_contrast_sd_bounds_pp": [
+            _outward_six(lower, upper=False),
+            _outward_six(upper, upper=True),
+        ],
+        "ol_spatial_ranges_pp": spatial_ranges,
         "changes_pp": {
             name: weighted[WINDOWS[1]][name] - weighted[WINDOWS[0]][name]
             for name in ("OL", "AL", "Secale", "Cerealia.t")
@@ -287,7 +338,7 @@ def write_evidence(
         json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     (output / "README.md").write_text(
-        """# LandClim Swedish matched-cell evidence\n\nRun `python3.12 verify.py` in this directory to check the source-token table, fixed-support trajectory table, plotted southern-panel coordinates and figure identity, and to reproduce the weighted changes. This checks retained derived data; it does not rerun or authenticate the full historical archive.\n\nThe eight Swedish-centre one-degree cells represent modeled REVEALS cover, not measured vegetation or national land area. The comparison is 100–350 to 0–100 BP; the source defines present using coring support. Figure shading is spatial minimum–maximum, not a confidence interval. Missing windows and the 64–67°N common-support gap remain missing. Cereal estimates are not proof of cultivation or absence. Historical inputs, scientific acceptance and independent vegetation validation remain unresolved.\n\nData: Fyfe et al. (2021), PANGAEA 937075, https://doi.org/10.1594/PANGAEA.937075, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Methods: Githumbi et al. (2022), https://doi.org/10.5194/essd-14-1581-2022. The figure is the existing repository export; the check compares its displayed values to the canonical trajectory data rather than claiming a new rendering.\n""",
+        """# LandClim Swedish matched-cell evidence\n\nRun `python3.12 verify.py` in this directory to check the source-token table, fixed-support trajectory table, plotted southern-panel coordinates and figure identity, and to reproduce the weighted changes. This checks retained derived data; it does not rerun or authenticate the full historical archive.\n\nThe eight Swedish-centre one-degree cells represent modeled REVEALS cover, not measured vegetation or national land area. The comparison is 100–350 to 0–100 BP; the source defines present using coring support. For the same eight cells, the younger-minus-older OL point change is −11.316 percentage points. Treating the reported marginal SEs as exact marginal SDs, the contrast SD lies within the outward-rounded moment bounds [0.000000, 28.418637] percentage points over all positive-semidefinite correlations. The spatial ranges are 33.838–83.688% (older) and 26.188–89.838% (younger). For absolute coefficient-times-SE terms, the upper endpoint is their sum and the lower is the larger of zero and twice their maximum minus the sum. These bounds do not correct the source SEs and are not a confidence interval, an independence assumption or an established ecological joint law. Figure shading is spatial minimum–maximum, not a confidence interval. Missing windows and the 64–67°N common-support gap remain missing. Cereal estimates are not proof of cultivation or absence. Historical inputs, scientific acceptance and independent vegetation validation remain unresolved.\n\nData: Fyfe et al. (2021), PANGAEA 937075, https://doi.org/10.1594/PANGAEA.937075, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Methods: Githumbi et al. (2022), https://doi.org/10.5194/essd-14-1581-2022. The figure is the existing repository export; the check compares its displayed values to the canonical trajectory data rather than claiming a new rendering.\n""",
         encoding="utf-8",
     )
     return receipt
