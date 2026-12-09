@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — original LOVE failure stages
+### [#873](https://github.com/bijux/bijux-pollenomics/pull/873) — original LOVE failure stages
 
 Distinguish observed basin masks, signed values and nonfinite results in the source trace.
 
