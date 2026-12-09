@@ -839,6 +839,35 @@ Omit `--csv` for JSON including source and calculation hashes. The reader
 reconciles the published mean, standard-error and quality records before
 calculation.
 
+## What high-quality support permits
+
+The public LandClim II release's quality class selects a subset of the eligible
+cells, not a probability sample. For 0–100 BP, the table asks what the
+all-eligible area-weighted mean could be if only high-quality values were known.
+Each remaining eligible cell is allowed any modeled cover from 0 to 100%; AL
+is nested within OL. The bounds are marginal and do not assert that every pair
+of marginal endpoints is jointly attainable. Values in the all-quality column
+are descriptive calculations from the release, not validation of the subset.
+Full-cell areas use the existing spherical weights. Excluded no-data or invalid
+cells are outside the eligible denominator and their areas are shown separately.
+
+| Latitude | High / eligible grids | Excluded area km² | OL: high; all; bounds (%) | AL: high; all; bounds (%) |
+| --- | --- | --- | --- | --- |
+| 55–58°N | 8 / 8 | 0 | 49.518; 49.518; 49.518–49.518 | 2.945; 2.945; 2.945–2.945 |
+| 58–61°N | 2 / 5 | 6460 | 26.091; 27.888; 10.282–70.873 | 3.465; 3.876; 1.366–61.956 |
+| 61–64°N | 0 / 5 | 0 | unavailable; 44.566; 0.000–100.000 | unavailable; 0.216; 0.000–100.000 |
+| 64–67°N | 0 / 2 | 5127 | unavailable; 25.263; 0.000–100.000 | unavailable; 0.506; 0.000–100.000 |
+| 67–70°N | 1 / 4 | 0 | 31.576; 42.840; 7.723–83.263 | 0.000; 0.000; 0.000–75.540 |
+
+These are modeled-cover identification bounds for the eligible source cells;
+they do not estimate quality error, unobserved geography, or observed vegetation.
+The calculation retains grid IDs, normalized weights and areas for all 25 release
+windows and checks the published source correspondence before reporting them.
+Regenerate the JSON with matching checkout sources and dependencies using
+`python -m bijux_pollenomics_dev.landscape_history.landclim.quality_bounds --repository .`.
+The source is Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075),
+CC BY 4.0; this license does not establish rights to underlying pollen records.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
