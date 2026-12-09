@@ -23,6 +23,7 @@ from .classification import (
     classify_means,
 )
 from .inputs import SOURCE_PATHS, WINDOWS, CellWindow, load_cells
+from .peak_openness import source_tokens, summarize_peaks
 from .source_correspondence import (
     PREDECESSOR_RECEIPT,
     SOURCE_MODULES,
@@ -36,6 +37,7 @@ CALCULATION_FILES = (
     "inputs.py",
     "source_correspondence.py",
     "aggregation.py",
+    "peak_openness.py",
     "workflow.py",
 )
 STUDY_SOURCE_PATHS = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
@@ -183,6 +185,21 @@ def run(repository: Path, output: Path) -> Path:
     cells = load_cells(repository)
     reconcile_published_cells(repository, cells)
     rows = aggregate(cells)
+    peaks = summarize_peaks(cells, source_tokens(repository, cells))
+    for peak in peaks:
+        matches = [
+            row
+            for row in rows
+            if row["band_count"] == 5
+            and row["band_index"] == peak["band_index"]
+            and row["policy"] == "fixed_recent"
+            and row["weighting"] == "area"
+            and (row["younger_bp"], row["older_bp"]) in WINDOWS[:8]
+        ]
+        if len(matches) != 8 or any(
+            row["grid_ids"] != peak["grid_ids"] for row in matches
+        ):
+            raise ValueError("Peak and trajectory fixed support differ")
     protocol = _protocol()
     output.mkdir(parents=True)
     _write_json(output / "protocol.json", protocol)
@@ -192,6 +209,15 @@ def run(repository: Path, output: Path) -> Path:
             "schema_version": "swedish-landscape-history-trajectories.v1",
             "definitions": DEFINITIONS,
             "rows": rows,
+        },
+    )
+    _write_json(
+        output / "peak-openness.json",
+        {
+            "schema_version": "swedish-peak-openness.v1",
+            "source": "10.1594/PANGAEA.937075",
+            "comparison": "Exact decimal OL source tokens and exact rational arithmetic over existing binary64 spherical area weights; all equal maxima retained. Multiple tied cell windows may make peak area fractions sum above one. No interpolation or event date is inferred.",
+            "bands": peaks,
         },
     )
     _write_cells(output / "cells.csv", cells)
@@ -255,6 +281,7 @@ def run(repository: Path, output: Path) -> Path:
                 "trajectories.json",
                 "trajectories.csv",
                 "cells.csv",
+                "peak-openness.json",
             )
         ],
     }
