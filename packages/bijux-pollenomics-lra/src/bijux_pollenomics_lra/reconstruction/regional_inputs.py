@@ -10,8 +10,11 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
+    _refuse_lost_pollen_support,
+    _reject_masked_values,
     finite_number,
     matrix,
     vector,
@@ -74,6 +77,19 @@ def _pollen_source_values(value: object) -> Iterator[object]:
             yield item
 
 
+def _inspect_ppe_errors(values: object) -> None:
+    """Refuse lost source support with the public validation error contract."""
+    _reject_masked_values(values, "ppe.error")
+    try:
+        _refuse_lost_pollen_support(values, "ppe.error")
+    except (TypeError, ValueError, OverflowError) as error:
+        if isinstance(error, ValidationError):
+            raise
+        raise ValidationError(
+            "ppe.error must contain numeric values representable as floats"
+        ) from error
+
+
 def _normalise_ppe_table(ppes: object, taxon_count: int) -> pd.DataFrame:
     original_errors: Iterable[object] | None = None
     if isinstance(ppes, pd.DataFrame):
@@ -83,18 +99,42 @@ def _normalise_ppe_table(ppes: object, taxon_count: int) -> pd.DataFrame:
             raise ValidationError("ppes must contain ppe and ppe.error columns")
         table = table[["ppe", "ppe.error"]]
         if type(ppes) is pd.DataFrame:
-            original_errors = table["ppe.error"]
+            snapshot, inspectable = _snapshot_uncertainty(
+                table["ppe.error"], (len(table),)
+            )
+            if inspectable:
+                if not isinstance(snapshot, np.ndarray):
+                    raise ValidationError("PPE uncertainty snapshot is not an array")
+                _inspect_ppe_errors(snapshot)
+                table["ppe.error"] = snapshot
+                original_errors = table["ppe.error"]
     else:
-        values = matrix(ppes, "ppes")
-        if values.shape[1] < 2:
-            raise ValidationError("ppes must contain mean and error columns")
         if (
             isinstance(ppes, np.ndarray)
             and type(ppes) in (np.ndarray, np.ma.MaskedArray)
             and ppes.ndim == 2
         ):
-            original_errors = ppes[:, 1]
+            shape = ppes.shape
         elif isinstance(ppes, (list, tuple)) and type(ppes) in (list, tuple):
+            widths = [
+                len(row)
+                for row in ppes
+                if type(row) in (list, tuple, pd.Series, np.ndarray, np.ma.MaskedArray)
+                and not (isinstance(row, np.ndarray) and row.ndim == 0)
+            ]
+            shape = (taxon_count, max(widths, default=2))
+        else:
+            shape = (taxon_count, 2)
+        snapshot, inspectable = _snapshot_uncertainty(ppes, shape)
+        admitted = snapshot if inspectable else ppes
+        if (
+            isinstance(admitted, np.ndarray)
+            and type(admitted) in (np.ndarray, np.ma.MaskedArray)
+            and admitted.ndim == 2
+            and admitted.shape[1] >= 2
+        ):
+            original_errors = admitted[:, 1]
+        elif isinstance(admitted, (list, tuple)) and type(admitted) in (list, tuple):
             original_errors = [
                 row.iloc[1]
                 if isinstance(row, pd.Series)
@@ -105,8 +145,13 @@ def _normalise_ppe_table(ppes: object, taxon_count: int) -> pd.DataFrame:
                 and type(row) in (list, tuple, np.ndarray, np.ma.MaskedArray)
                 and len(row) >= 2
                 else None
-                for row in ppes
+                for row in admitted
             ]
+        if inspectable and original_errors is not None:
+            _inspect_ppe_errors(original_errors)
+        values = matrix(admitted, "ppes")
+        if values.shape[1] < 2:
+            raise ValidationError("ppes must contain mean and error columns")
         table = pd.DataFrame(values[:, :2], columns=["ppe", "ppe.error"])
     if len(table) != taxon_count:
         raise ValidationError("PPE and pollen taxon dimensions disagree")
