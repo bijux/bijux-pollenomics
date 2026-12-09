@@ -3853,6 +3853,15 @@
                   }
                 },
                 {
+                  "name": "Capture scientific changed paths",
+                  "if": "${{ inputs.package_slug == 'bijux-pollenomics-dev' && matrix.target == 'lint' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}",
+                  "shell": "bash",
+                  "env": {
+                    "GITHUB_TOKEN": "${{ github.token }}"
+                  },
+                  "run": "python3 -B .github/scripts/scientific_change_receipt.py"
+                },
+                {
                   "name": "Install package toolchain",
                   "shell": "bash",
                   "run": "set -euo pipefail; makefile=\"${GITHUB_WORKSPACE}/makes/packages/$(basename '${{ inputs.package_dir }}').mk\"; make -f \"$makefile\" -C \"${{ inputs.package_dir }}\" install "
