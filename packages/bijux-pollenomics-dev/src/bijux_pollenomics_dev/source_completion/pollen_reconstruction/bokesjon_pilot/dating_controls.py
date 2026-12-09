@@ -45,12 +45,45 @@ def _pilot_depth_brackets(controls: list[dict[str, Any]]) -> dict[str, Any]:
             },
         }
 
+    full = bracket(None)
+    expected = {
+        "shallower": {"depth_cm": 287.5, "control_ids": [117457]},
+        "deeper": {"depth_cm": 312.5, "control_ids": [117458]},
+    }
+    verified = full == expected and all(
+        sum(i == target for _, i in eligible) == 1 for target in (117457, 117458)
+    )
+    shallow_omission = bracket(117457) if verified else None
+    deep_omission = bracket(117458) if verified else None
+    if shallow_omission != {
+        "shallower": {"depth_cm": 267.5, "control_ids": [117454, 117456]},
+        "deeper": expected["deeper"],
+    }:
+        shallow_omission = None
+    if deep_omission != {
+        "shallower": expected["shallower"],
+        "deeper": {"depth_cm": 317.5, "control_ids": [117459]},
+    }:
+        deep_omission = None
     return {
         "sample_depths_cm": [290, 300, 305],
         "selection": "Carbon-14, radiocarbon years BP, terrestrial plant macroremains; control depth centres",
-        "full": bracket(None),
-        "omit_117457": bracket(117457),
-        "omit_117458": bracket(117458),
+        "neighbor_identity_verified": verified,
+        "full": full if verified else None,
+        "omit_117457": shallow_omission,
+        "omit_117458": deep_omission,
+        "alternative_fit": {
+            "status": "not_run",
+            "inputs_not_supplied": [
+                "calibration_curve_and_version",
+                "fitting_method_and_version",
+                "control_eligibility_and_exclusions",
+                "replicate_depth_handling",
+                "depth_support_and_extrapolation_policy",
+                "qualified_chronology_review",
+            ],
+            "scope": "A qualified alternative fit requires these declared inputs; the depth screen is not a fit.",
+        },
         "interpretation": "Observed depth brackets only; no fit, calibration, sample-age bounds or membership change.",
     }
 

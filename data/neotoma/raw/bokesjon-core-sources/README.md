@@ -50,8 +50,14 @@ surrounding the three declared pilot depths (290, 300 and 305 cm), then repeats
 the comparison with each neighboring control omitted separately. Eligibility
 here is the source's Carbon-14, radiocarbon-years-BP and terrestrial plant
 macroremains labels; multiple controls at the same centre remain distinct.
-A missing omission target, missing side or intervening eligible control yields
-no common bracket. This is a depth-support screen, not a calibrated fit,
+The full bracket must retain unique control 117457 at 287.5 cm and unique
+control 117458 at 312.5 cm as its nearest neighbours before omission scenarios
+are reported. A missing omission target, missing side or intervening eligible
+control yields no common bracket. Each omission also requires the documented
+fallback control identities at 267.5 or 317.5 cm. This is a depth-support
+screen, not a calibrated fit,
 sample-age interval, membership calculation or claim about the original fit.
 A qualified alternative fit still requires an explicit calibration curve,
-control eligibility and duplicate-depth treatment; these have not been supplied.
+control eligibility, fitting method, replicate-depth treatment and support rules;
+these inputs and qualified chronology review are listed as not supplied to this
+audit.
