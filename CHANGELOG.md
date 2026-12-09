@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — directional Swedish modeled cover changes
+### [#872](https://github.com/bijux/bijux-pollenomics/pull/872) — directional Swedish modeled cover changes
 
 Separate opposing modeled cover changes across fixed-cohort latitude bands.
 
