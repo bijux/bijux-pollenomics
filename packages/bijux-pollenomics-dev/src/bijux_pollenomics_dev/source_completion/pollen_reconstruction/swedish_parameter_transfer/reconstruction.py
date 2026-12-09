@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections import Counter
-import csv
 import hashlib
 import json
 import math
@@ -14,7 +13,13 @@ import numpy as np
 from bijux_pollenomics_lra.api import fixed_site_cover_covariance
 from bijux_pollenomics_lra.dispersal.receiver_annulus import circular_receiver_annulus
 
-from ..swedish_static_basin.reconstruction import parameter_vectors, validate_protocol
+from .. import landclim_parameters as parameter_source
+from ..landclim_parameters import (
+    PARAMETERS,
+    parameter_rows,
+    parameter_vectors,
+)
+from ..swedish_static_basin.reconstruction import validate_protocol
 from ..swedish_static_basin.sources import NativeSourceRecord, read_bound, sha256
 from .comparison import compare_cases
 from .mapping import scenario_input, source_to_parameter_map
@@ -29,17 +34,13 @@ def reconstruct(
         relative: sha256(repository / relative) for relative in (DECLARATION, PROTOCOL)
     }
     producer_before = {p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")}
+    producer_before["landclim_parameters.py"] = sha256(Path(parameter_source.__file__))
     scenario, physical, datasets, basins, identities = load_scope(repository, candidate)
     edges = validate_protocol(physical)
-    with (
-        repository / "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv"
-    ).open(newline="") as stream:
-        parameters = {
-            r["Plant taxa/Pollen-morphological types"]: r
-            for r in csv.DictReader(stream)
-        }
-    if len(parameters) != 31:
-        raise ValueError("public parameter source must have31 unique rows")
+    parameter_capture = read_bound(
+        repository, str(PARAMETERS), identities[str(PARAMETERS)]
+    )
+    parameters = parameter_rows(parameter_capture)
     outputs = []
     audit_support = {}
     source_parent_child_pairs = (
@@ -95,7 +96,7 @@ def reconstruct(
             mapping = source_to_parameter_map(names, set(parameters), rules)
             taxa = sorted(set(mapping.values()))
             assert taxa
-            ppe, deviation, fall_values = parameter_vectors(repository, taxa)
+            ppe, deviation, fall_values = parameter_vectors(parameter_capture, taxa)
             sd = deviation.tolist()
             fall = fall_values.tolist()
             cov = np.diag(deviation**2)
@@ -447,7 +448,8 @@ def reconstruct(
     if authority_before != {
         relative: sha256(repository / relative) for relative in authority_before
     } or producer_before != {
-        p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")
+        **{p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")},
+        "landclim_parameters.py": sha256(Path(parameter_source.__file__)),
     }:
         raise ValueError("transfer source/control authority changed during computation")
     report = {

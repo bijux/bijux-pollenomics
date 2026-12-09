@@ -12,6 +12,7 @@ from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
 
+from .. import landclim_parameters as parameter_source
 from ..swedish_static_basin.sources import NativeSourceRecord, read_bound, sha256
 from .reconstruction import reconstruct
 from .sources import DECLARATION, PROTOCOL
@@ -68,7 +69,10 @@ def publish(repository: Path, source_root: Path, output: Path, candidate: str) -
     if (
         sha256(source_root / PROTOCOL) != report["scenario_protocol_sha256"]
         or sha256(source_root / DECLARATION) != report["source_declaration_sha256"]
-        or {path.name: sha256(path) for path in Path(__file__).parent.glob("*.py")}
+        or {
+            **{path.name: sha256(path) for path in Path(__file__).parent.glob("*.py")},
+            "landclim_parameters.py": sha256(Path(parameter_source.__file__)),
+        }
         != report["producer_source_sha256"]
     ):
         raise ValueError(

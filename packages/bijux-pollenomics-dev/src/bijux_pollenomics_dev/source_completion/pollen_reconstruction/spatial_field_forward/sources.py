@@ -9,7 +9,7 @@ from typing import Any
 
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
 
-from ..swedish_static_basin.reconstruction import parameter_vectors
+from ..landclim_parameters import PARAMETERS, parameter_vectors
 from ..swedish_static_basin.sources import read_bound
 
 PROTOCOL = Path(
@@ -207,7 +207,7 @@ def load_sources(repository: Path, source_root: Path) -> dict[str, Any]:
                 "publication_metadata": body["data"],
             }
         )
-    ppe, sd, fall = parameter_vectors(repository, list(AXIS))
+    ppe, sd, fall = parameter_vectors(public[str(PARAMETERS)], list(AXIS))
     return {
         "protocol": protocol,
         "cores": cores,

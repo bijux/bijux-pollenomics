@@ -215,3 +215,89 @@ def test_cli_candidate_is_bound_to_authored_source_descriptor(
     with pytest.raises(ValueError, match="source declaration"):
         producer.main(argv + ["--candidate", "b" * 40])
     assert len(calls) == 1
+
+
+def test_parameter_vectors_use_authenticated_snapshot_after_path_replacement(
+    tmp_path: Path,
+) -> None:
+    """A mutable pathname cannot replace PPE values after source authentication."""
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.landclim_parameters import (
+        parameter_vectors,
+    )
+
+    rows = ["Plant taxa/Pollen-morphological types,FSP (m/s),PPE (SD)"]
+    rows.extend(f"taxon-{i},0.024,5.106 (0.303)" for i in range(31))
+    path = tmp_path / "parameters.csv"
+    path.write_text("\n".join(rows) + "\n")
+    original = path.read_bytes()
+    identity = {"sha256": hashlib.sha256(original).hexdigest(), "bytes": len(original)}
+    captured = read_bound(tmp_path, path.name, identity)
+    path.write_text(path.read_text().replace("5.106", "9.106"))
+    ppe, sd, speed = parameter_vectors(captured, ["taxon-0"])
+    assert ppe.tolist() == [5.106]
+    assert sd.tolist() == [0.303]
+    assert speed.tolist() == [0.024]
+    with pytest.raises(ValueError, match="source identity mismatch"):
+        read_bound(tmp_path, path.name, identity)
+
+
+def test_parameter_rows_refuse_duplicate_source_taxa() -> None:
+    """A replacement cannot silently overwrite an earlier taxon row."""
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.landclim_parameters import (
+        parameter_rows,
+    )
+
+    rows = ["Plant taxa/Pollen-morphological types,FSP (m/s),PPE (SD)"]
+    rows.extend(f"taxon-{i},0.024,5.106 (0.303)" for i in range(31))
+    rows.append("taxon-0,0.024,9.106 (0.303)")
+    with pytest.raises(ValueError, match="ambiguous"):
+        parameter_rows(("\n".join(rows) + "\n").encode())
+
+
+def test_transfer_consumer_interprets_only_bound_parameter_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The transfer mapping consumes the authenticated capture, not the path."""
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.landclim_parameters import (
+        PARAMETERS,
+    )
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_parameter_transfer import (
+        reconstruction,
+    )
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_parameter_transfer.sources import (
+        DECLARATION,
+        PROTOCOL,
+    )
+
+    path = tmp_path / PARAMETERS
+    path.parent.mkdir(parents=True)
+    original = b"authenticated parameter table"
+    path.write_bytes(original)
+    identities = {
+        str(PARAMETERS): {
+            "sha256": hashlib.sha256(original).hexdigest(),
+            "bytes": len(original),
+        }
+    }
+    for relative in (DECLARATION, PROTOCOL):
+        declaration = tmp_path / relative
+        declaration.parent.mkdir(parents=True, exist_ok=True)
+        declaration.write_bytes(b"declared")
+    monkeypatch.setattr(
+        reconstruction,
+        "load_scope",
+        lambda *_args: ({}, {}, {}, {}, identities),
+    )
+    monkeypatch.setattr(reconstruction, "validate_protocol", lambda *_args: None)
+
+    class Captured(Exception):
+        pass
+
+    def check_payload(payload: bytes) -> dict[str, dict[str, str]]:
+        path.write_bytes(b"replaced after capture")
+        assert payload == original
+        raise Captured
+
+    monkeypatch.setattr(reconstruction, "parameter_rows", check_payload)
+    with pytest.raises(Captured):
+        reconstruction.reconstruct(tmp_path, "a" * 40)
