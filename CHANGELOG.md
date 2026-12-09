@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — Krageholm sample weighting
+### [#867](https://github.com/bijux/bijux-pollenomics/pull/867) — Krageholm sample weighting
 
 Compare pooled and equally weighted source-sample REVEALS estimates in the existing reader.
 
