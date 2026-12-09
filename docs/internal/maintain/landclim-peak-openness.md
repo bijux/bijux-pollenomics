@@ -1,5 +1,7 @@
 # LandClim peak openness
 
+The [public comparison and curve](../../public/pollenomics/science/landclim-peak-openness/README.md) shows all eight windows and the represented cell-peak areas.
+
 The Swedish landscape-history producer emits `peak-openness.json` alongside
 its existing trajectories. It compares the highest area-weighted regional OL
 mean with the number and area fraction of fixed cells whose own maximum falls
