@@ -31,6 +31,9 @@ from .source_roles.atlas_runtime_transport import (
     ATLAS_RUNTIME_TRANSPORT_SOURCES,
     validated_atlas_runtime_transport_source,
 )
+from .source_roles.author_report_axes import HISTORICAL as AUTHOR_REPORT_AXES_HISTORICAL
+from .source_roles.author_report_axes import SOURCE as AUTHOR_REPORT_AXES_SOURCE
+from .source_roles.author_report_axes import validated_author_report_axes
 from .source_roles.author_snapshot_reader import (
     HISTORICAL as AUTHOR_SNAPSHOT_HISTORICAL,
 )
@@ -605,6 +608,13 @@ def validated_current_scientific_source(
         **AUTHOR_SNAPSHOT_HISTORICAL,
     }:
         return validated_author_snapshot_reader(
+            repository, historical, logical, source_buffer
+        )
+    if name == AUTHOR_REPORT_AXES_SOURCE and historical == {
+        "path": name,
+        **AUTHOR_REPORT_AXES_HISTORICAL,
+    }:
+        return validated_author_report_axes(
             repository, historical, logical, source_buffer
         )
     if name == QUALIFICATION_DISPATCH_READER and historical == {
