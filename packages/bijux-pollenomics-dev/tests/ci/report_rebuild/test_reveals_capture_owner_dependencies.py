@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[5]
 SOURCE = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/"
 REGIONAL = SOURCE + "regional.py"
 CAPTURE = SOURCE + "reveals_input_capture.py"
+RECONSTRUCTION = (
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/"
+)
 
 
 def test_regional_owners_declare_direct_input_capture() -> None:
@@ -38,3 +41,22 @@ def test_input_capture_changes_producer_identity(tmp_path: Path) -> None:
     assert (
         producer_input_identity({CAPTURE: path}, tmp_path)[CAPTURE] != before[CAPTURE]
     )
+
+
+def test_regional_ppe_normalization_has_owned_source() -> None:
+    consumer = RECONSTRUCTION + "regional.py"
+    helper = RECONSTRUCTION + "regional_inputs.py"
+    tree = ast.parse((ROOT / consumer).read_text())
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "bijux_pollenomics_lra.reconstruction.regional_inputs"
+        and any(alias.name == "_normalise_ppe_table" for alias in node.names)
+        for node in ast.walk(tree)
+    )
+    inventory = json.loads((ROOT / "configs/ci/report-ownership.json").read_bytes())
+    owners = [
+        owner for owner in inventory["owners"] if consumer in owner["producer_paths"]
+    ]
+    assert owners
+    for owner in owners:
+        assert helper in owner["producer_paths"], owner["owner_id"]
