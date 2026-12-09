@@ -59,6 +59,32 @@ class AnalyticalOutput(TypedDict):
     samples: NotRequired[np.ndarray]
 
 
+def analytical_mean_status(mean: pd.DataFrame, valid_ring: pd.Series) -> pd.DataFrame:
+    """Classify raw mean cells without inferring causes for numerical failures.
+
+    The basin gate is a property of each ring. A nonfinite value in an
+    admitted ring has unknown cause; it must not be treated as a basin mask.
+    """
+    if (
+        not mean.index.equals(valid_ring.index)
+        or not pd.api.types.is_bool_dtype(valid_ring.dtype)
+        or valid_ring.isna().any()
+    ):
+        raise ValidationError("Analytical mean and valid ring axes must agree")
+    values = mean.to_numpy(dtype=float)
+    admitted = valid_ring.to_numpy(dtype=bool)
+    if np.isfinite(values[~admitted]).any():
+        raise ValidationError("Finite analytical mean contradicts a masked ring")
+    status = np.full(values.shape, "basin_mask", dtype="<U18")
+    selected = values[admitted]
+    status[admitted] = np.where(
+        ~np.isfinite(selected),
+        "nonfinite_unknown",
+        np.where(selected < 0, "finite_negative", "finite_nonnegative"),
+    )
+    return pd.DataFrame(status, index=mean.index, columns=mean.columns)
+
+
 def lov(
     vSampleLoc: pd.DataFrame | np.ndarray,
     sr: object,
