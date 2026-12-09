@@ -13,6 +13,7 @@ from typing import Any, cast
 from ....core.filesystem import BoundedInputTree
 from ..uncertainty.contracts import NUMERICAL_REASONS
 from .contracts import (
+    MAX_MASS_COMPONENT,
     PROFILE,
     canonical,
     digest,
@@ -202,7 +203,7 @@ def _outcomes(rows: object, *, weighted: bool) -> list[dict[str, Any]]:
             if (
                 rational <= 0
                 or str(rational) != weight
-                or max(rational.numerator, rational.denominator) > 2**53 - 1
+                or max(rational.numerator, rational.denominator) > MAX_MASS_COMPONENT
             ):
                 refuse("Design mass must be a bounded positive exact rational")
         elif row["mass"] is not None:

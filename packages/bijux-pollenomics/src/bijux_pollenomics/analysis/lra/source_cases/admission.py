@@ -12,7 +12,15 @@ from types import MappingProxyType
 from typing import Any, cast
 
 from ..inputs.validation import ValidatedRequest, validate_request
-from .contracts import SourceCasePlan, canonical, fields, member, positive, refuse
+from .contracts import (
+    MAX_MASS_COMPONENT,
+    SourceCasePlan,
+    canonical,
+    fields,
+    member,
+    positive,
+    refuse,
+)
 from .inputs import SourceInputs
 
 
@@ -155,8 +163,8 @@ def _law(
         if entry["case_id"] not in ids or entry["case_id"] in masses:
             refuse("Design-law identities differ from the case inventory")
         masses[entry["case_id"]] = Fraction(
-            positive(entry["numerator"], 2**53 - 1),
-            positive(entry["denominator"], 2**53 - 1),
+            positive(entry["numerator"], MAX_MASS_COMPONENT),
+            positive(entry["denominator"], MAX_MASS_COMPONENT),
         )
     if set(masses) != ids or sum(masses.values()) != 1:
         refuse("Independent rational design masses must cover exactly one full law")

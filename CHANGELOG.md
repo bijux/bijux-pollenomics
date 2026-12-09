@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#905](https://github.com/bijux/bijux-pollenomics/pull/905) — source-case rational mass bounds
+
+Honor the admitted source-case rational mass range in v2 summaries while preserving joint and v1 limits.
+
 ### [#904](https://github.com/bijux/bijux-pollenomics/pull/904) — Krageholm marginal age support
 
 Distinguish point-selected owners from reported marginal age-window overlap.

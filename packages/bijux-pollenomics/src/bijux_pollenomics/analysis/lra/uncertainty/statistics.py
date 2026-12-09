@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import csv
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
@@ -85,12 +86,17 @@ def child_values(
     return coordinates, values
 
 
-def summaries(rows: list[dict[str, Any]], bin_ids: list[str]) -> dict[str, Any]:
+def summaries(
+    rows: list[dict[str, Any]],
+    bin_ids: list[str],
+    *,
+    mass_parser: Callable[[object], Fraction] = mass,
+) -> dict[str, Any]:
     result = {}
     for bin_id in sorted(bin_ids):
         selected = [row for row in rows if row["bin_id"] == bin_id]
         success = [row for row in selected if row["status"] == "success"]
-        available = sum((mass(row["mass"]) for row in success), Fraction())
+        available = sum((mass_parser(row["mass"]) for row in success), Fraction())
         base: dict[str, Any] = {
             "requested_mass": {"numerator": 1, "denominator": 1},
             "successful_mass": {
@@ -117,7 +123,7 @@ def summaries(rows: list[dict[str, Any]], bin_ids: list[str]) -> dict[str, Any]:
                 raise ValueError(
                     "Joint output coordinate inventory differs across atoms"
                 )
-            weights = [float(mass(row["mass"])) for row in success]
+            weights = [float(mass_parser(row["mass"])) for row in success]
             vectors = [row["values"] for row in success]
             means: list[float | None] = [
                 fsum(w * x[i] for w, x in zip(weights, vectors, strict=True))
@@ -129,7 +135,7 @@ def summaries(rows: list[dict[str, Any]], bin_ids: list[str]) -> dict[str, Any]:
                 any(row[i] != vectors[0][i] for row in vectors[1:])
                 for i in range(len(coordinates))
             ]
-            exact_weights = [mass(row["mass"]) for row in success]
+            exact_weights = [mass_parser(row["mass"]) for row in success]
             exact_columns: dict[int, tuple[Fraction, ...]] = {}
             exact_means: dict[int, Fraction] = {}
             budget = EXACT_ZERO_WORK_BUDGET

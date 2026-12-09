@@ -12,6 +12,7 @@ from typing import Any
 from ....core.filesystem import BoundedInputTree
 from ..uncertainty.legacy_statistics import summaries as legacy_summaries
 from ..uncertainty.statistics import finite_source_value, summaries
+from .contracts import source_case_mass
 
 
 def design_summaries(
@@ -36,8 +37,14 @@ def design_summaries(
                         "values": row[kind + "_values"],
                     }
                 )
-            calculate = legacy_summaries if legacy else summaries
-            value = calculate(transformed, ["fixed_support"])["fixed_support"]
+            if legacy:
+                value = legacy_summaries(transformed, ["fixed_support"])[
+                    "fixed_support"
+                ]
+            else:
+                value = summaries(
+                    transformed, ["fixed_support"], mass_parser=source_case_mass
+                )["fixed_support"]
             value["summary_profile"] = (
                 "caller-design-conditional-point-dispersion.v1"
                 if legacy
