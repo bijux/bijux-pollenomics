@@ -1,0 +1,115 @@
+"""Separate positive and negative modeled cover changes on fixed cells."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from math import fsum
+from pathlib import Path
+from typing import Any, cast
+
+from .aggregation import cell_area_km2
+from .classification import GROUPS, classify_means
+from .inputs import WINDOWS, CellWindow
+from .turnover import calculation_pins, summarize_turnover
+
+
+def summarize_directions(
+    cells: tuple[CellWindow, ...], first: tuple[int, int], second: tuple[int, int]
+) -> list[dict[str, Any]]:
+    """Return area-weighted positive and negative magnitudes for each group."""
+    rows = summarize_turnover(cells, first, second)
+    lookup = {(c.grid_id, (c.younger_bp, c.older_bp)): c for c in cells}
+    for row in rows:
+        grids = row["grid_ids"]
+        if not grids:
+            row["groups"] = None
+            continue
+        weights = [cell_area_km2(lookup[g, first].latitude) for g in grids]
+        vectors = [
+            (
+                classify_means(lookup[g, first].estimates),
+                classify_means(lookup[g, second].estimates),
+            )
+            for g in grids
+        ]
+        groups = {}
+        for group in GROUPS:
+            changes = [
+                cast(float, after[group]) - cast(float, before[group])
+                for before, after in vectors
+            ]
+            positive = fsum(
+                w * max(d, 0.0) for w, d in zip(weights, changes, strict=True)
+            ) / fsum(weights)
+            negative = fsum(
+                w * max(-d, 0.0) for w, d in zip(weights, changes, strict=True)
+            ) / fsum(weights)
+            groups[group] = {
+                "positive_pp": positive,
+                "negative_pp": negative,
+                "signed_pp": positive - negative,
+            }
+        row["groups"] = groups
+    return rows
+
+
+def directional_calculation_pins(root: Path) -> dict[str, str]:
+    """Bind the executed directional and inherited calculation sources."""
+    result = calculation_pins(root)
+    name = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/directional_change.py"
+    digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+        raise ValueError("runtime source differs from requested repository: " + name)
+    result[name] = digest
+    return result
+
+
+def main() -> None:
+    """Print seven transitions after reconciling and pinning public inputs."""
+    import argparse
+
+    from .inputs import SOURCE_PATHS, load_cells
+    from .source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", type=Path, required=True)
+    root = parser.parse_args().repository.resolve()
+    paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
+
+    def pins() -> dict[str, str]:
+        return {
+            str(p): hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths
+        }
+
+    source = pins()
+    code = directional_calculation_pins(root)
+    cells = load_cells(root)
+    reconcile_published_cells(root, cells)
+    transitions = [
+        {
+            "older_bp": WINDOWS[i + 1],
+            "younger_bp": WINDOWS[i],
+            "bands": summarize_directions(cells, WINDOWS[i + 1], WINDOWS[i]),
+        }
+        for i in range(7)
+    ]
+    if source != pins() or code != directional_calculation_pins(root):
+        raise ValueError("Source bytes changed during execution")
+    print(
+        json.dumps(
+            {
+                "source": "10.1594/PANGAEA.937075",
+                "source_sha256": source,
+                "calculation_sha256": code,
+                "transitions": transitions,
+            },
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
