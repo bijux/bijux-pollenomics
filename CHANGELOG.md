@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#901](https://github.com/bijux/bijux-pollenomics/pull/901) — Bökesjön sample weighting
+
+Compare pooled and equal-sample regional estimates for the declared two-taxon panel.
+
 ### [#900](https://github.com/bijux/bijux-pollenomics/pull/900) — conditioned LOVE draw covariance
 
 Expose bounded per-ring covariance for retained conditioned LOVE draws.

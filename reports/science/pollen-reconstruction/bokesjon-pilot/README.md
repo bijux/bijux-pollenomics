@@ -137,6 +137,30 @@ the native pollen total establishes a historical input vector, qualified
 terrestrial denominator, shared uncertainty law or scientific acceptance. The
 private workbook's separate 2,556 count remains distinct.
 
+The retained BOKE owners can also be used as a conditional regional REVEALS
+scenario for the literal Betula–Ulmus panel. The source-bound reader runs a
+pooled request and one request per owner, reopens each host product, and checks
+the results against an independent decimal calculation. With the retained
+geometry and parameter settings, the pooled Betula estimate is 51.9471%; the
+equal-sample mean is 53.0649%, a difference of 1.1179 percentage points. The
+three BOKE owners are distinct from the four previously examined KRAG owners.
+This comparison uses the 2,553 reported pollen counts and 675 selected panel
+counts from the pinned BOKE edition. Point-age selection and unreported age
+bounds do not establish historical membership or a complete terrestrial
+denominator, and the two-taxon result is not full vegetation cover. Source
+attribution and terms are in the [public core source packet](../../../../data/neotoma/raw/bokesjon-core-sources/README.md).
+Host receipts verify these runs; they are not scientific endorsements.
+If a run is interrupted or refused, its output directory may contain partial
+local products and must not be treated as a completed comparison.
+The reused sample-contribution reader validates both the BOKE and KRAG source
+snapshots, although this comparison uses only BOKE counts.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_weighting \
+  --repository . --output artifacts/bokesjon-weighting-result
+```
+
 ## What the basin check shows
 
 Three fresh reconstructions compare modern 1.5 ha, modern 1.6 ha and metadata
