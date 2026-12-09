@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — modeled quality-subset bounds
+### [#881](https://github.com/bijux/bijux-pollenomics/pull/881) — modeled quality-subset bounds
 
 Bound modeled cover when only high-quality cells are retained in the fixed source support.
 
