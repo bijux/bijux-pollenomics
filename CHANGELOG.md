@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#885](https://github.com/bijux/bijux-pollenomics/pull/885) — LandClim source uncertainty support
+
+Preserve LandClim workbook uncertainty tokens through source validation and grid construction.
+
 ### [#884](https://github.com/bijux/bijux-pollenomics/pull/884) — shared PPE uncertainty support
 
 Refuse detectable uncertainty lost during float conversion before shared PPE sampling.

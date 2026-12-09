@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import tempfile
+from typing import Any, cast
 import unittest
 
 from bijux_pollenomics.collection.intake import (
@@ -37,6 +38,10 @@ class XlsxReaderTests(unittest.TestCase):
             self.assertEqual(
                 read_xlsx_sheet_rows(path, "SiteData"),
                 [["Label", "Boolean", "Number"], ["Shared", "TRUE", "2"]],
+            )
+            self.assertEqual(
+                read_xlsx_sheet_rows(cast(Any, str(path)), "Metadata"),
+                [["Country", "", "Value"], ["Sweden", "", "1"]],
             )
 
 
