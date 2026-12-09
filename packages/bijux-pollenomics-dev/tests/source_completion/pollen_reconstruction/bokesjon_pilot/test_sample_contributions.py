@@ -12,6 +12,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilo
     SOURCES,
     _pinned_bytes,
     read_contributions,
+    summarize_age_membership,
     summarize_contributions,
 )
 
@@ -160,3 +161,102 @@ def test_actual_public_reader_refuses_wrong_source_identity(
     )
     with pytest.raises(ValueError, match="Source identity differs"):
         read_contributions(repository)
+
+
+def test_marginal_support_keeps_half_open_boundaries_and_unknowns() -> None:
+    def row(owner: int, point: int, younger: object, older: object) -> dict[str, Any]:
+        return {
+            "sample_id": owner,
+            "disposition": "in_window" if 2700 <= point < 3200 else "outside_window",
+            "selected_age_matches": [
+                {
+                    "chronologyid": 13366,
+                    "agetype": "Calibrated radiocarbon years BP",
+                    "age": point,
+                    "ageyounger": younger,
+                    "ageolder": older,
+                }
+            ],
+        }
+
+    account_value: dict[str, Any] = {
+        "window": [2700, 3200],
+        "chronology_id": 13366,
+        "selected_sample_ids": [2],
+        "age_accounting": [
+            row(1, 2600, 2500, 2700),
+            row(2, 3000, 2900, 3100),
+            row(3, 3200, 3200, 3300),
+            row(4, 2500, None, None),
+            row(5, 2500, 2600, 2400),
+            row(6, 3000, 3100, 2900),
+            row(7, 2500, None, float("nan")),
+        ],
+    }
+    result = summarize_age_membership(account_value)
+    assert result["point_selected_sample_ids"] == [2]
+    assert result["marginal_overlap_sample_ids"] == [1, 2]
+    assert result["marginal_outside_sample_ids"] == [3]
+    assert result["marginal_unknown_sample_ids"] == [4, 5, 6, 7]
+    reasons = {row["sample_id"]: row["reason"] for row in result["sample_dispositions"]}
+    assert reasons[4] == "missing_marginal_bounds"
+    assert reasons[7] == "invalid_marginal_bounds"
+    duplicate = deepcopy(account_value)
+    duplicate["age_accounting"][0]["selected_age_matches"] *= 2
+    with pytest.raises(ValueError, match="chronology"):
+        summarize_age_membership(duplicate)
+
+
+def test_actual_krageholm_point_and_marginal_support_are_distinct() -> None:
+    account_value = read_contributions(
+        _public_repository(), include_age_membership=True
+    )
+    membership = account_value["sites"]["KRAG"]["age_membership"]
+    assert membership["point_selected_sample_ids"] == [233252, 233253, 233254, 233255]
+    assert membership["marginal_overlap_sample_ids"] == list(range(233248, 233260))
+    assert len(membership["marginal_unknown_sample_ids"]) == 0
+    assert account_value["sites"]["KRAG"]["panel_N"] == 542
+
+
+@pytest.mark.parametrize(
+    "damage", ["missing_chronology", "invalid_bounds", "selected_owner"]
+)
+def test_public_reader_exposes_unknown_without_claiming_contributions(
+    monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions as consumer,
+    )
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.taxa.native import (
+        audit_native_window,
+    )
+
+    original = audit_native_window
+
+    def mutate(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        value = original(*args, **kwargs)
+        if value["dataset_id"] == 23013:
+            owner = 233252 if damage == "selected_owner" else 233248
+            row = next(r for r in value["age_accounting"] if r["sample_id"] == owner)
+            if damage in {"missing_chronology", "selected_owner"}:
+                row["selected_age_matches"] = []
+            else:
+                row["selected_age_matches"][0]["ageyounger"] = float("nan")
+            row["disposition"] = "unassignable_selected_age"
+            value["unassignable_age_sample_ids"].append(owner)
+            if damage == "selected_owner":
+                value["selected_sample_ids"].remove(owner)
+        return value
+
+    monkeypatch.setattr(consumer, "audit_native_window", mutate)
+    repository = _public_repository()
+    with pytest.raises(ValueError, match="sample support differs"):
+        consumer.read_contributions(repository)
+    result = consumer.read_contributions(repository, include_age_membership=True)
+    krag = result["sites"]["KRAG"]
+    assert krag["source_contribution_status"] == "unavailable_unassignable_ages"
+    assert "panel_N" not in krag
+    owner = 233252 if damage == "selected_owner" else 233248
+    assert owner in krag["age_membership"]["marginal_unknown_sample_ids"]
+    assert owner not in krag["age_membership"]["marginal_overlap_sample_ids"]
+    assert owner not in krag["age_membership"]["point_selected_sample_ids"]
