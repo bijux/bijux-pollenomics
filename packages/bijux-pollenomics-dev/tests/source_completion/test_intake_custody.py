@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from io import BufferedReader
 import json
 import os
 from pathlib import Path
@@ -173,7 +174,7 @@ def test_receipt_parses_bytes_that_were_hashed(
         receipt.write_text(json.dumps(content))
         replaced = True
 
-    def replace_after_hash(stream: object, algorithm: str) -> object:
+    def replace_after_hash(stream: BufferedReader, algorithm: str) -> object:
         result = original_digest(stream, algorithm)
         if Path(stream.name) == receipt:
             replace_receipt()
@@ -216,7 +217,13 @@ def test_replaced_private_root_refuses_during_verification(
     original_open = os.open
     root_opens = 0
 
-    def replace_root(path: object, flags: int, *args: object, **kwargs: object) -> int:
+    def replace_root(
+        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
         nonlocal root_opens
         if path == private.resolve() and flags & os.O_DIRECTORY:
             root_opens += 1
@@ -227,7 +234,7 @@ def test_replaced_private_root_refuses_during_verification(
                     private.symlink_to(moved.name, target_is_directory=True)
                 else:
                     private.mkdir()
-        return original_open(path, flags, *args, **kwargs)
+        return original_open(path, flags, mode, dir_fd=dir_fd)
 
     monkeypatch.setattr(os, "open", replace_root)
     with pytest.raises(ValueError, match="intake evidence"):
