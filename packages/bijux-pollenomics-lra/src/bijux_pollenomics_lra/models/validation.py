@@ -283,9 +283,17 @@ def frame(value: Any, name: str) -> pd.DataFrame:
     return value.copy(deep=True)
 
 
+def _taxon_labels(values: Iterable[object]) -> list[str]:
+    """Keep string-normalized taxon identities one-to-one and ordered."""
+    labels = list(map(str, values))
+    if len(labels) != len(set(labels)):
+        raise ValidationError("Pollen taxon labels collide after string normalization")
+    return labels
+
+
 def normalise_parameters(
     params: pd.DataFrame,
-    taxa: Sequence[str] | None = None,
+    taxa: Sequence[object] | None = None,
     *,
     fall_speed_profile: str = DEFAULT_FALL_SPEED_PROFILE,
     distance_weighting: str = "lsm unstable",
@@ -318,7 +326,7 @@ def normalise_parameters(
         )
 
     if taxa is not None:
-        requested = list(map(str, taxa))
+        requested = _taxon_labels(taxa)
         missing_taxa = sorted(set(requested) - set(table.index))
         if missing_taxa:
             raise ValidationError(f"params is missing taxa: {missing_taxa}")
@@ -386,7 +394,7 @@ def sample_counts(
                 "and at least one taxon"
             )
         coordinate = finite_number(table.iloc[0, 0], f"{name} coordinate")
-        taxa = list(map(str, table.columns[1:]))
+        taxa = _taxon_labels(table.columns[1:])
         source_counts = table.iloc[0, 1:].to_numpy()
         counts = vector(source_counts, name, nonnegative=True)
         if np.any(counts == 0):
@@ -426,9 +434,9 @@ def ensure_same_taxa(*tables: pd.DataFrame) -> list[str]:
     """Require identical taxon columns after the first metadata column."""
     if not tables:
         raise ValidationError("At least one pollen table is required")
-    taxa = list(map(str, tables[0].columns[1:]))
+    taxa = _taxon_labels(tables[0].columns[1:])
     for table in tables[1:]:
-        other = list(map(str, table.columns[1:]))
+        other = _taxon_labels(table.columns[1:])
         if other != taxa:
             raise ValidationError(
                 "Pollen tables must contain the same taxa in the same order"

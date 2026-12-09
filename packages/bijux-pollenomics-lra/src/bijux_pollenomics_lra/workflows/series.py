@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.models.results import (
     LRASeriesResult,
 )
 from bijux_pollenomics_lra.models.validation import (
+    _taxon_labels,
     frame,
 )
 from bijux_pollenomics_lra.provenance.identity import sha256_object
@@ -88,7 +89,7 @@ def run_lra_series(
         )
     local = frame(local_pollen, "local_pollen")
     regional = frame(regional_pollen, "regional_pollen")
-    if list(map(str, local.columns[1:])) != list(map(str, regional.columns[1:])):
+    if _taxon_labels(local.columns[1:]) != _taxon_labels(regional.columns[1:]):
         raise ValidationError(
             "Local and regional series must have identical taxon columns"
         )

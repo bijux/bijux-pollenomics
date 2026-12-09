@@ -1,0 +1,106 @@
+"""Taxa must remain distinct after the engine converts their labels to strings."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from bijux_pollenomics_lra.models.configuration import RevealsConfig
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.validation import (
+    ensure_same_taxa,
+    normalise_parameters,
+    sample_counts,
+)
+from bijux_pollenomics_lra.reconstruction.analytical import lov
+from bijux_pollenomics_lra.workflows.regional import run_reveals
+
+
+def _parameters() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "species": ["1", "2"],
+            "fallspeed": [0.03, 0.04],
+            "ppe": [1.0, 2.0],
+            "ppe.error": [0.0, 0.0],
+        }
+    )
+
+
+def test_love_refuses_distinct_columns_that_normalize_to_one_taxon() -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", 1, "1"])
+    with pytest.raises(ValidationError, match="taxon labels collide"):
+        lov(
+            pollen,
+            [0.1, 0.1],
+            {"ppes": _parameters(), "error": False},
+            stochastic=False,
+        )
+
+
+def test_parameter_and_table_helpers_refuse_normalization_collisions() -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", 1, "1"])
+    with pytest.raises(ValidationError, match="taxon labels collide"):
+        sample_counts(pollen)
+    with pytest.raises(ValidationError, match="taxon labels collide"):
+        normalise_parameters(_parameters(), [1, "1"])
+    with pytest.raises(ValidationError, match="taxon labels collide"):
+        ensure_same_taxa(pollen)
+
+
+def test_reveals_refuses_colliding_taxa_before_parameter_alignment() -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", 1, "1"])
+    config = RevealsConfig("lake", 300, stochastic=False, iterations=2)
+    with pytest.raises(ValidationError, match="taxon labels collide"):
+        run_reveals(pollen, _parameters(), config)
+
+
+def test_distinct_labels_keep_their_input_order() -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", 2, "1"])
+    counts, taxa, _ = sample_counts(pollen)
+    assert taxa == ["2", "1"]
+    np.testing.assert_array_equal(counts, [10, 20])
+    table = normalise_parameters(_parameters(), taxa)
+    assert list(table.index) == ["2", "1"]
+    assert ensure_same_taxa(pollen) == taxa
+    assert np.isfinite(
+        lov(
+            pollen,
+            [0.1, 0.1],
+            {"ppes": _parameters(), "error": False},
+            stochastic=False,
+        )
+    ).all()
+    regional = run_reveals(
+        pollen,
+        _parameters(),
+        RevealsConfig("lake", 300, stochastic=False, iterations=2),
+    )
+    assert list(regional.deposition.index) == taxa
+    assert np.isfinite(regional.deposition.to_numpy()).all()
+
+
+def test_series_rejects_collision_before_invoking_a_child(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.models.configuration import LoveConfig, LRAConfig
+    from bijux_pollenomics_lra.workflows import series
+
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", 1, "1"])
+    config = LRAConfig(
+        RevealsConfig("lake", 300, stochastic=False, iterations=2),
+        LoveConfig("analytical", "lake", 300, 12.9, 1, repeats=2, stochastic=False),
+    )
+    monkeypatch.setattr(
+        series, "run_lra", lambda *_a, **_kw: pytest.fail("child invoked")
+    )
+    with pytest.raises(ValidationError, match="taxon labels collide"):
+        series.run_lra_series(pollen, pollen, _parameters(), pd.DataFrame(), config)
+
+
+def test_exact_duplicates_remain_invalid_but_whitespace_is_not_rewritten() -> None:
+    duplicate = pd.DataFrame([[225, 1, 2]], columns=["age", "oak", "oak"])
+    with pytest.raises(ValidationError, match="duplicate column names"):
+        sample_counts(duplicate)
+    separate = pd.DataFrame([[225, 1, 2]], columns=["age", "oak", " oak"])
+    assert sample_counts(separate)[1] == ["oak", " oak"]
+    assert ensure_same_taxa(separate) == ["oak", " oak"]
