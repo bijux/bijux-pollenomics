@@ -672,6 +672,61 @@ The derived archaeology context does not grant source-use rights, establish
 independent ecological validation or admit events.
 
 
+## Cereal fraction of modeled open land
+
+These two descriptive fractions use the same fixed recent cohort, restricted to cells whose published open-land estimate OL is strictly positive. The first is `100 × Σ(area × AL) / Σ(area × OL)`; the second is `100 × Σ(area × AL / OL) / Σ(area)`. Both are percentages of **modeled open land**, not percentage points of total cover, farming intensity, or total arable land. AL is the published cereal-associated class. The area is the full one-degree grid-cell area, not a Swedish-polygon intersection. Missing fixed cohorts remain unavailable; zero OL is excluded from both denominators and reported separately. Excluded area is the rest of the band’s source-grid area outside the fixed cohort.
+
+The values derive from the published Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075) deposit, CC BY 4.0, after reconciling the source grid, estimates and quality with the retained study inputs. This license does not establish rights to underlying pollen records. These are modeled values, not measured vegetation, land conversions, or an independent validation.
+
+| Latitude | Window BP | Fixed cells with OL > 0 | Ratio of weighted covers (%) | Area-weighted cell fractions (%) | Excluded area (km²) | Zero-OL area (km²) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 55–58°N | 2700-3200 BP | 8 | 2.8946 | 4.1990 | 0.0 | 0.0 |
+| 55–58°N | 2200-2700 BP | 8 | 8.8264 | 9.2451 | 0.0 | 0.0 |
+| 55–58°N | 1700-2200 BP | 8 | 5.1265 | 5.6610 | 0.0 | 0.0 |
+| 55–58°N | 1200-1700 BP | 8 | 5.2290 | 5.1811 | 0.0 | 0.0 |
+| 55–58°N | 700-1200 BP | 8 | 7.4148 | 7.5432 | 0.0 | 0.0 |
+| 55–58°N | 350-700 BP | 8 | 7.7318 | 8.0300 | 0.0 | 0.0 |
+| 55–58°N | 100-350 BP | 8 | 9.9657 | 9.7019 | 0.0 | 0.0 |
+| 55–58°N | 0-100 BP | 8 | 5.9466 | 6.4292 | 0.0 | 0.0 |
+| 58–61°N | 2700-3200 BP | 5 | 1.1682 | 0.8087 | 6460.3 | 0.0 |
+| 58–61°N | 2200-2700 BP | 5 | 0.0971 | 0.0635 | 6460.3 | 0.0 |
+| 58–61°N | 1700-2200 BP | 5 | 0.9830 | 1.0185 | 6460.3 | 0.0 |
+| 58–61°N | 1200-1700 BP | 5 | 4.1341 | 3.5431 | 6460.3 | 0.0 |
+| 58–61°N | 700-1200 BP | 5 | 7.5405 | 6.1663 | 6460.3 | 0.0 |
+| 58–61°N | 350-700 BP | 5 | 6.2959 | 5.9038 | 6460.3 | 0.0 |
+| 58–61°N | 100-350 BP | 5 | 16.8673 | 15.8082 | 6460.3 | 0.0 |
+| 58–61°N | 0-100 BP | 5 | 13.8977 | 12.8321 | 6460.3 | 0.0 |
+| 61–64°N | 2700-3200 BP | 4 | 0.0000 | 0.0000 | 5899.7 | 0.0 |
+| 61–64°N | 2200-2700 BP | 4 | 0.0000 | 0.0000 | 5899.7 | 0.0 |
+| 61–64°N | 1700-2200 BP | 4 | 0.0000 | 0.0000 | 5899.7 | 0.0 |
+| 61–64°N | 1200-1700 BP | 4 | 0.1089 | 0.0961 | 5899.7 | 0.0 |
+| 61–64°N | 700-1200 BP | 4 | 0.6688 | 1.3251 | 5899.7 | 0.0 |
+| 61–64°N | 350-700 BP | 4 | 1.3045 | 2.4516 | 5899.7 | 0.0 |
+| 61–64°N | 100-350 BP | 4 | 1.3752 | 1.9049 | 5899.7 | 0.0 |
+| 61–64°N | 0-100 BP | 4 | 0.7021 | 0.7106 | 5899.7 | 0.0 |
+| 64–67°N | 2700-3200 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 2200-2700 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 1700-2200 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 1200-1700 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 700-1200 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 350-700 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 100-350 BP | 0 | — | — | 15380.5 | 0.0 |
+| 64–67°N | 0-100 BP | 0 | — | — | 15380.5 | 0.0 |
+| 67–70°N | 2700-3200 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 2200-2700 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 1700-2200 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 1200-1700 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 700-1200 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 350-700 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 100-350 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+| 67–70°N | 0-100 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
+
+Reproduce the values and source-cell identities from the repository root:
+
+```sh
+python -m bijux_pollenomics_dev.landscape_history.landclim.cereal_share .
+```
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
