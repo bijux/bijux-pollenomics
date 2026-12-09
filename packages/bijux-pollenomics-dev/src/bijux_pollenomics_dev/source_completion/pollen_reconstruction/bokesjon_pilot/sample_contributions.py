@@ -297,6 +297,145 @@ def read_contributions(
     }
 
 
+def summarize_algal_observations(
+    samples: list[dict[str, Any]], selected_ids: list[int]
+) -> dict[str, Any]:
+    """Retain two native observation roles without treating omissions as zeros."""
+    roles = {
+        202: ("generic", "Pediastrum", "spore"),
+        33383: ("species", "Pseudopediastrum boryanum", "cell"),
+    }
+    owners: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    presence = dict.fromkeys(("both", "generic_only", "species_only", "neither"), 0)
+    for sample in samples:
+        owner = sample["sampleid"]
+        if type(owner) is not int or owner <= 0 or owner in seen:
+            raise ValueError("Invalid or duplicate sample owner")
+        seen.add(owner)
+        rows = sample["datum"]
+        if not isinstance(rows, list):
+            raise ValueError("Invalid native observations")
+        entry: dict[str, Any] = {"sample_id": owner}
+        found = []
+        for taxon, (role, label, element) in roles.items():
+            matches = [
+                (i, row)
+                for i, row in enumerate(rows)
+                if row.get("taxonid") == taxon or row.get("variablename") == label
+            ]
+            if len(matches) > 1:
+                raise ValueError("Duplicate algal observation")
+            found.append(bool(matches))
+            if not matches:
+                entry[role] = {"state": "not_reported", "count": None}
+                continue
+            ordinal, row = matches[0]
+            value = row.get("value")
+            if (
+                row.get("taxonid") != taxon
+                or row.get("variablename") != label
+                or row.get("element") != element
+                or row.get("elementtype") != element
+                or row.get("units") != "NISP"
+                or "context" not in row
+                or row["context"] is not None
+                or type(value) is not int
+                or value < 0
+            ):
+                raise ValueError("Invalid native algal observation")
+            entry[role] = {
+                "state": "reported_positive" if value else "reported_zero",
+                "count": value,
+                "taxon_id": taxon,
+                "name": label,
+                "element": element,
+                "elementtype": element,
+                "units": "NISP",
+                "context": None,
+                "datum_index": ordinal,
+            }
+        key = (
+            "both"
+            if all(found)
+            else "generic_only"
+            if found[0]
+            else "species_only"
+            if found[1]
+            else "neither"
+        )
+        presence[key] += 1
+        owners.append(entry)
+    if len(set(selected_ids)) != len(selected_ids) or any(
+        type(x) is not int or x not in seen for x in selected_ids
+    ):
+        raise ValueError("Invalid selected sample owners")
+    return {
+        "source_sample_count": len(owners),
+        "pilot_sample_ids": selected_ids,
+        "presence_counts": presence,
+        "samples": owners,
+        "summation_supported": False,
+        "pollen_denominator_admission": False,
+    }
+
+
+def read_algal_observations(repository: Path) -> dict[str, Any]:
+    """Read native algal observations from the pinned public BOKE source."""
+    protocol_raw = (repository / PROTOCOL).read_bytes()
+    if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
+        raise ValueError("Pilot protocol identity differs")
+    protocol = json.loads(protocol_raw)
+    filename, size, digest, dataset, unit, chronology = SOURCES["BOKE"]
+    if protocol["window_cal_bp"] != list(WINDOW) or protocol["identities"]["BOKE"] != {
+        "dataset_id": dataset,
+        "site_id": 28872,
+        "collection_unit_id": unit,
+        "chronology_id": chronology,
+    }:
+        raise ValueError("Pilot source identity differs")
+    source = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads") / filename
+    payload = json.loads(_pinned_bytes(repository / source, size, digest))
+    native = audit_native_window(
+        payload,
+        dataset_id=dataset,
+        collection_unit_id=unit,
+        chronology_id=chronology,
+        window=WINDOW,
+    )
+    if native["unassignable_age_sample_ids"]:
+        raise ValueError("Source contains unassignable sample ages")
+    matches = [
+        row["site"]["collectionunit"]["dataset"]
+        for row in payload["rows"]
+        if row["site"]["dataset"]["datasetid"] == dataset
+    ]
+    if len(matches) != 1 or matches[0]["datasetid"] != dataset:
+        raise ValueError("Source dataset owner differs")
+    return {
+        "schema_version": "bokesjon-native-algal-observations.v1",
+        "source": source.as_posix(),
+        "sha256": digest,
+        "protocol_sha256": PROTOCOL_SHA256,
+        "dataset_id": dataset,
+        "collection_unit_id": unit,
+        "chronology_id": chronology,
+        "window_cal_bp_half_open": list(WINDOW),
+        "source_dois": ["10.21233/0msh-1a51", "10.21233/A5HN-WW50"],
+        "attribution": [
+            "Neotoma Paleoecology Database",
+            "European Pollen Database",
+            "Marie-José Gaillard-Lemdahl (pollen)",
+            "Anna-Kari Trondman (chronology)",
+        ],
+        "rights": "CC BY 4.0; the alternative DOI also carries a Local Contexts Open to Collaborate notice. These public source terms do not license private workbooks.",
+        "scope": "Literal native records; omitted records are unknown, not observed absence. The two roles are not established as additive or biologically equivalent.",
+        **summarize_algal_observations(
+            matches[0]["samples"], native["selected_sample_ids"]
+        ),
+    }
+
+
 def _cereal_union_bounds(
     first: int | None, second: int | None
 ) -> dict[str, int | None]:
@@ -471,10 +610,13 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--sedge-review", action="store_true")
     group.add_argument("--age-membership", action="store_true")
+    group.add_argument("--algal-review", action="store_true")
     args = parser.parse_args()
     result = (
         read_sedge_review(args.repository)
         if args.sedge_review
+        else read_algal_observations(args.repository)
+        if args.algal_review
         else read_contributions(
             args.repository, include_age_membership=args.age_membership
         )

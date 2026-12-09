@@ -251,6 +251,30 @@ The source audit called no LRA engine; the separate basin comparison made three 
 [Independent proof](independent-check.json) · [Taxon ledger](taxon-support.csv).
 
 
+## Native algal observations
+
+The optional public-source reader exposes literal Pediastrum and
+Pseudopediastrum boryanum records for all 52 BOKE sample owners, alongside the
+three owners selected by the existing point-age window. It reports nine owners
+with the generic source record and five with the species record, including two
+with both. Missing records mean **not reported**, not an observed zero. The
+generic records use the native element `spore`, and the species records use
+`cell`; both carry the source unit `NISP`. These records are not established
+as additive or biologically equivalent and do not enter the pollen denominator.
+
+```bash
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions \
+  --repository . --algal-review
+```
+
+The pinned public dataset is attributed to the Neotoma Paleoecology Database,
+European Pollen Database, Marie-José Gaillard-Lemdahl (pollen) and Anna-Kari
+Trondman (chronology). The retained source metadata identifies CC BY 4.0 and
+also records a Local Contexts Open to Collaborate notice on the alternative
+DOI. These public source terms do not grant rights to private workbooks or
+establish a match to them. See the [retained source packet](../../../../data/neotoma/raw/bokesjon-core-sources/source.json)
+for both DOI records and their notices.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
