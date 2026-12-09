@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#900](https://github.com/bijux/bijux-pollenomics/pull/900) — conditioned LOVE draw covariance
+
+Expose bounded per-ring covariance for retained conditioned LOVE draws.
+
 ### [#899](https://github.com/bijux/bijux-pollenomics/pull/899) — Swedish parameter source snapshots
 
 Bind current transfer and spatial-forward parameter reads to authenticated source bytes.
