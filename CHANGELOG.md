@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#865](https://github.com/bijux/bijux-pollenomics/pull/865) — LandClim GC17 source correspondence
+
+Compare GC17 modeled means and standard errors across two public LandClim deposits.
+
 ### [#864](https://github.com/bijux/bijux-pollenomics/pull/864) — Receipt-selected science replay
 
 Run the paired rational replay for classified scientific changes at the candidate revision, and refuse incomplete change or execution receipts.
