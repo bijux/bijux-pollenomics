@@ -6,6 +6,7 @@ All notable changes for `bijux-pollenomics-dev` are recorded here.
 
 ### Added
 
+- Compare conditional Krageholm pooled and equally weighted sample estimates through source-bound host products.
 - Expose source-bound BOKE/KRAG per-sample pollen and panel contributions,
   with explicit point-age bounds and descriptive count-imbalance flags.
 
