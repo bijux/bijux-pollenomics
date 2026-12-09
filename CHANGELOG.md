@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — LandClim GC17 source correspondence
+### [#865](https://github.com/bijux/bijux-pollenomics/pull/865) — LandClim GC17 source correspondence
 
 Compare GC17 modeled means and standard errors across two public LandClim deposits.
 
