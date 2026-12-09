@@ -160,7 +160,9 @@ def test_report_table_matches_all_directional_results() -> None:
         Path.cwd() / "reports/science/swedish-landscape-history/methods.md"
     ).read_text()
     assert_table_matches_directions(report)
-    later = report.replace("| 61–64°N | 1082, 1128, 1178, 1180 |", "| altered later table |", 1)
+    later = report.replace(
+        "| 61–64°N | 1082, 1128, 1178, 1180 |", "| altered later table |", 1
+    )
     assert later != report
     assert_table_matches_directions(later)
     corrupted = report.replace("+8.650 / −0.149", "+8.651 / −0.149", 1)
