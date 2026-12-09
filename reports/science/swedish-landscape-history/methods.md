@@ -555,9 +555,24 @@ minus older changes are −11.316 percentage points for OL, −3.118 for AL,
 the eight individual grids respectively decline. The other four non-rye
 grids increase, so its small aggregate change does not imply a uniform trend.
 These are published modeled cover percentages, not measured vegetation; the
-source cell SEs cannot establish uncertainty for the paired aggregate without
+source cell SEs cannot identify an exact paired aggregate SD without
 covariance. The no-data and zero-mass exceptions described above remain
 excluded. Full-cell weights do not turn this cohort into a national mean.
+
+For that fixed eight-cell cohort and the single native OL contrast from
+100–350 to 0–100 BP, treating the 16 reported marginal SEs as exact marginal
+SDs gives outer bounds of **0.000000–28.418637 percentage points** for the SD
+of the area-weighted younger-minus-older difference, whose point value is
+−11.316 percentage points. The older and younger cellwise spatial ranges are
+33.838–83.688% and 26.188–89.838%, respectively; they describe spatial spread,
+not uncertainty of the difference. For absolute coefficient-times-SE terms,
+the upper bound is their sum and the lower is the greater of zero and twice
+their largest value minus their sum. The bounds allow any positive-semidefinite
+correlation matrix and use exact source tokens with outward display rounding.
+They are moment bounds, not a confidence interval, an independence assumption,
+an ecological joint law, or a correction to the published univariate SEs.
+The reviewer evidence packet provides the source-keyed verifier and retains
+the data attribution.
 
 For the same eight source-matched cells, an unweighted median of the individual
 younger-minus-older cell changes gives a different summary from the whole-cell

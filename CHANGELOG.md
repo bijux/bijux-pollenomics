@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#874](https://github.com/bijux/bijux-pollenomics/pull/874) — open-land contrast uncertainty bounds
+
+Bound the uncertainty of a paired modeled open-land contrast without assuming independence.
+
 ### [#873](https://github.com/bijux/bijux-pollenomics/pull/873) — original LOVE failure stages
 
 Distinguish observed basin masks, signed values and nonfinite results in the source trace; restore the Swedish report’s terminal scientific limits.
