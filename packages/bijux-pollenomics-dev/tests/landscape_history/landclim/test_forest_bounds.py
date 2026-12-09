@@ -1,6 +1,8 @@
 """Bounds for the ambiguous modeled Betula classification."""
 
 from collections.abc import Sequence
+import re
+from typing import Any
 
 import pytest
 
@@ -112,6 +114,34 @@ def test_bounds_against_published_taxon_members() -> None:
             )
 
 
+def assert_reader_table(report: str, rows: list[dict[str, Any]]) -> None:
+    """Check the entire ordered table inside the unique Betula section."""
+    heading = "## Ambiguous Betula and tree-associated change"
+    assert report.splitlines().count(heading) == 1
+    section = report.split(heading + "\n", 1)[1]
+    section = re.split(r"(?m)^## ", section, maxsplit=1)[0]
+    lines = [line for line in section.splitlines() if line.startswith("| ")]
+    expected = [
+        "| Latitude | Grid IDs | Shared fraction, pp | Independently varying fractions, pp |",
+        "| --- | --- | --- | --- |",
+    ]
+
+    def display(pair: tuple[float, float]) -> str:
+        """Render signed bounds at reader precision."""
+        return " to ".join(f"{x:+.3f}".replace("-", "−") for x in pair)
+
+    for row in rows[2:]:
+        band = f"{row['south_latitude']}–{row['north_latitude']}°N"
+        if row["bounds"] is None:
+            expected.append(f"| {band} | none | unavailable | unavailable |")
+            continue
+        ids = ", ".join(row["grid_ids"])
+        shared = display(row["bounds"]["shared_fraction_pp"])
+        variable = display(row["bounds"]["independent_fractions_pp"])
+        expected.append(f"| {band} | {ids} | {shared} | {variable} |")
+    assert lines == expected
+
+
 def test_reader_values_match_source_computation() -> None:
     """Match the published reader table to the selected source calculation."""
     from pathlib import Path
@@ -128,17 +158,34 @@ def test_reader_values_match_source_computation() -> None:
         Path.cwd() / "reports/science/swedish-landscape-history/methods.md"
     ).read_text()
     rows = summarize_bounds(load_cells(Path.cwd()), WINDOWS[1], WINDOWS[0])
-    for row in rows[2:]:
-        band = f"{row['south_latitude']}–{row['north_latitude']}°N"
-        if row["bounds"] is None:
-            assert f"| {band} | none | unavailable | unavailable |" in report
-            continue
+    assert_reader_table(report, rows)
 
-        def display(pair: tuple[float, float]) -> str:
-            """Render signed bounds at reader precision."""
-            return " to ".join(f"{x:+.3f}".replace("-", "−") for x in pair)
 
-        ids = ", ".join(row["grid_ids"])
-        shared = display(row["bounds"]["shared_fraction_pp"])
-        variable = display(row["bounds"]["independent_fractions_pp"])
-        assert f"| {band} | {ids} | {shared} | {variable} |" in report
+def test_reader_table_rejects_corruption_even_with_duplicate_elsewhere() -> None:
+    """Reject missing, changed, and repeated rows in the Betula section."""
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim.forest_bounds import (
+        summarize_bounds,
+    )
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+        WINDOWS,
+        load_cells,
+    )
+
+    report = (
+        Path.cwd() / "reports/science/swedish-landscape-history/methods.md"
+    ).read_text()
+    rows = summarize_bounds(load_cells(Path.cwd()), WINDOWS[1], WINDOWS[0])
+    header = "## Ambiguous Betula and tree-associated change\n"
+    target = (
+        "| 61–64°N | 1082, 1128, 1178, 1180 | +2.849 to +5.569 | −10.258 to +18.676 |"
+    )
+    assert_reader_table(report, rows)
+    for replacement in ("", target.replace("+2.849", "+2.850"), target + "\n" + target):
+        prefix, section = report.split(header, 1)
+        modified = (
+            prefix + target + "\n\n" + header + section.replace(target, replacement, 1)
+        )
+        with pytest.raises(AssertionError):
+            assert_reader_table(modified, rows)
