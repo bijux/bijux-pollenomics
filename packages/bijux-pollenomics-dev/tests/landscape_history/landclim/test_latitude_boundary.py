@@ -41,9 +41,8 @@ def test_public_taxon_and_quality_tables_reconstruct_all_assignments() -> None:
     import json
     import math
     from pathlib import Path
+    import xml.etree.ElementTree as ET
     from zipfile import ZipFile
-
-    import openpyxl
 
     from bijux_pollenomics_dev.landscape_history.landclim.classification import GROUPS
     from bijux_pollenomics_dev.landscape_history.landclim.inputs import load_cells
@@ -63,16 +62,50 @@ def test_public_taxon_and_quality_tables_reconstruct_all_assignments() -> None:
         if f["properties"].get("dataset_id") == "937075"
         and f["properties"].get("country") == "Sweden"
     }
-    workbook = openpyxl.load_workbook(
-        root / "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
-        read_only=True,
-        data_only=True,
-    )
-    quality = {
-        str(row[0]): row
-        for row in list(workbook["GC_quality_by_TW"].values)[1:]
-        if row[0] is not None
-    }
+    quality_path = root / "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx"
+    ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with ZipFile(quality_path) as workbook:
+        book = ET.fromstring(workbook.read("xl/workbook.xml"))
+        sheet = next(
+            item
+            for item in book.findall("x:sheets/x:sheet", ns)
+            if item.get("name") == "GC_quality_by_TW"
+        )
+        relation_id = sheet.attrib[
+            "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+        ]
+        relations = ET.fromstring(workbook.read("xl/_rels/workbook.xml.rels"))
+        relation = next(item for item in relations if item.get("Id") == relation_id)
+        target = relation.attrib["Target"]
+        assert target == "worksheets/sheet2.xml"
+        strings = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
+        shared = ["".join(node.itertext()) for node in strings.findall("x:si", ns)]
+        sheet = ET.fromstring(workbook.read("xl/" + target))
+        rows = sheet.findall("x:sheetData/x:row", ns)
+
+        def values(row: ET.Element) -> dict[str, str]:
+            result = {}
+            for cell in row.findall("x:c", ns):
+                value = cell.findtext("x:v", default="", namespaces=ns)
+                if cell.get("t") == "s":
+                    value = shared[int(value)]
+                column = "".join(c for c in cell.attrib["r"] if c.isalpha())
+                result[column] = value
+            return result
+
+        header = values(rows[0])
+        assert [header[c] for c in "ADEFGHIJK"] == [
+            "LCGRID_ID",
+            "0-100",
+            "100-350",
+            "350-700",
+            "700-1200",
+            "1200-1700",
+            "1700-2200",
+            "2200-2700",
+            "2700-3200",
+        ]
+        quality = {row["A"]: row for item in rows[1:] if (row := values(item)).get("A")}
     archive = root / "data/landclim/raw/landclim_ii_reveals_results.zip"
     with ZipFile(archive) as source:
         raw = []
@@ -90,7 +123,7 @@ def test_public_taxon_and_quality_tables_reconstruct_all_assignments() -> None:
     fixed = {
         grid
         for grid in swedish
-        if all(value in (1, 2) for value in quality[grid][3:11])
+        if all(quality[grid].get(column) in ("1", "2") for column in "DEFGHIJK")
     }
     actual = sensitivity(load_cells(root))
     baseline = summarize_turnover(load_cells(root), WINDOWS[1], WINDOWS[0])[1]
