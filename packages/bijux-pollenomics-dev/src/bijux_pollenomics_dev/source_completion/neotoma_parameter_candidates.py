@@ -5,22 +5,15 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import csv
-import hashlib
 import json
+import io
 from pathlib import Path
 from typing import Any
 
+from .parameter_source_capture import capture
+
 PARAMETERS = Path("data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv")
 PRIORITY = Path("docs/report/source-relations/neotoma/taxon-priority/priority.json")
-
-
-def _identity(path: Path, repository: Path) -> dict[str, object]:
-    content = path.read_bytes()
-    return {
-        "path": path.relative_to(repository).as_posix(),
-        "bytes": len(content),
-        "sha256": hashlib.sha256(content).hexdigest(),
-    }
 
 
 def derive(
@@ -98,16 +91,14 @@ def derive(
 
 def publish(repository: Path, output: Path) -> dict[str, object]:
     """Write a reproducible candidate ledger with the exact consumed file IDs."""
-    parameter_path = repository / PARAMETERS
-    priority_path = repository / PRIORITY
-    with parameter_path.open(encoding="utf-8-sig", newline="") as handle:
-        parameters = list(csv.DictReader(handle))
-    priority = json.loads(priority_path.read_text(encoding="utf-8"))
+    parameter_bytes, parameter_id = capture(repository, PARAMETERS)
+    priority_bytes, priority_id = capture(repository, PRIORITY)
+    parameters = list(
+        csv.DictReader(io.StringIO(parameter_bytes.decode("utf-8-sig"), newline=""))
+    )
+    priority = json.loads(priority_bytes.decode("utf-8"))
     report = derive(parameters, priority)
-    report["inputs"] = [
-        _identity(parameter_path, repository),
-        _identity(priority_path, repository),
-    ]
+    report["inputs"] = [parameter_id, priority_id]
     output.mkdir(parents=True, exist_ok=True)
     (output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
