@@ -229,6 +229,62 @@ def test_source_point_consumer_accepts_consistent_and_unreported_elements(
     assert result.manifest()["native_full_pollen_nisp"] == 120
 
 
+@pytest.mark.parametrize("datum_index", [0, 2])
+@pytest.mark.parametrize("collision", ["same_identity", "same_id", "same_label"])
+def test_source_point_consumer_refuses_ambiguous_pollen_denominator(
+    tmp_path: Path, datum_index: int, collision: str
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    cells = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0][
+        "datum"
+    ]
+    duplicate = dict(cells[datum_index])
+    if collision == "same_id":
+        duplicate["variablename"] = "Conflicting name"
+    elif collision == "same_label":
+        duplicate["taxonid"] = 999
+    cells.append(duplicate)
+    sample = request["regional"]["samples"][0]
+    sample["native_source"]["full_pollen_nisp"] += duplicate["value"]
+    if datum_index == 0 and collision != "same_label":
+        sample["counts"][0] += duplicate["value"]
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal, match="ambiguous native pollen"):
+        run_lra_request(request, input_root=tmp_path, destination=tmp_path / "product")
+    assert not (tmp_path / "product").exists()
+
+
+def test_source_point_consumer_preserves_distinct_pollen_and_stomate_roles(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    cells = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0][
+        "datum"
+    ]
+    stomate = dict(cells[0])
+    stomate.update(element="stomate", elementtype="stomate")
+    cells.append(stomate)
+    concentration = dict(cells[0])
+    concentration["units"] = "grains/cm3"
+    cells.append(concentration)
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    result = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    assert result.manifest()["native_full_pollen_nisp"] == 120
+
+
 def test_native_product_distinguishes_pooled_row_from_source_owners(
     tmp_path: Path,
 ) -> None:

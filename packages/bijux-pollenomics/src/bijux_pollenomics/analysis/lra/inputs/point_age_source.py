@@ -184,6 +184,10 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 for cell in owner["datum"]
                 if cell["element"] == "pollen" and cell["units"] == "NISP"
             ]
+            if len({cell.get("taxonid") for cell in pollen}) != len(pollen) or len(
+                {cell.get("variablename") for cell in pollen}
+            ) != len(pollen):
+                raise ValueError("ambiguous native pollen identities within a sample")
             for cell in pollen:
                 value = cell["value"]
                 if isinstance(value, bool) or not isinstance(value, int) or value < 0:
