@@ -1,6 +1,7 @@
 {
   "collection_unit_id": "neotoma:collection-unit:39243",
-  "counting_decision": "use one physical-core pollen count vector per depth",
+  "comparison_scope": "Direct-pollen NISP summed by reported source name at each shared depth; reported zero remains distinct from an omitted source name. Matching does not establish physical sample identity, chronology equivalence, rights, or complete source-variable equivalence.",
+  "counting_decision": "use the selected dataset once in this holdout; retain the parallel dataset and its sample owners",
   "distinct_source_names_by_dataset": {
     "neotoma:dataset:54004": 60,
     "neotoma:dataset:54005": 60
@@ -11,6 +12,547 @@
     "neotoma:dataset:54004": 35767,
     "neotoma:dataset:54005": 35767
   },
+  "sample_pairs": [
+    {
+      "depth": 7.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552532",
+        "neotoma:dataset:54005": "neotoma:sample:552610"
+      }
+    },
+    {
+      "depth": 10,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552533",
+        "neotoma:dataset:54005": "neotoma:sample:552609"
+      }
+    },
+    {
+      "depth": 15,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552535",
+        "neotoma:dataset:54005": "neotoma:sample:552611"
+      }
+    },
+    {
+      "depth": 20,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552534",
+        "neotoma:dataset:54005": "neotoma:sample:552613"
+      }
+    },
+    {
+      "depth": 25,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552555",
+        "neotoma:dataset:54005": "neotoma:sample:552612"
+      }
+    },
+    {
+      "depth": 27.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552551",
+        "neotoma:dataset:54005": "neotoma:sample:552637"
+      }
+    },
+    {
+      "depth": 32.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552556",
+        "neotoma:dataset:54005": "neotoma:sample:552630"
+      }
+    },
+    {
+      "depth": 35,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552557",
+        "neotoma:dataset:54005": "neotoma:sample:552632"
+      }
+    },
+    {
+      "depth": 40,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552559",
+        "neotoma:dataset:54005": "neotoma:sample:552636"
+      }
+    },
+    {
+      "depth": 45,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552553",
+        "neotoma:dataset:54005": "neotoma:sample:552633"
+      }
+    },
+    {
+      "depth": 50,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552536",
+        "neotoma:dataset:54005": "neotoma:sample:552615"
+      }
+    },
+    {
+      "depth": 54,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552537",
+        "neotoma:dataset:54005": "neotoma:sample:552614"
+      }
+    },
+    {
+      "depth": 56,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552539",
+        "neotoma:dataset:54005": "neotoma:sample:552616"
+      }
+    },
+    {
+      "depth": 58,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552538",
+        "neotoma:dataset:54005": "neotoma:sample:552617"
+      }
+    },
+    {
+      "depth": 60,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552540",
+        "neotoma:dataset:54005": "neotoma:sample:552618"
+      }
+    },
+    {
+      "depth": 64,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552541",
+        "neotoma:dataset:54005": "neotoma:sample:552619"
+      }
+    },
+    {
+      "depth": 68,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552543",
+        "neotoma:dataset:54005": "neotoma:sample:552620"
+      }
+    },
+    {
+      "depth": 72,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552542",
+        "neotoma:dataset:54005": "neotoma:sample:552622"
+      }
+    },
+    {
+      "depth": 76,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552544",
+        "neotoma:dataset:54005": "neotoma:sample:552621"
+      }
+    },
+    {
+      "depth": 80,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552546",
+        "neotoma:dataset:54005": "neotoma:sample:552623"
+      }
+    },
+    {
+      "depth": 84,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552547",
+        "neotoma:dataset:54005": "neotoma:sample:552624"
+      }
+    },
+    {
+      "depth": 88,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552545",
+        "neotoma:dataset:54005": "neotoma:sample:552625"
+      }
+    },
+    {
+      "depth": 92,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552548",
+        "neotoma:dataset:54005": "neotoma:sample:552626"
+      }
+    },
+    {
+      "depth": 96,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552549",
+        "neotoma:dataset:54005": "neotoma:sample:552627"
+      }
+    },
+    {
+      "depth": 100,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552554",
+        "neotoma:dataset:54005": "neotoma:sample:552628"
+      }
+    },
+    {
+      "depth": 102,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552550",
+        "neotoma:dataset:54005": "neotoma:sample:552629"
+      }
+    },
+    {
+      "depth": 104,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552552",
+        "neotoma:dataset:54005": "neotoma:sample:552631"
+      }
+    },
+    {
+      "depth": 106,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552558",
+        "neotoma:dataset:54005": "neotoma:sample:552634"
+      }
+    },
+    {
+      "depth": 108,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552560",
+        "neotoma:dataset:54005": "neotoma:sample:552638"
+      }
+    },
+    {
+      "depth": 110,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552561",
+        "neotoma:dataset:54005": "neotoma:sample:552635"
+      }
+    },
+    {
+      "depth": 112,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552562",
+        "neotoma:dataset:54005": "neotoma:sample:552639"
+      }
+    },
+    {
+      "depth": 114,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552563",
+        "neotoma:dataset:54005": "neotoma:sample:552640"
+      }
+    },
+    {
+      "depth": 116,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552565",
+        "neotoma:dataset:54005": "neotoma:sample:552641"
+      }
+    },
+    {
+      "depth": 118,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552564",
+        "neotoma:dataset:54005": "neotoma:sample:552642"
+      }
+    },
+    {
+      "depth": 120,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552566",
+        "neotoma:dataset:54005": "neotoma:sample:552643"
+      }
+    },
+    {
+      "depth": 124,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552567",
+        "neotoma:dataset:54005": "neotoma:sample:552644"
+      }
+    },
+    {
+      "depth": 128,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552568",
+        "neotoma:dataset:54005": "neotoma:sample:552645"
+      }
+    },
+    {
+      "depth": 132,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552569",
+        "neotoma:dataset:54005": "neotoma:sample:552646"
+      }
+    },
+    {
+      "depth": 136,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552571",
+        "neotoma:dataset:54005": "neotoma:sample:552647"
+      }
+    },
+    {
+      "depth": 138,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552570",
+        "neotoma:dataset:54005": "neotoma:sample:552648"
+      }
+    },
+    {
+      "depth": 140,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552572",
+        "neotoma:dataset:54005": "neotoma:sample:552649"
+      }
+    },
+    {
+      "depth": 142,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552573",
+        "neotoma:dataset:54005": "neotoma:sample:552651"
+      }
+    },
+    {
+      "depth": 144,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552574",
+        "neotoma:dataset:54005": "neotoma:sample:552650"
+      }
+    },
+    {
+      "depth": 146,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552575",
+        "neotoma:dataset:54005": "neotoma:sample:552652"
+      }
+    },
+    {
+      "depth": 148,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552576",
+        "neotoma:dataset:54005": "neotoma:sample:552653"
+      }
+    },
+    {
+      "depth": 150,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552577",
+        "neotoma:dataset:54005": "neotoma:sample:552655"
+      }
+    },
+    {
+      "depth": 152,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552578",
+        "neotoma:dataset:54005": "neotoma:sample:552654"
+      }
+    },
+    {
+      "depth": 156,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552579",
+        "neotoma:dataset:54005": "neotoma:sample:552656"
+      }
+    },
+    {
+      "depth": 160,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552582",
+        "neotoma:dataset:54005": "neotoma:sample:552657"
+      }
+    },
+    {
+      "depth": 164,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552580",
+        "neotoma:dataset:54005": "neotoma:sample:552658"
+      }
+    },
+    {
+      "depth": 168,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552581",
+        "neotoma:dataset:54005": "neotoma:sample:552659"
+      }
+    },
+    {
+      "depth": 172,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552583",
+        "neotoma:dataset:54005": "neotoma:sample:552660"
+      }
+    },
+    {
+      "depth": 176,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552585",
+        "neotoma:dataset:54005": "neotoma:sample:552662"
+      }
+    },
+    {
+      "depth": 180,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552584",
+        "neotoma:dataset:54005": "neotoma:sample:552661"
+      }
+    },
+    {
+      "depth": 184,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552586",
+        "neotoma:dataset:54005": "neotoma:sample:552663"
+      }
+    },
+    {
+      "depth": 188,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552587",
+        "neotoma:dataset:54005": "neotoma:sample:552665"
+      }
+    },
+    {
+      "depth": 192,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552588",
+        "neotoma:dataset:54005": "neotoma:sample:552664"
+      }
+    },
+    {
+      "depth": 196,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552589",
+        "neotoma:dataset:54005": "neotoma:sample:552666"
+      }
+    },
+    {
+      "depth": 200,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552590",
+        "neotoma:dataset:54005": "neotoma:sample:552667"
+      }
+    },
+    {
+      "depth": 204,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552591",
+        "neotoma:dataset:54005": "neotoma:sample:552668"
+      }
+    },
+    {
+      "depth": 208,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552593",
+        "neotoma:dataset:54005": "neotoma:sample:552669"
+      }
+    },
+    {
+      "depth": 210,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552592",
+        "neotoma:dataset:54005": "neotoma:sample:552670"
+      }
+    },
+    {
+      "depth": 212,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552594",
+        "neotoma:dataset:54005": "neotoma:sample:552671"
+      }
+    },
+    {
+      "depth": 220,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552597",
+        "neotoma:dataset:54005": "neotoma:sample:552672"
+      }
+    },
+    {
+      "depth": 230,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552596",
+        "neotoma:dataset:54005": "neotoma:sample:552673"
+      }
+    },
+    {
+      "depth": 240,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552595",
+        "neotoma:dataset:54005": "neotoma:sample:552674"
+      }
+    },
+    {
+      "depth": 250,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552598",
+        "neotoma:dataset:54005": "neotoma:sample:552675"
+      }
+    },
+    {
+      "depth": 260,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552599",
+        "neotoma:dataset:54005": "neotoma:sample:552677"
+      }
+    },
+    {
+      "depth": 267.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552600",
+        "neotoma:dataset:54005": "neotoma:sample:552676"
+      }
+    },
+    {
+      "depth": 275,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552601",
+        "neotoma:dataset:54005": "neotoma:sample:552681"
+      }
+    },
+    {
+      "depth": 285,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552602",
+        "neotoma:dataset:54005": "neotoma:sample:552678"
+      }
+    },
+    {
+      "depth": 292.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552603",
+        "neotoma:dataset:54005": "neotoma:sample:552680"
+      }
+    },
+    {
+      "depth": 300,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552606",
+        "neotoma:dataset:54005": "neotoma:sample:552679"
+      }
+    },
+    {
+      "depth": 310,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552604",
+        "neotoma:dataset:54005": "neotoma:sample:552684"
+      }
+    },
+    {
+      "depth": 312.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552605",
+        "neotoma:dataset:54005": "neotoma:sample:552685"
+      }
+    },
+    {
+      "depth": 317.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552607",
+        "neotoma:dataset:54005": "neotoma:sample:552683"
+      }
+    },
+    {
+      "depth": 322.5,
+      "sample_ids_by_dataset": {
+        "neotoma:dataset:54004": "neotoma:sample:552608",
+        "neotoma:dataset:54005": "neotoma:sample:552682"
+      }
+    }
+  ],
   "schema_version": "storasjo-parallel-epd-pollen-review.v1",
   "selected_dataset_id": "neotoma:dataset:54004",
   "shared_depth_count": 77,
