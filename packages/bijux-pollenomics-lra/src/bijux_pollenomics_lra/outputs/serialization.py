@@ -17,6 +17,10 @@ from bijux_pollenomics_lra.models.results import (
     RevealsResult,
 )
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
+from bijux_pollenomics_lra.reconstruction.composition import (
+    COVARIANCE_EXACT_ZERO_WORK_BUDGET,
+    MAX_COVARIANCE_ENTRIES,
+)
 
 
 class _ArrayArchiveWriter(Protocol):
@@ -150,6 +154,25 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
                         ),
                         "raw_cover_is_not_clipped": True,
                         "outlier_basis": "raw-analytical-cover",
+                        **(
+                            {
+                                "cover_draw_covariance_artifact": "aux_cover_draw_covariance.csv",
+                                "cover_draw_covariance_ddof": 1,
+                                "cover_draw_covariance_exact_zero_work_budget": COVARIANCE_EXACT_ZERO_WORK_BUDGET,
+                                "cover_draw_covariance_max_entries": MAX_COVARIANCE_ENTRIES,
+                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; numerical underflow or exhausted exact-zero budget is missing, not zero",
+                            }
+                            if "cover_draw_covariance" in result.auxiliary
+                            else {}
+                        ),
+                        **(
+                            {
+                                "cover_draw_covariance_status": "not_computed_resource_limit",
+                                "cover_draw_covariance_disposition_artifact": "aux_cover_draw_covariance_disposition.json",
+                            }
+                            if "cover_draw_covariance_disposition" in result.auxiliary
+                            else {}
+                        ),
                         **(
                             {
                                 "raw_outlier_draw_accounting_artifact": "aux_raw_outlier_draw_accounting.csv"
