@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — Swedish tree-associated classification bounds
+### [#875](https://github.com/bijux/bijux-pollenomics/pull/875) — Swedish tree-associated classification bounds
 
 Bound modeled tree-associated changes under alternative Betula assignments on fixed Swedish grid cohorts.
 
