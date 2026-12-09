@@ -93,6 +93,7 @@
     "reports/science/swedish-landscape-history/README.md",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md",
     "reports/science/swedish-landscape-history/methods.md",
+    "reports/science/swedish-landscape-history/turnover/README.md",
     "reports/science/synthetic-host-challenge/README.md",
     "reports/science/synthetic-model-selection/README.md",
     "reports/science/synthetic-protocol-metrics/README.md",
@@ -1412,7 +1413,8 @@
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/protocol.json": "240b4051451a6e17d784f959e1bc61cb228498099a77fe9bec3a03b93678f0a0",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-protocol.json": "0e9ec734339d7b8278988cb8921d28cb613c18934b8be08e5b81a2e2d569018c",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-predictions.json": "bdf3e799567d3ff16e5d1b133cf14eee78279ff1755600e78ee2d65486fbe0b5",
-    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-scores.json": "f30d74f406612ca9fefa060afde3c4354ae01e2a9fdd1a1975f1a5295417a1f9"
+    "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-scores.json": "f30d74f406612ca9fefa060afde3c4354ae01e2a9fdd1a1975f1a5295417a1f9",
+    "reports/science/swedish-landscape-history/turnover/result.json": "57faf3e1308277501c3f7247e00d33e4039c4fb6de9146fda7cce002fef43f78"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -1786,6 +1788,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/within_site_homogeneity.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/one_site.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_window_provenance.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/turnover.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage_verification.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/development_cohort.py",
@@ -2393,6 +2396,7 @@
     "reports/science/swedish-landscape-history/methods.md",
     "reports/science/swedish-landscape-history/render.py",
     "reports/science/swedish-landscape-history/render_indicators.py",
+    "reports/science/swedish-landscape-history/turnover/README.md",
     "reports/science/swedish-native-chronology-contrast/independent_aliquot.py",
     "reports/science/swedish-native-chronology-contrast/paired_uncertainty.py",
     "reports/science/swedish-native-chronology-contrast/qualify.py",
