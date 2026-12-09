@@ -71,6 +71,19 @@ follow-up identifies a Cyperaceae family-parent candidate for the three sedge
 counts, with aquatic/terrestrial eligibility still unresolved. The 30 cereal
 counts remain without a rye-compatible definition. [Taxon-definition evidence](taxon-definitions.md).
 
+The source-bound sedge review retains the four KRAG owners individually:
+family Cyperaceae counts are 31, 41, 39 and 29; the aquatic sedge leaf has
+2, omitted, 1 and omitted. Co-occurrence does not determine whether the family
+counts overlap the leaf. Run the separate review against the pinned public source:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions --repository . --sedge-review
+```
+
+The review retains omitted cells as omitted and supplies no terrestrial pollen
+sum or sedge-to-family reassignment. All four selected point ages have reported
+age bounds crossing the window; membership is conditional on the selected points.
+
 [Detailed source evidence and reproduction](methods.md) explains all counts,
 zeros, chronology controls, parameter coverage, basin evidence and exclusions.
 
