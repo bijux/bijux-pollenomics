@@ -72,9 +72,7 @@ def test_coverage_uses_the_bytes_identified_when_source_changes(
     original_loads = json.loads
     changed = False
 
-    def replace_after_parse(
-        payload: str | bytes, *args: Any, **kwargs: Any
-    ) -> object:
+    def replace_after_parse(payload: str | bytes, *args: Any, **kwargs: Any) -> object:
         nonlocal changed
         parsed = original_loads(payload, *args, **kwargs)
         if not changed:
@@ -115,9 +113,7 @@ def test_coverage_binds_later_prepared_source(
     original = target.read_bytes()
     original_loads = json.loads
 
-    def replace_after_parse(
-        payload: str | bytes, *args: Any, **kwargs: Any
-    ) -> object:
+    def replace_after_parse(payload: str | bytes, *args: Any, **kwargs: Any) -> object:
         parsed = original_loads(payload, *args, **kwargs)
         if (
             isinstance(parsed, dict)
