@@ -74,6 +74,34 @@ counts remain without a rye-compatible definition. [Taxon-definition evidence](t
 [Detailed source evidence and reproduction](methods.md) explains all counts,
 zeros, chronology controls, parameter coverage, basin evidence and exclusions.
 
+## Per-sample contributions to the pooled window
+
+The existing native-window audit can also report each selected sample's
+contribution to the reported full-pollen total and to the separate literal
+Betula–Ulmus panel. This is a retrospective check of the previously exposed
+[2700, 3200) cal BP selection, not a recovered historical sample list.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions \
+  --repository .
+```
+
+The reader verifies the existing pilot protocol and exact public Neotoma source
+parts before reusing the native-window audit; it does not read the private
+workbook. It prints sample IDs, selected point ages and any reported age bounds,
+reported pollen and panel counts, and shares within each site. A missing panel
+cell remains null and prevents a pooled panel share; it is not filled with zero.
+
+The output flags a panel count at least twice the smallest positive panel count
+in the same site. This is a descriptive prompt for review, not an established
+scientific cutoff or an instruction to exclude a sample. In the retained inputs,
+BOKE sample 552421 triggers that rule. BOKE sample-age bounds are unreported;
+all four KRAG bounds cross the chosen window. Neither point-age membership nor
+the native pollen total establishes a historical input vector, qualified
+terrestrial denominator, shared uncertainty law or scientific acceptance. The
+private workbook's separate 2,556 count remains distinct.
+
 ## What the basin check shows
 
 Three fresh reconstructions compare modern 1.5 ha, modern 1.6 ha and metadata

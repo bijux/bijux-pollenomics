@@ -6,6 +6,9 @@ All notable changes for `bijux-pollenomics-dev` are recorded here.
 
 ### Added
 
+- Expose source-bound BOKE/KRAG per-sample pollen and panel contributions,
+  with explicit point-age bounds and descriptive count-imbalance flags.
+
 - Reconcile a caller-pinned Neotoma candidate with separately recorded scoped
   facet declarations in a private development receipt. This does not publish
   source content or establish scientific admission.

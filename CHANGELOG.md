@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — BOKE/KRAG sample contributions
+
+Expose per-sample native pollen and panel shares for the observed pilot window.
+
 ### [#865](https://github.com/bijux/bijux-pollenomics/pull/865) — LandClim GC17 source correspondence
 
 Compare GC17 modeled means and standard errors across two public LandClim deposits.
