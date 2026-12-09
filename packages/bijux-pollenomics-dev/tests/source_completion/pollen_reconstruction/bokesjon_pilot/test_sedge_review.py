@@ -80,3 +80,35 @@ def test_changed_pilot_protocol_is_refused(tmp_path: Path) -> None:
     protocol.write_text("{}")
     with pytest.raises(ValueError, match="protocol identity differs"):
         sample_contributions.read_sedge_review(tmp_path)
+
+
+def test_cereal_overlap_bounds_preserve_omissions_in_actual_reader() -> None:
+    """Report overlap bounds without turning an omitted category into zero."""
+    repository = Path(__file__).resolve().parents[6]
+    result = sample_contributions.read_sedge_review(repository)
+    assert [row["cereal_union_bounds"] for row in result["samples"]] == [
+        {"lower": 4, "upper": None},
+        {"lower": 6, "upper": 7},
+        {"lower": 11, "upper": None},
+        {"lower": 6, "upper": 8},
+    ]
+    assert result["cereal_union_bounds"] == {"lower": 27, "upper": None}
+    assert result["cereal_ppe_excluded_unique_grains"] is None
+    assert result["reported_cereal_nisp"] == 30
+    assert result["reported_sedge_nisp"] == 3
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "expected"),
+    [
+        (5, 4, {"lower": 5, "upper": 9}),
+        (0, 4, {"lower": 4, "upper": 4}),
+        (None, 4, {"lower": 4, "upper": None}),
+        (None, None, {"lower": None, "upper": None}),
+    ],
+)
+def test_cereal_overlap_bounds_distinguish_missing_and_zero(
+    first: int | None, second: int | None, expected: dict[str, int | None]
+) -> None:
+    """The result permits overlap without inventing an unreported count."""
+    assert sample_contributions._cereal_union_bounds(first, second) == expected

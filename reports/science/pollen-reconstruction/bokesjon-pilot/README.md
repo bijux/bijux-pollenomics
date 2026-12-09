@@ -80,6 +80,19 @@ counts overlap the leaf. Run the separate review against the pinned public sourc
 python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions --repository . --sedge-review
 ```
 
+The reported counts across the two cereal categories sum to 30; that sum
+does not establish 30 distinct grains. The same reader now reports conditional
+per-sample union bounds: if the two counts describe grains in a shared sample
+universe, their union lies between the larger count and their sum. The samples
+with both categories reported have bounds 6–7 and 6–8; the other two have known
+lower bounds 4 and 11, with no finite upper bound inferred for their omitted
+cells. If the four sample owners counted disjoint grains, the summed conditional
+lower bound is 27 and the upper bound is unknown.
+The eligible-PPE-excluded unique-grain mass remains unknown; the 27 lower
+bound is conditional, not an established excluded mass. These bounds do not
+identify rye, assign PPEs or establish a terrestrial pollen denominator. The source does not establish that the categories use the same
+counting units or that they overlap.
+
 The review retains omitted cells as omitted and supplies no terrestrial pollen
 sum or sedge-to-family reassignment. All four selected point ages have reported
 age bounds crossing the window; membership is conditional on the selected points.
