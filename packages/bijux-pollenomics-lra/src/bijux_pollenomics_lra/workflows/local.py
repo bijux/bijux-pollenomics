@@ -33,7 +33,10 @@ from bijux_pollenomics_lra.optimization.solver import (
     SimplexSLSQPOptimizer,
 )
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
-from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
+from bijux_pollenomics_lra.reconstruction.analytical import (
+    LOVEr,
+    analytical_mean_status,
+)
 from bijux_pollenomics_lra.reconstruction.composition import condition_love_cover
 from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
@@ -202,6 +205,9 @@ def run_love(
             "Kreg": analytical_raw["Kreg"],
             "Kloc": analytical_raw["Kloc"],
             "valid_ring": analytical_raw["valid_ring"],
+            "raw_mean_cell_status": analytical_mean_status(
+                analytical_raw["Mean"], analytical_raw["valid_ring"]
+            ),
         }
         raw_samples = analytical_raw["samples"]
         cover_samples = raw_samples

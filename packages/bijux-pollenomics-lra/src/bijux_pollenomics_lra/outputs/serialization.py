@@ -152,6 +152,13 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
                         "outlier_basis": "raw-analytical-cover",
                         **(
                             {
+                                "raw_mean_cell_status_artifact": "aux_raw_mean_cell_status.csv"
+                            }
+                            if "raw_mean_cell_status" in result.auxiliary
+                            else {}
+                        ),
+                        **(
+                            {
                                 "cover_conditioning": "valid-draws-per-ring",
                                 "cover_draw_status_artifact": "aux_cover_draw_status.csv",
                                 "cover_draw_accounting_artifact": "aux_cover_draw_accounting.csv",

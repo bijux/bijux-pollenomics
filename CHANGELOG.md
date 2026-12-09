@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#892](https://github.com/bijux/bijux-pollenomics/pull/892) — analytical LOVE mean-cell status
+
+Expose raw analytical LOVE mean-cell status through the result and serialized output.
+
 ### [#891](https://github.com/bijux/bijux-pollenomics/pull/891) — Krageholm cereal overlap bounds
 
 Report conditional cereal-category overlap bounds while retaining unknown omitted counts.
