@@ -40,7 +40,7 @@ from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE as COMPATIBILITY_MODE
 from bijux_pollenomics_lra.workflows.love_input_capture import capture_love_inputs
 from bijux_pollenomics_lra.workflows.love_preparation import (
-    _prepare_love_params,
+    _prepare_love_params as _prepare_love_params,
 )
 from bijux_pollenomics_lra.workflows.love_preparation import (
     love_compatibility_mode as love_compatibility_mode,
