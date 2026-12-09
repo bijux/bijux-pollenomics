@@ -103,13 +103,22 @@ def build_landclim_temporal_grid_geojson(
     """Build one map-ready polygon feature per LandClim cell and time window."""
     features: dict[tuple[str, str, str], dict[str, object]] = {}
     marquer_path = raw_paths.get("marquer_2017_reveals_taxa_grid_cells.xlsx")
+    nonspatial: list[dict[str, object]] = []
     if marquer_path is not None:
-        _merge_marquer_time_windows(
-            features,
-            marquer_path,
-            bbox=bbox,
-            country_boundaries=country_boundaries,
-        )
+        from .marquer_current import capture_known_marquer, merge_captured_marquer
+
+        capture = capture_known_marquer(marquer_path)
+        if capture is None:
+            _merge_marquer_time_windows(
+                features,
+                marquer_path,
+                bbox=bbox,
+                country_boundaries=country_boundaries,
+            )
+        else:
+            nonspatial = merge_captured_marquer(
+                features, capture, bbox=bbox, country_boundaries=country_boundaries
+            )
     _merge_landclim_i_time_windows(
         features,
         cast(
@@ -120,14 +129,12 @@ def build_landclim_temporal_grid_geojson(
         bbox=bbox,
         country_boundaries=country_boundaries,
     )
+    pft_capture = capture_landclim_i_workbook(
+        raw_paths["landclim_i_plant_functional_types.xlsx"]
+    )
     _merge_landclim_i_time_windows(
         features,
-        cast(
-            Path,
-            capture_landclim_i_workbook(
-                raw_paths["landclim_i_plant_functional_types.xlsx"]
-            ),
-        ),
+        cast(Path, pft_capture),
         value_group="plant_functional_types",
         bbox=bbox,
         country_boundaries=country_boundaries,
@@ -141,7 +148,7 @@ def build_landclim_temporal_grid_geojson(
         bbox=bbox,
         country_boundaries=country_boundaries,
     )
-    return {
+    result: dict[str, object] = {
         "type": "FeatureCollection",
         "features": [
             feature
@@ -155,3 +162,13 @@ def build_landclim_temporal_grid_geojson(
             )
         ],
     }
+    if nonspatial:
+        result["nonspatial_records"] = nonspatial
+        from ....intake.workbooks import CapturedWorkbook
+        from .marquer_candidate import compare_gc17_candidate
+
+        if isinstance(pft_capture, CapturedWorkbook):
+            candidate = compare_gc17_candidate({"records": nonspatial}, pft_capture)
+            if candidate is not None:
+                result["nonspatial_comparisons"] = [candidate]
+    return result

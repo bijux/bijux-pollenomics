@@ -1,7 +1,7 @@
 """Nonspatial inventory of the retained Marquer workbook.
 
-Hashes identify checked files; they do not authenticate loaded code or make the
-workbook read atomic. Inferred support is not an authoritative polygon or a
+Workbook rows are read from one authenticated immutable capture. The owner-file
+hash does not authenticate already-loaded code. Inferred support is not an authoritative polygon or a
 country assignment. Empty mean mappings are retained as unavailable values.
 """
 
@@ -11,8 +11,11 @@ from collections import defaultdict
 import hashlib
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, cast
 
+from ....intake.workbooks import (
+    CapturedWorkbook,
+)
 from ....intake.workbooks import (
     read_xlsx_sheet_rows_bytes as _read_xlsx_sheet_rows_bytes,
 )
@@ -20,24 +23,34 @@ from . import _require_uncertainty_pair, clean_optional_text, marquer
 from . import read_xlsx_sheet_rows as read_xlsx_sheet_rows
 
 _WORKBOOK_SHA256 = "d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05"
+_WORKBOOK_BYTES = 401595
 _OWNER_SHA256 = "405b57e9e6279447973a8c913cbd347602dace0c0b08b4ed674b006426cfb108"
 
 
 def inventory_marquer_workbook(
-    path: Path, *, source_literals: bool = False
+    path: Path | CapturedWorkbook, *, source_literals: bool = False
 ) -> dict[str, Any]:
-    """Account for the pinned workbook's grid support and paired source rows."""
-    if hashlib.sha256(path.read_bytes()).hexdigest() != _WORKBOOK_SHA256:
+    """Account for one pinned workbook capture and paired source rows."""
+    if isinstance(path, CapturedWorkbook):
+        capture = path
+    else:
+        with path.open("rb") as stream:
+            payload = stream.read(_WORKBOOK_BYTES + 1)
+        capture = CapturedWorkbook(path.name, payload)
+    if (
+        len(capture.payload) != _WORKBOOK_BYTES
+        or hashlib.sha256(capture.payload).hexdigest() != _WORKBOOK_SHA256
+    ):
         raise ValueError("Marquer workbook identity mismatch")
     if hashlib.sha256(Path(marquer.__file__).read_bytes()).hexdigest() != _OWNER_SHA256:
         raise ValueError("Marquer owner identity mismatch")
     refused: dict[str, str] = {}
-    geometries = marquer._marquer_cell_geometries(path, refused=refused)
+    geometries = marquer._marquer_cell_geometries(cast(Path, capture), refused=refused)
     metadata_rows: dict[str, list[int]] = defaultdict(list)
     metadata_coordinates: dict[str, list[dict[str, object]]] = defaultdict(list)
     conflicting_longitudes: set[str] = set()
     cell = ""
-    for number, row in enumerate(read_xlsx_sheet_rows(path, "Metadata")[1:], 2):
+    for number, row in enumerate(read_xlsx_sheet_rows(capture, "Metadata")[1:], 2):
         if row and row[0].strip():
             cell = re.sub(r"\D", "", row[0])
         if cell and len(row) > 4 and row[3].strip() and row[4].strip():
@@ -75,7 +88,7 @@ def inventory_marquer_workbook(
     ]
     windows: dict[str, dict[str, object]] = {}
     for number, row in enumerate(
-        read_xlsx_sheet_rows(path, "Code time windows")[1:], 2
+        read_xlsx_sheet_rows(capture, "Code time windows")[1:], 2
     ):
         if len(row) < 2 or not row[0].strip() or not row[1].strip():
             continue
@@ -87,8 +100,8 @@ def inventory_marquer_workbook(
             "source_label": label,
             "locator": {"sheet": "Code time windows", "row": number},
         }
-    means = read_xlsx_sheet_rows(path, "REVEALS 36GCs")
-    errors = read_xlsx_sheet_rows(path, "SE_REVEALS 36GCs")
+    means = read_xlsx_sheet_rows(capture, "REVEALS 36GCs")
+    errors = read_xlsx_sheet_rows(capture, "SE_REVEALS 36GCs")
     if not means or not errors or means[0] != errors[0]:
         raise ValueError("Marquer estimate and error headers differ")
 
@@ -133,9 +146,7 @@ def inventory_marquer_workbook(
     if len(records) != len(actual) or actual != expected:
         raise ValueError("Marquer grid and window records are incomplete")
     if source_literals:
-        payload = path.read_bytes()
-        if hashlib.sha256(payload).hexdigest() != _WORKBOOK_SHA256:
-            raise ValueError("Marquer workbook identity changed before literal read")
+        payload = capture.payload
         literal_sheets = {
             sheet: _read_xlsx_sheet_rows_bytes(payload, sheet)
             for sheet in ("REVEALS 36GCs", "SE_REVEALS 36GCs")
@@ -170,8 +181,6 @@ def inventory_marquer_workbook(
                     raise ValueError("Marquer literal population differs")
                 literals[field] = tokens
             record["source_literals"] = literals
-        if hashlib.sha256(path.read_bytes()).hexdigest() != _WORKBOOK_SHA256:
-            raise ValueError("Marquer workbook identity changed during literal read")
     return {
         "schema": "marquer-source-inventory-v1",
         "dataset_doi": "https://doi.org/10.1594/PANGAEA.900966",

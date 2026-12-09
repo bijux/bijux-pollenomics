@@ -23,6 +23,9 @@ def build_landclim_spatiotemporal_review(
     features = temporal_grid_geojson.get("features", [])
     if not isinstance(features, list):
         features = []
+    nonspatial = temporal_grid_geojson.get("nonspatial_records", [])
+    if not isinstance(nonspatial, list):
+        raise ValueError("LandClim nonspatial records must be a list")
     datasets = bibliography.get("datasets", [])
     if not isinstance(datasets, list):
         datasets = []
@@ -41,6 +44,11 @@ def build_landclim_spatiotemporal_review(
             for feature in features
             if isinstance(feature, dict)
             and _properties(feature).get("dataset_id") == dataset_id
+        ]
+        dataset_nonspatial = [
+            record
+            for record in nonspatial
+            if isinstance(record, dict) and record.get("dataset_id") == dataset_id
         ]
         numeric_site_count = sum(
             1
@@ -79,6 +87,7 @@ def build_landclim_spatiotemporal_review(
                     len(dataset_records) - numeric_site_count
                 ),
                 "temporal_grid_feature_count": len(dataset_features),
+                "nonspatial_record_count": len(dataset_nonspatial),
                 "temporal_grid_cell_count": len(
                     {
                         str(_properties(feature).get("parent_grid_record_id", ""))
@@ -137,6 +146,7 @@ def build_landclim_spatiotemporal_review(
         "numeric_site_interval_count": numeric_site_count,
         "unresolved_site_interval_count": len(records) - numeric_site_count,
         "temporal_grid_feature_count": len(features),
+        "nonspatial_record_count": len(nonspatial),
         "numeric_temporal_grid_feature_count": numeric_grid_count,
         "bibliography_linked_temporal_grid_feature_count": (
             bibliography_linked_grid_count
@@ -217,6 +227,7 @@ This review joins LandClim site-sequence intervals, modeled REVEALS time windows
 - Site sequences with numeric bounds: `{payload.get("numeric_site_interval_count", 0)}`
 - Explicitly unresolved site intervals: `{payload.get("unresolved_site_interval_count", 0)}`
 - Time-window grid features: `{payload.get("temporal_grid_feature_count", 0)}`
+- Unlocated source windows (not filtered by map extent): `{payload.get("nonspatial_record_count", 0)}`
 - Time-window grid features with bibliography links: `{payload.get("bibliography_linked_temporal_grid_feature_count", 0)}`
 - Governed dataset citations: `{payload.get("dataset_count", 0)}`
 - Governed publication references: `{payload.get("reference_count", 0)}`
