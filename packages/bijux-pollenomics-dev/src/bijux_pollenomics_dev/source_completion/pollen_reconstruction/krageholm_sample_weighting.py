@@ -199,6 +199,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Run the source-bound Krageholm sample-weighting comparison."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
