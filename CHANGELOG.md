@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — original LOVE failure stages
+
+Distinguish observed basin masks, signed values and nonfinite results in the source trace.
+
 ### [#872](https://github.com/bijux/bijux-pollenomics/pull/872) — directional Swedish modeled cover changes
 
 Separate opposing modeled cover changes across fixed-cohort latitude bands.
