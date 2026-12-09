@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — Swedish latitude-band sensitivity
+### [#879](https://github.com/bijux/bijux-pollenomics/pull/879) — Swedish latitude-band sensitivity
 
 Compare modeled turnover cancellation across fixed latitude-band boundaries.
 
