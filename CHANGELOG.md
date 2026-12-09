@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#909](https://github.com/bijux/bijux-pollenomics/pull/909) — developer dependency type checks
+
+Type-check unchanged developer consumers against changed developer source before delivery.
+
 ### [#908](https://github.com/bijux/bijux-pollenomics/pull/908) — native pollen element consistency
 
 Reject conflicting native pollen element labels before a point-age reconstruction.
