@@ -38,6 +38,20 @@ example and 36.69963440592% in the archive for Cyperaceae; grid 562 has
 The signed author-minus-archive gaps are therefore +9.197871152646 and
 −10.5526994413191 percentage points.
 
+## Basin metadata difference
+
+For grid 512 and the 100–350 BP window, the six example sites with
+available counts correspond by filename to six rows in the [Fyfe et al. (2021), LandClim II
+metadata deposit](https://doi.org/10.1594/PANGAEA.937075). The deposit marks
+each as a bog with data in that window; their listed radii agree with the
+[pinned example metadata](https://github.com/rmfyfe/landclimII/blob/abe405342e0b107a050271a986d566891526e65c/site.metadata.csv),
+which specifies model code 2 (lake). The deposit also lists two additional
+bog records for this grid and window. The deposit's metadata is licensed
+under CC BY 4.0; its terms do not establish reuse rights for the example
+inputs. This mismatch identifies a difference to investigate, not the
+basin settings or site membership used in the historical production run,
+and does not establish the cause of the numerical gap above.
+
 ## What this changes
 
 We retain a source-version question rather than diagnosing a Python-only
