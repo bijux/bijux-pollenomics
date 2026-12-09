@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Bökesjön dating control review — pull request link pending
+
+Expose native dating observations, duplicate depths and reported radiocarbon age inversions in the source-audit reader.
+
 ### [#868](https://github.com/bijux/bijux-pollenomics/pull/868) — SVAR count interpretation
 
 Correct the normalized-export reader to distinguish screened review rows from the full export census.

@@ -259,3 +259,15 @@ def test_invalid_gps_fields_are_not_measured_coordinates() -> None:
         assess_metadata(retained, sources)["core_position"]["measured_gps_supplied"]
         is False
     )
+
+
+def test_control_review_reaches_metadata_consumer() -> None:
+    retained, sources = packet()
+    result = assess_metadata(retained, sources)
+    review = result["chronology"]["dating_control_review"]
+    assert review["observations"][0]["control_id"] == 7
+    assert (
+        review["observations"][0]["measurement"]["age_type"] == "Radiocarbon years BP"
+    )
+    assert review["observations"][0]["control"]["age"] == 2900
+    assert review["radiocarbon_age_inversions"] == []
