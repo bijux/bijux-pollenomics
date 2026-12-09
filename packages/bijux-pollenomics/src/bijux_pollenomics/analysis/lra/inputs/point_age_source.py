@@ -170,6 +170,15 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                     or native_bounds != [younger, older]
                 ):
                     raise ValueError("reported age bounds differ")
+            for cell in owner["datum"]:
+                element = cell["element"]
+                elementtype = cell.get("elementtype")
+                if (
+                    elementtype is not None
+                    and (element == "pollen" or elementtype == "pollen")
+                    and element != elementtype
+                ):
+                    raise ValueError("contradictory native pollen element fields")
             pollen = [
                 cell
                 for cell in owner["datum"]

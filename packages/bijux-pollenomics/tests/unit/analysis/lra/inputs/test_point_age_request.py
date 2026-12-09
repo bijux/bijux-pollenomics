@@ -181,6 +181,53 @@ def test_source_point_membership_binds_native_ages_counts_and_denominator(
         validate_request(request, input_root=tmp_path)
 
 
+@pytest.mark.parametrize(
+    ("element", "elementtype"), [("pollen", "stomata"), ("stomata", "pollen")]
+)
+@pytest.mark.parametrize("datum_index", [0, 2])
+def test_source_point_consumer_refuses_contradictory_pollen_element(
+    tmp_path: Path, element: str, elementtype: str, datum_index: int
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    cell = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0][
+        "datum"
+    ][datum_index]
+    cell.update(element=element, elementtype=elementtype)
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal, match="pollen element"):
+        run_lra_request(request, input_root=tmp_path, destination=tmp_path / "product")
+    assert not (tmp_path / "product").exists()
+
+
+def test_source_point_consumer_accepts_consistent_and_unreported_elements(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    cells = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0][
+        "datum"
+    ]
+    cells[0]["elementtype"] = "pollen"
+    cells.append(
+        {"element": "stomata", "elementtype": "stomata", "units": "NISP", "value": 100}
+    )
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    result = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    assert result.manifest()["native_full_pollen_nisp"] == 120
+
+
 def test_native_product_distinguishes_pooled_row_from_source_owners(
     tmp_path: Path,
 ) -> None:
