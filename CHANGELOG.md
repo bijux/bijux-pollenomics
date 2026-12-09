@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#898](https://github.com/bijux/bijux-pollenomics/pull/898) — normalized taxon identity
+
+Reject taxon labels that collide during the existing string conversion.
+
 ### [#897](https://github.com/bijux/bijux-pollenomics/pull/897) — LOVE nonfinite outlier diagnostics
 
 Keep incomplete analytical LOVE outlier diagnostics unknown and report draw counts.
