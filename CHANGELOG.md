@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#876](https://github.com/bijux/bijux-pollenomics/pull/876) — Swedish paired sensitivity reader identity
+
+Restore the retained reader bytes required by the Swedish paired sensitivity diagnostic.
+
 ### [#875](https://github.com/bijux/bijux-pollenomics/pull/875) — Swedish tree-associated classification bounds
 
 Bound modeled tree-associated changes under alternative Betula assignments on fixed Swedish grid cohorts.

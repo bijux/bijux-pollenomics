@@ -354,3 +354,22 @@ def test_country_mode_requires_optional_geometry_but_default_does_not(
     assert diagnostic(root)["schema_version"].endswith(".v1")
     with pytest.raises(ValueError, match="optional geospatial dependencies"):
         diagnostic(root, country_weights=True)
+
+
+def test_retained_reader_preserves_historical_identity() -> None:
+    """Keep the current reader bound to the diagnostic's retained source."""
+    import hashlib
+
+    from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    expected = "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e"
+    assert paired_sensitivity.PINS[paired_sensitivity.SOURCE_READER] == expected
+    assert (
+        hashlib.sha256(
+            (root / paired_sensitivity.SOURCE_READER).read_bytes()
+        ).hexdigest()
+        == expected
+    )

@@ -77,8 +77,6 @@ CC BY 4.0; **Githumbi et al. (2022), [European pollen-based REVEALS land-cover
 reconstructions](https://doi.org/10.5194/essd-14-1581-2022)**.
 
 
-The [Betula classification sensitivity](methods.md#ambiguous-betula-and-tree-associated-change) bounds the fixed-cohort tree-associated change under shared and independently varying fractions.
-
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
