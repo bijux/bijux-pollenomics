@@ -202,3 +202,82 @@ def test_reveals_does_not_inspect_an_opaque_row_twice() -> None:
     row = OpaqueRow()
     REVEALS([0, 1, 1], n=1, ppes=[row, [1, 0]], deposition=[1, 1], stochastic=False)
     assert row.index_reads == 0
+
+
+@pytest.mark.parametrize("kind", ["list", "tuple", "array", "dataframe"])
+@pytest.mark.parametrize("error", [Decimal("1e-400"), Decimal("-1e-400")])
+def test_reveals_refuses_underflow_inside_zero_dimensional_array(
+    kind: str, error: Decimal
+) -> None:
+    """A nested scalar container must not erase detectable source uncertainty."""
+    ppes = _ppes(np.array(error, dtype=object), kind)
+    with pytest.raises(ValidationError, match="ppe.error"):
+        REVEALS([0, 1, 1], n=1, ppes=ppes, deposition=[1, 1], stochastic=False)
+
+
+def test_reveals_snapshots_uncertainty_before_opaque_mean_conversion() -> None:
+    """A mean converter cannot mutate known error support before inspection."""
+    row: list[Any] = [None, Decimal("1e-400")]
+
+    class MutatingMean:
+        def __float__(self) -> float:
+            row[1] = Decimal(0)
+            return 1.0
+
+    row[0] = MutatingMean()
+    with pytest.raises(ValidationError, match="ppe.error"):
+        REVEALS([0, 1, 1], n=1, ppes=[row, [1, 0]], deposition=[1, 1], stochastic=False)
+
+
+@pytest.mark.parametrize("error", [Decimal(0), Decimal("0.001")])
+def test_reveals_retains_zero_and_representable_nested_error(error: Decimal) -> None:
+    """Known zeros and ordinary finite errors remain accepted."""
+    nested = np.array(error, dtype=object)
+    result = REVEALS(
+        [0, 1, 1],
+        n=1,
+        ppes=_ppes(nested, "list"),
+        deposition=[1, 1],
+        stochastic=False,
+        return_samples=True,
+    )
+    assert result["samples"].shape == (1, 2)
+    assert nested.item() == error
+
+
+def test_reveals_refuses_cyclic_nested_error() -> None:
+    """A self-referential source cannot hang uncertainty inspection."""
+    cyclic = np.empty((), dtype=object)
+    cyclic[()] = cyclic
+    with pytest.raises(ValidationError, match="cycle"):
+        REVEALS([0, 1, 1], n=1, ppes=_ppes(cyclic, "list"), deposition=[1, 1])
+
+
+def test_reveals_refuses_oversized_nested_error_snapshot() -> None:
+    """The snapshot must refuse before copying an oversized nested array."""
+    oversized = np.ones(100_000)
+    with pytest.raises(ValidationError, match="snapshot traversal budget"):
+        REVEALS([0, 1, 1], n=1, ppes=_ppes(oversized, "list"), deposition=[1, 1])
+
+
+def test_reveals_refuses_masked_nested_error() -> None:
+    """A nested masked scalar is missing, not its backing zero."""
+    masked = _masked_array(0, mask=True)
+    with pytest.raises(ValidationError, match="masked"):
+        REVEALS([0, 1, 1], n=1, ppes=_ppes(masked, "list"), deposition=[1, 1])
+
+
+def test_reveals_accepts_valid_extra_parameter_columns() -> None:
+    """Snapshot budgeting follows the supplied width of valid PPE rows."""
+    ppes = [[1.0, 0.1, *([0.0] * 600)], [2.0, 0.1, *([0.0] * 600)]]
+    result = REVEALS([0, 1, 1], n=1, ppes=ppes, deposition=[1, 1], stochastic=False)
+    assert result["meansim"].shape == (2,)
+
+
+@pytest.mark.parametrize("invalid", ["bad", b"bad"])
+def test_reveals_invalid_nested_error_keeps_public_validation_error(
+    invalid: str | bytes,
+) -> None:
+    """Invalid source text must not leak conversion exceptions."""
+    with pytest.raises(ValidationError, match="ppe.error"):
+        REVEALS([0, 1, 1], n=1, ppes=_ppes(invalid, "list"), deposition=[1, 1])

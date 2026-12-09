@@ -60,3 +60,29 @@ def test_regional_ppe_normalization_has_owned_source() -> None:
     assert owners
     for owner in owners:
         assert helper in owner["producer_paths"], owner["owner_id"]
+
+
+def test_uncertainty_snapshot_owner_follows_both_consumers() -> None:
+    """Both public uncertainty paths bind their shared source owner."""
+    model = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/uncertainty_source.py"
+    consumers = [
+        RECONSTRUCTION + "regional_inputs.py",
+        RECONSTRUCTION + "likelihood/shared_ppe_likelihood.py",
+    ]
+    inventory = json.loads((ROOT / "configs/ci/report-ownership.json").read_bytes())
+    for consumer in consumers:
+        tree = ast.parse((ROOT / consumer).read_text())
+        assert any(
+            isinstance(node, ast.ImportFrom)
+            and node.module == "bijux_pollenomics_lra.models.uncertainty_source"
+            and any(alias.name == "_snapshot_uncertainty" for alias in node.names)
+            for node in ast.walk(tree)
+        )
+        owners = [
+            owner
+            for owner in inventory["owners"]
+            if consumer in owner["producer_paths"]
+        ]
+        assert owners
+        for owner in owners:
+            assert model in owner["producer_paths"], owner["owner_id"]
