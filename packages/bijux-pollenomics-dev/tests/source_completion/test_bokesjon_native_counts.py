@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,7 @@ def _inputs() -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     def age(value: float) -> list[dict[str, object]]:
         return [
             {
+                "chronologyid": 38422,
                 "chronologyname": "LANDCLIM",
                 "agetype": "Calibrated radiocarbon years BP",
                 "age": value,
@@ -94,6 +96,81 @@ def test_fractional_depth_keeps_discrepancy_and_absent_source_distinct() -> None
     assert report["max_absolute_numeric_age_label_difference"] == pytest.approx(0.02)
     assert report["age_labels_within_0_05_of_neotoma"] == 2
     assert report["lra_admitted_samples"] == 0
+
+
+@pytest.mark.parametrize(
+    ("workbook_age", "source_age", "within"),
+    [
+        (2700.05, Decimal("2700.0"), 2),
+        (2700.0500001, Decimal("2700.0"), 1),
+        (2700.0, Decimal("2700.05"), 2),
+        (2700.0, Decimal("2700.0500001"), 1),
+        (2700.0, Decimal("2700.050000000000000001"), 1),
+        (2700.0, Decimal("2700.049999999999999999"), 2),
+        (-2700.05, Decimal("-2700.0"), 2),
+        (-2700.0500001, Decimal("-2700.0"), 1),
+    ],
+)
+def test_decimal_age_threshold_is_inclusive_without_model_equivalence(
+    workbook_age: float, source_age: Decimal, within: int
+) -> None:
+    workbook, samples = _inputs()
+    workbook[0]["age_label"] = workbook_age
+    ages = samples[0]["ages"]
+    assert isinstance(ages, list)
+    ages[0]["age"] = source_age
+    _, summary = compare_cells(["Pediastrum", "Betula"], workbook, samples)
+    assert summary["age_labels_within_0_05_of_neotoma"] == within
+    assert summary["age_model_identity"] == "not_established"
+
+
+def test_equal_age_from_another_chronology_is_not_merged() -> None:
+    workbook, samples = _inputs()
+    ages = samples[0]["ages"]
+    assert isinstance(ages, list)
+    ages[0]["chronologyid"] = 38423
+    with pytest.raises(ValueError, match="age claim differs"):
+        compare_cells(["Pediastrum", "Betula"], workbook, samples)
+
+
+def test_pinned_json_reader_preserves_age_decimal_values() -> None:
+    root = Path(os.environ.get("BIJUX_BOKESJON_REPOSITORY", str(REPOSITORY)))
+    source = root / "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json"
+    if not source.is_file():
+        pytest.skip("retained public Neotoma source is not available")
+    samples = _source_samples(source)
+    assert any(
+        isinstance(age["age"], Decimal) for sample in samples for age in sample["ages"]
+    )
+    raw = json.loads(source.read_bytes())
+    original = next(
+        row["site"]["collectionunit"]["dataset"]["samples"]
+        for row in raw["rows"]
+        if row["site"]["dataset"]["datasetid"] == 54001
+    )
+    for sample in samples:
+        for age in sample["ages"]:
+            if isinstance(age["age"], Decimal):
+                age["age"] = float(age["age"])
+    assert samples == original
+
+
+def test_fractional_depth_and_ambiguous_rows_remain_json_serializable() -> None:
+    workbook, samples = _inputs()
+    datum = samples[0]["datum"]
+    assert isinstance(datum, list)
+    datum.append(
+        {
+            "variablename": "Pediastrum",
+            "value": 1.25,
+            "units": "NISP",
+            "element": "stomate",
+            "elementtype": "stomate",
+        }
+    )
+    cells, _ = compare_cells(["Pediastrum", "Betula"], workbook, samples)
+    row = next(cell for cell in cells if cell["status"] == "ambiguous_source_duplicate")
+    assert len(json.loads(str(row["ambiguous_source_values"]))) == 2
 
 
 def test_retained_source_replays_governed_numeric_alignment() -> None:

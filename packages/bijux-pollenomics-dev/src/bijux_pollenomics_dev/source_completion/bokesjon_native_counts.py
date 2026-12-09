@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import csv
+from decimal import Decimal
+from fractions import Fraction
 import hashlib
 import json
 from math import isfinite
@@ -26,7 +28,7 @@ def _digest(path: Path) -> str:
 def _number(value: object, label: str) -> float:
     if (
         isinstance(value, bool)
-        or not isinstance(value, (int, float))
+        or not isinstance(value, (int, float, Decimal))
         or not isfinite(value)
     ):
         raise ValueError(f"{label} is not finite and numeric")
@@ -84,7 +86,7 @@ def _workbook(path: Path) -> tuple[list[str], list[dict[str, object]]]:
 def _source_samples(path: Path) -> list[dict[str, Any]]:
     if _digest(path) != RAW_SHA256:
         raise ValueError("Neotoma raw part bytes differ from retained receipt")
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(), parse_float=Decimal)
     if raw["part_number"] != 8:
         raise ValueError("Neotoma raw part identity differs")
     sites = [
@@ -97,7 +99,26 @@ def _source_samples(path: Path) -> list[dict[str, Any]]:
     samples = sites[0]["collectionunit"]["dataset"]["samples"]
     if len(samples) != 52:
         raise ValueError("Neotoma sample denominator differs")
-    return cast(list[dict[str, Any]], samples)
+
+    def restore_binary(value: Any) -> Any:
+        """Retain legacy decoded fields apart from the source age token."""
+        if isinstance(value, Decimal):
+            return float(value)
+        if isinstance(value, list):
+            return [restore_binary(item) for item in value]
+        if isinstance(value, dict):
+            return {key: restore_binary(item) for key, item in value.items()}
+        return value
+
+    result = []
+    for sample in samples:
+        restored = restore_binary(sample)
+        for original_age, restored_age in zip(
+            sample["ages"], restored["ages"], strict=True
+        ):
+            restored_age["age"] = original_age["age"]
+        result.append(restored)
+    return cast(list[dict[str, Any]], result)
 
 
 def compare_cells(
@@ -130,6 +151,7 @@ def compare_cells(
     cells: list[dict[str, object]] = []
     totals: Counter[str] = Counter()
     age_differences: list[float] = []
+    ages_within_tolerance = 0
     for depth in sorted(workbook_by_depth):
         row = workbook_by_depth[depth]
         sample = source_by_depth[depth]
@@ -143,6 +165,7 @@ def compare_cells(
         ages = sample["ages"]
         if (
             len(ages) != 1
+            or ages[0].get("chronologyid") != 38422
             or ages[0]["chronologyname"] != "LANDCLIM"
             or ages[0]["agetype"] != "Calibrated radiocarbon years BP"
             or ages[0]["ageolder"] is not None
@@ -153,6 +176,11 @@ def compare_cells(
             _number(row["age_label"], "workbook age")
             - _number(ages[0]["age"], "Neotoma age")
         )
+        workbook_age = Decimal(str(row["age_label"]))
+        source_age = Decimal(str(ages[0]["age"]))
+        ages_within_tolerance += abs(
+            Fraction(workbook_age) - Fraction(source_age)
+        ) <= Fraction(1, 20)
         for taxon in shared:
             workbook_count = _count(counts[taxon], "workbook count")
             matching = datums.get(taxon, [])
@@ -214,9 +242,7 @@ def compare_cells(
         "neotoma_only_taxon_labels": sorted(source_taxa - set(taxa)),
         "cell_status_counts": dict(sorted(totals.items())),
         "max_absolute_numeric_age_label_difference": max(map(abs, age_differences)),
-        "age_labels_within_0_05_of_neotoma": sum(
-            abs(difference) <= 0.05 for difference in age_differences
-        ),
+        "age_labels_within_0_05_of_neotoma": ages_within_tolerance,
         "workbook_age_header": "Sample age (LANDCLIM)",
         "neotoma_age_type": "Calibrated radiocarbon years BP",
         "age_model_identity": "not_established",

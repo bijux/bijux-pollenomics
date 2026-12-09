@@ -1,0 +1,187 @@
+"""Bind the Bokesjon decimal age tolerance to its retained optimizer source."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import stat
+
+from ...contracts import JsonObject, ReportRebuildError
+from ...ownership import _regular_confined_file
+from ...retained_source import SourceCapsule
+
+SOURCE = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+    "source_completion/bokesjon_native_counts.py"
+)
+_HISTORICAL_BYTES = 12388
+HISTORICAL = {
+    "bytes": _HISTORICAL_BYTES,
+    "sha256": "ff164eebfacb69065023eaadfe7e7b0af86a99765e3808f44606084e27d23ded",
+}
+CAPTURE = "data/method-certification/author-optimizer-diagnostic-source-capture"
+CAPTURE_SHA256 = "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93"
+LOGICAL = "executions/optimizer-diagnostics/first-party-inputs/" + SOURCE
+
+_REPLACEMENTS = (
+    (b"from decimal import Decimal\nfrom fractions import Fraction\n", b""),
+    (
+        b"or not isinstance(value, (int, float, Decimal))",
+        b"or not isinstance(value, (int, float))",
+    ),
+    (
+        b"raw = json.loads(path.read_text(), parse_float=Decimal)",
+        b"raw = json.loads(path.read_text())",
+    ),
+    (
+        b'\n    def restore_binary(value: Any) -> Any:\n        """Retain legacy decoded fields apart from the source age token."""\n        if isinstance(value, Decimal):\n            return float(value)\n        if isinstance(value, list):\n            return [restore_binary(item) for item in value]\n        if isinstance(value, dict):\n            return {key: restore_binary(item) for key, item in value.items()}\n        return value\n\n    result = []\n    for sample in samples:\n        restored = restore_binary(sample)\n        for original_age, restored_age in zip(\n            sample["ages"], restored["ages"], strict=True\n        ):\n            restored_age["age"] = original_age["age"]\n        result.append(restored)\n    return cast(list[dict[str, Any]], result)',
+        b"    return cast(list[dict[str, Any]], samples)",
+    ),
+    (b"    ages_within_tolerance = 0\n", b""),
+    (b'            or ages[0].get("chronologyid") != 38422\n', b""),
+    (
+        b'        workbook_age = Decimal(str(row["age_label"]))\n        source_age = Decimal(str(ages[0]["age"]))\n        ages_within_tolerance += abs(\n            Fraction(workbook_age) - Fraction(source_age)\n        ) <= Fraction(1, 20)\n',
+        b"",
+    ),
+    (
+        b'        "age_labels_within_0_05_of_neotoma": ages_within_tolerance,\n',
+        b'        "age_labels_within_0_05_of_neotoma": sum(\n            abs(difference) <= 0.05 for difference in age_differences\n        ),\n',
+    ),
+)
+
+
+def bokesjon_age_tolerance_matches(captured: bytes, current: bytes) -> bool:
+    """Reconstruct all captured bytes from the exact reviewed replacements."""
+    if (
+        len(captured) != HISTORICAL["bytes"]
+        or hashlib.sha256(captured).hexdigest() != HISTORICAL["sha256"]
+    ):
+        return False
+    for new, old in _REPLACEMENTS:
+        if current.count(new) != 1:
+            return False
+        current = current.replace(new, old, 1)
+    return current == captured
+
+
+_FIELDS = (
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns",
+)
+_MAX_BYTES = 13434
+
+
+def _bounded_current(repository: Path) -> tuple[bytes, os.stat_result]:
+    """Read at most the exact candidate length plus a sentinel from a stable file."""
+    path = _regular_confined_file(
+        repository, SOURCE, "current Bokesjon age comparison source"
+    )
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    try:
+        fd = os.open(path, flags)
+        try:
+            before = os.fstat(fd)
+            attached = path.lstat()
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_nlink != 1
+                or any(getattr(before, f) != getattr(attached, f) for f in _FIELDS)
+                or before.st_size > _MAX_BYTES
+            ):
+                raise ReportRebuildError(
+                    "Bokesjon age comparison source is not a bounded attached regular file"
+                )
+            chunks: list[bytes] = []
+            remaining = _MAX_BYTES + 1
+            while remaining:
+                block = os.read(fd, remaining)
+                if not block:
+                    break
+                chunks.append(block)
+                remaining -= len(block)
+            after = os.fstat(fd)
+            attached_after = path.lstat()
+            if (
+                any(
+                    getattr(before, f) != getattr(other, f)
+                    for other in (after, attached_after)
+                    for f in _FIELDS
+                )
+                or not remaining
+            ):
+                raise ReportRebuildError(
+                    "Bokesjon age comparison source changed during bounded read"
+                )
+            return b"".join(chunks), before
+        finally:
+            os.close(fd)
+    except OSError as exc:
+        raise ReportRebuildError(
+            "Cannot read Bokesjon age comparison source safely"
+        ) from exc
+
+
+def validated_bokesjon_age_tolerance(
+    repository: Path, historical: JsonObject, logical: str, source_buffer: SourceCapsule
+) -> JsonObject | None:
+    """Qualify only the optimizer capture's historical source and exact change."""
+    current, before = _bounded_current(repository)
+    if (
+        len(current) == historical["bytes"]
+        and hashlib.sha256(current).hexdigest() == historical["sha256"]
+    ):
+        return None
+    if (
+        repository != repository.resolve()
+        or source_buffer.repository != repository
+        or source_buffer.prefix != CAPTURE
+        or source_buffer.descriptor.capture.get("sha256") != CAPTURE_SHA256
+        or historical != {"path": SOURCE, **HISTORICAL}
+        or logical != LOGICAL
+        or logical not in source_buffer.detached
+        or source_buffer.descriptor.members.get(logical) != HISTORICAL
+        or [
+            path
+            for group in source_buffer.descriptor.groups
+            for original, path in group["resolved_paths"]
+            if original == logical
+        ]
+        != [SOURCE]
+    ):
+        raise ReportRebuildError(
+            "Bokesjon age comparison source capture binding differs"
+        )
+    source_buffer.fresh()
+    captured = source_buffer.read_source(logical)
+    if not bokesjon_age_tolerance_matches(captured, current):
+        raise ReportRebuildError(
+            "Bokesjon age comparison source differs beyond the decimal age tolerance"
+        )
+    source_buffer.fresh()
+    again, after = _bounded_current(repository)
+    if (
+        any(getattr(before, f) != getattr(after, f) for f in _FIELDS)
+        or again != current
+    ):
+        raise ReportRebuildError(
+            "Bokesjon age comparison source changed during correspondence"
+        )
+    return {
+        "path": SOURCE,
+        "classification": "bokesjon_decimal_age_tolerance",
+        "original_member": logical,
+        "original_bytes": HISTORICAL["bytes"],
+        "original_sha256": HISTORICAL["sha256"],
+        "whole_old_module_reconstructed": True,
+        "all_other_old_source_bytes_exact": True,
+        "current_regular_single_link_and_stable": True,
+        "historical_native_execution_claimed": False,
+        "decimal_boundary_behavior_equivalent": False,
+        "chronology_identity_behavior_equivalent": False,
+    }
