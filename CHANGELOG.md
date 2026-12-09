@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#886](https://github.com/bijux/bijux-pollenomics/pull/886) — exact integer refusal tests
+
+Align oversized integer refusal tests with the exact-integer validation contract.
+
 ### [#885](https://github.com/bijux/bijux-pollenomics/pull/885) — LandClim source uncertainty support
 
 Preserve LandClim workbook uncertainty tokens through source validation and grid construction.
