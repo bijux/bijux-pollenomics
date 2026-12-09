@@ -59,6 +59,17 @@ the same per-ring totals and identify the per-ring conditioning population.
 No cross-ring covariance or independent ecological coverage is implied by these
 summaries. Sample SD is undefined when only one valid draw survives.
 
+When conditioned draws are retained, `auxiliary['cover_draw_covariance']`
+reports within-ring taxon-pair sample covariance in squared fractions, using
+the same complete valid draws and the `n - 1` denominator. Unsupported rings
+and rings with one valid draw have missing covariance. Cells whose nonzero
+covariance is lost numerically, or whose exact-zero check exceeds its work
+budget, are explicitly `numerically_unresolved` rather than reported as zero.
+The result contract records the CSV and its limits. If the table would exceed
+100,000 entries, the existing cover and draws remain available and the contract
+records a resource-limit disposition instead. These covariances describe the
+retained conditioned draws; they do not establish a joint ecological law.
+
 For explicit historical source replay, set
 `analytical_cover_policy='source-raw'` on `LoveConfig` or
 `RegionalDrawLoveConfig`. The low-level `lov` and `LOVEr` functions always

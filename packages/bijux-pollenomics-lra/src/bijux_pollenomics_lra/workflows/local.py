@@ -37,7 +37,11 @@ from bijux_pollenomics_lra.reconstruction.analytical import (
     LOVEr,
     analytical_mean_status,
 )
-from bijux_pollenomics_lra.reconstruction.composition import condition_love_cover
+from bijux_pollenomics_lra.reconstruction.composition import (
+    MAX_COVARIANCE_ENTRIES,
+    condition_love_cover,
+    conditioned_draw_covariance,
+)
 from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE as COMPATIBILITY_MODE
@@ -201,7 +205,7 @@ def run_love(
             "q90": analytical_raw["Q90"],
             "sd": analytical_raw["SD"],
         }
-        auxiliary = {
+        auxiliary: dict[str, object] = {
             "Kreg": analytical_raw["Kreg"],
             "Kloc": analytical_raw["Kloc"],
             "valid_ring": analytical_raw["valid_ring"],
@@ -243,6 +247,18 @@ def run_love(
                 accounting["zero_positive_mass"] + accounting["nonfinite"]
             )
             auxiliary["cover_draw_accounting"] = accounting
+            if config.retain_samples:
+                entry_count = len(supported_rings) * len(taxa) ** 2
+                if entry_count > MAX_COVARIANCE_ENTRIES:
+                    auxiliary["cover_draw_covariance_disposition"] = {
+                        "status": "not_computed_resource_limit",
+                        "requested_entries": entry_count,
+                        "max_entries": MAX_COVARIANCE_ENTRIES,
+                    }
+                else:
+                    auxiliary["cover_draw_covariance"] = conditioned_draw_covariance(
+                        cover_samples, draw_status, taxa
+                    )
             adjusted = _summary_frames(
                 cover_samples,
                 analytical_raw["Mean"].index.to_numpy(dtype=float),

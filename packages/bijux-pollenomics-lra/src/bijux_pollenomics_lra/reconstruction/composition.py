@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import numpy as np
+import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+
+MAX_COVARIANCE_ENTRIES = 100_000
+COVARIANCE_EXACT_ZERO_WORK_BUDGET = 100_000
 
 
 class LoveCoverDrawError(ValidationError):
@@ -26,6 +32,106 @@ class LoveCoverDrawError(ValidationError):
             message = "LOVE cover contains nonfinite draw vectors"
             reason = "nonfinite_love_cover"
         super().__init__(message, reason_code=reason)
+
+
+def _exact_covariance_column(
+    selected: np.ndarray, index: int, cache: dict[int, tuple[Fraction, ...]]
+) -> tuple[Fraction, ...]:
+    """Cache exact rational representations of the retained binary64 draws."""
+    if index not in cache:
+        cache[index] = tuple(
+            Fraction.from_float(float(value)) for value in selected[:, index]
+        )
+    return cache[index]
+
+
+def conditioned_draw_covariance(
+    cover: np.ndarray, status: np.ndarray, taxa: list[str]
+) -> pd.DataFrame:
+    """Return per-ring sample covariance over complete valid conditioned draws."""
+    if (
+        cover.ndim != 3
+        or status.shape != cover.shape[:2]
+        or len(taxa) != cover.shape[2]
+        or len(set(taxa)) != len(taxa)
+    ):
+        raise ValidationError("LOVE covariance draw or taxon axes differ")
+    if cover.shape[1] * len(taxa) ** 2 > MAX_COVARIANCE_ENTRIES:
+        raise ValidationError(
+            "LOVE covariance exceeds the 100000-entry output limit",
+            reason_code="love_covariance_resource_limit",
+        )
+    rows: list[dict[str, object]] = []
+    exact_work_remaining = COVARIANCE_EXACT_ZERO_WORK_BUDGET
+    for ring in range(cover.shape[1]):
+        valid = status[:, ring] == "valid"
+        selected = cover[valid, ring, :]
+        count = int(valid.sum())
+        if not np.isfinite(selected).all():
+            raise ValidationError("Valid LOVE covariance draws must be finite")
+        matrix = (
+            np.atleast_2d(np.cov(selected, rowvar=False, ddof=1))
+            if count > 1
+            else np.full((len(taxa), len(taxa)), np.nan)
+        )
+        if count > 1:
+            varying = np.any(selected != selected[0], axis=0)
+            # Identical stored values have exactly zero covariance even if the
+            # floating-point mean introduces a spurious rounding residual.
+            matrix[~varying, :] = 0
+            matrix[:, ~varying] = 0
+            exact: dict[int, tuple[Fraction, ...]] = {}
+            for i in range(len(taxa)):
+                for j in range(i, len(taxa)):
+                    if matrix[i, j] != 0 or not varying[i] or not varying[j]:
+                        continue
+                    new_columns = len({i, j} - set(exact))
+                    work = count * (1 + new_columns)
+                    if work > exact_work_remaining:
+                        matrix[i, j] = matrix[j, i] = np.nan
+                        continue
+                    exact_work_remaining -= work
+                    left = _exact_covariance_column(selected, i, exact)
+                    right = _exact_covariance_column(selected, j, exact)
+                    numerator = count * sum(
+                        a * b for a, b in zip(left, right, strict=True)
+                    ) - sum(left) * sum(right)
+                    if numerator:
+                        matrix[i, j] = matrix[j, i] = np.nan
+        missing_status = (
+            "unsupported"
+            if count == 0 and np.all(status[:, ring] == "unsupported")
+            else "insufficient_draws"
+        )
+        rows.extend(
+            {
+                "ring": f"ring_{ring + 1}",
+                "taxon_i": name_i,
+                "taxon_j": name_j,
+                "valid_draws": count,
+                "covariance": matrix[i, j],
+                "covariance_status": (
+                    missing_status
+                    if count < 2
+                    else "numerically_unresolved"
+                    if not np.isfinite(matrix[i, j])
+                    else "estimated"
+                ),
+            }
+            for i, name_i in enumerate(taxa)
+            for j, name_j in enumerate(taxa)
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "ring",
+            "taxon_i",
+            "taxon_j",
+            "valid_draws",
+            "covariance",
+            "covariance_status",
+        ],
+    )
 
 
 def condition_love_cover(
