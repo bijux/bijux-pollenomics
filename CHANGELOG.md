@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — LandClim basin metadata correspondence
+
+Document the basin-type difference between the released grid 512 example and the published metadata.
+
 ### [#860](https://github.com/bijux/bijux-pollenomics/pull/860) — LandClim study source correspondence
 
 Check Swedish study cells against the published inventory and quality workbook.
