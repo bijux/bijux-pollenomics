@@ -1,0 +1,218 @@
+"""Compare source-bound Bökesjön sample weighting with the REVEALS host."""
+
+from __future__ import annotations
+
+import argparse
+from copy import deepcopy
+import csv
+from decimal import Decimal, localcontext
+import hashlib
+import inspect
+import json
+from math import isfinite
+from pathlib import Path
+from typing import Any
+
+from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
+from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
+    require_absent_artifact_output,
+)
+
+from .sample_contributions import read_contributions
+from .taxa.native import audit_native_window
+
+REQUEST = Path(
+    "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json"
+)
+REQUEST_SHA256 = "c5aea451438bda9f6dede0269fc1b03549702540cabeb6bc693908f2c791da8c"
+OWNERS = [552419, 552422, 552421]
+
+
+def summarize(
+    counts: list[list[int]], factors: list[float], ppe: list[float]
+) -> dict[str, Any]:
+    """Close each two-taxon panel before averaging, and compare pooled counts."""
+    if not counts or any(
+        len(row) != 2 or any(type(x) is not int or x < 0 for x in row) or sum(row) == 0
+        for row in counts
+    ):
+        raise ValueError("Nonempty complete literal count pairs required")
+    if (
+        len(factors) != 2
+        or len(ppe) != 2
+        or any(not isfinite(x) or x <= 0 for x in factors + ppe)
+    ):
+        raise ValueError("Positive paired deposition factors and PPE required")
+    with localcontext() as context:
+        context.prec = 50
+        weights = [Decimal(str(factors[i])) * Decimal(str(ppe[i])) for i in range(2)]
+
+        def cover(row: list[int]) -> Decimal:
+            first, second = (Decimal(row[i]) / weights[i] for i in range(2))
+            return 100 * first / (first + second)
+
+        individual = [cover(row) for row in counts]
+        pooled = cover([sum(row[i] for row in counts) for i in range(2)])
+        equal = sum(individual) / Decimal(len(individual))
+        return {
+            "individual_betula_percent": [float(value) for value in individual],
+            "pooled_betula_percent": float(pooled),
+            "equal_sample_betula_percent": float(equal),
+            "difference_pp": float(equal - pooled),
+        }
+
+
+def run(repository: Path, output: Path) -> dict[str, Any]:
+    """Reopen four host products using the three retained source owners."""
+    repository = repository.resolve()
+    output = require_absent_artifact_output(repository, output)
+    producer_paths = {
+        "sample_weighting.py": Path(__file__),
+        "sample_contributions.py": Path(inspect.getfile(read_contributions)),
+        "taxa/native.py": Path(inspect.getfile(audit_native_window)),
+    }
+    producer = {
+        name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for name, path in producer_paths.items()
+    }
+    raw = (repository / REQUEST).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != REQUEST_SHA256:
+        raise ValueError("Bokesjon host request identity differs")
+    base = json.loads(raw)
+    before = read_contributions(repository)
+    site = before["sites"]["BOKE"]
+    samples = site["samples"]
+    if [sample["sample_id"] for sample in samples] != OWNERS:
+        raise ValueError("Selected source owners differ")
+    if site["full_pollen_N"] != 2553 or site["panel_N"] != 675:
+        raise ValueError("Selected source denominators differ")
+    counts = [
+        [sample["panel_counts"][name] for name in ("Betula", "Ulmus")]
+        for sample in samples
+    ]
+    if any(any(type(value) is not int for value in row) for row in counts):
+        raise ValueError("A reported panel count is missing")
+    base["taxa"] = ["Betula", "Ulmus"]
+    base["parameters"] = [
+        row for row in base["parameters"] if row["taxon"] in base["taxa"]
+    ]
+    request_rows = [("pooled", samples)] + [
+        (str(row["sample_id"]), [row]) for row in samples
+    ]
+    output.mkdir(parents=True)
+    products = []
+    factors = None
+    for label, members in request_rows:
+        request = deepcopy(base)
+        sample = request["regional"]["samples"][0]
+        age = members[0]["age_cal_bp"]
+        younger, older = (2700, 3200) if label == "pooled" else (age, age + 1)
+        sample.update(
+            {
+                "age_points_bp": [row["age_cal_bp"] for row in members],
+                "bin_id": label,
+                "coordinate": younger,
+                "counts": [
+                    sum(row["panel_counts"][name] for row in members)
+                    for name in request["taxa"]
+                ],
+                "sample_id": f"boke-54001-{label}",
+            }
+        )
+        sample["native_source"].update(
+            {
+                "sample_ids": [row["sample_id"] for row in members],
+                "full_pollen_nisp": sum(row["pollen_N"] for row in members),
+                "taxon_ids": [29, 310],
+            }
+        )
+        request["temporal_matching"]["bins"] = [
+            {"bin_id": label, "younger_bp": younger, "older_bp": older}
+        ]
+        product = run_lra_request(
+            request, input_root=repository, destination=output / label
+        )
+        read_lra_product(
+            product.directory, expected_manifest_sha256=product.manifest_sha256
+        )
+        with (product.directory / "numerical/reconstruction.csv").open(
+            newline=""
+        ) as stream:
+            reconstruction = list(csv.DictReader(stream))
+        with (product.directory / "numerical/deposition_factors.csv").open(
+            newline=""
+        ) as stream:
+            deposition = list(csv.DictReader(stream))
+        if (
+            len(reconstruction) != 1
+            or [row["index"] for row in deposition] != request["taxa"]
+        ):
+            raise ValueError("Host result taxon axis differs")
+        current = [float(row["K"]) for row in deposition]
+        if factors is None:
+            factors = current
+        elif current != factors:
+            raise ValueError("Host deposition factors differ between sample owners")
+        products.append(
+            {
+                "label": label,
+                "manifest_sha256": product.manifest_sha256,
+                "host_betula_percent": float(reconstruction[0]["Betula.mean"]),
+            }
+        )
+    assert factors is not None
+    result = summarize(counts, factors, [5.106, 1.27])
+    for row, expected in zip(
+        products,
+        [result["pooled_betula_percent"], *result["individual_betula_percent"]],
+        strict=True,
+    ):
+        if (
+            not isfinite(row["host_betula_percent"])
+            or abs(row["host_betula_percent"] - expected) > 0.0005
+        ):
+            raise ValueError("Host REVEALS differs from independent decimal closure")
+    if (
+        (repository / REQUEST).read_bytes() != raw
+        or read_contributions(repository) != before
+        or producer
+        != {
+            name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for name, path in producer_paths.items()
+        }
+    ):
+        raise ValueError("Source support or request changed during comparison")
+    result.update(
+        {
+            "source_sample_ids": OWNERS,
+            "source_panel_counts": counts,
+            "full_reported_pollen_nisp": site["full_pollen_N"],
+            "two_taxon_panel_nisp": site["panel_N"],
+            "producer_sha256": producer,
+            "source_sha256": site["sha256"],
+            "source_attribution": "Neotoma Paleoecology Database, European Pollen Database, Marie-José Gaillard-Lemdahl; LANDCLIM chronology: Anna-Kari Trondman",
+            "source_terms": "Public pollen metadata declares CC BY 4.0; see the retained Bokesjon public core source packet for Neotoma policy and additional notices.",
+            "request_sha256": REQUEST_SHA256,
+            "deposition_factors": factors,
+            "products": products,
+            "scope": "Conditional Bokesjon regional REVEALS two-taxon point-age panel; sample bounds are unreported. Not a full vegetation estimate, historical membership, chronology validation, or scientific admission.",
+        }
+    )
+    (output / "result.json").write_text(
+        json.dumps(result, indent=2, allow_nan=False) + "\n"
+    )
+    return result
+
+
+def main() -> None:
+    """Run the authenticated sample-weighting comparison."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    print(json.dumps(run(args.repository, args.output), indent=2))
+
+
+if __name__ == "__main__":
+    main()
