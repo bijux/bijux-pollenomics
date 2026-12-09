@@ -94,7 +94,9 @@ def test_seven_transitions_match_raw_source_and_turnover() -> None:
                 assert result["positive_pp"] == pytest.approx(positive, abs=1e-10)
                 assert result["negative_pp"] == pytest.approx(negative, abs=1e-10)
                 assert result["signed_pp"] == pytest.approx(
-                    positive - negative, abs=1e-10
+                    sum(w * d for w, d in zip(weights, changes, strict=True))
+                    / sum(weights),
+                    abs=1e-10,
                 )
             gap = sum(
                 min(x["positive_pp"], x["negative_pp"]) for x in row["groups"].values()
@@ -114,3 +116,50 @@ def test_directional_runtime_must_match_requested_repository(
         ValueError, match="runtime source differs.*directional_change.py"
     ):
         directional_change.directional_calculation_pins(Path.cwd())
+
+
+def assert_table_matches_directions(report: str) -> None:
+    """Match every labeled table position to its fixed-cohort calculation."""
+    section = report.split("## Opposing changes within latitude bands\n", 1)[1]
+    lines = [line for line in section.splitlines() if line.startswith("| ")]
+    assert len(lines) == 27
+    parsed = [[part.strip() for part in line.strip("|").split("|")] for line in lines]
+    headers = ["Band", "Group"]
+    for i in range(7):
+        old, young = WINDOWS[i + 1], WINDOWS[i]
+        headers.append(f"{old[0]}–{old[1]} → {young[0]}–{young[1]} BP")
+    assert parsed[0] == headers
+    assert parsed[1] == ["---"] * 9
+    cells = load_cells(Path.cwd())
+    transitions = [
+        summarize_directions(cells, WINDOWS[i + 1], WINDOWS[i]) for i in range(7)
+    ]
+    for band in range(5):
+        for index, group in enumerate(GROUPS):
+            row = parsed[2 + band * 5 + index]
+            assert row[:2] == [
+                f"{55 + 3 * band}–{58 + 3 * band}°N",
+                group.replace("_", " "),
+            ]
+            expected = []
+            for transition in transitions:
+                groups = transition[band]["groups"]
+                if groups is None:
+                    expected.append("—")
+                else:
+                    value = groups[group]
+                    expected.append(
+                        f"+{value['positive_pp']:.3f} / −{value['negative_pp']:.3f}"
+                    )
+            assert row[2:] == expected
+
+
+def test_report_table_matches_all_directional_results() -> None:
+    report = (
+        Path.cwd() / "reports/science/swedish-landscape-history/methods.md"
+    ).read_text()
+    assert_table_matches_directions(report)
+    corrupted = report.replace("+8.650 / −0.149", "+8.651 / −0.149", 1)
+    assert corrupted != report
+    with pytest.raises(AssertionError):
+        assert_table_matches_directions(corrupted)
