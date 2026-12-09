@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -130,3 +131,105 @@ def test_intake_contract_refuses_incompatible_receipts(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="Invalid intake receipt contract"):
         build_intake_custody_report(repository, private)
+
+
+@pytest.mark.parametrize(
+    "target", ["receipt", "receipt-directory", "archive", "directory"]
+)
+def test_custody_refuses_symlinks_even_within_private_root(
+    tmp_path: Path, target: str
+) -> None:
+    repository, private = _sources(tmp_path)
+    if target == "receipt":
+        path = private / "source-intakes/receipts/EXT-2026-09-04-OPENLAND-002.json"
+    elif target == "receipt-directory":
+        path = private / "source-intakes/receipts"
+    elif target == "archive":
+        path = private / "original/OPENLAND-002.zip"
+    else:
+        path = private / "original"
+    moved = path.with_name(path.name + "-actual")
+    path.rename(moved)
+    path.symlink_to(moved.name, target_is_directory=target.endswith("directory"))
+    with pytest.raises(ValueError, match="intake evidence"):
+        build_intake_custody_report(repository, private)
+
+
+def test_receipt_parses_bytes_that_were_hashed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository, private = _sources(tmp_path)
+    receipt = private / "source-intakes/receipts/EXT-2026-09-04-OPENLAND-002.json"
+    original_receipt = receipt.read_bytes()
+    receipt_hash = hashlib.sha256(original_receipt).hexdigest()
+    original_digest = hashlib.file_digest
+    original_sha256 = hashlib.sha256
+    replaced = False
+
+    def replace_receipt() -> None:
+        nonlocal replaced
+        content = json.loads(original_receipt)
+        content["decision"]["disposition"] = "altered"
+        receipt.write_text(json.dumps(content))
+        replaced = True
+
+    def replace_after_hash(stream: object, algorithm: str) -> object:
+        result = original_digest(stream, algorithm)
+        if Path(stream.name) == receipt:
+            replace_receipt()
+        return result
+
+    class ReplacingDigest:
+        def __init__(self) -> None:
+            self.digest = original_sha256()
+
+        def update(self, content: bytes) -> None:
+            self.digest.update(content)
+
+        def hexdigest(self) -> str:
+            result = self.digest.hexdigest()
+            if result == receipt_hash:
+                replace_receipt()
+            return result
+
+    monkeypatch.setattr(hashlib, "file_digest", replace_after_hash)
+    monkeypatch.setattr(
+        hashlib,
+        "sha256",
+        lambda *args: original_sha256(*args) if args else ReplacingDigest(),
+    )
+    report = build_intake_custody_report(repository, private)
+    assert replaced
+    row = next(
+        r
+        for r in report["historical_receipts"]
+        if r["intake_id"].endswith("OPENLAND-002")
+    )
+    assert row["historical_disposition"] == "adapt"
+
+
+@pytest.mark.parametrize("replacement", ["symlink", "directory"])
+def test_replaced_private_root_refuses_during_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+) -> None:
+    repository, private = _sources(tmp_path)
+    original_open = os.open
+    root_opens = 0
+
+    def replace_root(path: object, flags: int, *args: object, **kwargs: object) -> int:
+        nonlocal root_opens
+        if path == private.resolve() and flags & os.O_DIRECTORY:
+            root_opens += 1
+            if root_opens == 2:
+                moved = private.with_name("private-moved")
+                private.rename(moved)
+                if replacement == "symlink":
+                    private.symlink_to(moved.name, target_is_directory=True)
+                else:
+                    private.mkdir()
+        return original_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", replace_root)
+    with pytest.raises(ValueError, match="intake evidence"):
+        build_intake_custody_report(repository, private)
+    assert root_opens == 2

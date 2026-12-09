@@ -22,6 +22,11 @@ The exact current governed summary has raw-file SHA-256
 `eaac246b596399e19f88a4730f84500d2aca654e5549ed7868255b8bf73bd85a`.
 The current source epoch is commit `ad591c301bcadb6a3f963caa836a2e38a16d0de4`;
 metadata retention is a separate execution, with its own source candidate and receipts.
+The retained capture authenticates the producer used at that source epoch. The maintained
+intake producer has a separate authenticated identity: receipt parsing uses the same opened
+bytes that were hashed, and receipt and archive paths are checked through anchored file
+descriptors. The private custody and Rootsi manifests retain their existing path-read behavior;
+this change does not claim descriptor-anchored verification for those authority files.
 
 The [earlier governed summary](https://github.com/bijux/bijux-pollenomics/blob/main/data/source-custody/source-reconciliation/summary-history/16ff5155e6d653691587353ee2f1c741655f86f6cce12e669ff40c839a8b2eb2.json)
 is retained byte for byte. It referenced full-audit digest
