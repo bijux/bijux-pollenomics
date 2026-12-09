@@ -345,7 +345,7 @@ def read_sedge_review(repository: Path) -> dict[str, Any]:
             row["sedge"]["count"] for row in rows if row["sedge"]["count"] is not None
         ),
         "terrestrial_denominator": None,
-        "interpretation": "Reported counts only; omitted cells are not zeros. Family co-occurrence and ancestry do not establish disjointness or terrestrial eligibility. Point-age selection does not establish certain window membership.",
+        "interpretation": "Reported counts only; omitted cells are not zeros. Family co-occurrence and ancestry do not establish separate counts or terrestrial eligibility. Point-age selection does not establish certain window membership.",
         "samples": rows,
     }
 
