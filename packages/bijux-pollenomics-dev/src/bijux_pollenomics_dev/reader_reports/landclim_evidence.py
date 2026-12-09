@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import csv
+from fractions import Fraction
 import hashlib
 import io
 import json
-from fractions import Fraction
 from math import fsum, isclose, isfinite
 from pathlib import Path
 import re
