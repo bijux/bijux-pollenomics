@@ -440,3 +440,12 @@ verify-release-candidate: release-evidence ## Refuse a candidate unless canonica
 	"$(POLLENOMICS_VERIFICATION_PYTHON)" -m bijux_pollenomics.provenance validate \
 		--repository-root "$(CURDIR)" \
 		--manifest "$(POLLENOMICS_RELEASE_EVIDENCE_OUTPUT)"
+
+# Sparse worktrees may invoke the same module directly when root make cannot
+# discover unmaterialized package directories. Use the candidate source on
+# PYTHONPATH and pass --repository, --package and (before review) --pr.
+.PHONY: delivery-preflight
+delivery-preflight: root-check-env ## Check changelog, source lock, and affected package lint before delivery
+	@PYTHONDONTWRITEBYTECODE=1 $(DEV_RUN) -m bijux_pollenomics_dev.ci.delivery_preflight \
+		--repository "$(CURDIR)" $(if $(PR),--pr "$(PR)") \
+		$(foreach package,$(PACKAGES),--package "$(package)")
