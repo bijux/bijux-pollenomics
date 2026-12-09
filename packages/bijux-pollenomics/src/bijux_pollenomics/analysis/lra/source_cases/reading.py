@@ -324,7 +324,8 @@ def read_source_lra_cases(
             },
         )
         if (
-            value["schema_version"] != "lra-source-case-product.v1"
+            value["schema_version"]
+            not in {"lra-source-case-product.v1", "lra-source-case-product.v2"}
             or value["profile"] != PROFILE
             or value["purpose"] != "exploratory"
             or value["scientific_acceptance"] != "not_evaluated"
@@ -357,7 +358,14 @@ def read_source_lra_cases(
         _hash(value["plan_sha256"])
         _coverage(value["source_coverage"])
         rows = _outcomes(value["cases"], weighted=weighted)
-        if design_summaries(rows, weighted=weighted) != value["summaries"]:
+        if (
+            design_summaries(
+                rows,
+                weighted=weighted,
+                legacy=value["schema_version"] == "lra-source-case-product.v1",
+            )
+            != value["summaries"]
+        ):
             refuse("Derived summaries differ from their retained case outcomes")
         if scientific_identity(value) != value["scientific_content_sha256"]:
             refuse("Derived scientific identity differs from the complete manifest")

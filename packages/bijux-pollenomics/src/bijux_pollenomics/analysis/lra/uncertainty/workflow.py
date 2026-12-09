@@ -37,7 +37,9 @@ from .reading import (
     read_joint_lra_ensemble,
     scientific_identity,
 )
-from .statistics import child_values, summaries
+from .statistics import SourceSupportLoss, child_values, summaries
+
+PRODUCT_SCHEMA = "lra-joint-product.v2"
 
 
 def _disjoint(paths: list[Path]) -> None:
@@ -85,7 +87,13 @@ def _completed(
         coordinates, values = child_values(child, request)
     except (ValueError, KeyError) as exc:
         row.update(
-            status="refused", reason_code="nonfinite_child_cover", detail=str(exc)
+            status="refused",
+            reason_code=(
+                "unrepresentable_child_cover"
+                if isinstance(exc, SourceSupportLoss)
+                else "nonfinite_child_cover"
+            ),
+            detail=str(exc),
         )
     else:
         row.update(
@@ -197,7 +205,7 @@ def run_joint_lra_ensemble(
         verify_code_identity(binding, code)
     counts = denominators(rows)
     manifest = {
-        "schema_version": "lra-joint-product.v1",
+        "schema_version": PRODUCT_SCHEMA,
         "profile": PROFILE,
         "scientific_acceptance": "not_evaluated",
         "status": "complete"

@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#903](https://github.com/bijux/bijux-pollenomics/pull/903) — finite-law numerical support
+
+Preserve nonzero finite-law support in v2 joint and weighted source-case products, with explicit unresolved moments and continued v1 product reading.
+
 ### [#902](https://github.com/bijux/bijux-pollenomics/pull/902) — European nominal pollen profiles
 
 Compare separate European source profiles on the retained Bökesjön two-taxon panel.

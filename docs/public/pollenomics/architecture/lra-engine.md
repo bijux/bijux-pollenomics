@@ -866,6 +866,15 @@ Monte Carlo standard errors, posterior intervals or measured ecological accuracy
 Any failed mass prevents a complete summary; failed atoms are never removed and
 renormalized. Predictive pollen observations require their own forward/count layer.
 
+New joint and conditional source-case products use `lra-joint-product.v2` and
+`lra-source-case-product.v2`. Their readers retain support for v1 products using
+the original v1 arithmetic. V2 refuses child values whose nonzero source support
+would disappear during decimal or percent-to-fraction conversion. If a nonzero
+mean or covariance cannot be represented, its entry is `null` and the associated
+precision field marks it unresolved. Exact checks for computed-zero covariances
+are bounded; entries not checked within the budget are also unresolved. These
+checks do not make the remaining floating-point moments exact.
+
 The bundle retains every requested draw/bin and all child products. Reopening
 requires the retained manifest digest and checks the parent-to-child request and
 byte inventories without running the engine. CLI exit codes are zero for complete
