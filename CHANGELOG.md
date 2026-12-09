@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#911](https://github.com/bijux/bijux-pollenomics/pull/911) — author LRA ring-axis consistency
+
+Reject mismatched regional and local kernel and cover ring counts in the author LRA report while retaining its historical source binding.
+
 ### [#910](https://github.com/bijux/bijux-pollenomics/pull/910) — native pollen identity ambiguity
 
 Refuse point-age reconstructions when a sample's pollen count identities repeat and their counting relationship is unresolved, including source rows with distinct ecological groups.
