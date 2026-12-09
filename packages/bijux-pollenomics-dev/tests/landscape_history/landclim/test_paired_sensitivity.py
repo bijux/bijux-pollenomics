@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import csv
+from dataclasses import replace
 import os
 from pathlib import Path
 
@@ -101,6 +102,29 @@ def test_changed_cell_identity_or_support_is_refused(
         selected["grid_ids"][0] = "unexpected"
     with pytest.raises(ValueError):
         analyze(cells, rows, dispositions)
+
+
+def test_matched_grid_cannot_move_longitude_between_windows(sources: Sources) -> None:
+    """A matching ID does not prove the two windows cover the same cell."""
+    cells, rows, dispositions = sources
+    shifted = tuple(
+        replace(cell, longitude=cell.longitude + 1)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == (0, 100)
+        else cell
+        for cell in cells
+    )
+    assert shifted != cells
+    updated = deepcopy(dispositions)
+    record = next(
+        row
+        for row in updated
+        if row["grid_id"] == "779"
+        and row["younger_bp"] == "0"
+        and row["older_bp"] == "100"
+    )
+    record["longitude"] = str(float(record["longitude"]) + 1)
+    with pytest.raises(ValueError, match="Matched cell location changed"):
+        analyze(shifted, rows, updated)
 
 
 def test_input_pin_change_is_refused(

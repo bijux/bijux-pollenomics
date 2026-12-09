@@ -145,7 +145,9 @@ def analyze(
             ids = sorted(set(older["grid_ids"]) & set(younger["grid_ids"]))
             pairs = [(by_key[g, OLDER], by_key[g, YOUNGER]) for g in ids]
             if any(
-                a.latitude != b.latitude or band_index(a.latitude, n) != i
+                a.longitude != b.longitude
+                or a.latitude != b.latitude
+                or band_index(a.latitude, n) != i
                 for a, b in pairs
             ):
                 raise ValueError("Matched cell location changed")
