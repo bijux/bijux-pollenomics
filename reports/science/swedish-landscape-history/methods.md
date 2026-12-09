@@ -753,3 +753,44 @@ Retained evidence: [reports/science/swedish-landscape-history/result.json](resul
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
+
+## Opposing changes within latitude bands
+
+Each pair gives the area-weighted positive change and magnitude of negative change in percentage points of modeled total cover. Their difference is the signed band change. All seven consecutive transitions use the same eight-window cohort and full grid-cell areas at both dates. The empty 64–67°N band has no common cohort. Within each transition, summing the smaller magnitude across groups recovers cancellation between within-cell and band-mean turnover.
+
+The values derive from Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0; this license does not establish rights to the underlying pollen records. These are modeled cover changes, not observed conversions between specific groups.
+
+| Band | Group | 100–350 → 0–100 BP | 350–700 → 100–350 BP | 700–1200 → 350–700 BP | 1200–1700 → 700–1200 BP | 1700–2200 → 1200–1700 BP | 2200–2700 → 1700–2200 BP | 2700–3200 → 2200–2700 BP |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 55–58°N | conifers | +8.650 / −0.149 | +3.741 / −2.614 | +0.757 / −0.703 | +2.049 / −0.157 | +0.221 / −0.414 | +0.743 / −1.566 | +1.388 / −2.016 |
+| 55–58°N | broadleaved trees | +5.019 / −0.919 | +0.000 / −10.761 | +1.097 / −3.485 | +1.029 / −4.293 | +3.975 / −0.372 | +1.872 / −3.930 | +2.977 / −4.555 |
+| 55–58°N | shrubs heath | +2.293 / −9.307 | +5.035 / −3.382 | +2.511 / −3.219 | +1.388 / −7.209 | +1.846 / −3.833 | +3.555 / −1.609 | +4.123 / −5.000 |
+| 55–58°N | non cereal herbs | +2.518 / −4.985 | +6.838 / −1.255 | +3.098 / −0.491 | +6.600 / −0.479 | +1.265 / −2.720 | +2.682 / −0.553 | +2.688 / −2.006 |
+| 55–58°N | cereals | +0.069 / −3.187 | +2.770 / −0.372 | +0.885 / −0.449 | +1.125 / −0.053 | +0.353 / −0.321 | +0.230 / −1.425 | +2.467 / −0.067 |
+| 58–61°N | conifers | +9.213 / −2.462 | +2.220 / −3.800 | +1.079 / −2.645 | +3.067 / −2.358 | +7.578 / −0.000 | +8.077 / −0.000 | +2.846 / −0.203 |
+| 58–61°N | broadleaved trees | +0.412 / −2.726 | +0.901 / −4.479 | +3.319 / −6.263 | +0.000 / −4.364 | +0.668 / −6.604 | +0.921 / −7.950 | +0.916 / −3.599 |
+| 58–61°N | shrubs heath | +1.025 / −2.828 | +0.000 / −3.560 | +1.551 / −0.000 | +2.503 / −0.197 | +0.407 / −1.598 | +0.158 / −2.040 | +0.653 / −0.884 |
+| 58–61°N | non cereal herbs | +4.136 / −5.558 | +7.755 / −2.651 | +5.626 / −2.613 | +2.147 / −1.600 | +0.524 / −1.529 | +3.713 / −3.033 | +1.872 / −1.431 |
+| 58–61°N | cereals | +0.052 / −1.265 | +3.615 / −0.000 | +0.567 / −0.620 | +0.802 / −0.000 | +0.555 / −0.000 | +0.155 / −0.000 | +0.000 / −0.171 |
+| 61–64°N | conifers | +7.801 / −1.972 | +1.583 / −3.309 | +0.000 / −6.420 | +2.228 / −1.396 | +0.840 / −1.964 | +4.997 / −0.724 | +6.458 / −0.000 |
+| 61–64°N | broadleaved trees | +0.086 / −2.849 | +1.142 / −2.928 | +0.000 / −2.500 | +0.000 / −6.544 | +3.236 / −1.285 | +2.927 / −5.339 | +0.000 / −6.880 |
+| 61–64°N | shrubs heath | +0.000 / −7.229 | +1.931 / −1.533 | +4.931 / −0.369 | +0.666 / −1.576 | +1.987 / −0.093 | +0.263 / −0.846 | +1.149 / −1.180 |
+| 61–64°N | non cereal herbs | +4.441 / −0.000 | +3.660 / −0.596 | +6.854 / −2.796 | +6.451 / −0.000 | +0.123 / −2.869 | +1.116 / −2.392 | +0.802 / −0.350 |
+| 61–64°N | cereals | +0.056 / −0.332 | +0.053 / −0.002 | +0.340 / −0.039 | +0.172 / −0.000 | +0.025 / −0.000 | +0.000 / −0.000 | +0.000 / −0.000 |
+| 64–67°N | conifers | — | — | — | — | — | — | — |
+| 64–67°N | broadleaved trees | — | — | — | — | — | — | — |
+| 64–67°N | shrubs heath | — | — | — | — | — | — | — |
+| 64–67°N | non cereal herbs | — | — | — | — | — | — | — |
+| 64–67°N | cereals | — | — | — | — | — | — | — |
+| 67–70°N | conifers | +0.410 / −2.553 | +1.116 / −3.883 | +0.542 / −2.623 | +4.403 / −1.341 | +0.621 / −2.154 | +1.679 / −1.258 | +0.000 / −3.113 |
+| 67–70°N | broadleaved trees | +2.625 / −2.712 | +1.743 / −1.581 | +0.000 / −3.547 | +4.846 / −0.000 | +2.211 / −2.014 | +1.947 / −3.306 | +2.466 / −1.850 |
+| 67–70°N | shrubs heath | +0.174 / −0.935 | +0.000 / −1.515 | +1.278 / −0.040 | +0.378 / −0.193 | +0.296 / −0.603 | +0.634 / −0.000 | +0.405 / −0.041 |
+| 67–70°N | non cereal herbs | +3.872 / −0.881 | +5.230 / −1.109 | +5.170 / −0.780 | +0.458 / −8.551 | +2.858 / −1.215 | +2.943 / −2.639 | +3.456 / −1.323 |
+| 67–70°N | cereals | +0.000 / −0.000 | +0.000 / −0.000 | +0.000 / −0.000 | +0.000 / −0.000 | +0.000 / −0.000 | +0.000 / −0.000 | +0.000 / −0.000 |
+
+Reproduce using the public-input reader; JSON includes source and executed calculation hashes:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
+  python -m bijux_pollenomics_dev.landscape_history.landclim.directional_change --repository .
+```

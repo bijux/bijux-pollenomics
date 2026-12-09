@@ -1,0 +1,116 @@
+"""Directional modeled-cover changes on matched source cells."""
+
+import csv
+import io
+import math
+from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
+
+from bijux_pollenomics_dev.landscape_history.landclim.classification import GROUPS, TAXA
+from bijux_pollenomics_dev.landscape_history.landclim.directional_change import (
+    summarize_directions,
+)
+from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+    WINDOWS,
+    CellWindow,
+    load_cells,
+)
+from bijux_pollenomics_dev.landscape_history.landclim.turnover import summarize_turnover
+
+
+def cell(
+    grid: str, latitude: float, window: tuple[int, int], first: float, second: float
+) -> CellWindow:
+    values = dict.fromkeys(TAXA, 0.0)
+    values["Pinus"], values["Betula"] = first, second
+    values["AL"] = values["OL"] = 0.0
+    return CellWindow(
+        grid, 15.5, latitude, window[0], window[1], "high", values, {}, "eligible", ""
+    )
+
+
+def test_equal_opposite_changes_are_visible_and_reverse() -> None:
+    cells = tuple(
+        cell(grid, 59.5, window, *(old if window != WINDOWS[0] else new))
+        for grid, old, new in [("a", (100, 0), (0, 100)), ("b", (0, 100), (100, 0))]
+        for window in WINDOWS[:8]
+    )
+    forward = summarize_directions(cells, WINDOWS[1], WINDOWS[0])[1]["groups"]
+    reverse = summarize_directions(cells, WINDOWS[0], WINDOWS[1])[1]["groups"]
+    for group in ("conifers", "broadleaved_trees"):
+        assert forward[group]["positive_pp"] == pytest.approx(50)
+        assert forward[group]["negative_pp"] == pytest.approx(50)
+        assert forward[group]["signed_pp"] == pytest.approx(0)
+        assert forward[group]["positive_pp"] == reverse[group]["negative_pp"]
+
+
+def test_seven_transitions_match_raw_source_and_turnover() -> None:
+    root = Path.cwd()
+    cells = load_cells(root)
+    with ZipFile(root / "data/landclim/raw/landclim_ii_reveals_results.zip") as archive:
+        tables = []
+        for window in range(1, 9):
+            name = f"LANDCLIMII.RV.means.JUN2021/TW{window}.RV.estimates.jun21.csv"
+            with archive.open(name) as stream:
+                tables.append(
+                    {
+                        row["LCGRID_ID"]: row
+                        for row in csv.DictReader(
+                            io.TextIOWrapper(stream, encoding="utf-8-sig")
+                        )
+                    }
+                )
+    for younger in range(7):
+        first, second = WINDOWS[younger + 1], WINDOWS[younger]
+        rows = summarize_directions(cells, first, second)
+        baseline = summarize_turnover(cells, first, second)
+        for row, previous in zip(rows, baseline, strict=True):
+            assert row["grid_ids"] == previous["grid_ids"]
+            assert row["selected_area_km2"] == previous["selected_area_km2"]
+            if not row["count"]:
+                assert row["groups"] is None
+                continue
+            ids = row["grid_ids"]
+            weights = [
+                math.cos(math.radians(float(tables[younger][g]["latDD"]))) for g in ids
+            ]
+            for name, taxa in GROUPS.items():
+                changes = [
+                    sum(
+                        float(tables[younger][g][t]) - float(tables[younger + 1][g][t])
+                        for t in taxa
+                    )
+                    for g in ids
+                ]
+                positive = sum(
+                    w * max(d, 0) for w, d in zip(weights, changes, strict=True)
+                ) / sum(weights)
+                negative = sum(
+                    w * max(-d, 0) for w, d in zip(weights, changes, strict=True)
+                ) / sum(weights)
+                result = row["groups"][name]
+                assert result["positive_pp"] == pytest.approx(positive, abs=1e-10)
+                assert result["negative_pp"] == pytest.approx(negative, abs=1e-10)
+                assert result["signed_pp"] == pytest.approx(
+                    positive - negative, abs=1e-10
+                )
+            gap = sum(
+                min(x["positive_pp"], x["negative_pp"]) for x in row["groups"].values()
+            )
+            assert gap == pytest.approx(previous["cancellation_pp"], abs=1e-10)
+
+
+def test_directional_runtime_must_match_requested_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim import directional_change
+
+    monkeypatch.setattr(
+        directional_change, "__file__", str(Path.cwd() / "CHANGELOG.md")
+    )
+    with pytest.raises(
+        ValueError, match="runtime source differs.*directional_change.py"
+    ):
+        directional_change.directional_calculation_pins(Path.cwd())
