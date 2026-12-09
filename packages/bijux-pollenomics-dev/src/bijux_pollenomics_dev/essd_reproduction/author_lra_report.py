@@ -35,6 +35,12 @@ def _read_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
+def _require_matching_ring_counts(kreg: int, kloc: int, cover: int) -> None:
+    """Refuse a missing or extra ring in any paired numerical table."""
+    if not kreg == kloc == cover:
+        raise ValueError("Author analytical numerical axes changed")
+
+
 def summarize_author_lra(
     inputs: Path, predictions: Path, cache_root: Path, output: Path
 ) -> Path:
@@ -123,8 +129,9 @@ def summarize_author_lra(
         kreg = _read_rows(product_root / "numerical/local_love/aux_Kreg.csv")
         kloc = _read_rows(product_root / "numerical/local_love/aux_Kloc.csv")
         rows = _read_rows(product_root / "numerical/local_love/cover_mean.csv")
-        if len(regional) != 1 or len(kreg) != len(kloc) != len(rows):
+        if len(regional) != 1:
             raise ValueError("Author analytical numerical axes changed")
+        _require_matching_ring_counts(len(kreg), len(kloc), len(rows))
         weighted = [
             count / parameter for count, parameter in zip(counts, ppe, strict=True)
         ]
