@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 from typing import Any
 
 import pytest
@@ -283,6 +285,51 @@ def test_source_point_consumer_preserves_distinct_pollen_and_stomate_roles(
         product.directory, expected_manifest_sha256=product.manifest_sha256
     )
     assert result.manifest()["native_full_pollen_nisp"] == 120
+
+
+def test_source_point_consumer_refuses_unresolved_retained_group_rows(
+    tmp_path: Path,
+) -> None:
+    repository = os.environ.get("BIJUX_BOKESJON_REPOSITORY")
+    if repository is None:
+        pytest.skip("retained public Neotoma source not selected")
+    source = (
+        Path(repository)
+        / "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json"
+    )
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    shutil.copyfile(source, path)
+    with source.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    assert digest == "93a673c6fa66522667be2292cda076489330cbe1b5da8cea6b000d9c124c10cc"
+    request["evidence"][0]["sha256"] = digest
+    data = json.loads(source.read_bytes())
+    owners = next(
+        row["site"]["collectionunit"]["dataset"]["samples"]
+        for row in data["rows"]
+        if row["site"]["dataset"]["datasetid"] == 20279
+    )
+    owner = next(row for row in owners if row["sampleid"] == 185340)
+    matching = [row for row in owner["datum"] if row["taxonid"] == 27884]
+    assert [(row["value"], row["ecologicalgroup"]) for row in matching] == [
+        (1, "TRSH"),
+        (1, "UNID"),
+    ]
+    sample = request["regional"]["samples"][0]
+    sample.update(site_id="13476", age_points_bp=[6729], counts=[31, 139])
+    sample["native_source"].update(
+        dataset_id=20279,
+        collection_unit_id=15098,
+        chronology_id=11738,
+        sample_ids=[185340],
+        taxon_ids=[330, 29],
+        full_pollen_nisp=593,
+    )
+    request["temporal_matching"]["bins"][0].update(younger_bp=6729, older_bp=6730)
+    with pytest.raises(LRARefusal, match="ambiguous native pollen"):
+        run_lra_request(request, input_root=tmp_path, destination=tmp_path / "product")
+    assert not (tmp_path / "product").exists()
 
 
 def test_native_product_distinguishes_pooled_row_from_source_owners(

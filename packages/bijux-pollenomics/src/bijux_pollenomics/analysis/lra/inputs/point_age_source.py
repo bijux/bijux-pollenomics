@@ -30,6 +30,9 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 def validate_point_source(payload: dict[str, Any], root: Path) -> None:
     """Check selected owners, point ages, literal taxon counts and full NISP.
 
+    Repeated pollen/NISP IDs or names in one sample are refused because their
+    counting relationship is unresolved; they are not merged or declared to be
+    duplicate observations. Distinct non-pollen or non-NISP rows are preserved.
     This authenticates correspondence to retained bytes, not original acquisition,
     chronology uncertainty, parameter applicability or use rights.
     """
@@ -187,7 +190,9 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             if len({cell.get("taxonid") for cell in pollen}) != len(pollen) or len(
                 {cell.get("variablename") for cell in pollen}
             ) != len(pollen):
-                raise ValueError("ambiguous native pollen identities within a sample")
+                raise ValueError(
+                    "ambiguous native pollen identities within a sample; counting relationship is unresolved"
+                )
             for cell in pollen:
                 value = cell["value"]
                 if isinstance(value, bool) or not isinstance(value, int) or value < 0:
