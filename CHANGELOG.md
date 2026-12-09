@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#907](https://github.com/bijux/bijux-pollenomics/pull/907) — Neotoma parameter report source capture
+
+Bind each input identity to the bytes used by the parameter candidate and coverage reports, retaining the existing historical reports.
+
 ### [#906](https://github.com/bijux/bijux-pollenomics/pull/906) — Bökesjön native algal observations
 
 Expose separate public-source Pediastrum and Pseudopediastrum sample observations, preserving their native elements and missing records.
