@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — Swedish regional interpretations
+### [#880](https://github.com/bijux/bijux-pollenomics/pull/880) — Swedish regional interpretations
 
 Compare source-keyed fixed-cohort modeled change, cancellation and alternative interpretations across Swedish latitude bands.
 
