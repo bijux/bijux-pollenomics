@@ -721,7 +721,7 @@ The values derive from the published Fyfe et al. (2021), [PANGAEA 937075](https:
 | 67–70°N | 100-350 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
 | 67–70°N | 0-100 BP | 4 | 0.0000 | 0.0000 | 0.0 | 0.0 |
 
-Reproduce the values and source-cell identities from the repository root:
+Reproduce the values and source-cell identities from a complete repository checkout, using the matching installed packages or that checkout’s source paths. The command reads the tracked LandClim source files, cohort table and `data/boundaries/normalized/nordic_country_boundaries.geojson` and `data/boundaries/raw/source_manifest.json`; a sparse checkout must include those inputs. Imported calculation sources must match the selected checkout by bytes and remain unchanged during the read:
 
 ```sh
 python -m bijux_pollenomics_dev.landscape_history.landclim.cereal_share .

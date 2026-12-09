@@ -4,6 +4,7 @@ from collections.abc import Iterable
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 from math import fsum, isfinite
@@ -49,6 +50,55 @@ def summarize(rows: Iterable[tuple[float, float, float]]) -> Shares:
     }
 
 
+def calculation_pins(repository: Path) -> dict[str, str]:
+    """Bind loaded scientific code to the selected checkout by its bytes."""
+    prefixes = (
+        "bijux_pollenomics_dev.landscape_history.landclim",
+        "bijux_pollenomics.collection",
+        "bijux_pollenomics.core",
+        "bijux_pollenomics.reporting.modeled_context",
+    )
+    modules = [
+        (
+            "bijux_pollenomics_dev.landscape_history.landclim.cereal_share",
+            Path(__file__),
+        )
+    ]
+    for name, module in tuple(sys.modules.items()):
+        if not any(
+            name == prefix or name.startswith(prefix + ".") for prefix in prefixes
+        ):
+            continue
+        if name.endswith(".cereal_share"):
+            continue
+        location = getattr(module, "__file__", None)
+        if location is None:
+            raise ValueError(f"Calculation source unavailable: {name}")
+        modules.append((name, Path(location)))
+    pins = {}
+    for name, location in modules:
+        package = (
+            "bijux-pollenomics-dev"
+            if name.startswith("bijux_pollenomics_dev.")
+            else "bijux-pollenomics"
+        )
+        relative = Path(*name.split("."))
+        if location.name == "__init__.py":
+            relative = relative / "__init__.py"
+        else:
+            relative = relative.with_suffix(".py")
+        expected = repository / "packages" / package / "src" / relative
+        try:
+            actual_hash = hashlib.sha256(location.read_bytes()).hexdigest()
+            expected_hash = hashlib.sha256(expected.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise ValueError(f"Calculation source unavailable: {name}") from exc
+        if actual_hash != expected_hash:
+            raise ValueError(f"Calculation source differs: {name}")
+        pins[name] = actual_hash
+    return pins
+
+
 def report(repository: Path) -> list[dict[str, Any]]:
     """Reconcile published cells and return recent fixed-cohort fractions."""
     from .aggregation import cell_area_km2
@@ -66,6 +116,7 @@ def report(repository: Path) -> list[dict[str, Any]]:
         }
 
     before = pins()
+    calculation_before = calculation_pins(repository)
     baseline = repository / BASE_CSV
     if hashlib.sha256(baseline.read_bytes()).hexdigest() != BASE_SHA256:
         raise ValueError("Frozen baseline identity changed")
@@ -100,6 +151,12 @@ def report(repository: Path) -> list[dict[str, Any]]:
         )
     if before != pins():
         raise ValueError("Source identity changed during reading")
+    calculation_after = calculation_pins(repository)
+    if any(
+        calculation_after.get(name) != digest
+        for name, digest in calculation_before.items()
+    ):
+        raise ValueError("Calculation source changed during reading")
     return result
 
 

@@ -1,5 +1,7 @@
 """Check cereal fractions on identical positive-open-land support."""
 
+from pathlib import Path
+
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.cereal_share import summarize
@@ -92,3 +94,52 @@ def test_methods_table_matches_regenerated_source() -> None:
             f"{row['excluded_area_km2']:.1f} | {row['zero_denominator_area_km2']:.1f} |"
         )
         assert expected in content
+
+
+def test_noneditable_import_matches_checkout_or_refuses_changed_source(
+    tmp_path: Path,
+) -> None:
+    import importlib.util
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim import cereal_share
+
+    root = Path(__file__).resolve().parents[5]
+    source = Path(cereal_share.__file__)
+    installed = tmp_path / "cereal_share.py"
+    installed.write_bytes(source.read_bytes())
+
+    def load():
+        spec = importlib.util.spec_from_file_location(
+            "bijux_pollenomics_dev.landscape_history.landclim.installed_cereal_share",
+            installed,
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    assert load().calculation_pins(root)
+    installed.write_bytes(
+        source.read_bytes() + b"\n# changed installed implementation\n"
+    )
+    with pytest.raises(ValueError, match="Calculation source differs"):
+        load().calculation_pins(root)
+
+
+def test_report_refuses_different_imported_dependency(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim import (
+        aggregation,
+        cereal_share,
+    )
+
+    source = tmp_path / "aggregation.py"
+    source.write_bytes(
+        Path(aggregation.__file__).read_bytes()
+        + b"\n# different installed implementation\n"
+    )
+    monkeypatch.setattr(aggregation, "__file__", str(source))
+    with pytest.raises(ValueError, match="Calculation source differs"):
+        cereal_share.report(Path(__file__).resolve().parents[5])
