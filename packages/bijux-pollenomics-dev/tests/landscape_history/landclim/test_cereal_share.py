@@ -1,6 +1,7 @@
 """Check cereal fractions on identical positive-open-land support."""
 
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -109,7 +110,7 @@ def test_noneditable_import_matches_checkout_or_refuses_changed_source(
     installed = tmp_path / "cereal_share.py"
     installed.write_bytes(source.read_bytes())
 
-    def load():
+    def load() -> ModuleType:
         spec = importlib.util.spec_from_file_location(
             "bijux_pollenomics_dev.landscape_history.landclim.installed_cereal_share",
             installed,
