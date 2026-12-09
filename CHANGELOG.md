@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — modeled cereal fractions
+
+Compare modeled cereal fractions with matched cell and area denominators.
+
 ### [#870](https://github.com/bijux/bijux-pollenomics/pull/870) — Swedish modeled cover turnover
 
 Compare within-cell and band-mean modeled cover changes on the fixed recent cohort.
