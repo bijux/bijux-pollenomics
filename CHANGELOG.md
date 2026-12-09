@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#895](https://github.com/bijux/bijux-pollenomics/pull/895) — unlocated Marquer windows
+
+Retain source windows with unresolved grid geometry alongside qualified spatial features.
+
 ### [#894](https://github.com/bijux/bijux-pollenomics/pull/894) — Storasjö source comparison
 
 Preserve distinct sample owners and qualify name-aggregated pollen count comparisons.
