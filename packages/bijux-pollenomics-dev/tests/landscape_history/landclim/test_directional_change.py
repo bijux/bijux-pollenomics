@@ -121,6 +121,7 @@ def test_directional_runtime_must_match_requested_repository(
 def assert_table_matches_directions(report: str) -> None:
     """Match every labeled table position to its fixed-cohort calculation."""
     section = report.split("## Opposing changes within latitude bands\n", 1)[1]
+    section = section.split("\n## ", 1)[0]
     lines = [line for line in section.splitlines() if line.startswith("| ")]
     assert len(lines) == 27
     parsed = [[part.strip() for part in line.strip("|").split("|")] for line in lines]
@@ -159,6 +160,9 @@ def test_report_table_matches_all_directional_results() -> None:
         Path.cwd() / "reports/science/swedish-landscape-history/methods.md"
     ).read_text()
     assert_table_matches_directions(report)
+    later = report.replace("| 61–64°N | 1082, 1128, 1178, 1180 |", "| altered later table |", 1)
+    assert later != report
+    assert_table_matches_directions(later)
     corrupted = report.replace("+8.650 / −0.149", "+8.651 / −0.149", 1)
     assert corrupted != report
     with pytest.raises(AssertionError):
