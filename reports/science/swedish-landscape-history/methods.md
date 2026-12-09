@@ -687,6 +687,8 @@ The derived archaeology context does not grant source-use rights, establish
 independent ecological validation or admit events.
 
 
+[Compare the fixed-pair regional interpretations](regional-interpretations.md), including the distinct cereal, classification and uncertainty limits.
+
 ## Cereal fraction of modeled open land
 
 These two descriptive fractions use the same fixed recent cohort, restricted to cells whose published open-land estimate OL is strictly positive. The first is `100 × Σ(area × AL) / Σ(area × OL)`; the second is `100 × Σ(area × AL / OL) / Σ(area)`. Both are percentages of **modeled open land**, not percentage points of total cover, farming intensity, or total arable land. AL is the published cereal-associated class. The area is the full one-degree grid-cell area, not a Swedish-polygon intersection. Missing fixed cohorts remain unavailable; zero OL is excluded from both denominators and reported separately. Excluded area is the rest of the band’s source-grid area outside the fixed cohort.
