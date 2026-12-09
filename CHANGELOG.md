@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#906](https://github.com/bijux/bijux-pollenomics/pull/906) — Bökesjön native algal observations
+
+Expose separate public-source Pediastrum and Pseudopediastrum sample observations, preserving their native elements and missing records.
+
 ### [#905](https://github.com/bijux/bijux-pollenomics/pull/905) — source-case rational mass bounds
 
 Honor the admitted source-case rational mass range in v2 summaries while preserving joint and v1 limits.
