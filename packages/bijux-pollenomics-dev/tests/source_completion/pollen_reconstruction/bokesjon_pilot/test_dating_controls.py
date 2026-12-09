@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.dating_controls import (
     dating_control_review,
@@ -52,7 +53,7 @@ def test_retained_controls_keep_observations_and_report_order_conflicts() -> Non
 
 
 def test_inversion_compares_only_compatible_observed_ages() -> None:
-    def control(identifier: int, depth: int, age: int, age_type: str) -> dict:
+    def control(identifier: int, depth: int, age: int, age_type: str) -> dict[str, Any]:
         return {
             "chroncontrolid": identifier,
             "depth": depth,
