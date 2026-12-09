@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — Swedish lake count denominators
+
+Distinguish the candidate-review screening count from the WFS manifest count.
+
 ### [#862](https://github.com/bijux/bijux-pollenomics/pull/862) — Intake evidence custody
 
 Bind receipt and archive verification to opened files while preserving historical producer identity.
