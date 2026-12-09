@@ -213,6 +213,7 @@ def test_source_point_consumer_accepts_consistent_and_unreported_elements(
         "datum"
     ]
     cells[0]["elementtype"] = "pollen"
+    cells[1]["elementtype"] = None
     cells.append(
         {"element": "stomata", "elementtype": "stomata", "units": "NISP", "value": 100}
     )
