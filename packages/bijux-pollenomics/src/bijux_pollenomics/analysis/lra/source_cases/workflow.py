@@ -27,6 +27,8 @@ from .publication import retain_failed_design
 from .reading import SourceCaseProduct, read_source_lra_cases, scientific_identity
 from .results import child_vectors, design_summaries
 
+PRODUCT_SCHEMA = "lra-source-case-product.v2"
+
 
 def _disjoint(paths: list[Path]) -> None:
     for index, path in enumerate(paths):
@@ -153,7 +155,7 @@ def run_source_lra_cases(
             admitted.check()
             verify_code_identity(binding, code)
         manifest = {
-            "schema_version": "lra-source-case-product.v1",
+            "schema_version": PRODUCT_SCHEMA,
             "profile": PROFILE,
             "purpose": "exploratory",
             "scientific_acceptance": "not_evaluated",

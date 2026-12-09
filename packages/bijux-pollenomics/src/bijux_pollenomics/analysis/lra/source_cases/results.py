@@ -10,10 +10,13 @@ from pathlib import Path
 from typing import Any
 
 from ....core.filesystem import BoundedInputTree
-from ..uncertainty.statistics import summaries
+from ..uncertainty.legacy_statistics import summaries as legacy_summaries
+from ..uncertainty.statistics import finite_source_value, summaries
 
 
-def design_summaries(rows: list[dict[str, Any]], *, weighted: bool) -> dict[str, Any]:
+def design_summaries(
+    rows: list[dict[str, Any]], *, weighted: bool, legacy: bool = False
+) -> dict[str, Any]:
     """Keep raw and per-case adjusted estimands separate through existing moments."""
     result = {}
     for kind in ("raw", "adjusted"):
@@ -33,8 +36,13 @@ def design_summaries(rows: list[dict[str, Any]], *, weighted: bool) -> dict[str,
                         "values": row[kind + "_values"],
                     }
                 )
-            value = summaries(transformed, ["fixed_support"])["fixed_support"]
-            value["summary_profile"] = "caller-design-conditional-point-dispersion.v1"
+            calculate = legacy_summaries if legacy else summaries
+            value = calculate(transformed, ["fixed_support"])["fixed_support"]
+            value["summary_profile"] = (
+                "caller-design-conditional-point-dispersion.v1"
+                if legacy
+                else "caller-design-conditional-point-dispersion.v2"
+            )
         else:
             value = {
                 "requested_mass": None,
@@ -92,7 +100,8 @@ def child_vectors(
         for taxon in request["taxa"]
     ]
     raw_values = [
-        float(regional[0][taxon + ".mean"]) / 100 for taxon in request["taxa"]
+        finite_source_value(regional[0][taxon + ".mean"], percent=True)
+        for taxon in request["taxa"]
     ]
     adjusted_values = list(raw_values)
     for raw_row, adjusted_row in zip(raw, adjusted, strict=True):
@@ -109,8 +118,8 @@ def child_vectors(
                     "conversion": "identity",
                 }
             )
-            raw_values.append(float(raw_row[taxon]))
-            adjusted_values.append(float(adjusted_row[taxon]))
+            raw_values.append(finite_source_value(raw_row[taxon]))
+            adjusted_values.append(finite_source_value(adjusted_row[taxon]))
     if not all(isfinite(v) for v in raw_values + adjusted_values):
         raise ValueError(
             "Conditional cases require finite derived cover; no missing-to-zero conversion"

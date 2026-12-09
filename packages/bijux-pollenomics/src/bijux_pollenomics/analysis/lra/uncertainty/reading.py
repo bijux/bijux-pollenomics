@@ -19,8 +19,10 @@ from .contracts import (
     parse_json,
     reference,
 )
+from .legacy_statistics import child_values as legacy_child_values
+from .legacy_statistics import summaries as legacy_summaries
 from .projection import projections
-from .statistics import child_values, summaries
+from .statistics import SourceSupportLoss, child_values, summaries
 
 
 def inventory(directory: Path) -> dict[str, str]:
@@ -179,11 +181,15 @@ def read_joint_lra_ensemble(
             raise ValueError("Joint manifest differs from expected digest")
         manifest = parse_json(encoded)
         if (
-            manifest["schema_version"] != "lra-joint-product.v1"
+            manifest["schema_version"]
+            not in {"lra-joint-product.v1", "lra-joint-product.v2"}
             or manifest["profile"] != PROFILE
             or manifest["scientific_acceptance"] != "not_evaluated"
         ):
             raise ValueError("Unsupported joint schema/profile/acceptance")
+        legacy = manifest["schema_version"] == "lra-joint-product.v1"
+        read_values = legacy_child_values if legacy else child_values
+        calculate_summaries = legacy_summaries if legacy else summaries
         fields = {
             "schema_version",
             "profile",
@@ -277,7 +283,7 @@ def read_joint_lra_ensemble(
             if actual["status"] == "success":
                 if child is None or actual.get("reason_code") is not None:
                     raise ValueError("Successful row lacks a valid child")
-                coordinates, values = child_values(directory / child, request)
+                coordinates, values = read_values(directory / child, request)
                 if canonical(actual.get("coordinates")) != canonical(
                     coordinates
                 ) or canonical(actual.get("values")) != canonical(values):
@@ -290,15 +296,26 @@ def read_joint_lra_ensemble(
                     or manifest["interrupted"] is not True
                 ):
                     raise ValueError("Not-run accounting lacks parent interruption")
-            elif actual.get("reason_code") == "nonfinite_child_cover":
+            elif actual.get("reason_code") in {
+                "nonfinite_child_cover",
+                "unrepresentable_child_cover",
+            }:
+                reason = actual["reason_code"]
                 if child is None or not isinstance(actual.get("detail"), str):
-                    raise ValueError("Nonfinite refusal lacks its completed child")
+                    raise ValueError("Child cover refusal lacks its completed child")
+                if legacy and reason == "unrepresentable_child_cover":
+                    raise ValueError("Legacy product has an unknown refusal reason")
                 try:
-                    child_values(directory / child, request)
-                except (ValueError, KeyError):
-                    pass
+                    read_values(directory / child, request)
+                except (ValueError, KeyError) as exc:
+                    if not legacy and isinstance(exc, SourceSupportLoss) != (
+                        reason == "unrepresentable_child_cover"
+                    ):
+                        raise ValueError(
+                            "Child support refusal reason differs"
+                        ) from exc
                 else:
-                    raise ValueError("Finite child was relabeled nonfinite")
+                    raise ValueError("Valid child cover was relabeled refused")
             elif actual.get("reason_code") != "numerical_refusal":
                 raise ValueError("Invalid eligible-row refusal")
         if set(before) != allowed:
@@ -315,7 +332,7 @@ def read_joint_lra_ensemble(
         if manifest["status"] != status:
             raise ValueError("Joint completeness posture differs")
         if canonical(manifest["summaries"]) != canonical(
-            summaries(rows, [row["bin_id"] for row in plan.payload()["bins"]])
+            calculate_summaries(rows, [row["bin_id"] for row in plan.payload()["bins"]])
         ):
             raise ValueError("Joint summaries or failed-mass accounting differ")
         if manifest["scientific_content_sha256"] != digest(
