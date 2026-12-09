@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#868](https://github.com/bijux/bijux-pollenomics/pull/868) — SVAR count interpretation
+
+Correct the normalized-export reader to distinguish screened review rows from the full export census.
+
 ### [#867](https://github.com/bijux/bijux-pollenomics/pull/867) — Krageholm sample weighting
 
 Compare pooled and equally weighted source-sample REVEALS estimates in the existing reader.

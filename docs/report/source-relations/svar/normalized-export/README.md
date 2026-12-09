@@ -11,11 +11,18 @@ This is a preserved normalized export, not a newly acquired provider capture.
 The original raw WFS pages are not retained with it.
 
 The export manifest and summary claim **40,565 lakes** on 8 September 2026.
-The current governed candidate review instead cites **40,523** source lakes
-and contains 99 derived features. The current
+The governed candidate review reports **40,523** screened lake rows and
+contains 99 derived features. The historical
+[producer](https://github.com/bijux/bijux-pollenomics/blob/297fee2b1e204b30868dddb8464e5e2887c10c56/packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lake_candidate_registry.py)
+counts rows after requiring usable properties, geometry, a representative point,
+an identifier and a name; it does not count all raw features. The current
 [lake report](../../../countries/sweden/sweden_lake_evidence_richness_v66.md)
 admits **zero** candidates because its governing normalized registry is absent.
-The source populations differ by 42; the receipt does not identify why. Neither
+The counts differ arithmetically by 42, but use different predicates and the
+review's exact source input is not established. They do not demonstrate that
+42 lakes or the source population changed. The retained v1 custody receipt's
+statement that the source population differs is historical wording, not proof
+of a population change; its original bytes remain preserved. Neither
 the recovered export nor the 99-feature subset is promoted to the governed
 registry. Qualified source, identity and publication review remains outstanding.
 
@@ -33,8 +40,10 @@ All 99 candidate-subset rows have exactly one full-file match and typed
 agreement for the seven declared identity/area/country/layer fields. This
 does not equate subset Point geometries with source polygons or repeat the
 nearest-pollen selection. The measured total agrees with the export claim
-and differs by 42 from the historical 40,523 review; the identities and cause
-of that difference remain unproven without its complete historical ID set.
+and is 42 greater than the historical 40,523 screened-row count. Because the
+counts use different predicates and the review's exact source input is unknown,
+they do not establish a change in lake identities or the cause of the numerical
+difference.
 
 The public witness contains aggregate counts and redacted join checks. Raw
 properties, coordinates, native ID values and the private feature ledger are
@@ -60,7 +69,7 @@ and `752140-168146` / `A93F4FCE-DFEF-4AC8-8CBE-7B9F144BF009`. This is a
 two-feature identity check, not a full comparison or proof that all 40,565
 features are unchanged. The live count corroborates the export count; the
 40,523 review has no retained full identity inventory, so these requests
-cannot identify the 42-record difference or its cause. The `VERSION` values
+cannot establish changed records or the cause of the numerical difference. The `VERSION` values
 identify the two returned rows, not a pinned revision of the live service.
 
 The service capabilities leave `Fees` and `AccessConstraints` empty and point
@@ -129,16 +138,16 @@ for analysis, derived publication and modified-geometry redistribution,
 including third-party conditions and a supported acquisition route, is
 still needed.
 
-## Population dates and acquisition evidence
+## Recorded counts and acquisition evidence
 
 The retained records distinguish metadata dates from download evidence:
 
-| Existing record | Recorded population and date | What the date establishes |
+| Existing record | Recorded count and date | What the date establishes |
 | --- | --- | --- |
 | [Governed manifest](https://github.com/bijux/bijux-pollenomics/blob/main/data/svar/raw/svar_lake_registry_manifest.json) and [summary](https://github.com/bijux/bijux-pollenomics/blob/main/data/svar/normalized/svar_summary.json) | 40,565; `generated_on: 2026-06-22` | A metadata date, without original timed HTTP responses or complete request/page custody. |
-| [Candidate review](https://github.com/bijux/bijux-pollenomics/blob/main/data/svar/review/lake_candidate_registry_review.json) | Source count 40,523; 99 review members; `generated_on: 2026-08-01` | A review declaration, not evidence of a second complete download or its acquisition date. |
+| [Candidate review](https://github.com/bijux/bijux-pollenomics/blob/main/data/svar/review/lake_candidate_registry_review.json) | 40,523 screened rows; 99 review members; `generated_on: 2026-08-01` | A review declaration, not evidence of a second complete download or its acquisition date. |
 | Preserved export manifest and summary in the existing source store | 40,565; `generated_on: 2026-09-08` | The metadata accompanying the exact normalized file identified above, without its original WFS pages. |
-| Bounded provider observations recorded above | 1 October 2026; hits 40,565 and two returned features | The scope of those later observations, not the acquisition time or complete identity of either historical population. |
+| Bounded provider observations recorded above | 1 October 2026; hits 40,565 and two returned features | The scope of those later observations, not the acquisition time or complete identity of the historical review input. |
 
 The manifests retain the service URL, type `lakes` and page size 250, but
 do not recover the original full queries, filters, pagination responses or
@@ -147,7 +156,7 @@ acquisition date. The measured 40,565-feature census and its 99 subset joins
 remain reusable evidence; they do not supply the historical 40,523 IDs.
 The next provider clarification needs this honest provenance inventory,
 the `_3` and identity rules, exact-layer terms and a supported route with
-comparable coverage. The net difference of 42 remains unexplained; zero
+comparable coverage. The arithmetic difference of 42 remains unexplained; zero
 ranked candidates and all existing field decisions remain unchanged.
 
 To replay the byte and refusal checks, supply the private source-store root and
@@ -179,19 +188,19 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Unsupported claim.** Live endpoint availability or matching count does not prove raw capture parity, supported acquisition rights, full identity equivalence or admitted lake ranking.
 
-**Actual verification performed.** Read custody receipt, source population disagreement and provider/rights review; no WFS recapture or 261 MB geometry parsing. The maintained source-built isolated-standard-library verifier and independent native source observer both returned zero on ada0128d4b96a0c0655e7b8c24ba81329f34a2cb. Complete source/refusal receipt is byte-identical to publication; all3507 original inputs remain explicit. Exact261041034BGeoJSON and two private metadata files were hashed, not geometrically parsed;40565 remains source metadata claim against40523review/99subset/zero ranks. The42difference and WFS/export linkage, rights and qualified source review remain unresolved. No new provider capture, ranking or native-retention outcome. Separately, the maintained streaming consumer and independent source reader on source commit `5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87` both returned native zero. They measured 40,565 Feature objects (37,516 Polygon and 3,049 MultiPolygon), no missing geometry, 40,565 distinct nonempty record_id and sjoid values, and 40,564 distinct nonempty sj_uuid and sj_vatten_id values with one unusable value each. All 99 subset rows have exactly one full match and typed agreement for all seven declared fields. The earlier hash-only operation remains distinct; no new WFS, model, ranking or metadata-retention native outcome is claimed.
+**Actual verification performed.** Read custody receipt, source count comparison and provider/rights review; no WFS recapture or 261 MB geometry parsing. The maintained source-built isolated-standard-library verifier and independent native source observer both returned zero on ada0128d4b96a0c0655e7b8c24ba81329f34a2cb. Complete source/refusal receipt is byte-identical to publication; all3507 original inputs remain explicit. Exact261041034BGeoJSON and two private metadata files were hashed, not geometrically parsed;40565 remains source metadata claim against40523review/99subset/zero ranks. The42difference and WFS/export linkage, rights and qualified source review remain unresolved. No new provider capture, ranking or native-retention outcome. Separately, the maintained streaming consumer and independent source reader on source commit `5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87` both returned native zero. They measured 40,565 Feature objects (37,516 Polygon and 3,049 MultiPolygon), no missing geometry, 40,565 distinct nonempty record_id and sjoid values, and 40,564 distinct nonempty sj_uuid and sj_vatten_id values with one unusable value each. All 99 subset rows have exactly one full match and typed agreement for all seven declared fields. The earlier hash-only operation remains distinct; no new WFS, model, ranking or metadata-retention native outcome is claimed.
 
 **Remaining input or review.** The historical 40,523 review's complete identity set, a versioned official source route, approved access/rights, provider units/CRS and qualified registry review remain required. The current full normalized-file census and 99 typed subset joins do not supply those authorities.
 
 **Cause category.** Missing original capture and unresolved geometry rights/version identity.
 
-**Consequence.** The 42 net count difference cannot be presented as an omitted lake list, and 99 derived features cannot restore old ranks.
+**Consequence.** The arithmetic difference of 42 between counts with different predicates cannot be presented as an omitted lake list or a population change, and 99 derived features cannot restore old ranks.
 
 **Precise next acceptance route.** Obtain an approved versioned provider route and the historical review's full identity inventory; compare populations and provider geometry/units/CRS, then obtain qualified source/rights review before registry or ranking admission.
 
 **Negative or refused result.** raw_wfs_capture_bound_to_export=false, source_population_reconciled=false, qualified_review_accepted=false; 0 ranked candidates.
 
-**Matched denominator.** 40,565 normalized export lake claims versus 40,523 review source lakes; 99 derived features; 2 live feature identity checks; 0 admitted candidates; 42 is net count difference. Separately measured 40,565 normalized Feature objects: 37,516 Polygon plus 3,049 MultiPolygon; all 99 subset rows match one full feature across seven typed fields. Two native ID fields have 40,565 distinct nonempty values; two have 40,564 plus one unusable value each. These are descriptive source counts, not admitted lakes.
+**Matched denominator.** 40,565 normalized export lake claims versus 40,523 screened review rows; 99 derived features; 2 live feature identity checks; 0 admitted candidates; 42 is an arithmetic difference between counts with different predicates. Separately measured 40,565 normalized Feature objects: 37,516 Polygon plus 3,049 MultiPolygon; all 99 subset rows match one full feature across seven typed fields. Two native ID fields have 40,565 distinct nonempty values; two have 40,564 plus one unusable value each. These are descriptive source counts, not admitted lakes.
 
 - [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/report.json](report.json) (SHA-256 `ab082b7899ce947b7bef8c0f8c58fc030aed79b54ee14edf50c81bf5e18f9baf`).
 
