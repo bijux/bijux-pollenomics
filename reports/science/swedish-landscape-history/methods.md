@@ -797,6 +797,43 @@ For each fixed recent-cohort grid, a shared fraction stays the same across both 
 
 All seven recent transitions and all five bands can be regenerated using `python -m bijux_pollenomics_dev.landscape_history.landclim.forest_bounds --repository .`. The command reconciles Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), and pins inputs and calculation sources. The modeled archive is CC BY 4.0; this license does not establish rights to the underlying pollen records. The 64–67°N fixed cohort has no eligible common cells and is not replaced with a changing cohort.
 
+## Changing support between adjacent windows
+
+For each adjacent pair and five-band region, let A and B be the eligible
+older and younger grid populations and I their intersection. For each additive
+modeled cover, the signed change is `(mean(I, older) − mean(A, older)) +
+(mean(I, younger) − mean(I, older)) + (mean(B, younger) − mean(I, younger))`.
+Each population uses its own normalized full-cell spherical-area weights. The
+[complete table](support-decomposition.csv) includes population IDs, counts,
+areas and normalized weights, the four means and the three terms in percentage
+points. It covers all 24 adjacent source-window pairs and all five bands.
+When I is empty, both available means are retained and all three terms are
+unavailable; an empty date also leaves the difference unavailable. The
+nonlinear cereal-to-non-tree ratio is excluded because it is not an additive
+area-weighted cell mean.
+
+For example, 58–61°N from 100–350 to 0–100 BP has six older, five matched and
+five younger cells; its source OL terms are −1.4737, −2.2774 and 0.0000 pp,
+summing to −3.7511 pp. In 64–67°N pairwise intersections can be nonempty
+although no cell spans all eight recent windows; this result does not replace
+the eight-window refusal. The support terms describe changes in the included
+modeled cells and cannot identify vegetation conversion or causation. These
+whole-cell, Swedish-center modeled estimates are not measured land areas.
+The source is Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0.
+
+Regenerate the table with matching checkout sources and dependencies:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
+  python -m bijux_pollenomics_dev.landscape_history.landclim.support_decomposition \
+  --repository . --csv > artifacts/support-decomposition.csv
+cmp artifacts/support-decomposition.csv reports/science/swedish-landscape-history/support-decomposition.csv
+```
+
+Omit `--csv` for JSON including source and calculation hashes. The reader
+reconciles the published mean, standard-error and quality records before
+calculation.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
