@@ -26,3 +26,21 @@ selected modern-area/radius facts and exact citation locators for conditional
 static-circle sensitivity. It is not an original provider response or an ancient
 shoreline measurement. The original HTTP metadata manifest above still identifies
 its six source bodies; the basin card retains its own scientific scope.
+
+## Review dating observations
+
+Run the source-audit reader from a clean checkout with the retained inputs:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot \
+  --repository /path/to/checkout \
+  --output /path/to/checkout/artifacts/bokesjon-source-audit
+```
+
+In `metadata.json`, `chronology.dating_control_review` lists the measured
+age and its original type, errors and material alongside the control fields,
+with a separate control ID for each observation. It groups equal source depths
+and flags decreases in reported radiocarbon ages at adjacent dated depths.
+The reported source thickness is retained; no depth-interval convention is
+inferred. Those flags do not calibrate dates or establish sample-age bounds.
+The public-data attribution above applies; the private workbook is not needed.

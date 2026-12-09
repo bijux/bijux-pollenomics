@@ -7,6 +7,8 @@ from math import isfinite
 from typing import Any, cast
 from urllib.parse import urlparse
 
+from .dating_controls import dating_control_review
+
 
 def _one(document: dict[str, Any]) -> dict[str, Any]:
     if document.get("status") != "success" or len(document.get("data", [])) != 1:
@@ -164,6 +166,7 @@ def assess_metadata(
             "selected_id": 38422,
             "source_model": model,
             "controls": controls,
+            "dating_control_review": dating_control_review(controls),
             "control_count": len(controls),
             "control_types": dict(Counter(c["chroncontroltype"] for c in controls)),
             "control_age_types": dict(

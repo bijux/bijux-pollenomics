@@ -146,6 +146,7 @@ def run(
         for x in (
             "__init__.py",
             "__main__.py",
+            "dating_controls.py",
             "metadata.py",
             "workflow.py",
             "source_reading.py",
