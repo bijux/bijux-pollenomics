@@ -414,7 +414,24 @@ deposit page is live and was not captured as an immutable version.
 The inferred GC33 square is based on four metadata points, not an authoritative
 published polygon.
 
-The two products both use the label **Pinus**, but the common label alone
+A separate numerical screen offers a **candidate**, not a boundary, for GC17.
+In the retained [Marquer et al. 2019 deposit](https://doi.org/10.1594/PANGAEA.900966),
+rows GC17-8 and GC17-14 match six singleton taxon means—Picea, Abies,
+Pinus, Juniperus, Salix and Calluna—to the corresponding singleton plant
+functional types defined in [Trondman et al., Table 1](https://doi.org/10.1111/gcb.12737),
+at row 130 (LCGRID_ID 787) of [Gaillard 2019](https://doi.org/10.1594/PANGAEA.897303)
+for 2700–3200 and 5700–6200 BP. Among 211 and 205 rows, respectively,
+with a numeric grid ID and all six means, row 130 is the sole exact
+six-value match in each window. For Picea, the matching means are 0.119666
+and 0.0461358; the respective Marquer versus Gaillard standard errors are
+0.0324069 versus 0.0329741 and 0.0162354 versus 0.0164088. Values are
+fractions on their native axes. The SE disagreement prevents treating the
+products as identical; numerical matches do not authenticate an identifier
+crosswalk or locate GC17. Both deposits state CC BY 4.0; their licenses do
+not establish rights to the contributing pollen inputs.
+
+For the northern GC33 comparison, Marquer and LandClim II both use the label
+**Pinus**, but the common label alone
 does not establish the same taxon definition. Their native mean and standard
 error values are shown side by side below in percent; Marquer's workbook
 fractions were multiplied by 100 and rounded for display. These are source
