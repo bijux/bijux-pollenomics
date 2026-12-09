@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#904](https://github.com/bijux/bijux-pollenomics/pull/904) — Krageholm marginal age support
+
+Distinguish point-selected owners from reported marginal age-window overlap.
+
 ### [#903](https://github.com/bijux/bijux-pollenomics/pull/903) — finite-law numerical support
 
 Preserve nonzero finite-law support in v2 joint and weighted source-case products, with explicit unresolved moments and continued v1 product reading.

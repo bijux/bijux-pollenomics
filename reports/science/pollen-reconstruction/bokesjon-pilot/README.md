@@ -137,6 +137,24 @@ the native pollen total establishes a historical input vector, qualified
 terrestrial denominator, shared uncertainty law or scientific acceptance. The
 private workbook's separate 2,556 count remains distinct.
 
+For the named KRAG chronology 13366, the source-contribution reader can also
+separate point selection from overlap with reported marginal bounds. Four
+owners have point ages in the half-open 2700–3200 cal BP window; twelve have
+reported closed marginal bounds that overlap it. The other eight overlap
+owners are not added to the REVEALS cohort. These bounds do not provide
+membership probabilities or a joint age-depth law, and their overlap does not
+establish that all twelve owners belong in the window simultaneously. Missing
+or invalid marginal bounds remain unknown rather than outside.
+If a selected chronology cannot be assigned for an owner, this opt-in view
+still reports its unknown disposition but marks the contribution summary
+unavailable; it does not publish a complete panel for that source.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions \
+  --repository . --age-membership
+```
+
 The retained BOKE owners can also be used as a conditional regional REVEALS
 scenario for the literal Betula–Ulmus panel. The source-bound reader runs a
 pooled request and one request per owner, reopens each host product, and checks

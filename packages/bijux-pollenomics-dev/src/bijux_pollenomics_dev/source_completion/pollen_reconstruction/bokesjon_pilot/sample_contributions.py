@@ -168,7 +168,82 @@ def _pinned_bytes(path: Path, size: int, digest: str) -> bytes:
     return raw
 
 
-def read_contributions(repository: Path) -> dict[str, Any]:
+def summarize_age_membership(account: dict[str, Any]) -> dict[str, Any]:
+    """Separate selected point ages from source-reported marginal overlap."""
+    if account["window"] != list(WINDOW):
+        raise ValueError("Selected age window differs")
+    rows = account["age_accounting"]
+    ids = [row["sample_id"] for row in rows]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate sample owner")
+    point: list[int] = []
+    overlap: list[int] = []
+    outside: list[int] = []
+    unknown: list[int] = []
+    dispositions = []
+    for row in rows:
+        owner = row["sample_id"]
+        if type(owner) is not int or owner <= 0:
+            raise ValueError("Invalid native sample owner")
+        matches = row["selected_age_matches"]
+        if len(matches) > 1:
+            raise ValueError("Duplicate selected chronology")
+        reason = "missing_selected_chronology"
+        state = "unknown"
+        if matches:
+            age = matches[0]
+            if age.get("chronologyid") != account["chronology_id"]:
+                raise ValueError("Selected chronology identity differs")
+            value, younger, older = (
+                age.get(name) for name in ("age", "ageyounger", "ageolder")
+            )
+            valid_point = age.get(
+                "agetype"
+            ) == "Calibrated radiocarbon years BP" and _number(value)
+            bounds_compatible = (
+                valid_point
+                and (younger is None or _number(younger) and younger <= value)
+                and (older is None or _number(older) and value <= older)
+            )
+            if bounds_compatible and WINDOW[0] <= value < WINDOW[1]:
+                point.append(owner)
+            if not valid_point:
+                reason = "invalid_selected_point_age"
+            elif not bounds_compatible:
+                reason = "invalid_marginal_bounds"
+            elif younger is None or older is None:
+                reason = "missing_marginal_bounds"
+            elif younger < WINDOW[1] and older >= WINDOW[0]:
+                state, reason = (
+                    "overlap",
+                    "reported_closed_bounds_overlap_half_open_window",
+                )
+            else:
+                state, reason = (
+                    "outside",
+                    "reported_closed_bounds_outside_half_open_window",
+                )
+        {"overlap": overlap, "outside": outside, "unknown": unknown}[state].append(
+            owner
+        )
+        dispositions.append(
+            {"sample_id": owner, "marginal_status": state, "reason": reason}
+        )
+    if point != account["selected_sample_ids"]:
+        raise ValueError("Point-selected source membership differs")
+    return {
+        "point_selected_sample_ids": point,
+        "marginal_overlap_sample_ids": overlap,
+        "marginal_outside_sample_ids": outside,
+        "marginal_unknown_sample_ids": unknown,
+        "sample_dispositions": dispositions,
+        "scope": "Point selection and marginal overlap are distinct. Reported bounds do not define inclusion probabilities or a joint age law; overlap does not admit an owner into the model cohort.",
+    }
+
+
+def read_contributions(
+    repository: Path, *, include_age_membership: bool = False
+) -> dict[str, Any]:
     """Use the existing native-window audit on the exact public source parts."""
     protocol_raw = (repository / PROTOCOL).read_bytes()
     if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
@@ -196,13 +271,22 @@ def read_contributions(repository: Path) -> dict[str, Any]:
             window=WINDOW,
         )
         del raw
+        unavailable = include_age_membership and bool(
+            native["unassignable_age_sample_ids"]
+        )
         entries[name] = {
             "source": source.as_posix(),
             "sha256": digest,
             "dataset_id": dataset,
             "chronology_id": chronology,
-            **summarize_contributions(native),
+            **(
+                {"source_contribution_status": "unavailable_unassignable_ages"}
+                if unavailable
+                else summarize_contributions(native)
+            ),
         }
+        if include_age_membership:
+            entries[name]["age_membership"] = summarize_age_membership(native)
     return {
         "schema_version": "bokesjon-native-sample-contributions.v1",
         "window_cal_bp_half_open": list(WINDOW),
@@ -384,12 +468,16 @@ def main() -> None:
     """Print a compact account from the pinned public sources."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
-    parser.add_argument("--sedge-review", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--sedge-review", action="store_true")
+    group.add_argument("--age-membership", action="store_true")
     args = parser.parse_args()
     result = (
         read_sedge_review(args.repository)
         if args.sedge_review
-        else read_contributions(args.repository)
+        else read_contributions(
+            args.repository, include_age_membership=args.age_membership
+        )
     )
     print(json.dumps(result, indent=2, allow_nan=False))
 
