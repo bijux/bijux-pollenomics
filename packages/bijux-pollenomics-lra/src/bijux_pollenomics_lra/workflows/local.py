@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -23,8 +23,10 @@ from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
     frame,
-    normalise_parameters,
     sample_counts,
+)
+from bijux_pollenomics_lra.models.validation import (
+    normalise_parameters as normalise_parameters,
 )
 from bijux_pollenomics_lra.optimization.solver import (
     ReplayOptimizer,
@@ -35,59 +37,14 @@ from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
 from bijux_pollenomics_lra.reconstruction.composition import condition_love_cover
 from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
-from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
+from bijux_pollenomics_lra.version import COMPATIBILITY_MODE as COMPATIBILITY_MODE
 from bijux_pollenomics_lra.workflows.love_input_capture import capture_love_inputs
-
-
-def love_compatibility_mode(config: LoveConfig | RegionalDrawLoveConfig) -> str:
-    """Name the numerical LOVE equations carried into parent manifests."""
-    if (
-        config.method == LoveMethod.ANALYTICAL.value
-        and config.analytical_cover_policy == "clip-and-renormalize"
-    ):
-        return "analytical-love-clip-and-renormalize"
-    if (
-        isinstance(config, LoveConfig)
-        and config.method == LoveMethod.OPTIMIZED.value
-        and config.optimized_profile == OptimizedLoveProfile.RING_TAXON_PRESERVING.value
-    ):
-        return OptimizedLoveProfile.RING_TAXON_PRESERVING.value
-    return COMPATIBILITY_MODE
-
-
-def _prepare_love_params(
-    params: pd.DataFrame,
-    taxa: list[str],
-    config: LoveConfig | RegionalDrawLoveConfig,
-) -> dict[str, Any]:
-    table = normalise_parameters(
-        params,
-        taxa,
-        fall_speed_profile=config.fall_speed_profile,
-        distance_weighting=config.distance_weighting,
-    )
-    ppes = table.reset_index().rename(columns={table.index.name or "index": "Taxon"})
-    # reset_index uses "index" if the index had no explicit name.
-    if "Taxon" not in ppes.columns:
-        ppes = ppes.rename(columns={ppes.columns[0]: "Taxon"})
-    fallspeed = ppes[["Taxon", "fallspeed"]].copy(deep=True)
-    result = {
-        "ppes": ppes,
-        "fallspeed": fallspeed,
-        "dBasinLocal": config.local_basin_diameter_m,
-        "tBasinLocal": "lake",
-        "dwm": config.distance_weighting,
-        "fall_speed_profile": config.fall_speed_profile,
-        "repeats": config.repeats,
-        "error": bool(config.ppe_error),
-    }
-    if isinstance(config, LoveConfig):
-        result.update(
-            dBasinRegional=config.regional_basin_diameter_m,
-            tBasinRegional=config.regional_basin_type,
-            tBasin=config.regional_basin_type,
-        )
-    return result
+from bijux_pollenomics_lra.workflows.love_preparation import (
+    _prepare_love_params,
+)
+from bijux_pollenomics_lra.workflows.love_preparation import (
+    love_compatibility_mode as love_compatibility_mode,
+)
 
 
 def run_love(

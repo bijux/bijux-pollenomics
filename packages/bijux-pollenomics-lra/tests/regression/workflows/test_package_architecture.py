@@ -61,6 +61,15 @@ def test_extension_descriptor_matches_packaged_registration(project_root: Path) 
     jsonschema.validate(descriptor, load_schema("extension-descriptor.schema.json"))
 
 
+def test_love_workflow_retains_compatibility_imports() -> None:
+    from bijux_pollenomics_lra.models.validation import normalise_parameters
+    from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
+    from bijux_pollenomics_lra.workflows import local
+
+    assert local.normalise_parameters is normalise_parameters
+    assert local.COMPATIBILITY_MODE == COMPATIBILITY_MODE
+
+
 def test_named_love_capability_matches_validated_profile() -> None:
     profile = LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE
     assert (

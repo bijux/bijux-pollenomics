@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -31,6 +31,7 @@ from bijux_pollenomics_lra.models.validation import (
 )
 from bijux_pollenomics_lra.reconstruction.draws import rmultinom_reveals, rnorm_reveals
 from bijux_pollenomics_lra.reconstruction.regional_inputs import (
+    _normalise_ppe_table,
     _pollen_float_array,
     _pollen_source_values,
 )
@@ -134,55 +135,6 @@ def _reveals_cover_batch(
 
     cover = _reveals_percentages(pollen_values, ppe_values, deposition)
     return np.asarray(r_round(cover, 3), dtype=float)
-
-
-def _normalise_ppe_table(ppes: object, taxon_count: int) -> pd.DataFrame:
-    original_errors: Iterable[object] | None = None
-    if isinstance(ppes, pd.DataFrame):
-        table = ppes.copy(deep=True)
-        table.columns = [str(column).strip().lower() for column in table.columns]
-        if not {"ppe", "ppe.error"} <= set(table.columns):
-            raise ValidationError("ppes must contain ppe and ppe.error columns")
-        table = table[["ppe", "ppe.error"]]
-        if type(ppes) is pd.DataFrame:
-            original_errors = table["ppe.error"]
-    else:
-        values = matrix(ppes, "ppes")
-        if values.shape[1] < 2:
-            raise ValidationError("ppes must contain mean and error columns")
-        if (
-            isinstance(ppes, np.ndarray)
-            and type(ppes) in (np.ndarray, np.ma.MaskedArray)
-            and ppes.ndim == 2
-        ):
-            original_errors = ppes[:, 1]
-        elif isinstance(ppes, (list, tuple)) and type(ppes) in (list, tuple):
-            original_errors = [
-                row.iloc[1]
-                if isinstance(row, pd.Series)
-                and type(row) is pd.Series
-                and len(row) >= 2
-                else row[1]
-                if isinstance(row, (list, tuple, np.ndarray))
-                and type(row) in (list, tuple, np.ndarray, np.ma.MaskedArray)
-                and len(row) >= 2
-                else None
-                for row in ppes
-            ]
-        table = pd.DataFrame(values[:, :2], columns=["ppe", "ppe.error"])
-    if len(table) != taxon_count:
-        raise ValidationError("PPE and pollen taxon dimensions disagree")
-    vector(table["ppe"], "ppe", positive=True)
-    converted_errors = vector(table["ppe.error"], "ppe.error", nonnegative=True)
-    if original_errors is not None:
-        for original, converted in zip(original_errors, converted_errors, strict=True):
-            if converted == 0 and (
-                type(original) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction)
-                or isinstance(original, np.floating)
-                and type(original) is original.dtype.type
-            ):
-                finite_number(original, "ppe.error")
-    return table
 
 
 def REVEALS(

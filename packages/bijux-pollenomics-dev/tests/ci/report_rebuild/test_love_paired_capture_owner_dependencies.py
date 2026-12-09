@@ -13,12 +13,20 @@ SOURCE = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/"
 LOVE = SOURCE + "love_input_capture.py"
 PAIRED = SOURCE + "paired_input_capture.py"
 REVEALS = SOURCE + "reveals_input_capture.py"
+PREPARATION = SOURCE + "love_preparation.py"
 
 
 @pytest.mark.parametrize(
     "consumer,helper,module,name",
     [
         (SOURCE + "local.py", LOVE, "love_input_capture", "capture_love_inputs"),
+        (SOURCE + "local.py", PREPARATION, "love_preparation", "_prepare_love_params"),
+        (
+            SOURCE + "local.py",
+            PREPARATION,
+            "love_preparation",
+            "love_compatibility_mode",
+        ),
         (SOURCE + "paired.py", PAIRED, "paired_input_capture", "capture_paired_inputs"),
         (SOURCE + "series.py", PAIRED, "paired_input_capture", "capture_paired_inputs"),
         (LOVE, REVEALS, "reveals_input_capture", "reject_capture_metadata"),
@@ -46,7 +54,7 @@ def test_direct_snapshot_consumer_owners_declare_helper(
 
 def test_snapshot_helpers_each_affect_producer_identity(tmp_path: Path) -> None:
     inputs = {}
-    for name in (LOVE, PAIRED):
+    for name in (LOVE, PAIRED, PREPARATION):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("original\n")
