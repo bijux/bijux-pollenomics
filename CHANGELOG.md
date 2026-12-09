@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#878](https://github.com/bijux/bijux-pollenomics/pull/878) — Swedish changing-support decomposition
+
+Separate available-cell changes into support and matched-cell components.
+
 ### [#877](https://github.com/bijux/bijux-pollenomics/pull/877) — LandClim peak openness
 
 Compare fixed-cohort regional and individual-cell open-land peak windows using published source tokens, with an accessible curve and table.
