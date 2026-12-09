@@ -109,6 +109,61 @@ def _changes(repository: Path, base: str) -> list[str]:
     return sorted(names)
 
 
+def _require_existing_report(
+    primary: Path, candidate: Path, base: str, relative: str
+) -> None:
+    """Admit only content edits that cannot change the report inventory."""
+    entry = _git(primary, "ls-tree", "-z", base, "--", relative)
+    expected_prefixes = ("100644 blob ", "100755 blob ")
+    parsed = entry.removesuffix("\0").split("\t", 1)
+    parts = Path(relative).parts
+    symlinked = any(
+        root.joinpath(*parts[:index]).is_symlink()
+        for root in (primary, candidate)
+        for index in range(1, len(parts) + 1)
+    )
+    if (
+        symlinked
+        or not (primary / relative).resolve().is_relative_to(primary.resolve())
+        or len(parsed) != 2
+        or parsed[1] != relative
+        or not parsed[0].startswith(expected_prefixes)
+        or not (primary / relative).is_file()
+        or (primary / relative).is_symlink()
+        or not (candidate / relative).is_file()
+        or (candidate / relative).is_symlink()
+        or bool((candidate / relative).stat().st_mode & 0o111)
+        != parsed[0].startswith("100755 blob ")
+        or not (candidate / relative).resolve().is_relative_to(candidate.resolve())
+    ):
+        raise ValueError(
+            f"Changed report inventory requires complete checkout: {relative}"
+        )
+
+
+def _require_report_index_mode(
+    primary: Path, candidate: Path, base: str, relative: str
+) -> None:
+    """Require a stage-zero index entry with the same regular-file mode."""
+    tree = _git(primary, "ls-tree", "-z", base, "--", relative)
+    entries = _git(candidate, "ls-files", "--stage", "-z", "--", relative).split("\0")
+    entries = [entry for entry in entries if entry]
+    if len(entries) != 1:
+        raise ValueError(
+            f"Changed report inventory requires complete checkout: {relative}"
+        )
+    header, separator, path = entries[0].partition("\t")
+    fields = header.split()
+    if (
+        not separator
+        or path != relative
+        or len(fields) != 3
+        or fields[2] != "0"
+        or not tree.startswith(fields[0] + " blob ")
+    ):
+        raise ValueError(f"Changed report mode requires complete checkout: {relative}")
+
+
 def _primary_checkout(repository: Path, base: str, changes: list[str]) -> Path:
     """Admit a sparse overlay only when unchanged inputs are exactly the base."""
     common = Path(
@@ -126,7 +181,6 @@ def _primary_checkout(repository: Path, base: str, changes: list[str]) -> Path:
     if clean.returncode != 0:
         raise ValueError("Primary tracked checkout must be clean for an overlay")
     unsupported = (
-        "docs/report/",
         "configs/ruff.toml",
         "configs/mypy.ini",
         "makes/packages/",
@@ -138,14 +192,17 @@ def _primary_checkout(repository: Path, base: str, changes: list[str]) -> Path:
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/",
     )
     if any(
-        path == "reports/verify.py"
-        or path.startswith(unsupported)
-        or (path.startswith("reports/") and path.endswith(".md"))
-        for path in changes
+        path == "reports/verify.py" or path.startswith(unsupported) for path in changes
     ):
         raise ValueError(
             "This change needs a complete candidate checkout for report inventory validation"
         )
+    for path in changes:
+        if path.startswith("docs/report/") or (
+            path.startswith("reports/") and path != "reports/source-lock.json"
+        ):
+            _require_existing_report(primary, repository, merge_base, path)
+            _require_report_index_mode(primary, repository, merge_base, path)
     return primary
 
 
@@ -383,7 +440,7 @@ def main() -> None:
         verify_report_sources(repository)
         lint_packages(repository, set(args.package))
     print(
-        "Delivery preflight passed; run affected tests and required GitHub checks separately."
+        "Delivery preflight passed; run affected tests, scientific accounts/routes, and required GitHub checks separately."
     )
 
 

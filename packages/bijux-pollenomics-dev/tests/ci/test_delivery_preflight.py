@@ -178,3 +178,255 @@ def test_ignored_worktree_uses_scoped_path(tmp_path: Path) -> None:
         ),
     ):
         assert delivery_preflight._ignored_checkout(repository)
+
+
+def test_existing_report_overlay_allows_content_only_and_refuses_inventory_changes(
+    tmp_path: Path,
+) -> None:
+    """A sparse overlay cannot invent, drop, or replace a report path."""
+    import subprocess
+
+    primary = tmp_path / "primary"
+    candidate = tmp_path / "candidate"
+    primary.mkdir()
+    candidate.mkdir()
+    subprocess.run(["git", "init", "-q", str(primary)], check=True)
+    report = Path("reports/science/example/README.md")
+    (primary / report).parent.mkdir(parents=True)
+    (primary / report).write_text("Original\n")
+    subprocess.run(["git", "-C", str(primary), "add", str(report)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(primary),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "test report",
+        ],
+        check=True,
+    )
+    base = subprocess.check_output(
+        ["git", "-C", str(primary), "rev-parse", "HEAD"], text=True
+    ).strip()
+    (candidate / report).parent.mkdir(parents=True)
+    (candidate / report).write_text("Changed\n")
+    delivery_preflight._require_existing_report(
+        primary, candidate, base, report.as_posix()
+    )
+    (candidate / report).chmod(0o755)
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            primary, candidate, base, report.as_posix()
+        )
+    (candidate / report).chmod(0o644)
+    (candidate / report).unlink()
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            primary, candidate, base, report.as_posix()
+        )
+    new = Path("reports/science/example/added.md")
+    (candidate / new).write_text("Added\n")
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            primary, candidate, base, new.as_posix()
+        )
+    (candidate / report).symlink_to(candidate / new)
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            primary, candidate, base, report.as_posix()
+        )
+
+
+def test_report_overlay_refuses_symlinked_parent(tmp_path: Path) -> None:
+    """A report under a linked directory is not a confined ordinary path."""
+    import subprocess
+
+    primary = tmp_path / "primary"
+    candidate = tmp_path / "candidate"
+    primary.mkdir()
+    candidate.mkdir()
+    subprocess.run(["git", "init", "-q", str(primary)], check=True)
+    report = Path("reports/science/example/README.md")
+    (primary / report).parent.mkdir(parents=True)
+    (primary / report).write_text("Original\n")
+    subprocess.run(["git", "-C", str(primary), "add", str(report)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(primary),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "test report",
+        ],
+        check=True,
+    )
+    base = subprocess.check_output(
+        ["git", "-C", str(primary), "rev-parse", "HEAD"], text=True
+    ).strip()
+    actual = candidate / "actual"
+    actual.mkdir()
+    (actual / "README.md").write_text("Changed\n")
+    (candidate / "reports/science").mkdir(parents=True)
+    (candidate / "reports/science/example").symlink_to(actual, target_is_directory=True)
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            primary, candidate, base, report.as_posix()
+        )
+
+
+def test_real_report_overlay_rejects_changed_source_lock_inventory(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """A changed report does not excuse dropping it from the locked inventory."""
+    import json
+    import subprocess
+
+    root = Path(__file__).resolve().parents[4]
+    primary = Path(
+        subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(root),
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ],
+            text=True,
+        ).strip()
+    ).parent
+    relative = "reports/science/pollen-reconstruction/bokesjon-pilot/README.md"
+    report = tmp_path / relative
+    report.parent.mkdir(parents=True)
+    report.write_bytes((primary / relative).read_bytes() + b"\n")
+    lock = json.loads((primary / "reports/source-lock.json").read_bytes())
+    lock["reports"].remove(relative)
+    lock_path = tmp_path / "reports/source-lock.json"
+    lock_path.write_text(json.dumps(lock))
+    with pytest.raises(subprocess.CalledProcessError):
+        delivery_preflight.verify_sparse_overlay(
+            tmp_path, primary, [relative, "reports/source-lock.json"]
+        )
+    assert "Research report inventory changed" in capfd.readouterr().err
+
+
+def test_renamed_and_copied_report_destinations_are_refused(tmp_path: Path) -> None:
+    """Git rename detection cannot hide a new inventory destination."""
+    import subprocess
+
+    repository = tmp_path / "repo"
+    repository.mkdir()
+    subprocess.run(["git", "init", "-q", str(repository)], check=True)
+    old = Path("reports/science/example/original.md")
+    new = Path("reports/science/example/renamed.md")
+    (repository / old).parent.mkdir(parents=True)
+    (repository / old).write_text("Original\n")
+    subprocess.run(["git", "-C", str(repository), "add", str(old)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repository),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "test report",
+        ],
+        check=True,
+    )
+    base = subprocess.check_output(
+        ["git", "-C", str(repository), "rev-parse", "HEAD"], text=True
+    ).strip()
+    subprocess.run(["git", "-C", str(repository), "mv", str(old), str(new)], check=True)
+    renamed = delivery_preflight._changes(repository, "HEAD")
+    assert new.as_posix() in renamed
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            repository, repository, base, new.as_posix()
+        )
+    subprocess.run(
+        ["git", "-C", str(repository), "reset", "-q", "HEAD", "--", str(old), str(new)],
+        check=True,
+    )
+    (repository / old).write_text("Original\n")
+    copied = delivery_preflight._changes(repository, "HEAD")
+    assert new.as_posix() in copied
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._require_existing_report(
+            repository, repository, base, new.as_posix()
+        )
+
+
+def test_sparse_overlay_refuses_non_markdown_report_inventory_changes(
+    tmp_path: Path,
+) -> None:
+    """Tracked report assets cannot be added or removed through the sparse overlay."""
+    import subprocess
+
+    primary = tmp_path / "primary"
+    candidate = tmp_path / "candidate"
+    primary.mkdir()
+    subprocess.run(["git", "init", "-q", str(primary)], check=True)
+    old = Path("reports/science/example/data.csv")
+    new = Path("reports/science/example/copy.csv")
+    (primary / old).parent.mkdir(parents=True)
+    (primary / old).write_text("value\n1\n")
+    subprocess.run(["git", "-C", str(primary), "add", str(old)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(primary),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "test asset",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(primary),
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            str(candidate),
+            "HEAD",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(candidate), "update-index", "--chmod=+x", str(old)],
+        check=True,
+    )
+    with pytest.raises(ValueError, match="report mode"):
+        delivery_preflight._primary_checkout(candidate, "HEAD", [old.as_posix()])
+    subprocess.run(
+        ["git", "-C", str(candidate), "update-index", "--chmod=-x", str(old)],
+        check=True,
+    )
+    (candidate / new).write_text("value\n1\n")
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._primary_checkout(candidate, "HEAD", [new.as_posix()])
+    (candidate / old).unlink()
+    with pytest.raises(ValueError, match="report inventory"):
+        delivery_preflight._primary_checkout(candidate, "HEAD", [old.as_posix()])

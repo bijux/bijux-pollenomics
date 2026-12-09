@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#890](https://github.com/bijux/bijux-pollenomics/pull/890) — report content preflight overlays
+
+Validate existing report content edits in sparse delivery worktrees while guarding inventory changes.
+
 ### [#889](https://github.com/bijux/bijux-pollenomics/pull/889) — delivery preflight parity
 
 Check candidate source locks, report ownership, changelog links and affected lint before delivery.
