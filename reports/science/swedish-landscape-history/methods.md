@@ -727,33 +727,6 @@ Reproduce the values and source-cell identities from a complete repository check
 python -m bijux_pollenomics_dev.landscape_history.landclim.cereal_share .
 ```
 
-<!-- scientific-verification-and-limits:begin -->
-## Scientific verification and limits
-
-**Supported claim.** Source-bound Swedish-centre published REVEALS means are summarized in four, five and six latitude bands with fixed recent and changing-support views.
-
-**Unsupported claim.** New raw-pollen or local LOVE reconstruction, national land-area census, measured vegetation accuracy, causal agricultural interpretation or quantitative Estonia reproduction.
-
-**Actual verification performed.** The original 2,250 summaries and 650 native-row verification are retained. This presentation revision checks saved means and extrema, missing-window geometry, complete range scales, 30 focused tests and rendered exports; it does not rerun the pollen model.
-
-**Remaining input or review.** Grid-centre support, coarse/mixed-life-form taxonomy and source age windows restrict interpretation; joint covariance and independent matched vegetation observations are unavailable. Resolver: Qualified Swedish palaeoecology, taxonomy, chronology and reference-data reviewers. Reopen when: A reviewed same-estimand physical source and matched independent observation packet supports a stronger claim.
-
-**Cause category.** assumption|comparability|data|qualified review
-
-**Consequence.** Retain the 64–67°N common-cohort gap, all source refusals, changing-support qualifications and unpooled source SEs.
-
-**Precise next acceptance route.** Review the operational groups and geographical support, admit compatible independent reference observations, then freeze a separate accuracy protocol before evaluation.
-
-**Negative or refused result.** 82 no-data cell/windows and one zero-mass composition excluded; eight recent five-band common-cohort summaries remain missing.
-
-**Matched denominator.** 26 grids × 25 windows = 650 cell/windows; 567 valid; 2,250 layout/policy/weighting rows; five-band recent fixed support has 21 grids with 32 defined and 8 missing band/windows.
-
-Retained evidence: [reports/science/swedish-landscape-history/result.json](result.json), [reports/science/swedish-landscape-history/trajectories.csv](trajectories.csv), [reports/science/swedish-landscape-history/independent-check.json](independent-check.json).
-
-This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
-
-<!-- scientific-verification-and-limits:end -->
-
 ## Opposing changes within latitude bands
 
 Each pair gives the area-weighted positive change and magnitude of negative change in percentage points of modeled total cover. Their difference is the signed band change. All seven consecutive transitions use the same eight-window cohort and full grid-cell areas at both dates. The empty 64–67°N band has no common cohort. Within each transition, summing the smaller magnitude across groups recovers cancellation between within-cell and band-mean turnover.
@@ -794,3 +767,30 @@ Reproduce using the public-input reader; JSON includes source and executed calcu
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
   python -m bijux_pollenomics_dev.landscape_history.landclim.directional_change --repository .
 ```
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** Source-bound Swedish-centre published REVEALS means are summarized in four, five and six latitude bands with fixed recent and changing-support views.
+
+**Unsupported claim.** New raw-pollen or local LOVE reconstruction, national land-area census, measured vegetation accuracy, causal agricultural interpretation or quantitative Estonia reproduction.
+
+**Actual verification performed.** The original 2,250 summaries and 650 native-row verification are retained. This presentation revision checks saved means and extrema, missing-window geometry, complete range scales, 30 focused tests and rendered exports; it does not rerun the pollen model.
+
+**Remaining input or review.** Grid-centre support, coarse/mixed-life-form taxonomy and source age windows restrict interpretation; joint covariance and independent matched vegetation observations are unavailable. Resolver: Qualified Swedish palaeoecology, taxonomy, chronology and reference-data reviewers. Reopen when: A reviewed same-estimand physical source and matched independent observation packet supports a stronger claim.
+
+**Cause category.** assumption|comparability|data|qualified review
+
+**Consequence.** Retain the 64–67°N common-cohort gap, all source refusals, changing-support qualifications and unpooled source SEs.
+
+**Precise next acceptance route.** Review the operational groups and geographical support, admit compatible independent reference observations, then freeze a separate accuracy protocol before evaluation.
+
+**Negative or refused result.** 82 no-data cell/windows and one zero-mass composition excluded; eight recent five-band common-cohort summaries remain missing.
+
+**Matched denominator.** 26 grids × 25 windows = 650 cell/windows; 567 valid; 2,250 layout/policy/weighting rows; five-band recent fixed support has 21 grids with 32 defined and 8 missing band/windows.
+
+Retained evidence: [reports/science/swedish-landscape-history/result.json](result.json), [reports/science/swedish-landscape-history/trajectories.csv](trajectories.csv), [reports/science/swedish-landscape-history/independent-check.json](independent-check.json).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

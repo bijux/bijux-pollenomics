@@ -1,0 +1,14 @@
+"scenario","measure","value"
+"baseline","reference_entries",420
+"baseline","masked_mean_cells",70
+"baseline","finite_mean_cells",30
+"baseline","negative_mean_cells",16
+"baseline","above_one_mean_cells",6
+"zero_local_counts","nonfinite_admitted_mean_cells",30
+"loveoptim","first_terrestrial_ring",7
+"summaries","lover_partial_mean",0.2
+"summaries","lover_partial_q10",0.2
+"summaries","lover_partial_q90",0.2
+"summaries","lover_partial_sd",NA
+"summaries","loveoptim_partial_mean",NA
+"summaries","loveoptim_partial_q10",0.2
