@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#891](https://github.com/bijux/bijux-pollenomics/pull/891) — Krageholm cereal overlap bounds
+
+Report conditional cereal-category overlap bounds while retaining unknown omitted counts.
+
 ### [#890](https://github.com/bijux/bijux-pollenomics/pull/890) — report content preflight overlays
 
 Validate existing report content edits in sparse delivery worktrees while guarding inventory changes.

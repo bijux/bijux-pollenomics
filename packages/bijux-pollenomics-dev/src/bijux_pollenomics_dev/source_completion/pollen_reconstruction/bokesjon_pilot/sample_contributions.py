@@ -213,6 +213,17 @@ def read_contributions(repository: Path) -> dict[str, Any]:
     }
 
 
+def _cereal_union_bounds(
+    first: int | None, second: int | None
+) -> dict[str, int | None]:
+    """Bound the conditional union without treating unreported cells as zero."""
+    known = [count for count in (first, second) if count is not None]
+    return {
+        "lower": max(known) if known else None,
+        "upper": sum(known) if len(known) == 2 else None,
+    }
+
+
 def read_sedge_review(repository: Path) -> dict[str, Any]:
     """Compare source-owned sedge and family rows without a denominator rollup."""
     protocol_raw = (repository / PROTOCOL).read_bytes()
@@ -316,10 +327,29 @@ def read_sedge_review(repository: Path) -> dict[str, Any]:
                     if age["chronologyid"] == chronology
                 ),
                 **cells,
+                "cereal_union_bounds": _cereal_union_bounds(
+                    cells["cereal_undifferentiated"]["count"],
+                    cells["cereal_type"]["count"],
+                ),
             }
         )
+    bounds = [row["cereal_union_bounds"] for row in rows]
     return {
         "schema_version": "krageholm-sedge-review.v1",
+        "cereal_union_bounds": {
+            "lower": (
+                sum(bound["lower"] for bound in bounds if bound["lower"] is not None)
+                if any(bound["lower"] is not None for bound in bounds)
+                else None
+            ),
+            "upper": (
+                sum(bound["upper"] for bound in bounds if bound["upper"] is not None)
+                if all(bound["upper"] is not None for bound in bounds)
+                else None
+            ),
+        },
+        "cereal_ppe_excluded_unique_grains": None,
+        "cereal_union_condition": "Conditional on categories counting grains from a shared universe within each sample and distinct sample owners counting disjoint grains; overlap is unknown. Omitted cells have unknown counts and no finite upper bound. The source does not establish a unique-grain total, terrestrial denominator, rye split or eligible PPE mapping.",
         "source_sha256": digest,
         "protocol_sha256": PROTOCOL_SHA256,
         "dataset_id": dataset,
