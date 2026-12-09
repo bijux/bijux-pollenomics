@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
+import stat
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -27,17 +29,62 @@ CURRENT_REPORTS = {
 }
 
 
-def _verified_path(root: Path, relative: str, expected: dict[str, Any]) -> Path:
-    path = (root / relative).resolve()
-    if not path.is_relative_to(root.resolve()) or not path.is_file():
-        raise ValueError(f"Missing or escaping intake evidence: {relative}")
-    if path.stat().st_size != expected["bytes"]:
-        raise ValueError(f"Intake evidence identity changed: {relative}")
-    with path.open("rb") as stream:
-        observed = hashlib.file_digest(stream, "sha256").hexdigest()
-    if observed != expected["sha256"]:
-        raise ValueError(f"Intake evidence identity changed: {relative}")
-    return path
+def _verified_evidence(
+    root: Path,
+    root_identity: tuple[int, int],
+    relative: str,
+    expected: dict[str, Any],
+    *,
+    capture: bool = False,
+) -> bytes | None:
+    """Verify an anchored regular file; optionally return the exact hashed bytes."""
+    path = Path(relative)
+    if path.is_absolute() or not path.parts or ".." in path.parts:
+        raise ValueError("Missing or escaping intake evidence")
+    try:
+        directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as error:
+        raise ValueError("Missing or escaping intake evidence") from error
+    try:
+        root_stat = os.fstat(directory)
+        if (root_stat.st_dev, root_stat.st_ino) != root_identity:
+            raise ValueError("Missing or escaping intake evidence")
+        try:
+            for part in path.parts[:-1]:
+                child = os.open(
+                    part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory
+                )
+                os.close(directory)
+                directory = child
+            descriptor = os.open(
+                path.parts[-1],
+                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                dir_fd=directory,
+            )
+        except OSError as error:
+            raise ValueError("Missing or escaping intake evidence") from error
+        with os.fdopen(descriptor, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if (
+                not stat.S_ISREG(metadata.st_mode)
+                or metadata.st_size != expected["bytes"]
+            ):
+                raise ValueError("Intake evidence identity changed")
+            digest = hashlib.sha256()
+            chunks = []
+            size = 0
+            while chunk := stream.read(1024 * 1024):
+                size += len(chunk)
+                if size > expected["bytes"]:
+                    raise ValueError("Intake evidence identity changed")
+                digest.update(chunk)
+                if capture:
+                    chunks.append(chunk)
+            if size != expected["bytes"] or digest.hexdigest() != expected["sha256"]:
+                raise ValueError("Intake evidence identity changed")
+            return b"".join(chunks) if capture else None
+    finally:
+        os.close(directory)
 
 
 def _json_object(content: bytes, label: str) -> dict[str, Any]:
@@ -57,6 +104,8 @@ def build_intake_custody_report(
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     root = private_source_root.resolve()
+    root_stat = root.stat()
+    root_identity = (root_stat.st_dev, root_stat.st_ino)
     custody_path = root / "source-intakes/custody.json"
     custody_bytes = custody_path.read_bytes()
     custody = _json_object(custody_bytes, str(custody_path))
@@ -80,12 +129,15 @@ def build_intake_custody_report(
     rows = []
     for record in sorted(receipt_specs, key=lambda row: row["intake_id"]):
         ident = record["intake_id"]
-        receipt = _json_object(
-            _verified_path(
-                root / "source-intakes/receipts", record["path"], record
-            ).read_bytes(),
-            ident,
+        receipt_bytes = _verified_evidence(
+            root,
+            root_identity,
+            f"source-intakes/receipts/{record['path']}",
+            record,
+            capture=True,
         )
+        assert receipt_bytes is not None
+        receipt = _json_object(receipt_bytes, ident)
         if receipt.get("intake_id") != ident:
             raise ValueError(f"Receipt identity changed: {ident}")
         first_error = next(validator.iter_errors(receipt), None)
@@ -121,7 +173,7 @@ def build_intake_custody_report(
                 or delivery.get("byte_size") != archive["bytes"]
             ):
                 raise ValueError(f"Archive and receipt disagree: {ident}")
-            _verified_path(root, archive["relative_path"], archive)
+            _verified_evidence(root, root_identity, archive["relative_path"], archive)
             observed_archive = {
                 "relative_private_path": archive["relative_path"],
                 "bytes": archive["bytes"],

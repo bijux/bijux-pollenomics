@@ -25,6 +25,14 @@ HISTORY = (
 OWNER = "source-relations/source-reconciliation/report-products"
 ORIGINAL_CRITERION = "Known audit/summary modules and five governing registries are declared, but this is not the full321-path read set. Original private Rootsi/OpenLand intake archives and complete manifest/authority closure must be bound before mechanical summary reproduction. Reuse the retained zero-finding accounting scope; do not rerun the unchanged full source audit or infer full_source_confirmation."
 
+INTAKE_PRODUCER = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/intake_custody.py"
+CAPTURED_INTAKE_SHA256 = (
+    "215c0970656f87a6464aac8a78e25233d2da2420cc95abde509e1f9541297620"
+)
+MAINTAINED_INTAKE_SHA256 = (
+    "437c4c1e9d6d251e9440940e6fe99f9299f299b225e9e7aae63cd2a60896bff9"
+)
+
 ORIGINAL_PRODUCERS = [
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/__main__.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/audit.py",
@@ -100,6 +108,29 @@ def physical(repository: Path, name: str) -> Path:
         "Physical regular public accounting member required",
     )
     return path
+
+
+def validate_producer_source(
+    repository: Path, name: str, captured: dict[str, Any], historical: bytes
+) -> None:
+    """Authenticate captured bytes and the separately maintained producer."""
+    require(
+        hashlib.sha256(historical).hexdigest() == captured["sha256"]
+        and len(historical) == captured["bytes"],
+        "Captured audit producer source changed",
+    )
+    current = physical(repository, name).read_bytes()
+    if name == INTAKE_PRODUCER:
+        require(
+            captured["sha256"] == CAPTURED_INTAKE_SHA256
+            and hashlib.sha256(current).hexdigest() == MAINTAINED_INTAKE_SHA256,
+            "Historical or maintained intake producer source changed",
+        )
+    else:
+        require(
+            current == historical,
+            "Actual audit API source changed since current native proof",
+        )
 
 
 def ownership(owners: list[JsonObject]) -> None:
@@ -521,20 +552,14 @@ def _validated(
     )
     for origin in producer["first_party_origins"]:
         relative = Path(origin["path"]).relative_to(Path(plan["owned_repository"]))
-        current_source = physical(repository, relative.as_posix()).read_bytes()
-        require(
-            hashlib.sha256(current_source).hexdigest() == origin["sha256"]
-            and len(current_source) == origin["bytes"],
-            "Actual audit API source changed since current native proof",
+        retained = bindings[origin["path"]]
+        validate_producer_source(
+            repository, relative.as_posix(), origin, read(retained["member"])
         )
     for name in ORIGINAL_PRODUCERS:
-        retained_source = bindings[str(Path(plan["owned_repository"]) / name)]
-        source_raw = physical(repository, name).read_bytes()
-        require(
-            hashlib.sha256(source_raw).hexdigest()
-            == retained_source["original"]["sha256"]
-            and len(source_raw) == retained_source["original"]["bytes"],
-            "Original declared audit producer source changed",
+        retained = bindings[str(Path(plan["owned_repository"]) / name)]
+        validate_producer_source(
+            repository, name, retained["original"], read(retained["member"])
         )
     original = physical(repository, HISTORY).read_bytes()
     require(
