@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### Unreleased — Swedish modeled cover turnover
+
+Compare within-cell and band-mean modeled cover changes on the fixed recent cohort.
+
 ### [#869](https://github.com/bijux/bijux-pollenomics/pull/869) — Bökesjön dating control review
 
 Expose native dating observations, duplicate depths and reported radiocarbon age inversions in the source-audit reader.
