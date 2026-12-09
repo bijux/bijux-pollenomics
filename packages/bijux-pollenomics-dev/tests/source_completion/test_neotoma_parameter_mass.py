@@ -128,3 +128,27 @@ def test_coverage_binds_later_prepared_source(
         cast(list[dict[str, object]], report["inputs"])[-1]["sha256"]
         == hashlib.sha256(original).hexdigest()
     )
+
+
+def test_landclim_publishers_retain_shared_identity_import(tmp_path: Path) -> None:
+    import hashlib
+
+    from bijux_pollenomics_dev.source_completion import (
+        landclim_parameter_binding,
+        landclim_parameter_correspondence,
+        landclim_taxonomy_mass,
+    )
+
+    source = tmp_path / "input.txt"
+    source.write_bytes(b"source")
+    expected = {
+        "path": "input.txt",
+        "bytes": 6,
+        "sha256": hashlib.sha256(b"source").hexdigest(),
+    }
+    for owner in (
+        landclim_parameter_binding,
+        landclim_parameter_correspondence,
+        landclim_taxonomy_mass,
+    ):
+        assert owner._identity(source, tmp_path) == expected

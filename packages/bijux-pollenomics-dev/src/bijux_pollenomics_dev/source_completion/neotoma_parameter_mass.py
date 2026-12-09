@@ -20,6 +20,16 @@ POLLEN = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
 DATASETS = ("19913", "53995", "54001")
 
 
+def _identity(path: Path, repository: Path) -> dict[str, object]:
+    """Retain the existing identity helper used by other report producers."""
+    content = path.read_bytes()
+    return {
+        "path": path.relative_to(repository).as_posix(),
+        "bytes": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+    }
+
+
 def _csv_text(rows: list[dict[str, object]]) -> str:
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
