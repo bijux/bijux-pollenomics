@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#902](https://github.com/bijux/bijux-pollenomics/pull/902) — European nominal pollen profiles
+
+Compare separate European source profiles on the retained Bökesjön two-taxon panel.
+
 ### [#901](https://github.com/bijux/bijux-pollenomics/pull/901) — Bökesjön sample weighting
 
 Compare pooled and equal-sample regional estimates for the declared two-taxon panel.
