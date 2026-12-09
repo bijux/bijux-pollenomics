@@ -1,12 +1,14 @@
 """Fixed-support modeled-cover turnover and cancellation."""
 
 import csv
+import hashlib
 import io
 import math
 import unittest
 from zipfile import ZipFile
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from bijux_pollenomics_dev.landscape_history.landclim.classification import GROUPS, TAXA
 from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
@@ -51,6 +53,54 @@ class TurnoverTests(unittest.TestCase):
                 self.assertGreaterEqual(
                     row["within_cell_pp"] + 1e-12, row["band_mean_pp"]
                 )
+
+    def test_runtime_location_can_be_outside_the_repository_source_tree(self):
+        from bijux_pollenomics_dev.landscape_history.landclim import turnover
+
+        external = Path.cwd() / "artifacts/turnover-external-runtime/turnover.py"
+        external.parent.mkdir(parents=True, exist_ok=True)
+        external.write_bytes(Path(turnover.__file__).read_bytes())
+        with patch.object(turnover, "__file__", str(external)):
+            pins = turnover.calculation_pins(Path.cwd())
+        self.assertEqual(
+            pins[
+                "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/turnover.py"
+            ],
+            hashlib.sha256(external.read_bytes()).hexdigest(),
+        )
+        self.assertIn(
+            "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/contracts.py",
+            pins,
+        )
+
+    def test_runtime_source_must_match_requested_repository(self):
+        from bijux_pollenomics_dev.landscape_history.landclim import turnover
+
+        external = Path.cwd() / "artifacts/turnover-external-runtime/other-turnover.py"
+        external.parent.mkdir(parents=True, exist_ok=True)
+        external.write_bytes(
+            Path(turnover.__file__).read_bytes() + b"\n# different runtime\n"
+        )
+        with patch.object(turnover, "__file__", str(external)):
+            with self.assertRaisesRegex(ValueError, "runtime source differs"):
+                turnover.calculation_pins(Path.cwd())
+
+    def test_repository_source_must_match_the_executed_runtime(self):
+        from bijux_pollenomics_dev.landscape_history.landclim import turnover
+
+        actual = Path.cwd()
+        candidate = actual / "artifacts/turnover-external-runtime/other-repository"
+        for name in turnover.calculation_pins(actual):
+            target = candidate / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((actual / name).read_bytes())
+        changed = (
+            candidate
+            / "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/contracts.py"
+        )
+        changed.write_bytes(changed.read_bytes() + b"\n# altered checkout\n")
+        with self.assertRaisesRegex(ValueError, "runtime source differs.*contracts.py"):
+            turnover.calculation_pins(candidate)
 
     def test_published_taxon_members_recompute_both_measures(self):
         root = Path.cwd()

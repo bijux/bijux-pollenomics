@@ -41,6 +41,9 @@ python -m bijux_pollenomics_dev.landscape_history.landclim.turnover --repository
 
 The producer reconciles all selected cell/window records, native estimates,
 standard errors and quality against the published archive before computing.
+The recorded calculation hashes identify selected imported source files, which
+must match the requested checkout; they do not identify every transitive runtime
+dependency.
 The four supported bands were also independently recomputed from the released
 TW1 and TW2 CSV taxon members and the same fixed cohort. The calculation does
 not recreate the historical pollen-model execution or its input selection.

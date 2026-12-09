@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from math import fsum
+import hashlib
+from pathlib import Path
 
 from .aggregation import band_index, cell_area_km2
 from .classification import GROUPS, classify_means
@@ -77,12 +79,40 @@ def summarize_turnover(
     return rows
 
 
+def calculation_pins(repository: Path) -> dict[str, str]:
+    """Bind selected executed source bytes to the requested checkout."""
+    from bijux_pollenomics.reporting.modeled_context import contracts, metric_families
+    from . import aggregation, classification, inputs, source_correspondence
+
+    prefix = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim"
+    sources = {f"{prefix}/turnover.py": Path(__file__)}
+    for module in (aggregation, classification, inputs, source_correspondence):
+        if module.__file__ is None:
+            raise ValueError("Runtime source has no file identity")
+        sources[f"{prefix}/{module.__name__.rsplit('.', 1)[-1]}.py"] = Path(
+            module.__file__
+        )
+    for module in (contracts, metric_families, *source_correspondence.SOURCE_MODULES):
+        if module.__file__ is None:
+            raise ValueError("Runtime source has no file identity")
+        sources[
+            f"packages/bijux-pollenomics/src/{module.__name__.replace('.', '/')}.py"
+        ] = Path(module.__file__)
+    result = {}
+    for name, runtime in sources.items():
+        digest = hashlib.sha256(runtime.read_bytes()).hexdigest()
+        if hashlib.sha256((repository / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(
+                f"runtime source differs from requested repository: {name}"
+            )
+        result[name] = digest
+    return result
+
+
 def main() -> None:
     """Reconcile the release, then print the fixed-cohort comparison as JSON."""
     import argparse
-    import hashlib
     import json
-    from pathlib import Path
 
     from .inputs import SOURCE_PATHS, load_cells
     from .source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
@@ -91,22 +121,7 @@ def main() -> None:
     parser.add_argument("--repository", type=Path, required=True)
     args = parser.parse_args()
     root = args.repository.resolve()
-    own = Path(__file__).parent
-    calculation_paths = tuple(
-        own / name
-        for name in (
-            "turnover.py",
-            "aggregation.py",
-            "classification.py",
-            "inputs.py",
-            "source_correspondence.py",
-        )
-    )
-    paths = (
-        *SOURCE_PATHS,
-        PREDECESSOR_RECEIPT,
-        *(str(path.relative_to(root)) for path in calculation_paths),
-    )
+    paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
 
     def pins():
         return {
@@ -115,16 +130,18 @@ def main() -> None:
         }
 
     before = pins()
+    calculation_before = calculation_pins(root)
     cells = load_cells(root)
     reconcile_published_cells(root, cells)
     rows = summarize_turnover(cells, WINDOWS[1], WINDOWS[0])
-    if pins() != before:
+    if pins() != before or calculation_pins(root) != calculation_before:
         raise ValueError("Source bytes changed during execution")
     print(
         json.dumps(
             {
                 "source": "10.1594/PANGAEA.937075",
                 "source_sha256": before,
+                "calculation_sha256": calculation_before,
                 "older_bp": WINDOWS[1],
                 "younger_bp": WINDOWS[0],
                 "groups": GROUPS,
