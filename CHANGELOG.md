@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### Unreleased — Receipt-selected science replay
+### [#864](https://github.com/bijux/bijux-pollenomics/pull/864) — Receipt-selected science replay
 
 Run the paired rational replay for classified scientific changes at the candidate revision, and refuse incomplete change or execution receipts.
 
