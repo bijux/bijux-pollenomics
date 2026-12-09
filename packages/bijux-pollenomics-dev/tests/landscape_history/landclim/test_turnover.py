@@ -1,34 +1,38 @@
 """Fixed-support modeled-cover turnover and cancellation."""
 
 import csv
+from dataclasses import replace
 import hashlib
 import io
 import math
-import unittest
-from zipfile import ZipFile
-from dataclasses import replace
 from pathlib import Path
+import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from bijux_pollenomics_dev.landscape_history.landclim.classification import GROUPS, TAXA
 from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
-    CellWindow,
     WINDOWS,
+    CellWindow,
     load_cells,
 )
 from bijux_pollenomics_dev.landscape_history.landclim.turnover import summarize_turnover
 
 
-def cell(grid, latitude, window, first, second):
+def cell(
+    grid: str, latitude: float, window: tuple[int, int], first: float, second: float
+) -> CellWindow:
     values = dict.fromkeys(TAXA, 0.0)
     values["Pinus"] = first
     values["Betula"] = second
     values["AL"] = values["OL"] = 0.0
-    return CellWindow(grid, 15.5, latitude, *window, "high", values, {}, "eligible", "")
+    return CellWindow(
+        grid, 15.5, latitude, window[0], window[1], "high", values, {}, "eligible", ""
+    )
 
 
 class TurnoverTests(unittest.TestCase):
-    def test_opposite_changes_survive_cell_averaging_and_reverse(self):
+    def test_opposite_changes_survive_cell_averaging_and_reverse(self) -> None:
         cells = tuple(
             cell(grid, 59.5, window, *(old if window != WINDOWS[0] else new))
             for grid, old, new in [("a", (100, 0), (0, 100)), ("b", (0, 100), (100, 0))]
@@ -43,7 +47,7 @@ class TurnoverTests(unittest.TestCase):
         self.assertIsNone(missing["within_cell_pp"])
         self.assertEqual(missing["reason"], "no_common_valid_cohort")
 
-    def test_actual_source_and_fixed_cohort(self):
+    def test_actual_source_and_fixed_cohort(self) -> None:
         rows = summarize_turnover(load_cells(Path.cwd()), WINDOWS[1], WINDOWS[0])
         self.assertEqual([row["count"] for row in rows], [8, 5, 4, 0, 4])
         self.assertAlmostEqual(rows[1]["within_cell_pp"], 14.8377, places=4)
@@ -54,7 +58,7 @@ class TurnoverTests(unittest.TestCase):
                     row["within_cell_pp"] + 1e-12, row["band_mean_pp"]
                 )
 
-    def test_runtime_location_can_be_outside_the_repository_source_tree(self):
+    def test_runtime_location_can_be_outside_the_repository_source_tree(self) -> None:
         from bijux_pollenomics_dev.landscape_history.landclim import turnover
 
         external = Path.cwd() / "artifacts/turnover-external-runtime/turnover.py"
@@ -73,7 +77,7 @@ class TurnoverTests(unittest.TestCase):
             pins,
         )
 
-    def test_runtime_source_must_match_requested_repository(self):
+    def test_runtime_source_must_match_requested_repository(self) -> None:
         from bijux_pollenomics_dev.landscape_history.landclim import turnover
 
         external = Path.cwd() / "artifacts/turnover-external-runtime/other-turnover.py"
@@ -81,11 +85,13 @@ class TurnoverTests(unittest.TestCase):
         external.write_bytes(
             Path(turnover.__file__).read_bytes() + b"\n# different runtime\n"
         )
-        with patch.object(turnover, "__file__", str(external)):
-            with self.assertRaisesRegex(ValueError, "runtime source differs"):
-                turnover.calculation_pins(Path.cwd())
+        with (
+            patch.object(turnover, "__file__", str(external)),
+            self.assertRaisesRegex(ValueError, "runtime source differs"),
+        ):
+            turnover.calculation_pins(Path.cwd())
 
-    def test_repository_source_must_match_the_executed_runtime(self):
+    def test_repository_source_must_match_the_executed_runtime(self) -> None:
         from bijux_pollenomics_dev.landscape_history.landclim import turnover
 
         actual = Path.cwd()
@@ -102,7 +108,7 @@ class TurnoverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "runtime source differs.*contracts.py"):
             turnover.calculation_pins(candidate)
 
-    def test_published_taxon_members_recompute_both_measures(self):
+    def test_published_taxon_members_recompute_both_measures(self) -> None:
         root = Path.cwd()
         bands = summarize_turnover(load_cells(root), WINDOWS[1], WINDOWS[0])
         archive = root / "data/landclim/raw/landclim_ii_reveals_results.zip"
@@ -133,16 +139,22 @@ class TurnoverTests(unittest.TestCase):
                 for grid in ids
             ]
             within = sum(
-                weight * sum(map(abs, row)) / 2 for weight, row in zip(weights, deltas)
+                weight * sum(map(abs, row)) / 2
+                for weight, row in zip(weights, deltas, strict=True)
             ) / sum(weights)
             between = sum(
-                abs(sum(weight * row[i] for weight, row in zip(weights, deltas)))
+                abs(
+                    sum(
+                        weight * row[i]
+                        for weight, row in zip(weights, deltas, strict=True)
+                    )
+                )
                 for i in range(len(GROUPS))
             ) / (2 * sum(weights))
             self.assertAlmostEqual(within, band["within_cell_pp"], places=10)
             self.assertAlmostEqual(between, band["band_mean_pp"], places=10)
 
-    def test_ineligible_cell_cannot_enter_fixed_cohort(self):
+    def test_ineligible_cell_cannot_enter_fixed_cohort(self) -> None:
         cells = tuple(cell("a", 59.5, w, 50, 50) for w in WINDOWS[:8])
         cells = cells[:-1] + (replace(cells[-1], status="no_data"),)
         self.assertEqual(

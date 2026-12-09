@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from math import fsum
 import hashlib
+from math import fsum
 from pathlib import Path
+from typing import Any, cast
 
 from .aggregation import band_index, cell_area_km2
 from .classification import GROUPS, classify_means
@@ -13,7 +14,7 @@ from .inputs import WINDOWS, CellWindow
 
 def summarize_turnover(
     cells: tuple[CellWindow, ...], first: tuple[int, int], second: tuple[int, int]
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Compare the two changes on the same eight-window, full-cell cohort."""
     if first not in WINDOWS[:8] or second not in WINDOWS[:8] or first == second:
         raise ValueError("Two distinct recent source windows are required")
@@ -40,7 +41,12 @@ def summarize_turnover(
         for grid in selected:
             before = classify_means(lookup[grid, first].estimates)
             after = classify_means(lookup[grid, second].estimates)
-            vectors.append([float(after[key]) - float(before[key]) for key in GROUPS])
+            vectors.append(
+                [
+                    float(cast(float, after[key])) - float(cast(float, before[key]))
+                    for key in GROUPS
+                ]
+            )
             weights.append(cell_area_km2(centers[grid][1]))
         total = fsum(weights)
         within = (
@@ -82,6 +88,7 @@ def summarize_turnover(
 def calculation_pins(repository: Path) -> dict[str, str]:
     """Bind selected executed source bytes to the requested checkout."""
     from bijux_pollenomics.reporting.modeled_context import contracts, metric_families
+
     from . import aggregation, classification, inputs, source_correspondence
 
     prefix = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim"
@@ -123,7 +130,7 @@ def main() -> None:
     root = args.repository.resolve()
     paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
 
-    def pins():
+    def pins() -> dict[str, str]:
         return {
             str(path): hashlib.sha256((root / path).read_bytes()).hexdigest()
             for path in paths
