@@ -333,7 +333,71 @@ def lint_changed(repository: Path, packages: set[str], changes: list[str]) -> No
 def lint_dependent_developer(
     repository: Path, primary: Path, changes: list[str]
 ) -> None:
-    """Type-check unchanged developer consumers against changed engine sources."""
+    """Type-check developer consumers against changed developer or engine sources."""
+    developer_changes = any(
+        item.startswith("packages/bijux-pollenomics-dev/src/") and item.endswith(".py")
+        for item in changes
+    )
+    if developer_changes:
+        if any(
+            item.startswith(
+                (
+                    "packages/bijux-pollenomics-lra/src/",
+                    "packages/bijux-pollenomics/src/",
+                )
+            )
+            for item in changes
+        ):
+            raise ValueError(
+                "Combined product and developer source changes require full candidate type checks"
+            )
+        tracked = _git(
+            repository,
+            "ls-files",
+            "-z",
+            "--",
+            "packages/bijux-pollenomics-dev/src",
+            "packages/bijux-pollenomics-dev/tests",
+        ).split("\0")
+        if not any(tracked) or any(
+            not (repository / item).is_file() for item in tracked if item
+        ):
+            raise ValueError(
+                "Complete candidate developer source and tests are required for dependent type checks"
+            )
+        env = dict(os.environ)
+        env["MYPYPATH"] = os.pathsep.join(
+            str(path)
+            for path in (
+                repository / "packages/bijux-pollenomics-dev/src",
+                primary / "packages/bijux-pollenomics/src",
+                primary / "packages/bijux-pollenomics-lra/src",
+            )
+        )
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "mypy",
+                "--strict",
+                "--config-file",
+                str(primary / "configs/mypy.ini"),
+                "--cache-dir",
+                os.devnull,
+                str(
+                    repository
+                    / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev"
+                ),
+                str(repository / "packages/bijux-pollenomics-dev/tests"),
+            ],
+            cwd=repository,
+            env=env,
+            check=True,
+        )
+        print(
+            "Developer source and tests type-checked against candidate developer source"
+        )
+        return
     if not any(
         item.startswith("packages/bijux-pollenomics-lra/src/") for item in changes
     ):
