@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="350" viewBox="0 0 760 350" role="img" aria-labelledby="title desc">
+<title id="title">Latitude boundary sensitivity of modeled cover cancellation</title>
+<desc id="desc">Within-minus-between change is 7.0566 percentage points for a minus 0.5 degree shift and 8.0864 for all other shifts. The original band is 58 to 61 degrees north.</desc>
+<rect width="760" height="350" fill="white"/>
+<g fill="#172b3a" font-family="sans-serif"><text x="35" y="28" font-size="19" font-weight="bold">Latitude boundary sensitivity</text><text x="35" y="49" font-size="13">Within-cell minus band-mean change (percentage points)</text><path d="M120 72 V280 H735" stroke="#6a7982" fill="none"/>
+<text x="35" y="97" font-size="14">-0.50°</text>
+<rect x="120" y="80" width="388.11" height="25" fill="#1b7181"/>
+<text x="518.11" y="98" font-size="14">7.0566 pp · 6 cells</text>
+<text x="35" y="139" font-size="14">-0.25°</text>
+<rect x="120" y="122" width="444.75" height="25" fill="#1b7181"/>
+<text x="574.75" y="140" font-size="14">8.0864 pp · 5 cells</text>
+<text x="35" y="181" font-size="14">+0.00°</text>
+<rect x="120" y="164" width="444.75" height="25" fill="#a54d27"/>
+<text x="574.75" y="182" font-size="14">8.0864 pp · 5 cells</text>
+<text x="35" y="223" font-size="14">+0.25°</text>
+<rect x="120" y="206" width="444.75" height="25" fill="#1b7181"/>
+<text x="574.75" y="224" font-size="14">8.0864 pp · 5 cells</text>
+<text x="35" y="265" font-size="14">+0.50°</text>
+<rect x="120" y="248" width="444.75" height="25" fill="#1b7181"/>
+<text x="574.75" y="266" font-size="14">8.0864 pp · 5 cells</text>
+<text x="120" y="305" font-size="12">Both edges translated from [58°, 61°); orange is the original band.</text>
+<text x="120" y="324" font-size="12">Full-cell area weights; 100–350 to 0–100 BP; source: PANGAEA 937075.</text></g></svg>

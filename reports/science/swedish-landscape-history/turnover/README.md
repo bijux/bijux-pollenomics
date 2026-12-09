@@ -48,6 +48,37 @@ The four supported bands were also independently recomputed from the released
 TW1 and TW2 CSV taxon members and the same fixed cohort. The calculation does
 not recreate the historical pollen-model execution or its input selection.
 
+## Sensitivity to the latitude-band boundary
+
+The following prespecified comparison translates both edges of the original
+[58°, 61°) band. The 100–350 to 0–100 BP windows, five taxon groups, fixed
+eight-window eligible cohort and full-cell area weighting remain the same.
+
+![Bar chart of within-minus-between cover change for five latitude shifts](latitude-boundary.svg)
+
+| Shift | Within-cell (pp) | Band mean (pp) | Difference (pp) | Entrants | Leavers |
+| --- | ---: | ---: | ---: | --- | --- |
+| −0.50° | 18.6552 | 11.5986 | 7.0566 | 878, 880, 882 | 1030, 1031 |
+| −0.25° | 14.8377 | 6.7513 | 8.0864 | none | none |
+| 0° | 14.8377 | 6.7513 | 8.0864 | none | none |
+| +0.25° | 14.8377 | 6.7513 | 8.0864 | none | none |
+| +0.50° | 14.8377 | 6.7513 | 8.0864 | none | none |
+
+The source centres near these edges lie at half degrees. On the stated
+south-inclusive, north-exclusive convention, −0.50° changes membership;
+the other shifts do not. The difference under −0.50° reflects a change in
+support and does not establish an ecological gradient. All five variants have
+support; an empty fixed cohort would be reported as unavailable. Full-cell area
+weights are not Swedish land area. This comparison does not fill the empty
+northern band or explain the separate grid-512 discrepancy.
+
+The [source-keyed values](latitude-boundary.json) include each selected cell,
+its area weight, source and calculation hashes, and the original comparator.
+An independent reconstruction used the deposited taxon CSVs and quality
+workbook, with Swedish-centre IDs from the georeferenced inventory. It matched
+the membership and both magnitudes for every shift. Reproduce the reader with
+`python -m bijux_pollenomics_dev.landscape_history.landclim.latitude_boundary --repository .`.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

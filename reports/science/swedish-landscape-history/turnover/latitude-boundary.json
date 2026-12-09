@@ -1,0 +1,221 @@
+{
+  "bands": [
+    {
+      "area_weights_km2": {
+        "878": 6643.273872628699,
+        "880": 6643.273872628699,
+        "882": 6643.273872628699,
+        "927": 6460.270972732373,
+        "929": 6460.270972732373,
+        "980": 6275.300211715702
+      },
+      "band_mean_pp": 11.598553604645135,
+      "cancellation_pp": 7.056614416826372,
+      "entrants": [
+        "878",
+        "880",
+        "882"
+      ],
+      "grid_ids": [
+        "878",
+        "880",
+        "882",
+        "927",
+        "929",
+        "980"
+      ],
+      "leavers": [
+        "1030",
+        "1031"
+      ],
+      "north_latitude": 60.5,
+      "reason": "",
+      "selected_area_km2": 39125.66377506655,
+      "shift_degrees": -0.5,
+      "south_latitude": 57.5,
+      "within_cell_pp": 18.655168021471507
+    },
+    {
+      "area_weights_km2": {
+        "1030": 6088.417933464344,
+        "1031": 6088.417933464344,
+        "927": 6460.270972732373,
+        "929": 6460.270972732373,
+        "980": 6275.300211715702
+      },
+      "band_mean_pp": 6.751313030294123,
+      "cancellation_pp": 8.086375778730382,
+      "entrants": [],
+      "grid_ids": [
+        "1030",
+        "1031",
+        "927",
+        "929",
+        "980"
+      ],
+      "leavers": [],
+      "north_latitude": 60.75,
+      "reason": "",
+      "selected_area_km2": 31372.678024109136,
+      "shift_degrees": -0.25,
+      "south_latitude": 57.75,
+      "within_cell_pp": 14.837688809024506
+    },
+    {
+      "area_weights_km2": {
+        "1030": 6088.417933464344,
+        "1031": 6088.417933464344,
+        "927": 6460.270972732373,
+        "929": 6460.270972732373,
+        "980": 6275.300211715702
+      },
+      "band_mean_pp": 6.751313030294123,
+      "cancellation_pp": 8.086375778730382,
+      "entrants": [],
+      "grid_ids": [
+        "1030",
+        "1031",
+        "927",
+        "929",
+        "980"
+      ],
+      "leavers": [],
+      "north_latitude": 61.0,
+      "reason": "",
+      "selected_area_km2": 31372.678024109136,
+      "shift_degrees": 0.0,
+      "south_latitude": 58.0,
+      "within_cell_pp": 14.837688809024506
+    },
+    {
+      "area_weights_km2": {
+        "1030": 6088.417933464344,
+        "1031": 6088.417933464344,
+        "927": 6460.270972732373,
+        "929": 6460.270972732373,
+        "980": 6275.300211715702
+      },
+      "band_mean_pp": 6.751313030294123,
+      "cancellation_pp": 8.086375778730382,
+      "entrants": [],
+      "grid_ids": [
+        "1030",
+        "1031",
+        "927",
+        "929",
+        "980"
+      ],
+      "leavers": [],
+      "north_latitude": 61.25,
+      "reason": "",
+      "selected_area_km2": 31372.678024109136,
+      "shift_degrees": 0.25,
+      "south_latitude": 58.25,
+      "within_cell_pp": 14.837688809024506
+    },
+    {
+      "area_weights_km2": {
+        "1030": 6088.417933464344,
+        "1031": 6088.417933464344,
+        "927": 6460.270972732373,
+        "929": 6460.270972732373,
+        "980": 6275.300211715702
+      },
+      "band_mean_pp": 6.751313030294123,
+      "cancellation_pp": 8.086375778730382,
+      "entrants": [],
+      "grid_ids": [
+        "1030",
+        "1031",
+        "927",
+        "929",
+        "980"
+      ],
+      "leavers": [],
+      "north_latitude": 61.5,
+      "reason": "",
+      "selected_area_km2": 31372.678024109136,
+      "shift_degrees": 0.5,
+      "south_latitude": 58.5,
+      "within_cell_pp": 14.837688809024506
+    }
+  ],
+  "calculation_sha256": {
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/aggregation.py": "a0b06ac2fdd05806042bde20d1cd62fd4c4c69bca2a874ba7e38ad5ee1d5e361",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "6c8705431b3f9ff30df33b7830397b1dba69ae98e0cd816e055d5a0a2c1e84fe",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py": "67d9ef5e028863a0b88bce71b9d45809cc64fcaa5479e3d50248d48f0d6b1889",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/latitude_boundary.py": "9c249e64faf44edb01d651b59883f351b41dc12ab7531e8fa8bc526ba6421ecd",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/source_correspondence.py": "a2e5883fb79f3ef88e226670d0eb8cd6343048d51e7f2e7e2f2d0b2f5425e5fc",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/turnover.py": "4fa61bfc652aca5369fb8ed9af05989c6c6d2e4d42c6eede9640f986a4056c4d",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/collection/receipt/predecessor.py": "e46fe40c5877eba9ae95667923a5824c59b499d48cb7a20fc819210745615cde",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/collection/receipt/validation.py": "ed42612dcefe282d920ea3bd05aac3e30505c446a9d17cec16f04ed142d40eb2",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/published_inventory/contracts.py": "d42c5dc961d7fc841c2063f8172c7f80a8c8da17a365be1f246604c77efb9a5e",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/published_inventory/reading.py": "d8c272088c8385448939b186449bd19be0a2daba59fb31864ce08bcfa7c98ae6",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/published_inventory/source_rows.py": "4e5e06fafe178a81d751bf96c72b787c51fb9dfa51d28ea53af48f457bb69103",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/quality.py": "903a990d6bdb6dd971445207466f90835dd1f306708613ef996560f4a9d8128c",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/contracts.py": "6af5d80e12b4c362c01a3025ae0c2695a3a09e36e388718d24134bd2425bc603",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67"
+  },
+  "groups": {
+    "broadleaved_trees": [
+      "Alnus.glutinosa",
+      "Betula",
+      "Carpinus.betulus",
+      "Carpinus.orientalis",
+      "Castanea",
+      "Fagus.sylvatica",
+      "Fraxinus",
+      "Quercus.deciduous",
+      "Quercus.evergreen",
+      "Tilia",
+      "Ulmus"
+    ],
+    "cereals": [
+      "Cerealia.t",
+      "Secale"
+    ],
+    "conifers": [
+      "Abies.alba",
+      "Picea",
+      "Pinus"
+    ],
+    "non_cereal_herbs": [
+      "Amanranthaceae.Chenopodiaceae",
+      "Artemisia",
+      "Cyperaceae",
+      "Filipendula",
+      "Plantago.lanceolata.type",
+      "Poaceae",
+      "Rumex.acetosa.t"
+    ],
+    "shrubs_heath": [
+      "Buxus.sempervirens",
+      "Calluna.vulgaris",
+      "Corylus.avellana",
+      "Ericaceae",
+      "Juniperus",
+      "Phillyrea",
+      "Pistacia",
+      "Salix"
+    ]
+  },
+  "older_bp": [
+    100,
+    350
+  ],
+  "source": "10.1594/PANGAEA.937075",
+  "source_sha256": {
+    "data/boundaries/normalized/nordic_country_boundaries.geojson": "8c011078f381380e0384edcf2b056ac5fbf5ae33d8f497e0e48b6347663c9394",
+    "data/boundaries/raw/source_manifest.json": "1e7094480f32ee1a7742bb8d9066fbe9437e9b43f059e51d9a0c71e3cecd58ed",
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "data/landclim/provenance/landclim-raw-predecessor.json": "eb4350724c176d0dbcb7e441f2d21489bdae1cfff7ebe3088eab27093f315677",
+    "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx": "6b805ee27f07d3d047bb785ae5315388b1d3a4b123d510a27f77a86915bc7488",
+    "data/landclim/raw/landclim_ii_reveals_results.zip": "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86",
+    "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv": "32eac151566b41c186745dd077fabcddde06f64f9a3a2056699e88dbabd76d4d",
+    "data/landclim/raw/landclim_sources.json": "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e"
+  },
+  "younger_bp": [
+    0,
+    100
+  ]
+}

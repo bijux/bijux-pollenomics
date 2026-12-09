@@ -1417,7 +1417,9 @@
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-protocol.json": "0e9ec734339d7b8278988cb8921d28cb613c18934b8be08e5b81a2e2d569018c",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-predictions.json": "bdf3e799567d3ff16e5d1b133cf14eee78279ff1755600e78ee2d65486fbe0b5",
     "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-scores.json": "f30d74f406612ca9fefa060afde3c4354ae01e2a9fdd1a1975f1a5295417a1f9",
-    "reports/science/swedish-landscape-history/turnover/result.json": "57faf3e1308277501c3f7247e00d33e4039c4fb6de9146fda7cce002fef43f78"
+    "reports/science/swedish-landscape-history/turnover/result.json": "57faf3e1308277501c3f7247e00d33e4039c4fb6de9146fda7cce002fef43f78",
+    "reports/science/swedish-landscape-history/turnover/latitude-boundary.json": "8245442f60f5ed4ff2604d82b4cfd4644b31711ed52bdf50902e852097743cf0",
+    "reports/science/swedish-landscape-history/turnover/latitude-boundary.svg": "c2f0726a630844a48437c23e16e0772888f4d0feb283831957b922c5ff253f4b"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -1791,6 +1793,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/within_site_homogeneity.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/one_site.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_window_provenance.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/latitude_boundary.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/turnover.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage_verification.py",
