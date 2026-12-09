@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#899](https://github.com/bijux/bijux-pollenomics/pull/899) — Swedish parameter source snapshots
+
+Bind current transfer and spatial-forward parameter reads to authenticated source bytes.
+
 ### [#898](https://github.com/bijux/bijux-pollenomics/pull/898) — normalized taxon identity
 
 Reject taxon labels that collide during the existing string conversion.
