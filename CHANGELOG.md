@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#952](https://github.com/bijux/bijux-pollenomics/pull/952) — Bökesjön pollen-grain sensitivity
+
+Add a finite two-taxon pollen-grain resampling sensitivity with exact moment bounds.
+
 ### [#951](https://github.com/bijux/bijux-pollenomics/pull/951) — Bökesjön owner-resampling outcomes
 
 Check the emitted owner-resampling roster and exact weighted expectation.
