@@ -8,14 +8,21 @@ import math
 import os
 from pathlib import Path
 import subprocess
-from typing import Any
+from typing import Any, TypedDict
 
 import numpy as np
 import pytest
 
 from bijux_pollenomics_lra.models.configuration import LoveConfig
+from bijux_pollenomics_lra.reconstruction.composition import conditioned_draw_covariance
 from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows import local
+
+
+class CovarianceRequest(TypedDict):
+    draws: list[list[int]]
+    weights: list[int]
+    matrix: list[list[int]]
 
 
 def _check(executable: Path, request: object) -> bool:
@@ -34,7 +41,7 @@ def _check(executable: Path, request: object) -> bool:
     return response.returncode == 0
 
 
-def _request(draws: np.ndarray, weights: list[int]) -> tuple[dict[str, object], int]:
+def _request(draws: np.ndarray, weights: list[int]) -> tuple[CovarianceRequest, int]:
     exact = [[Fraction.from_float(float(v)) for v in row] for row in draws]
     scale = math.lcm(*(v.denominator for row in exact for v in row))
     rows = [[v.numerator * (scale // v.denominator) for v in row] for row in exact]
@@ -59,7 +66,7 @@ def test_actual_love_covariance_has_exact_three_draw_gram_witness(
     if selected is None:
         pytest.skip("Compiled Lean checker was not selected")
     executable = Path(selected)
-    original = local.conditioned_draw_covariance
+    original = conditioned_draw_covariance
     checked = []
 
     def observe(cover: np.ndarray, status: np.ndarray, taxa: list[str]) -> Any:
@@ -102,7 +109,10 @@ def test_actual_love_covariance_has_exact_three_draw_gram_witness(
             assert not _check(executable, {**request, "draws": altered_rows})
             assert not _check(executable, {**request, "draws": request["draws"][:2]})
             assert not _check(executable, {**request, "weights": weights[:-1]})
-            changed = {**request, "matrix": [row[:] for row in matrix]}
+            changed: CovarianceRequest = {
+                **request,
+                "matrix": [row[:] for row in matrix],
+            }
             changed["matrix"][0][0] += 1
             assert not _check(executable, changed)
             checked.append(ring)
