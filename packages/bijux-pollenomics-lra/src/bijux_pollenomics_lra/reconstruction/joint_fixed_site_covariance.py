@@ -8,6 +8,7 @@ import re
 
 import numpy as np
 
+from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 
@@ -80,16 +81,7 @@ def _covariance(value: np.ndarray, size: int) -> np.ndarray:
     cov = np.asarray(raw, dtype=float)
     if not np.isfinite(cov).all():
         raise ValidationError("Joint PPE covariance is not finite")
-    scale = float(np.max(np.abs(cov)))
-    normalized = cov / scale if scale else cov
-    diagonal = np.diag(cov)
-    if (
-        np.any(diagonal < 0)
-        or np.any(cov[diagonal == 0] != 0)
-        or np.any(cov[:, diagonal == 0] != 0)
-        or not np.allclose(normalized, normalized.T, atol=1e-12, rtol=0)
-        or np.linalg.eigvalsh(normalized).min() < -1e-12
-    ):
+    if covariance_validation_error(cov) is not None:
         raise ValidationError("Joint PPE covariance is not symmetric PSD")
     return cov
 

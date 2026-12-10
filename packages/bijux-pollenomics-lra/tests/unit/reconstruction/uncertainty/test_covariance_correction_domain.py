@@ -188,3 +188,17 @@ def test_positive_subnormal_cover_is_retained(
     # The positive composition is representable; its squared counting scale
     # is below binary64. This check claims preservation of cover only.
     np.testing.assert_array_equal(out.counting_covariance, 0)
+
+
+@pytest.mark.parametrize("consumer", ["fixed", "joint"])
+def test_ppe_covariance_rejects_impossible_correlation_across_scales(
+    consumer: Literal["fixed", "joint"],
+) -> None:
+    with pytest.raises(ValidationError, match="covariance"):
+        evaluate(
+            consumer,
+            [30, 70],
+            [1.0, 1.0],
+            [1.0, 1.0],
+            ppe_covariance=[[1.0, 1e-14], [1e-14, 1e-30]],
+        )

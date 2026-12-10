@@ -107,3 +107,62 @@ def test_false_source_masks_preserve_observed_and_unavailable_values(
         assert observed.dtype == baseline.dtype
         assert observed.tobytes() == baseline.tobytes()
         assert not observed.flags.writeable
+
+
+@pytest.mark.parametrize("scale", [1e-20, 1e-12, 1e-6])
+def test_publication_rejects_indefinite_ppe_covariance_at_any_scale(
+    publication_inputs: MultisiteRevealsInput, scale: float
+) -> None:
+    covariance = scale * np.array([[1.0, 1.5, 0.0], [1.5, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    with pytest.raises(ValidationError, match="positive semidefinite"):
+        replace(publication_inputs, ppe_covariance=covariance)
+
+
+def test_publication_rejects_nonzero_covariance_for_zero_variance(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    covariance = np.array([[0.0, 1e-15, 0.0], [1e-15, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    with pytest.raises(ValidationError, match="positive semidefinite"):
+        replace(publication_inputs, ppe_covariance=covariance)
+
+
+@pytest.mark.parametrize("scale", [1e-20, 1e-12, 1e-6])
+def test_publication_accepts_valid_correlated_covariance_at_any_scale(
+    publication_inputs: MultisiteRevealsInput, scale: float
+) -> None:
+    covariance = scale * np.array([[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    accepted = replace(publication_inputs, ppe_covariance=covariance)
+    np.testing.assert_array_equal(accepted.ppe_covariance, covariance)
+
+
+def test_publication_rejects_scale_relative_asymmetry(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    covariance = 1e-20 * np.array([[1.0, 0.5, 0.0], [0.1, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    with pytest.raises(ValidationError, match="symmetric"):
+        replace(publication_inputs, ppe_covariance=covariance)
+
+
+def test_publication_rejects_invalid_mixed_scale_correlation(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    covariance = np.array([[1.0, 1e-14, 0.0], [1e-14, 1e-30, 0.0], [0.0, 0.0, 1.0]])
+    with pytest.raises(ValidationError, match="positive semidefinite"):
+        replace(publication_inputs, ppe_covariance=covariance)
+
+
+def test_publication_accepts_extreme_positive_diagonal_under_strict_errstate(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    covariance = np.diag([1e308, np.nextafter(0.0, 1.0), 1.0])
+    with np.errstate(all="raise"):
+        accepted = replace(publication_inputs, ppe_covariance=covariance)
+    np.testing.assert_array_equal(accepted.ppe_covariance, covariance)
+
+
+def test_publication_refuses_extreme_asymmetry_under_strict_errstate(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    covariance = np.array([[1.0, 1e308, 0.0], [-1e308, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    with np.errstate(all="raise"), pytest.raises(ValidationError, match="covariance"):
+        replace(publication_inputs, ppe_covariance=covariance)

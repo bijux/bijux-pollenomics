@@ -9,6 +9,7 @@ from typing import Any, cast
 import numpy as np
 import pandas as pd
 
+from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
 from bijux_pollenomics_lra.models.validation import (
@@ -172,7 +173,10 @@ class MultisiteRevealsInput:
 
         Available cells require nonnegative integral counts and basin radii;
         unavailable cells retain NaN counts/radii. PPE covariance must be
-        symmetric and positive semidefinite, and BP bins must not overlap.
+        symmetric and positive semidefinite to a 1e-12 tolerance in correlation
+        units; nonzero covariance for zero variance or lost correlation refuses.
+        This numerical admission is not a proof of positive semidefiniteness.
+        BP bins must not overlap.
         """
         for name in ("site_ids", "bin_ids", "taxon_ids"):
             object.__setattr__(self, name, _identifiers(getattr(self, name), name))
@@ -228,16 +232,9 @@ class MultisiteRevealsInput:
             values = getattr(self, name)
             if not np.isfinite(values).all() or np.any(values <= 0):
                 raise ValidationError(f"{name} must be positive and finite")
-        covariance = self.ppe_covariance
-        if not np.isfinite(covariance).all() or not np.allclose(
-            covariance, covariance.T, rtol=0, atol=1e-12
-        ):
-            raise ValidationError("PPE covariance must be finite and symmetric")
-        if (
-            np.any(np.diag(covariance) < 0)
-            or np.linalg.eigvalsh(covariance).min() < -1e-12
-        ):
-            raise ValidationError("PPE covariance must be positive semidefinite")
+        covariance_error = covariance_validation_error(self.ppe_covariance)
+        if covariance_error is not None:
+            raise ValidationError(f"PPE covariance must be {covariance_error}")
         bounds = self.bin_bounds_bp
         if not np.isfinite(bounds).all() or np.any(bounds[:, 0] >= bounds[:, 1]):
             raise ValidationError("BP bin bounds need finite younger < older")
