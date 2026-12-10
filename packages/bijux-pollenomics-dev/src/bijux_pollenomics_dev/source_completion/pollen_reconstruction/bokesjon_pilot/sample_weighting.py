@@ -115,6 +115,7 @@ def _check_owner_resampling(
     owners: list[int],
     outcomes: list[dict[str, Any]],
     expected: Fraction,
+    population_variance: Fraction,
     weighted_checker: Path,
     resampling_checker: Path,
 ) -> None:
@@ -177,6 +178,8 @@ def _check_owner_resampling(
         "common": common,
         "expected_num": expected.numerator,
         "expected_den": expected.denominator,
+        "variance_num": population_variance.numerator,
+        "variance_den": population_variance.denominator,
     }
     checked = subprocess.run(
         [str(resampling_checker)],
@@ -185,7 +188,7 @@ def _check_owner_resampling(
         timeout=15,
         check=False,
     )
-    if checked.returncode != 0 or checked.stdout != b"resampling-accepted\n":
+    if checked.returncode != 0 or checked.stdout != b"resampling-variance-accepted\n":
         raise ValueError("Resampling account checker refused the emitted comparison")
 
 
@@ -252,6 +255,7 @@ def _owner_resampling(
             owners,
             outcomes,
             expected,
+            population_variance,
             weighted_checker,
             resampling_checker,
         )

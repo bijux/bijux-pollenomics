@@ -104,3 +104,45 @@ theorem resamplingCheck_sound (owners : List ResamplingOwner) (rows : List Resam
   exact of_decide_eq_true accepted
 
 end Pollenomics
+
+namespace Pollenomics
+
+/-- Check the population variance of the already validated 27 ordered draws. -/
+def resamplingVarianceCheck (owners : List ResamplingOwner) (rows : List ResamplingRow)
+    (common expected_num expected_den variance_num variance_den : Nat) : Bool :=
+  decide (resamplingCheck owners rows common expected_num expected_den = true ∧
+    0 < variance_den ∧
+    variance_num * 729 * common * common +
+      variance_den * (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum *
+        (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum =
+      variance_den * 27 *
+        (rows.map (fun r => r.multiplicity * (r.percent_num * r.common_factor) *
+          (r.percent_num * r.common_factor))).sum)
+
+/-- Acceptance exposes the existing row law and the exact population variance equation. -/
+theorem resamplingVarianceCheck_sound (owners : List ResamplingOwner) (rows : List ResamplingRow)
+    (common expected_num expected_den variance_num variance_den : Nat)
+    (accepted : resamplingVarianceCheck owners rows common expected_num expected_den variance_num variance_den = true) :
+    (RosterRelation owners rows ∧ RowsRelation rows common ∧
+      0 < common ∧ 0 < expected_den ∧
+      expected_num * 27 * common = expected_den *
+        (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum) ∧
+    0 < variance_den ∧
+    variance_num * 729 * common * common +
+      variance_den * (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum *
+        (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum =
+      variance_den * 27 *
+        (rows.map (fun r => r.multiplicity * (r.percent_num * r.common_factor) *
+          (r.percent_num * r.common_factor))).sum := by
+  change decide (resamplingCheck owners rows common expected_num expected_den = true ∧
+    0 < variance_den ∧
+    variance_num * 729 * common * common +
+      variance_den * (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum *
+        (rows.map (fun r => r.multiplicity * r.percent_num * r.common_factor)).sum =
+      variance_den * 27 *
+        (rows.map (fun r => r.multiplicity * (r.percent_num * r.common_factor) *
+          (r.percent_num * r.common_factor))).sum) = true at accepted
+  obtain ⟨base, positive, equation⟩ := of_decide_eq_true accepted
+  exact ⟨resamplingCheck_sound owners rows common expected_num expected_den base, positive, equation⟩
+
+end Pollenomics
