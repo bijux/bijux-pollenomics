@@ -40,6 +40,9 @@ jobs:
           lean --version
           lake build
           lake env leanchecker
+      - name: Inspect pairing component axiom dependencies
+        working-directory: artifacts/lra-pairing-proof
+        run: lake env lean PairingDiagnostics.lean
       - name: Check intended statement and transitive axioms
         working-directory: artifacts/lra-pairing-proof
         shell: bash
