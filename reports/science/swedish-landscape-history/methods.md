@@ -413,6 +413,25 @@ samples and endpoint rules remain unverified across editions.
 | 2700–3200 | 24 | 1 | 2 | 2.789 | −10.982 to 24.390 |
 | 5700–6200 | 23 | 1 | 3 | 2.322 | −6.030 to 26.462 |
 
+The paired cell set changes between windows. Restricting the same comparison
+to cells paired in **all five** windows retains 19 of the 27 cells in the
+observed source union, or 95 paired rows. The eight excluded cells and their
+unavailable windows are retained by the reader. Cells absent from both
+editions are outside this union; the existing II admission permits eligible
+high- and low-quality cells.
+
+| Window BP | Median on all available pairs (pp) | Median on the same 19 cells (pp) |
+| --- | ---: | ---: |
+| 0–100 | 5.554 | 5.322 |
+| 100–350 | 5.815 | 6.407 |
+| 350–700 | 5.049 | 5.797 |
+| 2700–3200 | 2.789 | 2.804 |
+| 5700–6200 | 2.322 | 2.322 |
+
+The largest median difference between these two support choices is about
+0.75 percentage points. This is a support sensitivity of the displayed
+source-label comparison, not a harmonized vegetation change estimate.
+
 These 117 row differences describe published modeled source labels, not an
 admitted harmonized ecological contrast, an estimate of temporal change,
 statistical significance, or validation against measured vegetation. The
