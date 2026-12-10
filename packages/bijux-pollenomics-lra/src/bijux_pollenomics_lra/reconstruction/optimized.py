@@ -326,9 +326,13 @@ def LOVEoptim(
             else local_counts
         )
         counts = vector(counts, "local counts", nonnegative=True)
-        if counts.sum() <= 0:
+        with np.errstate(over="ignore"):
+            count_total = counts.sum()
+        if not np.isfinite(count_total):
+            raise ValidationError("Local pollen draw total must be finite")
+        if count_total <= 0:
             raise ValidationError("Local pollen draw has zero total")
-        observed = counts / counts.sum()
+        observed = counts / count_total
 
         for ring_index in range(maximum_ring):
             local_fraction = terrestrial_fraction[: ring_index + 1]
