@@ -11,6 +11,9 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.source_scalars import (
+    _snapshot_scalar_arrays as _snapshot_scalar_arrays,
+)
 
 DEFAULT_FALL_SPEED_PROFILE = "disqover-0.9.14-wrapper-v1"
 LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE = (
@@ -443,20 +446,6 @@ def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
                 raise ValidationError(
                     f"{name} integer count is not exactly representable as a float"
                 )
-
-
-def _snapshot_scalar_arrays(values: list[object], name: str) -> list[object]:
-    """Capture nested zero-dimensional arrays before opaque conversion runs."""
-    result: list[object] = []
-    for value in values:
-        seen: set[int] = set()
-        while type(value) is np.ndarray and value.ndim == 0:
-            if len(seen) >= 32 or id(value) in seen:
-                raise ValidationError(f"{name} has recursive scalar containers")
-            seen.add(id(value))
-            value = value.item()
-        result.append(value)
-    return result
 
 
 def sample_counts(
