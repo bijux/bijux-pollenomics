@@ -15,6 +15,9 @@ import numpy as np
 
 from bijux_pollenomics_lra.api import joint_site_cover_draws
 from bijux_pollenomics_lra.dispersal.publication import publication_deposition
+from bijux_pollenomics_lra.reconstruction.covariance import (
+    exact_binary64_sample_covariance,
+)
 from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     fixed_site_cover_covariance,
 )
@@ -40,6 +43,7 @@ def calculate(repository: Path, draw_bytes: bytes) -> dict[str, Any]:
         Path(inspect.getfile(owner))
         for owner in (
             joint_site_cover_draws,
+            exact_binary64_sample_covariance,
             fixed_site_cover_covariance,
             publication_deposition,
         )
@@ -104,6 +108,7 @@ def calculate(repository: Path, draw_bytes: bytes) -> dict[str, Any]:
                 "mean_cover": result.mean_cover.tolist(),
                 "standard_error": result.standard_error.tolist(),
                 "covariance": result.covariance.tolist(),
+                "covariance_status": result.covariance_status,
             }
             for name, result in results.items()
         },
