@@ -127,6 +127,47 @@ def test_matched_grid_cannot_move_longitude_between_windows(sources: Sources) ->
         analyze(shifted, rows, updated)
 
 
+@pytest.mark.parametrize("axis", ["longitude", "latitude"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_matching_nonfinite_source_coordinates_are_refused(
+    sources: Sources, axis: str, value: float
+) -> None:
+    """Matching disposition text does not make a nonfinite location usable."""
+    cells, rows, dispositions = sources
+    changed = tuple(
+        replace(cell, **{axis: value}) if cell.grid_id == "779" else cell
+        for cell in cells
+    )
+    updated = deepcopy(dispositions)
+    for row in updated:
+        if row["grid_id"] == "779":
+            row[axis] = str(value)
+    with pytest.raises(ValueError):
+        analyze(changed, rows, updated)
+
+
+def test_matched_grid_cannot_move_latitude_within_band(sources: Sources) -> None:
+    """A reconciled per-window latitude still cannot describe a moved grid."""
+    cells, rows, dispositions = sources
+    changed = tuple(
+        replace(cell, latitude=cell.latitude + 0.001)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == (0, 100)
+        else cell
+        for cell in cells
+    )
+    updated = deepcopy(dispositions)
+    record = next(
+        row
+        for row in updated
+        if row["grid_id"] == "779"
+        and row["younger_bp"] == "0"
+        and row["older_bp"] == "100"
+    )
+    record["latitude"] = str(float(record["latitude"]) + 0.001)
+    with pytest.raises(ValueError):
+        analyze(changed, rows, updated)
+
+
 def test_input_pin_change_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

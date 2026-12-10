@@ -11,7 +11,7 @@ from collections.abc import Callable
 import csv
 import hashlib
 import json
-from math import fsum, isclose
+from math import fsum, isclose, isfinite
 from pathlib import Path
 import sys
 from typing import Any
@@ -72,7 +72,9 @@ def _reconcile(
         ):
             raise ValueError("Disposition mask changed")
         if (
-            float(row["longitude"]) != c.longitude
+            not isfinite(c.longitude)
+            or not isfinite(c.latitude)
+            or float(row["longitude"]) != c.longitude
             or float(row["latitude"]) != c.latitude
         ):
             raise ValueError("Disposition coordinates changed")
