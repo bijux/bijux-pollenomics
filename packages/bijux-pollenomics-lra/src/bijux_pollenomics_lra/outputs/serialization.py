@@ -18,6 +18,7 @@ from bijux_pollenomics_lra.models.results import (
 )
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
 from bijux_pollenomics_lra.reconstruction.composition import (
+    COVARIANCE_EXACT_WORK_BUDGET,
     COVARIANCE_EXACT_ZERO_WORK_BUDGET,
     MAX_COVARIANCE_ENTRIES,
 )
@@ -158,9 +159,10 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
                             {
                                 "cover_draw_covariance_artifact": "aux_cover_draw_covariance.csv",
                                 "cover_draw_covariance_ddof": 1,
+                                "cover_draw_covariance_exact_work_budget": COVARIANCE_EXACT_WORK_BUDGET,
                                 "cover_draw_covariance_exact_zero_work_budget": COVARIANCE_EXACT_ZERO_WORK_BUDGET,
                                 "cover_draw_covariance_max_entries": MAX_COVARIANCE_ENTRIES,
-                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; numerical underflow or exhausted exact-zero budget is missing, not zero",
+                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; nonconstant values outside the exact work budget, numerical underflow, or uncertified zero are missing, not zero",
                             }
                             if "cover_draw_covariance" in result.auxiliary
                             else {}

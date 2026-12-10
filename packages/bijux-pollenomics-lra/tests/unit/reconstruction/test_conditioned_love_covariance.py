@@ -1,5 +1,6 @@
 """Conditional LOVE covariance uses whole valid draws and explicit support."""
 
+from fractions import Fraction
 import json
 from pathlib import Path
 
@@ -11,6 +12,44 @@ from bijux_pollenomics_lra.models.configuration import LoveConfig
 from bijux_pollenomics_lra.reconstruction import analytical
 from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows.local import run_love
+
+
+def test_two_adjacent_conditioned_draws_use_exact_binary64_sample_covariance() -> None:
+    from bijux_pollenomics_lra.reconstruction.composition import (
+        conditioned_draw_covariance,
+    )
+
+    a = 0.5
+    b = np.nextafter(a, 1.0)
+    draws = np.array([[[a, 1 - a]], [[b, 1 - b]]])
+    result = conditioned_draw_covariance(
+        draws, np.array([["valid"], ["valid"]]), ["A", "B"]
+    )
+    delta = Fraction.from_float(float(b)) - Fraction.from_float(a)
+    expected = float(delta * delta / 2)
+    first = result[(result["taxon_i"] == "A") & (result["taxon_j"] == "A")].iloc[0]
+    assert first["covariance"] == expected
+    assert first["covariance_status"] == "estimated"
+
+
+def test_three_near_equal_conditioned_draws_match_fraction_sample_covariance() -> None:
+    from bijux_pollenomics_lra.reconstruction.composition import (
+        conditioned_draw_covariance,
+    )
+
+    draws = np.array(
+        [
+            [[0.49999999999999983, 0.5000000000000002]],
+            [[0.4999999999999999, 0.5000000000000001]],
+            [[0.4999999999999999, 0.5000000000000001]],
+        ]
+    )
+    fractions = [Fraction.from_float(float(x)) for x in draws[:, 0, 0]]
+    mean = sum(fractions) / len(fractions)
+    expected = float(sum((value - mean) ** 2 for value in fractions) / 2)
+    result = conditioned_draw_covariance(draws, np.full((3, 1), "valid"), ["A", "B"])
+    first = result[(result["taxon_i"] == "A") & (result["taxon_j"] == "A")].iloc[0]
+    assert first["covariance"] == expected
 
 
 def test_conditional_covariance_uses_only_valid_whole_draws_and_roundtrips(
@@ -70,6 +109,7 @@ def test_conditional_covariance_uses_only_valid_whole_draws_and_roundtrips(
     contract = json.loads((path / "result_contract.json").read_text())
     assert contract["cover_draw_covariance_artifact"] == "aux_cover_draw_covariance.csv"
     assert contract["cover_draw_covariance_ddof"] == 1
+    assert contract["cover_draw_covariance_exact_work_budget"] == 500_000
 
 
 def test_single_valid_draw_has_no_sample_covariance(
@@ -235,6 +275,7 @@ def test_exhausted_exact_zero_budget_is_unknown(
 ) -> None:
     from bijux_pollenomics_lra.reconstruction import composition
 
+    monkeypatch.setattr(composition, "COVARIANCE_EXACT_WORK_BUDGET", 0)
     monkeypatch.setattr(composition, "COVARIANCE_EXACT_ZERO_WORK_BUDGET", 0)
     draws = np.array([[[0.0, 0.5, 0.5]], [[0.25, 0.0, 0.75]], [[0.5, 0.5, 0.0]]])
     status = np.array([["valid"], ["valid"], ["valid"]])
@@ -243,7 +284,86 @@ def test_exhausted_exact_zero_budget_is_unknown(
     assert np.isnan(row["covariance"])
     assert row["covariance_status"] == "numerically_unresolved"
     diagonal = result[(result["taxon_i"] == "A") & (result["taxon_j"] == "A")].iloc[0]
-    assert diagonal["covariance_status"] == "estimated"
+    assert diagonal["covariance_status"] == "numerically_unresolved"
+
+
+def test_constant_ring_does_not_spend_covariance_work_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import composition
+
+    monkeypatch.setattr(composition, "COVARIANCE_EXACT_WORK_BUDGET", 4)
+    a = 0.5
+    b = np.nextafter(a, 1.0)
+    values = np.array([[[1.0], [a]], [[1.0], [b]]])
+    result = composition.conditioned_draw_covariance(
+        values, np.full((2, 2), "valid"), ["A"]
+    )
+    delta = Fraction.from_float(float(b)) - Fraction.from_float(a)
+    assert result.iloc[0]["covariance"] == 0
+    assert result.iloc[1]["covariance"] == float(delta * delta / 2)
+
+
+def test_exhausted_covariance_budget_does_not_report_float_as_exact(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import composition
+
+    monkeypatch.setattr(composition, "COVARIANCE_EXACT_WORK_BUDGET", 0)
+    values = np.array([[[0.5]], [[np.nextafter(0.5, 1.0)]]])
+    result = composition.conditioned_draw_covariance(
+        values, np.full((2, 1), "valid"), ["A"]
+    )
+    assert np.isnan(result.iloc[0]["covariance"])
+    assert result.iloc[0]["covariance_status"] == "numerically_unresolved"
+
+
+def test_budget_refusal_survives_love_result_writer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from bijux_pollenomics_lra.outputs import serialization
+    from bijux_pollenomics_lra.reconstruction import composition
+
+    monkeypatch.setattr(composition, "COVARIANCE_EXACT_WORK_BUDGET", 0)
+    monkeypatch.setattr(serialization, "COVARIANCE_EXACT_WORK_BUDGET", 0)
+    local, regional, params, rings = load_love_example()
+    original = analytical._lov_arrays
+    calls = 0
+
+    def injected(*args: object, **kwargs: object) -> np.ndarray:
+        nonlocal calls
+        values = original(*args, **kwargs)  # type: ignore[arg-type]
+        if calls % 3 == 0:
+            values[:] = 0
+            values[0] = 0.5 if calls == 0 else np.nextafter(0.5, 1.0)
+            values[1] = 1.0 - values[0]
+        calls += 1
+        return values
+
+    monkeypatch.setattr(analytical, "_lov_arrays", injected)
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        10,
+        repeats=2,
+        stochastic=False,
+        retain_samples=True,
+    )
+    result = run_love(local, regional, params["ppes"], rings, config)
+    bundle = result.write(tmp_path / "result")
+    rows = pd.read_csv(bundle / "aux_cover_draw_covariance.csv", index_col=0)
+    taxon = result.cover["mean"].columns[0]
+    row = rows[
+        (rows["ring"] == "ring_8")
+        & (rows["taxon_i"] == taxon)
+        & (rows["taxon_j"] == taxon)
+    ].iloc[0]
+    assert np.isnan(row["covariance"])
+    assert row["covariance_status"] == "numerically_unresolved"
+    contract = json.loads((bundle / "result_contract.json").read_text())
+    assert contract["cover_draw_covariance_exact_work_budget"] == 0
 
 
 def test_covariance_output_limit_is_checked_before_quadratic_allocation() -> None:

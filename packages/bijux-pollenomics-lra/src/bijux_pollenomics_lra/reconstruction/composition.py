@@ -10,6 +10,7 @@ import pandas as pd
 from bijux_pollenomics_lra.models.errors import ValidationError
 
 MAX_COVARIANCE_ENTRIES = 100_000
+COVARIANCE_EXACT_WORK_BUDGET = 500_000
 COVARIANCE_EXACT_ZERO_WORK_BUDGET = 100_000
 
 
@@ -45,6 +46,32 @@ def _exact_covariance_column(
     return cache[index]
 
 
+def _bounded_exact_covariance(selected: np.ndarray) -> np.ndarray:
+    """Round exact sample covariance of retained binary64 inputs."""
+    count, width = selected.shape
+    columns = [
+        tuple(Fraction.from_float(float(x)) for x in selected[:, i])
+        for i in range(width)
+    ]
+    sums = [sum(column) for column in columns]
+    matrix = np.empty((width, width), dtype=float)
+    for i, left in enumerate(columns):
+        for j in range(i, width):
+            numerator = (
+                count * sum(a * b for a, b in zip(left, columns[j], strict=True))
+                - sums[i] * sums[j]
+            )
+            exact = numerator / (count * (count - 1))
+            try:
+                value = float(exact)
+            except OverflowError:
+                value = np.nan
+            if exact and value == 0:
+                value = np.nan
+            matrix[i, j] = matrix[j, i] = value
+    return matrix
+
+
 def conditioned_draw_covariance(
     cover: np.ndarray, status: np.ndarray, taxa: list[str]
 ) -> pd.DataFrame:
@@ -62,19 +89,29 @@ def conditioned_draw_covariance(
             reason_code="love_covariance_resource_limit",
         )
     rows: list[dict[str, object]] = []
-    exact_work_remaining = COVARIANCE_EXACT_ZERO_WORK_BUDGET
+    exact_work_remaining = COVARIANCE_EXACT_WORK_BUDGET
+    zero_work_remaining = COVARIANCE_EXACT_ZERO_WORK_BUDGET
     for ring in range(cover.shape[1]):
         valid = status[:, ring] == "valid"
         selected = cover[valid, ring, :]
         count = int(valid.sum())
         if not np.isfinite(selected).all():
             raise ValidationError("Valid LOVE covariance draws must be finite")
-        matrix = (
-            np.atleast_2d(np.cov(selected, rowvar=False, ddof=1))
-            if count > 1
-            else np.full((len(taxa), len(taxa)), np.nan)
-        )
-        if count > 1:
+        width = len(taxa)
+        exact_work = count * (width + width * (width + 1) // 2)
+        all_constant = count > 1 and not np.any(selected != selected[0])
+        exact_used = count > 1 and exact_work <= exact_work_remaining
+        if all_constant:
+            matrix = np.zeros((width, width))
+        elif exact_used:
+            matrix = _bounded_exact_covariance(selected)
+            exact_work_remaining -= exact_work
+        elif count > 1:
+            with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                matrix = np.atleast_2d(np.cov(selected, rowvar=False, ddof=1))
+        else:
+            matrix = np.full((len(taxa), len(taxa)), np.nan)
+        if count > 1 and not exact_used and not all_constant:
             varying = np.any(selected != selected[0], axis=0)
             # Identical stored values have exactly zero covariance even if the
             # floating-point mean introduces a spurious rounding residual.
@@ -83,14 +120,17 @@ def conditioned_draw_covariance(
             exact: dict[int, tuple[Fraction, ...]] = {}
             for i in range(len(taxa)):
                 for j in range(i, len(taxa)):
-                    if matrix[i, j] != 0 or not varying[i] or not varying[j]:
+                    if not varying[i] or not varying[j]:
+                        continue
+                    if matrix[i, j] != 0:
+                        matrix[i, j] = matrix[j, i] = np.nan
                         continue
                     new_columns = len({i, j} - set(exact))
                     work = count * (1 + new_columns)
-                    if work > exact_work_remaining:
+                    if work > zero_work_remaining:
                         matrix[i, j] = matrix[j, i] = np.nan
                         continue
-                    exact_work_remaining -= work
+                    zero_work_remaining -= work
                     left = _exact_covariance_column(selected, i, exact)
                     right = _exact_covariance_column(selected, j, exact)
                     numerator = count * sum(
