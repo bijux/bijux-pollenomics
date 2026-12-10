@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#975](https://github.com/bijux/bijux-pollenomics/pull/975) — LandClim common cell support
+
+Compare native-label summaries on a consistent five-window cell cohort.
+
 ### [#974](https://github.com/bijux/bijux-pollenomics/pull/974) — formal proof workspace
 
 Organize Lean proofs, checker entry points and audits by domain while retaining their existing interfaces and trust boundaries.

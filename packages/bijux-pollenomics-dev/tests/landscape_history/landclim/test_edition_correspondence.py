@@ -134,3 +134,134 @@ def test_nearby_physical_cells_do_not_alias() -> None:
         }
 
     assert physical_cell_key(cell(14.0)) != physical_cell_key(cell(14.0000001))
+
+
+def test_common_support_excludes_incomplete_cells_from_every_window() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        common_support,
+    )
+
+    rows = [
+        {
+            "physical_cell": cell,
+            "window": window,
+            "status": "paired",
+            "difference_pp": value,
+        }
+        for cell, value in (("a", 1.0), ("b", 9.0))
+        for window in WINDOWS
+    ]
+    rows[-1] = {**rows[-1], "status": "missing_landclim_i", "difference_pp": None}
+    result = common_support(rows)
+    assert result["complete_cell_ids"] == ["a"]
+    assert result["excluded_cells"] == [
+        {
+            "physical_cell": "b",
+            "unavailable_windows": [
+                {"window": WINDOWS[-1], "status": "missing_landclim_i"}
+            ],
+        }
+    ]
+    assert all(
+        x["paired_count"] == 1 and x["median_difference_pp"] == 1
+        for x in result["windows"]
+    )
+    assert result["paired_rows"] == len(WINDOWS)
+
+
+def test_common_support_refuses_duplicate_cell_window() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        common_support,
+    )
+
+    row = {
+        "physical_cell": "a",
+        "window": WINDOWS[0],
+        "status": "paired",
+        "difference_pp": 1.0,
+    }
+    with pytest.raises(ValueError, match="Duplicate"):
+        common_support([row, dict(row)])
+
+
+def test_actual_source_common_support_has_stable_denominator() -> None:
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        inspect,
+    )
+
+    result = inspect(Path(__file__).resolve().parents[5])
+    support = result["common_support"]
+    assert support["union_cell_count"] == 27
+    assert len(support["complete_cell_ids"]) == 19
+    assert len(support["excluded_cells"]) == 8
+    assert support["paired_rows"] == 95
+    assert [x["paired_count"] for x in support["windows"]] == [19] * 5
+    assert [x["median_difference_pp"] for x in support["windows"]] == pytest.approx(
+        [
+            5.322270907114397,
+            6.4066598680918005,
+            5.7970841469877,
+            2.804431069765201,
+            2.322126517657301,
+        ]
+    )
+
+
+def test_common_support_missing_window_leaves_empty_cohort() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        common_support,
+    )
+
+    rows = [
+        {
+            "physical_cell": "a",
+            "window": window,
+            "status": "paired",
+            "difference_pp": 1.0,
+        }
+        for window in WINDOWS[:-1]
+    ]
+    result = common_support(rows)
+    assert result["complete_cell_ids"] == [] and result["paired_rows"] == 0
+    assert result["excluded_cells"][0]["unavailable_windows"] == [
+        {"window": WINDOWS[-1], "status": "missing_cell_window"}
+    ]
+    assert all(
+        x["paired_count"] == 0
+        and x["median_difference_pp"] is None
+        and x["minimum_difference_pp"] is None
+        and x["maximum_difference_pp"] is None
+        for x in result["windows"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "difference", "message"),
+    [
+        ("unrecognized", None, "status"),
+        ("missing_landclim_i", 2.0, "remain missing"),
+        ("paired", float("nan"), "finite"),
+        ("paired", True, "finite"),
+    ],
+)
+def test_common_support_refuses_invalid_dispositions(
+    status: str, difference: object, message: str
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        common_support,
+    )
+
+    row = {
+        "physical_cell": "a",
+        "window": WINDOWS[0],
+        "status": status,
+        "difference_pp": difference,
+    }
+    with pytest.raises(ValueError, match=message):
+        common_support([row])

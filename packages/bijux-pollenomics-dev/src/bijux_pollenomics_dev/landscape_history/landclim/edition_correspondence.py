@@ -78,6 +78,74 @@ def join(
     return rows
 
 
+def common_support(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize the same paired cells across all declared printed windows."""
+    cells: dict[str, dict[str, dict[str, Any]]] = {}
+    valid_statuses = {
+        "paired",
+        "missing_landclim_i",
+        "missing_landclim_ii",
+        "landclim_ii_invalid",
+        "landclim_ii_no_data",
+    }
+    for row in rows:
+        cell, window, status = row["physical_cell"], row["window"], row["status"]
+        if not isinstance(cell, str) or not cell or window not in WINDOWS:
+            raise ValueError("Invalid LandClim cell or printed window")
+        if status not in valid_statuses:
+            raise ValueError("Unknown LandClim correspondence status")
+        if window in cells.setdefault(cell, {}):
+            raise ValueError("Duplicate LandClim cell/window")
+        difference = row["difference_pp"]
+        if status == "paired":
+            if (
+                isinstance(difference, bool)
+                or not isinstance(difference, (int, float))
+                or not math.isfinite(difference)
+            ):
+                raise ValueError("Paired LandClim difference must be finite")
+        elif difference is not None:
+            raise ValueError("Unavailable LandClim difference must remain missing")
+        cells[cell][window] = row
+    complete = []
+    excluded = []
+    for cell, windows in sorted(cells.items()):
+        unavailable = [
+            {
+                "window": window,
+                "status": windows[window]["status"]
+                if window in windows
+                else "missing_cell_window",
+            }
+            for window in WINDOWS
+            if window not in windows or windows[window]["status"] != "paired"
+        ]
+        if unavailable:
+            excluded.append({"physical_cell": cell, "unavailable_windows": unavailable})
+        else:
+            complete.append(cell)
+    summaries = []
+    for window in WINDOWS:
+        differences = [cells[cell][window]["difference_pp"] for cell in complete]
+        summaries.append(
+            {
+                "window": window,
+                "paired_count": len(differences),
+                "median_difference_pp": median(differences) if differences else None,
+                "minimum_difference_pp": min(differences) if differences else None,
+                "maximum_difference_pp": max(differences) if differences else None,
+            }
+        )
+    return {
+        "union_cell_count": len(cells),
+        "complete_cell_ids": complete,
+        "excluded_cells": excluded,
+        "paired_rows": len(complete) * len(WINDOWS),
+        "windows": summaries,
+        "scope": "The universe is the observed union of source cells, excluding cells absent from both editions. The same paired cells are retained across all five printed windows; existing LandClim II admission includes eligible high- and low-quality cells. These are descriptive source labels, not harmonized vegetation change or independent validation.",
+    }
+
+
 def inspect(repository: Path) -> dict[str, Any]:
     """Rebuild source owners, check native values, then compare their selected rows."""
     repository = repository.resolve()
@@ -224,6 +292,7 @@ def inspect(repository: Path) -> dict[str, Any]:
         "source_sha256": before,
         "rows": rows,
         "windows": summary,
+        "common_support": common_support(rows),
         "scope": "Swedish-centre modeled source labels on equal derived cells and printed windows; taxon membership, contributors, endpoint rules and cross-edition uncertainty are not harmonized. Neither source is an independent vegetation observation.",
     }
 
