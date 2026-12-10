@@ -26,7 +26,7 @@ _SOURCE = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json"
 _SHA256 = "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134"
 
 
-def _check(executable: Path, request: dict[str, object]) -> bool:
+def _check(executable: Path, request: object) -> bool:
     result = subprocess.run(
         [str(executable)],
         input=json.dumps(request).encode(),
