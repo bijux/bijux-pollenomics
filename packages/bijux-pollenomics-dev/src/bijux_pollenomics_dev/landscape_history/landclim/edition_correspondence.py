@@ -146,6 +146,52 @@ def common_support(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def quality_sensitivity(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compare always-high cells with the existing complete paired cohort."""
+    support = common_support(rows)
+    by_cell = {(row["physical_cell"], row["window"]): row for row in rows}
+    classifications = []
+    always_high = []
+    for cell in support["complete_cell_ids"]:
+        labels = []
+        for window in WINDOWS:
+            record = by_cell[(cell, window)].get("landclim_ii")
+            quality = record.get("quality") if isinstance(record, dict) else None
+            labels.append(quality if isinstance(quality, str) else None)
+        if any(label not in {"high", "low"} for label in labels):
+            classification = "unknown"
+        elif all(label == "high" for label in labels):
+            classification = "always_high"
+            always_high.append(cell)
+        elif all(label == "low" for label in labels):
+            classification = "always_low"
+        else:
+            classification = "mixed"
+        classifications.append(
+            {
+                "physical_cell": cell,
+                "classification": classification,
+                "window_quality": [
+                    {"window": window, "quality": label}
+                    for window, label in zip(WINDOWS, labels, strict=True)
+                ],
+            }
+        )
+    high_set = set(always_high)
+    high_support = common_support(
+        [row for row in rows if row["physical_cell"] in high_set]
+    )
+    return {
+        "complete_cell_ids": support["complete_cell_ids"],
+        "excluded_common_support_cells": support["excluded_cells"],
+        "cell_quality": classifications,
+        "always_high_cell_ids": always_high,
+        "all_complete_windows": support["windows"],
+        "always_high_windows": high_support["windows"],
+        "scope": "Quality and geographic support change together; these unharmonized source-label comparisons are descriptive, not causal, representative, significance tests or ecological trends.",
+    }
+
+
 def inspect(repository: Path) -> dict[str, Any]:
     """Rebuild source owners, check native values, then compare their selected rows."""
     repository = repository.resolve()
@@ -293,6 +339,7 @@ def inspect(repository: Path) -> dict[str, Any]:
         "rows": rows,
         "windows": summary,
         "common_support": common_support(rows),
+        "quality_sensitivity": quality_sensitivity(rows),
         "scope": "Swedish-centre modeled source labels on equal derived cells and printed windows; taxon membership, contributors, endpoint rules and cross-edition uncertainty are not harmonized. Neither source is an independent vegetation observation.",
     }
 

@@ -265,3 +265,113 @@ def test_common_support_refuses_invalid_dispositions(
     }
     with pytest.raises(ValueError, match=message):
         common_support([row])
+
+
+def test_quality_sensitivity_keeps_mixed_and_missing_out_of_high_cohort() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        quality_sensitivity,
+    )
+
+    patterns: dict[str, list[str | None]] = {
+        "high": ["high"] * 5,
+        "low": ["low"] * 5,
+        "mixed": ["low", "high", "high", "high", "high"],
+        "unknown": [None, "high", "high", "high", "high"],
+    }
+    rows = [
+        {
+            "physical_cell": cell,
+            "window": window,
+            "status": "paired",
+            "difference_pp": value,
+            "landclim_ii": {"quality": quality},
+        }
+        for value, (cell, labels) in enumerate(patterns.items(), start=1)
+        for window, quality in zip(WINDOWS, labels, strict=True)
+    ]
+    result = quality_sensitivity(rows)
+    assert result["always_high_cell_ids"] == ["high"]
+    assert {
+        x["physical_cell"]: x["classification"] for x in result["cell_quality"]
+    } == {
+        "high": "always_high",
+        "low": "always_low",
+        "mixed": "mixed",
+        "unknown": "unknown",
+    }
+    assert all(
+        x["paired_count"] == 1 and x["median_difference_pp"] == 1
+        for x in result["always_high_windows"]
+    )
+    assert result["excluded_common_support_cells"] == []
+
+
+def test_quality_sensitivity_cannot_promote_incomplete_cell() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        quality_sensitivity,
+    )
+
+    rows = [
+        {
+            "physical_cell": "incomplete",
+            "window": window,
+            "status": "paired",
+            "difference_pp": 2.0,
+            "landclim_ii": {"quality": "high"},
+        }
+        for window in WINDOWS[:-1]
+    ]
+    result = quality_sensitivity(rows)
+    assert result["always_high_cell_ids"] == []
+    assert result["excluded_common_support_cells"][0]["unavailable_windows"] == [
+        {"window": WINDOWS[-1], "status": "missing_cell_window"}
+    ]
+    assert all(x["median_difference_pp"] is None for x in result["always_high_windows"])
+
+
+def test_actual_landclim_quality_sensitivity() -> None:
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        inspect,
+    )
+
+    result = inspect(Path(__file__).resolve().parents[5])["quality_sensitivity"]
+    assert len(result["always_high_cell_ids"]) == 10
+    latitudes = sorted(
+        float(cell.split(",")[1]) + 0.5 for cell in result["always_high_cell_ids"]
+    )
+    assert all(55.5 <= latitude <= 60.5 for latitude in latitudes[:9])
+    assert latitudes[9] == 68.5
+    assert len(result["cell_quality"]) == 19
+    from collections import Counter
+
+    assert Counter(x["classification"] for x in result["cell_quality"]) == {
+        "always_high": 10,
+        "always_low": 8,
+        "mixed": 1,
+    }
+    assert [
+        x["median_difference_pp"] for x in result["always_high_windows"]
+    ] == pytest.approx([5.449248, 8.856218, 7.809382, 1.489515, 8.549383], abs=0.000001)
+    assert len(result["excluded_common_support_cells"]) == 8
+
+
+def test_source_quality_mutation_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dataclasses import replace
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim import edition_correspondence
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import load_cells
+
+    def changed(repository: Path) -> tuple[object, ...]:
+        cells = load_cells(repository)
+        first = cells[0]
+        replacement = "low" if first.quality == "high" else "high"
+        return (replace(first, quality=replacement), *cells[1:])
+
+    monkeypatch.setattr(edition_correspondence, "load_cells", changed)
+    with pytest.raises(ValueError, match="quality differs"):
+        edition_correspondence.inspect(Path(__file__).resolve().parents[5])
