@@ -381,12 +381,15 @@ def _refuse_lost_pollen_support(values: object, name: str) -> None:
 def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
     """Refuse known integer observations changed by binary64 conversion."""
     for value in values:
-        if type(value) is int or (
+        if (isinstance(value, int) and not isinstance(value, bool)) or (
             isinstance(value, np.integer) and type(value) is value.dtype.type
         ):
-            number = int(value)
+            number = int.__int__(value) if isinstance(value, int) else int(value)
             try:
-                exact = int(float(number)) == number
+                trusted_conversion = not isinstance(value, int) or (
+                    type(value).__float__ is int.__float__
+                )
+                exact = trusted_conversion and int(float(number)) == number
             except (OverflowError, ValueError):
                 exact = False
             if not exact:
@@ -418,9 +421,7 @@ def sample_counts(
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_counts, name)
     else:
-        if type(frame_or_vector) in (list, tuple):
-            _refuse_inexact_integer_counts(frame_or_vector[1:], name)
-        elif (
+        if isinstance(frame_or_vector, Sequence) or (
             isinstance(frame_or_vector, np.ndarray)
             and type(frame_or_vector) in (np.ndarray, np.ma.MaskedArray)
             and frame_or_vector.ndim == 1
