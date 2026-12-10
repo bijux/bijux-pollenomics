@@ -1,0 +1,9 @@
+name = "Pollenomics"
+defaultTargets = ["Pollenomics", "pairing-checker"]
+
+[[lean_lib]]
+name = "Pollenomics"
+
+[[lean_exe]]
+name = "pairing-checker"
+root = "Main"
