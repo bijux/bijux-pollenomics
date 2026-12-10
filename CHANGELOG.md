@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#976](https://github.com/bijux/bijux-pollenomics/pull/976) — Bökesjön three-taxon PPE sensitivity
+
+Compare eight fixed PPE corner scenarios for the ancient three-taxon panel.
+
 ### [#975](https://github.com/bijux/bijux-pollenomics/pull/975) — LandClim common cell support
 
 Compare native-label summaries on a consistent five-window cell cohort.
