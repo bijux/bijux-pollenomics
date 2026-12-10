@@ -88,3 +88,30 @@ reader accepts a caller-supplied checker and does not authenticate its identity 
 assign a proof-verified product status. The example is a conditional two-taxon
 point-age panel, not full vegetation, scientific acceptance or a grant of
 private-workbook rights.
+
+## Bökesjön point-age membership
+
+The point checker compares a supplied exact rational age with integer window
+endpoints under the half-open rule, and refuses zero denominators or unordered
+windows. The independent interval theorems characterize overlap and containment
+for closed integer intervals against half-open integer windows. Their endpoint
+examples are synthetic; reversed bounds do not satisfy the ordered-interval
+premise. They do not turn a point estimate into an age interval or a probability.
+
+The CI-only shadow reads the retained public Neotoma Bökesjön pollen dataset
+54001 and uses its native audit owner for the 2700–3200 cal BP window. It checks
+52 selected-chronology point dispositions, of which three are in the window;
+both age bounds are absent for all 52 and remain unknown. It does not read the
+KRAG dataset or the private workbook. Neotoma and the European Pollen Database,
+Marie-José Gaillard-Lemdahl (pollen contributor), and Anna-Kari Trondman
+(LANDCLIM chronology) are credited in the retained source card. The dataset's
+[DataCite record](https://doi.org/10.21233/A5HN-WW50) states CC BY 4.0;
+an [alternative record](https://doi.org/10.21233/0MSH-1A51) also carries a
+Local Contexts Open to Collaboration notice. These notices are separate from
+private-workbook rights and scientific acceptance.
+
+The result checks only supplied point values and observed audit decisions. It
+does not prove the source parser, chronological calibration, Python/JSON and
+binary64-to-rational conversion, identity correspondence, source licensing
+beyond the retained notices, or the Lean executable and runner. It supplies no
+sample-age uncertainty interval, model law, or probability of membership.
