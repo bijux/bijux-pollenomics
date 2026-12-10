@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#965](https://github.com/bijux/bijux-pollenomics/pull/965) — LOVE cover normalization
+
+Preserve finite LOVE cover and deposition proportions when their totals overflow.
+
 ### [#964](https://github.com/bijux/bijux-pollenomics/pull/964) — joint covariance symmetry
 
 Refuse materially asymmetric joint covariance and exercise the guard on Linux.
