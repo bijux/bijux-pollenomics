@@ -115,7 +115,7 @@ def maher_counts(
     *,
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
-    """Apply the Maher uncertainty equation to a counts-only vector."""
+    """Apply the Maher equation, resolving exact-zero cancellation to zero."""
     del n  # retained for callback compatibility
     values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     with np.errstate(over="ignore"):
@@ -160,7 +160,10 @@ def maher_counts(
         + normal
         * np.sqrt(proportions * (1 - proportions) / total + normal**2 / (4 * total**2))
     )
-    return np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
+    result = np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
+    # At zero support and a negative normal the two terms cancel exactly;
+    # binary64 subtraction can otherwise invent a small negative draw.
+    return np.where((values == 0) & (normal < 0), 0.0, result)
 
 
 def rMaher(
@@ -169,11 +172,12 @@ def rMaher(
     *,
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
-    """Literal upstream helper, which discards its first pollen entry.
+    """Follow the upstream helper's convention of discarding the first entry.
 
     The R helper expects a metadata-prefixed vector even though REVEALS passes a
-    counts-only vector.  This mismatch is retained and documented.  Use
-    ``maher_counts`` for an explicit counts-only callback.
+    counts-only vector.  This mismatch is retained and documented.  Zero-count
+    cancellation is resolved to its exact value, unlike the literal upstream
+    floating-point expression. Use ``maher_counts`` for counts-only input.
     """
     values = vector(pollen, "pollen")
     if len(values) < 2:
