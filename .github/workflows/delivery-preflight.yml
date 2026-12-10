@@ -1,0 +1,53 @@
+name: delivery preflight tests
+
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/delivery_preflight.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/delivery_source_overlay.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/**'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'packages/bijux-pollenomics-lra/pyproject.toml'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'configs/ruff.toml'
+      - 'configs/mypy.ini'
+      - 'configs/ci/report-ownership.json'
+      - 'reports/source-lock.json'
+      - 'reports/verify.py'
+      - 'reports/science/pollen-reconstruction/bokesjon-pilot/README.md'
+      - 'uv.lock'
+      - '.github/workflows/delivery-preflight.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  delivery-preflight-tests:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}delivery preflight tests"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          enable-cache: false
+      - name: Install locked developer dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/delivery-preflight-python
+        run: uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+      - name: Test delivery preflight
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
+        run: >-
+          artifacts/delivery-preflight-python/bin/python -m pytest -c configs/pytest.ini -q
+          -o cache_dir=artifacts/delivery-preflight-pytest-cache
+          --basetemp=artifacts/delivery-preflight-pytest
+          packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
