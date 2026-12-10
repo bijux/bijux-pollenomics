@@ -234,7 +234,14 @@ The finite corner ranges are Betula **34.754–39.502%**, Fraxinus
 **26.704–30.617%**, and Ulmus **32.219–36.406%**. The extrema for different
 taxa need not occur at the same corner, so the three marginal endpoints do not
 form a single composition. These are the extrema among the eight evaluated
-corners, not a certified bound over all intermediate PPE values. The use of
+corners. With an explicitly supplied `--ppe-box-checker`, the consumer also
+checks the exact emitted endpoints against the source counts and represented
+deposition and PPE endpoint fractions. The Lean theorem bounds the exact
+inverse-weight share for every positive rational PPE point within that box;
+each taxon is checked separately and marginal endpoints do not form one joint
+composition. The caller supplies and trusts the checker. The theorem does not
+authenticate source parsing, bound host floating-point error, or establish a
+bound on independently computed floating-point interior outputs. The use of
 reported SD as a box width is a declared sensitivity convention; it supplies
 no joint distribution, probability, confidence interval or empirical accuracy
 claim. Counts, chronology, geometry, dispersal model and source suitability

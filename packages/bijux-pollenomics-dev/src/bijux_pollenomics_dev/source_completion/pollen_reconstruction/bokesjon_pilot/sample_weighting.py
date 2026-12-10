@@ -291,6 +291,7 @@ def run(
     grain_resampling: bool = False,
     three_taxon_panel: bool = False,
     ppe_box: bool = False,
+    ppe_box_checker: Path | None = None,
     three_taxon_checker: Path | None = None,
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
@@ -304,6 +305,8 @@ def run(
     """
     if ppe_box and not three_taxon_panel:
         raise ValueError("PPE sensitivity requires the three-taxon panel")
+    if ppe_box_checker is not None and not ppe_box:
+        raise ValueError("PPE box checking requires the PPE sensitivity")
     if three_taxon_checker is not None and not three_taxon_panel:
         raise ValueError("Three-taxon checking requires the three-taxon panel")
     if weighted_normalization_checker is not None and normalization_checker is None:
@@ -601,6 +604,7 @@ def run(
                 panel_before,
                 panel,
                 checker=three_taxon_checker,
+                bound_checker=ppe_box_checker,
             )
             if (
                 ancient_three_taxon.native_panel(repository) != panel_before
@@ -665,6 +669,7 @@ def main() -> None:
     parser.add_argument("--grain-resampling", action="store_true")
     parser.add_argument("--three-taxon-panel", action="store_true")
     parser.add_argument("--ppe-box", action="store_true")
+    parser.add_argument("--ppe-box-checker", type=Path)
     parser.add_argument("--three-taxon-checker", type=Path)
     parser.add_argument("--normalization-checker", type=Path)
     parser.add_argument("--weighted-normalization-checker", type=Path)
@@ -680,6 +685,7 @@ def main() -> None:
                 grain_resampling=args.grain_resampling,
                 three_taxon_panel=args.three_taxon_panel,
                 ppe_box=args.ppe_box,
+                ppe_box_checker=args.ppe_box_checker,
                 three_taxon_checker=args.three_taxon_checker,
                 normalization_checker=args.normalization_checker,
                 weighted_normalization_checker=args.weighted_normalization_checker,
