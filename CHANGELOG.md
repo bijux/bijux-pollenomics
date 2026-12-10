@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#948](https://github.com/bijux/bijux-pollenomics/pull/948) — Bökesjön sample comparison witnesses
+
+Check all four source-bound products used by the optional Bökesjön sample comparison.
+
 ### [#947](https://github.com/bijux/bijux-pollenomics/pull/947) — mixed-source delivery preflight
 
 Type-check developer consumers against changed candidate product sources.
