@@ -1,5 +1,8 @@
 """Taxa must remain distinct after the engine converts their labels to strings."""
 
+from decimal import Decimal
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -24,6 +27,49 @@ def _parameters() -> pd.DataFrame:
             "ppe.error": [0.0, 0.0],
         }
     )
+
+
+@pytest.mark.parametrize("missing", [None, np.nan, pd.NA, pd.NaT])
+def test_missing_taxon_identity_is_not_a_string_label(missing: Any) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", missing, "2"])
+    params = _parameters()
+    params.loc[0, "species"] = missing
+    with pytest.raises(ValidationError, match="missing taxon"):
+        sample_counts(pollen)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        normalise_parameters(params)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_reveals(
+            pollen, params, RevealsConfig("lake", 300, stochastic=False, iterations=2)
+        )
+
+
+def test_literal_nan_taxon_label_remains_a_label() -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", "nan", "2"])
+    params = _parameters()
+    params.loc[0, "species"] = "nan"
+    assert sample_counts(pollen)[1] == ["nan", "2"]
+    assert list(normalise_parameters(params).index) == ["nan", "2"]
+
+
+def test_signaling_decimal_nan_taxon_is_refused() -> None:
+    with pytest.raises(ValidationError, match="missing taxon"):
+        normalise_parameters(_parameters(), [Decimal("sNaN"), "2"])
+
+
+def test_installed_love_refuses_matching_missing_taxon() -> None:
+    from bijux_pollenomics_lra.api import LoveConfig, run_love
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    local, regional, params, rings = load_love_example()
+    local.columns = [local.columns[0], None, *local.columns[2:]]
+    regional.columns = [regional.columns[0], None, *regional.columns[2:]]
+    params["ppes"].iloc[0, 0] = None
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_love(local, regional, params["ppes"], rings, config)
 
 
 def test_love_refuses_distinct_columns_that_normalize_to_one_taxon() -> None:
