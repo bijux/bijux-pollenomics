@@ -279,7 +279,29 @@ def _summary_frames(
             "Q90": np.nanquantile(values, 0.9, axis=0, method="linear"),
         }
         if include_sd:
-            summaries["SD"] = np.nanstd(values, axis=0, ddof=1)
+            standard_deviation = np.nanstd(values, axis=0, ddof=1)
+            low = np.nanmin(values, axis=0)
+            high = np.nanmax(values, axis=0)
+            with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                spread = high - low
+                scale = np.maximum(np.abs(low), np.abs(high))
+                # Recenter when mean rounding can dominate a small spread;
+                # this threshold selects a fallback, not an error certificate.
+                near_equal = spread <= np.sqrt(np.finfo(float).eps) * scale
+            vulnerable = (spread > 0) & ((standard_deviation == 0) | near_equal)
+            for ring, taxon in np.argwhere(vulnerable):
+                observations = values[:, ring, taxon]
+                observations = observations[np.isfinite(observations)]
+                if len(observations) < 2 or np.all(observations == observations[0]):
+                    continue
+                with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                    differences = observations - observations[0]
+                    scale = np.max(np.abs(differences))
+                    recovered = np.std(differences / scale, ddof=1) * scale
+                standard_deviation[ring, taxon] = (
+                    recovered if np.isfinite(recovered) and recovered > 0 else np.nan
+                )
+            summaries["SD"] = standard_deviation
     return {
         name: pd.DataFrame(array, index=radii, columns=taxa)
         for name, array in summaries.items()
