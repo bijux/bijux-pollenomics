@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from copy import deepcopy
 import csv
 from decimal import Decimal, localcontext
 from fractions import Fraction
 import hashlib
 import inspect
+from itertools import product
 import json
 from math import isfinite
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
@@ -103,7 +107,66 @@ def summarize(
         }
 
 
-def run(repository: Path, output: Path) -> dict[str, Any]:
+def _owner_resampling(
+    counts: list[list[int]], factors: list[float], ppe: list[float], owners: list[int]
+) -> dict[str, Any]:
+    """Enumerate a declared three-owner resampling sensitivity exactly."""
+    if len(counts) != 3 or len(owners) != 3 or len(set(owners)) != 3:
+        raise ValueError("Exactly three distinct sample owners are required")
+    summarize(counts, factors, ppe)
+    multipliers = Counter(tuple(sorted(draw)) for draw in product(range(3), repeat=3))
+    q1, q2 = map(Fraction.from_float, ppe)
+    k1, k2 = map(Fraction.from_float, factors)
+    values: dict[tuple[int, ...], Fraction] = {}
+    outcomes = []
+    for draw, multiplicity in sorted(multipliers.items()):
+        pooled = [sum(counts[index][taxon] for index in draw) for taxon in range(2)]
+        first = Fraction(pooled[0]) / (q1 * k1)
+        second = Fraction(pooled[1]) / (q2 * k2)
+        exact = 100 * first / (first + second)
+        actual = reveals_cover(pooled, ppe, factors, round_digits=None)
+        if len(actual) != 2 or any(
+            not isfinite(float(value))
+            or abs(Fraction.from_float(float(value)) - reference) > Fraction(1, 10**10)
+            for value, reference in zip(actual, (exact, 100 - exact), strict=True)
+        ):
+            raise ValueError("Owner resampling differs from exact rational reference")
+        values[draw] = exact
+        outcomes.append(
+            {
+                "sample_ids": [owners[index] for index in draw],
+                "multiplicity": multiplicity,
+                "probability": str(Fraction(multiplicity, 27)),
+                "betula_percent": str(exact),
+            }
+        )
+    expected = (
+        sum((values[draw] * weight for draw, weight in multipliers.items()), Fraction())
+        / 27
+    )
+    generator = np.random.default_rng(19)
+    sampled = generator.integers(0, 3, size=(256, 3))
+    sampled_mean = sum(
+        (values[tuple(sorted(map(int, row)))] for row in sampled), Fraction()
+    ) / len(sampled)
+    return {
+        "ordered_draws": 27,
+        "outcomes": outcomes,
+        "expected_betula_percent": str(expected),
+        "seeded_sample": {
+            "seed": 19,
+            "draws": len(sampled),
+            "generator": type(generator.bit_generator).__name__,
+            "numpy_version": np.__version__,
+            "mean_betula_percent": str(sampled_mean),
+        },
+        "scope": "Declared uniform resampling of three same-core sample owners with replacement, with fixed parameters and point-age selection. Not independent sites, pollen-grain multinomial resampling, a multisite bootstrap, chronology uncertainty, or empirical validation.",
+    }
+
+
+def run(
+    repository: Path, output: Path, *, owner_resampling: bool = False
+) -> dict[str, Any]:
     """Reopen four host products using the three retained source owners."""
     repository = repository.resolve()
     output = require_absent_artifact_output(repository, output)
@@ -249,6 +312,8 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
             "scope": "Conditional Bokesjon regional REVEALS two-taxon point-age panel; sample bounds are unreported. Not a full vegetation estimate, historical membership, chronology validation, or scientific admission.",
         }
     )
+    if owner_resampling:
+        result["owner_resampling"] = _owner_resampling(counts, factors, ppe, OWNERS)
     (output / "result.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )
@@ -260,8 +325,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--owner-resampling", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(run(args.repository, args.output), indent=2))
+    print(
+        json.dumps(
+            run(args.repository, args.output, owner_resampling=args.owner_resampling),
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
