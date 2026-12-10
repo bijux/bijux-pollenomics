@@ -281,11 +281,18 @@ def _exact_panel_composition(summary: dict[str, Any]) -> dict[str, Any]:
 def read_contributions(
     repository: Path,
     *,
+    sites: tuple[str, ...] = ("BOKE", "KRAG"),
     include_age_membership: bool = False,
     include_exact_shares: bool = False,
     include_panel_composition: bool = False,
 ) -> dict[str, Any]:
-    """Use the existing native-window audit on the exact public source parts."""
+    """Use the native-window audit on the explicitly selected source parts."""
+    if (
+        not sites
+        or len(set(sites)) != len(sites)
+        or any(name not in SOURCES for name in sites)
+    ):
+        raise ValueError("Select distinct known source sites")
     protocol_raw = (repository / PROTOCOL).read_bytes()
     if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
         raise ValueError("BOKE/KRAG pilot protocol identity differs")
@@ -294,6 +301,8 @@ def read_contributions(
         raise ValueError("Pilot window differs")
     entries: dict[str, Any] = {}
     for name, (filename, size, digest, dataset, unit, chronology) in SOURCES.items():
+        if name not in sites:
+            continue
         expected = {
             "dataset_id": dataset,
             "site_id": 28872 if name == "BOKE" else 3204,

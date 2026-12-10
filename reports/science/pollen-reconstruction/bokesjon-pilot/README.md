@@ -175,8 +175,18 @@ attribution and terms are in the [public core source packet](../../../../data/ne
 Host receipts verify these runs; they are not scientific endorsements.
 If a run is interrupted or refused, its output directory may contain partial
 local products and must not be treated as a completed comparison.
-The reused sample-contribution reader validates both the BOKE and KRAG source
-snapshots, although this comparison uses only BOKE counts.
+The comparison requests only the BOKE source from the sample-contribution
+reader, so an absent or invalid KRAG snapshot does not affect it. Other callers
+of that reader continue to select both sites by default.
+
+With `--normalization-checker`, each of the four products is reopened with a
+source-bound witness and the comparison is calculated from their exact witness
+ratios. The caller supplies and trusts the checker executable; the reader does
+not authenticate it. When the intended Lean-built checker is supplied, its
+theorem covers its stated natural-number properties. This does not prove the
+floating-point calculations, the averaging operation, source authenticity, or
+the ecological assumptions. Product and witness changes are checked again
+before the comparison is returned.
 
 An optional sensitivity draws three owners with replacement from these same
 three core samples, pooling each selected count panel before REVEALS. Under the
