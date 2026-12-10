@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#968](https://github.com/bijux/bijux-pollenomics/pull/968) — Bökesjön sampled age-depth account
+
+Describe selected point ages across the source samples in native depth order.
+
 ### [#967](https://github.com/bijux/bijux-pollenomics/pull/967) — ancient Bökesjön three-taxon panel
 
 Compare the selected ancient pollen samples with a conditional three-taxon REVEALS panel.
