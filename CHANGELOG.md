@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#964](https://github.com/bijux/bijux-pollenomics/pull/964) — joint covariance symmetry
+
+Refuse materially asymmetric joint covariance and exercise the guard on Linux.
+
 ### [#963](https://github.com/bijux/bijux-pollenomics/pull/963) — forward pollen underflow
 
 Preserve or explicitly refuse pollen support at forward-deposition underflow boundaries, and run forward and multinomial support regressions on Linux.
