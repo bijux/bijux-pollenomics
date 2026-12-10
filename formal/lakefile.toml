@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "owner-resampling-checker", "decimal-residual-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "owner-resampling-checker", "decimal-residual-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-regional-correction-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -51,3 +51,7 @@ root = "LoveDrawAccountingMain"
 [[lean_exe]]
 name = "love-covariance-checker"
 root = "LoveCovarianceMain"
+
+[[lean_exe]]
+name = "love-regional-correction-checker"
+root = "LoveRegionalCorrectionMain"

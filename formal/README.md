@@ -275,3 +275,16 @@ paths use the same refusal. Numerical comparison is tolerance-based and source
 identity, floating-point conversion, rounding and optimizer implementation are
 outside the conditioning theorem. This source example is not a Swedish field
 result.
+
+The regional-correction check applies to the three supported rings of the
+retained C0023 analytical LOVE example. The test observes the regional cover
+and correction delivered to the actual local arithmetic and uses the emitted
+local and regional kernel arrays on the same taxon axis. It compares those
+binary64 values with exact rational products and records only whether their
+observed residuals satisfy the test thresholds. The Lean checker, when the
+intended CI-built executable is supplied, checks the positive sum of supplied
+nonnegative local terms and each exact ratio by cross multiplication. It does
+not establish a floating-point error enclosure, certify the physical kernel,
+or authenticate a caller-provided checker executable. The exact products are
+constructed by the Python test; the checker does not independently verify the
+source values or that construction.
