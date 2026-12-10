@@ -17,6 +17,11 @@ def PairingValid (localKeys regionalKeys : List Key) (mapping : List Nat) : Prop
     mapping.Perm (List.range regionalKeys.length) ∧
     (∀ pair ∈ localKeys.zip mapping, regionalKeys[pair.2]? = some pair.1)
 
+instance (localKeys regionalKeys : List Key) (mapping : List Nat) :
+    Decidable (PairingValid localKeys regionalKeys mapping) := by
+  unfold PairingValid
+  infer_instance
+
 /-- Decide the finite decoded-key pairing statement. -/
 def pairingCheck (localKeys regionalKeys : List Key) (mapping : List Nat) : Bool :=
   decide (PairingValid localKeys regionalKeys mapping)
@@ -25,6 +30,7 @@ def pairingCheck (localKeys regionalKeys : List Key) (mapping : List Nat) : Bool
 theorem pairingCheck_sound (localKeys regionalKeys : List Key) (mapping : List Nat)
     (accepted : pairingCheck localKeys regionalKeys mapping = true) :
     PairingValid localKeys regionalKeys mapping := by
+  change decide (PairingValid localKeys regionalKeys mapping) = true at accepted
   exact of_decide_eq_true accepted
 
 end Pollenomics
