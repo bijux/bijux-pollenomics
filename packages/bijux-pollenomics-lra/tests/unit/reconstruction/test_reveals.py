@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -242,6 +243,78 @@ def test_public_reveals_retains_deterministic_large_count_normalization() -> Non
 def test_maher_preserves_finite_large_count_total() -> None:
     result = maher_counts(1, [1e200, 1e200], rng=1)
     np.testing.assert_allclose(result, [50, 50], rtol=1e-15, atol=0)
+
+
+def test_maher_refuses_tiny_total_before_advancing_rng() -> None:
+    rng = np.random.default_rng(10)
+    control = np.random.default_rng(10)
+    with pytest.raises(ValidationError, match="too small"):
+        maher_counts(pollen=[1e-160, 1e-160], rng=rng)
+    assert rng.random() == control.random()
+
+
+def test_maher_refuses_unresolved_draw_after_sampling() -> None:
+    total = float(np.sqrt(np.finfo(float).tiny))
+    rng = np.random.default_rng(755)
+    control = np.random.default_rng(755)
+    with (
+        np.errstate(over="raise", invalid="raise"),
+        pytest.raises(ValidationError, match="numerically unresolved"),
+    ):
+        maher_counts(pollen=[total / 2, total / 2], rng=rng)
+    control.normal(size=2)
+    assert rng.random() == control.random()
+
+
+def test_maher_zero_count_is_nonnegative_in_reveals_callback() -> None:
+    assert maher_counts(pollen=[0, 675], rng=10)[0] == 0
+    assert maher_counts(pollen=[0, 675], rng=1)[0] > 0
+    result = REVEALS(
+        [0, 0, 675],
+        1,
+        pd.DataFrame({"ppe": [1, 1], "ppe.error": [0, 0]}),
+        deposition=[0.2, 0.3],
+        pollenfun=partial(maher_counts, rng=10),
+        ppe_draws=[[1, 1]],
+        return_samples=True,
+    )
+    np.testing.assert_array_equal(result["samples"], [[0, 100]])
+
+
+@pytest.mark.parametrize("first", [1e-10, 1e-20])
+def test_maher_preserves_small_positive_negative_tail(first: float) -> None:
+    from decimal import Decimal, localcontext
+
+    total = float(np.sum([first, 675.0]))
+    proportion = float(first / total)
+    normal = float(np.random.default_rng(10).normal(size=2)[0])
+    with localcontext() as context:
+        context.prec = 120
+        p = Decimal.from_float(proportion)
+        n = Decimal.from_float(total)
+        z = Decimal.from_float(normal)
+        root = (p * (1 - p) / n + z * z / (4 * n * n)).sqrt()
+        expected = float(100 * (p + z * z / (2 * n) + z * root) / (1 + z * z / n))
+    actual = maher_counts(pollen=[first, 675], rng=10)[0]
+    assert actual > 0
+    assert actual == pytest.approx(expected, rel=1e-12, abs=0)
+
+
+def test_maher_preserves_positive_counts_and_generator_sequence() -> None:
+    counts = np.array([1.0, 99.0])
+    expected_rng = np.random.default_rng(10)
+    z = expected_rng.normal(size=2)
+    p = counts / counts.sum()
+    total = counts.sum()
+    numerator = (
+        p
+        + z**2 / (2 * total)
+        + z * np.sqrt(p * (1 - p) / total + z**2 / (4 * total**2))
+    )
+    expected = 100 * numerator / (1 + z**2 / total)
+    actual_rng = np.random.default_rng(10)
+    np.testing.assert_array_equal(maher_counts(pollen=counts, rng=actual_rng), expected)
+    assert actual_rng.random() == expected_rng.random()
 
 
 @pytest.mark.parametrize("seed", [4, 42])

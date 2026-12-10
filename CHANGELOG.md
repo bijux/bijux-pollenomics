@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#935](https://github.com/bijux/bijux-pollenomics/pull/935) — Maher pollen draw precision
+
+Preserve tested zero and small positive Maher draws and refuse nonfinite arithmetic.
+
 ### [#934](https://github.com/bijux/bijux-pollenomics/pull/934) — effective random entropy
 
 Record effective entropy for unseeded REVEALS and LOVE stages that consume their generator.
