@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from ..engine.errors import LRARefusal
@@ -61,14 +62,22 @@ class VerifiedLRAProduct:
 
 
 def read_lra_product(
-    directory: Path, *, expected_manifest_sha256: str | None = None
+    directory: Path,
+    *,
+    expected_manifest_sha256: str | None = None,
+    normalization_certificate: Path | None = None,
+    normalization_source_root: Path | None = None,
+    normalization_checker: Path | None = None,
 ) -> VerifiedLRAProduct:
     """Verify all product bytes and identities without importing the optional engine.
 
     An independently retained manifest digest can authenticate an expected local
     product. Without it, this verifies internal consistency, not the identity of
     an author or scientific reviewer. Source evidence is checked separately when
-    reusing a calculation. Symlinks and unlisted files are refused.
+    reusing a calculation. Symlinks and unlisted files are refused. An optional
+    normalization witness requires a caller-retained product digest, source
+    root and checker; checker identity and execution remain caller trust. The
+    returned product has no additional scientific or proof-verified status.
     """
     directory = directory.absolute()
     try:
@@ -127,9 +136,55 @@ def read_lra_product(
             raise ValueError("Product entries changed during verification")
         if (directory / "manifest.json").read_bytes() != encoded:
             raise ValueError("Manifest changed during verification")
+        if any(
+            value is not None
+            for value in (
+                normalization_certificate,
+                normalization_source_root,
+                normalization_checker,
+            )
+        ):
+            if (
+                expected_manifest_sha256 is None
+                or normalization_certificate is None
+                or normalization_source_root is None
+                or normalization_checker is None
+            ):
+                raise ValueError(
+                    "Normalization check requires product identity, source, witness and checker"
+                )
+            from .normalization import verify_two_taxon_witness
+
+            certificate_bytes = normalization_certificate.read_bytes()
+            if len(certificate_bytes) > 1024 * 1024:
+                raise ValueError("Normalization witness exceeds the size limit")
+            verify_two_taxon_witness(
+                directory,
+                digest,
+                manifest,
+                request,
+                normalization_source_root,
+                _json(certificate_bytes),
+                normalization_checker,
+            )
+            if (
+                _inventory(directory) != inventory
+                or (directory / "manifest.json").read_bytes() != encoded
+                or normalization_certificate.read_bytes() != certificate_bytes
+            ):
+                raise ValueError(
+                    "Product or normalization witness changed during verification"
+                )
         return VerifiedLRAProduct(
             LRAProduct(directory, digest, manifest["scientific_content_sha256"]),
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),
         )
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        OverflowError,
+        subprocess.TimeoutExpired,
+    ) as exc:
         raise LRARefusal("invalid_lra_product", str(exc)) from exc

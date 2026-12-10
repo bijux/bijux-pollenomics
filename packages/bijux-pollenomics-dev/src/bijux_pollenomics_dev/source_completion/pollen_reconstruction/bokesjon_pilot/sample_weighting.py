@@ -165,9 +165,17 @@ def _owner_resampling(
 
 
 def run(
-    repository: Path, output: Path, *, owner_resampling: bool = False
+    repository: Path,
+    output: Path,
+    *,
+    owner_resampling: bool = False,
+    normalization_checker: Path | None = None,
 ) -> dict[str, Any]:
-    """Reopen four host products using the three retained source owners."""
+    """Reopen four host products using the three retained source owners.
+
+    An optional caller-supplied checker adds a bound witness; its binary and
+    execution are not authenticated by this consumer.
+    """
     repository = repository.resolve()
     output = require_absent_artifact_output(repository, output)
     producer_paths = {
@@ -286,6 +294,32 @@ def run(
             or abs(row["host_betula_percent"] - expected) > 0.0005
         ):
             raise ValueError("Host REVEALS differs from independent decimal closure")
+    witness_sha256 = None
+    if normalization_checker is not None:
+        from bijux_pollenomics.analysis.lra.outputs.normalization import (
+            prepare_two_taxon_witness,
+        )
+
+        pooled_directory = output / "pooled"
+        manifest_sha256 = products[0]["manifest_sha256"]
+        witness = prepare_two_taxon_witness(
+            pooled_directory,
+            expected_manifest_sha256=manifest_sha256,
+            input_root=repository,
+        )
+        witness_path = output / "normalization-witness.json"
+        witness_bytes = (
+            json.dumps(witness, sort_keys=True, allow_nan=False) + "\n"
+        ).encode()
+        witness_path.write_bytes(witness_bytes)
+        read_lra_product(
+            pooled_directory,
+            expected_manifest_sha256=manifest_sha256,
+            normalization_certificate=witness_path,
+            normalization_source_root=repository,
+            normalization_checker=normalization_checker,
+        )
+        witness_sha256 = hashlib.sha256(witness_bytes).hexdigest()
     if (
         (repository / REQUEST).read_bytes() != raw
         or read_contributions(repository) != before
@@ -312,6 +346,8 @@ def run(
             "scope": "Conditional Bokesjon regional REVEALS two-taxon point-age panel; sample bounds are unreported. Not a full vegetation estimate, historical membership, chronology validation, or scientific admission.",
         }
     )
+    if witness_sha256 is not None:
+        result["normalization_witness_sha256"] = witness_sha256
     if owner_resampling:
         result["owner_resampling"] = _owner_resampling(counts, factors, ppe, OWNERS)
     (output / "result.json").write_text(
@@ -326,10 +362,16 @@ def main() -> None:
     parser.add_argument("--repository", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--owner-resampling", action="store_true")
+    parser.add_argument("--normalization-checker", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
-            run(args.repository, args.output, owner_resampling=args.owner_resampling),
+            run(
+                args.repository,
+                args.output,
+                owner_resampling=args.owner_resampling,
+                normalization_checker=args.normalization_checker,
+            ),
             indent=2,
         )
     )

@@ -68,3 +68,23 @@ Python fraction conversion, taxon identity, the connection to original source
 material, floating-point error bounds, the production logarithmic fallback, or
 rounded REVEALS output. Production does not invoke the shadow checker. The
 nonzero tolerance is a test threshold, not a certified error enclosure.
+
+## Bokesjon source-bound reader check
+
+The proof job also generates the existing Bokesjon pooled Betula/Ulmus product,
+forms a sidecar witness from its source-bound counts, ordered PPE and deposited
+binary64 factors, and asks the existing product reader to reopen the product and
+check the witness with the checker built in that job. The reader revalidates the
+native source and product inventory, checks the rounded output against an exact
+rational reference, and refuses changed source, axes, method, product or witness.
+The digest supplied to the reader authenticates only against a digest the caller
+has independently retained. The rounded comparison is numerical, not a proved
+rounding enclosure.
+
+The checker proves only the stated natural-number denominator and share
+properties. JSON decoding, source capture, host code, Python-to-checker
+conversion, binary execution and compiler remain outside that theorem. The
+reader accepts a caller-supplied checker and does not authenticate its identity or
+assign a proof-verified product status. The example is a conditional two-taxon
+point-age panel, not full vegetation, scientific acceptance or a grant of
+private-workbook rights.
