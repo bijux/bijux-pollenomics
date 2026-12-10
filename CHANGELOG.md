@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#979](https://github.com/bijux/bijux-pollenomics/pull/979) — Neotoma dataset identity
+
+Refuse native dataset identifiers that would lose their numeric identity during decoding.
+
 ### [#978](https://github.com/bijux/bijux-pollenomics/pull/978) — Swedish shared-PPE covariance
 
 Account for the shared-PPE delta covariance component across retained Swedish results.
