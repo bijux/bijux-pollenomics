@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#962](https://github.com/bijux/bijux-pollenomics/pull/962) — multinomial pollen support
+
+Reject pollen draws when a positive category loses its effective multinomial support.
+
 ### [#961](https://github.com/bijux/bijux-pollenomics/pull/961) — LOVE regional correction witness
 
 Check represented analytical LOVE regional denominators and corrections.
