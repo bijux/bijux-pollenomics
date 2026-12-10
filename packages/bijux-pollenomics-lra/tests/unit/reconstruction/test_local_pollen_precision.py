@@ -353,3 +353,90 @@ def test_analytical_rings_refuse_lost_supplied_count_support(
             local_count_draws=draws,
         )
     assert opaque.calls == 1
+
+
+@pytest.mark.parametrize("kind", ["list", "series", "array", "frame"])
+@pytest.mark.parametrize("value", [2**53 + 1, True])
+def test_local_masked_scalar_cannot_hide_integer_or_boolean(
+    kind: str, value: int | bool
+) -> None:
+    scalar: Any = np.ma.array(value, mask=False)
+    if kind == "frame":
+        sample: Any = pd.DataFrame(
+            {"age": [0.5], "a": pd.Series([scalar], dtype=object), "b": [1]}
+        )
+    elif kind == "series":
+        sample = pd.Series([0.5, scalar, 1], dtype=object)
+    elif kind == "array":
+        sample = np.array([0.5, scalar, 1], dtype=object)
+    else:
+        sample = [0.5, scalar, 1]
+    with pytest.raises(ValidationError):
+        sample_counts(sample, "local_pollen")
+
+
+def test_public_love_refuses_masked_inexact_native_count() -> None:
+    from bijux_pollenomics_lra.models.configuration import LoveConfig
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+    from bijux_pollenomics_lra.workflows.local import run_love
+
+    local, regional, params, rings = load_love_example()
+    name = local.columns[1]
+    local[name] = local[name].astype(object)
+    local_any: Any = local
+    local_any.iat[0, 1] = np.ma.array(2**53 + 1, mask=False)
+    with pytest.raises(ValidationError, match="integer.*representable"):
+        run_love(
+            local,
+            regional,
+            params["ppes"],
+            rings,
+            LoveConfig(
+                "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+            ),
+        )
+
+
+@pytest.mark.parametrize("masked", [False, True])
+def test_local_scalar_array_preserves_mask_semantics(masked: bool) -> None:
+    value: Any = np.ma.array(3, mask=masked)
+    if masked:
+        with pytest.raises(ValidationError, match="masked"):
+            sample_counts([0.5, value, 1], "local_pollen")
+    else:
+        counts, _, coordinate = sample_counts([0.5, value, 1], "local_pollen")
+        np.testing.assert_array_equal(counts, [3, 1])
+        assert coordinate == 0.5
+
+
+def test_public_love_preserves_ordinary_unmasked_scalar_counts() -> None:
+    from bijux_pollenomics_lra.models.configuration import LoveConfig
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+    from bijux_pollenomics_lra.workflows.local import run_love
+
+    local, regional, params, rings = load_love_example()
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        10,
+        repeats=2,
+        stochastic=False,
+        retain_samples=True,
+    )
+    expected = run_love(local, regional, params["ppes"], rings, config)
+    name = local.columns[1]
+    local_any: Any = local
+    count = int(local_any.iat[0, 1])
+    local[name] = local[name].astype(object)
+    local_any.iat[0, 1] = np.ma.array(count, mask=False)
+    actual = run_love(local, regional, params["ppes"], rings, config)
+    np.testing.assert_array_equal(actual.samples["cover"], expected.samples["cover"])
+
+
+def test_unmasked_scalar_snapshot_preserves_one_opaque_conversion() -> None:
+    opaque = OpaqueNumber()
+    counts, _, _ = sample_counts([0, np.ma.array(opaque, dtype=object, mask=False), 1])
+    np.testing.assert_array_equal(counts, [1, 1])
+    assert opaque.calls == 1

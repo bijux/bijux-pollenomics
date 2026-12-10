@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#943](https://github.com/bijux/bijux-pollenomics/pull/943) — LOVE scalar count identity
+
+Preserve unmasked scalar count values before numeric conversion and refuse masked inputs.
+
 ### [#942](https://github.com/bijux/bijux-pollenomics/pull/942) — LRA series pairing shadow check
 
 Add a CI-scoped Lean check for decoded series pairing and exercise the existing consumer. Classify formal sources for the selected scientific replay.

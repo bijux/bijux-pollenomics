@@ -100,12 +100,6 @@ def _array(value: object, name: str, shape: tuple[int, ...]) -> np.ndarray:
             list(np.asarray(snapshot, dtype=object).flat), name
         )
         for item in cells:
-            depth = 0
-            while type(item) is np.ma.MaskedArray and item.ndim == 0:
-                depth += 1
-                if depth > 32:
-                    raise ValidationError(f"{name} has recursive scalar containers")
-                item = _snapshot_scalar_arrays([item.item()], name)[0]
             if isinstance(item, (bool, np.bool_)):
                 raise ValidationError(
                     f"{name} must contain numeric values, not coerced strings or booleans"
