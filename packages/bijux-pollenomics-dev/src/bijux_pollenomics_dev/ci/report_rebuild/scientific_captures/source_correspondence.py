@@ -72,6 +72,15 @@ from .source_roles.lra_cache_read_hit import (
 )
 from .source_roles.lra_cache_read_hit import SOURCE as LRA_CACHE_SOURCE
 from .source_roles.lra_cache_read_hit import validated_lra_cache_read_hit
+from .source_roles.multisite_bootstrap_writer import (
+    HISTORICAL as MULTISITE_BOOTSTRAP_HISTORICAL,
+)
+from .source_roles.multisite_bootstrap_writer import (
+    SOURCE as MULTISITE_BOOTSTRAP_SOURCE,
+)
+from .source_roles.multisite_bootstrap_writer import (
+    validated_multisite_bootstrap_writer,
+)
 from .source_roles.native_reference_transport import (
     NATIVE_REFERENCE_TRANSPORT_SOURCES,
     validated_native_reference_transport_source,
@@ -639,6 +648,13 @@ def validated_current_scientific_source(
         **BOKESJON_WRAPPER_HISTORICAL,
     }:
         return validated_bokesjon_wrapper_repository(
+            repository, historical, logical, source_buffer
+        )
+    if name == MULTISITE_BOOTSTRAP_SOURCE and historical == {
+        "path": name,
+        **MULTISITE_BOOTSTRAP_HISTORICAL,
+    }:
+        return validated_multisite_bootstrap_writer(
             repository, historical, logical, source_buffer
         )
     if name == QUALIFICATION_DISPATCH_READER and historical == {
