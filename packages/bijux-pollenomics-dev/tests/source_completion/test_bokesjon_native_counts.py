@@ -417,6 +417,44 @@ def test_private_cli_refuses_unignored_artifacts_before_reading_inputs(
     assert not output.exists()
 
 
+def test_private_cli_refuses_absent_tracked_output_before_reading_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repository"
+    output = repo / "artifacts" / "run"
+    output.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / ".gitignore").write_text("/artifacts/\n")
+    tracked = output / "report.json"
+    tracked.write_text("public placeholder")
+    subprocess.run(["git", "-C", str(repo), "add", "-f", str(tracked)], check=True)
+    tracked.unlink()
+    output.rmdir()
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bokesjon",
+            "--repository",
+            str(repo),
+            "--workbook",
+            "synthetic",
+            "--raw-part",
+            "synthetic",
+            "--output",
+            str(output),
+        ],
+    )
+    monkeypatch.setattr(
+        subject,
+        "_workbook",
+        lambda _path: pytest.fail("private source parsing must not start"),
+    )
+    with pytest.raises(ValueError, match="must not be tracked"):
+        subject.main()
+    assert not output.exists()
+
+
 def test_private_cli_rejects_public_subtree_as_repository(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

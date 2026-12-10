@@ -26,7 +26,7 @@ LOGICAL = "executions/optimizer-diagnostics/first-party-inputs/" + SOURCE
 
 _REPLACEMENTS = (
     (
-        b'    for name in ("cell-correspondence.csv", "report.json", "REPORT.md"):\n        ignored = subprocess.run(\n            [\n                "git",\n                "-C",\n                str(args.repository),\n                "check-ignore",\n                "--no-index",\n                "--quiet",\n                str(args.output / name),\n            ],\n            check=False,\n        )\n        if ignored.returncode:\n            raise ValueError("repository must ignore private output files")\n',
+        b'    for name in ("cell-correspondence.csv", "report.json", "REPORT.md"):\n        ignored = subprocess.run(\n            [\n                "git",\n                "-C",\n                str(args.repository),\n                "check-ignore",\n                "--no-index",\n                "--quiet",\n                str(args.output / name),\n            ],\n            check=False,\n        )\n        if ignored.returncode:\n            raise ValueError("repository must ignore private output files")\n        tracked = subprocess.run(\n            [\n                "git",\n                "-C",\n                str(args.repository),\n                "ls-files",\n                "--error-unmatch",\n                "--",\n                str(args.output / name),\n            ],\n            stdout=subprocess.DEVNULL,\n            stderr=subprocess.DEVNULL,\n            check=False,\n        )\n        if tracked.returncode != 1:\n            raise ValueError("private output files must not be tracked")\n',
         b"",
     ),
     (b"import subprocess\n", b""),
@@ -105,7 +105,7 @@ _FIELDS = (
     "st_mtime_ns",
     "st_ctime_ns",
 )
-_MAX_BYTES = 15633
+_MAX_BYTES = 16127
 
 
 def _bounded_current(repository: Path) -> tuple[bytes, os.stat_result]:

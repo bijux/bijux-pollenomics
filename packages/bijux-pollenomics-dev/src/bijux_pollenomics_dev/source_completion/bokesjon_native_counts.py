@@ -321,6 +321,22 @@ def main() -> int:
         )
         if ignored.returncode:
             raise ValueError("repository must ignore private output files")
+        tracked = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(args.repository),
+                "ls-files",
+                "--error-unmatch",
+                "--",
+                str(args.output / name),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if tracked.returncode != 1:
+            raise ValueError("private output files must not be tracked")
     taxa, workbook_rows = _workbook(args.workbook)
     cells, summary = compare_cells(taxa, workbook_rows, _source_samples(args.raw_part))
     args.output.mkdir(parents=True, exist_ok=False)
