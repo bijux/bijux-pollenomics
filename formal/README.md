@@ -223,3 +223,21 @@ checker does not prove Python/JSON encoding, input identity, ring admission,
 statistical independence, scientific validity, or the Lean executable and
 runner. Production does not invoke this shadow checker, and no Swedish
 empirical result follows from the bundled example.
+
+## Conditioned LOVE draw accounting
+
+The draw-accounting checker treats a successful ring's statuses as finite
+codes: valid and zero-positive-mass for supported rings, or unsupported for
+masked rings. Its accepted statement requires the emitted counts to match the
+supplied statuses, a positive surviving count for supported rings, and attempted
+draws to equal valid plus failed. The configured CI shadow compares the actual
+`run_love` status and accounting tables with their serialized CSV and manifest,
+then invokes the checker; it separately injects a synthetic one-survivor case
+and checks the unavailable sample covariance. Nonfinite, lost-support and
+all-zero populations are tested as refusals, not successful accounting rows.
+
+The checker does not prove the classification of source draws, Python/CSV
+decoding, ring identity, numerical covariance, the executable or compiler, or
+scientific validity. The source fixture is the bundled GPL-2.0-or-later LOVE
+example, not a Swedish field result. Production LOVE does not invoke this
+CI-only shadow checker.
