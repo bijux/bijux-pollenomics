@@ -64,7 +64,10 @@ def multidraw(
 ) -> np.ndarray:
     """Return one multinomial pollen-count draw."""
     values = vector(counts, "counts", nonnegative=True)
-    total = float(values.sum())
+    with np.errstate(over="ignore"):
+        total = float(values.sum())
+    if not np.isfinite(total):
+        raise ValidationError("A multinomial pollen total must be finite")
     if total <= 0 or not np.isclose(total, round(total), rtol=0, atol=1e-8):
         raise ValidationError("A multinomial pollen total must be a positive integer")
     return rng_from(rng).multinomial(int(round(total)), values / total)
