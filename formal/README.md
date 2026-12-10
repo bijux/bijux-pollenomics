@@ -241,3 +241,19 @@ decoding, ring identity, numerical covariance, the executable or compiler, or
 scientific validity. The source fixture is the bundled GPL-2.0-or-later LOVE
 example, not a Swedish field result. Production LOVE does not invoke this
 CI-only shadow checker.
+
+### Retained LOVE covariance witnesses
+
+The CI-only covariance checker accepts three integer-encoded retained draw
+rows, a signed integer weight vector and the full ordered covariance numerator
+matrix. It checks all matrix entries and the equality of that vector's quadratic
+form to a sum of three squares. The audited theorem derives nonnegativity for
+each accepted witness; it does not prove a universal floating-point PSD result.
+
+The bridge observes the real LOVE covariance owner, preserving its returned
+result, and compares each output entry with the independently reconstructed
+exact dyadic value rounded to binary64. Draw capture, axis labels, conversion,
+JSON and executable behavior are outside the theorem. The three-draw fixture
+is not a general statement about any number of draws. Stored floating-point
+compositions need not sum to exactly one, so no exact covariance row-sum or
+positive-semidefinite claim is made for the rounded output matrix.
