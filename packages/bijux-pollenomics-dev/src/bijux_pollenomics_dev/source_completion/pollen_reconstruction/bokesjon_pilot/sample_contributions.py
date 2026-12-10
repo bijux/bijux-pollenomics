@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import hashlib
 import json
 from math import isfinite
@@ -241,8 +242,32 @@ def summarize_age_membership(account: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _exact_shares(summary: dict[str, Any]) -> list[dict[str, Any]]:
+    """Keep exact owner shares on the same denominators as the source account."""
+
+    def ratio(numerator: int, denominator: int) -> dict[str, int]:
+        exact = Fraction(numerator, denominator)
+        return {"numerator": exact.numerator, "denominator": exact.denominator}
+
+    return [
+        {
+            "sample_id": row["sample_id"],
+            "pollen_share": ratio(row["pollen_N"], summary["full_pollen_N"]),
+            "panel_share": (
+                ratio(row["panel_N"], summary["panel_N"])
+                if row["panel_N"] is not None and summary["panel_N"]
+                else None
+            ),
+        }
+        for row in summary["samples"]
+    ]
+
+
 def read_contributions(
-    repository: Path, *, include_age_membership: bool = False
+    repository: Path,
+    *,
+    include_age_membership: bool = False,
+    include_exact_shares: bool = False,
 ) -> dict[str, Any]:
     """Use the existing native-window audit on the exact public source parts."""
     protocol_raw = (repository / PROTOCOL).read_bytes()
@@ -285,6 +310,8 @@ def read_contributions(
                 else summarize_contributions(native)
             ),
         }
+        if include_exact_shares and not unavailable:
+            entries[name]["exact_shares"] = _exact_shares(entries[name])
         if include_age_membership:
             entries[name]["age_membership"] = summarize_age_membership(native)
     return {
@@ -293,8 +320,35 @@ def read_contributions(
         "protocol_sha256": PROTOCOL_SHA256,
         "screen": "At least twice the smallest positive within-site panel count; descriptive review flag, not an exclusion or scientific threshold.",
         "scope": "Previously exposed point-age selection; no historical membership, uncertainty law, terrestrial denominator, source rights beyond the public data, or scientific admission established.",
+        **(
+            {
+                "exact_share_scope": "Reduced rational shares of source-reported counts in the selected point-age window; these are sample contributions, not vegetation cover or certain age membership."
+            }
+            if include_exact_shares
+            else {}
+        ),
         "sites": entries,
     }
+
+
+def verify_exact_shares(repository: Path, candidate: dict[str, Any]) -> None:
+    """Recompute the complete exact-share account from its pinned public sources."""
+    if not isinstance(candidate, dict):
+        raise ValueError("Source-bound exact shares differ")
+    sites = candidate.get("sites", {})
+    include_ages = isinstance(sites, dict) and any(
+        isinstance(site, dict) and "age_membership" in site for site in sites.values()
+    )
+    expected = read_contributions(
+        repository, include_age_membership=include_ages, include_exact_shares=True
+    )
+    try:
+        if json.dumps(candidate, sort_keys=True, allow_nan=False) != json.dumps(
+            expected, sort_keys=True, allow_nan=False
+        ):
+            raise ValueError("Source-bound exact shares differ")
+    except (TypeError, ValueError) as error:
+        raise ValueError("Source-bound exact shares differ") from error
 
 
 def summarize_algal_observations(
@@ -611,14 +665,27 @@ def main() -> None:
     group.add_argument("--sedge-review", action="store_true")
     group.add_argument("--age-membership", action="store_true")
     group.add_argument("--algal-review", action="store_true")
+    group.add_argument("--exact-shares", action="store_true")
+    group.add_argument("--verify-exact-shares", type=Path)
     args = parser.parse_args()
+    if args.verify_exact_shares is not None:
+        with args.verify_exact_shares.open("rb") as stream:
+            raw = stream.read(1_000_001)
+        if len(raw) > 1_000_000:
+            raise ValueError("Exact-share account exceeds the input limit")
+        candidate = json.loads(raw)
+        verify_exact_shares(args.repository, candidate)
+        print(json.dumps({"status": "verified", "scope": "source-bound sample shares"}))
+        return
     result = (
         read_sedge_review(args.repository)
         if args.sedge_review
         else read_algal_observations(args.repository)
         if args.algal_review
         else read_contributions(
-            args.repository, include_age_membership=args.age_membership
+            args.repository,
+            include_age_membership=args.age_membership,
+            include_exact_shares=args.exact_shares,
         )
     )
     print(json.dumps(result, indent=2, allow_nan=False))
