@@ -469,20 +469,69 @@ def test_developer_dependency_check_refuses_incomplete_candidate(
     changed = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/producer.py"
     with (
         patch.object(delivery_preflight, "_git", return_value=f"{changed}\0"),
-        pytest.raises(ValueError, match="Complete candidate developer"),
+        pytest.raises(ValueError, match="Complete candidate bijux-pollenomics-dev"),
     ):
         delivery_preflight.lint_dependent_developer(tmp_path, tmp_path, [changed])
 
 
-def test_developer_dependency_check_refuses_mixed_product_changes(
-    tmp_path: Path,
+@pytest.mark.parametrize("developer_source_changed", [False, True])
+def test_product_changes_typecheck_candidate_product_against_consumers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, developer_source_changed: bool
 ) -> None:
-    """Primary product code cannot stand in for changed candidate product code."""
+    """An unchanged consumer must not resolve a removed symbol from primary code."""
+    import subprocess
+
+    candidate = tmp_path / "candidate"
+    primary = tmp_path / "primary"
+    developer_root = candidate if developer_source_changed else primary
+    dev = developer_root / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev"
+    tests = developer_root / "packages/bijux-pollenomics-dev/tests"
+    product = candidate / "packages/bijux-pollenomics/src/bijux_pollenomics"
+    primary_product = primary / "packages/bijux-pollenomics/src/bijux_pollenomics"
+    for path in (dev, tests, product, primary_product, primary / "configs"):
+        path.mkdir(parents=True)
+    (primary / "configs/mypy.ini").write_text("[mypy]\n")
+    (dev / "__init__.py").write_text("")
+    (dev / "consumer.py").write_text("from bijux_pollenomics.api import identity\n")
+    (tests / "test_placeholder.py").write_text(
+        "def test_placeholder() -> None:\n    pass\n"
+    )
+    (product / "__init__.py").write_text("")
+    (product / "api.py").write_text("value = 1\n")
+    (primary_product / "__init__.py").write_text("")
+    (primary_product / "api.py").write_text("def identity() -> int:\n    return 1\n")
+    changes = ["packages/bijux-pollenomics/src/bijux_pollenomics/api.py"]
+    if developer_source_changed:
+        changes.append(
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/consumer.py"
+        )
+
+    def tracked(root: Path, *args: str) -> str:
+        prefixes = args[args.index("--") + 1 :]
+        return "\0".join(
+            path.relative_to(root).as_posix()
+            for prefix in prefixes
+            for path in (root / prefix).rglob("*.py")
+        )
+
+    monkeypatch.setenv("PYTHONPATH", str(primary_product.parent))
+    with patch.object(delivery_preflight, "_git", side_effect=tracked):
+        with pytest.raises(subprocess.CalledProcessError):
+            delivery_preflight.lint_dependent_developer(candidate, primary, changes)
+        (product / "api.py").write_text("def identity() -> int:\n    return 1\n")
+        delivery_preflight.lint_dependent_developer(candidate, primary, changes)
+
+
+def test_mixed_changes_refuse_incomplete_candidate_product(tmp_path: Path) -> None:
+    """A sparse product tree cannot masquerade as a complete candidate source."""
     changes = [
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/producer.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/api.py",
     ]
-    with pytest.raises(ValueError, match="Combined product and developer"):
+    with (
+        patch.object(delivery_preflight, "_git", return_value="missing.py\0"),
+        pytest.raises(ValueError, match="Complete candidate"),
+    ):
         delivery_preflight.lint_dependent_developer(tmp_path, tmp_path, changes)
 
 
@@ -511,3 +560,42 @@ def test_developer_dependency_check_catches_removed_import(tmp_path: Path) -> No
         (src / "producer.py").write_text("other = 1\n")
         with pytest.raises(subprocess.CalledProcessError):
             delivery_preflight.lint_dependent_developer(candidate, primary, changes)
+
+
+def test_combined_products_and_changed_developer_tests_use_candidate_trees(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every changed source and developer test tree participates in the same check."""
+    candidate = tmp_path / "candidate"
+    primary = tmp_path / "primary"
+    items = [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/a.py",
+        "packages/bijux-pollenomics-dev/tests/test_a.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/a.pyi",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/py.typed",
+    ]
+    for item in items:
+        path = candidate / item
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+    changes = items[1:]
+
+    def tracked(root: Path, *args: str) -> str:
+        prefix = args[-1] + "/"
+        return "\0".join(item for item in items if item.startswith(prefix))
+
+    monkeypatch.setenv("PYTHONPATH", str(primary / "misleading"))
+    with (
+        patch.object(delivery_preflight, "_git", side_effect=tracked),
+        patch("bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run") as run,
+    ):
+        delivery_preflight.lint_dependent_developer(candidate, primary, changes)
+    env = run.call_args.kwargs["env"]
+    assert "PYTHONPATH" not in env
+    assert env["MYPYPATH"].split(":") == [
+        str(candidate / "packages/bijux-pollenomics-dev/src"),
+        str(candidate / "packages/bijux-pollenomics/src"),
+        str(candidate / "packages/bijux-pollenomics-lra/src"),
+    ]
+    assert run.call_args.kwargs["cwd"] == candidate
+    assert run.call_args.kwargs["check"] is True

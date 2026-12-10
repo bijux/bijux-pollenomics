@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#947](https://github.com/bijux/bijux-pollenomics/pull/947) — mixed-source delivery preflight
+
+Type-check developer consumers against changed candidate product sources.
+
 ### [#946](https://github.com/bijux/bijux-pollenomics/pull/946) — Bökesjön normalization witness
 
 Allow the LRA product reader to check a source-bound normalization witness.
