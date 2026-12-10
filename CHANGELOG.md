@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#932](https://github.com/bijux/bijux-pollenomics/pull/932) — REVEALS source count precision
+
+Capture and check native REVEALS counts before binary64 conversion.
+
 ### [#931](https://github.com/bijux/bijux-pollenomics/pull/931) — blank taxon identity admission
 
 Reject blank taxon identities while preserving nonblank labels and their whitespace.
