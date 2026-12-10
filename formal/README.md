@@ -48,3 +48,21 @@ Fractional pollen weights are not modeled by this integer-only check. In
 particular, the natural-number sum is not a guarantee about NumPy floating-point
 summation or LOVE's numerical results. Production LOVE does not run this shadow
 checker or acquire a verified status from it.
+
+## Two-taxon REVEALS normalization
+
+The two-taxon checker treats the input weights as natural numerators over a
+shared positive denominator. Its statement proves that each represented share
+is between zero and one, the share numerators sum to their positive denominator,
+exchanging the two positions preserves admission, and a positive common scale
+preserves each ratio by cross multiplication. Zero total and zero scale refuse.
+
+A CI shadow test independently converts the binary64 pollen, PPE and deposition
+values supplied to the actual `reveals_cover` normalization owner to exact
+Python fractions, compares its unrounded output on both axes within a stated
+absolute tolerance, and sends common-denominator numerators to the Lean checker.
+This comparison covers only its selected two-taxon examples; it does not prove
+Python fraction conversion, taxon identity, the connection to original source
+material, floating-point error bounds, the production logarithmic fallback, or
+rounded REVEALS output. Production does not invoke the shadow checker. The
+nonzero tolerance is a test threshold, not a certified error enclosure.
