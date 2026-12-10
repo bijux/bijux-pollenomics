@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -48,7 +48,7 @@ def draws() -> dict[str, np.ndarray]:
     ],
 )
 def test_native_integer_and_boolean_values_are_checked_before_promotion(
-    publication_inputs: MultisiteRevealsInput, field: str, value: object
+    publication_inputs: MultisiteRevealsInput, field: str, value: Any
 ) -> None:
     with pytest.raises(ValidationError):
         replace(publication_inputs, **{field: value})
@@ -62,7 +62,7 @@ def test_multisite_rejects_misleading_integer_subclass(
             return 1
 
     with pytest.raises(ValidationError):
-        replace(publication_inputs, ppe=[Misleading(2**53 + 1), 0.5, 1.0])
+        replace(publication_inputs, ppe=cast(Any, [Misleading(2**53 + 1), 0.5, 1.0]))
 
 
 def test_multisite_rejects_integer_with_untrusted_float_conversion(
@@ -73,7 +73,7 @@ def test_multisite_rejects_integer_with_untrusted_float_conversion(
             return 999.0
 
     with pytest.raises(ValidationError):
-        replace(publication_inputs, ppe=[Misleading(3), 0.5, 1.0])
+        replace(publication_inputs, ppe=cast(Any, [Misleading(3), 0.5, 1.0]))
 
 
 def test_multisite_rejects_untrusted_numpy_integer_subclass(
@@ -84,7 +84,7 @@ def test_multisite_rejects_untrusted_numpy_integer_subclass(
             return 1
 
     with pytest.raises(ValidationError):
-        replace(publication_inputs, ppe=[Misleading(2**53 + 1), 0.5, 1.0])
+        replace(publication_inputs, ppe=cast(Any, [Misleading(2**53 + 1), 0.5, 1.0]))
 
 
 @pytest.mark.parametrize("wrap", [lambda x: x, pd.Series])
@@ -113,7 +113,7 @@ def test_multisite_snapshots_nested_counts_before_numeric_conversion(
             return 1.0
 
     source.extend([[[MutatingFloat(1), 2, 3]], [[4, 5, 6]]])
-    inputs = replace(publication_inputs, counts=source)
+    inputs = replace(publication_inputs, counts=cast(Any, source))
     assert inputs.counts[0, 0, 1] == 2
     assert source[0][0][1] == 2**53 + 1
     result = run_reveals_multisite(
