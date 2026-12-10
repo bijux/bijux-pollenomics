@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#973](https://github.com/bijux/bijux-pollenomics/pull/973) — joint-site current-source replay
+
+Replay the retained synthetic joint-site uncertainty example with current owners.
+
 ### [#972](https://github.com/bijux/bijux-pollenomics/pull/972) — delivery workflow projection
 
 Validate changed workflows against accepted standards during delivery preflight,

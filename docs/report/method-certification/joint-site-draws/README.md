@@ -49,7 +49,26 @@ requires explicit arrays and refuses changed site totals, invalid identities,
 nonpositive PPE or malformed axes. The three focused tests check duplicate-site
 handling, paired count/PPE changes, and refused invalid draws.
 
-Replay all three governed files into `artifacts/` and compare them byte-for-byte:
+The retained replay below requires its historical fixed-site report and owner
+paths; it refuses the current fixed-site report because its source identity has
+changed. For a separate current-owner calculation, run:
+
+```sh
+mkdir -p artifacts
+PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python -m bijux_pollenomics_dev.lra_validation.paired_uncertainty.joint_site \
+  --repository . > artifacts/joint-site-current-replay.json
+```
+
+This route checks the retained draw bytes and axes, recalculates fixed-site
+inputs with current owners, and records their selected file hashes and runtime.
+The hashes do not cover every transitive dependency or authenticate Python's
+already-loaded code. It reports the five paired
+scenarios on the synthetic fixture; it does not certify historical owner
+equivalence, regenerate the stochastic draws, or establish ecological accuracy.
+
+In the matching historical checkout, replay the governed files into `artifacts/`
+and compare them byte-for-byte:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
