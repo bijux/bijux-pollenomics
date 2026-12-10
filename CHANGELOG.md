@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#914](https://github.com/bijux/bijux-pollenomics/pull/914) — LOVE regional draw alignment
+
+Require one regional cover draw for each requested analytical or optimized LOVE repeat, retaining the single-draw vector shorthand.
+
 ### [#913](https://github.com/bijux/bijux-pollenomics/pull/913) — Bökesjön age-label tolerance
 
 Bind source decoding to the checked bytes, compare the inclusive age-label tolerance in decimal form, require the declared source chronology identity, and keep private correspondence outputs in ignored local artifacts.

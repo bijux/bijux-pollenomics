@@ -33,6 +33,7 @@ from bijux_pollenomics_lra.reconstruction.inputs import (
     _fallspeeds,
     _prepare_inputs,
     _regional_cover,
+    _regional_cover_draws,
     _summary_frames,
 )
 
@@ -295,6 +296,9 @@ def LOVEoptim(
     ):
         raise ValidationError("local_count_draws must have shape (repeats, taxa)")
 
+    regional_values = _regional_cover_draws(
+        regional_cover_draws, repeat_count, len(taxa)
+    )
     diagnostics: list[OptimizationResult] = []
     for repeat_index in range(repeat_count):
         regional_cover = _regional_cover(
@@ -303,7 +307,7 @@ def LOVEoptim(
             lParams,
             generator,
             stochastic,
-            regional_cover_draws,
+            regional_values,
             repeat_index,
         )
         if stochastic:
