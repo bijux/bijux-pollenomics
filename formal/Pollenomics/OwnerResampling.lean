@@ -71,13 +71,15 @@ def RowsRelation : List ResamplingRow → Nat → Prop
   | [], _ => True
   | row :: rest, common => RowRelation row common ∧ RowsRelation rest common
 
-instance (rows : List ResamplingRow) (common : Nat) : Decidable (RowsRelation rows common) := by
-  induction rows with
-  | nil => exact isTrue trivial
-  | cons row rest ih =>
-    change Decidable (RowRelation row common ∧ RowsRelation rest common)
-    letI : Decidable (RowsRelation rest common) := ih
-    infer_instance
+def rowsRelationDecidable (common : Nat) : (rows : List ResamplingRow) →
+    Decidable (RowsRelation rows common)
+  | [] => isTrue trivial
+  | row :: rest =>
+    letI : Decidable (RowsRelation rest common) := rowsRelationDecidable common rest
+    inferInstance
+
+instance (rows : List ResamplingRow) (common : Nat) : Decidable (RowsRelation rows common) :=
+  rowsRelationDecidable common rows
 
 def resamplingCheck (owners : List ResamplingOwner) (rows : List ResamplingRow)
     (common expected_num expected_den : Nat) : Bool :=
