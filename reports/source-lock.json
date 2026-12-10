@@ -2209,6 +2209,7 @@
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/rounding.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/__init__.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/configuration.py",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/covariance.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/errors.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/observation.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/publication.py",
