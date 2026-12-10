@@ -74,9 +74,10 @@ def RowsRelation : List ResamplingRow → Nat → Prop
 def rowsRelationDecidable (common : Nat) : (rows : List ResamplingRow) →
     Decidable (RowsRelation rows common)
   | [] => isTrue trivial
-  | row :: rest =>
+  | row :: rest => by
+    change Decidable (RowRelation row common ∧ RowsRelation rest common)
     letI : Decidable (RowsRelation rest common) := rowsRelationDecidable common rest
-    inferInstance
+    exact inferInstance
 
 instance (rows : List ResamplingRow) (common : Nat) : Decidable (RowsRelation rows common) :=
   rowsRelationDecidable common rows
