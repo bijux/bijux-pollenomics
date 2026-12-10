@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#929](https://github.com/bijux/bijux-pollenomics/pull/929) — native pollen panel composition
+
+Add source-bound exact Betula–Ulmus panel composition to the opt-in contribution account.
+
 ### [#928](https://github.com/bijux/bijux-pollenomics/pull/928) — regional pollen draw arithmetic
 
 Guard regional pollen samplers against overflow and lost support, and preserve large-total Maher calculations.
