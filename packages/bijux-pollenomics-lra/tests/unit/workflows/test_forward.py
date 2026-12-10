@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import fields
+from fractions import Fraction
 import inspect
+from typing import Any, cast
 from unittest.mock import patch
 
 import numpy as np
@@ -38,6 +40,25 @@ def _inputs(radius: float = 10) -> tuple[pd.DataFrame, pd.DataFrame]:
             "terrestrial": area * np.array([1.0, 0.7, 0.9, 0.6]),
         }
     )
+
+
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_forward_refuses_fractional_overlap_or_gap_lost_to_float(
+    direction: int,
+) -> None:
+    params, rings = _inputs()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iloc[1, 0] = cast(Any, Fraction(30) + direction * Fraction(1, 2**50))
+    with pytest.raises(ValidationError):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+
+
+def test_forward_refuses_fractional_shore_offset_lost_to_float() -> None:
+    params, rings = _inputs()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iloc[0, 0] = cast(Any, Fraction(10) - Fraction(1, 2**52))
+    with pytest.raises(ValidationError):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
 
 
 @pytest.mark.parametrize("count", [1, 2, 3])

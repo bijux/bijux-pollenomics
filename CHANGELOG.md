@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#930](https://github.com/bijux/bijux-pollenomics/pull/930) — source ring geometry admission
+
+Validate captured LOVE and forward ring radii before binary64 conversion.
+
 ### [#929](https://github.com/bijux/bijux-pollenomics/pull/929) — native pollen panel composition
 
 Add source-bound exact Betula–Ulmus panel composition to the opt-in contribution account.
