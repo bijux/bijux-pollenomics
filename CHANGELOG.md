@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#937](https://github.com/bijux/bijux-pollenomics/pull/937) — ABB historical source witness
+
+Allow explicit authentication of the frozen ABB source witness separately from current-source calculations.
+
 ### [#936](https://github.com/bijux/bijux-pollenomics/pull/936) — multisite source value admission
 
 Check native multisite values before NumPy promotion can round integers or coerce Boolean inputs.

@@ -20,6 +20,14 @@ INPUT_ROOT = Path(os.environ.get("BIJUX_KERNEL_INPUT_ROOT", HERE.parents[3]))
 
 
 @pytest.fixture
+def historical_source_root() -> Path:
+    selected = os.environ.get("BIJUX_ABB_HISTORICAL_SOURCE_ROOT")
+    if selected is None:
+        pytest.skip("Historical source root was not selected")
+    return Path(selected)
+
+
+@pytest.fixture
 def copied_reader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     packet = tmp_path / "packet"
     shutil.copytree(HERE, packet, ignore=shutil.ignore_patterns("__pycache__"))
@@ -55,13 +63,53 @@ def test_changed_direct_gpm_is_refused(
         copied_reader.verify(INPUT_ROOT)
 
 
-def test_source_style_enclosure_is_consumed(copied_reader: ModuleType) -> None:
-    result = copied_reader.verify(INPUT_ROOT)
+def test_source_style_enclosure_is_consumed(
+    copied_reader: ModuleType, historical_source_root: Path
+) -> None:
+    result = copied_reader.verify(
+        INPUT_ROOT, historical_source_root=historical_source_root
+    )
     assert result["source_style_quadrature"]["taxa"] == ["Betula", "Pinus sylvestris"]
     assert (
         result["source_style_quadrature"]["geometry"]
         == "source receiver annuli, normalized at 96 m"
     )
+
+
+def test_explicit_historical_source_root_is_authenticated(
+    copied_reader: ModuleType, tmp_path: Path, historical_source_root: Path
+) -> None:
+    original = historical_source_root
+    result = copied_reader.verify(INPUT_ROOT, historical_source_root=original)
+    assert result["loess_b1_correspondence"]["taxa"] == ["Betula", "Pinus sylvestris"]
+    assert (
+        result["loess_b1_correspondence"]["source_scope"]
+        == "explicit historical source"
+    )
+    damaged = tmp_path / "historical"
+    shutil.copytree(original, damaged)
+    protocol = copied_reader._read_bound("protocol.json", copied_reader.PROTOCOL_SHA)
+    saved = copied_reader._read_bound("result.json", copied_reader.RESULT_SHA)
+    frozen = copied_reader._read_bound(
+        "loess-b1-protocol.json", copied_reader.LOESS_B1_PROTOCOL_SHA
+    )["frozen_files"]
+    for name in frozen:
+        source = damaged / name
+        original_bytes = source.read_bytes()
+        source.write_bytes(original_bytes + b"\n# changed\n")
+        with pytest.raises(
+            ValueError, match="Curve substitution source identity differs"
+        ):
+            copied_reader._loess_b1_correspondence(
+                protocol, saved["rows"], INPUT_ROOT, damaged
+            )
+        with pytest.raises(
+            ValueError, match="Curve substitution source identity differs"
+        ):
+            copied_reader._loess_b1_correspondence(protocol, saved["rows"], damaged)
+        source.write_bytes(original_bytes)
+    with pytest.raises(FileNotFoundError):
+        copied_reader.verify(INPUT_ROOT, historical_source_root=tmp_path / "absent")
 
 
 @pytest.mark.parametrize("mutation", ["wide", "swapped_taxa", "non_nested"])
@@ -163,8 +211,12 @@ def test_optional_producer_refuses_symlink_output_parent(
     assert not (external / "result.json").exists()
 
 
-def test_centered_disk_enclosure_is_consumed(copied_reader: ModuleType) -> None:
-    result = copied_reader.verify(INPUT_ROOT)
+def test_centered_disk_enclosure_is_consumed(
+    copied_reader: ModuleType, historical_source_root: Path
+) -> None:
+    result = copied_reader.verify(
+        INPUT_ROOT, historical_source_root=historical_source_root
+    )
     assert result["centered_disk_quadrature"]["taxa"] == ["Betula", "Pinus sylvestris"]
     assert (
         result["centered_disk_quadrature"]["geometry"]
@@ -200,15 +252,22 @@ def test_rehashed_disk_enclosure_mutation_is_refused(
         copied_reader.verify(INPUT_ROOT)
 
 
-def test_loess_b1_correspondence_is_consumed(copied_reader: ModuleType) -> None:
-    result = copied_reader.verify(INPUT_ROOT)
+def test_loess_b1_correspondence_is_consumed(
+    copied_reader: ModuleType, historical_source_root: Path
+) -> None:
+    result = copied_reader.verify(
+        INPUT_ROOT, historical_source_root=historical_source_root
+    )
     assert result["loess_b1_correspondence"]["taxa"] == ["Betula", "Pinus sylvestris"]
     assert result["loess_b1_correspondence"]["predict_calls"] == 144
 
 
 @pytest.mark.parametrize("mutation", ["factor", "axis", "trace", "rounding"])
 def test_rehashed_loess_b1_mutation_is_refused(
-    copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch, mutation: str
+    copied_reader: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+    historical_source_root: Path,
 ) -> None:
     path = copied_reader.HERE / "loess-b1-result.json"
     result = json.loads(path.read_bytes())
@@ -225,8 +284,13 @@ def test_rehashed_loess_b1_mutation_is_refused(
     monkeypatch.setattr(
         copied_reader, "LOESS_B1_RESULT_SHA", hashlib.sha256(raw).hexdigest()
     )
-    with pytest.raises(ValueError, match="Curve substitution|Scalar cover"):
-        copied_reader.verify(INPUT_ROOT)
+    message = (
+        "Scalar cover"
+        if mutation == "rounding"
+        else "Curve substitution factor or trace"
+    )
+    with pytest.raises(ValueError, match=message):
+        copied_reader.verify(INPUT_ROOT, historical_source_root=historical_source_root)
 
 
 def test_loess_producer_refuses_symlink_output_parent(tmp_path: Path) -> None:
