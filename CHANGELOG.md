@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#931](https://github.com/bijux/bijux-pollenomics/pull/931) — blank taxon identity admission
+
+Reject blank taxon identities while preserving nonblank labels and their whitespace.
+
 ### [#930](https://github.com/bijux/bijux-pollenomics/pull/930) — source ring geometry admission
 
 Validate captured LOVE and forward ring radii before binary64 conversion.
