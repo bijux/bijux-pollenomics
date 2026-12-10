@@ -1,0 +1,136 @@
+"""Cross-edition comparisons retain support and distinguish source units."""
+
+import pytest
+
+from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import join
+
+
+def entry(value: float, *, unit: str = "proportion_of_grid_cell") -> dict[str, object]:
+    return {"grid": "1", "mean": value, "se": 0.1, "unit": unit, "status": "eligible"}
+
+
+def test_explicit_fraction_to_percentage_and_missing() -> None:
+    first = {("14,60,15,61", "0-100 BP"): entry(0.25)}
+    second = {
+        ("14,60,15,61", "0-100 BP"): entry(30, unit="percentage_cover"),
+        ("15,60,16,61", "0-100 BP"): entry(10, unit="percentage_cover"),
+    }
+    rows = join(first, second)
+    assert rows[0]["difference_pp"] == 5
+    assert rows[1]["difference_pp"] is None
+    assert rows[1]["status"] == "missing_landclim_i"
+
+
+def test_refuses_wrong_unit() -> None:
+    first = {("14,60,15,61", "0-100 BP"): entry(25, unit="percentage_cover")}
+    second = {("14,60,15,61", "0-100 BP"): entry(30, unit="percentage_cover")}
+    with pytest.raises(ValueError, match="unit"):
+        join(first, second)
+
+
+def test_actual_source_inventory() -> None:
+    from collections import Counter
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        inspect,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    result = inspect(root)
+    rows = result["rows"]
+    assert len(rows) == 135
+    assert Counter(row["status"] for row in rows) == {
+        "paired": 117,
+        "missing_landclim_i": 13,
+        "missing_landclim_ii": 5,
+    }
+    assert [r["dispositions"]["paired"] for r in result["windows"]] == [
+        22,
+        24,
+        24,
+        24,
+        23,
+    ]
+    assert result["windows"][0]["median_difference_pp"] == pytest.approx(
+        5.554437880052049
+    )
+    assert all(
+        row["landclim_i"]["locator"]["mean"]["row"] > 0
+        for row in rows
+        if row["landclim_i"] is not None
+    )
+
+
+@pytest.mark.parametrize(
+    "mutation", ["unit", "value", "missing", "duplicate", "geometry"]
+)
+def test_refuses_mutated_normalized_landclim_i(
+    monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    import json
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from bijux_pollenomics_dev.landscape_history.landclim import edition_correspondence
+
+    def changed(content: str) -> object:
+        source = json.loads(content)
+        features = source["features"]
+        index = next(
+            i
+            for i, f in enumerate(features)
+            if f["properties"].get("dataset_id") == "897303"
+            and f["properties"].get("country") == "Sweden"
+        )
+        feature = features[index]
+        if mutation == "unit":
+            feature["properties"]["value_unit"] = "percentage_cover"
+        elif mutation == "value":
+            feature["properties"]["reconstruction_values"]["land_cover_types"][
+                "Open Grass/Herb"
+            ] += 0.1
+        elif mutation == "missing":
+            features.pop(index)
+        elif mutation == "duplicate":
+            features.append(feature)
+        else:
+            feature["geometry"]["coordinates"][0][1][0] += 0.25
+        return source
+
+    monkeypatch.setattr(edition_correspondence, "json", SimpleNamespace(loads=changed))
+    root = Path(__file__).resolve().parents[5]
+    with pytest.raises(ValueError):
+        edition_correspondence.inspect(root)
+
+
+def test_refused_source_retains_unavailable_values() -> None:
+    first = {("cell", "0-100 BP"): entry(0.25)}
+    second = {
+        ("cell", "0-100 BP"): {
+            "grid": "1",
+            "mean": None,
+            "se": None,
+            "unit": "percentage_cover",
+            "status": "no_data",
+        }
+    }
+    row = join(first, second)[0]
+    assert row["status"] == "landclim_ii_no_data" and row["difference_pp"] is None
+    assert row["landclim_ii"]["mean"] is None
+
+
+def test_nearby_physical_cells_do_not_alias() -> None:
+    from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_i_cells import (
+        physical_cell_key,
+    )
+
+    def cell(west: float) -> dict[str, object]:
+        return {
+            "type": "Polygon",
+            "coordinates": [
+                [[west, 60], [west + 1, 60], [west + 1, 61], [west, 61], [west, 60]]
+            ],
+        }
+
+    assert physical_cell_key(cell(14.0)) != physical_cell_key(cell(14.0000001))
