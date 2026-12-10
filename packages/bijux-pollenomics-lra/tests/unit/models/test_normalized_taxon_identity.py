@@ -52,6 +52,73 @@ def test_literal_nan_taxon_label_remains_a_label() -> None:
     assert list(normalise_parameters(params).index) == ["nan", "2"]
 
 
+@pytest.mark.parametrize(
+    "blank", ["", " \t", b"", b" \t", np.bytes_(b" "), (), ("oak", " ")]
+)
+def test_blank_taxon_identity_is_refused_before_reconstruction(blank: Any) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", blank, "2"])
+    params = _parameters()
+    params["species"] = pd.Series([blank, "2"], dtype=object)
+    with pytest.raises(ValidationError, match="blank taxon"):
+        sample_counts(pollen)
+    with pytest.raises(ValidationError, match="blank taxon"):
+        normalise_parameters(params)
+    with pytest.raises(ValidationError, match="blank taxon"):
+        run_reveals(
+            pollen, params, RevealsConfig("lake", 300, stochastic=False, iterations=2)
+        )
+
+
+def test_blank_identity_cannot_hide_behind_custom_string_conversion() -> None:
+    class MisleadingString(str):
+        def strip(self, chars: str | None = None) -> str:
+            return "not blank"
+
+    class BlankLabel:
+        def __str__(self) -> str:
+            return "  "
+
+    for blank in (MisleadingString(" "), BlankLabel()):
+        pollen = pd.DataFrame([[225, 10, 20]], columns=["age", blank, "2"])
+        params = _parameters()
+        params["species"] = pd.Series([blank, "2"], dtype=object)
+        with pytest.raises(ValidationError, match="blank taxon"):
+            sample_counts(pollen)
+        with pytest.raises(ValidationError, match="blank taxon"):
+            normalise_parameters(params)
+        with pytest.raises(ValidationError, match="blank taxon"):
+            run_reveals(
+                pollen,
+                params,
+                RevealsConfig("lake", 300, stochastic=False, iterations=2),
+            )
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+def test_love_and_series_refuse_blank_taxon_identity(ownership: str) -> None:
+    from bijux_pollenomics_lra.api import (
+        LoveConfig,
+        LRAConfig,
+        run_love,
+        run_lra_series,
+    )
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    local, regional, params, rings = load_love_example()
+    local.columns = [local.columns[0], "  ", *local.columns[2:]]
+    regional.columns = [regional.columns[0], "  ", *regional.columns[2:]]
+    love = LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False)
+    with pytest.raises(ValidationError, match="blank taxon"):
+        run_love(
+            local, regional, params["ppes"], rings, love, input_ownership=ownership
+        )
+    config = LRAConfig(RevealsConfig("lake", 300, stochastic=False, iterations=2), love)
+    with pytest.raises(ValidationError, match="blank taxon"):
+        run_lra_series(
+            local, regional, params["ppes"], rings, config, input_ownership=ownership
+        )
+
+
 def test_signaling_decimal_nan_taxon_is_refused() -> None:
     with pytest.raises(ValidationError, match="missing taxon"):
         normalise_parameters(_parameters(), [Decimal("sNaN"), "2"])
