@@ -95,7 +95,7 @@ def build_successor(
     if decisions["register_sha256"] != input_identity(register) or decisions[
         "screen_sha256"
     ] != input_identity(screen):
-        raise ValueError("Reviewed input identity differs")
+        raise ValueError("Declared input identity differs")
     if not register or any(
         not {"workbook", "workbook_sha256", "age_disposition"} <= row.keys()
         for row in register
@@ -181,9 +181,9 @@ def build_successor(
                 if item["field_role"] == "age"
             ]
             unknown = any(item["field_role"] == "unknown" for item in entries_for_owner)
-            replacement = " | ".join(accepted) or "No reviewed chronology comparison."
+            replacement = " | ".join(accepted) or "No declared age-field comparison."
             if unknown:
-                replacement += " Unreviewed field roles remain unknown."
+                replacement += " Undeclared field roles remain unknown."
             row["age_disposition"] = replacement
             changed += replacement != historical
         else:
@@ -301,7 +301,7 @@ def _normalized_header(value: object) -> str:
 def verify_workbook_witnesses(
     workbook_root: Path, register: list[dict[str, str]], decisions: dict[str, object]
 ) -> None:
-    """Authenticate reviewed roles to original workbook bytes and physical columns."""
+    """Bind declared roles to original workbook bytes and physical columns."""
     records = {row["workbook"]: row for row in register}
     entries = decisions.get("decisions")
     if not isinstance(entries, list):
@@ -376,7 +376,7 @@ def _rows(path: Path) -> list[dict[str, str]]:
 
 
 def main() -> int:
-    """Create an explicitly reviewed private successor without changing inputs."""
+    """Create a caller-declared private successor without changing inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--register", type=Path, required=True)
@@ -391,7 +391,11 @@ def main() -> int:
         raise ValueError("Field-role decisions must be an object")
     successor, roles, receipt = build_successor(register, screen, decisions)
     verify_workbook_witnesses(args.workbooks, register, decisions)
-    receipt["workbook_binding"] = "exact_bytes_and_declared_columns"
+    entries = decisions["decisions"]
+    if not isinstance(entries, list):
+        raise ValueError("Field-role decisions must be a list")
+    receipt["workbook_binding"] = "declared_fields_only_exact_bytes_and_columns"
+    receipt["verified_declared_fields"] = len(entries)
     write_successor(args.repository, args.output, successor, roles, receipt)
     print("Private successor created.")
     return 0

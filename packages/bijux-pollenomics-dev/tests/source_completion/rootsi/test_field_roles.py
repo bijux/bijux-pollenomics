@@ -1,11 +1,13 @@
-"""Private chronology screens require caller-reviewed field roles."""
+"""Private chronology screens require caller-declared field roles."""
 
 from __future__ import annotations
 
 from copy import deepcopy
 import hashlib
+import json
 from pathlib import Path
 import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -53,7 +55,7 @@ def _case() -> tuple[list[dict[str, str]], list[dict[str, str]], dict[str, objec
     ]
     roles: dict[str, object] = {
         "schema_version": "rootsi-field-role-decisions.v1",
-        "review_reference": "caller-reviewed example",
+        "review_reference": "caller-declared example",
         "register_sha256": input_identity(register),
         "screen_sha256": input_identity(rows),
         "decisions": [
@@ -78,7 +80,7 @@ def _case() -> tuple[list[dict[str, str]], list[dict[str, str]], dict[str, objec
     return register, rows, roles
 
 
-def test_reviewed_pollen_is_removed_from_consumed_chronology() -> None:
+def test_declared_pollen_is_removed_from_consumed_chronology() -> None:
     register, screen, decisions = _case()
     successor, role_rows, receipt = build_successor(register, screen, decisions)
     assert "cabbage" not in successor[0]["age_disposition"]
@@ -90,13 +92,69 @@ def test_reviewed_pollen_is_removed_from_consumed_chronology() -> None:
     assert register[0]["age_disposition"].count("cabbage") == 1
 
 
-def test_unreviewed_headings_remain_unknown() -> None:
+def test_undeclared_headings_remain_unknown() -> None:
     register, screen, decisions = _case()
     decisions["decisions"] = []
     successor, role_rows, _ = build_successor(register, screen, decisions)
     assert all(row["field_role"] == "unknown" for row in role_rows)
     assert "unknown" in successor[0]["age_disposition"].lower()
     assert "sample age vs" not in successor[0]["age_disposition"]
+
+
+@pytest.mark.parametrize("declared", [0, 2])
+def test_cli_receipt_limits_binding_to_declared_fields(
+    declared: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    register, screen, decisions = _case()
+    entries = decisions["decisions"]
+    assert isinstance(entries, list)
+    decisions["decisions"] = entries[:declared]
+    monkeypatch.setattr(
+        field_roles,
+        "_rows",
+        lambda path: register if path.name == "register" else screen,
+    )
+    monkeypatch.setattr(
+        field_roles, "_read", lambda path: json.dumps(decisions).encode()
+    )
+    checked: list[object] = []
+    monkeypatch.setattr(
+        field_roles,
+        "verify_workbook_witnesses",
+        lambda root, rows, roles: checked.append(roles),
+    )
+    receipts: list[dict[str, object]] = []
+    monkeypatch.setattr(
+        field_roles,
+        "write_successor",
+        lambda root, output, rows, roles, receipt: receipts.append(receipt),
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "field_roles",
+            "--repository",
+            "repo",
+            "--register",
+            "register",
+            "--chronology-screen",
+            "screen",
+            "--decisions",
+            "decisions",
+            "--workbooks",
+            "workbooks",
+            "--output",
+            "output",
+        ],
+    )
+    assert field_roles.main() == 0
+    assert checked == [decisions]
+    assert (
+        receipts[0]["workbook_binding"]
+        == "declared_fields_only_exact_bytes_and_columns"
+    )
+    assert receipts[0]["verified_declared_fields"] == declared
 
 
 def test_duplicate_or_unrelated_decisions_are_refused() -> None:
@@ -129,14 +187,14 @@ def test_historical_disposition_must_match_input_screen() -> None:
         build_successor(register, screen, decisions)
 
 
-def test_reviewed_roles_do_not_follow_changed_sources() -> None:
+def test_declared_roles_do_not_follow_changed_sources() -> None:
     register, screen, decisions = _case()
     screen[0]["workbook_age_column"] = "another heading"
     with pytest.raises(ValueError, match="identity"):
         build_successor(register, screen, decisions)
 
 
-def test_reviewed_field_requires_pinned_unique_physical_column(
+def test_declared_field_requires_pinned_unique_physical_column(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     payload = b"synthetic workbook"
