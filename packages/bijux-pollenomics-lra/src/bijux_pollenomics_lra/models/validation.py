@@ -378,6 +378,23 @@ def _refuse_lost_pollen_support(values: object, name: str) -> None:
             finite_number(value, name)
 
 
+def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
+    """Refuse known integer observations changed by binary64 conversion."""
+    for value in values:
+        if type(value) is int or (
+            isinstance(value, np.integer) and type(value) is value.dtype.type
+        ):
+            number = int(value)
+            try:
+                exact = int(float(number)) == number
+            except (OverflowError, ValueError):
+                exact = False
+            if not exact:
+                raise ValidationError(
+                    f"{name} integer count is not exactly representable as a float"
+                )
+
+
 def sample_counts(
     frame_or_vector: pd.DataFrame | pd.Series | Sequence[object] | np.ndarray,
     name: str = "pollen",
@@ -393,13 +410,24 @@ def sample_counts(
                 f"{name} must contain exactly one row, one coordinate column, "
                 "and at least one taxon"
             )
-        coordinate = finite_number(table.iloc[0, 0], f"{name} coordinate")
+        coordinate = finite_number(table.iat[0, 0], f"{name} coordinate")
         taxa = _taxon_labels(table.columns[1:])
-        source_counts = table.iloc[0, 1:].to_numpy()
+        source_counts = table.iloc[:, 1:].to_numpy(dtype=object).reshape(-1)
+        _refuse_inexact_integer_counts(source_counts, name)
         counts = vector(source_counts, name, nonnegative=True)
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_counts, name)
     else:
+        if type(frame_or_vector) in (list, tuple):
+            _refuse_inexact_integer_counts(frame_or_vector[1:], name)
+        elif (
+            isinstance(frame_or_vector, np.ndarray)
+            and type(frame_or_vector) in (np.ndarray, np.ma.MaskedArray)
+            and frame_or_vector.ndim == 1
+        ):
+            _refuse_inexact_integer_counts(frame_or_vector[1:], name)
+        elif type(frame_or_vector) is pd.Series:
+            _refuse_inexact_integer_counts(frame_or_vector.iloc[1:], name)
         values = vector(frame_or_vector, name)
         if len(values) < 2:
             raise ValidationError(

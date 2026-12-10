@@ -47,6 +47,15 @@ def test_analytical_preparation_refuses_lost_local_support() -> None:
         )
 
 
+def test_analytical_preparation_refuses_inexact_integer_count() -> None:
+    sample = pd.DataFrame({"age": [100.5], "a": [2**53 + 1], "b": [1]})
+    ppe = pd.DataFrame({"ppe": [1, 1], "ppe.error": [0, 0]})
+    with pytest.raises(ValidationError, match="integer.*representable"):
+        prepare_analytical_inputs(
+            sample, None, ppe, {}, stochastic=False, needs_regional_deposition=False
+        )
+
+
 def test_true_zero_and_tiny_coordinate_remain_admissible() -> None:
     counts, _, age = sample_counts([0, Decimal("0"), 1])
     assert counts.tolist() == [0, 1]
@@ -56,6 +65,47 @@ def test_true_zero_and_tiny_coordinate_remain_admissible() -> None:
     counts, _, age = sample_counts(["1e-400", 0, 1])
     assert counts.tolist() == [0, 1]
     assert age == 0
+
+
+@pytest.mark.parametrize("value", [2**53 + 1, np.uint64(2**53 + 1)])
+@pytest.mark.parametrize("kind", ["frame", "series", "list", "array"])
+def test_sample_refuses_integer_count_lost_in_float_conversion(
+    kind: str, value: object
+) -> None:
+    sample: object
+    if kind == "frame":
+        sample = pd.DataFrame({"age": [0.5], "a": [value], "b": [1]})
+    elif kind == "series":
+        sample = pd.Series([0.5, value, 1], dtype=object)
+    elif kind == "array":
+        sample = np.array([0.5, value, 1], dtype=object)
+    else:
+        sample = [0.5, value, 1]
+    with pytest.raises(ValidationError, match="integer.*representable"):
+        sample_counts(sample)  # type: ignore[arg-type]
+
+
+def test_sample_accepts_exact_large_integer_and_fractional_weight() -> None:
+    sample = pd.DataFrame({"age": [0.5], "a": [np.uint64(2**53 + 2)], "b": [1.5]})
+    counts, taxa, coordinate = sample_counts(sample)
+    assert counts.tolist() == [2**53 + 2, 1.5]
+    assert taxa == ["a", "b"]
+    assert coordinate == 0.5
+
+
+@pytest.mark.parametrize("kind", ["frame", "series", "list", "array"])
+def test_sample_rejects_boolean_count_in_mixed_containers(kind: str) -> None:
+    sample: object
+    if kind == "frame":
+        sample = pd.DataFrame({"age": [0.5], "a": [True], "b": [1]})
+    elif kind == "series":
+        sample = pd.Series([0.5, True, 1], dtype=object)
+    elif kind == "array":
+        sample = np.array([0.5, True, 1], dtype=object)
+    else:
+        sample = [0.5, True, 1]
+    with pytest.raises(ValidationError, match="excluding booleans"):
+        sample_counts(sample)  # type: ignore[arg-type]
 
 
 def test_series_and_extended_precision_pollen_are_checked() -> None:
