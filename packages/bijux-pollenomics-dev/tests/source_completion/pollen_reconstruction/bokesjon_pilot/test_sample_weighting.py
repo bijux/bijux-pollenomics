@@ -40,6 +40,14 @@ def test_weighted_checker_requires_normalization_checker(tmp_path: Path) -> None
     assert not (tmp_path / "result").exists()
 
 
+def test_resampling_checker_requires_its_inputs(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="requires owner resampling"):
+        sample_weighting.run(
+            tmp_path, tmp_path / "result", resampling_checker=tmp_path / "checker"
+        )
+    assert not (tmp_path / "result").exists()
+
+
 def test_owner_resampling_retains_ordered_multiplicity() -> None:
     counts = [[9, 1], [2, 9], [1, 1]]
     result = sample_weighting._owner_resampling(
