@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#946](https://github.com/bijux/bijux-pollenomics/pull/946) — Bökesjön normalization witness
+
+Allow the LRA product reader to check a source-bound normalization witness.
+
 ### [#945](https://github.com/bijux/bijux-pollenomics/pull/945) — two-taxon REVEALS normalization
 
 Add a CI-scoped exact normalization check linked to the REVEALS consumer.

@@ -131,6 +131,7 @@ def test_retained_bokesjon_window_runs_actual_host_reader(tmp_path: Path) -> Non
     assert result["difference_pp"] > 1
     assert len(result["products"]) == 4
     assert "owner_resampling" not in result
+    assert "normalization_witness_sha256" not in result
 
 
 def test_retained_bokesjon_owner_resampling_is_opt_in(tmp_path: Path) -> None:

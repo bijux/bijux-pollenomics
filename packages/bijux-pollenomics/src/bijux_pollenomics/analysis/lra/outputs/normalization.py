@@ -1,0 +1,150 @@
+"""Bind one two-taxon normalization witness to a reopened source product."""
+
+from __future__ import annotations
+
+import csv
+from fractions import Fraction
+import json
+import math
+from pathlib import Path
+import subprocess
+from typing import Any
+
+from ..inputs.validation import validate_request
+
+
+def _derive(
+    directory: Path,
+    manifest_sha256: str,
+    manifest: dict[str, Any],
+    request: dict[str, Any],
+    input_root: Path,
+) -> dict[str, Any]:
+    """Revalidate source and compare binary64-input ratios with rounded output.
+
+    The half-unit bound is a numerical comparison, not a proved rounding
+    enclosure, and the supplied digest is only as authoritative as its source.
+    """
+    validate_request(request, input_root=input_root)
+    if (
+        request.get("schema_version") != "lra-point-reveals-request.v1"
+        or request.get("operation") != "reveals"
+        or request.get("data_kind") != "source_observations"
+        or request["configuration"]["reveals"]["stochastic"] is not False
+        or len(request["taxa"]) != 2
+        or len(request["regional"]["samples"]) != 1
+    ):
+        raise ValueError("Two-taxon deterministic native REVEALS is required")
+    taxa = request["taxa"]
+    sample = request["regional"]["samples"][0]
+    counts = sample["counts"]
+    if len(counts) != 2 or any(
+        type(value) is not int or value < 0 or int(float(value)) != value
+        for value in counts
+    ):
+        raise ValueError("Exact two-taxon native counts are required")
+    parameters = request["parameters"]
+    if [row["taxon"] for row in parameters] != taxa:
+        raise ValueError("Parameter taxon order differs")
+    ppe = [float(row["ppe"]) for row in parameters]
+    with (directory / "numerical/deposition_factors.csv").open(newline="") as stream:
+        factors = list(csv.DictReader(stream))
+    if [row["index"] for row in factors] != taxa:
+        raise ValueError("Deposition taxon order differs")
+    deposition = [float(row["K"]) for row in factors]
+    if any(not math.isfinite(value) or value <= 0 for value in [*ppe, *deposition]):
+        raise ValueError("Positive finite model factors are required")
+    weights = [
+        Fraction.from_float(float(count))
+        / (Fraction.from_float(alpha) * Fraction.from_float(factor))
+        for count, alpha, factor in zip(counts, ppe, deposition, strict=True)
+    ]
+    denominator = math.lcm(*(value.denominator for value in weights))
+    numerators = [
+        value.numerator * (denominator // value.denominator) for value in weights
+    ]
+    total = sum(numerators)
+    if total <= 0:
+        raise ValueError("Positive normalization denominator is required")
+    with (directory / "numerical/reconstruction.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    if len(rows) != 1:
+        raise ValueError("One reconstruction row is required")
+    rounded = [float(rows[0][f"{taxon}.mean"]) for taxon in taxa]
+    for observed, numerator in zip(rounded, numerators, strict=True):
+        exact = Fraction(100 * numerator, total)
+        if not math.isfinite(observed) or abs(
+            Fraction.from_float(observed) - exact
+        ) > Fraction(1, 2000) + Fraction(1, 10**10):
+            raise ValueError("Rounded product differs from exact normalization")
+    raw_ref = next(
+        row
+        for row in request["evidence"]
+        if row["evidence_id"] == sample["raw_evidence_id"]
+    )
+    return {
+        "schema_version": "lra-two-taxon-normalization-witness.v1",
+        "product_manifest_sha256": manifest_sha256,
+        "request_sha256": manifest["request_sha256"],
+        "raw_source_sha256": raw_ref["sha256"],
+        "method_profile": request["method_profile"],
+        "taxa": taxa,
+        "native_source": sample["native_source"],
+        "counts": counts,
+        "ppe_binary64": [value.hex() for value in ppe],
+        "deposition_binary64": [value.hex() for value in deposition],
+        "rounded_mean_binary64": [value.hex() for value in rounded],
+        "check": {
+            "first": numerators[0],
+            "second": numerators[1],
+            "total": total,
+            "scale": 1,
+        },
+    }
+
+
+def prepare_two_taxon_witness(
+    directory: Path,
+    *,
+    expected_manifest_sha256: str,
+    input_root: Path,
+) -> dict[str, Any]:
+    """Create a source-bound witness without claiming the checker has run."""
+    from .reading import read_lra_product
+
+    verified = read_lra_product(
+        directory, expected_manifest_sha256=expected_manifest_sha256
+    )
+    request = json.loads((directory / "request.json").read_bytes())
+    result = _derive(
+        directory, expected_manifest_sha256, verified.manifest(), request, input_root
+    )
+    read_lra_product(directory, expected_manifest_sha256=expected_manifest_sha256)
+    return result
+
+
+def verify_two_taxon_witness(
+    directory: Path,
+    manifest_sha256: str,
+    manifest: dict[str, Any],
+    request: dict[str, Any],
+    input_root: Path,
+    certificate: dict[str, Any],
+    checker: Path,
+) -> None:
+    """Compare every bound field, then invoke the caller-supplied shadow checker."""
+    expected = _derive(directory, manifest_sha256, manifest, request, input_root)
+    if json.dumps(certificate, sort_keys=True, allow_nan=False) != json.dumps(
+        expected, sort_keys=True, allow_nan=False
+    ):
+        raise ValueError("Normalization witness differs from source product")
+    completed = subprocess.run(
+        [str(checker)],
+        input=json.dumps(expected["check"]).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    if completed.returncode != 0 or completed.stdout != b"accepted\n":
+        raise ValueError("Normalization checker did not accept the witness")
+    validate_request(request, input_root=input_root)

@@ -63,6 +63,7 @@ jobs:
           enable-cache: false
       - name: Exercise actual LRA inputs with the checkers built in this job
         env:
+          BIJUX_BOKESJON_REPOSITORY: ${{ github.workspace }}
           BIJUX_LRA_NORMALIZATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/normalization-checker
           BIJUX_LRA_COUNT_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/count-checker
           BIJUX_LRA_PAIRING_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/pairing-checker
@@ -70,4 +71,5 @@ jobs:
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/lra-input-python
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py --basetemp=artifacts/lra-input-pytest
+          uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --inexact --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py --basetemp=artifacts/lra-input-pytest
