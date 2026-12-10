@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#954](https://github.com/bijux/bijux-pollenomics/pull/954) — signed LOVE equation witness
+
+Check the analytical LOVE equation against an exact signed reference.
+
 ### [#953](https://github.com/bijux/bijux-pollenomics/pull/953) — Bökesjön decimal residuals
 
 Check source-bound REVEALS output decimals against exact weight ratios.

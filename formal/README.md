@@ -161,3 +161,24 @@ and the relation between decoded source and mathematical inputs remain outside
 these theorems. Uniform sampling of three owners from one core is a declared
 working sensitivity, not an empirical uncertainty law or independent-site
 bootstrap.
+
+## Signed analytical LOVE equation
+
+The signed equation checker treats a local weight and its positive total, the
+regional correction vector's shared positive denominator and sum, and a rational
+result as exact integers. Acceptance implies the expanded identity equivalent
+to the DISQOVER 0.9.14 `lov` expression: local relative weight multiplied by
+one plus the regional sum, minus the taxon's regional correction. It checks no
+positivity constraint on the result; synthetic controls retain a negative value
+and a value greater than one.
+
+The CI-only shadow observes the actual deterministic `lov` consumer on the
+bundled LOVE example, compares each unrounded axis against a separately computed
+exact rational reference, and checks the retained C0019 R vector within the
+existing absolute 1e-10 tolerance. It hashes the bundled DISQOVER 0.9.14 source
+archive (GPL version 2 or later) and the retained vector, but does not rerun R
+or authenticate the complete historical source/runtime bundle in that job.
+The theorem does not prove source extraction, denominator construction,
+Python/JSON conversion, floating-point error bounds, geometry, or scientific
+validity. It does not clip or close the signed source output, and production
+LOVE does not invoke the checker.

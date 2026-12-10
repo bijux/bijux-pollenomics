@@ -5,6 +5,7 @@ on:
     paths:
       - 'formal/**'
       - 'packages/bijux-pollenomics-lra/**'
+      - 'data/method-certification/source-locked-linux-r/reference-bundle/oracle/C0019.csv'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/**'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/**'
@@ -65,6 +66,8 @@ jobs:
           python3 check_axioms.py normalization-axioms.txt Pollenomics.normalizationCheck_sound
           lake env lean NormalizationSwapAudit.lean | tee normalization-swap-axioms.txt
           python3 check_axioms.py normalization-swap-axioms.txt Pollenomics.normalizationCheck_swapped
+          lake env lean LoveEquationAudit.lean | tee love-equation-axioms.txt
+          python3 check_axioms.py love-equation-axioms.txt Pollenomics.loveEquationCheck_sound
           lake env lean AgeWindowAudit.lean | tee age-window-axioms.txt
           python3 check_axioms.py age-window-axioms.txt Pollenomics.pointCheck_sound
           lake env lean AgeOverlapAudit.lean | tee age-overlap-axioms.txt
@@ -89,6 +92,7 @@ jobs:
           BIJUX_BOKESJON_REPOSITORY: ${{ github.workspace }}
           BIJUX_LRA_AGE_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/age-window-checker
           PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
+          BIJUX_LRA_LOVE_EQUATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/love-equation-checker
           BIJUX_LRA_NORMALIZATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/normalization-checker
           BIJUX_LRA_WEIGHTED_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/weighted-normalization-checker
           BIJUX_LRA_DECIMAL_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/decimal-residual-checker
@@ -101,4 +105,4 @@ jobs:
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
           uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --inexact --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py --basetemp=artifacts/lra-input-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py --basetemp=artifacts/lra-input-pytest
