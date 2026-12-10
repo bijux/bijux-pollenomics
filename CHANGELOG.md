@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#933](https://github.com/bijux/bijux-pollenomics/pull/933) — Bökesjön REVEALS reference comparison
+
+Check the unrounded Bökesjön REVEALS calculation against exact ratios of its retained numerical inputs.
+
 ### [#932](https://github.com/bijux/bijux-pollenomics/pull/932) — REVEALS source count precision
 
 Capture and check native REVEALS counts before binary64 conversion.
