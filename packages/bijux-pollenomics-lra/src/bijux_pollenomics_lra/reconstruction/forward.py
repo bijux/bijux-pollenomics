@@ -2,11 +2,57 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.results import ForwardResult
 from bijux_pollenomics_lra.models.validation import matrix, vector
+
+
+def _refuse_inexact_subnormal_products(
+    first: np.ndarray, second: np.ndarray, product: np.ndarray, active: np.ndarray
+) -> None:
+    """Refuse lost precision only where a nonzero product is used downstream."""
+    first, second, active = np.broadcast_arrays(first, second, active)
+    candidate = (
+        active & np.isfinite(product) & (np.abs(product) <= np.finfo(float).tiny)
+    )
+    for index in zip(*np.nonzero(candidate), strict=True):
+        exact = Fraction.from_float(float(first[index])) * Fraction.from_float(
+            float(second[index])
+        )
+        if exact != Fraction.from_float(float(product[index])):
+            raise ValidationError("Forward deposition has inexact underflow")
+
+
+def _refuse_lost_quotient_support(
+    numerators: np.ndarray, denominator: float, quotients: np.ndarray
+) -> None:
+    """Refuse a nonzero finite numerator that normalization rounds to zero."""
+    if not np.isfinite(denominator) or denominator == 0:
+        return
+    candidate = (
+        (numerators != 0)
+        & np.isfinite(numerators)
+        & np.isfinite(quotients)
+        & (quotients == 0)
+    )
+    if np.any(candidate):
+        raise ValidationError("Forward pollen normalization has inexact underflow")
+
+
+def _divide_checked(numerators: np.ndarray, denominator: float) -> np.ndarray:
+    """Preserve ordinary division and inspect an inexact underflow if signaled."""
+    try:
+        with np.errstate(under="raise"):
+            return np.asarray(numerators / denominator)
+    except FloatingPointError:
+        with np.errstate(under="ignore"):
+            result = np.asarray(numerators / denominator)
+        _refuse_lost_quotient_support(numerators, denominator, result)
+        return result
 
 
 def _deposition_components(
@@ -17,9 +63,34 @@ def _deposition_components(
     productivity: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Shared equation after the profile-specific caller validates its inputs."""
-    local = np.sum(
-        kernels * (cover * productivity)[None, :] * fractions[:, None], axis=0
-    )
+    try:
+        with np.errstate(under="raise"):
+            weights = cover * productivity
+            weighted = kernels * weights[None, :]
+            contributions = weighted * fractions[:, None]
+    except FloatingPointError:
+        with np.errstate(under="ignore"):
+            weights = cover * productivity
+            weighted = kernels * weights[None, :]
+            contributions = weighted * fractions[:, None]
+        active = (
+            (kernels != 0)
+            & np.isfinite(kernels)
+            & (fractions[:, None] != 0)
+            & np.isfinite(fractions[:, None])
+            & (cover[None, :] != 0)
+            & np.isfinite(cover[None, :])
+            & (productivity[None, :] != 0)
+            & np.isfinite(productivity[None, :])
+        )
+        _refuse_inexact_subnormal_products(
+            cover, productivity, weights, active.any(axis=0)
+        )
+        _refuse_inexact_subnormal_products(kernels, weights[None, :], weighted, active)
+        _refuse_inexact_subnormal_products(
+            weighted, fractions[:, None], contributions, active
+        )
+    local = np.sum(contributions, axis=0)
     return local, local + regional
 
 
@@ -63,12 +134,25 @@ def forward_deposition(
     if mass <= 0:
         raise ValidationError("Forward deposition has nonfinite or zero total mass")
     if np.isfinite(mass):
-        pollen_fraction = total / mass
+        pollen_fraction = _divide_checked(total, float(mass))
     else:
         # Finite taxon masses can overflow only their aggregate. A common unit
         # change preserves composition and the inspectable original masses.
-        scaled = total / total.max()
-        pollen_fraction = scaled / scaled.sum()
+        try:
+            with np.errstate(under="raise"):
+                scaled = total / total.max()
+                pollen_fraction = scaled / scaled.sum()
+        except FloatingPointError:
+            exact = [Fraction.from_float(float(value)) for value in total]
+            exact_mass = sum(exact, Fraction())
+            pollen_fraction = np.array([float(value / exact_mass) for value in exact])
+            if any(
+                value > 0 and result == 0
+                for value, result in zip(exact, pollen_fraction, strict=True)
+            ):
+                raise ValidationError(
+                    "Forward pollen normalization has inexact underflow"
+                ) from None
     return ForwardResult(
         pollen_fraction=np.array(pollen_fraction, copy=True),
         local_deposition=np.array(local, copy=True),
