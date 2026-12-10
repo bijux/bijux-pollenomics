@@ -78,10 +78,11 @@ def test_actual_correspondence_dispatch_accepts_only_bound_optimizer_capture(
         root, historical, subject.LOGICAL, capsule
     )
     assert result is not None
-    assert result["classification"] == "bokesjon_decimal_age_tolerance"
+    assert result["classification"] == "bokesjon_age_and_source_capture"
     assert result["historical_native_execution_claimed"] is False
     assert result["decimal_boundary_behavior_equivalent"] is False
     assert result["chronology_identity_behavior_equivalent"] is False
+    assert result["source_substitution_behavior_equivalent"] is False
     descriptor.capture["sha256"] = "0" * 64
     with pytest.raises(ReportRebuildError, match="capture binding differs"):
         validated_current_scientific_source(root, historical, subject.LOGICAL, capsule)

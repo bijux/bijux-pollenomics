@@ -26,6 +26,11 @@ LOGICAL = "executions/optimizer-diagnostics/first-party-inputs/" + SOURCE
 
 _REPLACEMENTS = (
     (b"from decimal import Decimal\nfrom fractions import Fraction\n", b""),
+    (b"from bijux_pollenomics.core.filesystem import BoundedInputTree\n", b""),
+    (
+        b'def _capture(path: Path, expected_sha256: str, error: str) -> bytes:\n    """Return the bounded bytes whose identity is checked before decoding."""\n    limit = 32 * 1024 * 1024\n    path = path.absolute()\n    with BoundedInputTree(\n        path.parent, max_bytes=limit, max_files=1, selected=path.name\n    ) as tree:\n        payload = tree.read(path, max_bytes=limit)\n    if hashlib.sha256(payload).hexdigest() != expected_sha256:\n        raise ValueError(error)\n    return payload\n',
+        b"def _digest(path: Path) -> str:\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n",
+    ),
     (
         b"or not isinstance(value, (int, float, Decimal))",
         b"or not isinstance(value, (int, float))",
@@ -35,8 +40,12 @@ _REPLACEMENTS = (
         b"",
     ),
     (
-        b"raw = json.loads(path.read_text(), parse_float=Decimal)",
-        b"raw = json.loads(path.read_text())",
+        b'    payload = _capture(\n        path, WORKBOOK_SHA256, "B\xc3\xb6kesj\xc3\xb6n workbook bytes differ from retained receipt"\n    )\n    book = parser().open_workbook(file_contents=payload, formatting_info=True)\n',
+        b'    if _digest(path) != WORKBOOK_SHA256:\n        raise ValueError("B\xc3\xb6kesj\xc3\xb6n workbook bytes differ from retained receipt")\n    book = parser().open_workbook(file_contents=path.read_bytes(), formatting_info=True)\n',
+    ),
+    (
+        b'    payload = _capture(\n        path, RAW_SHA256, "Neotoma raw part bytes differ from retained receipt"\n    )\n    raw = json.loads(payload, parse_float=Decimal)\n',
+        b'    if _digest(path) != RAW_SHA256:\n        raise ValueError("Neotoma raw part bytes differ from retained receipt")\n    raw = json.loads(path.read_text())\n',
     ),
     (
         b'\n    def restore_binary(value: Any) -> Any:\n        """Retain legacy decoded fields apart from the source age token."""\n        if isinstance(value, Decimal):\n            return float(value)\n        if isinstance(value, list):\n            return [restore_binary(item) for item in value]\n        if isinstance(value, dict):\n            return {key: restore_binary(item) for key, item in value.items()}\n        return value\n\n    result = []\n    for sample in samples:\n        restored = restore_binary(sample)\n        for original_age, restored_age in zip(\n            sample["ages"], restored["ages"], strict=True\n        ):\n            restored_age["age"] = original_age["age"]\n        result.append(restored)\n    return cast(list[dict[str, Any]], result)',
@@ -78,7 +87,7 @@ _FIELDS = (
     "st_mtime_ns",
     "st_ctime_ns",
 )
-_MAX_BYTES = 13901
+_MAX_BYTES = 14324
 
 
 def _bounded_current(repository: Path) -> tuple[bytes, os.stat_result]:
@@ -165,7 +174,7 @@ def validated_bokesjon_age_tolerance(
     captured = source_buffer.read_source(logical)
     if not bokesjon_age_tolerance_matches(captured, current):
         raise ReportRebuildError(
-            "Bokesjon age comparison source differs beyond the decimal age tolerance"
+            "Bokesjon source differs beyond the reviewed age and capture changes"
         )
     source_buffer.fresh()
     again, after = _bounded_current(repository)
@@ -178,7 +187,7 @@ def validated_bokesjon_age_tolerance(
         )
     return {
         "path": SOURCE,
-        "classification": "bokesjon_decimal_age_tolerance",
+        "classification": "bokesjon_age_and_source_capture",
         "original_member": logical,
         "original_bytes": HISTORICAL["bytes"],
         "original_sha256": HISTORICAL["sha256"],
@@ -188,4 +197,5 @@ def validated_bokesjon_age_tolerance(
         "historical_native_execution_claimed": False,
         "decimal_boundary_behavior_equivalent": False,
         "chronology_identity_behavior_equivalent": False,
+        "source_substitution_behavior_equivalent": False,
     }

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.rootsi.cells.decoding import parser
+from bijux_pollenomics.core.filesystem import BoundedInputTree
 
 DATASET_ID = 54001
 SITE_ID = 28872
@@ -21,8 +22,17 @@ RAW_SHA256 = "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134"
 WORKBOOK_SHA256 = "d95da5626a877b340e365317769fa0ef39cf371687b84004a996c30353dc4bc4"
 
 
-def _digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _capture(path: Path, expected_sha256: str, error: str) -> bytes:
+    """Return the bounded bytes whose identity is checked before decoding."""
+    limit = 32 * 1024 * 1024
+    path = path.absolute()
+    with BoundedInputTree(
+        path.parent, max_bytes=limit, max_files=1, selected=path.name
+    ) as tree:
+        payload = tree.read(path, max_bytes=limit)
+    if hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError(error)
+    return payload
 
 
 def _number(value: object, label: str) -> float:
@@ -59,9 +69,10 @@ def _count(value: object, label: str) -> int:
 
 
 def _workbook(path: Path) -> tuple[list[str], list[dict[str, object]]]:
-    if _digest(path) != WORKBOOK_SHA256:
-        raise ValueError("Bökesjön workbook bytes differ from retained receipt")
-    book = parser().open_workbook(file_contents=path.read_bytes(), formatting_info=True)
+    payload = _capture(
+        path, WORKBOOK_SHA256, "Bökesjön workbook bytes differ from retained receipt"
+    )
+    book = parser().open_workbook(file_contents=payload, formatting_info=True)
     try:
         sheets = book.sheets()
         if len(sheets) != 1 or sheets[0].nrows != 53 or sheets[0].ncols != 168:
@@ -100,9 +111,10 @@ def _workbook(path: Path) -> tuple[list[str], list[dict[str, object]]]:
 
 
 def _source_samples(path: Path) -> list[dict[str, Any]]:
-    if _digest(path) != RAW_SHA256:
-        raise ValueError("Neotoma raw part bytes differ from retained receipt")
-    raw = json.loads(path.read_text(), parse_float=Decimal)
+    payload = _capture(
+        path, RAW_SHA256, "Neotoma raw part bytes differ from retained receipt"
+    )
+    raw = json.loads(payload, parse_float=Decimal)
     if raw["part_number"] != 8:
         raise ValueError("Neotoma raw part identity differs")
     sites = [

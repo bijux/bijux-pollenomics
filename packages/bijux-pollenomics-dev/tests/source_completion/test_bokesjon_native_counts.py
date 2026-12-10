@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from decimal import Decimal
+import hashlib
 import json
 import os
 from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion import bokesjon_native_counts as subject
 from bijux_pollenomics_dev.source_completion.bokesjon_native_counts import (
     _source_samples,
     _workbook,
@@ -163,6 +165,90 @@ def test_pinned_json_reader_preserves_age_decimal_values() -> None:
             if isinstance(age["age"], Decimal):
                 age["age"] = float(age["age"])
     assert samples == original
+
+
+def test_public_source_reader_does_not_reopen_after_identity_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(os.environ.get("BIJUX_BOKESJON_REPOSITORY", str(REPOSITORY)))
+    path = root / "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json"
+    if not path.is_file():
+        pytest.skip("retained public Neotoma source is not available")
+    expected = _source_samples(path)[0]["ages"][0]["age"]
+    raw = json.loads(path.read_bytes())
+    owner = next(
+        row["site"]["collectionunit"]["dataset"]["samples"][0]
+        for row in raw["rows"]
+        if row["site"]["dataset"]["datasetid"] == 54001
+    )
+    owner["ages"][0]["age"] += 100
+    replacement = json.dumps(raw)
+    original = Path.read_text
+    monkeypatch.setattr(
+        Path,
+        "read_text",
+        lambda self, *args, **kwargs: (
+            replacement if self == path else original(self, *args, **kwargs)
+        ),
+    )
+    assert _source_samples(path)[0]["ages"][0]["age"] == expected
+
+
+def test_workbook_parser_receives_the_identified_synthetic_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "synthetic.xls"
+    path.write_bytes(b"identified")
+    monkeypatch.setattr(
+        subject, "WORKBOOK_SHA256", hashlib.sha256(b"identified").hexdigest()
+    )
+    original = Path.read_bytes
+    calls = 0
+
+    def substituted(self: Path) -> bytes:
+        nonlocal calls
+        if self == path:
+            calls += 1
+            return b"identified" if calls == 1 else b"substituted"
+        return original(self)
+
+    class Seen(Exception):
+        pass
+
+    class FakeParser:
+        def open_workbook(self, *, file_contents: bytes, formatting_info: bool) -> None:
+            assert formatting_info
+            raise Seen(file_contents)
+
+    monkeypatch.setattr(Path, "read_bytes", substituted)
+    monkeypatch.setattr(subject, "parser", lambda: FakeParser())
+    with pytest.raises(Seen) as error:
+        _workbook(path)
+    assert error.value.args == (b"identified",)
+
+
+def test_capture_refuses_wrong_digest_and_oversize(tmp_path: Path) -> None:
+    path = tmp_path / "synthetic"
+    path.write_bytes(b"small")
+    with pytest.raises(ValueError, match="identity"):
+        subject._capture(path, "0" * 64, "identity")
+    with path.open("wb") as stream:
+        stream.truncate(32 * 1024 * 1024 + 1)
+    with pytest.raises(ValueError, match="exceeds"):
+        subject._capture(path, "0" * 64, "identity")
+
+
+def test_capture_refuses_symlink_and_fifo(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.write_bytes(b"synthetic")
+    link = tmp_path / "link"
+    link.symlink_to(target)
+    with pytest.raises(ValueError, match="regular"):
+        subject._capture(link, "0" * 64, "identity")
+    fifo = tmp_path / "fifo"
+    os.mkfifo(fifo)
+    with pytest.raises(ValueError, match="regular"):
+        subject._capture(fifo, "0" * 64, "identity")
 
 
 def test_fractional_depth_and_ambiguous_rows_remain_json_serializable() -> None:
