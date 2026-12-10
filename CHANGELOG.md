@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#949](https://github.com/bijux/bijux-pollenomics/pull/949) — Bökesjön point-age membership
+
+Check Bökesjön point-age membership and preserve unknown marginal bounds.
+
 ### [#948](https://github.com/bijux/bijux-pollenomics/pull/948) — Bökesjön sample comparison witnesses
 
 Check all four source-bound products used by the optional Bökesjön sample comparison and run the exact-input workflow when its evidence changes.
