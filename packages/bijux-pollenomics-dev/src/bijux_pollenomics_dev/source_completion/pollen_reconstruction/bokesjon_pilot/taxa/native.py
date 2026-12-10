@@ -65,6 +65,26 @@ def audit_native_window(
         or collection["dataset"]["datasetid"] != dataset_id
     ):
         raise ValueError("Source dataset/collection-unit identity mismatch")
+    catalog = collection.get("chronologies")
+    if not isinstance(catalog, list):
+        raise ValueError("Selected chronology model catalogue is unavailable")
+    models = [
+        row["chronology"]
+        for row in catalog
+        if isinstance(row, dict)
+        and isinstance(row.get("chronology"), dict)
+        and type(row["chronology"].get("chronologyid")) is int
+        and row["chronology"]["chronologyid"] == chronology_id
+    ]
+    if (
+        len(models) != 1
+        or not isinstance(models[0].get("chronology"), dict)
+        or models[0]["chronology"].get("modelagetype")
+        != "Calibrated radiocarbon years BP"
+    ):
+        raise ValueError(
+            "Selected chronology model is missing, ambiguous or has a different age basis"
+        )
     samples = collection["dataset"]["samples"]
     if len({s["sampleid"] for s in samples}) != len(samples):
         raise ValueError("Duplicate source sample owner")
