@@ -2215,6 +2215,7 @@
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/publication.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/regional_draw_source.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/results.py",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/source_scalars.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/uncertainty_source.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/validation.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/optimization/__init__.py",
