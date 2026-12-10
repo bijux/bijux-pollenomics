@@ -12,3 +12,5 @@ import Pollenomics.LoveDrawAccounting
 
 import Pollenomics.LoveCovariance
 import Pollenomics.LoveRegionalCorrection
+
+import Pollenomics.ThreeTaxonNormalization

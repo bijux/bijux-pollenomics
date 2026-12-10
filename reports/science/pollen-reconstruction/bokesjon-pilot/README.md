@@ -207,9 +207,15 @@ This is a conditional modeled panel, not full vegetation, a validated ancient
 basin, an age-uncertainty distribution or empirical accuracy. The public
 Neotoma/European Pollen Database source is attributed to Marie-José
 Gaillard-Lemdahl and Anna-Kari Trondman under its retained CC BY 4.0 source
-notice; no KRAG or private workbook rows are used. The exact-rational axis
-comparison is performed in Python and is not a Lean-certified three-taxon
-proof or a physical deposition error bound.
+notice; no KRAG or private workbook rows are used. With the additional
+`--three-taxon-checker` option, the consumer supplies its actual represented
+counts, binary64 PPE and deposition factors, and emitted exact fractions to a
+caller-supplied checker. The Lean-built checker establishes the specified
+pairwise weight equations, common total and per-share cross-products when that
+particular trusted executable is supplied. The consumer does not authenticate
+the executable. Source parsing and identity, the numerical comparison against
+rounded CSV output, floating-point rounding, physical deposition accuracy and
+ecological interpretation are outside that theorem.
 
 An optional sensitivity draws three owners with replacement from these same
 three core samples, pooling each selected count panel before REVEALS. Under the

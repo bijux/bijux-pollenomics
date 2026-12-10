@@ -6,7 +6,9 @@ from copy import deepcopy
 import csv
 from fractions import Fraction
 import json
+from math import lcm
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
@@ -63,12 +65,65 @@ def native_panel(repository: Path) -> list[list[int]]:
     return [list(row) for row in zip(*columns, strict=True)]
 
 
+def check_exact_panel(
+    counts: list[int],
+    ppe: list[float],
+    factors: list[float],
+    shares: list[Fraction],
+    checker: Path,
+) -> None:
+    """Check represented-input weights and the exact shares with a trusted checker."""
+    weights = [
+        Fraction(count) / (Fraction.from_float(p) * Fraction.from_float(k))
+        for count, p, k in zip(counts, ppe, factors, strict=True)
+    ]
+    scale = lcm(*(weight.denominator for weight in weights))
+    integers = [int(weight * scale) for weight in weights]
+    inputs = []
+    for count, p, k in zip(counts, ppe, factors, strict=True):
+        pp, kk = Fraction.from_float(p), Fraction.from_float(k)
+        inputs.append(
+            {
+                "count": count,
+                "ppe_num": pp.numerator,
+                "ppe_den": pp.denominator,
+                "dep_num": kk.numerator,
+                "dep_den": kk.denominator,
+            }
+        )
+    request = {
+        "first": integers[0],
+        "second": integers[1],
+        "third": integers[2],
+        "total": sum(integers),
+        "left": inputs[0],
+        "middle": inputs[1],
+        "right": inputs[2],
+    }
+    request.update(
+        {
+            f"share_{i}": {"num": value.numerator, "den": value.denominator}
+            for i, value in enumerate(shares)
+        }
+    )
+    checked = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    if checked.returncode != 0 or checked.stdout != b"three-taxon-accepted\n":
+        raise ValueError("Three-taxon checker refused the exact panel")
+
+
 def compute(
     repository: Path,
     destination: Path,
     base: dict[str, Any],
     samples: list[dict[str, Any]],
     native: list[list[int]],
+    checker: Path | None = None,
 ) -> dict[str, Any]:
     """Execute and reopen the host REVEALS product for the reported panel."""
     if len(native) != 3 or [row["sample_id"] for row in samples] != list(OWNERS):
@@ -126,6 +181,8 @@ def compute(
     ]
     total = sum(weights, Fraction())
     exact = [100 * weight / total for weight in weights]
+    if checker is not None:
+        check_exact_panel(counts, ppe, factors, exact, checker)
     reported = [float(reconstruction[0][f"{taxon}.mean"]) for taxon in TAXA]
     if any(
         abs(Fraction.from_float(value) - expected)
