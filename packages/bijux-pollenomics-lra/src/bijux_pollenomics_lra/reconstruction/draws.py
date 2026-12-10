@@ -115,7 +115,7 @@ def maher_counts(
     *,
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
-    """Apply the Maher equation, resolving exact-zero cancellation to zero."""
+    """Apply the Maher equation, resolving severe negative-tail cancellation."""
     del n  # retained for callback compatibility
     values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     with np.errstate(over="ignore"):
@@ -154,16 +154,21 @@ def maher_counts(
             * positive_percent
         )
         return np.asarray(np.where(normal < 0, stable_negative, direct), dtype=float)
-    numerator = (
-        proportions
-        + normal**2 / (2 * total)
-        + normal
-        * np.sqrt(proportions * (1 - proportions) / total + normal**2 / (4 * total**2))
-    )
+    offset = proportions + normal**2 / (2 * total)
+    root = np.sqrt(proportions * (1 - proportions) / total + normal**2 / (4 * total**2))
+    numerator = offset + normal * root
     result = np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
-    # At zero support and a negative normal the two terms cancel exactly;
-    # binary64 subtraction can otherwise invent a small negative draw.
-    return np.where((values == 0) & (normal < 0), 0.0, result)
+    # Rationalization avoids subtracting nearly equal nonnegative terms.
+    # Multiplication after division retains small representable results.
+    unresolved = (normal < 0) & (numerator <= offset * 1e-8)
+    if np.any(unresolved):
+        denominator = offset[unresolved] + np.abs(normal[unresolved]) * root[unresolved]
+        p = proportions[unresolved]
+        result[unresolved] = (
+            np.divide(100 * p, denominator, out=np.zeros_like(p), where=denominator > 0)
+            * p
+        )
+    return result
 
 
 def rMaher(
@@ -175,8 +180,8 @@ def rMaher(
     """Follow the upstream helper's convention of discarding the first entry.
 
     The R helper expects a metadata-prefixed vector even though REVEALS passes a
-    counts-only vector.  This mismatch is retained and documented.  Zero-count
-    cancellation is resolved to its exact value, unlike the literal upstream
+    counts-only vector. This mismatch is retained and documented. Severe
+    negative-tail cancellation is handled separately from the literal upstream
     floating-point expression. Use ``maher_counts`` for counts-only input.
     """
     values = vector(pollen, "pollen")

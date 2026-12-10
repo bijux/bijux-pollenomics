@@ -260,6 +260,25 @@ def test_maher_zero_count_is_nonnegative_in_reveals_callback() -> None:
     np.testing.assert_array_equal(result["samples"], [[0, 100]])
 
 
+@pytest.mark.parametrize("first", [1e-10, 1e-20])
+def test_maher_preserves_small_positive_negative_tail(first: float) -> None:
+    from decimal import Decimal, localcontext
+
+    total = float(np.sum([first, 675.0]))
+    proportion = float(first / total)
+    normal = float(np.random.default_rng(10).normal(size=2)[0])
+    with localcontext() as context:
+        context.prec = 120
+        p = Decimal.from_float(proportion)
+        n = Decimal.from_float(total)
+        z = Decimal.from_float(normal)
+        root = (p * (1 - p) / n + z * z / (4 * n * n)).sqrt()
+        expected = float(100 * (p + z * z / (2 * n) + z * root) / (1 + z * z / n))
+    actual = maher_counts(pollen=[first, 675], rng=10)[0]
+    assert actual > 0
+    assert actual == pytest.approx(expected, rel=1e-12, abs=0)
+
+
 def test_maher_preserves_positive_counts_and_generator_sequence() -> None:
     counts = np.array([1.0, 99.0])
     expected_rng = np.random.default_rng(10)
