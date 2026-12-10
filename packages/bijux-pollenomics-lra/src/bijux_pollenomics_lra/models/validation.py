@@ -337,7 +337,6 @@ def normalise_parameters(
     if table.columns.has_duplicates:
         raise ValidationError("params contains duplicate normalized column names")
     required = {"fallspeed", "ppe", "ppe.error"}
-
     first = table.columns[0]
     non_taxon_columns = required | {"lower", "upper", "weights"}
     if first not in non_taxon_columns:
