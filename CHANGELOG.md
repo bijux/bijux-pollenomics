@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#959](https://github.com/bijux/bijux-pollenomics/pull/959) — regional draw chronology bounds
+
+Preserve native chronology bounds when hashing and reading regional draws.
+
 ### [#958](https://github.com/bijux/bijux-pollenomics/pull/958) — LOVE covariance Gram witness
 
 Check an exact three-draw covariance witness against the LOVE consumer.

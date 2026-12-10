@@ -173,6 +173,7 @@ def _selected_bin(
             not isinstance(pair, list)
             or len(pair) != 2
             or any(type(value) not in (int, float) for value in pair)
+            or any(type(value) is int and abs(value) > 2**53 - 1 for value in pair)
             or any(not math.isfinite(value) for value in pair)
             or pair[0] >= pair[1]
         ):

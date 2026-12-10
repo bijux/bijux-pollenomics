@@ -9,6 +9,7 @@ import re
 import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.publication import _array
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -18,10 +19,11 @@ def publication_bin_bounds_sha256(
     bounds: tuple[tuple[float, float], ...],
 ) -> str:
     """Identify ordered explicit BP bounds using the engine's source hash rule."""
-    original = np.asarray(bounds)
-    if original.dtype.kind not in "iuf":
-        raise ValidationError("Calendar-BP bounds must be numeric, not coerced")
-    values = np.asarray(original, dtype=np.float64)
+    try:
+        count = len(bounds)
+    except TypeError as exc:
+        raise ValidationError("Ordered finite calendar-BP bounds are required") from exc
+    values = _array(bounds, "Calendar-BP bounds", (count, 2))
     if (
         values.ndim != 2
         or values.shape[1] != 2
