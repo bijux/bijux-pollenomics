@@ -22,6 +22,10 @@ from bijux_pollenomics_lra.models.validation import (
     vector,
 )
 from bijux_pollenomics_lra.reconstruction.regional import REVEALSinR
+from bijux_pollenomics_lra.reconstruction.ring_geometry import (
+    _capture_source_radii,
+    _validate_source_radii,
+)
 
 
 def _fallspeeds(
@@ -155,6 +159,8 @@ def _prepare_inputs(
     missing = required - set(radii.columns)
     if missing:
         raise ValidationError(f"Ring table is missing columns: {sorted(missing)}")
+    radii = _capture_source_radii(radii)
+    _validate_source_radii(radii)
     inner = _float_array(radii["inner"], "inner")
     outer = _float_array(radii["outer"], "outer")
     mean = _float_array(radii["mean"], "mean")

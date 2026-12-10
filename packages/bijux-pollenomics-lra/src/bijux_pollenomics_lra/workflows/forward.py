@@ -17,6 +17,10 @@ from bijux_pollenomics_lra.models.validation import (
 )
 from bijux_pollenomics_lra.reconstruction.forward import _deposition_components
 from bijux_pollenomics_lra.reconstruction.optimized import calK
+from bijux_pollenomics_lra.reconstruction.ring_geometry import (
+    _capture_source_radii,
+    _validate_source_radii,
+)
 
 
 def _numeric(values: object, name: str) -> np.ndarray:
@@ -59,6 +63,8 @@ def _geometry(
         raise ValidationError(
             "rings requires inner/outer/mean in metres and ring/terrestrial in square metres"
         )
+    table = _capture_source_radii(table)
+    _validate_source_radii(table, contiguous_shore=config.local_basin_diameter_m / 2)
     values = _numeric(table[required].to_numpy(), "rings")
     inner, outer, mean, area, land = values.T
     count = config.local_ring_count

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from decimal import Decimal
 from fractions import Fraction
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -33,6 +35,138 @@ def _config() -> LRAConfig:
         LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False),
         seed=9,
     )
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+@pytest.mark.parametrize(
+    "boundary",
+    [
+        Fraction(1) - Fraction(1, 2**55),
+        Decimal("0.9999999999999999722444243843710864894092082977294921875"),
+        "0.9999999999999999722444243843710864894092082977294921875",
+    ],
+)
+def test_love_refuses_exact_source_ring_overlap_lost_to_float(
+    boundary: Any, method: str
+) -> None:
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[1, list(rings.columns).index("inner")] = boundary
+    config = LoveConfig(method, "lake", 300, 12.9, 10, repeats=2, stochastic=False)
+    with pytest.raises(ValidationError, match="overlap"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+@pytest.mark.parametrize(
+    "column,row,value,message",
+    [
+        ("inner", 0, Decimal("-1e-400"), "inner"),
+        ("mean", 1, Decimal("0.99999999999999999"), "mean"),
+    ],
+)
+def test_love_refuses_source_radius_outside_exact_boundary(
+    column: str, row: int, value: Any, message: str
+) -> None:
+    local, regional, params, rings = load_love_example()
+    rings[column] = rings[column].astype(object)
+    rings.iat[row, list(rings.columns).index(column)] = value
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match=message):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+def test_love_refuses_nested_overlap_before_opaque_conversion() -> None:
+    local, regional, params, rings = load_love_example()
+    nested = np.array(Fraction(1) - Fraction(1, 2**55), dtype=object)
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[1, list(rings.columns).index("inner")] = cast(Any, nested)
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="overlap"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+def test_love_refuses_untrusted_fraction_subclass_radius() -> None:
+    class CustomFraction(Fraction):
+        pass
+
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[1, list(rings.columns).index("inner")] = cast(Any, CustomFraction(1))
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="supported exact numeric"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+def test_love_refuses_opaque_radius_before_conversion_can_mutate_other_radius() -> None:
+    nested = np.array(Fraction(1), dtype=object)
+
+    class Mutator:
+        calls = 0
+
+        def __float__(self) -> float:
+            self.calls += 1
+            nested[()] = Fraction(1) - Fraction(1, 2**55)
+            return 0.0
+
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    mutator = Mutator()
+    rings.iat[0, list(rings.columns).index("inner")] = cast(Any, mutator)
+    rings.iat[1, list(rings.columns).index("inner")] = cast(Any, nested)
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="supported exact numeric"):
+        run_love(local, regional, params["ppes"], rings, config)
+    assert mutator.calls == 0
+    assert nested.item() == 1
+
+
+def test_love_does_not_assume_decimal_and_binary_boundary_are_identical() -> None:
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[0, list(rings.columns).index("outer")] = 0.1
+    rings.iat[0, list(rings.columns).index("mean")] = 0.05
+    rings.iat[1, list(rings.columns).index("inner")] = cast(Any, Decimal("0.1"))
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="overlap"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+def test_love_refuses_excessive_exact_radius_precision() -> None:
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[0, list(rings.columns).index("inner")] = cast(
+        Any, Decimal("1e-999999999")
+    )
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="precision exceeds"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+def test_love_refuses_extended_precision_overlap_when_supported() -> None:
+    if np.finfo(np.longdouble).eps >= np.finfo(np.float64).eps:
+        pytest.skip("extended floating point has no additional precision")
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[1, list(rings.columns).index("inner")] = cast(
+        Any, np.longdouble(1) - np.finfo(np.longdouble).eps / 2
+    )
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="overlap"):
+        run_love(local, regional, params["ppes"], rings, config)
 
 
 def test_optimized_love_refuses_nonfinite_total_of_finite_local_counts() -> None:
