@@ -123,7 +123,7 @@ def test_matched_grid_cannot_move_longitude_between_windows(sources: Sources) ->
         and row["older_bp"] == "100"
     )
     record["longitude"] = str(float(record["longitude"]) + 1)
-    with pytest.raises(ValueError, match="Matched cell location changed"):
+    with pytest.raises(ValueError, match="Source-grid center changes between windows"):
         analyze(shifted, rows, updated)
 
 
@@ -197,6 +197,71 @@ def test_matched_grid_cannot_move_latitude_within_band(sources: Sources) -> None
     record["latitude"] = str(float(record["latitude"]) + 0.001)
     with pytest.raises(ValueError):
         analyze(changed, rows, updated)
+
+
+@pytest.mark.parametrize("window", [(350, 700), (5700, 6200)])
+def test_fixed_grid_cannot_move_in_another_window(
+    sources: Sources, window: tuple[int, int]
+) -> None:
+    """A fixed cohort must retain each grid center across its source windows."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis import (
+        derive_rows,
+    )
+
+    cells, rows, _ = sources
+    changed = tuple(
+        replace(cell, longitude=cell.longitude + 1)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == window
+        else cell
+        for cell in cells
+    )
+    assert changed != cells
+    with pytest.raises(ValueError, match="Source-grid center changes between windows"):
+        derive_rows(changed, rows)
+
+
+@pytest.mark.parametrize("axis", ["longitude", "latitude"])
+@pytest.mark.parametrize(
+    "value", [float("nan"), float("inf"), float("-inf"), True, False]
+)
+def test_shared_fixed_cohort_refuses_invalid_center(
+    sources: Sources, axis: str, value: float
+) -> None:
+    """The shared cohort reader applies the same coordinate type rules as the loader."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis import (
+        derive_rows,
+    )
+
+    cells, rows, _ = sources
+    changed = tuple(
+        (
+            replace(cell, longitude=value)
+            if axis == "longitude"
+            else replace(cell, latitude=value)
+        )
+        if cell.grid_id == "779"
+        else cell
+        for cell in cells
+    )
+    with pytest.raises(ValueError, match="Invalid source-grid center"):
+        derive_rows(changed, rows)
+
+
+def test_fixed_grid_cannot_move_latitude_in_another_window(sources: Sources) -> None:
+    """The shared cohort reader refuses even a small within-band movement."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis import (
+        derive_rows,
+    )
+
+    cells, rows, _ = sources
+    changed = tuple(
+        replace(cell, latitude=cell.latitude + 0.001)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == (350, 700)
+        else cell
+        for cell in cells
+    )
+    with pytest.raises(ValueError, match="Source-grid center changes between windows"):
+        derive_rows(changed, rows)
 
 
 def test_input_pin_change_is_refused(
