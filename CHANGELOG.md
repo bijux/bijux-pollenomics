@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#972](https://github.com/bijux/bijux-pollenomics/pull/972) — delivery workflow projection
+
+Validate changed workflows against accepted standards during delivery preflight,
+and run the preflight regression suite in a focused hosted job.
+
 ### [#971](https://github.com/bijux/bijux-pollenomics/pull/971) — LandClim edition cell correspondence
 
 Compare published native open-category labels across matching Swedish-centre cells and windows.

@@ -8,6 +8,87 @@ import pytest
 from bijux_pollenomics_dev.ci import delivery_preflight
 
 
+def _overlay_fixture(tmp_path: Path) -> tuple[Path, Path]:
+    """Build a small tracked report tree with the real production validators."""
+    import hashlib
+    import json
+    import shutil
+    import subprocess
+
+    repository = Path(__file__).resolve().parents[4]
+    primary = tmp_path / "primary"
+    candidate = tmp_path / "candidate"
+    primary.mkdir()
+    candidate.mkdir()
+    subprocess.run(["git", "init", "--quiet", str(primary)], check=True)
+    dev_source = Path("packages/bijux-pollenomics-dev/src")
+    shutil.copytree(
+        repository / dev_source,
+        primary / dev_source,
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    report = "docs/report/example/README.md"
+    report_path = primary / report
+    report_path.parent.mkdir(parents=True)
+    report_path.write_text("# Example\n")
+    subprocess.run(["git", "-C", str(primary), "add", report], check=True)
+    account = "reports/science/example/README.md"
+    account_path = primary / account
+    account_path.parent.mkdir(parents=True)
+    account_path.write_text("# Example account\n")
+    validator = repository / "reports/verify.py"
+    if not validator.is_file():
+        common = Path(
+            subprocess.check_output(
+                [
+                    "git",
+                    "-C",
+                    str(repository),
+                    "rev-parse",
+                    "--path-format=absolute",
+                    "--git-common-dir",
+                ],
+                text=True,
+            ).strip()
+        )
+        validator = common.parent / "reports/verify.py"
+    shutil.copyfile(validator, primary / "reports/verify.py")
+    owner_path = primary / "configs/ci/report-ownership.json"
+    owner_path.parent.mkdir(parents=True)
+    owner = {
+        "schema_version": "report-output-ownership.v1",
+        "root": "docs/report",
+        "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
+        "path_count": 1,
+        "paths_sha256": hashlib.sha256(
+            json.dumps([report], separators=(",", ":")).encode()
+        ).hexdigest(),
+        "owners": [
+            {
+                "owner_id": "example",
+                "role": "maintained_editorial",
+                "paths": [report],
+                "producer_paths": [],
+                "producer_inputs": [],
+                "verification": "fixture",
+            }
+        ],
+    }
+    owner_path.write_text(json.dumps(owner))
+    lock = {
+        "schema_version": "research-report-source-lock.v2",
+        "reports": [account],
+        "sources": {
+            "configs/ci/report-ownership.json": hashlib.sha256(
+                owner_path.read_bytes()
+            ).hexdigest()
+        },
+        "maintained_paths": [],
+    }
+    (primary / "reports/source-lock.json").write_text(json.dumps(lock))
+    return primary, candidate
+
+
 def test_changelog_requires_the_actual_linked_pr(tmp_path: Path) -> None:
     """A title or another PR link cannot stand in for the requested PR."""
     (tmp_path / "CHANGELOG.md").write_text(
@@ -120,22 +201,10 @@ def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     import json
     import subprocess
 
-    root = Path(__file__).resolve().parents[4]
-    primary = Path(
-        subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(root),
-                "rev-parse",
-                "--path-format=absolute",
-                "--git-common-dir",
-            ],
-            text=True,
-        ).strip()
-    ).parent
-    lock_path = tmp_path / "reports/source-lock.json"
-    owner_path = tmp_path / "configs/ci/report-ownership.json"
+    primary, candidate = _overlay_fixture(tmp_path)
+    delivery_preflight.verify_sparse_overlay(candidate, primary, [])
+    lock_path = candidate / "reports/source-lock.json"
+    owner_path = candidate / "configs/ci/report-ownership.json"
     lock_path.parent.mkdir(parents=True)
     owner_path.parent.mkdir(parents=True)
     lock = json.loads((primary / "reports/source-lock.json").read_bytes())
@@ -143,7 +212,7 @@ def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     lock_path.write_text(json.dumps(lock))
     with pytest.raises(subprocess.CalledProcessError):
         delivery_preflight.verify_sparse_overlay(
-            tmp_path, primary, ["reports/source-lock.json"]
+            candidate, primary, ["reports/source-lock.json"]
         )
     assert "configs/ci/report-ownership.json" in capfd.readouterr().err
     owner = json.loads((primary / "configs/ci/report-ownership.json").read_bytes())
@@ -155,7 +224,7 @@ def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     lock_path.write_text(json.dumps(lock))
     with pytest.raises(subprocess.CalledProcessError):
         delivery_preflight.verify_sparse_overlay(
-            tmp_path,
+            candidate,
             primary,
             ["reports/source-lock.json", "configs/ci/report-ownership.json"],
         )
@@ -291,31 +360,19 @@ def test_real_report_overlay_rejects_changed_source_lock_inventory(
     import json
     import subprocess
 
-    root = Path(__file__).resolve().parents[4]
-    primary = Path(
-        subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(root),
-                "rev-parse",
-                "--path-format=absolute",
-                "--git-common-dir",
-            ],
-            text=True,
-        ).strip()
-    ).parent
-    relative = "reports/science/pollen-reconstruction/bokesjon-pilot/README.md"
-    report = tmp_path / relative
+    primary, candidate = _overlay_fixture(tmp_path)
+    delivery_preflight.verify_sparse_overlay(candidate, primary, [])
+    relative = "reports/science/example/README.md"
+    report = candidate / relative
     report.parent.mkdir(parents=True)
     report.write_bytes((primary / relative).read_bytes() + b"\n")
     lock = json.loads((primary / "reports/source-lock.json").read_bytes())
     lock["reports"].remove(relative)
-    lock_path = tmp_path / "reports/source-lock.json"
+    lock_path = candidate / "reports/source-lock.json"
     lock_path.write_text(json.dumps(lock))
     with pytest.raises(subprocess.CalledProcessError):
         delivery_preflight.verify_sparse_overlay(
-            tmp_path, primary, [relative, "reports/source-lock.json"]
+            candidate, primary, [relative, "reports/source-lock.json"]
         )
     assert "Research report inventory changed" in capfd.readouterr().err
 
@@ -599,3 +656,153 @@ def test_combined_products_and_changed_developer_tests_use_candidate_trees(
     ]
     assert run.call_args.kwargs["cwd"] == candidate
     assert run.call_args.kwargs["check"] is True
+
+
+def test_workflow_projection_skips_unrelated_changes(tmp_path: Path) -> None:
+    """Do not fetch standards when no workflow changed."""
+    with patch("bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run") as run:
+        delivery_preflight.verify_changed_workflows(tmp_path, ["README.md"])
+    run.assert_not_called()
+
+
+def test_workflow_projection_requires_full_source_pin(tmp_path: Path) -> None:
+    """A malformed standards pin cannot select an incidental checkout."""
+    pin = tmp_path / ".github/standards/bijux-std.sha"
+    pin.parent.mkdir(parents=True)
+    pin.write_text("abc123\n")
+    with pytest.raises(ValueError, match="full.*SHA"):
+        delivery_preflight.verify_changed_workflows(
+            tmp_path, [".github/workflows/a.yml"]
+        )
+
+
+def test_workflow_projection_fetches_official_pinned_source_and_checks_candidate(
+    tmp_path: Path,
+) -> None:
+    """Use the source's own projection verifier with the exact product pin."""
+    pin = tmp_path / ".github/standards/bijux-std.sha"
+    pin.parent.mkdir(parents=True)
+    sha = "a" * 40
+    pin.write_text(sha + "\n")
+    with patch("bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run") as run:
+        delivery_preflight.verify_changed_workflows(
+            tmp_path, [".github/workflows/a.yml"]
+        )
+    commands = [call.args[0] for call in run.call_args_list]
+    assert any(
+        "https://github.com/bijux/bijux-std.git" in command for command in commands
+    )
+    assert any("fetch" in command and sha in command for command in commands)
+    verifier = next(command for command in commands if "--source-sha" in command)
+    assert verifier[-1] == sha
+    assert verifier[verifier.index("--target") + 1] == str(tmp_path)
+    assert verifier[verifier.index("--repo") + 1] == "bijux-pollenomics"
+    assert all(call.kwargs["check"] is True for call in run.call_args_list)
+
+
+def test_workflow_projection_failure_is_not_suppressed(tmp_path: Path) -> None:
+    """A projection refusal must prevent a successful preflight."""
+    import subprocess
+
+    pin = tmp_path / ".github/standards/bijux-std.sha"
+    pin.parent.mkdir(parents=True)
+    pin.write_text("a" * 40 + "\n")
+    with (
+        patch(
+            "bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run",
+            side_effect=subprocess.CalledProcessError(1, "projection"),
+        ),
+        pytest.raises(RuntimeError, match="workflow.*projection"),
+    ):
+        delivery_preflight.verify_changed_workflows(
+            tmp_path, [".github/workflows/a.yml"]
+        )
+
+
+def test_main_cannot_skip_changed_workflow_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The command invokes the projection gate for its actual change set."""
+    import subprocess
+    import sys
+
+    monkeypatch.setattr(sys, "argv", ["preflight", "--repository", str(tmp_path)])
+    monkeypatch.setattr(delivery_preflight, "_git", lambda *_args: str(tmp_path))
+    monkeypatch.setattr(
+        delivery_preflight, "_changes", lambda *_args: [".github/workflows/a.yml"]
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *_a, **_kw: None)
+
+    def refuse(repository: Path, changes: list[str]) -> None:
+        assert repository == tmp_path
+        assert changes == [".github/workflows/a.yml"]
+        raise RuntimeError("projection refusal")
+
+    monkeypatch.setattr(delivery_preflight, "verify_changed_workflows", refuse)
+    with pytest.raises(RuntimeError, match="projection refusal"):
+        delivery_preflight.main()
+
+
+@pytest.mark.parametrize("committed", [False, True])
+@pytest.mark.parametrize("direction", ["out", "in", "delete"])
+def test_workflow_rename_and_deletion_keep_workflow_path(
+    tmp_path: Path, direction: str, committed: bool
+) -> None:
+    """Real staged renames and deletions must still trigger workflow checks."""
+    import subprocess
+
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    workflow = ".github/workflows/a.yml"
+    archive = "archive/a.yml"
+    initial = archive if direction == "in" else workflow
+    original = tmp_path / initial
+    original.parent.mkdir(parents=True)
+    original.write_text("name: example\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", initial], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(tmp_path),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "--quiet",
+            "-m",
+            "initial",
+        ],
+        check=True,
+    )
+    base = subprocess.check_output(
+        ["git", "-C", str(tmp_path), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if direction == "delete":
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "rm", "--quiet", initial], check=True
+        )
+    else:
+        destination = workflow if direction == "in" else archive
+        (tmp_path / destination).parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "mv", initial, destination], check=True
+        )
+    if committed:
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(tmp_path),
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "--quiet",
+                "-m",
+                "change",
+            ],
+            check=True,
+        )
+    assert workflow in delivery_preflight._changes(tmp_path, base)

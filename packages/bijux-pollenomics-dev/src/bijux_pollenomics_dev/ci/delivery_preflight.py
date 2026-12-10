@@ -10,6 +10,7 @@ import re
 import runpy
 import subprocess
 import sys
+import tempfile
 
 PACKAGES = frozenset(
     {
@@ -20,6 +21,86 @@ PACKAGES = frozenset(
     }
 )
 SHARED_LINT_INPUTS = frozenset({"configs/ruff.toml", "configs/mypy.ini", "uv.lock"})
+
+
+def verify_changed_workflows(repository: Path, changes: list[str]) -> None:
+    """Check changed workflows against the pinned accepted standards source."""
+    if not any(path.startswith(".github/workflows/") for path in changes):
+        return
+    pin = repository / ".github/standards/bijux-std.sha"
+    if pin.is_symlink() or not pin.is_file():
+        raise ValueError("Workflow projection requires a regular standards source pin")
+    sha = pin.read_text().strip()
+    if re.fullmatch(r"[0-9a-f]{40}", sha) is None:
+        raise ValueError("Workflow projection requires a full lowercase source SHA")
+    artifacts = repository / "artifacts"
+    if artifacts.is_symlink():
+        raise ValueError("Workflow projection requires an owned artifacts directory")
+    artifacts.mkdir(exist_ok=True)
+    environment = os.environ.copy()
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["GIT_TERMINAL_PROMPT"] = "0"
+    try:
+        with tempfile.TemporaryDirectory(
+            prefix="workflow-source-", dir=artifacts
+        ) as name:
+            source = Path(name)
+            subprocess.run(
+                ["git", "-C", str(source), "init", "--quiet"],
+                check=True,
+                env=environment,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(source),
+                    "remote",
+                    "add",
+                    "origin",
+                    "https://github.com/bijux/bijux-std.git",
+                ],
+                check=True,
+                env=environment,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(source),
+                    "fetch",
+                    "--quiet",
+                    "--depth",
+                    "1",
+                    "origin",
+                    sha,
+                ],
+                check=True,
+                env=environment,
+            )
+            subprocess.run(
+                ["git", "-C", str(source), "checkout", "--quiet", "--detach", sha],
+                check=True,
+                env=environment,
+            )
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(source / ".github/scripts/check_workflow_projection.py"),
+                    "--target",
+                    str(repository),
+                    "--repo",
+                    "bijux-pollenomics",
+                    "--source-sha",
+                    sha,
+                ],
+                check=True,
+                env=environment,
+                stdout=subprocess.DEVNULL,
+            )
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError("Accepted-source workflow projection failed") from error
+    print(f"Accepted-source workflow projection verified at {sha}")
 
 
 def require_changelog(repository: Path, pr: int) -> None:
@@ -101,8 +182,8 @@ def _git(repository: Path, *arguments: str) -> str:
 def _changes(repository: Path, base: str) -> list[str]:
     names: set[str] = set()
     for arguments in (
-        ("diff", "--name-only", "-z", f"{base}...HEAD"),
-        ("diff", "--name-only", "-z", "HEAD"),
+        ("diff", "--no-renames", "--name-only", "-z", f"{base}...HEAD"),
+        ("diff", "--no-renames", "--name-only", "-z", "HEAD"),
         ("ls-files", "--others", "--exclude-standard", "-z"),
     ):
         names.update(item for item in _git(repository, *arguments).split("\0") if item)
@@ -457,6 +538,7 @@ def main() -> None:
         ):
             raise ValueError(f"Changed path escapes candidate checkout: {relative}")
     require_packages(changes, set(args.package))
+    verify_changed_workflows(repository, changes)
     subprocess.run(
         ["git", "-C", str(repository), "diff", "--check", f"{args.base}...HEAD"],
         check=True,
