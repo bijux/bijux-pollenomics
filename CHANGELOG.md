@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#912](https://github.com/bijux/bijux-pollenomics/pull/912) — LandClim paired grid locations
+
+Refuse paired modeled-cover comparisons when a grid changes longitude between the selected windows.
+
 ### [#911](https://github.com/bijux/bijux-pollenomics/pull/911) — author LRA ring-axis consistency
 
 Reject mismatched regional and local kernel and cover ring counts in the author LRA report while retaining its historical source binding.
