@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#950](https://github.com/bijux/bijux-pollenomics/pull/950) — exact REVEALS weight witness
+
+Add an optional exact cross-product check for source-bound REVEALS weights.
+
 ### [#949](https://github.com/bijux/bijux-pollenomics/pull/949) — Bökesjön point-age membership
 
 Check Bökesjön point-age membership and preserve unknown marginal bounds.

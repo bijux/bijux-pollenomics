@@ -68,6 +68,7 @@ def read_lra_product(
     normalization_certificate: Path | None = None,
     normalization_source_root: Path | None = None,
     normalization_checker: Path | None = None,
+    weighted_normalization_checker: Path | None = None,
 ) -> VerifiedLRAProduct:
     """Verify all product bytes and identities without importing the optional engine.
 
@@ -142,6 +143,7 @@ def read_lra_product(
                 normalization_certificate,
                 normalization_source_root,
                 normalization_checker,
+                weighted_normalization_checker,
             )
         ):
             if (
@@ -166,6 +168,7 @@ def read_lra_product(
                 normalization_source_root,
                 _json(certificate_bytes),
                 normalization_checker,
+                weighted_normalization_checker,
             )
             if (
                 _inventory(directory) != inventory

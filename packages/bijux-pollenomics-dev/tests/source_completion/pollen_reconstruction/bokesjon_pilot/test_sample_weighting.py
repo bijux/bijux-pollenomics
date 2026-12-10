@@ -30,6 +30,16 @@ def test_equal_sample_mean_is_not_pooled_counts() -> None:
         sample_weighting.summarize([[9, 1], [1, None]], [1.0, 1.0], [1.0, 1.0])  # type: ignore[list-item]
 
 
+def test_weighted_checker_requires_normalization_checker(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="requires the normalization checker"):
+        sample_weighting.run(
+            tmp_path,
+            tmp_path / "result",
+            weighted_normalization_checker=tmp_path / "checker",
+        )
+    assert not (tmp_path / "result").exists()
+
+
 def test_owner_resampling_retains_ordered_multiplicity() -> None:
     counts = [[9, 1], [2, 9], [1, 1]]
     result = sample_weighting._owner_resampling(

@@ -170,12 +170,15 @@ def run(
     *,
     owner_resampling: bool = False,
     normalization_checker: Path | None = None,
+    weighted_normalization_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Reopen four host products using the three retained source owners.
 
     An optional caller-supplied checker adds a bound witness; its binary and
     execution are not authenticated by this consumer.
     """
+    if weighted_normalization_checker is not None and normalization_checker is None:
+        raise ValueError("Weighted normalization requires the normalization checker")
     repository = repository.resolve()
     output = require_absent_artifact_output(repository, output)
     producer_paths = {
@@ -325,6 +328,7 @@ def run(
                 normalization_certificate=witness_path,
                 normalization_source_root=repository,
                 normalization_checker=normalization_checker,
+                weighted_normalization_checker=weighted_normalization_checker,
             )
             if witness_path.read_bytes() != witness_bytes:
                 raise ValueError("Normalization witness changed during comparison")
@@ -399,6 +403,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--owner-resampling", action="store_true")
     parser.add_argument("--normalization-checker", type=Path)
+    parser.add_argument("--weighted-normalization-checker", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -407,6 +412,7 @@ def main() -> None:
                 args.output,
                 owner_resampling=args.owner_resampling,
                 normalization_checker=args.normalization_checker,
+                weighted_normalization_checker=args.weighted_normalization_checker,
             ),
             indent=2,
         )
