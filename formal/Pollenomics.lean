@@ -9,3 +9,5 @@ import Pollenomics.LoveRingGate
 import Pollenomics.LoveEquation
 import Pollenomics.LoveConditioning
 import Pollenomics.LoveDrawAccounting
+
+import Pollenomics.LoveCovariance
