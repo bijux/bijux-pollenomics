@@ -122,11 +122,11 @@ def run_lra_series(
     local_keys = set(local_identities)
     regional_keys = set(regional_identities)
     if local_keys != regional_keys:
-        missing_local = sorted(regional_keys - local_keys)
-        missing_regional = sorted(local_keys - regional_keys)
+        missing_local = len(regional_keys - local_keys)
+        missing_regional = len(local_keys - regional_keys)
         raise ValidationError(
             "Local/regional coordinates do not match; "
-            f"missing local={missing_local}, missing regional={missing_regional}"
+            f"missing local count={missing_local}, missing regional count={missing_regional}"
         )
 
     regional_lookup = {

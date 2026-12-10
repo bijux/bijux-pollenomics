@@ -47,6 +47,18 @@ def test_series_refuses_distinct_fractional_coordinates_that_round_together() ->
         run_lra_series(local, regional, params["ppes"], rings, _config())
 
 
+def test_series_reports_mismatch_for_fraction_with_very_large_denominator() -> None:
+    local, regional, params, rings = load_love_example()
+    local[local.columns[0]] = pd.Series(
+        [Fraction(1, 10**5000)], index=local.index, dtype=object
+    )
+    regional[regional.columns[0]] = pd.Series(
+        [Fraction(1, 10**5001)], index=regional.index, dtype=object
+    )
+    with pytest.raises(ValidationError, match="coordinates do not match"):
+        run_lra_series(local, regional, params["ppes"], rings, _config())
+
+
 def test_matching_fractional_coordinates_reach_existing_reconstruction_admission() -> (
     None
 ):
