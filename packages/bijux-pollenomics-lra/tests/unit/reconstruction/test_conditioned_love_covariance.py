@@ -14,6 +14,68 @@ from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows.local import run_love
 
 
+def test_love_conditioned_sd_preserves_small_representable_spread(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    local, regional, params, rings = load_love_example()
+    original = analytical._lov_arrays
+    calls = 0
+
+    def injected(*args: object, **kwargs: object) -> np.ndarray:
+        nonlocal calls
+        values = original(*args, **kwargs)  # type: ignore[arg-type]
+        if calls % 3 == 0:
+            values[:] = 0
+            values[0] = 1.0
+            values[1] = (1 if calls == 0 else 2) * 1e-200
+        calls += 1
+        return values
+
+    monkeypatch.setattr(analytical, "_lov_arrays", injected)
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        10,
+        repeats=2,
+        stochastic=False,
+        retain_samples=True,
+    )
+    result = run_love(local, regional, params["ppes"], rings, config)
+    taxon = result.cover["mean"].columns[1]
+    expected = 1e-200 / np.sqrt(2)
+    assert result.cover["sd"].iloc[7, 1] == pytest.approx(expected, rel=1e-15, abs=0)
+    saved = pd.read_csv(result.write(tmp_path / "result") / "cover_sd.csv", index_col=0)
+    assert saved.iloc[7][taxon] == pytest.approx(expected, rel=1e-15, abs=0)
+
+
+def test_small_sd_recovery_preserves_missing_and_true_zero() -> None:
+    from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
+
+    smallest = np.nextafter(0.0, 1.0)
+    values = np.zeros((10, 1, 3))
+    values[:, 0, 1] = np.nan
+    values[0, 0, 1] = 1.0
+    values[0, 0, 2] = smallest
+    sd = _summary_frames(
+        values, np.array([1.0]), ["constant", "one", "tiny"], include_sd=True
+    )["SD"]
+    assert sd.iloc[0, 0] == 0
+    assert sd.isna().iloc[0, 1]
+    assert sd.isna().iloc[0, 2]
+
+
+def test_near_equal_draws_do_not_lose_precision_from_rounded_mean() -> None:
+    from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
+
+    adjacent = np.nextafter(0.5, 1.0)
+    values = np.array([[[0.5]], [[adjacent]]])
+    sd = _summary_frames(values, np.array([1.0]), ["taxon"], include_sd=True)["SD"]
+    expected = (adjacent - 0.5) / np.sqrt(2)
+    assert sd.iloc[0, 0] == pytest.approx(expected, rel=1e-15, abs=0)
+
+
 def test_two_adjacent_conditioned_draws_use_exact_binary64_sample_covariance() -> None:
     from bijux_pollenomics_lra.reconstruction.composition import (
         conditioned_draw_covariance,

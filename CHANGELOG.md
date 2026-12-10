@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#927](https://github.com/bijux/bijux-pollenomics/pull/927) — LOVE draw standard deviation precision
+
+Recover representable small and near-equal draw standard deviations in LOVE summaries.
+
 ### [#926](https://github.com/bijux/bijux-pollenomics/pull/926) — native pollen contribution shares
 
 Add an opt-in exact share account and source-bound verifier to the Bökesjön and Krageholm contribution reader.
