@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -11,11 +12,79 @@ from bijux_pollenomics_dev.source_completion.swedish_lake_trajectory import (
     LINEAGE,
     PREPARED,
     SEAD,
+    _pollen_status,
+    _weighted_fractions,
+    _weighted_transition,
     publish,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 GOVERNED = REPOSITORY / "docs/report/countries/sweden/observed-pollen-trajectory"
+
+
+def _window_with_fraction(count: int, denominator: int) -> dict[str, Any]:
+    fraction = count / denominator
+    observation = {
+        "sample_count": 1,
+        "all_native_nisp": denominator,
+        "closed_16_nisp": denominator,
+        "taxa": {
+            taxon: {
+                "count": count,
+                "native_fraction": fraction,
+                "closed_16_fraction": fraction,
+            }
+            for taxon in ("Alnus", "Plantago lanceolata")
+        },
+    }
+    observations = dict.fromkeys(("BUS", "BOKE"), observation)
+    return {
+        "observations": observations,
+        "weighted_fractions": _weighted_fractions(observations),
+    }
+
+
+@pytest.mark.parametrize(
+    "older_count,younger_count,denominator,expected",
+    [(81, 82, 200, 1), (82, 81, 200, -1), (81, 82, 201, 0)],
+)
+def test_exact_threshold_direction_uses_count_ratios(
+    older_count: int, younger_count: int, denominator: int, expected: int
+) -> None:
+    older = _window_with_fraction(older_count, denominator)
+    younger = _window_with_fraction(younger_count, denominator)
+    status = _pollen_status(
+        older["observations"], younger["observations"], "Alnus", 0.005
+    )
+    assert status == (
+        "descriptive_agreement"
+        if expected
+        else "cannot_conclude_denominator_or_effect_threshold"
+    )
+    comparison = _weighted_transition(older, younger, "Alnus", 0.005)
+    for row in comparison.values():
+        assert row["equal_site_direction"] == expected
+        assert row["pooled_count_direction"] == expected
+
+
+def test_exact_weighted_directions_keep_equal_site_and_pooled_denominators() -> None:
+    old_bus = _window_with_fraction(40, 100)["observations"]["BUS"]
+    new_bus = _window_with_fraction(41, 100)["observations"]["BUS"]
+    boke = _window_with_fraction(120, 300)["observations"]["BOKE"]
+    previous = {"BUS": old_bus, "BOKE": boke}
+    current = {"BUS": new_bus, "BOKE": boke}
+    older = {
+        "observations": previous,
+        "weighted_fractions": _weighted_fractions(previous),
+    }
+    younger = {
+        "observations": current,
+        "weighted_fractions": _weighted_fractions(current),
+    }
+    comparison = _weighted_transition(older, younger, "Alnus", 0.005)
+    for row in comparison.values():
+        assert row["equal_site_direction"] == 1
+        assert row["pooled_count_direction"] == 0
 
 
 def test_governed_trajectory_keeps_pollen_and_context_roles(tmp_path: Path) -> None:

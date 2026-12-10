@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -47,7 +48,7 @@ def _overlaps(start: float | None, end: float | None, lower: int, upper: int) ->
     return start < upper and end > lower
 
 
-def _direction(before: float, after: float, minimum: float) -> int:
+def _direction(before: Fraction, after: Fraction, minimum: Fraction) -> int:
     delta = after - before
     return 1 if delta >= minimum else -1 if delta <= -minimum else 0
 
@@ -59,15 +60,16 @@ def _pollen_status(
     minimum: float,
 ) -> str:
     signs: list[int] = []
+    threshold = Fraction(str(minimum))
     for site in SITES:
         cell_before, cell_after = previous[site], current[site]
         denominator_signs = [
             _direction(
-                cell_before["taxa"][taxon][denominator],
-                cell_after["taxa"][taxon][denominator],
-                minimum,
+                Fraction(cell_before["taxa"][taxon]["count"], cell_before[denominator]),
+                Fraction(cell_after["taxa"][taxon]["count"], cell_after[denominator]),
+                threshold,
             )
-            for denominator in ("native_fraction", "closed_16_fraction")
+            for denominator in DENOMINATORS
         ]
         if 0 in denominator_signs or denominator_signs[0] != denominator_signs[1]:
             return "cannot_conclude_denominator_or_effect_threshold"
@@ -107,10 +109,30 @@ def _weighted_fractions(observations: dict[str, dict[str, Any]]) -> dict[str, An
     }
 
 
+def _exact_weighted_fractions(
+    observations: dict[str, Any], taxon: str, denominator: str
+) -> tuple[Fraction, Fraction]:
+    site_fractions = [
+        Fraction(
+            observations[site]["taxa"][taxon]["count"], observations[site][denominator]
+        )
+        for site in SITES
+    ]
+    pooled = Fraction(
+        sum(observations[site]["taxa"][taxon]["count"] for site in SITES),
+        sum(observations[site][denominator] for site in SITES),
+    )
+    return sum(site_fractions, Fraction()) / len(SITES), pooled
+
+
 def _weighted_transition(
     older: dict[str, Any], younger: dict[str, Any], taxon: str, minimum: float
 ) -> dict[str, Any]:
+    """Keep display deltas as floats while classifying exact count ratios."""
     comparisons = {}
+    threshold = Fraction(str(minimum))
+    old_observations = older["observations"]
+    new_observations = younger["observations"]
     for denominator in DENOMINATORS:
         older_taxon = older["weighted_fractions"]["denominators"][denominator]["taxa"][
             taxon
@@ -125,8 +147,15 @@ def _weighted_transition(
             younger_taxon["pooled_count_fraction"]
             - older_taxon["pooled_count_fraction"]
         )
-        equal_direction = _direction(0, equal_delta, minimum)
-        pooled_direction = _direction(0, pooled_delta, minimum)
+
+        old_equal, old_pooled = _exact_weighted_fractions(
+            old_observations, taxon, denominator
+        )
+        new_equal, new_pooled = _exact_weighted_fractions(
+            new_observations, taxon, denominator
+        )
+        equal_direction = _direction(old_equal, new_equal, threshold)
+        pooled_direction = _direction(old_pooled, new_pooled, threshold)
         comparisons[denominator] = {
             "equal_site_delta_fraction": equal_delta,
             "pooled_count_delta_fraction": pooled_delta,

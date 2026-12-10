@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#924](https://github.com/bijux/bijux-pollenomics/pull/924) — Swedish pollen change thresholds
+
+Classify Swedish pollen-share changes using exact count ratios at the declared direction thresholds.
+
 ### [#923](https://github.com/bijux/bijux-pollenomics/pull/923) — analytical LOVE overflow fallback
 
 Restore supported analytical LOVE inputs with overflowing binary64 totals while retaining optimized and sampling overflow guards.
