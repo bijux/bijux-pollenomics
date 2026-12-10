@@ -398,6 +398,20 @@ def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
                 )
 
 
+def _snapshot_scalar_arrays(values: list[object], name: str) -> list[object]:
+    """Capture nested zero-dimensional arrays before opaque conversion runs."""
+    result: list[object] = []
+    for value in values:
+        seen: set[int] = set()
+        while type(value) is np.ndarray and value.ndim == 0:
+            if len(seen) >= 32 or id(value) in seen:
+                raise ValidationError(f"{name} has recursive scalar containers")
+            seen.add(id(value))
+            value = value.item()
+        result.append(value)
+    return result
+
+
 def sample_counts(
     frame_or_vector: pd.DataFrame | pd.Series | Sequence[object] | np.ndarray,
     name: str = "pollen",
@@ -413,23 +427,29 @@ def sample_counts(
                 f"{name} must contain exactly one row, one coordinate column, "
                 "and at least one taxon"
             )
-        coordinate = finite_number(table.iat[0, 0], f"{name} coordinate")
         taxa = _taxon_labels(table.columns[1:])
-        source_counts = table.iloc[:, 1:].to_numpy(dtype=object).reshape(-1)
+        source_counts = _snapshot_scalar_arrays(
+            table.iloc[:, 1:].to_numpy(dtype=object).reshape(-1).tolist(), name
+        )
         _refuse_inexact_integer_counts(source_counts, name)
+        coordinate = finite_number(table.iat[0, 0], f"{name} coordinate")
         counts = vector(source_counts, name, nonnegative=True)
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_counts, name)
     else:
-        if isinstance(frame_or_vector, Sequence) or (
-            isinstance(frame_or_vector, np.ndarray)
-            and type(frame_or_vector) in (np.ndarray, np.ma.MaskedArray)
-            and frame_or_vector.ndim == 1
-        ):
-            _refuse_inexact_integer_counts(frame_or_vector[1:], name)
-        elif type(frame_or_vector) is pd.Series:
-            _refuse_inexact_integer_counts(frame_or_vector.iloc[1:], name)
-        values = vector(frame_or_vector, name)
+        source_vector: Any
+        if isinstance(frame_or_vector, np.ndarray):
+            source_vector = frame_or_vector.copy()
+            if source_vector.ndim == 1 and source_vector.dtype.kind == "O":
+                _reject_masked_values(source_vector, name)
+                source_vector = _snapshot_scalar_arrays(source_vector.tolist(), name)
+        elif isinstance(frame_or_vector, pd.Series):
+            source_vector = _snapshot_scalar_arrays(frame_or_vector.tolist(), name)
+        else:
+            source_vector = _snapshot_scalar_arrays(list(frame_or_vector), name)
+        if not isinstance(source_vector, np.ndarray) or source_vector.ndim == 1:
+            _refuse_inexact_integer_counts(source_vector[1:], name)
+        values = vector(source_vector, name)
         if len(values) < 2:
             raise ValidationError(
                 f"{name} must contain a coordinate and at least one taxon"
@@ -437,13 +457,7 @@ def sample_counts(
         coordinate = finite_number(values[0], f"{name} coordinate")
         counts = vector(values[1:], name, nonnegative=True)
         if np.any(counts == 0):
-            if type(frame_or_vector) in (list, tuple, np.ndarray, np.ma.MaskedArray):
-                _refuse_lost_pollen_support(frame_or_vector[1:], name)
-            elif (
-                isinstance(frame_or_vector, pd.Series)
-                and type(frame_or_vector) is pd.Series
-            ):
-                _refuse_lost_pollen_support(frame_or_vector.iloc[1:].to_numpy(), name)
+            _refuse_lost_pollen_support(source_vector[1:], name)
         taxa = [f"taxon_{index + 1}" for index in range(len(counts))]
     if counts.sum() <= 0:
         raise ValidationError(f"{name} has zero total pollen")

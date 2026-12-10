@@ -132,6 +132,54 @@ def test_sample_refuses_integer_subclass_changing_float_conversion() -> None:
         sample_counts(sample)
 
 
+def test_sample_snapshots_object_array_before_numeric_conversion() -> None:
+    class MutatingNumber:
+        def __float__(self) -> float:
+            source[2] = 2**53 + 1
+            return 1.0
+
+    source = np.array([0, MutatingNumber(), 1], dtype=object)
+    counts, _, _ = sample_counts(source)
+    assert counts.tolist() == [1.0, 1.0]
+
+
+def test_sample_snapshots_nested_scalar_before_numeric_conversion() -> None:
+    scalar = np.array(1, dtype=object)
+
+    class MutatingNumber:
+        def __float__(self) -> float:
+            scalar[()] = 2**53 + 1
+            return 1.0
+
+    source = np.empty(3, dtype=object)
+    source[:] = [0, MutatingNumber(), scalar]
+    counts, _, _ = sample_counts(source)
+    assert counts.tolist() == [1.0, 1.0]
+
+
+def test_sample_refuses_recursive_scalar_container() -> None:
+    scalar = np.empty((), dtype=object)
+    scalar[()] = scalar
+    source = np.empty(2, dtype=object)
+    source[:] = [0, scalar]
+    with pytest.raises(ValidationError, match="recursive scalar"):
+        sample_counts(source)
+
+
+def test_dataframe_snapshots_count_before_coordinate_conversion() -> None:
+    scalar = np.array(1, dtype=object)
+
+    class MutatingCoordinate:
+        def __float__(self) -> float:
+            scalar[()] = 2**53 + 1
+            return 1.0
+
+    sample = pd.DataFrame({"age": [MutatingCoordinate()], "a": [scalar]})
+    counts, _, coordinate = sample_counts(sample)
+    assert counts.tolist() == [1.0]
+    assert coordinate == 1.0
+
+
 @pytest.mark.parametrize("kind", ["frame", "series", "list", "array"])
 def test_sample_rejects_boolean_count_in_mixed_containers(kind: str) -> None:
     sample: Any
