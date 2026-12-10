@@ -257,3 +257,21 @@ JSON and executable behavior are outside the theorem. The three-draw fixture
 is not a general statement about any number of draws. Stored floating-point
 compositions need not sum to exactly one, so no exact covariance row-sum or
 positive-semidefinite claim is made for the rounded output matrix.
+
+## Fixed-candidate LOVE optimizer comparison
+
+The hosted job also runs the current `LOVEoptim` consumer with the retained
+DISQOVER 0.9.14 example and the two candidates used in the archived R C0024
+replay. It compares the complete result, missing-value mask and selected ring
+gate with the pinned capture, and compares the objective with C0022. The test
+observes the selected candidate before rounding and checks its exact encoded
+closure using the same-job conditioning checker. A changed terrestrial gate,
+reversed candidate axis and zero candidate are separate adverse controls.
+
+The R and Python runs use fixed candidates; the comparison does not establish a
+global optimum, full differential-evolution parity, or a floating-point error
+bound. The `tf` zero candidate is nonfinite; this does not assert all zero-input
+paths use the same refusal. Numerical comparison is tolerance-based and source
+identity, floating-point conversion, rounding and optimizer implementation are
+outside the conditioning theorem. This source example is not a Swedish field
+result.

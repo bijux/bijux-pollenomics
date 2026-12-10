@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#960](https://github.com/bijux/bijux-pollenomics/pull/960) — optimized LOVE retained reference
+
+Compare fixed-candidate LOVE optimizer output with retained source references.
+
 ### [#959](https://github.com/bijux/bijux-pollenomics/pull/959) — regional draw chronology bounds
 
 Preserve native chronology bounds when hashing and reading regional draws.
