@@ -292,6 +292,7 @@ def validated_author_native_reference_capture(
         )
     historical_generated = 0
     counting_correspondences: list[JsonObject] = []
+    bootstrap_correspondences: list[JsonObject] = []
     for raw in projection:
         row = _object(raw)
         name = _member_name(row.get("path"))
@@ -316,6 +317,7 @@ def validated_author_native_reference_capture(
                 if name not in {
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py",
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/__init__.py",
+                    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/publication.py",
                 }:
                     raise ReportRebuildError(
                         "Author Python reference comparison scientific implementation changed"
@@ -328,14 +330,17 @@ def validated_author_native_reference_capture(
                 role = validated_current_scientific_source(
                     repository, row, historical_member, source_buffer
                 )
-                if (
-                    role is None
-                    or role.get("classification") != "finite_counting_api_addition"
-                ):
-                    raise ReportRebuildError(
-                        "Author counting API correspondence differs"
-                    )
-                counting_correspondences.append(role)
+                classification = (
+                    "multisite_bootstrap_writer_binding"
+                    if name.endswith("/outputs/publication.py")
+                    else "finite_counting_api_addition"
+                )
+                if role is None or role.get("classification") != classification:
+                    raise ReportRebuildError("Author source correspondence differs")
+                if classification == "multisite_bootstrap_writer_binding":
+                    bootstrap_correspondences.append(role)
+                else:
+                    counting_correspondences.append(role)
     if historical_generated != 1:
         raise ReportRebuildError(
             "Author Python reference comparison historical generated projection differs"
@@ -411,11 +416,18 @@ def validated_author_native_reference_capture(
         },
         "report_outputs": 1,
         "current_scientific_projection": 68,
-        "ordinary_current_byte_exact_members": 68 - len(counting_correspondences),
+        "ordinary_current_byte_exact_members": 68
+        - len(counting_correspondences)
+        - len(bootstrap_correspondences),
         "finite_counting_api_correspondences": counting_correspondences,
+        **(
+            {"bootstrap_writer_correspondences": bootstrap_correspondences}
+            if bootstrap_correspondences
+            else {}
+        ),
         "historical_generated_metadata_members": 1,
         "historical_generated_logical_aliases": 1,
         "historical_generated_metadata_sha256": VERSION_SHA256,
         "paths_sha256": canonical_json_sha256(sorted(names)),
-        "scope": "One actual prior-exposed English nine-site Python historical REVEALS comparison uses exact retained tagged-R reference draws. This transports the completed Python report and68 declared current scientific/reference members, with only separately listed exact counting API additions and all other current bodies byte-exact, plus one authenticated historical539 version identity, without current ignored-file equality; it executes no R/model/optimizer and does not admit the separate historical R reference owner, ecological accuracy, source rights or human release acceptance.",
+        "scope": "One actual prior-exposed English nine-site Python historical REVEALS comparison uses exact retained tagged-R reference draws. This transports the completed Python report and68 declared current scientific/reference members, with only separately listed exact source correspondences and all other current bodies byte-exact, plus one authenticated historical539 version identity, without current ignored-file equality; it executes no R/model/optimizer and does not admit the separate historical R reference owner, ecological accuracy, source rights or human release acceptance.",
     }

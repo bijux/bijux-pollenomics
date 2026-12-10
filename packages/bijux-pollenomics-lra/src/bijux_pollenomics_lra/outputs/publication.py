@@ -10,8 +10,11 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
+from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
 from bijux_pollenomics_lra.provenance.identity import sha256_object
+
+MAX_BOOTSTRAP_INDEX_ENTRIES = 1_000_000
 
 
 def _validated_result_axes(result: MultisiteRevealsResult) -> None:
@@ -65,11 +68,54 @@ def _validated_result_axes(result: MultisiteRevealsResult) -> None:
             raise ValueError(f"{name} axes must match the input bin and taxon IDs")
 
 
+def _bootstrap_snapshot(result: MultisiteRevealsResult) -> dict[str, np.ndarray]:
+    """Own the bounded index matrices and bind them to the recorded input identity."""
+    availability = result.availability.to_numpy()
+    if availability.dtype != bool:
+        raise ValueError("Bootstrap availability must contain boolean support")
+    eligible = {
+        name: np.flatnonzero(availability[position])
+        for position, name in enumerate(result.bin_ids)
+        if np.count_nonzero(availability[position]) > 1
+    }
+    if len(result.bootstrap_indices) > len(result.bin_ids):
+        raise ValueError("Bootstrap indices must match supported bins")
+    entries = list(result.bootstrap_indices.items())
+    if {name for name, _ in entries} != set(eligible):
+        raise ValueError("Bootstrap indices must match supported bins")
+    total = 0
+    for name, values in entries:
+        if (
+            not isinstance(values, np.ndarray)
+            or values.dtype.kind not in "iu"
+            or values.shape != (1000, len(eligible[name]))
+        ):
+            raise ValueError("Bootstrap indices have invalid axes or type")
+        total += values.size
+    if total > MAX_BOOTSTRAP_INDEX_ENTRIES:
+        raise ValueError("Bootstrap indices exceed the snapshot resource limit")
+    snapshot = {}
+    for name, values in entries:
+        captured = (
+            np.ma.array(values, copy=True) if np.ma.isMaskedArray(values) else values
+        )
+        _reject_masked_values(captured, "bootstrap indices")
+        snapshot[name] = np.array(captured, copy=True)
+    if sha256_object(snapshot) != result.manifest.inputs.get("bootstrap_indices"):
+        raise ValueError("bootstrap indices differ from the scientific manifest")
+    if any(
+        not np.isin(values, eligible[name]).all() for name, values in snapshot.items()
+    ):
+        raise ValueError("Bootstrap indices reference unavailable sites")
+    return snapshot
+
+
 def _validated_draw_bins(
     result: MultisiteRevealsResult,
+    bootstrap_indices: dict[str, np.ndarray],
 ) -> list[tuple[int, str, np.ndarray]]:
     """Refuse malformed draw support before writing any bundle files."""
-    if set(result.regional_cover_draws) != set(result.bootstrap_indices):
+    if set(result.regional_cover_draws) != set(bootstrap_indices):
         raise ValueError("Regional cover draws must match multi-site bootstrap bins")
     bins = []
     for bin_position, bin_id in enumerate(result.cover.index):
@@ -93,6 +139,7 @@ def _write_multisite_files(
     result: MultisiteRevealsResult,
     destination: Path,
     draw_bins: list[tuple[int, str, np.ndarray]],
+    bootstrap_indices: dict[str, np.ndarray],
 ) -> None:
     """Build a complete bundle only inside a fresh staging directory."""
     result.cover.to_csv(destination / "regional-cover.csv", index_label="bin_id")
@@ -117,10 +164,7 @@ def _write_multisite_files(
     )
     (destination / "bootstrap-indices.json").write_text(
         json.dumps(
-            {
-                name: values.tolist()
-                for name, values in result.bootstrap_indices.items()
-            },
+            {name: values.tolist() for name, values in bootstrap_indices.items()},
             indent=2,
         )
         + "\n",
@@ -158,7 +202,8 @@ def write_multisite_result(
 ) -> Path:
     """Publish a complete immutable bundle without stale files from prior runs."""
     _validated_result_axes(result)
-    draw_bins = _validated_draw_bins(result)
+    bootstrap_indices = _bootstrap_snapshot(result)
+    draw_bins = _validated_draw_bins(result, bootstrap_indices)
     destination = Path(directory)
     if destination.is_symlink() or (
         destination.exists()
@@ -171,7 +216,7 @@ def write_multisite_result(
     ) as staging:
         staged = Path(staging) / "bundle"
         staged.mkdir()
-        _write_multisite_files(result, staged, draw_bins)
+        _write_multisite_files(result, staged, draw_bins, bootstrap_indices)
         if destination.exists():
             # A concurrent new file makes this fail without touching its contents.
             destination.rmdir()

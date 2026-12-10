@@ -18,6 +18,7 @@ from bijux_pollenomics_lra.api import (
     run_reveals_multisite,
 )
 from bijux_pollenomics_lra.models.publication import PUBLICATION_LIMITATIONS
+from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.reconstruction.publication import bootstrap_cover_variance
 
@@ -199,6 +200,98 @@ def test_multisite_draws_follow_original_site_indices_and_bundle_checksums(
             checksums[relative]["sha256"]
             == hashlib.sha256(path.read_bytes()).hexdigest()
         )
+
+
+@pytest.mark.parametrize("changed_site", [1, 99])
+def test_changed_bootstrap_indices_cannot_be_published_with_stale_manifest(
+    publication_inputs: MultisiteRevealsInput, tmp_path: Path, changed_site: int
+) -> None:
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    changed = result.bootstrap_indices["recent"].copy()
+    changed[0, 0] = changed_site
+    result.bootstrap_indices = {"recent": changed}
+    destination = tmp_path / "changed"
+    with pytest.raises(ValueError, match="bootstrap.*manifest"):
+        result.write(destination)
+    assert not destination.exists()
+
+
+def test_bootstrap_serialization_uses_the_snapshot_checked_against_manifest(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.outputs import publication
+
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    expected = (
+        json.dumps(
+            {name: value.tolist() for name, value in result.bootstrap_indices.items()},
+            indent=2,
+        )
+        + "\n"
+    )
+    original = publication._write_multisite_files
+
+    def mutate(
+        source: MultisiteRevealsResult,
+        destination: Path,
+        bins: list[tuple[int, str, np.ndarray]],
+        captured: dict[str, np.ndarray],
+    ) -> None:
+        changed = result.bootstrap_indices["recent"].copy()
+        changed[0, 0] = 99
+        result.bootstrap_indices = {"recent": changed}
+        original(source, destination, bins, captured)
+
+    monkeypatch.setattr(publication, "_write_multisite_files", mutate)
+    output = result.write(tmp_path / "captured")
+    assert (output / "bootstrap-indices.json").read_text() == expected
+
+
+def test_bootstrap_snapshot_refuses_oversized_input_before_publication(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.outputs import publication
+
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    monkeypatch.setattr(publication, "MAX_BOOTSTRAP_INDEX_ENTRIES", 1999)
+    destination = tmp_path / "oversized"
+    with pytest.raises(ValueError, match="snapshot resource limit"):
+        result.write(destination)
+    assert not destination.exists()
+
+
+def test_masked_bootstrap_indices_are_not_silently_unmasked(
+    publication_inputs: MultisiteRevealsInput, tmp_path: Path
+) -> None:
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    mask = np.zeros(result.bootstrap_indices["recent"].shape, dtype=bool)
+    mask[0, 0] = True
+    masked = np.ma.array(result.bootstrap_indices["recent"], mask=mask)
+    result.bootstrap_indices = {"recent": masked}
+    destination = tmp_path / "masked"
+    with pytest.raises(ValueError, match="masked"):
+        result.write(destination)
+    assert not destination.exists()
 
 
 def test_malformed_multisite_draws_are_refused_before_writing(

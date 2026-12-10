@@ -489,6 +489,7 @@ def validated_author_site_evaluation_captures(
     holdout_replay_correspondence = False
     consumed_correspondences: list[JsonObject] = []
     counting_correspondences: list[JsonObject] = []
+    bootstrap_correspondences: list[JsonObject] = []
     for raw in projection:
         row = _object(raw)
         name = _member_name(row.get("path"))
@@ -534,6 +535,7 @@ def validated_author_site_evaluation_captures(
                 if name in {
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py",
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/__init__.py",
+                    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/publication.py",
                 }:
                     from .source_correspondence import (
                         validated_current_scientific_source,
@@ -542,14 +544,17 @@ def validated_author_site_evaluation_captures(
                     role = validated_current_scientific_source(
                         repository, row, historical_member, source_buffer
                     )
-                    if (
-                        role is None
-                        or role.get("classification") != "finite_counting_api_addition"
-                    ):
-                        raise ReportRebuildError(
-                            "Author counting API correspondence differs"
-                        )
-                    counting_correspondences.append(role)
+                    classification = (
+                        "multisite_bootstrap_writer_binding"
+                        if name.endswith("/outputs/publication.py")
+                        else "finite_counting_api_addition"
+                    )
+                    if role is None or role.get("classification") != classification:
+                        raise ReportRebuildError("Author source correspondence differs")
+                    if classification == "multisite_bootstrap_writer_binding":
+                        bootstrap_correspondences.append(role)
+                    else:
+                        counting_correspondences.append(role)
                     continue
                 if name == SPATIAL_EXPORT_SOURCE:
                     historical = source_buffer.read_source(historical_member)
@@ -685,9 +690,15 @@ def validated_author_site_evaluation_captures(
         "ordinary_current_byte_exact_members": 177
         - len(consumed_correspondences)
         - len(counting_correspondences)
+        - len(bootstrap_correspondences)
         - int(holdout_replay_correspondence),
         "holdout_replay_identity_correspondence": holdout_replay_correspondence,
         "finite_counting_api_correspondences": counting_correspondences,
+        **(
+            {"bootstrap_writer_correspondences": bootstrap_correspondences}
+            if bootstrap_correspondences
+            else {}
+        ),
         "reviewed_unconsumed_source_deltas": consumed_correspondences,
         "current_saved_score_qualification": consumed_qualification,
         "named_spatial_export_correspondence_members": int(spatial_export_role_applied),
