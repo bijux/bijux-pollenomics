@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#956](https://github.com/bijux/bijux-pollenomics/pull/956) — conditioned LOVE cover witness
+
+Check clipped LOVE cover support and closure against the existing consumer.
+
 ### [#955](https://github.com/bijux/bijux-pollenomics/pull/955) — LOVE inner-ring gate witness
 
 Check the strict analytical LOVE ring gate against represented inputs and serialized status.
