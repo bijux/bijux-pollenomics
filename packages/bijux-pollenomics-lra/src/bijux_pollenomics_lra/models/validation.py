@@ -381,6 +381,25 @@ def _refuse_lost_pollen_support(values: object, name: str) -> None:
 def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
     """Refuse known integer observations changed by binary64 conversion."""
     for value in values:
+        if type(value) in (str, bytes, np.str_, np.bytes_, Decimal):
+            try:
+                if isinstance(value, Decimal):
+                    decimal_value = value
+                elif isinstance(value, bytes):
+                    decimal_value = Decimal(value.decode("ascii"))
+                else:
+                    assert isinstance(value, str)
+                    decimal_value = Decimal(value)
+                if (
+                    decimal_value.is_finite()
+                    and decimal_value == decimal_value.to_integral_value()
+                    and (decimal_value.is_zero() or decimal_value.adjusted() <= 308)
+                ):
+                    value = int(decimal_value)
+            except (InvalidOperation, TypeError, ValueError, UnicodeDecodeError):
+                pass
+        elif type(value) is Fraction and value.denominator == 1:
+            value = value.numerator
         if (isinstance(value, int) and not isinstance(value, bool)) or (
             isinstance(value, np.integer) and type(value) is value.dtype.type
         ):
@@ -427,11 +446,11 @@ def sample_counts(
                 f"{name} must contain exactly one row, one coordinate column, "
                 "and at least one taxon"
             )
-        taxa = _taxon_labels(table.columns[1:])
         source_counts = _snapshot_scalar_arrays(
             table.iloc[:, 1:].to_numpy(dtype=object).reshape(-1).tolist(), name
         )
         _refuse_inexact_integer_counts(source_counts, name)
+        taxa = _taxon_labels(table.columns[1:])
         coordinate = finite_number(table.iat[0, 0], f"{name} coordinate")
         counts = vector(source_counts, name, nonnegative=True)
         if np.any(counts == 0):
@@ -446,7 +465,12 @@ def sample_counts(
         elif isinstance(frame_or_vector, pd.Series):
             source_vector = _snapshot_scalar_arrays(frame_or_vector.tolist(), name)
         else:
-            source_vector = _snapshot_scalar_arrays(list(frame_or_vector), name)
+            try:
+                source_vector = _snapshot_scalar_arrays(list(frame_or_vector), name)
+            except TypeError:
+                raise ValidationError(
+                    f"{name} must be a non-empty one-dimensional vector"
+                ) from None
         if not isinstance(source_vector, np.ndarray) or source_vector.ndim == 1:
             _refuse_inexact_integer_counts(source_vector[1:], name)
         values = vector(source_vector, name)

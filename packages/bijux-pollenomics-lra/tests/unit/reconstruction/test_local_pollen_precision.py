@@ -95,6 +95,26 @@ def test_sample_accepts_exact_large_integer_and_fractional_weight() -> None:
     assert coordinate == 0.5
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "9007199254740993",
+        b"9007199254740993",
+        "9.007199254740993e15",
+        Decimal("9007199254740993"),
+        Fraction(9007199254740993),
+    ],
+)
+def test_sample_refuses_inexact_integer_representations(value: object) -> None:
+    with pytest.raises(ValidationError, match="integer.*representable"):
+        sample_counts([0, value, 1])
+
+
+def test_sample_rejects_scalar_with_validation_error() -> None:
+    with pytest.raises(ValidationError):
+        sample_counts(1)  # type: ignore[arg-type]
+
+
 def test_sample_refuses_inexact_counts_in_supported_sequence_types() -> None:
     class SampleList(list[int]):
         pass
@@ -178,6 +198,20 @@ def test_dataframe_snapshots_count_before_coordinate_conversion() -> None:
     counts, _, coordinate = sample_counts(sample)
     assert counts.tolist() == [1.0]
     assert coordinate == 1.0
+
+
+def test_dataframe_snapshots_count_before_taxon_label_conversion() -> None:
+    scalar = np.array(1, dtype=object)
+
+    class MutatingLabel:
+        def __str__(self) -> str:
+            scalar[()] = 2**53
+            return "oak"
+
+    sample = pd.DataFrame([[0, scalar]], columns=["age", MutatingLabel()])
+    counts, taxa, _ = sample_counts(sample)
+    assert counts.tolist() == [1.0]
+    assert taxa == ["oak"]
 
 
 @pytest.mark.parametrize("kind", ["frame", "series", "list", "array"])
