@@ -22,8 +22,17 @@ theorem pointCheck_sound (numerator : Int) (denominator : Nat) (lower upper : In
     simp
   have outside : selected = false ↔ numerator < lower * denominator ∨ upper * denominator ≤ numerator := by
     rw [selectedEqual]
-    simp
-    omega
+    simp only [decide_eq_false_iff_not]
+    constructor
+    · intro notInside
+      by_cases left : lower * denominator ≤ numerator
+      · right
+        exact Int.le_of_not_gt (fun right => notInside ⟨left, right⟩)
+      · left
+        exact Int.lt_of_not_ge left
+    · rintro (left | right) ⟨insideLeft, insideRight⟩
+      · exact Int.not_le_of_gt left insideLeft
+      · exact Int.not_lt_of_ge right insideRight
   exact ⟨positive, ordered, inside, outside⟩
 
 /-- A closed integer interval intersects a half-open integer window exactly here. -/

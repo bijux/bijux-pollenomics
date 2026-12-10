@@ -17,11 +17,24 @@ theorem ageOutsideDiagnostic (n : Int) (d : Nat) (lo hi : Int) (selected : Bool)
     (h : selected = decide (lo * d ≤ n ∧ n < hi * d)) :
     (selected = false ↔ n < lo * d ∨ hi * d ≤ n) := by
   rw [h]
-  simp
-  omega
+  simp only [decide_eq_false_iff_not]
+  constructor
+  · intro notInside
+    by_cases left : lo * d ≤ n
+    · right
+      exact Int.le_of_not_gt (fun right => notInside ⟨left, right⟩)
+    · left
+      exact Int.lt_of_not_ge left
+  · rintro (left | right) ⟨insideLeft, insideRight⟩
+    · exact Int.not_le_of_gt left insideLeft
+    · exact Int.not_lt_of_ge right insideRight
 
 #print axioms ageDecisionDiagnostic
 #print axioms ageInsideDiagnostic
 #print axioms ageOutsideDiagnostic
 #print axioms Pollenomics.interval_overlap_iff
 #print axioms Pollenomics.interval_contained_iff
+#print axioms Int.lt_of_not_ge
+#print axioms Int.le_of_not_gt
+#print axioms Int.not_le_of_gt
+#print axioms Int.not_lt_of_ge
