@@ -1,0 +1,3 @@
+import Pollenomics.LoveConditioning
+
+#print axioms Pollenomics.conditionedCheck_idempotent
