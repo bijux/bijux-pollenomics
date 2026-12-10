@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#977](https://github.com/bijux/bijux-pollenomics/pull/977) — LandClim quality cohort sensitivity
+
+Compare native-label summaries across fixed common and always-high quality cell cohorts.
+
 ### [#976](https://github.com/bijux/bijux-pollenomics/pull/976) — Bökesjön three-taxon PPE sensitivity
 
 Compare eight fixed PPE corner scenarios for the ancient three-taxon panel.

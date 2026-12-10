@@ -432,6 +432,25 @@ The largest median difference between these two support choices is about
 0.75 percentage points. This is a support sensitivity of the displayed
 source-label comparison, not a harmonized vegetation change estimate.
 
+Within the 19 complete cells, LandClim II labels ten high quality in all five
+windows, eight low quality in all five, and one mixed. Restricting to the ten
+always-high cells gives the following descriptive medians:
+
+| Window BP | All 19 complete cells (pp) | Ten always-high cells (pp) |
+| --- | ---: | ---: |
+| 0–100 | 5.322 | 5.449 |
+| 100–350 | 6.407 | 8.856 |
+| 350–700 | 5.797 | 7.809 |
+| 2700–3200 | 2.804 | 1.490 |
+| 5700–6200 | 2.322 | 8.549 |
+
+The oldest-window median changes by about 6.23 percentage points under this
+selection. Nine always-high centres lie between 55.5°N and 60.5°N, and one is
+at 68.5°N, so geography and the published quality label change together. The
+cohorts are not probability samples; this is not an estimate of quality error,
+a significance test, or evidence of a harmonized ecological trend. The reader
+retains every complete cell's five labels and the incomplete-cell exclusions.
+
 These 117 row differences describe published modeled source labels, not an
 admitted harmonized ecological contrast, an estimate of temporal change,
 statistical significance, or validation against measured vegetation. The
