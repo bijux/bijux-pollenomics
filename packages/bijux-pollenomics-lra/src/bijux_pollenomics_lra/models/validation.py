@@ -285,12 +285,20 @@ def frame(value: Any, name: str) -> pd.DataFrame:
 
 def _require_present_taxon_labels(values: Iterable[object]) -> None:
     """Refuse missing identifiers before string normalization invents labels."""
-    if any(
-        (type(value) is Decimal and value.is_nan())
-        or (pd.api.types.is_scalar(value) and bool(pd.isna(cast(Any, value))))
-        for value in values
-    ):
-        raise ValidationError("Pollen contains a missing taxon identity")
+    pending = list(values)
+    visited: set[int] = set()
+    while pending:
+        value = pending.pop()
+        if isinstance(value, tuple):
+            if id(value) not in visited:
+                visited.add(id(value))
+                pending.extend(value)
+        elif (
+            np.ma.is_masked(value)
+            or (type(value) is Decimal and value.is_nan())
+            or (pd.api.types.is_scalar(value) and bool(pd.isna(cast(Any, value))))
+        ):
+            raise ValidationError("Pollen contains a missing taxon identity")
 
 
 def _taxon_labels(values: Iterable[object]) -> list[str]:
@@ -453,6 +461,7 @@ def sample_counts(
     Returns ``(counts, taxa, sample_coordinate)``.
     """
     if isinstance(frame_or_vector, pd.DataFrame):
+        _require_present_taxon_labels(frame_or_vector.columns[1:])
         table = frame(frame_or_vector, name)
         if len(table) != 1 or len(table.columns) < 2:
             raise ValidationError(

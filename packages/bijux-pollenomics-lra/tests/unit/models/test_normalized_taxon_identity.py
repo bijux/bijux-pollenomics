@@ -57,6 +57,26 @@ def test_signaling_decimal_nan_taxon_is_refused() -> None:
         normalise_parameters(_parameters(), [Decimal("sNaN"), "2"])
 
 
+@pytest.mark.parametrize("missing", [np.ma.masked, ("oak", None), ("oak", np.nan)])
+def test_masked_or_partially_missing_composite_taxon_is_refused(missing: Any) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", missing, "2"])
+    params = _parameters()
+    params["species"] = pd.Series([missing, "2"], dtype=object)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        sample_counts(pollen)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        normalise_parameters(params)
+
+
+def test_complete_composite_taxon_remains_supported() -> None:
+    taxon = ("oak", "leaf")
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", taxon, "2"])
+    params = _parameters()
+    params["species"] = pd.Series([taxon, "2"], dtype=object)
+    assert sample_counts(pollen)[1] == [str(taxon), "2"]
+    assert list(normalise_parameters(params).index) == [str(taxon), "2"]
+
+
 def test_installed_love_refuses_matching_missing_taxon() -> None:
     from bijux_pollenomics_lra.api import LoveConfig, run_love
     from bijux_pollenomics_lra.resources.examples import load_love_example
