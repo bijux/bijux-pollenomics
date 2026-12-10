@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#934](https://github.com/bijux/bijux-pollenomics/pull/934) — effective random entropy
+
+Record effective entropy for unseeded REVEALS and LOVE stages that consume their generator.
+
 ### [#933](https://github.com/bijux/bijux-pollenomics/pull/933) — Bökesjön REVEALS reference comparison
 
 Check the unrounded Bökesjön REVEALS calculation against exact ratios of its retained numerical inputs.
