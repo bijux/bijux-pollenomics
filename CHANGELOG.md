@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#923](https://github.com/bijux/bijux-pollenomics/pull/923) — analytical LOVE overflow fallback
+
+Restore supported analytical LOVE inputs with overflowing binary64 totals while retaining optimized and sampling overflow guards.
+
 ### [#922](https://github.com/bijux/bijux-pollenomics/pull/922) — taxon identity admission
 
 Reject missing taxon identities across LRA workflows and keep draw-only LOVE admission in the preparation module.
