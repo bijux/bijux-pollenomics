@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#981](https://github.com/bijux/bijux-pollenomics/pull/981) — Neotoma flat inventory identity
+
+Preserve native site and nested identities in inventory and fieldwork note joins.
+
 ### [#980](https://github.com/bijux/bijux-pollenomics/pull/980) — Bökesjön rational PPE bounds
 
 Check exact rational PPE-box bounds for the ancient three-taxon sensitivity.
