@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#919](https://github.com/bijux/bijux-pollenomics/pull/919) — exact series coordinate pairing
+
+Match local and regional series using exact numeric identities before reconstruction, and reject unsupported or mismatched coordinate identities.
+
 ### [#918](https://github.com/bijux/bijux-pollenomics/pull/918) — multisite bootstrap provenance
 
 Bind newly published bootstrap indices to the recorded run manifest and serialize checked snapshots of both indices and regional draws. Publication now refuses snapshots exceeding one million indices or one million draw values.
