@@ -25,6 +25,6 @@ example : ((3200 : Int) < 3200 ∧ (2700 : Int) ≤ 3200) ↔
     ∃ age : Int, 3200 ≤ age ∧ age ≤ 3200 ∧ 2700 ≤ age ∧ age < 3200 := by
   exact interval_overlap_iff 3200 3200 2700 3200 (by decide) (by decide)
 example : (∀ age : Int, 2700 ≤ age → age ≤ 2700 → 2700 ≤ age ∧ age < 3200) ↔
-    2700 ≤ (2700 : Int) ∧ 2700 < 3200 := by
+    2700 ≤ (2700 : Int) ∧ (2700 : Int) < 3200 := by
   exact interval_contained_iff 2700 2700 2700 3200 (by decide)
 example : ¬ ((3201 : Int) ≤ 3200) := by decide
