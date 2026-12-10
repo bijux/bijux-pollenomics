@@ -55,6 +55,26 @@ def _divide_checked(numerators: np.ndarray, denominator: float) -> np.ndarray:
         return result
 
 
+def _normalize_overflowing_positive(values: np.ndarray) -> np.ndarray:
+    """Normalize finite nonnegative masses whose binary64 sum overflows."""
+    try:
+        with np.errstate(under="raise"):
+            scaled = values / values.max()
+            return np.asarray(scaled / scaled.sum())
+    except FloatingPointError:
+        exact = [Fraction.from_float(float(value)) for value in values]
+        exact_mass = sum(exact, Fraction())
+        normalized = np.array([float(value / exact_mass) for value in exact])
+        if any(
+            value > 0 and result == 0
+            for value, result in zip(exact, normalized, strict=True)
+        ):
+            raise ValidationError(
+                "Forward pollen normalization has inexact underflow"
+            ) from None
+        return normalized
+
+
 def _deposition_components(
     cover: np.ndarray,
     regional: np.ndarray,
@@ -138,21 +158,7 @@ def forward_deposition(
     else:
         # Finite taxon masses can overflow only their aggregate. A common unit
         # change preserves composition and the inspectable original masses.
-        try:
-            with np.errstate(under="raise"):
-                scaled = total / total.max()
-                pollen_fraction = scaled / scaled.sum()
-        except FloatingPointError:
-            exact = [Fraction.from_float(float(value)) for value in total]
-            exact_mass = sum(exact, Fraction())
-            pollen_fraction = np.array([float(value / exact_mass) for value in exact])
-            if any(
-                value > 0 and result == 0
-                for value, result in zip(exact, pollen_fraction, strict=True)
-            ):
-                raise ValidationError(
-                    "Forward pollen normalization has inexact underflow"
-                ) from None
+        pollen_fraction = _normalize_overflowing_positive(total)
     return ForwardResult(
         pollen_fraction=np.array(pollen_fraction, copy=True),
         local_deposition=np.array(local, copy=True),

@@ -36,6 +36,7 @@ from bijux_pollenomics_lra.reconstruction.draws import (
 from bijux_pollenomics_lra.reconstruction.forward import (
     _deposition_components,
     _divide_checked,
+    _normalize_overflowing_positive,
 )
 from bijux_pollenomics_lra.reconstruction.inputs import (
     _fallspeeds,
@@ -99,17 +100,27 @@ def _love_pollen_arrays(
         or productivity.shape != cover.shape
     ):
         raise ValidationError("LOVE forward-model dimensions disagree")
-    if cover.sum() <= 0:
+    with np.errstate(over="ignore"):
+        mass = float(cover.sum())
+    if mass <= 0:
         return np.full_like(cover, np.nan, dtype=float)
+    if np.isinf(mass) and np.isfinite(cover).all():
+        normalized_cover = _normalize_overflowing_positive(cover)
+    else:
+        normalized_cover = _divide_checked(cover, mass)
     with np.errstate(divide="ignore", invalid="ignore"):
         _, total = _deposition_components(
-            _divide_checked(cover, float(cover.sum())),
+            normalized_cover,
             regional,
             local_k,
             local_fraction,
             productivity,
         )
-        return _divide_checked(total, float(total.sum()))
+        with np.errstate(over="ignore"):
+            total_mass = float(total.sum())
+        if np.isposinf(total_mass) and np.isfinite(total).all() and np.all(total >= 0):
+            return _normalize_overflowing_positive(total)
+        return _divide_checked(total, total_mass)
 
 
 def tf(
