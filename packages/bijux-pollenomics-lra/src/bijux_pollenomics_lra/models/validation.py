@@ -290,10 +290,14 @@ def _require_present_taxon_labels(values: Iterable[object]) -> None:
     while pending:
         value = pending.pop()
         if isinstance(value, tuple):
+            if not value:
+                raise ValidationError("Pollen contains a blank taxon identity")
             if id(value) not in visited:
                 visited.add(id(value))
                 pending.extend(value)
-        elif isinstance(value, str) and not value.strip():
+        elif (isinstance(value, str) and not str.strip(value)) or (
+            isinstance(value, bytes) and not bytes.strip(value)
+        ):
             raise ValidationError("Pollen contains a blank taxon identity")
         elif (
             np.ma.is_masked(value)
@@ -308,6 +312,7 @@ def _taxon_labels(values: Iterable[object]) -> list[str]:
     source = list(values)
     _require_present_taxon_labels(source)
     labels = list(map(str, source))
+    _require_present_taxon_labels(labels)
     if len(labels) != len(set(labels)):
         raise ValidationError("Pollen taxon labels collide after string normalization")
     return labels
@@ -339,6 +344,7 @@ def normalise_parameters(
         table = table.set_index(first)
     _require_present_taxon_labels(table.index)
     table.index = table.index.map(str)
+    _require_present_taxon_labels(table.index)
     if table.index.has_duplicates:
         raise ValidationError("params contains duplicate taxon names")
 
