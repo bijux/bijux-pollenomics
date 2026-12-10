@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#939](https://github.com/bijux/bijux-pollenomics/pull/939) — ABB ideal kernel contrast
+
+Bound the retained centered-disk and source-annulus B1 contrast using exact intervals.
+
 ### [#938](https://github.com/bijux/bijux-pollenomics/pull/938) — ABB annulus cover bounds
 
 Propagate retained ideal-annulus factor enclosures through the two-taxon B1 equation.
