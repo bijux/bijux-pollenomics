@@ -217,6 +217,30 @@ the executable. Source parsing and identity, the numerical comparison against
 rounded CSV output, floating-point rounding, physical deposition accuracy and
 ecological interpretation are outside that theorem.
 
+### Three-taxon PPE corner sensitivity
+
+With `--three-taxon-panel --ppe-box`, the source-bound consumer also runs and
+reopens eight host products. For each of the three taxa it selects either the
+reported PPE nominal minus its reported SD or the nominal plus that SD. The
+nominal/SD pairs are Betula 5.106/0.303, Fraxinus 1.044/0.048 and Ulmus
+1.27/0.05; endpoint arithmetic uses the represented binary64 inputs. The
+actual source counts, point-age selection, deposition factors and declared
+basin stay fixed, and the result retains every corner and product manifest.
+Each exact represented-input composition is checked against the corresponding
+reported host output; the existing numerical tolerance is not a proved error
+bound.
+
+The finite corner ranges are Betula **34.754–39.502%**, Fraxinus
+**26.704–30.617%**, and Ulmus **32.219–36.406%**. The extrema for different
+taxa need not occur at the same corner, so the three marginal endpoints do not
+form a single composition. These are the extrema among the eight evaluated
+corners, not a certified bound over all intermediate PPE values. The use of
+reported SD as a box width is a declared sensitivity convention; it supplies
+no joint distribution, probability, confidence interval or empirical accuracy
+claim. Counts, chronology, geometry, dispersal model and source suitability
+remain separately uncertain. The public BÖKE source attribution and terms
+above apply; no KRAG or private workbook rows are used.
+
 An optional sensitivity draws three owners with replacement from these same
 three core samples, pooling each selected count panel before REVEALS. Under the
 declared uniform working law, the 27 ordered selections form ten multisets

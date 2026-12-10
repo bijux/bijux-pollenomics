@@ -290,6 +290,7 @@ def run(
     owner_resampling: bool = False,
     grain_resampling: bool = False,
     three_taxon_panel: bool = False,
+    ppe_box: bool = False,
     three_taxon_checker: Path | None = None,
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
@@ -301,6 +302,8 @@ def run(
     An optional caller-supplied checker adds a bound witness; its binary and
     execution are not authenticated by this consumer.
     """
+    if ppe_box and not three_taxon_panel:
+        raise ValueError("PPE sensitivity requires the three-taxon panel")
     if three_taxon_checker is not None and not three_taxon_panel:
         raise ValueError("Three-taxon checking requires the three-taxon panel")
     if weighted_normalization_checker is not None and normalization_checker is None:
@@ -330,6 +333,10 @@ def run(
         producer_paths["ancient_three_taxon.py"] = Path(
             inspect.getfile(ancient_three_taxon)
         )
+    if ppe_box:
+        from . import ppe_box as ppe_sensitivity
+
+        producer_paths["ppe_box.py"] = Path(inspect.getfile(ppe_sensitivity))
     producer = {
         name: hashlib.sha256(path.read_bytes()).hexdigest()
         for name, path in producer_paths.items()
@@ -585,6 +592,48 @@ def run(
             output / "three-taxon", expected_manifest_sha256=panel["manifest_sha256"]
         )
         result["ancient_three_taxon_panel"] = panel
+        if ppe_box:
+            result["ppe_box"] = ppe_sensitivity.compute(
+                repository,
+                output,
+                full_base,
+                samples,
+                panel_before,
+                panel,
+                checker=three_taxon_checker,
+            )
+            if (
+                ancient_three_taxon.native_panel(repository) != panel_before
+                or (repository / REQUEST).read_bytes() != raw
+                or read_contributions(repository, sites=("BOKE",)) != before
+                or producer
+                != {
+                    name: hashlib.sha256(path.read_bytes()).hexdigest()
+                    for name, path in producer_paths.items()
+                }
+            ):
+                raise ValueError(
+                    "Source support or request changed during PPE sensitivity"
+                )
+            for product_row in products:
+                label = product_row["label"]
+                read_lra_product(
+                    output / label,
+                    expected_manifest_sha256=product_row["manifest_sha256"],
+                )
+                if witness_hashes:
+                    witness_path = output / (
+                        "normalization-witness.json"
+                        if label == "pooled"
+                        else f"normalization-witness-{label}.json"
+                    )
+                    if (
+                        hashlib.sha256(witness_path.read_bytes()).hexdigest()
+                        != witness_hashes[label]
+                    ):
+                        raise ValueError(
+                            "Normalization witness changed during PPE sensitivity"
+                        )
     if grain_resampling:
         result["grain_resampling"] = grain_law(
             [sum(row[i] for row in counts) for i in range(2)], factors, ppe
@@ -615,6 +664,7 @@ def main() -> None:
     parser.add_argument("--owner-resampling", action="store_true")
     parser.add_argument("--grain-resampling", action="store_true")
     parser.add_argument("--three-taxon-panel", action="store_true")
+    parser.add_argument("--ppe-box", action="store_true")
     parser.add_argument("--three-taxon-checker", type=Path)
     parser.add_argument("--normalization-checker", type=Path)
     parser.add_argument("--weighted-normalization-checker", type=Path)
@@ -629,6 +679,7 @@ def main() -> None:
                 owner_resampling=args.owner_resampling,
                 grain_resampling=args.grain_resampling,
                 three_taxon_panel=args.three_taxon_panel,
+                ppe_box=args.ppe_box,
                 three_taxon_checker=args.three_taxon_checker,
                 normalization_checker=args.normalization_checker,
                 weighted_normalization_checker=args.weighted_normalization_checker,
