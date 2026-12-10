@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#917](https://github.com/bijux/bijux-pollenomics/pull/917) — parameter comparison publication
+
+Keep source-case recovery private when publishing parameter comparisons outside a recognized repository, while checking the derived manifest before publication.
+
 ### [#916](https://github.com/bijux/bijux-pollenomics/pull/916) — native chronology model identity
 
 Require the selected Bökesjön and Krageholm sample ages to agree with a unique calibrated chronology model in their source catalogue.

@@ -161,7 +161,7 @@ def execute_prepared(
             product = run_source_lra_cases(
                 prepared.plan,
                 input_root=private.path / "inputs",
-                destination=candidate / "source-cases",
+                destination=private.path / "source-cases",
             )
             saved = read_source_lra_cases(
                 product.directory, expected_manifest_sha256=product.manifest_sha256
@@ -235,9 +235,18 @@ def execute_prepared(
             )
             public_bytes["report.json"] = canonical(report)
             public_bytes["README.md"] = markdown(report).encode()
-            public_bytes["source-cases/manifest.json"] = (
-                product.directory / "manifest.json"
-            ).read_bytes()
+            private.check()
+            with BoundedInputTree(
+                product.directory, max_bytes=64 * 1024 * 1024, max_files=1
+            ) as tree:
+                manifest_bytes = tree.read(product.directory / "manifest.json")
+            if digest(manifest_bytes) != product.manifest_sha256:
+                raise ValueError(
+                    "Source-case manifest differs from its validated result"
+                )
+            public_bytes["source-cases/manifest.json"] = manifest_bytes
+            (candidate / "source-cases").mkdir()
+            (candidate / "source-cases/manifest.json").write_bytes(manifest_bytes)
             for name in ["report.json", "README.md"]:
                 (candidate / name).write_bytes(public_bytes[name])
             return report

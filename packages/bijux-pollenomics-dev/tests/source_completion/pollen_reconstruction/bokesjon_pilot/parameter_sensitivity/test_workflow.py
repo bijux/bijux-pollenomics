@@ -16,7 +16,10 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilo
 from .test_buffer_ownership import generated
 
 
-def test_generated_plan_executes_and_exports_derived_only(tmp_path: Path) -> None:
+@pytest.mark.parametrize("unowned_destination", [False, True])
+def test_generated_plan_executes_and_exports_derived_only(
+    tmp_path: Path, unowned_destination: bool
+) -> None:
     inputs, reference, buffers, scope = generated(tmp_path)
     baseline = run_lra_request(
         inputs.request,
@@ -25,7 +28,12 @@ def test_generated_plan_executes_and_exports_derived_only(tmp_path: Path) -> Non
     )
     inputs = replace(inputs, directory=baseline.directory)
     prepared = preparation.prepare(inputs, reference, buffers=buffers, scope=scope)
-    destination = tmp_path / "comparison"
+    parent = tmp_path
+    if unowned_destination:
+        parent = tmp_path / "independent-project"
+        parent.mkdir()
+        (parent / "pyproject.toml").write_text("[project]\nname = 'independent'\n")
+    destination = parent / "comparison"
     report = workflow.execute_prepared(
         prepared,
         inputs,
@@ -81,6 +89,44 @@ def test_callback_failure_preserves_prior_and_original_error(
         )
     assert caught.value is failure
     assert (destination / "previous.txt").read_text() == "PRIOR COMPLETE"
+
+
+def test_changed_private_manifest_preserves_prior_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inputs, reference, buffers, scope = generated(tmp_path)
+    baseline = run_lra_request(
+        inputs.request,
+        input_root=inputs.directory,
+        destination=tmp_path / "retained-baseline",
+    )
+    inputs = replace(inputs, directory=baseline.directory)
+    prepared = preparation.prepare(inputs, reference, buffers=buffers, scope=scope)
+    parent = tmp_path / "independent-project"
+    parent.mkdir()
+    (parent / "pyproject.toml").write_text("[project]\nname = 'independent'\n")
+    destination = parent / "comparison"
+    destination.mkdir()
+    (destination / "previous.txt").write_text("PRIOR COMPLETE")
+
+    def changed(path: Path, *, expected_manifest_sha256: str | None = None) -> object:
+        result = read_source_lra_cases(
+            path, expected_manifest_sha256=expected_manifest_sha256
+        )
+        (path / "manifest.json").write_bytes(b"changed after validation")
+        return result
+
+    monkeypatch.setattr(workflow, "read_source_lra_cases", changed)
+    with pytest.raises(ValueError, match="manifest differs"):
+        workflow.execute_prepared(
+            prepared,
+            inputs,
+            destination=destination,
+            source_revision="generated-source-control",
+        )
+    assert (destination / "previous.txt").read_text() == "PRIOR COMPLETE"
+    assert not (destination / ".bijux-publication-recovery").exists()
+    assert (parent / ".bijux-publication-recovery").is_dir()
 
 
 def test_source_revision_refuses_before_opening_actual_inputs(
