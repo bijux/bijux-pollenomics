@@ -61,7 +61,9 @@ A CI shadow test independently converts the binary64 pollen, PPE and deposition
 values supplied to the actual `reveals_cover` normalization owner to exact
 Python fractions, compares its unrounded output on both axes within a stated
 absolute tolerance, and sends common-denominator numerators to the Lean checker.
-This comparison covers only its selected two-taxon examples; it does not prove
+The selected examples include finite weights whose floating-point sum overflows
+and exercises the numerical fallback. This comparison covers only its selected
+two-taxon examples; it does not prove
 Python fraction conversion, taxon identity, the connection to original source
 material, floating-point error bounds, the production logarithmic fallback, or
 rounded REVEALS output. Production does not invoke the shadow checker. The

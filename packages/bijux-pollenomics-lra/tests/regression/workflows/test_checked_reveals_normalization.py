@@ -70,6 +70,7 @@ def test_exact_normalization_shadows_real_reveals(
         ([27, 3], [2, 1], [1, 1]),
         ([1, 9], [1, 2], [1, 1]),
         ([0, 1], [2, 1], [1, 1]),
+        ([1e308, 1e308], [1, 1], [1, 1]),
     ]
 
     def compare(pollen: np.ndarray, ppe: np.ndarray, deposition: np.ndarray) -> Any:
@@ -102,7 +103,9 @@ def test_exact_normalization_shadows_real_reveals(
     scaled = regional.reveals_cover([27, 3], [2, 1], [1, 1], round_digits=None)
     swapped = regional.reveals_cover([1, 9], [1, 2], [1, 1], round_digits=None)
     zero = regional.reveals_cover([0, 1], [2, 1], [1, 1], round_digits=None)
-    assert len(checked) == 4
+    extreme = regional.reveals_cover([1e308, 1e308], [1, 1], [1, 1], round_digits=None)
+    assert len(checked) == 5
+    np.testing.assert_allclose(extreme, [50, 50], rtol=0, atol=_TOLERANCE_PERCENT)
     np.testing.assert_allclose(base, scaled, rtol=0, atol=_TOLERANCE_PERCENT)
     np.testing.assert_allclose(base, swapped[::-1], rtol=0, atol=_TOLERANCE_PERCENT)
     np.testing.assert_allclose(zero, [0, 100], rtol=0, atol=_TOLERANCE_PERCENT)
