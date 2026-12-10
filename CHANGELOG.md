@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#920](https://github.com/bijux/bijux-pollenomics/pull/920) — pollen count precision
+
+Capture pollen counts before conversion and refuse supported integer observations that binary64 cannot represent exactly.
+
 ### [#919](https://github.com/bijux/bijux-pollenomics/pull/919) — exact series coordinate pairing
 
 Match local and regional series using exact numeric identities before reconstruction, and reject unsupported or mismatched coordinate identities.
