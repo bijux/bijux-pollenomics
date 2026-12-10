@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#918](https://github.com/bijux/bijux-pollenomics/pull/918) — multisite bootstrap provenance
 
-Bind newly published bootstrap indices to the recorded run manifest and serialize the checked snapshot. Publication now refuses snapshots exceeding one million indices.
+Bind newly published bootstrap indices to the recorded run manifest and serialize checked snapshots of both indices and regional draws. Publication now refuses snapshots exceeding one million indices or one million draw values.
 
 ### [#917](https://github.com/bijux/bijux-pollenomics/pull/917) — parameter comparison publication
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,9 +13,10 @@ import pandas as pd
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
-from bijux_pollenomics_lra.provenance.identity import sha256_object
+from bijux_pollenomics_lra.provenance.identity import sha256_file, sha256_object
 
 MAX_BOOTSTRAP_INDEX_ENTRIES = 1_000_000
+MAX_REGIONAL_DRAW_VALUES = 1_000_000
 
 
 def _validated_result_axes(result: MultisiteRevealsResult) -> None:
@@ -115,24 +117,76 @@ def _validated_draw_bins(
     bootstrap_indices: dict[str, np.ndarray],
 ) -> list[tuple[int, str, np.ndarray]]:
     """Refuse malformed draw support before writing any bundle files."""
-    if set(result.regional_cover_draws) != set(bootstrap_indices):
+    if len(result.regional_cover_draws) > len(result.bin_ids):
+        raise ValueError("Regional cover draws contain an unknown bin")
+    entries = list(result.regional_cover_draws.items())
+    if {name for name, _ in entries} != set(bootstrap_indices):
         raise ValueError("Regional cover draws must match multi-site bootstrap bins")
+    total = 0
+    for _, values in entries:
+        if (
+            not isinstance(values, np.ndarray)
+            or values.dtype.kind not in "iuf"
+            or values.shape != (1000, len(result.cover.columns))
+        ):
+            raise ValueError("Regional cover draws must be 1000 closed finite rows")
+        total += values.size
+    if total > MAX_REGIONAL_DRAW_VALUES:
+        raise ValueError(
+            "Regional cover draw values exceed the snapshot resource limit"
+        )
+    source = dict(entries)
     bins = []
     for bin_position, bin_id in enumerate(result.cover.index):
-        if bin_id not in result.regional_cover_draws:
+        if bin_id not in source:
             continue
-        values = result.regional_cover_draws[bin_id]
+        original = source[bin_id]
+        captured = (
+            np.ma.array(original, copy=True)
+            if np.ma.isMaskedArray(original)
+            else np.array(original, copy=True)
+        )
+        _reject_masked_values(captured, "regional cover draws")
+        values = (
+            np.array(captured, copy=True) if np.ma.isMaskedArray(captured) else captured
+        )
         if (
             values.shape != (1000, len(result.cover.columns))
             or not np.isfinite(values).all()
             or (values < 0).any()
-            or not np.allclose(values.sum(axis=1), 1, rtol=0, atol=1e-12)
+            or (values > 1).any()
         ):
             raise ValueError("Regional cover draws must be 1000 closed finite rows")
         bins.append((bin_position, str(bin_id), values))
-    if len(bins) != len(result.regional_cover_draws):
+    if len(bins) != len(entries):
         raise ValueError("Regional cover draws contain an unknown bin")
     return bins
+
+
+def _validate_draw_csv(path: Path, taxa: tuple[str, ...]) -> str:
+    """Validate the staged decimals under the reader's binary64 interpretation."""
+    before = sha256_file(path)
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = csv.reader(stream)
+        if next(rows, None) != ["draw_index", *taxa]:
+            raise ValueError("Regional cover draws have invalid CSV axes")
+        count = 0
+        for count, row in enumerate(rows, start=1):
+            if len(row) != len(taxa) + 1 or row[0] != str(count - 1):
+                raise ValueError("Regional cover draws have invalid CSV axes")
+            parsed = np.fromiter((float(value) for value in row[1:]), dtype=np.float64)
+            if (
+                not np.isfinite(parsed).all()
+                or np.any(parsed < 0)
+                or np.any(parsed > 1)
+                or not np.isclose(parsed.sum(), 1, rtol=0, atol=1e-12)
+            ):
+                raise ValueError("Regional cover draws must be 1000 closed finite rows")
+        if count != 1000:
+            raise ValueError("Regional cover draws have invalid CSV axes")
+    if sha256_file(path) != before:
+        raise ValueError("Validated regional draw file changed during validation")
+    return before
 
 
 def _write_multisite_files(
@@ -173,10 +227,15 @@ def _write_multisite_files(
     draw_root = destination / "regional-cover-draws"
     draw_root.mkdir(exist_ok=True)
     draw_index = []
+    validated_draws = {}
     for bin_position, bin_id, values in draw_bins:
         relative = f"bin-{bin_position}.csv"
+        path = draw_root / relative
         pd.DataFrame(values, columns=result.cover.columns).to_csv(
-            draw_root / relative, index_label="draw_index"
+            path, index_label="draw_index"
+        )
+        validated_draws[f"regional-cover-draws/{relative}"] = _validate_draw_csv(
+            path, result.taxon_ids
         )
         draw_index.append(
             {
@@ -195,6 +254,12 @@ def _write_multisite_files(
     )
     result.manifest.write(destination / "run-manifest.json")
     _write_checksum_manifest(destination)
+    checksums = json.loads((destination / "checksums.json").read_bytes())
+    if any(
+        checksums.get(name, {}).get("sha256") != digest
+        for name, digest in validated_draws.items()
+    ):
+        raise ValueError("Validated regional draw file changed before checksums")
 
 
 def write_multisite_result(

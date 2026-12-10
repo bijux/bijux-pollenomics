@@ -67,6 +67,7 @@ def test_each_capture_requires_all_exact_aliases_and_binding(
     assert result["classification"] == "multisite_bootstrap_writer_binding"
     assert result["historical_native_execution_claimed"] is False
     assert result["bootstrap_publication_behavior_equivalent"] is False
+    assert result["draw_mutation_behavior_equivalent"] is False
     descriptor.capture["sha256"] = "0" * 64
     with pytest.raises(ReportRebuildError, match="capture binding"):
         validated_current_scientific_source(root, historical, aliases[0], capsule)

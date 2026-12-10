@@ -6,6 +6,8 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -290,6 +292,170 @@ def test_masked_bootstrap_indices_are_not_silently_unmasked(
     result.bootstrap_indices = {"recent": masked}
     destination = tmp_path / "masked"
     with pytest.raises(ValueError, match="masked"):
+        result.write(destination)
+    assert not destination.exists()
+
+
+@pytest.mark.parametrize("change", ["nonfinite", "closed"])
+def test_published_reader_uses_draws_captured_before_external_mutation(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    from bijux_pollenomics.analysis.lra import publication_draws
+    from bijux_pollenomics_lra import api as engine_api
+    from bijux_pollenomics_lra.outputs import publication
+
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    writable = result.regional_cover_draws["recent"].copy()
+    expected = writable.copy()
+    result.regional_cover_draws = {"recent": writable}
+    original = publication._write_multisite_files
+
+    def mutate(
+        source: MultisiteRevealsResult,
+        destination: Path,
+        bins: list[tuple[int, str, np.ndarray]],
+        captured: dict[str, np.ndarray],
+    ) -> None:
+        writable[0] = [float("nan"), 0, 1] if change == "nonfinite" else [1, 0, 0]
+        original(source, destination, bins, captured)
+
+    monkeypatch.setattr(publication, "_write_multisite_files", mutate)
+    monkeypatch.setattr(
+        publication_draws, "load_engine", lambda **_: SimpleNamespace(api=engine_api)
+    )
+    output = result.write(tmp_path / "captured-draws")
+    pin = hashlib.sha256((output / "checksums.json").read_bytes()).hexdigest()
+    read = publication_draws.read_multisite_regional_draw_source(
+        output, bin_id="recent", expected_checksums_sha256=pin
+    )
+    np.testing.assert_allclose(read.values, expected, rtol=0, atol=2e-16)
+
+
+def test_draw_snapshot_refuses_mask_and_resource_excess(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.outputs import publication
+
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    values = result.regional_cover_draws["recent"]
+    mask = np.zeros(values.shape, dtype=bool)
+    mask[0, 0] = True
+    result.regional_cover_draws = {"recent": np.ma.array(values, mask=mask)}
+    with pytest.raises(ValueError, match="masked"):
+        result.write(tmp_path / "masked-draws")
+    result.regional_cover_draws = {"recent": values}
+    monkeypatch.setattr(publication, "MAX_REGIONAL_DRAW_VALUES", 2999)
+    with pytest.raises(ValueError, match="draw.*resource limit"):
+        result.write(tmp_path / "oversized-draws")
+
+
+@pytest.mark.parametrize("dtype", [np.uint64, np.int64])
+def test_integer_overflow_cannot_make_noncomposition_look_closed(
+    publication_inputs: MultisiteRevealsInput, tmp_path: Path, dtype: type[Any]
+) -> None:
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    values = np.zeros((1000, 3), dtype=dtype)
+    values[:, 0] = 1
+    maximum = np.iinfo(dtype).max
+    values[0] = [maximum, 2, 0] if dtype is np.uint64 else [maximum, maximum, 3]
+    result.regional_cover_draws = {"recent": values}
+    destination = tmp_path / "integer-overflow"
+    with pytest.raises(ValueError, match="closed finite"):
+        result.write(destination)
+    assert not destination.exists()
+
+
+@pytest.mark.parametrize("dtype", [np.uint64, np.int64, np.float64])
+def test_closed_numeric_draws_remain_supported(
+    publication_inputs: MultisiteRevealsInput, tmp_path: Path, dtype: type[Any]
+) -> None:
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    values = np.zeros((1000, 3), dtype=dtype)
+    values[:, 0] = 1
+    result.regional_cover_draws = {"recent": values}
+    output = result.write(tmp_path / "numeric")
+    saved = pd.read_csv(
+        output / "regional-cover-draws" / "bin-0.csv", index_col="draw_index"
+    )
+    np.testing.assert_array_equal(saved.to_numpy(), values)
+
+
+@pytest.mark.parametrize(
+    "row,valid", [([0.5, 0.5, 1e-8], False), ([0.2, 0.3, 0.5], True)]
+)
+def test_float32_draw_closure_matches_serialized_reader_values(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    row: list[float],
+    valid: bool,
+) -> None:
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    result.regional_cover_draws = {
+        "recent": np.tile(np.array(row, dtype=np.float32), (1000, 1))
+    }
+    destination = tmp_path / "float32"
+    if not valid:
+        with pytest.raises(ValueError, match="closed finite"):
+            result.write(destination)
+        assert not destination.exists()
+    else:
+        result.write(destination)
+        saved = pd.read_csv(
+            destination / "regional-cover-draws" / "bin-0.csv", index_col="draw_index"
+        )
+        np.testing.assert_allclose(saved.to_numpy().sum(axis=1), 1, atol=1e-12, rtol=0)
+
+
+def test_staged_draw_change_before_checksums_is_refused(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.outputs import publication
+    from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
+
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    original = _write_checksum_manifest
+
+    def mutate(destination: Path) -> None:
+        path = destination / "regional-cover-draws" / "bin-0.csv"
+        lines = path.read_text().splitlines()
+        lines[1] = "0,1,0,0"
+        path.write_text("\n".join(lines) + "\n")
+        original(destination)
+
+    monkeypatch.setattr(publication, "_write_checksum_manifest", mutate)
+    destination = tmp_path / "changed-after-validation"
+    with pytest.raises(ValueError, match="[Vv]alidated.*draw"):
         result.write(destination)
     assert not destination.exists()
 
