@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import importlib.util
 import json
@@ -74,6 +75,37 @@ def test_source_style_enclosure_is_consumed(
         result["source_style_quadrature"]["geometry"]
         == "source receiver annuli, normalized at 96 m"
     )
+    enclosure = result["source_style_quadrature"]
+    factors = enclosure["factor_bounds"]
+    cover = enclosure["ideal_cover_percent_bounds"]
+    k1 = [Fraction(factors["Betula"][key]) for key in ("lower", "upper")]
+    k2 = [Fraction(factors["Pinus sylvestris"][key]) for key in ("lower", "upper")]
+    p1, p2 = map(Fraction.from_float, (5.106, 6.058))
+    corners = [
+        100 * 578 * p2 * y / (578 * p2 * y + 1131 * p1 * x) for x in k1 for y in k2
+    ]
+    low = Fraction(cover["Betula"]["lower"])
+    high = Fraction(cover["Betula"]["upper"])
+    assert low == min(corners) and high == max(corners)
+    assert Fraction("33.2422898400") <= low <= high <= Fraction("33.2714329432")
+    assert Fraction(cover["Pinus sylvestris"]["lower"]) == 100 - high
+    assert Fraction(cover["Pinus sylvestris"]["upper"]) == 100 - low
+    assert (
+        Fraction("66.7285670568")
+        <= 100 - high
+        <= 100 - low
+        <= Fraction("66.7577101600")
+    )
+
+
+def test_ideal_cover_refuses_invalid_factor_bounds(copied_reader: ModuleType) -> None:
+    with pytest.raises(ValueError, match="factor"):
+        copied_reader._annulus_cover_bounds(
+            ["a", "b"],
+            [1, 2],
+            [1.0, 2.0],
+            {"a": {"lower": "0", "upper": "1"}, "b": {"lower": "1", "upper": "2"}},
+        )
 
 
 def test_explicit_historical_source_root_is_authenticated(

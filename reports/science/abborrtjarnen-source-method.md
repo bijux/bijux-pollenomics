@@ -449,6 +449,15 @@ It retains the 2 m receiver weights, 96 m normalization and receiver-centered
 corresponding ideal 2 m midpoint factors are approximately 0.2857239114 and
 0.2347580377, below those bounds. The endpoint numbers are rounded outward.
 
+The reader propagates these factor bounds through the two-taxon B1 equation
+using exact rational arithmetic, with the retained counts and exact binary64
+PPE values held fixed. Conditional on the saved factor enclosures, Betula lies
+within **33.2422898400–33.2714329432%** and Pinus within
+**66.7285670568–66.7577101600%**; these displayed endpoints are rounded
+outward. The calculation encloses all pairs in the factor bounds without an
+independence assumption. It describes the ideal integral, not a bound on the
+source midpoint or LOESS output, historical basin geometry, or observed cover.
+
 The [protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/annulus-enclosure-protocol.json)
 fixes the exact binary64 input rationals, outward ball arithmetic and finite
 work limits. Its [optional producer](pollen-reconstruction/abborrtjarnen-kernel-comparison/annulus_enclosure.py)

@@ -152,6 +152,44 @@ def _ball(value: object) -> tuple[Fraction, Fraction]:
     return center - radius, center + radius
 
 
+def _annulus_cover_bounds(
+    taxa: list[str],
+    counts: list[int],
+    ppe: list[float],
+    factor_bounds: dict[str, dict[str, str]],
+) -> dict[str, dict[str, str]]:
+    """Propagate positive factor intervals through the exact two-taxon B1 ratio."""
+    if (
+        len(taxa) != 2
+        or len(set(taxa)) != 2
+        or len(counts) != 2
+        or len(ppe) != 2
+        or any(type(value) is not int or value <= 0 for value in counts)
+        or any(not np.isfinite(value) or value <= 0 for value in ppe)
+        or set(factor_bounds) != set(taxa)
+    ):
+        raise ValueError("Invalid cover inputs or factor axis")
+    intervals = [
+        (Fraction(factor_bounds[name]["lower"]), Fraction(factor_bounds[name]["upper"]))
+        for name in taxa
+    ]
+    if any(not (0 < lower <= upper) for lower, upper in intervals):
+        raise ValueError("Invalid positive factor bounds")
+    p1, p2 = (Fraction.from_float(float(value)) for value in ppe)
+
+    def first_cover(k1: Fraction, k2: Fraction) -> Fraction:
+        first = Fraction(counts[0]) / (p1 * k1)
+        second = Fraction(counts[1]) / (p2 * k2)
+        return 100 * first / (first + second)
+
+    low = first_cover(intervals[0][1], intervals[1][0])
+    high = first_cover(intervals[0][0], intervals[1][1])
+    return {
+        taxa[0]: {"lower": str(low), "upper": str(high)},
+        taxa[1]: {"lower": str(100 - high), "upper": str(100 - low)},
+    }
+
+
 def _source_style_enclosure(
     protocol: dict[str, Any], rows: list[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -239,6 +277,15 @@ def _source_style_enclosure(
         "taxa": protocol["taxa"],
         "geometry": "source receiver annuli, normalized at 96 m",
         "factor_bounds": bounds,
+        "ideal_cover_percent_bounds": _annulus_cover_bounds(
+            protocol["taxa"], protocol["counts"], protocol["ppe"], bounds
+        ),
+        "ideal_cover_scope": (
+            "Exact rational B1 interval conditional on retained ideal-GPM factor "
+            "bounds, fixed counts and exact binary64 PPE; no factor independence "
+            "assumption. Not a production-float, "
+            "historical-geometry or ecological-accuracy bound."
+        ),
     }
 
 
