@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#938](https://github.com/bijux/bijux-pollenomics/pull/938) — ABB annulus cover bounds
+
+Propagate retained ideal-annulus factor enclosures through the two-taxon B1 equation.
+
 ### [#937](https://github.com/bijux/bijux-pollenomics/pull/937) — ABB historical source witness
 
 Allow explicit authentication of the frozen ABB source witness separately from current-source calculations.
