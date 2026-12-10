@@ -66,6 +66,9 @@ def test_source_owner_resampling_account(
     )
     assert len(captured) == 1
     witness = captured[0]
+    assert Fraction(witness["variance_num"], witness["variance_den"]) == Fraction(
+        law["population_variance_betula_percent_squared"]
+    )
     assert [owner["id"] for owner in witness["owners"]] == [552419, 552422, 552421]
 
     def rejected(payload: dict[str, Any]) -> None:
@@ -90,7 +93,13 @@ def test_source_owner_resampling_account(
         changed = deepcopy(witness)
         changed["rows"][1][field] += 1
         rejected(changed)
-    for field in ("common", "expected_num", "expected_den"):
+    for field in (
+        "common",
+        "expected_num",
+        "expected_den",
+        "variance_num",
+        "variance_den",
+    ):
         changed = deepcopy(witness)
         changed[field] += 1
         rejected(changed)
@@ -103,3 +112,32 @@ def test_source_owner_resampling_account(
     changed = deepcopy(witness)
     changed["rows"].pop()
     rejected(changed)
+    changed = deepcopy(witness)
+    changed["variance_den"] = 0
+    rejected(changed)
+    for invalid in (-1, True, "1"):
+        changed = deepcopy(witness)
+        changed["variance_num"] = invalid
+        rejected(changed)
+    legacy = deepcopy(witness)
+    legacy.pop("variance_num")
+    legacy.pop("variance_den")
+    response = original(
+        [str(checker)],
+        input=json.dumps(legacy).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    assert (response.returncode, response.stdout) == (0, b"resampling-accepted\n")
+    for field in ("variance_num", "variance_den"):
+        incomplete = deepcopy(witness)
+        incomplete.pop(field)
+        response = original(
+            [str(checker)],
+            input=json.dumps(incomplete).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (response.returncode, response.stdout) == (1, b"rejected\n")

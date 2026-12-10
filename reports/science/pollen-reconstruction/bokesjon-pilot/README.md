@@ -233,7 +233,11 @@ checks each row's count/PPE/deposition relationship. Both
 executables are supplied and trusted by the caller, not authenticated by the
 consumer. Their mathematical statements concern the supplied exact integers and
 do not prove the numerical model, source conversion, or the assumed sampling law.
-The variance is computed in Python and is not checked by either Lean executable.
+When the intended variance-capable Lean checker is supplied, it also checks
+the emitted exact population variance against the checked 27-outcome weighted
+law. The distinct checker response is required; an older mean-only checker
+cannot certify the variance. The seeded sample variance remains a Python
+calculation and is not checked by Lean.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \

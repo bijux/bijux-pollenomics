@@ -288,3 +288,15 @@ not establish a floating-point error enclosure, certify the physical kernel,
 or authenticate a caller-provided checker executable. The exact products are
 constructed by the Python test; the checker does not independently verify the
 source values or that construction.
+
+## Bökesjön owner-resampling population variance
+
+The extended owner-resampling checker retains the existing roster, row and
+weighted-mean premises and checks the emitted population variance by exact
+integer cross multiplication. The consumer requires a distinct acceptance
+response for this extended mode; the mean-only legacy response cannot certify
+the variance. This statement concerns the 27 declared equally weighted ordered
+owner draws and the supplied exact fractions. It does not prove the assumed
+working law, source authentication, floating-point conversion, a random-number
+generator, the separately reported 256-draw sample variance, or ecological
+uncertainty. The caller supplies and trusts the checker executable.
