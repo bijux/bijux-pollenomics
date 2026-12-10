@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -11,3 +11,7 @@ root = "Main"
 [[lean_exe]]
 name = "count-checker"
 root = "CountMain"
+
+[[lean_exe]]
+name = "normalization-checker"
+root = "NormalizationMain"

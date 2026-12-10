@@ -50,6 +50,10 @@ jobs:
           python3 check_axioms.py pairing-axioms.txt
           lake env lean CountAudit.lean | tee count-axioms.txt
           python3 check_axioms.py count-axioms.txt Pollenomics.countCheck_sound
+          lake env lean NormalizationAudit.lean | tee normalization-axioms.txt
+          python3 check_axioms.py normalization-axioms.txt Pollenomics.normalizationCheck_sound
+          lake env lean NormalizationSwapAudit.lean | tee normalization-swap-axioms.txt
+          python3 check_axioms.py normalization-swap-axioms.txt Pollenomics.normalizationCheck_swapped
           sha256sum Pollenomics/Pairing.lean PairingAudit.lean .lake/build/bin/pairing-checker
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -59,10 +63,11 @@ jobs:
           enable-cache: false
       - name: Exercise actual LRA inputs with the checkers built in this job
         env:
+          BIJUX_LRA_NORMALIZATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/normalization-checker
           BIJUX_LRA_COUNT_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/count-checker
           BIJUX_LRA_PAIRING_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/pairing-checker
           PYTHONDONTWRITEBYTECODE: '1'
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/lra-input-python
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py --basetemp=artifacts/lra-input-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py --basetemp=artifacts/lra-input-pytest
