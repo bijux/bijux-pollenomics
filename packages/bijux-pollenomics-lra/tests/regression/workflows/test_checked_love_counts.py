@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
+
 from bijux_pollenomics_lra.reconstruction import analytical
 
 
