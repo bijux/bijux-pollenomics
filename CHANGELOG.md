@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#944](https://github.com/bijux/bijux-pollenomics/pull/944) — analytical pollen count conservation
+
+Add a CI-scoped Lean check for decoded analytical LOVE count vectors and exact sums.
+
 ### [#943](https://github.com/bijux/bijux-pollenomics/pull/943) — LOVE scalar count identity
 
 Preserve unmasked scalar count values before numeric conversion and refuse masked inputs.
