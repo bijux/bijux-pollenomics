@@ -53,6 +53,75 @@ def evaluate(
     )
 
 
+def test_joint_fixed_refuses_cross_scale_covariance_asymmetry() -> None:
+    axis = ("a", "b", "c")
+    ppe = np.array([1.0, 1e-200, 1.0])
+    deposition = np.array([1e120, 1.0, 1e-200])
+    covariance = np.diag([0.0, 1e-210, 0.0])
+    row = ConditionalResultInput(
+        "result",
+        CountSupport(1, 2, 3, 0, 100, "a" * 64),
+        axis,
+        np.ones(3, dtype=int),
+        deposition,
+        np.ones(3, dtype=bool),
+    )
+    with localcontext() as context:
+        context.prec = 400
+        factors = [
+            Decimal(1) / (Decimal.from_float(float(k)) * Decimal.from_float(float(p)))
+            for k, p in zip(deposition, ppe, strict=True)
+        ]
+        total = sum(factors)
+        q0, q1 = factors[0] / total, factors[1] / total
+        h01 = q0 * q1 / Decimal.from_float(float(ppe[1]))
+        h11 = -(1 - q1) * q1 / Decimal.from_float(float(ppe[1]))
+        expected = float(h01 * h11 * Decimal.from_float(float(covariance[1, 1])))
+    assert -1e-131 < expected < -1e-132
+    from bijux_pollenomics_lra.api import joint_fixed_site_covariance as public_owner
+
+    with pytest.raises(ValidationError, match="covariance is not finite symmetric"):
+        public_owner(
+            (row,),
+            parameter_ids=axis,
+            ppe=ppe,
+            ppe_covariance=covariance,
+            assume_disjoint_window_count_independence=True,
+            assume_distinct_unit_count_independence=True,
+        )
+
+
+def test_joint_fixed_accepts_ordinary_roundoff_and_structural_zero() -> None:
+    axis = ("a", "b", "c")
+    row = ConditionalResultInput(
+        "result",
+        CountSupport(1, 2, 3, 0, 100, "a" * 64),
+        axis,
+        np.array([42, 87, 96]),
+        np.array([2.491962970195935, 3.1546295150966794, 2.921083592493548]),
+        np.ones(3, dtype=bool),
+    )
+    factors = np.array(
+        [
+            [-0.3943520554588936, -0.8624048655156082, -2.032552427456725],
+            [1.4104234840116703, -0.047632237192333934, 2.5223274107494347],
+            [0.8262182491746161, 0.27778052697538275, -0.6574310585061062],
+        ]
+    )
+    out = evaluate(
+        row,
+        parameters=axis,
+        ppe=(2.7715263253243707, 2.6230628527937885, 2.7792415984316587),
+        covariance=factors @ factors.T,
+    )
+    np.testing.assert_allclose(
+        out.ppe_covariance, out.ppe_covariance.T, rtol=1e-12, atol=0
+    )
+    zero = replace(observation(), counts=np.array([0, 1]))
+    out = evaluate(zero, covariance=np.zeros((2, 2)))
+    np.testing.assert_array_equal(out.total_covariance, np.zeros((2, 2)))
+
+
 def test_joint_derivative_survives_underflowing_intermediate_product() -> None:
     count = 2**52
     row = replace(
@@ -330,3 +399,17 @@ def test_invalid_global_ppe_covariance_refuses(
 ) -> None:
     with pytest.raises(ValidationError):
         evaluate(observation(), covariance=covariance)
+
+
+def test_pair_symmetry_check_refuses_underflowing_ratio_under_strict_caller() -> None:
+    from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import (
+        _require_symmetric_covariance,
+    )
+
+    smallest = np.nextafter(0.0, 1.0)
+    matrix = np.array([[1.0, smallest], [1e308, 1.0]])
+    with (
+        np.errstate(under="raise"),
+        pytest.raises(ValidationError, match="covariance is not finite symmetric"),
+    ):
+        _require_symmetric_covariance(matrix)

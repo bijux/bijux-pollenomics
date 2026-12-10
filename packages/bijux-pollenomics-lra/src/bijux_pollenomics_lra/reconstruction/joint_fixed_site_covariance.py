@@ -86,6 +86,17 @@ def _covariance(value: np.ndarray, size: int) -> np.ndarray:
     return cov
 
 
+def _require_symmetric_covariance(matrix: np.ndarray) -> None:
+    """Refuse material pairwise asymmetry, including at unequal scales."""
+    pair_scale = np.maximum(np.abs(matrix), np.abs(matrix.T))
+    with np.errstate(under="ignore"):
+        pair_normalized = np.divide(
+            matrix, pair_scale, out=np.zeros_like(matrix), where=pair_scale != 0
+        )
+    if not np.allclose(pair_normalized, pair_normalized.T, atol=1e-12, rtol=0):
+        raise ValidationError("Joint covariance is not finite symmetric")
+
+
 def joint_fixed_site_covariance(
     results: tuple[ConditionalResultInput, ...],
     *,
@@ -117,6 +128,9 @@ def joint_fixed_site_covariance(
     Nonzero count derivatives lost to intermediate underflow are retried with
     division first and refused if that evaluation cannot represent them.
     Closure diagonals rounded to zero are recovered from other positive shares.
+    Propagated covariance symmetry is checked per mirrored component pair.
+    Near-cancelled pairs may be refused when their relative disagreement
+    exceeds the symmetry tolerance.
     """
     if (
         not isinstance(results, (tuple, list))
@@ -306,6 +320,7 @@ def joint_fixed_site_covariance(
     for matrix in (counting, ppe_part, combined):
         if not np.isfinite(matrix).all():
             raise ValidationError("Joint propagated covariance is not finite PSD")
+        _require_symmetric_covariance(matrix)
         scale = float(np.max(np.abs(matrix)))
         normalized = matrix / scale if scale else matrix
         if (
