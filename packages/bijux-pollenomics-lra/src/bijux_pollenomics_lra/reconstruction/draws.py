@@ -132,56 +132,69 @@ def maher_counts(
         raise ValidationError("Pollen total is too small for Maher sampling")
     proportions = _pollen_probabilities(values, total)
     normal = rng_from(rng).normal(size=len(values))
-    if total > np.sqrt(np.finfo(float).max / 4):
-        inverse_total = 1 / total
-        correction = normal**2 * inverse_total
-        # Apply the percent scale before multiplying tiny square-root factors;
-        # hypot avoids squaring representable terms into underflow.
-        root_percent = np.hypot(
-            (10 * np.sqrt(proportions))
-            * (10 * np.sqrt(1 - proportions))
-            * np.sqrt(inverse_total),
-            50 * np.abs(normal) * inverse_total,
-        )
-        positive_percent = 100 * proportions
-        direct = (positive_percent + 50 * correction + normal * root_percent) / (
-            1 + correction
-        )
-        # Rationalize the negative-normal branch before subtracting nearly
-        # equal terms; its numerator simplifies to the squared proportion.
-        denominator = positive_percent + 50 * correction + np.abs(normal) * root_percent
-        stable_negative = (
-            np.divide(
-                positive_percent,
-                denominator,
-                out=np.zeros_like(proportions),
-                where=denominator > 0,
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore", under="ignore"):
+        if total > np.sqrt(np.finfo(float).max / 4):
+            inverse_total = 1 / total
+            correction = normal**2 * inverse_total
+            # Apply the percent scale before multiplying tiny square-root factors;
+            # hypot avoids squaring representable terms into underflow.
+            root_percent = np.hypot(
+                (10 * np.sqrt(proportions))
+                * (10 * np.sqrt(1 - proportions))
+                * np.sqrt(inverse_total),
+                50 * np.abs(normal) * inverse_total,
             )
-            * positive_percent
+            positive_percent = 100 * proportions
+            direct = (positive_percent + 50 * correction + normal * root_percent) / (
+                1 + correction
+            )
+            # Rationalize the negative-normal branch before subtracting nearly
+            # equal terms; its numerator simplifies to the squared proportion.
+            denominator = (
+                positive_percent + 50 * correction + np.abs(normal) * root_percent
+            )
+            stable_negative = (
+                np.divide(
+                    positive_percent,
+                    denominator,
+                    out=np.zeros_like(proportions),
+                    where=denominator > 0,
+                )
+                * positive_percent
+            )
+            result = np.asarray(
+                np.where(normal < 0, stable_negative, direct), dtype=float
+            )
+            if not np.isfinite(result).all():
+                raise ValidationError("Maher draw is numerically unresolved")
+            return result
+        offset = proportions + normal**2 / (2 * total)
+        root = np.sqrt(
+            proportions * (1 - proportions) / total + normal**2 / (4 * total**2)
         )
-        result = np.asarray(np.where(normal < 0, stable_negative, direct), dtype=float)
+        if not np.isfinite(offset).all() or not np.isfinite(root).all():
+            raise ValidationError("Maher draw is numerically unresolved")
+        numerator = offset + normal * root
+        if not np.isfinite(numerator).all():
+            raise ValidationError("Maher draw is numerically unresolved")
+        result = np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
+        # Rationalization avoids subtracting nearly equal nonnegative terms.
+        # Multiplication after division retains small representable results.
+        unresolved = (normal < 0) & (numerator <= offset * 1e-8)
+        if np.any(unresolved):
+            denominator = (
+                offset[unresolved] + np.abs(normal[unresolved]) * root[unresolved]
+            )
+            p = proportions[unresolved]
+            result[unresolved] = (
+                np.divide(
+                    100 * p, denominator, out=np.zeros_like(p), where=denominator > 0
+                )
+                * p
+            )
         if not np.isfinite(result).all():
             raise ValidationError("Maher draw is numerically unresolved")
         return result
-    offset = proportions + normal**2 / (2 * total)
-    root = np.sqrt(proportions * (1 - proportions) / total + normal**2 / (4 * total**2))
-    if not np.isfinite(offset).all() or not np.isfinite(root).all():
-        raise ValidationError("Maher draw is numerically unresolved")
-    numerator = offset + normal * root
-    result = np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
-    # Rationalization avoids subtracting nearly equal nonnegative terms.
-    # Multiplication after division retains small representable results.
-    unresolved = (normal < 0) & (numerator <= offset * 1e-8)
-    if np.any(unresolved):
-        denominator = offset[unresolved] + np.abs(normal[unresolved]) * root[unresolved]
-        p = proportions[unresolved]
-        result[unresolved] = (
-            np.divide(100 * p, denominator, out=np.zeros_like(p), where=denominator > 0)
-            * p
-        )
-    if not np.isfinite(result).all():
-        raise ValidationError("Maher draw is numerically unresolved")
-    return result
 
 
 def rMaher(

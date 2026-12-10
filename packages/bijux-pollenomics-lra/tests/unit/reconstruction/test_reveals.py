@@ -258,7 +258,7 @@ def test_maher_refuses_unresolved_draw_after_sampling() -> None:
     rng = np.random.default_rng(755)
     control = np.random.default_rng(755)
     with (
-        np.errstate(over="ignore", invalid="ignore"),
+        np.errstate(over="raise", invalid="raise"),
         pytest.raises(ValidationError, match="numerically unresolved"),
     ):
         maher_counts(pollen=[total / 2, total / 2], rng=rng)
