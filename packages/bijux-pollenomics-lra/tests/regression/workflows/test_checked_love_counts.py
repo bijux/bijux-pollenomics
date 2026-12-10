@@ -50,7 +50,7 @@ def test_exact_counts_shadow_actual_analytical_love(
     if selected is None:
         pytest.skip("Compiled Lean checker was not selected")
     executable = Path(selected)
-    original_sample_counts = analytical.sample_counts
+    original_sample_counts = analytical.sample_counts  # type: ignore[attr-defined]
     original_lov_arrays = analytical._lov_arrays
     checked: list[list[int]] = []
     consumed: list[list[int]] = []
