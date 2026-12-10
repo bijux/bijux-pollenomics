@@ -133,6 +133,16 @@ def test_equal_age_from_another_chronology_is_not_merged() -> None:
         compare_cells(["Pediastrum", "Betula"], workbook, samples)
 
 
+@pytest.mark.parametrize("age", [Decimal("1e-1000000"), Decimal("1." + "2" * 257)])
+def test_age_decimal_representation_is_bounded(age: Decimal) -> None:
+    workbook, samples = _inputs()
+    ages = samples[0]["ages"]
+    assert isinstance(ages, list)
+    ages[0]["age"] = age
+    with pytest.raises(ValueError, match="precision exceeds"):
+        compare_cells(["Pediastrum", "Betula"], workbook, samples)
+
+
 def test_pinned_json_reader_preserves_age_decimal_values() -> None:
     root = Path(os.environ.get("BIJUX_BOKESJON_REPOSITORY", str(REPOSITORY)))
     source = root / "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json"

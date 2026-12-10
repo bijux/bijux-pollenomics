@@ -31,6 +31,10 @@ _REPLACEMENTS = (
         b"or not isinstance(value, (int, float))",
     ),
     (
+        b'\n\ndef _age_fraction(value: object) -> Fraction:\n    """Bound decimal precision before constructing an exact age ratio."""\n    number = Decimal(str(value))\n    if not number.is_finite():\n        raise ValueError("Age label must be finite")\n    representation = number.as_tuple()\n    exponent = representation.exponent\n    if (\n        not isinstance(exponent, int)\n        or len(representation.digits) > 256\n        or abs(exponent) > 1024\n    ):\n        raise ValueError("Age decimal precision exceeds the supported bound")\n    return Fraction(number)\n',
+        b"",
+    ),
+    (
         b"raw = json.loads(path.read_text(), parse_float=Decimal)",
         b"raw = json.loads(path.read_text())",
     ),
@@ -41,7 +45,7 @@ _REPLACEMENTS = (
     (b"    ages_within_tolerance = 0\n", b""),
     (b'            or ages[0].get("chronologyid") != 38422\n', b""),
     (
-        b'        workbook_age = Decimal(str(row["age_label"]))\n        source_age = Decimal(str(ages[0]["age"]))\n        ages_within_tolerance += abs(\n            Fraction(workbook_age) - Fraction(source_age)\n        ) <= Fraction(1, 20)\n',
+        b'        ages_within_tolerance += abs(\n            _age_fraction(row["age_label"]) - _age_fraction(ages[0]["age"])\n        ) <= Fraction(1, 20)\n',
         b"",
     ),
     (
@@ -74,7 +78,7 @@ _FIELDS = (
     "st_mtime_ns",
     "st_ctime_ns",
 )
-_MAX_BYTES = 13434
+_MAX_BYTES = 13901
 
 
 def _bounded_current(repository: Path) -> tuple[bytes, os.stat_result]:

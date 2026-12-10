@@ -35,6 +35,22 @@ def _number(value: object, label: str) -> float:
     return float(value)
 
 
+def _age_fraction(value: object) -> Fraction:
+    """Bound decimal precision before constructing an exact age ratio."""
+    number = Decimal(str(value))
+    if not number.is_finite():
+        raise ValueError("Age label must be finite")
+    representation = number.as_tuple()
+    exponent = representation.exponent
+    if (
+        not isinstance(exponent, int)
+        or len(representation.digits) > 256
+        or abs(exponent) > 1024
+    ):
+        raise ValueError("Age decimal precision exceeds the supported bound")
+    return Fraction(number)
+
+
 def _count(value: object, label: str) -> int:
     number = _number(value, label)
     if number < 0 or int(number) != number:
@@ -176,10 +192,8 @@ def compare_cells(
             _number(row["age_label"], "workbook age")
             - _number(ages[0]["age"], "Neotoma age")
         )
-        workbook_age = Decimal(str(row["age_label"]))
-        source_age = Decimal(str(ages[0]["age"]))
         ages_within_tolerance += abs(
-            Fraction(workbook_age) - Fraction(source_age)
+            _age_fraction(row["age_label"]) - _age_fraction(ages[0]["age"])
         ) <= Fraction(1, 20)
         for taxon in shared:
             workbook_count = _count(counts[taxon], "workbook count")
