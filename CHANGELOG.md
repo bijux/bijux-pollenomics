@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#925](https://github.com/bijux/bijux-pollenomics/pull/925) — conditioned LOVE covariance precision
+
+Compute bounded exact covariance for stored conditioned draws and mark uncertified nonzero fallback values unresolved.
+
 ### [#924](https://github.com/bijux/bijux-pollenomics/pull/924) — Swedish pollen change thresholds
 
 Classify Swedish pollen-share changes using exact count ratios at the declared direction thresholds.
