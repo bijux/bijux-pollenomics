@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#953](https://github.com/bijux/bijux-pollenomics/pull/953) — Bökesjön decimal residuals
+
+Check source-bound REVEALS output decimals against exact weight ratios.
+
 ### [#952](https://github.com/bijux/bijux-pollenomics/pull/952) — Bökesjön pollen-grain sensitivity
 
 Add a finite two-taxon pollen-grain resampling sensitivity with exact moment bounds.
