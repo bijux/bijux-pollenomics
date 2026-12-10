@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#921](https://github.com/bijux/bijux-pollenomics/pull/921) — finite LOVE pollen totals
+
+Refuse overflowing nominal pollen totals and optimized LOVE draw totals before they produce invalid proportions.
+
 ### [#920](https://github.com/bijux/bijux-pollenomics/pull/920) — pollen count precision
 
 Capture pollen counts before conversion and refuse supported integer observations that binary64 cannot represent exactly.
