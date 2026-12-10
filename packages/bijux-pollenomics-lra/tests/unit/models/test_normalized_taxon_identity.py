@@ -112,6 +112,37 @@ def test_installed_love_refuses_masked_taxon_before_frame_lookup(
         )
 
 
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+def test_installed_reveals_refuses_masked_taxon_before_frame_lookup(
+    ownership: str,
+) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", np.ma.masked, "2"])
+    config = RevealsConfig("lake", 300, stochastic=False, iterations=2)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_reveals(pollen, _parameters(), config, input_ownership=ownership)
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+@pytest.mark.parametrize("table_name", ["local", "regional"])
+def test_installed_series_refuses_masked_taxon_before_frame_lookup(
+    ownership: str, table_name: str
+) -> None:
+    from bijux_pollenomics_lra.api import LoveConfig, LRAConfig, run_lra_series
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    local, regional, params, rings = load_love_example()
+    affected = local if table_name == "local" else regional
+    affected.columns = [affected.columns[0], np.ma.masked, *affected.columns[2:]]
+    config = LRAConfig(
+        RevealsConfig("lake", 300, stochastic=False, iterations=2),
+        LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False),
+    )
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_lra_series(
+            local, regional, params["ppes"], rings, config, input_ownership=ownership
+        )
+
+
 def test_love_refuses_distinct_columns_that_normalize_to_one_taxon() -> None:
     pollen = pd.DataFrame([[225, 10, 20]], columns=["age", 1, "1"])
     with pytest.raises(ValidationError, match="taxon labels collide"):
