@@ -5,4 +5,5 @@ import Pollenomics.AgeWindow
 import Pollenomics.WeightedNormalization
 import Pollenomics.OwnerResampling
 import Pollenomics.DecimalResidual
+import Pollenomics.LoveRingGate
 import Pollenomics.LoveEquation

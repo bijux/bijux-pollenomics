@@ -182,3 +182,20 @@ The theorem does not prove source extraction, denominator construction,
 Python/JSON conversion, floating-point error bounds, geometry, or scientific
 validity. It does not clip or close the signed source output, and production
 LOVE does not invoke the checker.
+
+## Analytical LOVE ring gate
+
+The ring gate checker proves that an accepted boolean agrees with a strict
+comparison of two supplied nonnegative rationals with positive denominators.
+The same-job shadow test is configured to use the actual analytical `run_love`
+result from the bundled DISQOVER 0.9.14 example (GPL-2.0-or-later), its retained
+C0023 source trace, and the serialized raw status table. The test encodes the
+actual binary64 inner radius and the actual binary64 result of `diameter / 2`
+as exact rationals. It checks equality at the boundary, rejects flipped flags,
+and distinguishes zero-local-pollen refusal from a basin mask.
+
+The theorem does not prove Python/JSON conversion, binary64 halving, ring or
+taxon identity, source capture, the executable or compiler, physical geometry,
+or biological interpretation. The Python test checks the axis and source-trace
+correspondence separately; production LOVE does not call the checker. This is
+the packaged example, not a Swedish basin reconstruction or ecological claim.
