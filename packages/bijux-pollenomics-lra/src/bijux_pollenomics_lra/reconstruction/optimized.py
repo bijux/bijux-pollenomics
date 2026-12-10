@@ -33,7 +33,10 @@ from bijux_pollenomics_lra.reconstruction.draws import (
     multidraw,
     rnorm_reveals,
 )
-from bijux_pollenomics_lra.reconstruction.forward import _deposition_components
+from bijux_pollenomics_lra.reconstruction.forward import (
+    _deposition_components,
+    _divide_checked,
+)
 from bijux_pollenomics_lra.reconstruction.inputs import (
     _fallspeeds,
     _prepare_inputs,
@@ -100,13 +103,13 @@ def _love_pollen_arrays(
         return np.full_like(cover, np.nan, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
         _, total = _deposition_components(
-            cover / cover.sum(),
+            _divide_checked(cover, float(cover.sum())),
             regional,
             local_k,
             local_fraction,
             productivity,
         )
-        return np.asarray(total / total.sum())
+        return _divide_checked(total, float(total.sum()))
 
 
 def tf(
