@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#969](https://github.com/bijux/bijux-pollenomics/pull/969) — Bökesjön owner-resampling variance witness
+
+Check the exact same-core resampling variance against its emitted source-bound witness.
+
 ### [#968](https://github.com/bijux/bijux-pollenomics/pull/968) — Bökesjön sampled age-depth account
 
 Describe selected point ages across the source samples in native depth order.
