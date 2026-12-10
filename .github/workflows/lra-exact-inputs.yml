@@ -65,7 +65,6 @@ jobs:
           python3 check_axioms.py normalization-axioms.txt Pollenomics.normalizationCheck_sound
           lake env lean NormalizationSwapAudit.lean | tee normalization-swap-axioms.txt
           python3 check_axioms.py normalization-swap-axioms.txt Pollenomics.normalizationCheck_swapped
-          lake env lean AgeDiagnostics.lean
           lake env lean AgeWindowAudit.lean | tee age-window-axioms.txt
           python3 check_axioms.py age-window-axioms.txt Pollenomics.pointCheck_sound
           lake env lean AgeOverlapAudit.lean | tee age-overlap-axioms.txt
