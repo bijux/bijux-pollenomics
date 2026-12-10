@@ -300,6 +300,45 @@ def test_optimized_candidate_replay() -> None:
     assert result["pollen_samples"].shape == (2, 10, 10)
 
 
+def test_optimized_rejects_late_overflowing_draw_before_using_rng() -> None:
+    local, regional, params, rings = _source_params()
+    rng = np.random.default_rng(837)
+    control = np.random.default_rng(837)
+    draws = np.ones((2, 10))
+    draws[1] = 1e308
+    with (
+        pytest.warns(UserWarning, match="Terrestrial"),
+        pytest.raises(ValidationError, match="draw total.*finite"),
+    ):
+        LOVEoptim(
+            local,
+            regional,
+            params,
+            rings,
+            10,
+            repeats=2,
+            rng=rng,
+            stochastic=True,
+            local_count_draws=draws,
+        )
+    assert rng.random() == control.random()
+
+
+def test_optimized_rejects_overflowing_generated_draw(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    local, regional, params, rings = _source_params()
+    monkeypatch.setattr(
+        "bijux_pollenomics_lra.reconstruction.optimized.multidraw",
+        lambda *args, **kwargs: np.full(10, 1e308),
+    )
+    with (
+        pytest.warns(UserWarning, match="Terrestrial"),
+        pytest.raises(ValidationError, match="draw total.*finite"),
+    ):
+        LOVEoptim(local, regional, params, rings, 10, repeats=1, stochastic=True)
+
+
 @pytest.mark.slow
 def test_native_optimizer_executes_with_small_budget() -> None:
     local, regional, params, rings = _source_params()

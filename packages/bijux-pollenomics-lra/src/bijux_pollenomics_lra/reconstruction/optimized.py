@@ -191,6 +191,17 @@ def calK(
     )
 
 
+def _local_draw_total(counts: np.ndarray) -> float:
+    """Validate a pollen realization before it is used as a denominator."""
+    with np.errstate(over="ignore"):
+        total = counts.sum()
+    if not np.isfinite(total):
+        raise ValidationError("Local pollen draw total must be finite")
+    if total <= 0:
+        raise ValidationError("Local pollen draw has zero total")
+    return float(total)
+
+
 def LOVEoptim(
     pollenLoc: pd.DataFrame,
     pollenReg: pd.DataFrame,
@@ -295,6 +306,9 @@ def LOVEoptim(
         len(taxa),
     ):
         raise ValidationError("local_count_draws must have shape (repeats, taxa)")
+    if count_values is not None:
+        for row in count_values:
+            _local_draw_total(vector(row, "local counts", nonnegative=True))
 
     regional_values = _regional_cover_draws(
         regional_cover_draws, repeat_count, len(taxa)
@@ -326,9 +340,8 @@ def LOVEoptim(
             else local_counts
         )
         counts = vector(counts, "local counts", nonnegative=True)
-        if counts.sum() <= 0:
-            raise ValidationError("Local pollen draw has zero total")
-        observed = counts / counts.sum()
+        count_total = _local_draw_total(counts)
+        observed = counts / count_total
 
         for ring_index in range(maximum_ring):
             local_fraction = terrestrial_fraction[: ring_index + 1]
