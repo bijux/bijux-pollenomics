@@ -15,6 +15,7 @@ from bijux_pollenomics_lra.models.configuration import (
     RegionalDrawLoveConfig,
 )
 from bijux_pollenomics_lra.models.errors import ConvergenceError, ValidationError
+from bijux_pollenomics_lra.models.randomness import love_stage_entropy
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
 from bijux_pollenomics_lra.models.results import LoveResult
 from bijux_pollenomics_lra.models.validation import (
@@ -50,7 +51,10 @@ from bijux_pollenomics_lra.workflows.love_input_capture import capture_love_inpu
 from bijux_pollenomics_lra.workflows.love_preparation import (
     _prepare_love_params as _prepare_love_params,
 )
-from bijux_pollenomics_lra.workflows.love_preparation import _validate_draw_only_inputs
+from bijux_pollenomics_lra.workflows.love_preparation import (
+    _prepare_regional_table,
+    _validate_draw_only_inputs,
+)
 from bijux_pollenomics_lra.workflows.love_preparation import (
     love_compatibility_mode as love_compatibility_mode,
 )
@@ -110,18 +114,8 @@ def run_love(
             _draw_source,
         )
     local_table = frame(local_pollen, "local_pollen")
-    if isinstance(config, RegionalDrawLoveConfig) and _draw_source is None:
-        raise ValidationError(
-            "RegionalDrawLoveConfig is valid only for authenticated draw-only LOVE",
-            reason_code="invalid_draw_only_love",
-        )
-    if regional_pollen is None and _draw_source is None:
-        raise ValidationError(
-            "Regional pollen is required outside draw-only LOVE",
-            reason_code="regional_pollen_required",
-        )
-    regional_table = (
-        None if regional_pollen is None else frame(regional_pollen, "regional_pollen")
+    regional_table = _prepare_regional_table(
+        regional_pollen, config, _draw_source, frame
     )
     _, taxa, _ = sample_counts(local_table, "local_pollen")
     if regional_table is not None:
@@ -159,6 +153,7 @@ def run_love(
                 "regional_cover_draws must be closed fractions, not percentages"
             )
     love_params = _prepare_love_params(params, taxa, config)
+    effective_seed, entropy_receipt = love_stage_entropy(config, replay_candidates)
 
     if config.method == LoveMethod.ANALYTICAL.value:
         if replay_candidates is not None:
@@ -172,7 +167,7 @@ def run_love(
             rings,
             config.max_ring,
             repeats=config.repeats,
-            rng=config.seed,
+            rng=effective_seed,
             stochastic=config.stochastic,
             regional_cover_draws=regional_cover_draws,
             local_ppe_draws=local_ppe_draws,
@@ -278,6 +273,7 @@ def run_love(
                     ),
                     {
                         **config.as_dict(),
+                        **entropy_receipt(),
                         **(
                             {"input_ownership": "snapshot"}
                             if input_ownership == "snapshot"
@@ -384,7 +380,7 @@ def run_love(
         rings,
         config.max_ring,
         repeats=config.repeats,
-        rng=config.seed,
+        rng=effective_seed,
         stochastic=config.stochastic,
         regional_cover_draws=regional_cover_draws,
         local_count_draws=local_count_draws,
@@ -441,6 +437,7 @@ def run_love(
                 ),
                 {
                     **config.as_dict(),
+                    **entropy_receipt(),
                     **(
                         {"input_ownership": "snapshot"}
                         if input_ownership == "snapshot"

@@ -287,3 +287,21 @@ Equal-tail targets are exact rational values derived from the declared binary64
 coverage. Earlier results can contain endpoints chosen using rounded tail targets;
 explicit validation now refuses those endpoints when they differ from the exact
 targets. This does not alter saved results or establish their provenance.
+
+### Randomness and replay
+
+A REVEALS or LOVE workflow requested with `seed=None` records
+`effective_rng_entropy` and its versioned contract in the stage manifest when
+its NumPy generator advances. The requested seed remains `null`. Replaying the
+stage with the recorded entropy as its explicit seed reproduces the generator
+sequence under the same inputs and numerical runtime. No entropy field is added
+when the generated state is not used, such as analytical LOVE with all draws
+supplied. Explicit seeds retain their existing behavior.
+
+In paired LRA and series results, each child stage records its own generated
+entropy and the parent binds the child manifest identities. Replaying an
+unseeded paired run therefore requires the recorded regional and local stage
+entropies as their respective explicit seeds; each series member has its own
+pair. The `stochastic` flag describes model sampling: optimized LOVE can also
+consume randomness for differential evolution when that flag is false. The
+receipt covers the engine-owned generator, not randomness in external code.
