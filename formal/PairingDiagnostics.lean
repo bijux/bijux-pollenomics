@@ -25,3 +25,18 @@ theorem matchingDiagnostic (localKeys regionalKeys : List Key) (mapping : List N
 #print axioms indexPermDiagnostic
 #print axioms denominatorDiagnostic
 #print axioms matchingDiagnostic
+
+#print axioms Pollenomics.isPerm_sound
+#print axioms List.perm_cons_erase
+#print axioms List.contains_iff_mem
+#print axioms List.Perm.cons
+#print axioms List.Perm.trans
+#print axioms List.perm_middle
+#print axioms List.exists_erase_eq
+
+theorem checkableDiagnostic (localKeys regionalKeys : List Key) (mapping : List Nat)
+    (accepted : decide (PairingCheckable localKeys regionalKeys mapping) = true) :
+    PairingCheckable localKeys regionalKeys mapping := by
+  exact of_decide_eq_true accepted
+
+#print axioms checkableDiagnostic
