@@ -12,8 +12,9 @@ import hashlib
 import inspect
 from itertools import product
 import json
-from math import isfinite
+from math import isfinite, lcm
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import numpy as np
@@ -107,8 +108,95 @@ def summarize(
         }
 
 
+def _check_owner_resampling(
+    counts: list[list[int]],
+    factors: list[float],
+    ppe: list[float],
+    owners: list[int],
+    outcomes: list[dict[str, Any]],
+    expected: Fraction,
+    weighted_checker: Path,
+    resampling_checker: Path,
+) -> None:
+    """Check the emitted multiset rows, source counts and exact expectation."""
+    from bijux_pollenomics.analysis.lra.outputs.normalization import _weighted_payload
+
+    positions = {owner: index for index, owner in enumerate(owners)}
+    values = [Fraction(row["betula_percent"]) for row in outcomes]
+    common = lcm(*(value.denominator for value in values))
+    rows = []
+    for row, value in zip(outcomes, values, strict=True):
+        indices = [positions[owner] for owner in row["sample_ids"]]
+        pooled = [sum(counts[index][taxon] for index in indices) for taxon in range(2)]
+        weights = [
+            Fraction(pooled[i])
+            / (Fraction.from_float(ppe[i]) * Fraction.from_float(factors[i]))
+            for i in range(2)
+        ]
+        denominator = lcm(*(weight.denominator for weight in weights))
+        first, second = [int(weight * denominator) for weight in weights]
+        total = first + second
+        witness = {
+            "counts": pooled,
+            "ppe_binary64": [value.hex() for value in ppe],
+            "deposition_binary64": [value.hex() for value in factors],
+            "check": {"first": first, "second": second, "total": total},
+        }
+        checked = subprocess.run(
+            [str(weighted_checker)],
+            input=json.dumps(_weighted_payload(witness)).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        if checked.returncode != 0 or checked.stdout != b"weighted-accepted\n":
+            raise ValueError("Resampling weight checker refused an outcome")
+        probability = Fraction(row["probability"])
+        rows.append(
+            {
+                "owners": row["sample_ids"],
+                "multiplicity": row["multiplicity"],
+                "probability_num": probability.numerator,
+                "probability_den": probability.denominator,
+                "count_first": pooled[0],
+                "count_second": pooled[1],
+                "weight_first": first,
+                "weight_second": second,
+                "weight_total": total,
+                "percent_num": value.numerator,
+                "percent_den": value.denominator,
+                "common_factor": common // value.denominator,
+            }
+        )
+    payload = {
+        "owners": [
+            {"id": owner, "first": count[0], "second": count[1]}
+            for owner, count in zip(owners, counts, strict=True)
+        ],
+        "rows": rows,
+        "common": common,
+        "expected_num": expected.numerator,
+        "expected_den": expected.denominator,
+    }
+    checked = subprocess.run(
+        [str(resampling_checker)],
+        input=json.dumps(payload).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    if checked.returncode != 0 or checked.stdout != b"resampling-accepted\n":
+        raise ValueError("Resampling account checker refused the emitted comparison")
+
+
 def _owner_resampling(
-    counts: list[list[int]], factors: list[float], ppe: list[float], owners: list[int]
+    counts: list[list[int]],
+    factors: list[float],
+    ppe: list[float],
+    owners: list[int],
+    *,
+    weighted_checker: Path | None = None,
+    resampling_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Enumerate a declared three-owner resampling sensitivity exactly."""
     if len(counts) != 3 or len(owners) != 3 or len(set(owners)) != 3:
@@ -144,6 +232,19 @@ def _owner_resampling(
         sum((values[draw] * weight for draw, weight in multipliers.items()), Fraction())
         / 27
     )
+    if resampling_checker is not None:
+        if weighted_checker is None:
+            raise ValueError("Resampling account requires the weighted checker")
+        _check_owner_resampling(
+            counts,
+            factors,
+            ppe,
+            owners,
+            outcomes,
+            expected,
+            weighted_checker,
+            resampling_checker,
+        )
     generator = np.random.default_rng(19)
     sampled = generator.integers(0, 3, size=(256, 3))
     sampled_mean = sum(
@@ -171,6 +272,7 @@ def run(
     owner_resampling: bool = False,
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
+    resampling_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Reopen four host products using the three retained source owners.
 
@@ -179,6 +281,12 @@ def run(
     """
     if weighted_normalization_checker is not None and normalization_checker is None:
         raise ValueError("Weighted normalization requires the normalization checker")
+    if resampling_checker is not None and (
+        not owner_resampling or weighted_normalization_checker is None
+    ):
+        raise ValueError(
+            "Resampling checker requires owner resampling and the weighted checker"
+        )
     repository = repository.resolve()
     output = require_absent_artifact_output(repository, output)
     producer_paths = {
@@ -343,6 +451,18 @@ def run(
             "difference_pp": float(equal - checked_shares[0]),
         }
         result.update(checked_result)
+    resampling = (
+        _owner_resampling(
+            counts,
+            factors,
+            ppe,
+            OWNERS,
+            weighted_checker=weighted_normalization_checker,
+            resampling_checker=resampling_checker,
+        )
+        if owner_resampling
+        else None
+    )
     if (
         (repository / REQUEST).read_bytes() != raw
         or read_contributions(repository, sites=("BOKE",)) != before
@@ -388,8 +508,8 @@ def run(
     if witness_hashes:
         result["normalization_witness_sha256"] = witness_hashes["pooled"]
         result["normalization_witnesses_sha256"] = witness_hashes
-    if owner_resampling:
-        result["owner_resampling"] = _owner_resampling(counts, factors, ppe, OWNERS)
+    if resampling is not None:
+        result["owner_resampling"] = resampling
     (output / "result.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )
@@ -404,6 +524,7 @@ def main() -> None:
     parser.add_argument("--owner-resampling", action="store_true")
     parser.add_argument("--normalization-checker", type=Path)
     parser.add_argument("--weighted-normalization-checker", type=Path)
+    parser.add_argument("--resampling-checker", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -413,6 +534,7 @@ def main() -> None:
                 owner_resampling=args.owner_resampling,
                 normalization_checker=args.normalization_checker,
                 weighted_normalization_checker=args.weighted_normalization_checker,
+                resampling_checker=args.resampling_checker,
             ),
             indent=2,
         )

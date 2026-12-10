@@ -199,6 +199,14 @@ The samples are from one core. This scenario is not a multisite bootstrap,
 pollen-grain multinomial resampling, an age probability, or an empirical
 uncertainty estimate. Fixed geometry, PPE and point-age limitations still apply.
 
+When the intended Lean-built executables are supplied, the optional resampling
+checker verifies the ten emitted owner combinations, their multiplicities,
+pooled counts, rational percentages and mean; the weighted checker separately
+checks each row's count/PPE/deposition relationship. Both
+executables are supplied and trusted by the caller, not authenticated by the
+consumer. Their mathematical statements concern the supplied exact integers and
+do not prove the numerical model, source conversion, or the assumed sampling law.
+
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
   python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_weighting \

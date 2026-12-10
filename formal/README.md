@@ -133,3 +133,18 @@ the reader does not authenticate either binary. The same-job CI example is confi
 all four Bokesjon products through both checks. The theorem does not establish
 the correctness of Python's conversion, JSON or binary execution, numerical
 error bounds, source authenticity, ecological assumptions, or paper equivalence.
+
+## Three-owner resampling account
+
+The separate owner-resampling checker checks a specified set of ten canonical
+three-owner multisets, their ordered-draw multiplicities, pooled counts, exact
+row percentages and weighted mean. The theorem exposes the roster and each
+row relation together with the integer cross-product for the mean. The source
+consumer can additionally send each row's weights to the weighted checker.
+The CI exercise is configured to use the retained Bokesjon source and
+same-job executables. Caller-supplied executables are not authenticated by the
+consumer, and Python source decoding, binary execution, floating-point REVEALS,
+and the relation between decoded source and mathematical inputs remain outside
+these theorems. Uniform sampling of three owners from one core is a declared
+working sensitivity, not an empirical uncertainty law or independent-site
+bootstrap.
