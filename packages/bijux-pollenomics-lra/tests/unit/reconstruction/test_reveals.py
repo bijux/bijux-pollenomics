@@ -245,6 +245,27 @@ def test_maher_preserves_finite_large_count_total() -> None:
     np.testing.assert_allclose(result, [50, 50], rtol=1e-15, atol=0)
 
 
+def test_maher_refuses_tiny_total_before_advancing_rng() -> None:
+    rng = np.random.default_rng(10)
+    control = np.random.default_rng(10)
+    with pytest.raises(ValidationError, match="too small"):
+        maher_counts(pollen=[1e-160, 1e-160], rng=rng)
+    assert rng.random() == control.random()
+
+
+def test_maher_refuses_unresolved_draw_after_sampling() -> None:
+    total = float(np.sqrt(np.finfo(float).tiny))
+    rng = np.random.default_rng(755)
+    control = np.random.default_rng(755)
+    with (
+        np.errstate(over="ignore", invalid="ignore"),
+        pytest.raises(ValidationError, match="numerically unresolved"),
+    ):
+        maher_counts(pollen=[total / 2, total / 2], rng=rng)
+    control.normal(size=2)
+    assert rng.random() == control.random()
+
+
 def test_maher_zero_count_is_nonnegative_in_reveals_callback() -> None:
     assert maher_counts(pollen=[0, 675], rng=10)[0] == 0
     assert maher_counts(pollen=[0, 675], rng=1)[0] > 0

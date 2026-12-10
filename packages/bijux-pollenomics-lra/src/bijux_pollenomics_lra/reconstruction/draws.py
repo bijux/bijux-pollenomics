@@ -115,7 +115,11 @@ def maher_counts(
     *,
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
-    """Apply the Maher equation, resolving severe negative-tail cancellation."""
+    """Apply Maher's equation with a bounded negative-tail cancellation fix.
+
+    Tiny totals are refused before sampling. Other unresolved arithmetic is
+    refused after consuming the normal draw.
+    """
     del n  # retained for callback compatibility
     values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     with np.errstate(over="ignore"):
@@ -124,6 +128,8 @@ def maher_counts(
         raise ValidationError("Pollen total must be finite")
     if total <= 0:
         raise ValidationError("Pollen total must be positive")
+    if total < np.sqrt(np.finfo(float).tiny):
+        raise ValidationError("Pollen total is too small for Maher sampling")
     proportions = _pollen_probabilities(values, total)
     normal = rng_from(rng).normal(size=len(values))
     if total > np.sqrt(np.finfo(float).max / 4):
@@ -153,9 +159,14 @@ def maher_counts(
             )
             * positive_percent
         )
-        return np.asarray(np.where(normal < 0, stable_negative, direct), dtype=float)
+        result = np.asarray(np.where(normal < 0, stable_negative, direct), dtype=float)
+        if not np.isfinite(result).all():
+            raise ValidationError("Maher draw is numerically unresolved")
+        return result
     offset = proportions + normal**2 / (2 * total)
     root = np.sqrt(proportions * (1 - proportions) / total + normal**2 / (4 * total**2))
+    if not np.isfinite(offset).all() or not np.isfinite(root).all():
+        raise ValidationError("Maher draw is numerically unresolved")
     numerator = offset + normal * root
     result = np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
     # Rationalization avoids subtracting nearly equal nonnegative terms.
@@ -168,6 +179,8 @@ def maher_counts(
             np.divide(100 * p, denominator, out=np.zeros_like(p), where=denominator > 0)
             * p
         )
+    if not np.isfinite(result).all():
+        raise ValidationError("Maher draw is numerically unresolved")
     return result
 
 
