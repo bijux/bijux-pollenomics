@@ -166,6 +166,8 @@ def test_signed_equation_checks_actual_love_and_retained_r(
     for invalid in (
         {**valid, "result": -valid["result"]},
         {**valid, "correction": checked[-1][1]["correction"]},
+        {**valid, "weight": checked[-1][1]["weight"]},
+        {**valid, "weight": valid["total"] + 1},
         {**valid, "total": 0},
         {**valid, "regionDen": 0},
         {**valid, "resultDen": 0},
