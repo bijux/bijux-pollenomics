@@ -45,6 +45,7 @@
       "id": "conservative-repository-replay-inputs",
       "paths": [
         "packages/**",
+        "formal/**",
         "reports/**",
         "data/**",
         "configs/**",

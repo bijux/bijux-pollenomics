@@ -375,3 +375,26 @@ def test_ci_relevant_change_runs_exact_candidate_replay(
     )
     assert result["status"] == "passed" and result["executed"] == 3
     assert result["candidate_sha"] == HEAD and result["base_sha"] == BASE
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "formal/Main.lean",
+        "formal/PairingAudit.lean",
+        "formal/Pollenomics.lean",
+        "formal/Pollenomics/Pairing.lean",
+        "formal/README.md",
+        "formal/check_axioms.py",
+        "formal/lakefile.toml",
+        "formal/lean-toolchain",
+        "formal/test_axioms.py",
+    ],
+)
+def test_formal_science_paths_select_replay(path: str) -> None:
+    assert choose(receipt(path))
+
+
+def test_formal_science_with_unknown_path_still_refuses() -> None:
+    with pytest.raises(ValueError, match="selection unresolved"):
+        choose(receipt("formal/Pollenomics/Pairing.lean", "unclassified/unknown.txt"))

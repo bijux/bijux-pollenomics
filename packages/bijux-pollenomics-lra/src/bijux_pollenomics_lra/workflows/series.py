@@ -85,6 +85,25 @@ def _pairing_coordinates(
     return coordinates, identities
 
 
+def _pairing_positions(
+    local_identities: list[tuple[int, int]], regional_identities: list[tuple[int, int]]
+) -> list[int]:
+    """Match exact local keys to their regional row positions."""
+    local_keys = set(local_identities)
+    regional_keys = set(regional_identities)
+    if local_keys != regional_keys:
+        missing_local = len(regional_keys - local_keys)
+        missing_regional = len(local_keys - regional_keys)
+        raise ValidationError(
+            "Local/regional coordinates do not match; "
+            f"missing local count={missing_local}, missing regional count={missing_regional}"
+        )
+    regional_lookup = {
+        identity: position for position, identity in enumerate(regional_identities)
+    }
+    return [regional_lookup[identity] for identity in local_identities]
+
+
 def run_lra_series(
     local_pollen: pd.DataFrame,
     regional_pollen: pd.DataFrame,
@@ -123,19 +142,7 @@ def run_lra_series(
         )
     local_coordinates, local_identities = _pairing_coordinates(local.iloc[:, 0])
     _, regional_identities = _pairing_coordinates(regional.iloc[:, 0])
-    local_keys = set(local_identities)
-    regional_keys = set(regional_identities)
-    if local_keys != regional_keys:
-        missing_local = len(regional_keys - local_keys)
-        missing_regional = len(local_keys - regional_keys)
-        raise ValidationError(
-            "Local/regional coordinates do not match; "
-            f"missing local count={missing_local}, missing regional count={missing_regional}"
-        )
-
-    regional_lookup = {
-        identity: position for position, identity in enumerate(regional_identities)
-    }
+    regional_positions = _pairing_positions(local_identities, regional_identities)
     parent_sequences = (
         np.random.SeedSequence(config.seed).spawn(len(local))
         if config.seed is not None
@@ -144,7 +151,7 @@ def run_lra_series(
     runs: dict[str, LRAResult] = {}
     for position, coordinate in enumerate(local_coordinates):
         numeric_coordinate = float(coordinate)
-        regional_index = regional_lookup[local_identities[position]]
+        regional_index = regional_positions[position]
         child_config = config
         parent_sequence = parent_sequences[position]
         if parent_sequence is not None:

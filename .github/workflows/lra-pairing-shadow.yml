@@ -1,0 +1,65 @@
+# Check the decoded series pairing statement and its CI-only model bridge.
+name: LRA decoded pairing shadow check
+on:
+  pull_request:
+    paths:
+      - 'formal/**'
+      - 'packages/bijux-pollenomics-lra/**'
+      - '.github/workflows/lra-pairing-shadow.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pairing:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}pairing"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install exact official Lean distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/lra-pairing-proof artifacts/lean-toolchain
+          cp -R formal/. artifacts/lra-pairing-proof/
+          archive=artifacts/lean-toolchain/lean.tar.zst
+          curl --fail --location --retry 2 --max-filesize 521000000 \
+            https://github.com/leanprover/lean4/releases/download/v4.28.0/lean-4.28.0-linux.tar.zst \
+            --output "$archive"
+          test "$(wc -c < "$archive")" -eq 520948633
+          echo 'ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd  artifacts/lean-toolchain/lean.tar.zst' | sha256sum --check
+          tar --zstd -xf "$archive" -C artifacts/lean-toolchain
+          echo "$GITHUB_WORKSPACE/artifacts/lean-toolchain/lean-4.28.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Build and independently recheck the proof environment
+        working-directory: artifacts/lra-pairing-proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.28.0'
+          lean --version
+          lake build
+          lake env leanchecker
+      - name: Check intended statement and transitive axioms
+        working-directory: artifacts/lra-pairing-proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 test_axioms.py
+          lake env lean PairingAudit.lean | tee pairing-axioms.txt
+          python3 check_axioms.py pairing-axioms.txt
+          sha256sum Pollenomics/Pairing.lean PairingAudit.lean .lake/build/bin/pairing-checker
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Exercise actual series with the checker built in this job
+        env:
+          BIJUX_LRA_PAIRING_CHECKER: ${{ github.workspace }}/artifacts/lra-pairing-proof/.lake/build/bin/pairing-checker
+          PYTHONDONTWRITEBYTECODE: '1'
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/lra-pairing-python
+        run: |
+          uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py --basetemp=artifacts/lra-pairing-pytest
