@@ -31,7 +31,7 @@ from bijux_pollenomics_lra.models.validation import (
 )
 from bijux_pollenomics_lra.reconstruction.draws import (
     _multinomial_pollen_total,
-    _pollen_probabilities,
+    _multinomial_probabilities,
     rmultinom_reveals,
     rnorm_reveals,
 )
@@ -176,7 +176,7 @@ def REVEALS(
         raise ValidationError("Pollen total must be positive")
     if stochastic and pollen_draws is None and pollenfun is None:
         total = _multinomial_pollen_total(counts)
-        _pollen_probabilities(counts, total)
+        _multinomial_probabilities(counts, total)
     ppe_table = _normalise_ppe_table(ppes, len(counts))
     deposition_values = vector(
         _float_array(deposition, "deposition").reshape(-1),

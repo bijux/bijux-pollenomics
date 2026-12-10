@@ -80,6 +80,24 @@ def _pollen_probabilities(values: np.ndarray, total: float) -> np.ndarray:
     return probabilities
 
 
+def _multinomial_probabilities(values: np.ndarray, total: float) -> np.ndarray:
+    """Refuse a collapsed conditional probability before a later positive taxon."""
+    probabilities = _pollen_probabilities(values, total)
+    last_positive = int(np.flatnonzero(values > 0)[-1])
+    remaining = 1.0
+    for index, probability in enumerate(probabilities[:-1]):
+        # NumPy samples each category conditional on the remaining mass and
+        # assigns the final category the residual, ignoring its supplied p.
+        if index < last_positive and (
+            remaining <= 0 or float(probability) / remaining >= 1.0
+        ):
+            raise ValidationError(
+                "Positive pollen support is lost in multinomial sampling"
+            )
+        remaining -= float(probability)
+    return probabilities
+
+
 def multidraw(
     counts: object,
     *,
@@ -88,7 +106,7 @@ def multidraw(
     """Return one multinomial pollen-count draw."""
     values = vector(_pollen_float_array(counts), "counts", nonnegative=True)
     total = _multinomial_pollen_total(values)
-    probabilities = _pollen_probabilities(values, total)
+    probabilities = _multinomial_probabilities(values, total)
     return rng_from(rng).multinomial(int(round(total)), probabilities)
 
 
@@ -102,7 +120,7 @@ def rmultinom_reveals(
     n = integer(n, "n")
     values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     total = _multinomial_pollen_total(values)
-    probabilities = _pollen_probabilities(values, total)
+    probabilities = _multinomial_probabilities(values, total)
     draws = rng_from(rng).multinomial(int(round(total)), probabilities, size=n)
     if total > np.iinfo(np.int64).max // 100:
         return 100.0 * (draws.T / total)

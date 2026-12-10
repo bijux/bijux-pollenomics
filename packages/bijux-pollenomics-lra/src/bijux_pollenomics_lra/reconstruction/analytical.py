@@ -27,6 +27,8 @@ from bijux_pollenomics_lra.models.validation import (
     vector,
 )
 from bijux_pollenomics_lra.reconstruction.draws import (
+    _multinomial_pollen_total,
+    _multinomial_probabilities,
     multidraw,
     rmultinom_reveals,
     rnorm_reveals,
@@ -134,6 +136,8 @@ def _lov_arrays(
     counts: object | None,
 ) -> np.ndarray:
     """Evaluate the existing local draw/equation path with prepared invariants."""
+    if use_error and counts is None:
+        _multinomial_probabilities(observed, _multinomial_pollen_total(observed))
     if alpha is None:
         alpha_values = (
             rnorm_reveals(
@@ -407,6 +411,10 @@ def LOVEr(
         stochastic=stochastic,
         needs_regional_deposition=regional_cover_draws is None,
     )
+    if prepared.local_error and count_values is None and np.any(valid_ring):
+        _multinomial_probabilities(
+            prepared.local_counts, _multinomial_pollen_total(prepared.local_counts)
+        )
     for repeat_index in range(repeat_count):
         regional_cover = (
             _prepared_regional_cover(prepared, generator, stochastic)
