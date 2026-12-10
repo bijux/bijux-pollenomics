@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#951](https://github.com/bijux/bijux-pollenomics/pull/951) — Bökesjön owner-resampling outcomes
+
+Check the emitted owner-resampling roster and exact weighted expectation.
+
 ### [#950](https://github.com/bijux/bijux-pollenomics/pull/950) — exact REVEALS weight witness
 
 Add an optional exact cross-product check for source-bound REVEALS weights.
