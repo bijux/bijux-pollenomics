@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 
@@ -54,7 +55,7 @@ def fixed_site_cover_covariance(
     fixed; no site bootstrap or empirical vegetation accuracy is represented.
     Declared PPE variances must be nonnegative, with no covariance for a
     zero-variance taxon. Symmetry and positive-semidefinite checks use a
-    dimensionless tolerance after scaling by the largest covariance entry,
+    dimensionless tolerance after scaling by marginal standard deviations,
     so changing common PPE units cannot admit an invalid covariance.
     """
     for value, name in (
@@ -112,16 +113,7 @@ def fixed_site_cover_covariance(
     ):
         raise ValidationError("Invalid fixed-site counts, deposition or PPE covariance")
 
-    variance = np.diag(cp)
-    covariance_scale = float(np.max(np.abs(cp)))
-    scaled_covariance = cp / covariance_scale if covariance_scale > 0 else cp
-    if (
-        np.any(variance < 0)
-        or np.any(cp[variance == 0] != 0)
-        or np.any(cp[:, variance == 0] != 0)
-        or not np.allclose(scaled_covariance, scaled_covariance.T, rtol=0, atol=1e-12)
-        or np.linalg.eigvalsh(scaled_covariance).min() < -1e-12
-    ):
+    if covariance_validation_error(cp) is not None:
         raise ValidationError("Invalid fixed-site PPE covariance")
 
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):

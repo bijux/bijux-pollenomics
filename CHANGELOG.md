@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#941](https://github.com/bijux/bijux-pollenomics/pull/941) — PPE covariance admission
+
+Validate multisite and fixed-site PPE covariance in dimensionless correlation units.
+
 ### [#940](https://github.com/bijux/bijux-pollenomics/pull/940) — Bökesjön owner resampling
 
 Add an opt-in exact finite owner-resampling sensitivity to the source-bound Bökesjön reader.
