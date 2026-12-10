@@ -116,8 +116,8 @@ def test_preserved_id_forms_keep_existing_decode(
     assert decode_neotoma_json_object(raw) == json_object(raw, tmp_path / "part.json")
 
 
-def test_unrelated_metadata_and_dataset_id_not_guarded(tmp_path: Path) -> None:
-    raw = b'{"data":[{"site":{"metadata":{"siteid":1.0000000000000001},"collectionunit":{"dataset":{"datasetid":1.0000000000000001}}}}]}'
+def test_unrelated_metadata_is_not_guarded(tmp_path: Path) -> None:
+    raw = b'{"data":[{"site":{"metadata":{"siteid":1.0000000000000001},"collectionunit":{"dataset":{"datasetid":1.0}}}}]}'
     assert decode_neotoma_json_object(raw) == json_object(raw, tmp_path / "part.json")
 
 

@@ -70,11 +70,13 @@ def decode_neotoma_json_object(content: bytes | str) -> dict[str, Any]:
         raise ValueError("Neotoma JSON must be an object")
     from .chronology_precision import check_native_chronology_tokens
     from .count_precision import check_native_count_tokens
+    from .dataset_precision import check_native_dataset_tokens
     from .sample_precision import check_native_sample_tokens
     from .site_unit_precision import check_native_site_unit_tokens
     from .taxon_precision import check_native_taxon_tokens
 
     check_native_count_tokens(content, value)
+    check_native_dataset_tokens(content, value)
     check_native_sample_tokens(content, value)
     check_native_site_unit_tokens(content, value)
     check_native_taxon_tokens(content, value)
