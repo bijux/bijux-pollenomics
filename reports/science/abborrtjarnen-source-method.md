@@ -503,6 +503,16 @@ one, then decreases; the bound treats these regions separately and does not
 apply a global monotonicity assumption. Its outer transition ends at
 100098 m displacement, unlike the source-style receiver-centered cutoff.
 
+With the same fixed counts and binary64 PPE, exact rational propagation gives
+an ideal centered-disk Betula interval of **33.2462075902–33.3466510334%**.
+The saved disk and source-style factor enclosures give a conservative interval
+of **−0.0252253529 to +0.1043611933 percentage points** for disk minus
+source-style Betula. Both displays round outward. This interval includes zero,
+so these bounds do not establish the direction of the ideal contrast. It
+covers all factor pairs without assuming independence, and compares different
+normalization and cutoff conventions as well as receiver geometry. It does not
+bound production floating-point outputs or establish historical basin shape.
+
 The [separate protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/disk-enclosure-protocol.json)
 and [optional producer](pollen-reconstruction/abborrtjarnen-kernel-comparison/disk_enclosure.py)
 use the same attributed public LandClim parameters and pinned python-flint

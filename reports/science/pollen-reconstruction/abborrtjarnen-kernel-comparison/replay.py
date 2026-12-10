@@ -372,6 +372,15 @@ def _centered_disk_enclosure(
         "taxa": protocol["taxa"],
         "geometry": "98 m receiver, centered 98–100000 m land annulus",
         "factor_bounds": bounds,
+        "ideal_cover_percent_bounds": _annulus_cover_bounds(
+            protocol["taxa"], protocol["counts"], protocol["ppe"], bounds
+        ),
+        "ideal_cover_scope": (
+            "Exact rational B1 interval conditional on retained ideal-GPM factor "
+            "bounds, fixed counts and exact binary64 PPE; no factor independence "
+            "assumption. Not a production-float, historical-geometry or "
+            "ecological-accuracy bound."
+        ),
     }
 
 
@@ -608,10 +617,31 @@ def verify(
         atol=1e-10,
     ):
         raise ValueError("Receiving-disk overlap interval differs")
+    annulus = _source_style_enclosure(protocol, rows)
+    disk_enclosure = _centered_disk_enclosure(protocol, rows)
+    contrast = {}
+    for name in protocol["taxa"]:
+        annulus_cover = annulus["ideal_cover_percent_bounds"][name]
+        disk_cover_bounds = disk_enclosure["ideal_cover_percent_bounds"][name]
+        contrast[name] = {
+            "lower": str(
+                Fraction(disk_cover_bounds["lower"]) - Fraction(annulus_cover["upper"])
+            ),
+            "upper": str(
+                Fraction(disk_cover_bounds["upper"]) - Fraction(annulus_cover["lower"])
+            ),
+        }
     return {
         "taxa": protocol["taxa"],
-        "source_style_quadrature": _source_style_enclosure(protocol, rows),
-        "centered_disk_quadrature": _centered_disk_enclosure(protocol, rows),
+        "source_style_quadrature": annulus,
+        "centered_disk_quadrature": disk_enclosure,
+        "ideal_disk_minus_annulus_percent_bounds": contrast,
+        "ideal_contrast_scope": (
+            "Conservative interval difference conditional on both saved ideal "
+            "factor enclosures and fixed inputs; no independence assumption. "
+            "Conventions differ in receiver normalization and cutoff as well as "
+            "geometry. Not a bound on production floats or historical observations."
+        ),
         "loess_b1_correspondence": _loess_b1_correspondence(
             protocol, rows, input_root, historical_source_root
         ),
