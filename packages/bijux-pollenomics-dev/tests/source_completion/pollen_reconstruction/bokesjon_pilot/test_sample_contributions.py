@@ -94,6 +94,28 @@ def test_missing_panel_is_not_zero_or_admitted_to_pooled_panel() -> None:
     shares = _exact_shares(result)
     assert all(row["panel_share"] is None for row in shares)
     assert shares[0]["pollen_share"] == {"numerator": 1, "denominator": 3}
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
+    )
+
+    composition = sample_contributions._exact_panel_composition(result)
+    assert composition["status"] == "unknown_incomplete_panel"
+    assert composition["taxa"] is None
+
+
+def test_exact_panel_composition_distinguishes_zero_from_omission() -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
+    )
+
+    value = account()
+    for taxon in value["taxon_axis"]:
+        for cell in taxon["cells"]:
+            cell.update(state="reported_zero", count=0)
+    composition = sample_contributions._exact_panel_composition(
+        summarize_contributions(value)
+    )
+    assert composition == {"status": "undefined_zero_panel", "taxa": None}
 
 
 @pytest.mark.parametrize("mutation", ["duplicate", "unknown_age", "total"])
@@ -163,8 +185,19 @@ def test_actual_public_source_exact_shares_are_bound_and_verified() -> None:
     )
 
     repository = _public_repository()
-    result = read_contributions(repository, include_exact_shares=True)
+    result = read_contributions(repository, include_panel_composition=True)
     boke, krag = result["sites"]["BOKE"], result["sites"]["KRAG"]
+    assert boke["exact_panel_composition"]["taxa"] == {
+        "Betula": {"numerator": 38, "denominator": 45},
+        "Ulmus": {"numerator": 7, "denominator": 45},
+    }
+    for site in (boke, krag):
+        panel = site["exact_panel_composition"]
+        for name in ("Betula", "Ulmus"):
+            assert Fraction(**panel["taxa"][name]) == Fraction(
+                sum(row["panel_counts"][name] for row in site["samples"]),
+                site["panel_N"],
+            )
     assert boke["exact_shares"][0]["sample_id"] == 552419
     assert krag["exact_shares"][0]["sample_id"] == 233252
     for site in (boke, krag):
@@ -179,20 +212,32 @@ def test_actual_public_source_exact_shares_are_bound_and_verified() -> None:
         assert sum(Fraction(**row["pollen_share"]) for row in site["exact_shares"]) == 1
         assert sum(Fraction(**row["panel_share"]) for row in site["exact_shares"]) == 1
     legacy = deepcopy(result)
+    del legacy["exact_panel_scope"]
+    for site in legacy["sites"].values():
+        del site["exact_panel_composition"]
+    sample_contributions.verify_exact_shares(repository, legacy)
+    with pytest.raises(ValueError, match="exact shares differ"):
+        sample_contributions.verify_exact_shares(
+            repository, legacy, require_panel_composition=True
+        )
     del legacy["exact_share_scope"]
     for site in legacy["sites"].values():
         del site["exact_shares"]
     assert legacy == read_contributions(repository)
-    sample_contributions.verify_exact_shares(repository, result)
-    for mutation in ("numerator", "denominator", "owner", "source"):
+    sample_contributions.verify_exact_shares(
+        repository, result, require_panel_composition=True
+    )
+    for mutation in ("numerator", "denominator", "owner", "source", "composition"):
         tampered = deepcopy(result)
         boke_tampered = tampered["sites"]["BOKE"]
         if mutation in {"numerator", "denominator"}:
             boke_tampered["exact_shares"][0]["pollen_share"][mutation] += 1
         elif mutation == "owner":
             boke_tampered["exact_shares"][0]["sample_id"] += 1
-        else:
+        elif mutation == "source":
             boke_tampered["sha256"] = "0" * 64
+        else:
+            boke_tampered["exact_panel_composition"]["taxa"]["Betula"]["numerator"] += 1
         with pytest.raises(ValueError, match="exact shares differ"):
             sample_contributions.verify_exact_shares(repository, tampered)
 

@@ -263,11 +263,27 @@ def _exact_shares(summary: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _exact_panel_composition(summary: dict[str, Any]) -> dict[str, Any]:
+    """Close the complete pooled Betula–Ulmus count panel as exact ratios."""
+    total = summary["panel_N"]
+    if total is None:
+        return {"status": "unknown_incomplete_panel", "taxa": None}
+    if total == 0:
+        return {"status": "undefined_zero_panel", "taxa": None}
+    taxa = {}
+    for name in ("Betula", "Ulmus"):
+        count = sum(row["panel_counts"][name] for row in summary["samples"])
+        ratio = Fraction(count, total)
+        taxa[name] = {"numerator": ratio.numerator, "denominator": ratio.denominator}
+    return {"status": "complete", "panel_N": total, "taxa": taxa}
+
+
 def read_contributions(
     repository: Path,
     *,
     include_age_membership: bool = False,
     include_exact_shares: bool = False,
+    include_panel_composition: bool = False,
 ) -> dict[str, Any]:
     """Use the existing native-window audit on the exact public source parts."""
     protocol_raw = (repository / PROTOCOL).read_bytes()
@@ -310,8 +326,12 @@ def read_contributions(
                 else summarize_contributions(native)
             ),
         }
-        if include_exact_shares and not unavailable:
+        if (include_exact_shares or include_panel_composition) and not unavailable:
             entries[name]["exact_shares"] = _exact_shares(entries[name])
+        if include_panel_composition and not unavailable:
+            entries[name]["exact_panel_composition"] = _exact_panel_composition(
+                entries[name]
+            )
         if include_age_membership:
             entries[name]["age_membership"] = summarize_age_membership(native)
     return {
@@ -324,14 +344,26 @@ def read_contributions(
             {
                 "exact_share_scope": "Reduced rational shares of source-reported counts in the selected point-age window; these are sample contributions, not vegetation cover or certain age membership."
             }
-            if include_exact_shares
+            if include_exact_shares or include_panel_composition
+            else {}
+        ),
+        **(
+            {
+                "exact_panel_scope": "Pooled Betula–Ulmus pollen count composition; not vegetation cover or certain age membership."
+            }
+            if include_panel_composition
             else {}
         ),
         "sites": entries,
     }
 
 
-def verify_exact_shares(repository: Path, candidate: dict[str, Any]) -> None:
+def verify_exact_shares(
+    repository: Path,
+    candidate: dict[str, Any],
+    *,
+    require_panel_composition: bool = False,
+) -> None:
     """Recompute the complete exact-share account from its pinned public sources."""
     if not isinstance(candidate, dict):
         raise ValueError("Source-bound exact shares differ")
@@ -339,8 +371,12 @@ def verify_exact_shares(repository: Path, candidate: dict[str, Any]) -> None:
     include_ages = isinstance(sites, dict) and any(
         isinstance(site, dict) and "age_membership" in site for site in sites.values()
     )
+    include_panel = require_panel_composition or "exact_panel_scope" in candidate
     expected = read_contributions(
-        repository, include_age_membership=include_ages, include_exact_shares=True
+        repository,
+        include_age_membership=include_ages,
+        include_exact_shares=True,
+        include_panel_composition=include_panel,
     )
     try:
         if json.dumps(candidate, sort_keys=True, allow_nan=False) != json.dumps(
@@ -677,15 +713,27 @@ def main() -> None:
     group.add_argument("--algal-review", action="store_true")
     group.add_argument("--exact-shares", action="store_true")
     group.add_argument("--verify-exact-shares", type=Path)
+    group.add_argument("--panel-composition", action="store_true")
+    group.add_argument("--verify-panel-composition", type=Path)
     args = parser.parse_args()
-    if args.verify_exact_shares is not None:
-        with args.verify_exact_shares.open("rb") as stream:
+    submitted = args.verify_panel_composition or args.verify_exact_shares
+    if submitted is not None:
+        with submitted.open("rb") as stream:
             raw = stream.read(1_000_001)
         if len(raw) > 1_000_000:
             raise ValueError("Exact-share account exceeds the input limit")
         candidate = json.loads(raw, object_pairs_hook=_unique_json_fields)
-        verify_exact_shares(args.repository, candidate)
-        print(json.dumps({"status": "verified", "scope": "source-bound sample shares"}))
+        verify_exact_shares(
+            args.repository,
+            candidate,
+            require_panel_composition=args.verify_panel_composition is not None,
+        )
+        scope = (
+            "source-bound sample shares and pooled panel composition"
+            if "exact_panel_scope" in candidate
+            else "source-bound sample shares"
+        )
+        print(json.dumps({"status": "verified", "scope": scope}))
         return
     result = (
         read_sedge_review(args.repository)
@@ -696,6 +744,7 @@ def main() -> None:
             args.repository,
             include_age_membership=args.age_membership,
             include_exact_shares=args.exact_shares,
+            include_panel_composition=args.panel_composition,
         )
     )
     print(json.dumps(result, indent=2, allow_nan=False))
