@@ -11,10 +11,14 @@ import hashlib
 import json
 from math import isfinite
 from pathlib import Path
+import subprocess
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.rootsi.cells.decoding import parser
 from bijux_pollenomics.core.filesystem import BoundedInputTree
+from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
+    require_absent_artifact_output,
+)
 
 DATASET_ID = 54001
 SITE_ID = 28872
@@ -277,13 +281,46 @@ def compare_cells(
     }
 
 
+def _repository_root(path: Path) -> Path:
+    """Identify the Git worktree root that owns local report artifacts."""
+    repository = path.resolve(strict=True)
+    result = subprocess.run(
+        ["git", "-C", str(repository), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode or Path(result.stdout.strip()).resolve() != repository:
+        raise ValueError("repository must be the Git worktree root")
+    return repository
+
+
 def main() -> int:
     """Run the CLI to pair retained Bökesjön workbook cells with explicit Neotoma NISP rows."""
     parser_ = argparse.ArgumentParser(description=__doc__)
     parser_.add_argument("--workbook", type=Path, required=True)
     parser_.add_argument("--raw-part", type=Path, required=True)
+    parser_.add_argument("--repository", type=Path, default=Path.cwd())
     parser_.add_argument("--output", type=Path, required=True)
     args = parser_.parse_args()
+    args.output = require_absent_artifact_output(
+        _repository_root(args.repository), args.output
+    )
+    for name in ("cell-correspondence.csv", "report.json", "REPORT.md"):
+        ignored = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(args.repository),
+                "check-ignore",
+                "--no-index",
+                "--quiet",
+                str(args.output / name),
+            ],
+            check=False,
+        )
+        if ignored.returncode:
+            raise ValueError("repository must ignore private output files")
     taxa, workbook_rows = _workbook(args.workbook)
     cells, summary = compare_cells(taxa, workbook_rows, _source_samples(args.raw_part))
     args.output.mkdir(parents=True, exist_ok=False)

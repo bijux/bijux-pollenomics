@@ -44,6 +44,13 @@ from .source_roles.author_snapshot_reader import validated_author_snapshot_reade
 from .source_roles.bokesjon_age_tolerance import HISTORICAL as BOKESJON_AGE_HISTORICAL
 from .source_roles.bokesjon_age_tolerance import SOURCE as BOKESJON_AGE_SOURCE
 from .source_roles.bokesjon_age_tolerance import validated_bokesjon_age_tolerance
+from .source_roles.bokesjon_wrapper_repository import (
+    HISTORICAL as BOKESJON_WRAPPER_HISTORICAL,
+)
+from .source_roles.bokesjon_wrapper_repository import SOURCE as BOKESJON_WRAPPER_SOURCE
+from .source_roles.bokesjon_wrapper_repository import (
+    validated_bokesjon_wrapper_repository,
+)
 from .source_roles.development_executable_reader import (
     is_historical_executable_reader,
     validated_development_executable_reader,
@@ -625,6 +632,13 @@ def validated_current_scientific_source(
         **BOKESJON_AGE_HISTORICAL,
     }:
         return validated_bokesjon_age_tolerance(
+            repository, historical, logical, source_buffer
+        )
+    if name == BOKESJON_WRAPPER_SOURCE and historical == {
+        "path": name,
+        **BOKESJON_WRAPPER_HISTORICAL,
+    }:
+        return validated_bokesjon_wrapper_repository(
             repository, historical, logical, source_buffer
         )
     if name == QUALIFICATION_DISPATCH_READER and historical == {

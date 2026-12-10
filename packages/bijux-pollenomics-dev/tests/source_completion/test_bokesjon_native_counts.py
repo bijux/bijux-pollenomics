@@ -7,15 +7,20 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
+from types import SimpleNamespace
 
 import pytest
 
+from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.source_completion import bokesjon_native_counts as subject
 from bijux_pollenomics_dev.source_completion.bokesjon_native_counts import (
     _source_samples,
     _workbook,
     compare_cells,
 )
+from bijux_pollenomics_dev.source_completion.neotoma import native_correspondence
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 SOURCE = (
@@ -249,6 +254,200 @@ def test_capture_refuses_symlink_and_fifo(tmp_path: Path) -> None:
     os.mkfifo(fifo)
     with pytest.raises(ValueError, match="regular"):
         subject._capture(fifo, "0" * 64, "identity")
+
+
+@pytest.mark.parametrize("destination", ["public", "symlink"])
+def test_private_cli_refuses_public_destination_before_reading_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, destination: str
+) -> None:
+    repo = tmp_path / "repository"
+    artifacts = repo / "artifacts"
+    public = repo / "docs" / "report"
+    artifacts.mkdir(parents=True)
+    public.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    if destination == "public":
+        output = public / "correspondence"
+    else:
+        (artifacts / "link").symlink_to(public, target_is_directory=True)
+        output = artifacts / "link" / "correspondence"
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bokesjon",
+            "--workbook",
+            "synthetic",
+            "--raw-part",
+            "synthetic",
+            "--output",
+            str(output),
+        ],
+    )
+
+    def unexpected(_path: Path) -> object:
+        raise AssertionError("private source parsing must not start")
+
+    monkeypatch.setattr(subject, "_workbook", unexpected)
+    with pytest.raises(ReportRebuildError, match="output"):
+        subject.main()
+    assert not (public / "correspondence").exists()
+
+
+def test_private_cli_keeps_synthetic_canary_in_local_artifact_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repository"
+    (repo / "artifacts").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / ".gitignore").write_text("/artifacts/\n")
+    workbook, samples = _inputs()
+    counts = workbook[0]["counts"]
+    assert isinstance(counts, dict)
+    counts["Pediastrum"] = 8675309
+    workbook.append(
+        {
+            "sample_depth_label": 3.0,
+            "age_label": 30.0,
+            "counts": {"Pediastrum": 1, "Betula": 0},
+        }
+    )
+    samples.append(
+        {
+            "sampleid": 3,
+            "depth": 3.0,
+            "ages": [
+                {
+                    "chronologyid": 38422,
+                    "chronologyname": "LANDCLIM",
+                    "agetype": "Calibrated radiocarbon years BP",
+                    "age": 30.0,
+                    "ageolder": None,
+                    "ageyounger": None,
+                }
+            ],
+            "datum": [
+                {
+                    "variablename": "Pediastrum",
+                    "value": 1,
+                    "units": "NISP",
+                    "element": "pollen",
+                    "elementtype": "pollen",
+                },
+                {
+                    "variablename": "Pediastrum",
+                    "value": 1,
+                    "units": "NISP",
+                    "element": "stomate",
+                    "elementtype": "stomate",
+                },
+            ],
+        }
+    )
+    monkeypatch.setattr(
+        subject, "_workbook", lambda _path: (["Pediastrum", "Betula"], workbook)
+    )
+    monkeypatch.setattr(subject, "_source_samples", lambda _path: samples)
+    output = repo / "artifacts" / "run"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bokesjon",
+            "--repository",
+            str(repo),
+            "--workbook",
+            "synthetic",
+            "--raw-part",
+            "synthetic",
+            "--output",
+            str(output),
+        ],
+    )
+    assert subject.main() == 0
+    assert "8675309" in (output / "cell-correspondence.csv").read_text()
+
+    def publish(*args: object, **_kwargs: object) -> dict[str, object]:
+        producer = args[6]
+        assert callable(producer)
+        producer(SimpleNamespace(directory=tmp_path), repo / "artifacts" / "wrapped")
+        return {}
+
+    monkeypatch.setattr(native_correspondence, "publish", publish)
+    monkeypatch.chdir(tmp_path)
+    native_correspondence.run(
+        repo, tmp_path, native_correspondence.BASE_DESCRIPTOR, output
+    )
+    assert (
+        "8675309"
+        in (repo / "artifacts" / "wrapped" / "cell-correspondence.csv").read_text()
+    )
+
+
+def test_private_cli_refuses_unignored_artifacts_before_reading_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repository"
+    (repo / "artifacts").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    output = repo / "artifacts" / "run"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bokesjon",
+            "--repository",
+            str(repo),
+            "--workbook",
+            "synthetic",
+            "--raw-part",
+            "synthetic",
+            "--output",
+            str(output),
+        ],
+    )
+    monkeypatch.setattr(
+        subject,
+        "_workbook",
+        lambda _path: pytest.fail("private source parsing must not start"),
+    )
+    with pytest.raises(ValueError, match="ignore private output"):
+        subject.main()
+    assert not output.exists()
+
+
+def test_private_cli_rejects_public_subtree_as_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repository"
+    public = repo / "docs" / "report"
+    (public / "artifacts").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    output = public / "artifacts" / "run"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bokesjon",
+            "--repository",
+            str(public),
+            "--workbook",
+            "synthetic",
+            "--raw-part",
+            "synthetic",
+            "--output",
+            str(output),
+        ],
+    )
+    monkeypatch.setattr(
+        subject,
+        "_workbook",
+        lambda _path: pytest.fail("private source parsing must not start"),
+    )
+    with pytest.raises(ValueError, match="repository.*root"):
+        subject.main()
+    assert not output.exists()
 
 
 def test_fractional_depth_and_ambiguous_rows_remain_json_serializable() -> None:

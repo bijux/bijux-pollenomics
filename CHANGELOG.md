@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#913](https://github.com/bijux/bijux-pollenomics/pull/913) — Bökesjön age-label tolerance
 
-Bind source decoding to the checked bytes, compare the inclusive age-label tolerance in decimal form, and require the declared source chronology identity.
+Bind source decoding to the checked bytes, compare the inclusive age-label tolerance in decimal form, require the declared source chronology identity, and keep private correspondence outputs in ignored local artifacts.
 
 ### [#912](https://github.com/bijux/bijux-pollenomics/pull/912) — LandClim paired grid locations
 

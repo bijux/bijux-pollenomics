@@ -25,6 +25,24 @@ CAPTURE_SHA256 = "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce
 LOGICAL = "executions/optimizer-diagnostics/first-party-inputs/" + SOURCE
 
 _REPLACEMENTS = (
+    (
+        b'    for name in ("cell-correspondence.csv", "report.json", "REPORT.md"):\n        ignored = subprocess.run(\n            [\n                "git",\n                "-C",\n                str(args.repository),\n                "check-ignore",\n                "--no-index",\n                "--quiet",\n                str(args.output / name),\n            ],\n            check=False,\n        )\n        if ignored.returncode:\n            raise ValueError("repository must ignore private output files")\n',
+        b"",
+    ),
+    (b"import subprocess\n", b""),
+    (
+        b"from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (\n    require_absent_artifact_output,\n)\n",
+        b"",
+    ),
+    (
+        b'def _repository_root(path: Path) -> Path:\n    """Identify the Git worktree root that owns local report artifacts."""\n    repository = path.resolve(strict=True)\n    result = subprocess.run(\n        ["git", "-C", str(repository), "rev-parse", "--show-toplevel"],\n        capture_output=True,\n        text=True,\n        check=False,\n    )\n    if result.returncode or Path(result.stdout.strip()).resolve() != repository:\n        raise ValueError("repository must be the Git worktree root")\n    return repository\n\n\n',
+        b"",
+    ),
+    (b'    parser_.add_argument("--repository", type=Path, default=Path.cwd())\n', b""),
+    (
+        b"    args.output = require_absent_artifact_output(\n        _repository_root(args.repository), args.output\n    )\n",
+        b"",
+    ),
     (b"from decimal import Decimal\nfrom fractions import Fraction\n", b""),
     (b"from bijux_pollenomics.core.filesystem import BoundedInputTree\n", b""),
     (
@@ -87,7 +105,7 @@ _FIELDS = (
     "st_mtime_ns",
     "st_ctime_ns",
 )
-_MAX_BYTES = 14324
+_MAX_BYTES = 15633
 
 
 def _bounded_current(repository: Path) -> tuple[bytes, os.stat_result]:
@@ -198,4 +216,5 @@ def validated_bokesjon_age_tolerance(
         "decimal_boundary_behavior_equivalent": False,
         "chronology_identity_behavior_equivalent": False,
         "source_substitution_behavior_equivalent": False,
+        "private_output_admission_behavior_equivalent": False,
     }
