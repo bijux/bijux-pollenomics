@@ -31,6 +31,22 @@ instance (localKeys regionalKeys : List Key) (mapping : List Nat) :
   unfold PairingCheckable
   infer_instance
 
+/-- Removing a present index preserves the remaining permutation constructively. -/
+theorem perm_cons_erase_sound (a : Nat) : ∀ (xs : List Nat), a ∈ xs → xs.Perm (a :: xs.erase a)
+  | [], member => by cases member
+  | b :: tail, member => by
+      by_cases equal : b = a
+      · subst b
+        simpa only [List.erase_cons_head] using (List.Perm.refl (a :: tail))
+      · have tailMember : a ∈ tail := by
+          rcases List.mem_cons.mp member with head | rest
+          · exact False.elim (equal head.symm)
+          · exact rest
+        have unequal : ¬ (b == a) := by simpa using equal
+        have moved : (b :: tail).Perm (a :: b :: tail.erase a) :=
+          ((perm_cons_erase_sound a tail tailMember).cons b).trans (List.Perm.swap ..)
+        simpa only [List.erase_cons_tail unequal] using moved
+
 /-- A successful executable permutation check gives a permutation witness. -/
 theorem isPerm_sound : ∀ (left right : List Nat), left.isPerm right = true → left.Perm right
   | [], [], _ => .nil
@@ -39,7 +55,7 @@ theorem isPerm_sound : ∀ (left right : List Nat), left.isPerm right = true →
       have parts : right.contains a = true ∧ left.isPerm (right.erase a) = true := by
         simpa [List.isPerm] using accepted
       have member : a ∈ right := List.contains_iff_mem.mp parts.1
-      exact ((isPerm_sound left _ parts.2).cons a).trans (List.perm_cons_erase member).symm
+      exact ((isPerm_sound left _ parts.2).cons a).trans (perm_cons_erase_sound a right member).symm
 
 /-- Decide the finite decoded-key pairing conditions. -/
 def pairingCheck (localKeys regionalKeys : List Key) (mapping : List Nat) : Bool :=

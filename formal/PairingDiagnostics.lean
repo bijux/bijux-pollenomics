@@ -40,3 +40,7 @@ theorem checkableDiagnostic (localKeys regionalKeys : List Key) (mapping : List 
   exact of_decide_eq_true accepted
 
 #print axioms checkableDiagnostic
+#print axioms Pollenomics.perm_cons_erase_sound
+#print axioms List.mem_cons
+#print axioms List.erase_cons_head
+#print axioms List.erase_cons_tail
