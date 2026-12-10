@@ -71,6 +71,7 @@ jobs:
           python3 check_axioms.py love-equation-axioms.txt Pollenomics.loveEquationCheck_sound
           lake env lean LoveRingGateAudit.lean | tee love-ring-gate-axioms.txt
           python3 check_axioms.py love-ring-gate-axioms.txt Pollenomics.loveRingGateCheck_sound
+          lake env lean LoveConditioningDiagnostics.lean
           lake env lean LoveConditioningAudit.lean | tee love-conditioning-axioms.txt
           python3 check_axioms.py love-conditioning-axioms.txt Pollenomics.conditionedCheck_sound
           lake env lean LoveClampSupportAudit.lean | tee love-clamp-support-axioms.txt

@@ -24,8 +24,9 @@ theorem conditionedCheck_sound (raw clipped : List Int) (total : Int)
 
 /-- The clamp preserves exactly the strictly positive components. -/
 theorem clampCover_support (value : Int) : 0 < clampCover value ↔ 0 < value := by
-  unfold clampCover
-  split <;> omega
+  by_cases positive : 0 < value
+  · simp [clampCover, positive]
+  · simp [clampCover, positive]
 
 /-- Clamping an already-clamped component changes nothing. -/
 theorem clampCover_idempotent (value : Int) : clampCover (clampCover value) = clampCover value := by
