@@ -191,6 +191,14 @@ def test_single_draw_sd_and_callbacks() -> None:
     assert np.isnan(result["sdsim"]).all()
 
 
+def test_multidraw_rejects_overflowing_total_without_consuming_rng() -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    with pytest.raises(ValidationError, match="total must be finite"):
+        multidraw([1e308, 1e308], rng=rng)
+    assert rng.random() == control.random()
+
+
 def test_sampling_reproducibility_and_dimensions() -> None:
     first = rmultinom_reveals(50, [20, 30, 50], rng=42)
     second = rmultinom_reveals(50, [20, 30, 50], rng=42)

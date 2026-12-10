@@ -286,6 +286,8 @@ def LOVEoptim(
     local_params["fallspeed"] = pd.DataFrame({"Taxon": taxa, "fallspeed": fall_speeds})
     k_matrix = calK(radii, local_params).to_numpy(dtype=float)
     local_counts, _, _ = sample_counts(local, "pollenLoc")
+    if local_count_draws is None:
+        _local_draw_total(local_counts)
     generator = rng_from(rng)
     nominal_ppe = ppe_table["ppe"].to_numpy(dtype=float)
 

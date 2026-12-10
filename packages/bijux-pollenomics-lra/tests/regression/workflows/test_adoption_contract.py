@@ -35,13 +35,31 @@ def _config() -> LRAConfig:
     )
 
 
-@pytest.mark.parametrize("method", ["analytical", "optimized"])
-def test_love_refuses_nonfinite_total_of_finite_local_counts(method: str) -> None:
+def test_optimized_love_refuses_nonfinite_total_of_finite_local_counts() -> None:
     local, regional, params, rings = load_love_example()
     local.iloc[:, 1:] = 1e308
-    config = LoveConfig(method, "lake", 300, 12.9, 10, repeats=2, stochastic=False)
+    config = LoveConfig("optimized", "lake", 300, 12.9, 10, repeats=2, stochastic=False)
     with pytest.raises(ValidationError, match="total.*finite"):
         run_love(local, regional, params["ppes"], rings, config)
+
+
+def test_analytical_love_keeps_finite_scaled_results_when_count_sum_overflows() -> None:
+    local, regional, params, rings = load_love_example()
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    local.iloc[:, 1:] = 1.0
+    expected = run_love(local, regional, params["ppes"], rings, config)
+    local.iloc[:, 1:] = 1e308
+    with np.errstate(over="ignore", invalid="ignore"):
+        actual = run_love(local, regional, params["ppes"], rings, config)
+    np.testing.assert_allclose(
+        actual.cover["mean"].to_numpy(),
+        expected.cover["mean"].to_numpy(),
+        rtol=1e-12,
+        atol=1e-12,
+        equal_nan=True,
+    )
 
 
 def test_optimized_love_refuses_nonfinite_total_of_supplied_counts() -> None:
