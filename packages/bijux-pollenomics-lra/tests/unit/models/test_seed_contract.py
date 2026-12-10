@@ -340,7 +340,7 @@ def test_unseeded_optimized_love_captures_rng_with_deterministic_pollen() -> Non
     from bijux_pollenomics_lra.workflows.local import run_love
 
     local, regional, inputs, rings = load_love_example()
-    rings.iloc[0, rings.columns.get_loc("terrestrial")] = 1.0
+    rings.loc[rings.index[0], "terrestrial"] = 1.0
     configuration = LoveConfig(
         "optimized",
         "lake",
@@ -376,7 +376,7 @@ def test_supplied_analytical_draws_do_not_add_unused_entropy() -> None:
     configuration = LoveConfig(
         "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=True
     )
-    kwargs = {
+    kwargs: dict[str, Any] = {
         "regional_cover_draws": np.full((2, n_taxa), 1 / n_taxa),
         "local_ppe_draws": np.ones((2, 10, n_taxa)),
         "local_count_draws": np.ones((2, 10, n_taxa)),
