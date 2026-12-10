@@ -351,3 +351,47 @@ def test_source_byte_profile_requires_native_nonnegative_sizes(
         publication_draws.read_multisite_regional_draw_source(
             root, bin_id="recent", expected_checksums_sha256=_pin(root)
         )
+
+
+@pytest.mark.parametrize(
+    "bounds",
+    [
+        ((2**53 + 1, 2**53 + 2),),
+        ((False, 1.0),),
+        np.array([[2**53 + 1, 2**53 + 2]], dtype=np.int64),
+        [[2**53 + 1, float(2**53 + 2)]],
+    ],
+)
+def test_bounds_identity_refuses_lossy_native_values(bounds: Any) -> None:
+    with pytest.raises(ValueError):
+        engine_api.publication_bin_bounds_sha256(bounds)
+
+
+def test_bounds_identity_preserves_ordinary_binary64_hashes() -> None:
+    from bijux_pollenomics_lra.provenance.identity import sha256_object
+
+    bounds = ((0.1, 100.0), (100.0, 350.25))
+    assert engine_api.publication_bin_bounds_sha256(bounds) == sha256_object(
+        np.asarray(bounds, dtype=np.float64)
+    )
+
+
+def test_reader_refuses_unrepresentable_native_integer_bounds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _ = _bundle(tmp_path)
+    monkeypatch.setattr(
+        publication_draws, "load_engine", lambda **_: SimpleNamespace(api=engine_api)
+    )
+    manifest = root / "run-manifest.json"
+    document = json.loads(manifest.read_text())
+    document["parameters"]["bin_bounds_bp"] = [[2**53 + 1, 2**53 + 2]]
+    document["inputs"]["bin_bounds_bp"] = engine_api.publication_bin_bounds_sha256(
+        ((float(2**53), float(2**53 + 2)),)
+    )
+    manifest.write_text(json.dumps(document, indent=2) + "\n")
+    pin = _repin_member(root, "run-manifest.json")
+    with pytest.raises(LRARefusal, match="BP bounds"):
+        publication_draws.read_multisite_regional_draw_source(
+            root, bin_id="recent", expected_checksums_sha256=pin
+        )
