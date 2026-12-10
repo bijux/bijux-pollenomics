@@ -243,6 +243,27 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages
 
 Add `--owner-resampling` to include the optional sensitivity in the result.
 
+## Sampled point-age ordering
+
+The optional `--sampled-age-depth` account reads all **52** public BÖKE
+owners under the selected LANDCLIM chronology 38422. Treating increasing
+source-native depth as deeper, all 51 adjacent sampled point-age comparisons
+are increasing: none are equal or inverted. Two selected ages are negative
+and remain in the account. A duplicate depth or missing selected age leaves
+ordering unknown; an observed decrease is reported rather than removed.
+The depth unit and orientation are not independently qualified by this check.
+These are comparisons of reported point ages, not an age-depth fit, age
+uncertainty, historical input proof or scientific admission. The pinned public
+Neotoma/European Pollen Database source carries the retained CC BY 4.0 notice
+and additional source notices; no KRAG or private workbook is used. This
+comparison is computed in Python and is not a Lean-certified chronology.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions \
+  --repository . --sampled-age-depth
+```
+
 ## What the basin check shows
 
 Three fresh reconstructions compare modern 1.5 ha, modern 1.6 ha and metadata

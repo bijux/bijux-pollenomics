@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal
 from fractions import Fraction
 import hashlib
 import json
@@ -283,6 +284,7 @@ def read_contributions(
     *,
     sites: tuple[str, ...] = ("BOKE", "KRAG"),
     include_age_membership: bool = False,
+    include_sampled_age_depth: bool = False,
     include_exact_shares: bool = False,
     include_panel_composition: bool = False,
 ) -> dict[str, Any]:
@@ -293,6 +295,8 @@ def read_contributions(
         or any(name not in SOURCES for name in sites)
     ):
         raise ValueError("Select distinct known source sites")
+    if include_sampled_age_depth and sites != ("BOKE",):
+        raise ValueError("Sampled age/depth account requires the BOKE source only")
     protocol_raw = (repository / PROTOCOL).read_bytes()
     if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
         raise ValueError("BOKE/KRAG pilot protocol identity differs")
@@ -320,8 +324,13 @@ def read_contributions(
             chronology_id=chronology,
             window=WINDOW,
         )
+        curve = None
+        if include_sampled_age_depth:
+            from .sampled_age_depth import summarize
+
+            curve = summarize(json.loads(raw, parse_float=Decimal))
         del raw
-        unavailable = include_age_membership and bool(
+        unavailable = (include_age_membership or include_sampled_age_depth) and bool(
             native["unassignable_age_sample_ids"]
         )
         entries[name] = {
@@ -343,6 +352,8 @@ def read_contributions(
             )
         if include_age_membership:
             entries[name]["age_membership"] = summarize_age_membership(native)
+        if curve is not None:
+            entries[name]["sampled_age_depth"] = curve
     return {
         "schema_version": "bokesjon-native-sample-contributions.v1",
         "window_cal_bp_half_open": list(WINDOW),
@@ -719,6 +730,7 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--sedge-review", action="store_true")
     group.add_argument("--age-membership", action="store_true")
+    group.add_argument("--sampled-age-depth", action="store_true")
     group.add_argument("--algal-review", action="store_true")
     group.add_argument("--exact-shares", action="store_true")
     group.add_argument("--verify-exact-shares", type=Path)
@@ -751,7 +763,9 @@ def main() -> None:
         if args.algal_review
         else read_contributions(
             args.repository,
+            sites=("BOKE",) if args.sampled_age_depth else ("BOKE", "KRAG"),
             include_age_membership=args.age_membership,
+            include_sampled_age_depth=args.sampled_age_depth,
             include_exact_shares=args.exact_shares,
             include_panel_composition=args.panel_composition,
         )
