@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#955](https://github.com/bijux/bijux-pollenomics/pull/955) — LOVE inner-ring gate witness
+
+Check the strict analytical LOVE ring gate against represented inputs and serialized status.
+
 ### [#954](https://github.com/bijux/bijux-pollenomics/pull/954) — signed LOVE equation witness
 
 Check the analytical LOVE equation against an exact signed reference.
