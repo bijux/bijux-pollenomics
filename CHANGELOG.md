@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#940](https://github.com/bijux/bijux-pollenomics/pull/940) — Bökesjön owner resampling
+
+Add an opt-in exact finite owner-resampling sensitivity to the source-bound Bökesjön reader.
+
 ### [#939](https://github.com/bijux/bijux-pollenomics/pull/939) — ABB ideal kernel contrast
 
 Bound the retained centered-disk and source-annulus B1 contrast using exact intervals.
