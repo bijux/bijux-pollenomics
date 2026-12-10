@@ -64,6 +64,45 @@ def test_source_style_enclosure_is_consumed(copied_reader: ModuleType) -> None:
     )
 
 
+def test_explicit_historical_source_root_is_authenticated(
+    copied_reader: ModuleType, tmp_path: Path
+) -> None:
+    selected = os.environ.get("BIJUX_ABB_HISTORICAL_SOURCE_ROOT")
+    if selected is None:
+        pytest.skip("Historical source root was not selected")
+    original = Path(selected)
+    result = copied_reader.verify(INPUT_ROOT, historical_source_root=original)
+    assert result["loess_b1_correspondence"]["taxa"] == ["Betula", "Pinus sylvestris"]
+    assert (
+        result["loess_b1_correspondence"]["source_scope"]
+        == "explicit historical source"
+    )
+    damaged = tmp_path / "historical"
+    shutil.copytree(original, damaged)
+    protocol = copied_reader._read_bound("protocol.json", copied_reader.PROTOCOL_SHA)
+    saved = copied_reader._read_bound("result.json", copied_reader.RESULT_SHA)
+    frozen = copied_reader._read_bound(
+        "loess-b1-protocol.json", copied_reader.LOESS_B1_PROTOCOL_SHA
+    )["frozen_files"]
+    for name in frozen:
+        source = damaged / name
+        original_bytes = source.read_bytes()
+        source.write_bytes(original_bytes + b"\n# changed\n")
+        with pytest.raises(
+            ValueError, match="Curve substitution source identity differs"
+        ):
+            copied_reader._loess_b1_correspondence(
+                protocol, saved["rows"], INPUT_ROOT, damaged
+            )
+        with pytest.raises(
+            ValueError, match="Curve substitution source identity differs"
+        ):
+            copied_reader._loess_b1_correspondence(protocol, saved["rows"], damaged)
+        source.write_bytes(original_bytes)
+    with pytest.raises(FileNotFoundError):
+        copied_reader.verify(INPUT_ROOT, historical_source_root=tmp_path / "absent")
+
+
 @pytest.mark.parametrize("mutation", ["wide", "swapped_taxa", "non_nested"])
 def test_rehashed_source_enclosure_mutation_is_refused(
     copied_reader: ModuleType, monkeypatch: pytest.MonkeyPatch, mutation: str

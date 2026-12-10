@@ -329,7 +329,10 @@ def _centered_disk_enclosure(
 
 
 def _loess_b1_correspondence(
-    protocol: dict[str, Any], rows: list[dict[str, Any]], input_root: Path
+    protocol: dict[str, Any],
+    rows: list[dict[str, Any]],
+    input_root: Path,
+    historical_source_root: Path | None = None,
 ) -> dict[str, Any]:
     """Consume the bound same-helper curve substitution and scalar witness."""
     declared = _read_bound("loess-b1-protocol.json", LOESS_B1_PROTOCOL_SHA)
@@ -348,10 +351,13 @@ def _loess_b1_correspondence(
         or not evidence["wrong_ppe_changed"]
     ):
         raise ValueError("Curve substitution lineage or panel differs")
+    frozen_root = (
+        input_root if historical_source_root is None else historical_source_root
+    )
     for name, digest in declared["frozen_files"].items():
-        if hashlib.sha256((input_root / name).read_bytes()).hexdigest() != digest:
+        if hashlib.sha256((frozen_root / name).read_bytes()).hexdigest() != digest:
             raise ValueError("Curve substitution source identity differs")
-    factors = {"loess": [], "direct": []}
+    factors: dict[str, list[float]] = {"loess": [], "direct": []}
     for observed, original in zip(evidence["rows"], rows, strict=True):
         source = float.fromhex(observed["loess_factor_hex"])
         direct = float.fromhex(observed["direct_factor_hex"])
@@ -405,10 +411,23 @@ def _loess_b1_correspondence(
         float(saved[0][name + ".mean"]) for name in declared["taxa"]
     ]:
         raise ValueError("Scalar cover product differs")
-    return {"taxa": declared["taxa"], "predict_calls": 144, "b1": evidence["b1"]}
+    result: dict[str, Any] = {
+        "taxa": declared["taxa"],
+        "predict_calls": 144,
+        "b1": evidence["b1"],
+    }
+    if historical_source_root is not None:
+        result["source_scope"] = "explicit historical source"
+        result["source_scope_limits"] = (
+            "Frozen source bytes only; other reader calculations use current code. "
+            "This does not authenticate historical execution or runtime closure."
+        )
+    return result
 
 
-def verify(input_root: Path) -> dict[str, Any]:
+def verify(
+    input_root: Path, *, historical_source_root: Path | None = None
+) -> dict[str, Any]:
     """Re-read the retained product and compare the two declared kernel channels."""
     protocol = _read_bound("protocol.json", PROTOCOL_SHA)
     saved = _read_bound("result.json", RESULT_SHA)
@@ -546,7 +565,9 @@ def verify(input_root: Path) -> dict[str, Any]:
         "taxa": protocol["taxa"],
         "source_style_quadrature": _source_style_enclosure(protocol, rows),
         "centered_disk_quadrature": _centered_disk_enclosure(protocol, rows),
-        "loess_b1_correspondence": _loess_b1_correspondence(protocol, rows, input_root),
+        "loess_b1_correspondence": _loess_b1_correspondence(
+            protocol, rows, input_root, historical_source_root
+        ),
         "source_percent": _cover(counts, ppes, source_values),
         "disk_percent": _cover(counts, ppes, disk_values),
         "status": "partial; combined support and numerical limitations remain",
@@ -556,8 +577,18 @@ def verify(input_root: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-root", type=Path, required=True)
+    parser.add_argument(
+        "--historical-source-root",
+        type=Path,
+        help="Root containing all original frozen source members; does not replay historical code",
+    )
     args = parser.parse_args()
-    print(json.dumps(verify(args.input_root), sort_keys=True))
+    print(
+        json.dumps(
+            verify(args.input_root, historical_source_root=args.historical_source_root),
+            sort_keys=True,
+        )
+    )
 
 
 if __name__ == "__main__":
