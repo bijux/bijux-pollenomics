@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 import json
 import math
@@ -152,6 +153,31 @@ def _weighted_payload(witness: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _decimal_bound_payload(raw: str, numerator: int, total: int) -> dict[str, int]:
+    """Retain the exact finite decimal token from the product CSV."""
+    if not isinstance(raw, str) or len(raw) > 128:
+        raise ValueError("Invalid reported decimal")
+    try:
+        value = Decimal(raw)
+    except InvalidOperation as error:
+        raise ValueError("Invalid reported decimal") from error
+    exponent = value.as_tuple().exponent
+    if (
+        not value.is_finite()
+        or not isinstance(exponent, int)
+        or not 0 <= value <= 100
+        or abs(exponent) > 128
+    ):
+        raise ValueError("Reported decimal is outside the supported domain")
+    exact = Fraction(value)
+    return {
+        "observed_num": exact.numerator,
+        "observed_den": exact.denominator,
+        "weight_num": numerator,
+        "weight_total": total,
+    }
+
+
 def verify_two_taxon_witness(
     directory: Path,
     manifest_sha256: str,
@@ -161,6 +187,7 @@ def verify_two_taxon_witness(
     certificate: dict[str, Any],
     checker: Path,
     weighted_checker: Path | None = None,
+    decimal_checker: Path | None = None,
 ) -> None:
     """Compare every bound field, then invoke the caller-supplied shadow checker."""
     expected = _derive(directory, manifest_sha256, manifest, request, input_root)
@@ -189,4 +216,31 @@ def verify_two_taxon_witness(
             raise ValueError(
                 "Weighted normalization checker did not accept the witness"
             )
+    if decimal_checker is not None:
+        if weighted_checker is None:
+            raise ValueError("Decimal residual checking requires the weighted checker")
+        with (directory / "numerical/reconstruction.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        if len(rows) != 1:
+            raise ValueError("One reconstruction row is required")
+        for taxon, numerator in zip(
+            expected["taxa"],
+            (expected["check"]["first"], expected["check"]["second"]),
+            strict=True,
+        ):
+            payload = _decimal_bound_payload(
+                rows[0][f"{taxon}.mean"], numerator, expected["check"]["total"]
+            )
+            checked = subprocess.run(
+                [str(decimal_checker)],
+                input=json.dumps(payload).encode(),
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            if (
+                checked.returncode != 0
+                or checked.stdout != b"decimal-residual-accepted\n"
+            ):
+                raise ValueError("Decimal residual checker refused the reported value")
     validate_request(request, input_root=input_root)

@@ -69,6 +69,7 @@ def read_lra_product(
     normalization_source_root: Path | None = None,
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
+    decimal_residual_checker: Path | None = None,
 ) -> VerifiedLRAProduct:
     """Verify all product bytes and identities without importing the optional engine.
 
@@ -144,6 +145,7 @@ def read_lra_product(
                 normalization_source_root,
                 normalization_checker,
                 weighted_normalization_checker,
+                decimal_residual_checker,
             )
         ):
             if (
@@ -151,6 +153,10 @@ def read_lra_product(
                 or normalization_certificate is None
                 or normalization_source_root is None
                 or normalization_checker is None
+                or (
+                    decimal_residual_checker is not None
+                    and weighted_normalization_checker is None
+                )
             ):
                 raise ValueError(
                     "Normalization check requires product identity, source, witness and checker"
@@ -169,6 +175,7 @@ def read_lra_product(
                 _json(certificate_bytes),
                 normalization_checker,
                 weighted_normalization_checker,
+                decimal_residual_checker,
             )
             if (
                 _inventory(directory) != inventory

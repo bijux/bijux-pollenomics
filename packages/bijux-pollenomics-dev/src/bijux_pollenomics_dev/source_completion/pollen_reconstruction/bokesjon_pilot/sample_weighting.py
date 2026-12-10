@@ -274,6 +274,7 @@ def run(
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
     resampling_checker: Path | None = None,
+    decimal_residual_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Reopen four host products using the three retained source owners.
 
@@ -282,6 +283,8 @@ def run(
     """
     if weighted_normalization_checker is not None and normalization_checker is None:
         raise ValueError("Weighted normalization requires the normalization checker")
+    if decimal_residual_checker is not None and weighted_normalization_checker is None:
+        raise ValueError("Decimal residual checking requires the weighted checker")
     if resampling_checker is not None and (
         not owner_resampling or weighted_normalization_checker is None
     ):
@@ -442,6 +445,7 @@ def run(
                 normalization_source_root=repository,
                 normalization_checker=normalization_checker,
                 weighted_normalization_checker=weighted_normalization_checker,
+                decimal_residual_checker=decimal_residual_checker,
             )
             if witness_path.read_bytes() != witness_bytes:
                 raise ValueError("Normalization witness changed during comparison")
@@ -546,6 +550,7 @@ def main() -> None:
     parser.add_argument("--grain-resampling", action="store_true")
     parser.add_argument("--normalization-checker", type=Path)
     parser.add_argument("--weighted-normalization-checker", type=Path)
+    parser.add_argument("--decimal-residual-checker", type=Path)
     parser.add_argument("--resampling-checker", type=Path)
     args = parser.parse_args()
     print(
@@ -557,6 +562,7 @@ def main() -> None:
                 grain_resampling=args.grain_resampling,
                 normalization_checker=args.normalization_checker,
                 weighted_normalization_checker=args.weighted_normalization_checker,
+                decimal_residual_checker=args.decimal_residual_checker,
                 resampling_checker=args.resampling_checker,
             ),
             indent=2,

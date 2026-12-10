@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import csv
 from fractions import Fraction
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from typing import Any
 
@@ -45,6 +47,23 @@ def test_weight_payload_preserves_binary64_factors() -> None:
         "dep_den": 1,
     }
     assert payload["right"]["count"] == 1
+
+
+def test_decimal_bound_payload_preserves_the_csv_decimal_token() -> None:
+    from bijux_pollenomics.analysis.lra.outputs.normalization import (
+        _decimal_bound_payload,
+    )
+
+    assert _decimal_bound_payload("51.947", 9, 11) == {
+        "observed_num": 51947,
+        "observed_den": 1000,
+        "weight_num": 9,
+        "weight_total": 11,
+    }
+    assert _decimal_bound_payload("-0.000", 0, 1)["observed_num"] == 0
+    for invalid in ("NaN", "Infinity", "-0.0001", "100.001", "1e9999", "x"):
+        with pytest.raises(ValueError):
+            _decimal_bound_payload(invalid, 9, 11)
 
 
 def test_bokesjon_reader_checks_source_bound_normalization_witness(
@@ -108,13 +127,72 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
         weighted_checker.chmod(0o755)
     else:
         weighted_checker = Path(weighted_selected)
+    decimal_selected = os.environ.get("BIJUX_LRA_DECIMAL_CHECKER")
+    if decimal_selected is None:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            pytest.fail("Same-job decimal residual checker is required in CI")
+        decimal_checker = tmp_path / "decimal-checker"
+        decimal_checker.write_text(
+            f"#!{sys.executable}\n"
+            "import json, sys\n"
+            "w=json.load(sys.stdin); n=w['observed_num']; d=w['observed_den']\n"
+            "a=w['weight_num']; t=w['weight_total']\n"
+            "ok=d>0 and t>0 and a<=t and 2000*abs(n*t-100*a*d)<=d*t\n"
+            "print('decimal-residual-accepted' if ok else 'rejected')\n"
+            "sys.exit(0 if ok else 1)\n"
+        )
+        decimal_checker.chmod(0o755)
+    else:
+        decimal_checker = Path(decimal_selected)
     output = tmp_path / "comparison"
-    result = sample_weighting.run(
-        root,
-        output,
-        normalization_checker=checker,
-        weighted_normalization_checker=weighted_checker,
-    )
+    captured: list[dict[str, Any]] = []
+    original_run = subprocess.run
+
+    def capture(*args: Any, **kwargs: Any) -> Any:
+        if args and args[0] == [str(decimal_checker)]:
+            captured.append(json.loads(kwargs["input"]))
+        return original_run(*args, **kwargs)
+
+    with monkeypatch.context() as context:
+        context.setattr(subprocess, "run", capture)
+        result = sample_weighting.run(
+            root,
+            output,
+            normalization_checker=checker,
+            weighted_normalization_checker=weighted_checker,
+            decimal_residual_checker=decimal_checker,
+        )
+    assert len(captured) == 8
+    for payload in captured:
+        token = Fraction(payload["observed_num"], payload["observed_den"])
+        for delta in (Fraction(1, 1000), Fraction(-1, 1000)):
+            changed = token + delta
+            bad = {
+                **payload,
+                "observed_num": changed.numerator,
+                "observed_den": changed.denominator,
+            }
+            response = original_run(
+                [str(decimal_checker)],
+                input=json.dumps(bad).encode(),
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            assert (response.returncode, response.stdout) == (1, b"rejected\n")
+    for index in range(0, len(captured), 2):
+        wrong_axis = {
+            **captured[index],
+            "weight_num": captured[index + 1]["weight_num"],
+        }
+        response = original_run(
+            [str(decimal_checker)],
+            input=json.dumps(wrong_axis).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (response.returncode, response.stdout) == (1, b"rejected\n")
     pooled = output / "pooled"
     digest = result["products"][0]["manifest_sha256"]
     witness = prepare_two_taxon_witness(
@@ -137,7 +215,7 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
         ).hexdigest()
     )
     shares = []
-    for product in result["products"]:
+    for product_index, product in enumerate(result["products"]):
         label = product["label"]
         witness_file = output / (
             "normalization-witness.json"
@@ -151,6 +229,26 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
         item = json.loads(witness_file.read_bytes())
         checked = item["check"]
         shares.append(100 * Fraction(checked["first"], checked["total"]))
+        with (output / label / "numerical/reconstruction.csv").open(
+            newline=""
+        ) as stream:
+            reported = list(csv.DictReader(stream))
+        assert len(reported) == 1
+        for axis, (taxon, numerator) in enumerate(
+            zip(item["taxa"], (checked["first"], checked["second"]), strict=True)
+        ):
+            error = abs(
+                Fraction(reported[0][f"{taxon}.mean"])
+                - 100 * Fraction(numerator, checked["total"])
+            )
+            assert error <= Fraction(1, 2000)
+            token = Fraction(reported[0][f"{taxon}.mean"])
+            assert captured[2 * product_index + axis] == {
+                "observed_num": token.numerator,
+                "observed_den": token.denominator,
+                "weight_num": numerator,
+                "weight_total": checked["total"],
+            }
         read_lra_product(
             output / label,
             expected_manifest_sha256=product["manifest_sha256"],
@@ -158,6 +256,7 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
             normalization_source_root=root,
             normalization_checker=checker,
             weighted_normalization_checker=weighted_checker,
+            decimal_residual_checker=decimal_checker,
         )
     equal = sum(shares[1:], Fraction()) / 3
     assert result["pooled_betula_percent"] == float(shares[0])
@@ -216,6 +315,16 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
             normalization_source_root=root,
             normalization_checker=checker,
             weighted_normalization_checker=checker,
+        )
+    with pytest.raises(LRARefusal):
+        read_lra_product(
+            pooled,
+            expected_manifest_sha256=digest,
+            normalization_certificate=path,
+            normalization_source_root=root,
+            normalization_checker=checker,
+            weighted_normalization_checker=weighted_checker,
+            decimal_residual_checker=checker,
         )
     rejecting = tmp_path / "rejecting-checker"
     rejecting.write_text(
