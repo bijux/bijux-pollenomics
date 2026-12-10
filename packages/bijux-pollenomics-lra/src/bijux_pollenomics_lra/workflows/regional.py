@@ -16,6 +16,7 @@ from bijux_pollenomics_lra.models.results import (
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
+    _require_present_taxon_labels,
     fall_speed_bounds,
 )
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
@@ -38,6 +39,8 @@ def run_reveals(
         "snapshot",
     }:
         raise ValidationError("Unknown REVEALS input ownership")
+    if isinstance(pollen, pd.DataFrame):
+        _require_present_taxon_labels(pollen.columns[1:])
     if input_ownership == "snapshot":
         pollen, params, config, ppe_draws, pollen_draws = capture_reveals_inputs(
             pollen, params, config, ppe_draws, pollen_draws

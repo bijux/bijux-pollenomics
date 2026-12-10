@@ -51,7 +51,19 @@ def _love_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFra
     return local, regional, params["ppes"], rings
 
 
-def test_draw_only_love_preserves_numerics_without_placeholder_pollen() -> None:
+def test_draw_only_love_preserves_numerics_without_placeholder_pollen(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.models.validation import frame as original_frame
+    from bijux_pollenomics_lra.workflows import local as local_workflow
+
+    frame_names: list[str] = []
+
+    def track_frame(value: object, name: str) -> pd.DataFrame:
+        frame_names.append(name)
+        return original_frame(value, name)
+
+    monkeypatch.setattr(local_workflow, "frame", track_frame)
     local, regional, params, rings = _love_inputs()
     supported_rings = rings.iloc[8:11].copy(deep=True)
     draws = np.full((2, 10), 0.1)
@@ -105,6 +117,7 @@ def test_draw_only_love_preserves_numerics_without_placeholder_pollen() -> None:
         local_site_id="site-a",
         local_sample_id="sample-a",
     )
+    assert "draw_only_params" in frame_names
     np.testing.assert_array_equal(
         draw_only.samples["cover"], historical.samples["cover"]
     )

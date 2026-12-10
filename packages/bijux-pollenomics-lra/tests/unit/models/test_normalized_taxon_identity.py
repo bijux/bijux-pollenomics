@@ -1,5 +1,8 @@
 """Taxa must remain distinct after the engine converts their labels to strings."""
 
+from decimal import Decimal
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -24,6 +27,120 @@ def _parameters() -> pd.DataFrame:
             "ppe.error": [0.0, 0.0],
         }
     )
+
+
+@pytest.mark.parametrize("missing", [None, np.nan, pd.NA, pd.NaT])
+def test_missing_taxon_identity_is_not_a_string_label(missing: Any) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", missing, "2"])
+    params = _parameters()
+    params.loc[0, "species"] = missing
+    with pytest.raises(ValidationError, match="missing taxon"):
+        sample_counts(pollen)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        normalise_parameters(params)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_reveals(
+            pollen, params, RevealsConfig("lake", 300, stochastic=False, iterations=2)
+        )
+
+
+def test_literal_nan_taxon_label_remains_a_label() -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", "nan", "2"])
+    params = _parameters()
+    params.loc[0, "species"] = "nan"
+    assert sample_counts(pollen)[1] == ["nan", "2"]
+    assert list(normalise_parameters(params).index) == ["nan", "2"]
+
+
+def test_signaling_decimal_nan_taxon_is_refused() -> None:
+    with pytest.raises(ValidationError, match="missing taxon"):
+        normalise_parameters(_parameters(), [Decimal("sNaN"), "2"])
+
+
+@pytest.mark.parametrize("missing", [np.ma.masked, ("oak", None), ("oak", np.nan)])
+def test_masked_or_partially_missing_composite_taxon_is_refused(missing: Any) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", missing, "2"])
+    params = _parameters()
+    params["species"] = pd.Series([missing, "2"], dtype=object)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        sample_counts(pollen)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        normalise_parameters(params)
+
+
+def test_complete_composite_taxon_remains_supported() -> None:
+    taxon = ("oak", "leaf")
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", taxon, "2"])
+    params = _parameters()
+    params["species"] = pd.Series([taxon, "2"], dtype=object)
+    assert sample_counts(pollen)[1] == [str(taxon), "2"]
+    assert list(normalise_parameters(params).index) == [str(taxon), "2"]
+
+
+def test_installed_love_refuses_matching_missing_taxon() -> None:
+    from bijux_pollenomics_lra.api import LoveConfig, run_love
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    local, regional, params, rings = load_love_example()
+    local.columns = [local.columns[0], None, *local.columns[2:]]
+    regional.columns = [regional.columns[0], None, *regional.columns[2:]]
+    params["ppes"].iloc[0, 0] = None
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+@pytest.mark.parametrize("table_name", ["local", "regional"])
+def test_installed_love_refuses_masked_taxon_before_frame_lookup(
+    ownership: str, table_name: str
+) -> None:
+    from bijux_pollenomics_lra.api import LoveConfig, run_love
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    local, regional, params, rings = load_love_example()
+    affected = local if table_name == "local" else regional
+    affected.columns = [affected.columns[0], np.ma.masked, *affected.columns[2:]]
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_love(
+            local, regional, params["ppes"], rings, config, input_ownership=ownership
+        )
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+def test_installed_reveals_refuses_masked_taxon_before_frame_lookup(
+    ownership: str,
+) -> None:
+    pollen = pd.DataFrame([[225, 10, 20]], columns=["age", np.ma.masked, "2"])
+    config = RevealsConfig("lake", 300, stochastic=False, iterations=2)
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_reveals(pollen, _parameters(), config, input_ownership=ownership)
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+@pytest.mark.parametrize("table_name", ["local", "regional"])
+def test_installed_series_refuses_masked_taxon_before_frame_lookup(
+    ownership: str, table_name: str
+) -> None:
+    from bijux_pollenomics_lra.api import LoveConfig, LRAConfig, run_lra_series
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    local, regional, params, rings = load_love_example()
+    affected = local if table_name == "local" else regional
+    affected.columns = [affected.columns[0], np.ma.masked, *affected.columns[2:]]
+    config = LRAConfig(
+        RevealsConfig("lake", 300, stochastic=False, iterations=2),
+        LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False),
+    )
+    with pytest.raises(ValidationError, match="missing taxon"):
+        run_lra_series(
+            local, regional, params["ppes"], rings, config, input_ownership=ownership
+        )
 
 
 def test_love_refuses_distinct_columns_that_normalize_to_one_taxon() -> None:

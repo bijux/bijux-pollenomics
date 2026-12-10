@@ -16,12 +16,13 @@ from bijux_pollenomics_lra.models.configuration import (
 )
 from bijux_pollenomics_lra.models.errors import ConvergenceError, ValidationError
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
-from bijux_pollenomics_lra.models.results import (
-    LoveResult,
+from bijux_pollenomics_lra.models.results import LoveResult
+from bijux_pollenomics_lra.models.validation import (
+    LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE as LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
 from bijux_pollenomics_lra.models.validation import (
-    LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
+    _require_present_taxon_labels,
     frame,
     sample_counts,
 )
@@ -49,6 +50,7 @@ from bijux_pollenomics_lra.workflows.love_input_capture import capture_love_inpu
 from bijux_pollenomics_lra.workflows.love_preparation import (
     _prepare_love_params as _prepare_love_params,
 )
+from bijux_pollenomics_lra.workflows.love_preparation import _validate_draw_only_inputs
 from bijux_pollenomics_lra.workflows.love_preparation import (
     love_compatibility_mode as love_compatibility_mode,
 )
@@ -76,6 +78,9 @@ def run_love(
         "snapshot",
     }:
         raise ValidationError("Unknown LOVE input ownership")
+    for pollen in (local_pollen, regional_pollen):
+        if isinstance(pollen, pd.DataFrame):
+            _require_present_taxon_labels(pollen.columns[1:])
     if input_ownership == "snapshot":
         if any(
             value is not None and type(value) is not str
@@ -125,36 +130,17 @@ def run_love(
             raise ValidationError(
                 "Local and regional pollen taxa must agree exactly in name and order"
             )
-    if _draw_source is not None and (
-        regional_table is not None
-        or not isinstance(config, RegionalDrawLoveConfig)
-        or not isinstance(_local_site_id, str)
-        or not _local_site_id.strip()
-        or not isinstance(_local_sample_id, str)
-        or not _local_sample_id.strip()
-        or config.method != "analytical"
-        or config.distance_weighting != "gpm neutral"
-        or config.fall_speed_profile != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE
-        or tuple(taxa) != _draw_source.taxon_ids
-        or regional_cover_draws is not _draw_source.values
-    ):
-        raise ValidationError(
-            "Draw-only LOVE requires the named analytical profile and exact taxon axis",
-            reason_code="invalid_draw_only_love",
-        )
-    if _draw_source is not None:
-        ordered_params = frame(params, "draw_only_params")
-        first = str(ordered_params.columns[0]).strip().lower()
-        names = (
-            ordered_params.index
-            if first in {"fallspeed", "ppe", "ppe.error"}
-            else ordered_params.iloc[:, 0]
-        )
-        if tuple(map(str, names)) != _draw_source.taxon_ids:
-            raise ValidationError(
-                "Draw-only PPE rows must match source taxon order exactly",
-                reason_code="draw_only_ppe_axis_mismatch",
-            )
+    _validate_draw_only_inputs(
+        _draw_source,
+        regional_table,
+        params,
+        config,
+        _local_site_id,
+        _local_sample_id,
+        taxa,
+        regional_cover_draws,
+        frame,
+    )
     if regional_cover_draws is not None:
         draws = _float_array(regional_cover_draws, "regional_cover_draws")
         if draws.shape != (config.repeats, len(taxa)):

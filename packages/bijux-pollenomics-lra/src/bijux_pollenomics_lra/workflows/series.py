@@ -19,6 +19,7 @@ from bijux_pollenomics_lra.models.results import (
     LRASeriesResult,
 )
 from bijux_pollenomics_lra.models.validation import (
+    _require_present_taxon_labels,
     _taxon_labels,
     frame,
 )
@@ -105,6 +106,9 @@ def run_lra_series(
         "snapshot",
     }:
         raise ValidationError("Unknown LRA series input ownership")
+    for pollen in (local_pollen, regional_pollen):
+        if isinstance(pollen, pd.DataFrame):
+            _require_present_taxon_labels(pollen.columns[1:])
     if input_ownership == "snapshot":
         local_pollen, regional_pollen, params, rings, config, replay_candidates = (
             capture_paired_inputs(

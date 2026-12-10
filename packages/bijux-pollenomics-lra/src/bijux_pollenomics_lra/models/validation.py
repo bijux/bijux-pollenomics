@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -283,9 +283,29 @@ def frame(value: Any, name: str) -> pd.DataFrame:
     return value.copy(deep=True)
 
 
+def _require_present_taxon_labels(values: Iterable[object]) -> None:
+    """Refuse missing identifiers before string normalization invents labels."""
+    pending = list(values)
+    visited: set[int] = set()
+    while pending:
+        value = pending.pop()
+        if isinstance(value, tuple):
+            if id(value) not in visited:
+                visited.add(id(value))
+                pending.extend(value)
+        elif (
+            np.ma.is_masked(value)
+            or (type(value) is Decimal and value.is_nan())
+            or (pd.api.types.is_scalar(value) and bool(pd.isna(cast(Any, value))))
+        ):
+            raise ValidationError("Pollen contains a missing taxon identity")
+
+
 def _taxon_labels(values: Iterable[object]) -> list[str]:
     """Keep string-normalized taxon identities one-to-one and ordered."""
-    labels = list(map(str, values))
+    source = list(values)
+    _require_present_taxon_labels(source)
+    labels = list(map(str, source))
     if len(labels) != len(set(labels)):
         raise ValidationError("Pollen taxon labels collide after string normalization")
     return labels
@@ -315,6 +335,7 @@ def normalise_parameters(
     non_taxon_columns = required | {"lower", "upper", "weights"}
     if first not in non_taxon_columns:
         table = table.set_index(first)
+    _require_present_taxon_labels(table.index)
     table.index = table.index.map(str)
     if table.index.has_duplicates:
         raise ValidationError("params contains duplicate taxon names")
@@ -440,6 +461,7 @@ def sample_counts(
     Returns ``(counts, taxa, sample_coordinate)``.
     """
     if isinstance(frame_or_vector, pd.DataFrame):
+        _require_present_taxon_labels(frame_or_vector.columns[1:])
         table = frame(frame_or_vector, name)
         if len(table) != 1 or len(table.columns) < 2:
             raise ValidationError(
