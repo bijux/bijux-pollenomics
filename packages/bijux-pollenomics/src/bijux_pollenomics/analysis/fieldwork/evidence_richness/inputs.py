@@ -10,6 +10,10 @@ from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
     ContextOccurrenceSupport,
 )
+from bijux_pollenomics.collection.sources.neotoma.client import _unique_json_members
+from bijux_pollenomics.collection.sources.neotoma.flat_site_precision import (
+    check_flat_site_identity_tokens,
+)
 from bijux_pollenomics.collection.spatial.country_classification.validation import (
     coordinate_refusal_reason,
 )
@@ -306,7 +310,9 @@ def _load_sweden_neotoma_position_notes(context_root: Path) -> dict[str, str]:
     path = context_root / "neotoma" / "raw" / "neotoma_pollen_sites.json"
     if not path.exists():
         return {}
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    content = path.read_text(encoding="utf-8")
+    payload = json.loads(content, object_pairs_hook=_unique_json_members)
+    check_flat_site_identity_tokens(content, payload)
     rows = payload.get("rows", [])
     if not isinstance(rows, list):
         return {}

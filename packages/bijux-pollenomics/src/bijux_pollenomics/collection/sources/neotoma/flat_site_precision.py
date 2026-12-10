@@ -1,5 +1,6 @@
 """Refuse changed owner IDs in flat Neotoma site inventories."""
 
+from collections.abc import Callable
 from decimal import Decimal, InvalidOperation
 import json
 import math
@@ -8,6 +9,12 @@ from typing import Any
 
 class _FloatToken(str):
     """Preserve a JSON floating-point token before conversion."""
+
+
+def _site_ids(payload: object) -> list[object]:
+    if not isinstance(payload, dict) or not isinstance(payload.get("rows"), list):
+        return []
+    return [row.get("siteid") for row in payload["rows"] if isinstance(row, dict)]
 
 
 def _identity_values(payload: object) -> list[object]:
@@ -60,11 +67,22 @@ def _check(value: object) -> None:
         ) from error
 
 
-def check_flat_site_tokens(content: str, parsed: object) -> None:
-    """Check owner IDs on flat rows consumed by the site materializer."""
-    if any(isinstance(value, float) for value in _identity_values(parsed)):
+def _check_tokens(
+    content: str, parsed: object, select: Callable[[object], list[object]]
+) -> None:
+    if any(isinstance(value, float) for value in select(parsed)):
         tokens: Any = json.loads(
             content, parse_float=_FloatToken, parse_constant=_FloatToken
         )
-        for value in _identity_values(tokens):
+        for value in select(tokens):
             _check(value)
+
+
+def check_flat_site_identity_tokens(content: str, parsed: object) -> None:
+    """Check site IDs when only the flat site identity is consumed."""
+    _check_tokens(content, parsed, _site_ids)
+
+
+def check_flat_site_tokens(content: str, parsed: object) -> None:
+    """Check owner IDs on flat rows consumed by the site materializer."""
+    _check_tokens(content, parsed, _identity_values)
