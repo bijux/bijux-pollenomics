@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#942](https://github.com/bijux/bijux-pollenomics/pull/942) — LRA series pairing shadow check
 
-Add a CI-scoped Lean check for decoded series pairing and exercise the existing consumer.
+Add a CI-scoped Lean check for decoded series pairing and exercise the existing consumer. Classify formal sources for the selected scientific replay.
 
 ### [#941](https://github.com/bijux/bijux-pollenomics/pull/941) — PPE covariance admission
 
