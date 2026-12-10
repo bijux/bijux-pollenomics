@@ -12,6 +12,16 @@ class AxiomAuditTest(unittest.TestCase):
             "'Pollenomics.pairingCheck_sound' depends on axioms: [propext, Quot.sound]"
         )
 
+    def test_count_theorem_is_checked_with_same_allowlist(self) -> None:
+        name = "Pollenomics.countCheck_sound"
+        check(f"'{name}' does not depend on any axioms", name)
+        with self.assertRaises(ValueError):
+            check(f"'{name}' depends on axioms: [sorryAx]", name)
+        with self.assertRaises(ValueError):
+            check(
+                "'Pollenomics.pairingCheck_sound' does not depend on any axioms", name
+            )
+
     def test_rejects_unapproved_missing_or_ambiguous_output(self) -> None:
         for output in (
             "'Pollenomics.pairingCheck_sound' depends on axioms: [sorryAx]",
