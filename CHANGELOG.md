@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#961](https://github.com/bijux/bijux-pollenomics/pull/961) — LOVE regional correction witness
+
+Check represented analytical LOVE regional denominators and corrections.
+
 ### [#960](https://github.com/bijux/bijux-pollenomics/pull/960) — optimized LOVE retained reference
 
 Compare fixed-candidate LOVE optimizer output with retained source references.
