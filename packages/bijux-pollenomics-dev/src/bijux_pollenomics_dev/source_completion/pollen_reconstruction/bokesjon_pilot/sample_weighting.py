@@ -232,6 +232,16 @@ def _owner_resampling(
         sum((values[draw] * weight for draw, weight in multipliers.items()), Fraction())
         / 27
     )
+    population_variance = (
+        sum(
+            (
+                (values[draw] - expected) ** 2 * weight
+                for draw, weight in multipliers.items()
+            ),
+            Fraction(),
+        )
+        / 27
+    )
     if resampling_checker is not None:
         if weighted_checker is None:
             raise ValueError("Resampling account requires the weighted checker")
@@ -247,19 +257,23 @@ def _owner_resampling(
         )
     generator = np.random.default_rng(19)
     sampled = generator.integers(0, 3, size=(256, 3))
-    sampled_mean = sum(
-        (values[tuple(sorted(map(int, row)))] for row in sampled), Fraction()
-    ) / len(sampled)
+    sampled_values = [values[tuple(sorted(map(int, row)))] for row in sampled]
+    sampled_mean = sum(sampled_values, Fraction()) / len(sampled)
+    sampled_variance = sum(
+        ((value - sampled_mean) ** 2 for value in sampled_values), Fraction()
+    ) / (len(sampled_values) - 1)
     return {
         "ordered_draws": 27,
         "outcomes": outcomes,
         "expected_betula_percent": str(expected),
+        "population_variance_betula_percent_squared": str(population_variance),
         "seeded_sample": {
             "seed": 19,
             "draws": len(sampled),
             "generator": type(generator.bit_generator).__name__,
             "numpy_version": np.__version__,
             "mean_betula_percent": str(sampled_mean),
+            "sample_variance_betula_percent_squared": str(sampled_variance),
         },
         "scope": "Declared uniform resampling of three same-core sample owners with replacement, with fixed parameters and point-age selection. Not independent sites, pollen-grain multinomial resampling, a multisite bootstrap, chronology uncertainty, or empirical validation.",
     }
