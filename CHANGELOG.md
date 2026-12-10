@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#983](https://github.com/bijux/bijux-pollenomics/pull/983) — Neotoma flat count integrity
+
+Refuse lossy numeric counts before flat inventory map and review projection.
+
 ### [#982](https://github.com/bijux/bijux-pollenomics/pull/982) — joint-site covariance precision
 
 Preserve bounded exact covariance of represented joint-site draws and report fallback status.

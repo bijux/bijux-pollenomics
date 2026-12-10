@@ -54,6 +54,7 @@ from .client import (
 )
 from .context_points import normalize_neotoma_rows
 from .country import classify_neotoma_site_country
+from .flat_count_precision import check_flat_count_tokens
 from .flat_site_precision import check_flat_site_tokens
 from .publication.collection import CollectionTreeWriter
 from .publication.ownership import publish_owned_source_tree
@@ -397,6 +398,7 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
     content = raw_path.read_text(encoding="utf-8")
     payload = json.loads(content, object_pairs_hook=_unique_json_members)
     check_flat_site_tokens(content, payload)
+    check_flat_count_tokens(content, payload)
     raw_rows = payload.get("rows", [])
     if not isinstance(raw_rows, list):
         raise ValueError(f"Neotoma raw inventory must contain a row list: {raw_path}")

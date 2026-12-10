@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from bijux_pollenomics.core.text import clean_optional_text
 
 from ..chronology import AgeRangeAggregate, merge_age_ranges
@@ -17,6 +19,12 @@ COUNT_AVAILABILITY_SCHEMA = "neotoma-site-count-availability.v1"
 
 def validate_neotoma_count_availability(row: dict[str, object]) -> None:
     """Refuse unknown or unversioned explicit count unavailability."""
+    for field in ("dataset_count", "sample_count", "chronology_count", "taxon_count"):
+        value = row.get(field)
+        if isinstance(value, float) and (
+            not math.isfinite(value) or not value.is_integer()
+        ):
+            raise ValueError(f"Neotoma {field} must be an exact integer count")
     keys = ("sample_count", "analysis_unit_count", "taxon_count")
     if (
         "count_availability_schema" in row
