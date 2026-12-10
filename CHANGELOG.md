@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#926](https://github.com/bijux/bijux-pollenomics/pull/926) — native pollen contribution shares
+
+Add an opt-in exact share account and source-bound verifier to the Bökesjön and Krageholm contribution reader.
+
 ### [#925](https://github.com/bijux/bijux-pollenomics/pull/925) — conditioned LOVE covariance precision
 
 Compute bounded exact covariance for stored conditioned draws and mark uncertified nonzero fallback values unresolved.
