@@ -1,6 +1,7 @@
 """Source sample shares keep native and selected-panel denominators distinct."""
 
 from copy import deepcopy
+from fractions import Fraction
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions import (
     SOURCES,
+    _exact_shares,
     _pinned_bytes,
     read_contributions,
     summarize_age_membership,
@@ -89,6 +91,9 @@ def test_missing_panel_is_not_zero_or_admitted_to_pooled_panel() -> None:
     assert result["samples"][1]["panel_N"] is None
     assert all(row["panel_share"] is None for row in result["samples"])
     assert result["samples"][1]["panel_counts"]["Ulmus"] is None
+    shares = _exact_shares(result)
+    assert all(row["panel_share"] is None for row in shares)
+    assert shares[0]["pollen_share"] == {"numerator": 1, "denominator": 3}
 
 
 @pytest.mark.parametrize("mutation", ["duplicate", "unknown_age", "total"])
@@ -150,6 +155,86 @@ def test_actual_public_source_reader_preserves_native_denominators() -> None:
     ] == [552421]
     assert all(row["age_bounds_status"] == "not_reported" for row in boke["samples"])
     assert all(row["age_bounds_status"] == "crosses_window" for row in krag["samples"])
+
+
+def test_actual_public_source_exact_shares_are_bound_and_verified() -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
+    )
+
+    repository = _public_repository()
+    result = read_contributions(repository, include_exact_shares=True)
+    boke, krag = result["sites"]["BOKE"], result["sites"]["KRAG"]
+    assert boke["exact_shares"][0]["sample_id"] == 552419
+    assert krag["exact_shares"][0]["sample_id"] == 233252
+    for site in (boke, krag):
+        for row, exact in zip(site["samples"], site["exact_shares"], strict=True):
+            assert exact["sample_id"] == row["sample_id"]
+            assert Fraction(**exact["pollen_share"]) == Fraction(
+                row["pollen_N"], site["full_pollen_N"]
+            )
+            assert Fraction(**exact["panel_share"]) == Fraction(
+                row["panel_N"], site["panel_N"]
+            )
+        assert sum(Fraction(**row["pollen_share"]) for row in site["exact_shares"]) == 1
+        assert sum(Fraction(**row["panel_share"]) for row in site["exact_shares"]) == 1
+    legacy = deepcopy(result)
+    del legacy["exact_share_scope"]
+    for site in legacy["sites"].values():
+        del site["exact_shares"]
+    assert legacy == read_contributions(repository)
+    sample_contributions.verify_exact_shares(repository, result)
+    for mutation in ("numerator", "denominator", "owner", "source"):
+        tampered = deepcopy(result)
+        boke_tampered = tampered["sites"]["BOKE"]
+        if mutation in {"numerator", "denominator"}:
+            boke_tampered["exact_shares"][0]["pollen_share"][mutation] += 1
+        elif mutation == "owner":
+            boke_tampered["exact_shares"][0]["sample_id"] += 1
+        else:
+            boke_tampered["sha256"] = "0" * 64
+        with pytest.raises(ValueError, match="exact shares differ"):
+            sample_contributions.verify_exact_shares(repository, tampered)
+
+
+def test_exact_share_verifier_refuses_a_changed_source_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
+    )
+
+    repository = _public_repository()
+    result = read_contributions(repository, include_exact_shares=True)
+    name, size, _, dataset, unit, chronology = SOURCES["BOKE"]
+    monkeypatch.setitem(
+        SOURCES, "BOKE", (name, size, "0" * 64, dataset, unit, chronology)
+    )
+    with pytest.raises(ValueError, match="Source identity differs"):
+        sample_contributions.verify_exact_shares(repository, result)
+
+
+def test_cli_verifier_refuses_duplicate_nested_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
+    )
+
+    candidate = tmp_path / "ambiguous.json"
+    candidate.write_text('{"sites":{"BOKE":{"sample_id":1,"sample_id":2}}}')
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "shares",
+            "--repository",
+            str(tmp_path),
+            "--verify-exact-shares",
+            str(candidate),
+        ],
+    )
+    with pytest.raises(ValueError, match="Duplicate.*field"):
+        sample_contributions.main()
 
 
 def test_actual_public_reader_refuses_wrong_source_identity(
