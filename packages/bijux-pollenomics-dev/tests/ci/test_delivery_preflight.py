@@ -599,3 +599,153 @@ def test_combined_products_and_changed_developer_tests_use_candidate_trees(
     ]
     assert run.call_args.kwargs["cwd"] == candidate
     assert run.call_args.kwargs["check"] is True
+
+
+def test_workflow_projection_skips_unrelated_changes(tmp_path: Path) -> None:
+    """Do not fetch standards when no workflow changed."""
+    with patch("bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run") as run:
+        delivery_preflight.verify_changed_workflows(tmp_path, ["README.md"])
+    run.assert_not_called()
+
+
+def test_workflow_projection_requires_full_source_pin(tmp_path: Path) -> None:
+    """A malformed standards pin cannot select an incidental checkout."""
+    pin = tmp_path / ".github/standards/bijux-std.sha"
+    pin.parent.mkdir(parents=True)
+    pin.write_text("abc123\n")
+    with pytest.raises(ValueError, match="full.*SHA"):
+        delivery_preflight.verify_changed_workflows(
+            tmp_path, [".github/workflows/a.yml"]
+        )
+
+
+def test_workflow_projection_fetches_official_pinned_source_and_checks_candidate(
+    tmp_path: Path,
+) -> None:
+    """Use the source's own projection verifier with the exact product pin."""
+    pin = tmp_path / ".github/standards/bijux-std.sha"
+    pin.parent.mkdir(parents=True)
+    sha = "a" * 40
+    pin.write_text(sha + "\n")
+    with patch("bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run") as run:
+        delivery_preflight.verify_changed_workflows(
+            tmp_path, [".github/workflows/a.yml"]
+        )
+    commands = [call.args[0] for call in run.call_args_list]
+    assert any(
+        "https://github.com/bijux/bijux-std.git" in command for command in commands
+    )
+    assert any("fetch" in command and sha in command for command in commands)
+    verifier = next(command for command in commands if "--source-sha" in command)
+    assert verifier[-1] == sha
+    assert verifier[verifier.index("--target") + 1] == str(tmp_path)
+    assert verifier[verifier.index("--repo") + 1] == "bijux-pollenomics"
+    assert all(call.kwargs["check"] is True for call in run.call_args_list)
+
+
+def test_workflow_projection_failure_is_not_suppressed(tmp_path: Path) -> None:
+    """A projection refusal must prevent a successful preflight."""
+    import subprocess
+
+    pin = tmp_path / ".github/standards/bijux-std.sha"
+    pin.parent.mkdir(parents=True)
+    pin.write_text("a" * 40 + "\n")
+    with (
+        patch(
+            "bijux_pollenomics_dev.ci.delivery_preflight.subprocess.run",
+            side_effect=subprocess.CalledProcessError(1, "projection"),
+        ),
+        pytest.raises(RuntimeError, match="workflow.*projection"),
+    ):
+        delivery_preflight.verify_changed_workflows(
+            tmp_path, [".github/workflows/a.yml"]
+        )
+
+
+def test_main_cannot_skip_changed_workflow_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The command invokes the projection gate for its actual change set."""
+    import subprocess
+    import sys
+
+    monkeypatch.setattr(sys, "argv", ["preflight", "--repository", str(tmp_path)])
+    monkeypatch.setattr(delivery_preflight, "_git", lambda *_args: str(tmp_path))
+    monkeypatch.setattr(
+        delivery_preflight, "_changes", lambda *_args: [".github/workflows/a.yml"]
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *_a, **_kw: None)
+
+    def refuse(repository: Path, changes: list[str]) -> None:
+        assert repository == tmp_path
+        assert changes == [".github/workflows/a.yml"]
+        raise RuntimeError("projection refusal")
+
+    monkeypatch.setattr(delivery_preflight, "verify_changed_workflows", refuse)
+    with pytest.raises(RuntimeError, match="projection refusal"):
+        delivery_preflight.main()
+
+
+@pytest.mark.parametrize("committed", [False, True])
+@pytest.mark.parametrize("direction", ["out", "in", "delete"])
+def test_workflow_rename_and_deletion_keep_workflow_path(
+    tmp_path: Path, direction: str, committed: bool
+) -> None:
+    """Real staged renames and deletions must still trigger workflow checks."""
+    import subprocess
+
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    workflow = ".github/workflows/a.yml"
+    archive = "archive/a.yml"
+    initial = archive if direction == "in" else workflow
+    original = tmp_path / initial
+    original.parent.mkdir(parents=True)
+    original.write_text("name: example\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", initial], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(tmp_path),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "--quiet",
+            "-m",
+            "initial",
+        ],
+        check=True,
+    )
+    base = subprocess.check_output(
+        ["git", "-C", str(tmp_path), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if direction == "delete":
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "rm", "--quiet", initial], check=True
+        )
+    else:
+        destination = workflow if direction == "in" else archive
+        (tmp_path / destination).parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "mv", initial, destination], check=True
+        )
+    if committed:
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(tmp_path),
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "--quiet",
+                "-m",
+                "change",
+            ],
+            check=True,
+        )
+    assert workflow in delivery_preflight._changes(tmp_path, base)
