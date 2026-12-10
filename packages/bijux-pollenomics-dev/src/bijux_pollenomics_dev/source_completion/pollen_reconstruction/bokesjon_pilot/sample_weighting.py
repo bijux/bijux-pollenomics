@@ -290,6 +290,7 @@ def run(
     owner_resampling: bool = False,
     grain_resampling: bool = False,
     three_taxon_panel: bool = False,
+    three_taxon_checker: Path | None = None,
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
     resampling_checker: Path | None = None,
@@ -300,6 +301,8 @@ def run(
     An optional caller-supplied checker adds a bound witness; its binary and
     execution are not authenticated by this consumer.
     """
+    if three_taxon_checker is not None and not three_taxon_panel:
+        raise ValueError("Three-taxon checking requires the three-taxon panel")
     if weighted_normalization_checker is not None and normalization_checker is None:
         raise ValueError("Weighted normalization requires the normalization checker")
     if decimal_residual_checker is not None and weighted_normalization_checker is None:
@@ -548,8 +551,16 @@ def run(
     if three_taxon_panel:
         assert full_base is not None
         panel_before = ancient_three_taxon.native_panel(repository)
+        panel_kwargs = (
+            {} if three_taxon_checker is None else {"checker": three_taxon_checker}
+        )
         panel = ancient_three_taxon.compute(
-            repository, output / "three-taxon", full_base, samples, panel_before
+            repository,
+            output / "three-taxon",
+            full_base,
+            samples,
+            panel_before,
+            **panel_kwargs,
         )
         if (
             abs(
@@ -604,6 +615,7 @@ def main() -> None:
     parser.add_argument("--owner-resampling", action="store_true")
     parser.add_argument("--grain-resampling", action="store_true")
     parser.add_argument("--three-taxon-panel", action="store_true")
+    parser.add_argument("--three-taxon-checker", type=Path)
     parser.add_argument("--normalization-checker", type=Path)
     parser.add_argument("--weighted-normalization-checker", type=Path)
     parser.add_argument("--decimal-residual-checker", type=Path)
@@ -617,6 +629,7 @@ def main() -> None:
                 owner_resampling=args.owner_resampling,
                 grain_resampling=args.grain_resampling,
                 three_taxon_panel=args.three_taxon_panel,
+                three_taxon_checker=args.three_taxon_checker,
                 normalization_checker=args.normalization_checker,
                 weighted_normalization_checker=args.weighted_normalization_checker,
                 decimal_residual_checker=args.decimal_residual_checker,
