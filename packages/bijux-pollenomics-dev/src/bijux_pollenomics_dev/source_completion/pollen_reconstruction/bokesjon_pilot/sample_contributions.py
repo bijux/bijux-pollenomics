@@ -351,6 +351,16 @@ def verify_exact_shares(repository: Path, candidate: dict[str, Any]) -> None:
         raise ValueError("Source-bound exact shares differ") from error
 
 
+def _unique_json_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous objects at every level of a submitted account."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON field in exact-share account")
+        result[key] = value
+    return result
+
+
 def summarize_algal_observations(
     samples: list[dict[str, Any]], selected_ids: list[int]
 ) -> dict[str, Any]:
@@ -673,7 +683,7 @@ def main() -> None:
             raw = stream.read(1_000_001)
         if len(raw) > 1_000_000:
             raise ValueError("Exact-share account exceeds the input limit")
-        candidate = json.loads(raw)
+        candidate = json.loads(raw, object_pairs_hook=_unique_json_fields)
         verify_exact_shares(args.repository, candidate)
         print(json.dumps({"status": "verified", "scope": "source-bound sample shares"}))
         return

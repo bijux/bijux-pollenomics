@@ -214,6 +214,29 @@ def test_exact_share_verifier_refuses_a_changed_source_identity(
         sample_contributions.verify_exact_shares(repository, result)
 
 
+def test_cli_verifier_refuses_duplicate_nested_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
+    )
+
+    candidate = tmp_path / "ambiguous.json"
+    candidate.write_text('{"sites":{"BOKE":{"sample_id":1,"sample_id":2}}}')
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "shares",
+            "--repository",
+            str(tmp_path),
+            "--verify-exact-shares",
+            str(candidate),
+        ],
+    )
+    with pytest.raises(ValueError, match="Duplicate.*field"):
+        sample_contributions.main()
+
+
 def test_actual_public_reader_refuses_wrong_source_identity(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
