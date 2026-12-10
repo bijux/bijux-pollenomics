@@ -154,6 +154,17 @@ def test_love_refuses_excessive_exact_radius_precision() -> None:
         run_love(local, regional, params["ppes"], rings, config)
 
 
+def test_love_refuses_non_ascii_radius_as_validation_error() -> None:
+    local, regional, params, rings = load_love_example()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iat[0, list(rings.columns).index("inner")] = b"\xff"
+    config = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False
+    )
+    with pytest.raises(ValidationError, match="radii"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
 def test_love_refuses_extended_precision_overlap_when_supported() -> None:
     if np.finfo(np.longdouble).eps >= np.finfo(np.float64).eps:
         pytest.skip("extended floating point has no additional precision")

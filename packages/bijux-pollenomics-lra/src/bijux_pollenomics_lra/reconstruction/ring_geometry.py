@@ -14,6 +14,8 @@ from bijux_pollenomics_lra.models.validation import _snapshot_scalar_arrays
 
 def _exact_radius(value: object) -> Fraction:
     """Read supported radius scalars exactly, with bounded rational size."""
+    if isinstance(value, (bool, np.bool_)):
+        raise ValidationError("Ring radii must contain numbers, excluding booleans")
     if type(value) is Fraction:
         result = value
     elif type(value) is int:
@@ -28,10 +30,13 @@ def _exact_radius(value: object) -> Fraction:
     elif isinstance(value, np.integer) and type(value) is value.dtype.type:
         result = Fraction(int(value))
     elif type(value) in (Decimal, str, bytes, np.str_, np.bytes_):
-        if isinstance(value, bytes):
-            value = value.decode("ascii")
-        if isinstance(value, str) and len(value) > 4096:
+        if isinstance(value, (str, bytes)) and len(value) > 4096:
             raise ValidationError("Ring radius exact precision exceeds its limit")
+        try:
+            if isinstance(value, bytes):
+                value = value.decode("ascii")
+        except UnicodeDecodeError as error:
+            raise ValidationError("Ring radii must be finite") from error
         try:
             if isinstance(value, Decimal):
                 number = value
