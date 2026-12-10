@@ -22,6 +22,7 @@ from bijux_pollenomics_lra.models.results import (
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
+    _require_present_taxon_labels,
     frame,
     sample_counts,
 )
@@ -76,6 +77,9 @@ def run_love(
         "snapshot",
     }:
         raise ValidationError("Unknown LOVE input ownership")
+    for pollen in (local_pollen, regional_pollen):
+        if isinstance(pollen, pd.DataFrame):
+            _require_present_taxon_labels(pollen.columns[1:])
     if input_ownership == "snapshot":
         if any(
             value is not None and type(value) is not str
