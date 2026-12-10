@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import pandas as pd
@@ -12,8 +13,58 @@ from bijux_pollenomics_lra.models.configuration import (
     OptimizedLoveProfile,
     RegionalDrawLoveConfig,
 )
-from bijux_pollenomics_lra.models.validation import normalise_parameters
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
+from bijux_pollenomics_lra.models.validation import (
+    LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
+    normalise_parameters,
+)
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
+
+
+def _validate_draw_only_inputs(
+    draw_source: RegionalCoverDrawSource | None,
+    regional_table: pd.DataFrame | None,
+    params: pd.DataFrame,
+    config: LoveConfig | RegionalDrawLoveConfig,
+    local_site_id: str | None,
+    local_sample_id: str | None,
+    taxa: list[str],
+    regional_cover_draws: object | None,
+    frame_fn: Callable[[Any, str], pd.DataFrame],
+) -> None:
+    """Validate the named source and parameter axis for draw-only LOVE."""
+    if draw_source is None:
+        return
+    if (
+        regional_table is not None
+        or not isinstance(config, RegionalDrawLoveConfig)
+        or not isinstance(local_site_id, str)
+        or not local_site_id.strip()
+        or not isinstance(local_sample_id, str)
+        or not local_sample_id.strip()
+        or config.method != "analytical"
+        or config.distance_weighting != "gpm neutral"
+        or config.fall_speed_profile != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE
+        or tuple(taxa) != draw_source.taxon_ids
+        or regional_cover_draws is not draw_source.values
+    ):
+        raise ValidationError(
+            "Draw-only LOVE requires the named analytical profile and exact taxon axis",
+            reason_code="invalid_draw_only_love",
+        )
+    ordered_params = frame_fn(params, "draw_only_params")
+    first = str(ordered_params.columns[0]).strip().lower()
+    names = (
+        ordered_params.index
+        if first in {"fallspeed", "ppe", "ppe.error"}
+        else ordered_params.iloc[:, 0]
+    )
+    if tuple(map(str, names)) != draw_source.taxon_ids:
+        raise ValidationError(
+            "Draw-only PPE rows must match source taxon order exactly",
+            reason_code="draw_only_ppe_axis_mismatch",
+        )
 
 
 def love_compatibility_mode(config: LoveConfig | RegionalDrawLoveConfig) -> str:
