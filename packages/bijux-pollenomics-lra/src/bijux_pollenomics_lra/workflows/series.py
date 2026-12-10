@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from fractions import Fraction
 from numbers import Integral, Real
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -27,9 +29,12 @@ from bijux_pollenomics_lra.workflows.paired import _seed_from_sequence, run_lra
 from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
 
 
-def _pairing_coordinates(values: pd.Series) -> np.ndarray:
-    """Validate coordinates before constructing binary64 lookup identities."""
+def _pairing_coordinates(
+    values: pd.Series,
+) -> tuple[np.ndarray, list[tuple[int, int]]]:
+    """Preserve exact identities alongside coordinates used by the model."""
     coordinates_list: list[float] = []
+    identities: list[tuple[int, int]] = []
     # Preserve original object scalars: pandas numeric coercion can round a large
     # integer when another row is a fractional float, before any later check.
     for original in values.tolist():
@@ -50,6 +55,25 @@ def _pairing_coordinates(values: pd.Series) -> np.ndarray:
                 "LRA series integer coordinates must be exactly representable as binary64",
                 reason_code="coordinate_precision_loss",
             )
+        # Compare trusted numeric representations by their exact rational value.
+        # Arbitrary Real implementations can override equality or conversion and
+        # cannot establish an identity suitable for matching two observations.
+        if type(original) is int:
+            identity = (original, 1)
+        elif type(original) is Fraction:
+            identity = (original.numerator, original.denominator)
+        elif type(original) is float:
+            identity = original.as_integer_ratio()
+        elif isinstance(original, np.generic) and type(original) is original.dtype.type:
+            if np.issubdtype(original.dtype, np.integer):
+                identity = (int(original), 1)
+            elif np.issubdtype(original.dtype, np.floating):
+                identity = cast(np.floating, original).as_integer_ratio()
+            else:
+                raise ValidationError("LRA series coordinate identity is unsupported")
+        else:
+            raise ValidationError("LRA series coordinate identity is unsupported")
+        identities.append(identity)
         coordinates_list.append(converted)
     coordinates = np.asarray(coordinates_list, dtype=float)
     if len(np.unique(coordinates)) != len(coordinates):
@@ -57,7 +81,7 @@ def _pairing_coordinates(values: pd.Series) -> np.ndarray:
             "LRA series coordinates must be unique after binary64 conversion",
             reason_code="duplicate_coordinate",
         )
-    return coordinates
+    return coordinates, identities
 
 
 def run_lra_series(
@@ -93,10 +117,10 @@ def run_lra_series(
         raise ValidationError(
             "Local and regional series must have identical taxon columns"
         )
-    local_coordinates = _pairing_coordinates(local.iloc[:, 0])
-    regional_coordinates = _pairing_coordinates(regional.iloc[:, 0])
-    local_keys = set(local_coordinates)
-    regional_keys = set(regional_coordinates)
+    local_coordinates, local_identities = _pairing_coordinates(local.iloc[:, 0])
+    _, regional_identities = _pairing_coordinates(regional.iloc[:, 0])
+    local_keys = set(local_identities)
+    regional_keys = set(regional_identities)
     if local_keys != regional_keys:
         missing_local = sorted(regional_keys - local_keys)
         missing_regional = sorted(local_keys - regional_keys)
@@ -106,7 +130,7 @@ def run_lra_series(
         )
 
     regional_lookup = {
-        float(value): position for position, value in enumerate(regional_coordinates)
+        identity: position for position, identity in enumerate(regional_identities)
     }
     parent_sequences = (
         np.random.SeedSequence(config.seed).spawn(len(local))
@@ -116,7 +140,7 @@ def run_lra_series(
     runs: dict[str, LRAResult] = {}
     for position, coordinate in enumerate(local_coordinates):
         numeric_coordinate = float(coordinate)
-        regional_index = regional_lookup[numeric_coordinate]
+        regional_index = regional_lookup[local_identities[position]]
         child_config = config
         parent_sequence = parent_sequences[position]
         if parent_sequence is not None:

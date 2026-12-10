@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -32,6 +33,56 @@ def _config() -> LRAConfig:
         LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=False),
         seed=9,
     )
+
+
+def test_series_refuses_distinct_fractional_coordinates_that_round_together() -> None:
+    local, regional, params, rings = load_love_example()
+    local[local.columns[0]] = pd.Series(
+        [Fraction(1, 3)], index=local.index, dtype=object
+    )
+    regional[regional.columns[0]] = pd.Series(
+        [Fraction(1, 3) + Fraction(1, 10**30)], index=regional.index, dtype=object
+    )
+    with pytest.raises(ValidationError, match="coordinates do not match"):
+        run_lra_series(local, regional, params["ppes"], rings, _config())
+
+
+def test_matching_fractional_coordinates_reach_existing_reconstruction_admission() -> (
+    None
+):
+    local, regional, params, rings = load_love_example()
+    for table in (local, regional):
+        table[table.columns[0]] = pd.Series(
+            [Fraction(1, 3)], index=table.index, dtype=object
+        )
+    with pytest.raises(
+        ValidationError, match="pollen must contain only numeric values"
+    ):
+        run_lra_series(local, regional, params["ppes"], rings, _config())
+
+
+def test_series_rejects_coordinate_with_custom_identity_behavior() -> None:
+    class MisleadingFloat(float):
+        def __eq__(self, other: object) -> bool:
+            return True
+
+    local, regional, params, rings = load_love_example()
+    local[local.columns[0]] = pd.Series(
+        [MisleadingFloat(100)], index=local.index, dtype=object
+    )
+    with pytest.raises(ValidationError, match="coordinate identity is unsupported"):
+        run_lra_series(local, regional, params["ppes"], rings, _config())
+
+
+def test_series_rejects_extended_precision_coordinate_outside_binary64() -> None:
+    if np.finfo(np.longdouble).max <= np.finfo(np.float64).max:
+        pytest.skip("extended floating point has no larger range on this platform")
+    local, regional, params, rings = load_love_example()
+    local[local.columns[0]] = pd.Series(
+        [np.finfo(np.longdouble).max], index=local.index, dtype=object
+    )
+    with pytest.raises(ValidationError, match="finite"):
+        run_lra_series(local, regional, params["ppes"], rings, _config())
 
 
 def test_series_preserves_adjacent_float_keys_and_duplicate_frame_indexes() -> None:
