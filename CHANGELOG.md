@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#963](https://github.com/bijux/bijux-pollenomics/pull/963) — forward pollen underflow
+
+Preserve or explicitly refuse pollen support at forward-deposition underflow boundaries.
+
 ### [#962](https://github.com/bijux/bijux-pollenomics/pull/962) — multinomial pollen support
 
 Reject pollen draws when a positive category loses its effective multinomial support.
