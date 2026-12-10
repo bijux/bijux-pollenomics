@@ -26,6 +26,27 @@ def test_normalization_evidence_requires_source_and_checker(tmp_path: Path) -> N
         read_lra_product(tmp_path, normalization_certificate=tmp_path / "witness.json")
 
 
+def test_weight_payload_preserves_binary64_factors() -> None:
+    from bijux_pollenomics.analysis.lra.outputs.normalization import _weighted_payload
+
+    payload = _weighted_payload(
+        {
+            "counts": [9, 1],
+            "ppe_binary64": [(2.0).hex(), (1.0).hex()],
+            "deposition_binary64": [(1.0).hex(), (1.0).hex()],
+            "check": {"first": 9, "second": 2, "total": 11},
+        }
+    )
+    assert payload["left"] == {
+        "count": 9,
+        "ppe_num": 2,
+        "ppe_den": 1,
+        "dep_num": 1,
+        "dep_den": 1,
+    }
+    assert payload["right"]["count"] == 1
+
+
 def test_bokesjon_reader_checks_source_bound_normalization_witness(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -70,8 +91,30 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
         return original_open(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", without_krag)
+    weighted_selected = os.environ.get("BIJUX_LRA_WEIGHTED_CHECKER")
+    if weighted_selected is None:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            pytest.fail("Same-job weighted checker is required in CI")
+        weighted_checker = tmp_path / "weighted-checker"
+        weighted_checker.write_text(
+            f"#!{sys.executable}\n"
+            "import json, sys\n"
+            "w=json.load(sys.stdin); a=w['left']; b=w['right']\n"
+            "left=w['first']*b['count']*b['ppe_den']*b['dep_den']*a['ppe_num']*a['dep_num']\n"
+            "right=w['second']*a['count']*a['ppe_den']*a['dep_den']*b['ppe_num']*b['dep_num']\n"
+            "assert left == right and w['total'] == w['first']+w['second'] > 0\n"
+            "print('weighted-accepted')\n"
+        )
+        weighted_checker.chmod(0o755)
+    else:
+        weighted_checker = Path(weighted_selected)
     output = tmp_path / "comparison"
-    result = sample_weighting.run(root, output, normalization_checker=checker)
+    result = sample_weighting.run(
+        root,
+        output,
+        normalization_checker=checker,
+        weighted_normalization_checker=weighted_checker,
+    )
     pooled = output / "pooled"
     digest = result["products"][0]["manifest_sha256"]
     witness = prepare_two_taxon_witness(
@@ -114,6 +157,7 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
             normalization_certificate=witness_file,
             normalization_source_root=root,
             normalization_checker=checker,
+            weighted_normalization_checker=weighted_checker,
         )
     equal = sum(shares[1:], Fraction()) / 3
     assert result["pooled_betula_percent"] == float(shares[0])
@@ -164,6 +208,15 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
 
     verified = read()
     assert not hasattr(verified, "verified_normalization")
+    with pytest.raises(LRARefusal):
+        read_lra_product(
+            pooled,
+            expected_manifest_sha256=digest,
+            normalization_certificate=path,
+            normalization_source_root=root,
+            normalization_checker=checker,
+            weighted_normalization_checker=checker,
+        )
     rejecting = tmp_path / "rejecting-checker"
     rejecting.write_text(
         f"#!{sys.executable}\nimport sys\nsys.stdin.read()\nsys.exit(1)\n"

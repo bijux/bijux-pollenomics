@@ -123,6 +123,35 @@ def prepare_two_taxon_witness(
     return result
 
 
+def _weighted_payload(witness: dict[str, Any]) -> dict[str, Any]:
+    """Encode the admitted binary64 factors as exact positive rationals."""
+    components = []
+    for count, ppe, deposition in zip(
+        witness["counts"],
+        witness["ppe_binary64"],
+        witness["deposition_binary64"],
+        strict=True,
+    ):
+        ppe_value = Fraction.from_float(float.fromhex(ppe))
+        dep_value = Fraction.from_float(float.fromhex(deposition))
+        components.append(
+            {
+                "count": count,
+                "ppe_num": ppe_value.numerator,
+                "ppe_den": ppe_value.denominator,
+                "dep_num": dep_value.numerator,
+                "dep_den": dep_value.denominator,
+            }
+        )
+    return {
+        "first": witness["check"]["first"],
+        "second": witness["check"]["second"],
+        "total": witness["check"]["total"],
+        "left": components[0],
+        "right": components[1],
+    }
+
+
 def verify_two_taxon_witness(
     directory: Path,
     manifest_sha256: str,
@@ -131,6 +160,7 @@ def verify_two_taxon_witness(
     input_root: Path,
     certificate: dict[str, Any],
     checker: Path,
+    weighted_checker: Path | None = None,
 ) -> None:
     """Compare every bound field, then invoke the caller-supplied shadow checker."""
     expected = _derive(directory, manifest_sha256, manifest, request, input_root)
@@ -147,4 +177,16 @@ def verify_two_taxon_witness(
     )
     if completed.returncode != 0 or completed.stdout != b"accepted\n":
         raise ValueError("Normalization checker did not accept the witness")
+    if weighted_checker is not None:
+        weighted = subprocess.run(
+            [str(weighted_checker)],
+            input=json.dumps(_weighted_payload(expected)).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        if weighted.returncode != 0 or weighted.stdout != b"weighted-accepted\n":
+            raise ValueError(
+                "Weighted normalization checker did not accept the witness"
+            )
     validate_request(request, input_root=input_root)

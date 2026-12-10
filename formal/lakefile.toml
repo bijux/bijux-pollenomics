@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -19,3 +19,7 @@ root = "NormalizationMain"
 [[lean_exe]]
 name = "age-window-checker"
 root = "AgeWindowMain"
+
+[[lean_exe]]
+name = "weighted-normalization-checker"
+root = "WeightedNormalizationMain"

@@ -115,3 +115,21 @@ does not prove the source parser, chronological calibration, Python/JSON and
 binary64-to-rational conversion, identity correspondence, source licensing
 beyond the retained notices, or the Lean executable and runner. It supplies no
 sample-age uncertainty interval, model law, or probability of membership.
+
+## Exact weight relation
+
+The separate weighted checker accepts ordered natural counts, exact positive
+rational representations of the supplied binary64 PPE and deposition factors,
+and two candidate normalization numerators. Its theorem states that accepted
+values have a positive total equal to the numerator sum and satisfy the
+cross-product relation for `count / (PPE * deposition)`. This is the relation
+used by the repository's REVEALS owner, which labels it Sugita 2007 B1; the
+original paper equation has not been independently authenticated here. The
+retained DISQOVER 0.9.14 reference bundle supplies separate numerical comparison.
+
+The source-bound reader can call this second checker in addition to the
+existing normalization checker. The caller supplies and trusts both executables;
+the reader does not authenticate either binary. The same-job CI example is configured to pass
+all four Bokesjon products through both checks. The theorem does not establish
+the correctness of Python's conversion, JSON or binary execution, numerical
+error bounds, source authenticity, ecological assumptions, or paper equivalence.
