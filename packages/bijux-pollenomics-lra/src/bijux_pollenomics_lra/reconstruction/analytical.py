@@ -34,6 +34,7 @@ from bijux_pollenomics_lra.reconstruction.draws import (
 from bijux_pollenomics_lra.reconstruction.inputs import (
     _prepare_inputs,
     _regional_cover,
+    _regional_cover_draws,
     _summary_frames,
 )
 from bijux_pollenomics_lra.reconstruction.preparation import (
@@ -307,10 +308,12 @@ def LOVEr(
         allow_publication_profile=True,
         allow_draw_only=draw_source is not None,
     )
-    regional_values = (
-        None
-        if regional_cover_draws is None
-        else _float_array(regional_cover_draws, "regional_cover_draws")
+    regional_values = _regional_cover_draws(
+        regional_cover_draws,
+        repeat_count,
+        len(taxa),
+        allow_vector=fall_speed_profile
+        != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     )
     if fall_speed_profile == LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE:
         assert regional_values is not None

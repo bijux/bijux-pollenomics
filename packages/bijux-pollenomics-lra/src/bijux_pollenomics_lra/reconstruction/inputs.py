@@ -193,6 +193,20 @@ def _prepare_inputs(
     )
 
 
+def _regional_cover_draws(
+    draws: object | None, repeats: int, taxa: int, *, allow_vector: bool = True
+) -> np.ndarray | None:
+    """Bind every supplied regional draw to exactly one requested repeat."""
+    if draws is None:
+        return None
+    values = _float_array(draws, "regional_cover_draws")
+    if values.ndim == 1 and repeats == 1 and allow_vector:
+        values = values[None, :]
+    if values.shape != (repeats, taxa):
+        raise ValidationError("regional_cover_draws must have shape (repeats, taxa)")
+    return values
+
+
 def _regional_cover(
     regional: pd.DataFrame | None,
     ppe_table: pd.DataFrame,
