@@ -8,6 +8,87 @@ import pytest
 from bijux_pollenomics_dev.ci import delivery_preflight
 
 
+def _overlay_fixture(tmp_path: Path) -> tuple[Path, Path]:
+    """Build a small tracked report tree with the real production validators."""
+    import hashlib
+    import json
+    import shutil
+    import subprocess
+
+    repository = Path(__file__).resolve().parents[4]
+    primary = tmp_path / "primary"
+    candidate = tmp_path / "candidate"
+    primary.mkdir()
+    candidate.mkdir()
+    subprocess.run(["git", "init", "--quiet", str(primary)], check=True)
+    dev_source = Path("packages/bijux-pollenomics-dev/src")
+    shutil.copytree(
+        repository / dev_source,
+        primary / dev_source,
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    report = "docs/report/example/README.md"
+    report_path = primary / report
+    report_path.parent.mkdir(parents=True)
+    report_path.write_text("# Example\n")
+    subprocess.run(["git", "-C", str(primary), "add", report], check=True)
+    account = "reports/science/example/README.md"
+    account_path = primary / account
+    account_path.parent.mkdir(parents=True)
+    account_path.write_text("# Example account\n")
+    validator = repository / "reports/verify.py"
+    if not validator.is_file():
+        common = Path(
+            subprocess.check_output(
+                [
+                    "git",
+                    "-C",
+                    str(repository),
+                    "rev-parse",
+                    "--path-format=absolute",
+                    "--git-common-dir",
+                ],
+                text=True,
+            ).strip()
+        )
+        validator = common.parent / "reports/verify.py"
+    shutil.copyfile(validator, primary / "reports/verify.py")
+    owner_path = primary / "configs/ci/report-ownership.json"
+    owner_path.parent.mkdir(parents=True)
+    owner = {
+        "schema_version": "report-output-ownership.v1",
+        "root": "docs/report",
+        "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
+        "path_count": 1,
+        "paths_sha256": hashlib.sha256(
+            json.dumps([report], separators=(",", ":")).encode()
+        ).hexdigest(),
+        "owners": [
+            {
+                "owner_id": "example",
+                "role": "maintained_editorial",
+                "paths": [report],
+                "producer_paths": [],
+                "producer_inputs": [],
+                "verification": "fixture",
+            }
+        ],
+    }
+    owner_path.write_text(json.dumps(owner))
+    lock = {
+        "schema_version": "research-report-source-lock.v2",
+        "reports": [account],
+        "sources": {
+            "configs/ci/report-ownership.json": hashlib.sha256(
+                owner_path.read_bytes()
+            ).hexdigest()
+        },
+        "maintained_paths": [],
+    }
+    (primary / "reports/source-lock.json").write_text(json.dumps(lock))
+    return primary, candidate
+
+
 def test_changelog_requires_the_actual_linked_pr(tmp_path: Path) -> None:
     """A title or another PR link cannot stand in for the requested PR."""
     (tmp_path / "CHANGELOG.md").write_text(
@@ -120,22 +201,10 @@ def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     import json
     import subprocess
 
-    root = Path(__file__).resolve().parents[4]
-    primary = Path(
-        subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(root),
-                "rev-parse",
-                "--path-format=absolute",
-                "--git-common-dir",
-            ],
-            text=True,
-        ).strip()
-    ).parent
-    lock_path = tmp_path / "reports/source-lock.json"
-    owner_path = tmp_path / "configs/ci/report-ownership.json"
+    primary, candidate = _overlay_fixture(tmp_path)
+    delivery_preflight.verify_sparse_overlay(candidate, primary, [])
+    lock_path = candidate / "reports/source-lock.json"
+    owner_path = candidate / "configs/ci/report-ownership.json"
     lock_path.parent.mkdir(parents=True)
     owner_path.parent.mkdir(parents=True)
     lock = json.loads((primary / "reports/source-lock.json").read_bytes())
@@ -143,7 +212,7 @@ def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     lock_path.write_text(json.dumps(lock))
     with pytest.raises(subprocess.CalledProcessError):
         delivery_preflight.verify_sparse_overlay(
-            tmp_path, primary, ["reports/source-lock.json"]
+            candidate, primary, ["reports/source-lock.json"]
         )
     assert "configs/ci/report-ownership.json" in capfd.readouterr().err
     owner = json.loads((primary / "configs/ci/report-ownership.json").read_bytes())
@@ -155,7 +224,7 @@ def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     lock_path.write_text(json.dumps(lock))
     with pytest.raises(subprocess.CalledProcessError):
         delivery_preflight.verify_sparse_overlay(
-            tmp_path,
+            candidate,
             primary,
             ["reports/source-lock.json", "configs/ci/report-ownership.json"],
         )
@@ -291,31 +360,19 @@ def test_real_report_overlay_rejects_changed_source_lock_inventory(
     import json
     import subprocess
 
-    root = Path(__file__).resolve().parents[4]
-    primary = Path(
-        subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(root),
-                "rev-parse",
-                "--path-format=absolute",
-                "--git-common-dir",
-            ],
-            text=True,
-        ).strip()
-    ).parent
-    relative = "reports/science/pollen-reconstruction/bokesjon-pilot/README.md"
-    report = tmp_path / relative
+    primary, candidate = _overlay_fixture(tmp_path)
+    delivery_preflight.verify_sparse_overlay(candidate, primary, [])
+    relative = "reports/science/example/README.md"
+    report = candidate / relative
     report.parent.mkdir(parents=True)
     report.write_bytes((primary / relative).read_bytes() + b"\n")
     lock = json.loads((primary / "reports/source-lock.json").read_bytes())
     lock["reports"].remove(relative)
-    lock_path = tmp_path / "reports/source-lock.json"
+    lock_path = candidate / "reports/source-lock.json"
     lock_path.write_text(json.dumps(lock))
     with pytest.raises(subprocess.CalledProcessError):
         delivery_preflight.verify_sparse_overlay(
-            tmp_path, primary, [relative, "reports/source-lock.json"]
+            candidate, primary, [relative, "reports/source-lock.json"]
         )
     assert "Research report inventory changed" in capfd.readouterr().err
 
