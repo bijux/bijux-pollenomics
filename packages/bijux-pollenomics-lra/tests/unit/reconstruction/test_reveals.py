@@ -24,7 +24,11 @@ from bijux_pollenomics_lra.reconstruction.regional import (
     REVEALSinR,
     reveals_cover,
 )
-from bijux_pollenomics_lra.resources.examples import DATASETS, load_dataset
+from bijux_pollenomics_lra.resources.examples import (
+    DATASETS,
+    load_dataset,
+    load_love_example,
+)
 from bijux_pollenomics_lra.workflows.regional import run_reveals
 
 
@@ -196,6 +200,134 @@ def test_multidraw_rejects_overflowing_total_without_consuming_rng() -> None:
     control = np.random.default_rng(12)
     with pytest.raises(ValidationError, match="total must be finite"):
         multidraw([1e308, 1e308], rng=rng)
+    assert rng.random() == control.random()
+
+
+@pytest.mark.parametrize("sampler", [rmultinom_reveals, maher_counts])
+def test_regional_samplers_refuse_overflowing_total_before_rng(sampler: object) -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    with pytest.raises(ValidationError, match="total must be finite"):
+        sampler(n=1, pollen=[1e308, 1e308], rng=rng)  # type: ignore[operator]
+    assert rng.random() == control.random()
+
+
+def test_reveals_rejects_overflowing_multinomial_before_using_rng() -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    params = pd.DataFrame({"ppe": [1, 1], "ppe.error": [0.1, 0.1]})
+    with pytest.raises(ValidationError, match="total must be finite"):
+        REVEALS([0, 1e308, 1e308], 1, params, deposition=[1, 1], rng=rng)
+    assert rng.random() == control.random()
+
+
+def test_public_reveals_retains_deterministic_large_count_normalization() -> None:
+    _, regional, params, _ = load_love_example()
+    regional.iloc[:, 1:] = 1e308
+    with np.errstate(over="ignore"):
+        result = run_reveals(
+            regional,
+            params["ppes"],
+            RevealsConfig("lake", 300, iterations=2, stochastic=False),
+        )
+        with pytest.raises(ValidationError, match="total must be finite"):
+            run_reveals(
+                regional,
+                params["ppes"],
+                RevealsConfig("lake", 300, iterations=2, stochastic=True),
+            )
+    assert np.isfinite(result.table.filter(regex=r"\.mean$").to_numpy()).all()
+
+
+def test_maher_preserves_finite_large_count_total() -> None:
+    result = maher_counts(1, [1e200, 1e200], rng=1)
+    np.testing.assert_allclose(result, [50, 50], rtol=1e-15, atol=0)
+
+
+@pytest.mark.parametrize("seed", [4, 42])
+@pytest.mark.parametrize(
+    "counts", [[0.0, 1e200], [1.0, 1e200], [1e-20, 1e200], [1e-100, 1e200]]
+)
+def test_maher_preserves_small_representable_large_total_result(
+    counts: list[float], seed: int
+) -> None:
+    from decimal import Decimal, localcontext
+
+    normals = np.random.default_rng(seed).normal(size=2)
+    with localcontext() as context:
+        context.prec = 800
+        values = [Decimal.from_float(value) for value in counts]
+        total = sum(values)
+        expected = []
+        for value, normal in zip(values, normals, strict=True):
+            z = Decimal.from_float(float(normal))
+            p = value / total
+            root = (p * (1 - p) / total + z * z / (4 * total * total)).sqrt()
+            expected.append(
+                float(100 * (p + z * z / (2 * total) + z * root) / (1 + z * z / total))
+            )
+    np.testing.assert_allclose(
+        maher_counts(1, counts, rng=seed), expected, rtol=1e-14, atol=0
+    )
+
+
+def test_multinomial_percentages_do_not_wrap_for_large_counts() -> None:
+    np.testing.assert_array_equal(
+        rmultinom_reveals(1, [1e17, 0], rng=42).ravel(), [100, 0]
+    )
+
+
+def test_public_stochastic_reveals_handles_large_supported_multinomial() -> None:
+    _, regional, params, _ = load_love_example()
+    regional.iloc[:, 1:] = 0.0
+    regional.iloc[0, 1] = 1e17
+    result = run_reveals(
+        regional,
+        params["ppes"],
+        RevealsConfig("lake", 300, iterations=2, stochastic=True, seed=42),
+    )
+    means = result.table.filter(regex=r"\.mean$").to_numpy()[0]
+    np.testing.assert_array_equal(means, [100, *([0] * (len(means) - 1))])
+
+
+@pytest.mark.parametrize("sampler", [multidraw, rmultinom_reveals])
+def test_multinomial_samplers_refuse_unsupported_integer_range(sampler: object) -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    with pytest.raises(ValidationError, match="supported range"):
+        sampler([2**63], rng=rng) if sampler is multidraw else sampler(
+            pollen=[2**63], rng=rng
+        )  # type: ignore[operator]
+    assert rng.random() == control.random()
+
+
+def test_maher_refuses_lost_positive_support_before_rng() -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    with pytest.raises(ValidationError, match="support is lost"):
+        maher_counts(1, [1e-300, 1e200], rng=rng)
+    assert rng.random() == control.random()
+
+
+@pytest.mark.parametrize("sampler", [multidraw, rmultinom_reveals, maher_counts])
+def test_samplers_refuse_subnormal_probability_loss_before_rng(sampler: object) -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    values = [np.nextafter(0.0, 1.0), 2.0]
+    with pytest.raises(ValidationError, match="support is lost"):
+        if sampler is multidraw:
+            sampler(values, rng=rng)
+        else:
+            sampler(pollen=values, rng=rng)  # type: ignore[operator]
+    assert rng.random() == control.random()
+
+
+def test_reveals_refuses_subnormal_probability_loss_before_rng() -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    params = pd.DataFrame({"ppe": [1, 1], "ppe.error": [0.1, 0.1]})
+    with pytest.raises(ValidationError, match="support is lost"):
+        REVEALS([0, np.nextafter(0.0, 1.0), 2.0], 1, params, deposition=[1, 1], rng=rng)
     assert rng.random() == control.random()
 
 

@@ -57,6 +57,28 @@ def rnorm_reveals(
     raise ValidationError("Positive-PPE rejection sampler exceeded max_attempts")
 
 
+def _multinomial_pollen_total(values: np.ndarray) -> float:
+    """Validate the total before requesting a NumPy multinomial draw."""
+    with np.errstate(over="ignore"):
+        total = float(values.sum())
+    if not np.isfinite(total):
+        raise ValidationError("A multinomial pollen total must be finite")
+    if total >= 2**63:
+        raise ValidationError("A multinomial pollen total exceeds the supported range")
+    if total <= 0 or not np.isclose(total, round(total), rtol=0, atol=1e-8):
+        raise ValidationError("A multinomial pollen total must be a positive integer")
+    return total
+
+
+def _pollen_probabilities(values: np.ndarray, total: float) -> np.ndarray:
+    """Do not convert a positive taxon into an impossible outcome."""
+    with np.errstate(under="ignore"):
+        probabilities = values / total
+    if np.any((values > 0) & (probabilities == 0)):
+        raise ValidationError("Positive pollen support is lost during normalization")
+    return probabilities
+
+
 def multidraw(
     counts: object,
     *,
@@ -64,13 +86,9 @@ def multidraw(
 ) -> np.ndarray:
     """Return one multinomial pollen-count draw."""
     values = vector(counts, "counts", nonnegative=True)
-    with np.errstate(over="ignore"):
-        total = float(values.sum())
-    if not np.isfinite(total):
-        raise ValidationError("A multinomial pollen total must be finite")
-    if total <= 0 or not np.isclose(total, round(total), rtol=0, atol=1e-8):
-        raise ValidationError("A multinomial pollen total must be a positive integer")
-    return rng_from(rng).multinomial(int(round(total)), values / total)
+    total = _multinomial_pollen_total(values)
+    probabilities = _pollen_probabilities(values, total)
+    return rng_from(rng).multinomial(int(round(total)), probabilities)
 
 
 def rmultinom_reveals(
@@ -82,10 +100,11 @@ def rmultinom_reveals(
     """Draw pollen percentages in the source taxa-by-replicates orientation."""
     n = integer(n, "n")
     values = vector(pollen, "pollen", nonnegative=True)
-    total = float(values.sum())
-    if total <= 0 or not np.isclose(total, round(total), rtol=0, atol=1e-8):
-        raise ValidationError("A multinomial pollen total must be a positive integer")
-    draws = rng_from(rng).multinomial(int(round(total)), values / total, size=n)
+    total = _multinomial_pollen_total(values)
+    probabilities = _pollen_probabilities(values, total)
+    draws = rng_from(rng).multinomial(int(round(total)), probabilities, size=n)
+    if total > np.iinfo(np.int64).max // 100:
+        return 100.0 * (draws.T / total)
     return 100 * draws.T / total
 
 
@@ -98,18 +117,49 @@ def maher_counts(
     """Apply the Maher uncertainty equation to a counts-only vector."""
     del n  # retained for callback compatibility
     values = vector(pollen, "pollen", nonnegative=True)
-    total = float(values.sum())
+    with np.errstate(over="ignore"):
+        total = float(values.sum())
+    if not np.isfinite(total):
+        raise ValidationError("Pollen total must be finite")
     if total <= 0:
         raise ValidationError("Pollen total must be positive")
+    proportions = _pollen_probabilities(values, total)
     normal = rng_from(rng).normal(size=len(values))
-    proportions = values / total
+    if total > np.sqrt(np.finfo(float).max / 4):
+        inverse_total = 1 / total
+        correction = normal**2 * inverse_total
+        # Apply the percent scale before multiplying tiny square-root factors;
+        # hypot avoids squaring representable terms into underflow.
+        root_percent = np.hypot(
+            (10 * np.sqrt(proportions))
+            * (10 * np.sqrt(1 - proportions))
+            * np.sqrt(inverse_total),
+            50 * np.abs(normal) * inverse_total,
+        )
+        positive_percent = 100 * proportions
+        direct = (positive_percent + 50 * correction + normal * root_percent) / (
+            1 + correction
+        )
+        # Rationalize the negative-normal branch before subtracting nearly
+        # equal terms; its numerator simplifies to the squared proportion.
+        denominator = positive_percent + 50 * correction + np.abs(normal) * root_percent
+        stable_negative = (
+            np.divide(
+                positive_percent,
+                denominator,
+                out=np.zeros_like(proportions),
+                where=denominator > 0,
+            )
+            * positive_percent
+        )
+        return np.asarray(np.where(normal < 0, stable_negative, direct), dtype=float)
     numerator = (
         proportions
         + normal**2 / (2 * total)
         + normal
         * np.sqrt(proportions * (1 - proportions) / total + normal**2 / (4 * total**2))
     )
-    return 100 * numerator / (1 + normal**2 / total)
+    return np.asarray(100 * numerator / (1 + normal**2 / total), dtype=float)
 
 
 def rMaher(

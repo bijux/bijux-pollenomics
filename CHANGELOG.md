@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#928](https://github.com/bijux/bijux-pollenomics/pull/928) — regional pollen draw arithmetic
+
+Guard regional pollen samplers against overflow and lost support, and preserve large-total Maher calculations.
+
 ### [#927](https://github.com/bijux/bijux-pollenomics/pull/927) — LOVE draw standard deviation precision
 
 Recover representable small and near-equal draw standard deviations in LOVE summaries.
