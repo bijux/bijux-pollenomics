@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#915](https://github.com/bijux/bijux-pollenomics/pull/915) — ROOTSI private field roles
+
+Create a private chronology disposition successor from caller-declared field roles bound to source workbooks, leaving undeclared roles unknown.
+
 ### [#914](https://github.com/bijux/bijux-pollenomics/pull/914) — LOVE regional draw alignment
 
 Require one regional cover draw for each requested analytical or optimized LOVE repeat, retaining the single-draw vector shorthand.
