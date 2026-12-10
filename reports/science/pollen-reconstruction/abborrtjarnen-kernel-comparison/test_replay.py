@@ -254,6 +254,35 @@ def test_centered_disk_enclosure_is_consumed(
         result["centered_disk_quadrature"]["geometry"]
         == "98 m receiver, centered 98–100000 m land annulus"
     )
+    annulus = result["source_style_quadrature"]["ideal_cover_percent_bounds"]
+    disk = result["centered_disk_quadrature"]["ideal_cover_percent_bounds"]
+    factors = result["centered_disk_quadrature"]["factor_bounds"]
+    k1 = [Fraction(factors["Betula"][key]) for key in ("lower", "upper")]
+    k2 = [Fraction(factors["Pinus sylvestris"][key]) for key in ("lower", "upper")]
+    p1, p2 = map(Fraction.from_float, (5.106, 6.058))
+    corners = [
+        100 * 578 * p2 * y / (578 * p2 * y + 1131 * p1 * x) for x in k1 for y in k2
+    ]
+    low = Fraction(disk["Betula"]["lower"])
+    high = Fraction(disk["Betula"]["upper"])
+    assert low == min(corners) and high == max(corners)
+    assert Fraction("33.2462075902") <= low <= high <= Fraction("33.3466510334")
+    assert Fraction(disk["Pinus sylvestris"]["lower"]) == 100 - high
+    assert Fraction(disk["Pinus sylvestris"]["upper"]) == 100 - low
+    delta = result["ideal_disk_minus_annulus_percent_bounds"]
+    delta_low = Fraction(delta["Betula"]["lower"])
+    delta_high = Fraction(delta["Betula"]["upper"])
+    assert delta_low == low - Fraction(annulus["Betula"]["upper"])
+    assert delta_high == high - Fraction(annulus["Betula"]["lower"])
+    assert (
+        Fraction("-0.0252253529")
+        <= delta_low
+        < 0
+        < delta_high
+        <= Fraction("0.1043611933")
+    )
+    assert Fraction(delta["Pinus sylvestris"]["lower"]) == -delta_high
+    assert Fraction(delta["Pinus sylvestris"]["upper"]) == -delta_low
 
 
 @pytest.mark.parametrize("mutation", ["wide", "swapped_taxa", "non_nested"])
