@@ -1,4 +1,23 @@
-# Decoded series pairing check
+# Formal proof workspace
+
+The Lean library groups proofs by their mathematical ownership:
+
+- `Pollenomics/Data`: decoded input pairing and count relations.
+- `Pollenomics/Time`: age-window membership and interval relations.
+- `Pollenomics/Methods/REVEALS` and `Pollenomics/Methods/LOVE`: method-specific relations.
+- `Pollenomics/Statistics`: resampling and variance witnesses.
+- `Pollenomics/Commands`: JSON checker entry points, organized by the same domains.
+- `Tests`: statement examples and axiom audits, organized by domain.
+
+`Pollenomics.lean` imports the proof library. `lakefile.toml` declares the
+checker executables and `lean-toolchain` pins Lean. CI builds a copy under
+`artifacts/`, kernel-checks the environment, checks each named theorem's
+transitive axioms, and runs Python integration tests against the built
+executables. The axiom-log validator lives in the development package, outside
+the Lean workspace. Each statement below describes its own trust boundary;
+building the library does not extend those guarantees.
+
+## Decoded series pairing check
 
 This workspace specifies a finite relation over two lists of already-decoded
 integer-pair keys and a proposed regional-position list. The intended statement

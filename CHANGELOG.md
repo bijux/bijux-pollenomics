@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#974](https://github.com/bijux/bijux-pollenomics/pull/974) — formal proof workspace
+
+Organize Lean proofs, checker entry points and audits by domain while retaining their existing interfaces and trust boundaries.
+
 ### [#973](https://github.com/bijux/bijux-pollenomics/pull/973) — joint-site current-source replay
 
 Replay the retained synthetic joint-site uncertainty example with current owners.

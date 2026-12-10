@@ -1,16 +1,16 @@
-import Pollenomics.Pairing
-import Pollenomics.Count
-import Pollenomics.Normalization
-import Pollenomics.AgeWindow
-import Pollenomics.WeightedNormalization
-import Pollenomics.OwnerResampling
-import Pollenomics.DecimalResidual
-import Pollenomics.LoveRingGate
-import Pollenomics.LoveEquation
-import Pollenomics.LoveConditioning
-import Pollenomics.LoveDrawAccounting
+import Pollenomics.Data.Pairing
+import Pollenomics.Data.Count
+import Pollenomics.Methods.REVEALS.Normalization
+import Pollenomics.Time.AgeWindow
+import Pollenomics.Methods.REVEALS.WeightedNormalization
+import Pollenomics.Statistics.OwnerResampling
+import Pollenomics.Methods.REVEALS.DecimalResidual
+import Pollenomics.Methods.LOVE.RingGate
+import Pollenomics.Methods.LOVE.Equation
+import Pollenomics.Methods.LOVE.Conditioning
+import Pollenomics.Methods.LOVE.DrawAccounting
 
-import Pollenomics.LoveCovariance
-import Pollenomics.LoveRegionalCorrection
+import Pollenomics.Methods.LOVE.Covariance
+import Pollenomics.Methods.LOVE.RegionalCorrection
 
-import Pollenomics.ThreeTaxonNormalization
+import Pollenomics.Methods.REVEALS.ThreeTaxonNormalization

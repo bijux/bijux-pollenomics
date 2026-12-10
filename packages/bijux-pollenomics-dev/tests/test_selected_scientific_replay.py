@@ -380,15 +380,15 @@ def test_ci_relevant_change_runs_exact_candidate_replay(
 @pytest.mark.parametrize(
     "path",
     [
-        "formal/Main.lean",
-        "formal/PairingAudit.lean",
+        "formal/Pollenomics/Commands/Data/Pairing.lean",
+        "formal/Tests/Data/PairingAudit.lean",
         "formal/Pollenomics.lean",
-        "formal/Pollenomics/Pairing.lean",
+        "formal/Pollenomics/Data/Pairing.lean",
         "formal/README.md",
-        "formal/check_axioms.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py",
         "formal/lakefile.toml",
         "formal/lean-toolchain",
-        "formal/test_axioms.py",
+        "packages/bijux-pollenomics-dev/tests/ci/formal/test_axioms.py",
     ],
 )
 def test_formal_science_paths_select_replay(path: str) -> None:
@@ -397,4 +397,6 @@ def test_formal_science_paths_select_replay(path: str) -> None:
 
 def test_formal_science_with_unknown_path_still_refuses() -> None:
     with pytest.raises(ValueError, match="selection unresolved"):
-        choose(receipt("formal/Pollenomics/Pairing.lean", "unclassified/unknown.txt"))
+        choose(
+            receipt("formal/Pollenomics/Data/Pairing.lean", "unclassified/unknown.txt")
+        )
