@@ -71,6 +71,14 @@ jobs:
           python3 check_axioms.py love-equation-axioms.txt Pollenomics.loveEquationCheck_sound
           lake env lean LoveRingGateAudit.lean | tee love-ring-gate-axioms.txt
           python3 check_axioms.py love-ring-gate-axioms.txt Pollenomics.loveRingGateCheck_sound
+          lake env lean LoveConditioningAudit.lean | tee love-conditioning-axioms.txt
+          python3 check_axioms.py love-conditioning-axioms.txt Pollenomics.conditionedCheck_sound
+          lake env lean LoveClampSupportAudit.lean | tee love-clamp-support-axioms.txt
+          python3 check_axioms.py love-clamp-support-axioms.txt Pollenomics.clampCover_support
+          lake env lean LoveClampIdempotenceAudit.lean | tee love-clamp-idempotence-axioms.txt
+          python3 check_axioms.py love-clamp-idempotence-axioms.txt Pollenomics.clampCover_idempotent
+          lake env lean LoveConditioningIdempotenceAudit.lean | tee love-conditioning-idempotence-axioms.txt
+          python3 check_axioms.py love-conditioning-idempotence-axioms.txt Pollenomics.conditionedCheck_idempotent
           lake env lean AgeWindowAudit.lean | tee age-window-axioms.txt
           python3 check_axioms.py age-window-axioms.txt Pollenomics.pointCheck_sound
           lake env lean AgeOverlapAudit.lean | tee age-overlap-axioms.txt
@@ -95,6 +103,7 @@ jobs:
           BIJUX_BOKESJON_REPOSITORY: ${{ github.workspace }}
           BIJUX_LRA_AGE_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/age-window-checker
           PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
+          BIJUX_LRA_CONDITIONING_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/love-conditioning-checker
           BIJUX_LRA_LOVE_EQUATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/love-equation-checker
           BIJUX_LRA_RING_GATE_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/love-ring-gate-checker
           BIJUX_LRA_NORMALIZATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/normalization-checker
@@ -109,4 +118,4 @@ jobs:
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
           uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --inexact --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_ring_gate.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py --basetemp=artifacts/lra-input-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_conditioning.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_ring_gate.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py --basetemp=artifacts/lra-input-pytest

@@ -199,3 +199,27 @@ taxon identity, source capture, the executable or compiler, physical geometry,
 or biological interpretation. The Python test checks the axis and source-trace
 correspondence separately; production LOVE does not call the checker. This is
 the packaged example, not a Swedish basin reconstruction or ecological claim.
+
+## Conditioned analytical LOVE draws
+
+The finite-list conditioning checker accepts an ordered signed integer vector,
+its componentwise nonnegative clamp, and the positive sum used as a common
+rational denominator. Acceptance establishes the preserved axis, sum, positive
+mass, and upper bounds; separate statements prove that the scalar clamp preserves
+positive support and are idempotent; a list-level statement preserves accepted
+numerators and their denominator on rechecking. The checked representation
+describes exact rational closure, not a formal proof of the binary64
+normalization algorithm. Synthetic controls include zero positive
+mass and two draws for which conditioning before averaging differs from
+conditioning their mean.
+
+A CI-only shadow test observes the actual `run_love` conditioning owner on the
+bundled DISQOVER example. It converts its retained signed binary64 draw components
+to exact rationals, checks each supported valid vector with the newly built
+checker, and compares the resulting conditioned floats within absolute 1e-12.
+It verifies raw draw preservation and tests numerical reconditioning; that
+numerical tolerance is not a certified floating-point error enclosure. The
+checker does not prove Python/JSON encoding, input identity, ring admission,
+statistical independence, scientific validity, or the Lean executable and
+runner. Production does not invoke this shadow checker, and no Swedish
+empirical result follows from the bundled example.
