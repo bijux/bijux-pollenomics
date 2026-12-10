@@ -162,7 +162,7 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
                                 "cover_draw_covariance_exact_work_budget": COVARIANCE_EXACT_WORK_BUDGET,
                                 "cover_draw_covariance_exact_zero_work_budget": COVARIANCE_EXACT_ZERO_WORK_BUDGET,
                                 "cover_draw_covariance_max_entries": MAX_COVARIANCE_ENTRIES,
-                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; nonconstant values outside the exact work budget, numerical underflow, or uncertified zero are missing, not zero",
+                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; the exact work budget is shared in ring order. After exhaustion, constant-column zeros and separately certified zeros remain available; other values are missing. Floating-point zero screening is not bounded by the exact work budget.",
                             }
                             if "cover_draw_covariance" in result.auxiliary
                             else {}

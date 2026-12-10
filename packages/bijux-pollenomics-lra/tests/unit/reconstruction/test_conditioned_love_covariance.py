@@ -318,6 +318,24 @@ def test_exhausted_covariance_budget_does_not_report_float_as_exact(
     assert result.iloc[0]["covariance_status"] == "numerically_unresolved"
 
 
+def test_zero_certification_keeps_independent_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import composition
+
+    monkeypatch.setattr(composition, "COVARIANCE_EXACT_WORK_BUDGET", 0)
+    draws = np.array([[[0.0, 0.5, 0.5]], [[0.25, 0.0, 0.75]], [[0.5, 0.5, 0.0]]])
+    result = composition.conditioned_draw_covariance(
+        draws, np.full((3, 1), "valid"), ["A", "B", "C"]
+    )
+    cross = result[(result["taxon_i"] == "A") & (result["taxon_j"] == "B")].iloc[0]
+    diagonal = result[(result["taxon_i"] == "A") & (result["taxon_j"] == "A")].iloc[0]
+    assert cross["covariance"] == 0
+    assert cross["covariance_status"] == "estimated"
+    assert np.isnan(diagonal["covariance"])
+    assert diagonal["covariance_status"] == "numerically_unresolved"
+
+
 def test_budget_refusal_survives_love_result_writer(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
