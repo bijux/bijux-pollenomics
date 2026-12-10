@@ -493,3 +493,91 @@ def test_normal_ppe_masks_refuse_without_changing_seeded_broadcast_draws(
         np.testing.assert_array_equal(actual, expected)
         assert actual.tobytes() == expected.tobytes()
         assert actual_rng.bit_generator.state == expected_rng.bit_generator.state
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+def test_public_reveals_refuses_inexact_native_integer_counts(ownership: str) -> None:
+    _, regional, params, _ = load_love_example()
+    regional[regional.columns[1]] = 2**53 + 1
+    with pytest.raises(ValidationError, match="integer count is not exactly"):
+        run_reveals(
+            regional,
+            params["ppes"],
+            RevealsConfig("lake", 300, iterations=2, stochastic=False),
+            input_ownership=ownership,
+        )
+
+
+def test_reveals_refuses_inexact_native_integer_supplied_draws() -> None:
+    params = pd.DataFrame({"ppe": [1, 1], "ppe.error": [0.1, 0.1]})
+    with pytest.raises(ValidationError, match="integer count is not exactly"):
+        REVEALS(
+            [0, 1, 1],
+            1,
+            params,
+            deposition=[1, 1],
+            pollen_draws=[[2**53 + 1, 1]],
+            stochastic=False,
+        )
+
+
+@pytest.mark.parametrize("sampler", [multidraw, rmultinom_reveals, maher_counts])
+def test_regional_samplers_refuse_inexact_integer_before_rng(sampler: object) -> None:
+    rng = np.random.default_rng(12)
+    control = np.random.default_rng(12)
+    with pytest.raises(ValidationError, match="integer count is not exactly"):
+        sampler([2**53 + 1, 1], rng=rng) if sampler is multidraw else sampler(  # type: ignore[operator]
+            pollen=[2**53 + 1, 1], rng=rng
+        )
+    assert rng.random() == control.random()
+
+
+def test_regional_count_snapshot_precedes_numeric_conversion() -> None:
+    source: list[object] = []
+
+    class MutatingNumber:
+        def __float__(self) -> float:
+            source[1] = 2**53 + 1
+            return 1.0
+
+    source.extend([MutatingNumber(), 1])
+    from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_float_array
+
+    np.testing.assert_array_equal(_pollen_float_array(source), [1, 1])
+    assert source[1] == 2**53 + 1
+
+
+def test_reveals_preserves_floating_weighted_counts() -> None:
+    from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_float_array
+
+    weights = [0.25, 1.5, float(2**53)]
+    np.testing.assert_array_equal(_pollen_float_array(weights), weights)
+
+
+@pytest.mark.parametrize(
+    "factory",
+    [
+        lambda: np.ma.array([2**53 + 1, 1], mask=[False, False]),
+        lambda: pd.Index([2**53 + 1, 1]),
+        lambda: pd.array([2**53 + 1, 1], dtype="Int64"),
+    ],
+)
+def test_regional_samplers_refuse_inexact_supported_containers(factory: object) -> None:
+    values = factory()  # type: ignore[operator]
+    with pytest.raises(ValidationError, match="integer count is not exactly"):
+        multidraw(values, rng=1)
+
+
+def test_regional_nested_list_snapshot_accepts_wide_rows() -> None:
+    from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_float_array
+
+    values = [[1] * 2048, [2] * 2048]
+    np.testing.assert_array_equal(_pollen_float_array(values), np.array(values))
+
+
+def test_regional_unmasked_array_preserves_positive_support() -> None:
+    from decimal import Decimal
+
+    values = np.ma.array([Decimal("1e-400"), Decimal("2")], mask=[False, False])
+    with pytest.raises(ValidationError):
+        multidraw(values, rng=1)

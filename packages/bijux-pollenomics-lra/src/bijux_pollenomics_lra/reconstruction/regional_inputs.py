@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from decimal import Decimal
 from fractions import Fraction
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -13,8 +14,10 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
+    _refuse_inexact_integer_counts,
     _refuse_lost_pollen_support,
     _reject_masked_values,
+    _snapshot_scalar_arrays,
     finite_number,
     matrix,
     vector,
@@ -22,17 +25,40 @@ from bijux_pollenomics_lra.models.validation import (
 
 
 def _pollen_float_array(value: object, *, skip_first: bool = False) -> np.ndarray:
-    """Refuse detectable source pollen values lost to binary64 zero.
+    """Refuse detectable lost pollen support and inexact integer counts.
 
     Opaque custom numeric objects and already-rounded arrays cannot establish
     their original values and retain their prior conversion behavior.
     """
+    _reject_masked_values(value, "pollen")
+    if type(value) in (
+        pd.Series,
+        pd.DataFrame,
+        pd.Index,
+        pd.RangeIndex,
+        pd.arrays.IntegerArray,
+    ):
+        value = cast(Any, value).to_numpy(dtype=object, copy=True)
+    if type(value) in (list, tuple, np.ndarray, np.ma.MaskedArray):
+        shape = _pollen_snapshot_shape(value)
+        snapshot, inspectable = _snapshot_uncertainty(value, shape)
+        if inspectable:
+            value = snapshot
+        values = _snapshot_scalar_arrays(list(_pollen_source_values(value)), "pollen")
+        _refuse_inexact_integer_counts(values[1:] if skip_first else values, "pollen")
     converted = _float_array(value, "pollen")
-    if type(value) not in (list, tuple, np.ndarray, pd.Series, pd.DataFrame):
+    if type(value) not in (
+        list,
+        tuple,
+        np.ndarray,
+        np.ma.MaskedArray,
+        pd.Series,
+        pd.DataFrame,
+    ):
         return converted
     if (
         type(value) is np.ndarray
-        and value.dtype.kind in "fiu"
+        and value.dtype.kind == "f"
         and value.dtype.itemsize <= 8
     ):
         return converted
@@ -55,6 +81,35 @@ def _pollen_float_array(value: object, *, skip_first: bool = False) -> np.ndarra
     return converted
 
 
+def _pollen_snapshot_shape(value: object) -> tuple[int, ...]:
+    """Budget nested sequences by their source cells, including ragged rows."""
+    if type(value) not in (list, tuple):
+        return cast(tuple[int, ...], cast(Any, value).shape)
+    outer = len(cast(Any, value))
+    pending = [value]
+    visited: set[int] = set()
+    cells = 0
+    while pending:
+        item = pending.pop()
+        cells += 1
+        if type(item) not in (list, tuple, np.ndarray, np.ma.MaskedArray):
+            continue
+        if id(item) in visited:
+            continue
+        visited.add(id(item))
+        if type(item) in (list, tuple):
+            pending.extend(cast(Any, item))
+        else:
+            array = cast(Any, item)
+            if array.dtype.kind == "O":
+                pending.extend(
+                    array.data.flat if type(item) is np.ma.MaskedArray else array.flat
+                )
+            else:
+                cells += array.size
+    return (outer, max(1, (cells + max(outer, 1) - 1) // max(outer, 1)))
+
+
 def _pollen_source_values(value: object) -> Iterator[object]:
     """Inspect ordinary containers without repeating opaque conversion protocols."""
     pending: list[Iterator[object]] = [iter((value,))]
@@ -66,8 +121,11 @@ def _pollen_source_values(value: object) -> Iterator[object]:
             continue
         if isinstance(item, (list, tuple)) and type(item) in (list, tuple):
             pending.append(iter(item))
-        elif isinstance(item, np.ndarray) and type(item) is np.ndarray:
-            pending.append(iter(item.flat))
+        elif type(item) in (np.ndarray, np.ma.MaskedArray):
+            array = cast(Any, item)
+            pending.append(
+                iter(array.data.flat if type(item) is np.ma.MaskedArray else array.flat)
+            )
         elif isinstance(item, (pd.Series, pd.DataFrame)) and type(item) in (
             pd.Series,
             pd.DataFrame,
