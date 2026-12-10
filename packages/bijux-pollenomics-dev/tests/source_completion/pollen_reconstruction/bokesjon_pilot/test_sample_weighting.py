@@ -1,9 +1,12 @@
 """Sample weighting must retain source support and exercise the host reader."""
 
 from copy import deepcopy
+from fractions import Fraction
+from itertools import product
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
@@ -25,6 +28,69 @@ def test_equal_sample_mean_is_not_pooled_counts() -> None:
     assert result["difference_pp"] == pytest.approx(50 - 100 * 92 / 112)
     with pytest.raises(ValueError):
         sample_weighting.summarize([[9, 1], [1, None]], [1.0, 1.0], [1.0, 1.0])  # type: ignore[list-item]
+
+
+def test_owner_resampling_retains_ordered_multiplicity() -> None:
+    counts = [[9, 1], [2, 9], [1, 1]]
+    result = sample_weighting._owner_resampling(
+        counts, [1.0, 1.0], [1.0, 1.0], [1, 2, 3]
+    )
+    outcomes = result["outcomes"]
+    assert len(outcomes) == 10
+    assert sorted(row["multiplicity"] for row in outcomes) == [
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        6,
+    ]
+    assert sum(Fraction(row["probability"]) for row in outcomes) == 1
+    ordered = []
+    for draw in product(range(3), repeat=3):
+        first = sum(counts[index][0] for index in draw)
+        total = sum(sum(counts[index]) for index in draw)
+        ordered.append(Fraction(100 * first, total))
+    expected = sum(ordered, Fraction()) / 27
+    assert Fraction(result["expected_betula_percent"]) == expected
+    assert (
+        Fraction(result["expected_betula_percent"])
+        != sum((Fraction(row["betula_percent"]) for row in outcomes), Fraction()) / 10
+    )
+    draw_values = {
+        tuple(row["sample_ids"]): Fraction(row["betula_percent"]) for row in outcomes
+    }
+    rng = np.random.default_rng(19)
+    draws = rng.integers(0, 3, size=(256, 3))
+    seeded = sum(
+        (
+            draw_values[tuple(sorted(int(index) + 1 for index in draw))]
+            for draw in draws
+        ),
+        Fraction(),
+    ) / len(draws)
+    assert Fraction(result["seeded_sample"]["mean_betula_percent"]) == seeded
+    with pytest.raises(ValueError, match="three"):
+        sample_weighting._owner_resampling(counts[:2], [1.0, 1.0], [1.0, 1.0], [1, 2])
+    with pytest.raises(ValueError, match="distinct"):
+        sample_weighting._owner_resampling(counts, [1.0, 1.0], [1.0, 1.0], [1, 1, 3])
+
+
+@pytest.mark.parametrize("broken", [[float("nan"), 50.0], [50.0, 49.0]])
+def test_owner_resampling_refuses_invalid_model_axes(
+    monkeypatch: pytest.MonkeyPatch, broken: list[float]
+) -> None:
+    monkeypatch.setattr(
+        sample_weighting, "reveals_cover", lambda *args, **kwargs: broken
+    )
+    with pytest.raises(ValueError, match="exact rational"):
+        sample_weighting._owner_resampling(
+            [[1, 1], [1, 1], [1, 1]], [1.0, 1.0], [1.0, 1.0], [1, 2, 3]
+        )
 
 
 def test_exact_unrounded_reference_checks_both_taxon_axes(
@@ -64,6 +130,23 @@ def test_retained_bokesjon_window_runs_actual_host_reader(tmp_path: Path) -> Non
     assert result["pooled_betula_percent"] == pytest.approx(51.9470573)
     assert result["difference_pp"] > 1
     assert len(result["products"]) == 4
+    assert "owner_resampling" not in result
+
+
+def test_retained_bokesjon_owner_resampling_is_opt_in(tmp_path: Path) -> None:
+    path = os.environ.get("BIJUX_BOKESJON_REPOSITORY")
+    if path is None:
+        pytest.skip("public source checkout was not selected")
+    result = sample_weighting.run(
+        Path(path), tmp_path / "resampling", owner_resampling=True
+    )
+    assert result["source_sample_ids"] == [552419, 552422, 552421]
+    law = result["owner_resampling"]
+    assert law["ordered_draws"] == 27
+    assert float(Fraction(law["expected_betula_percent"])) == pytest.approx(
+        52.2485360721
+    )
+    assert len(law["outcomes"]) == 10
 
 
 def test_output_symlink_is_refused(tmp_path: Path) -> None:

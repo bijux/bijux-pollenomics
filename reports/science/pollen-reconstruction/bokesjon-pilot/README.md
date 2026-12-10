@@ -178,11 +178,24 @@ local products and must not be treated as a completed comparison.
 The reused sample-contribution reader validates both the BOKE and KRAG source
 snapshots, although this comparison uses only BOKE counts.
 
+An optional sensitivity draws three owners with replacement from these same
+three core samples, pooling each selected count panel before REVEALS. Under the
+declared uniform working law, the 27 ordered selections form ten multisets
+with multiplicities 1, 3 or 6. Exact arithmetic gives a mean Betula estimate
+of **52.2485%**, versus **51.9471%** for the observed pooled panel. Each
+multiset is checked against the unrounded REVEALS calculation; a separately
+seeded 256-selection mean is reported as a finite sample, not the exact mean.
+The samples are from one core. This scenario is not a multisite bootstrap,
+pollen-grain multinomial resampling, an age probability, or an empirical
+uncertainty estimate. Fixed geometry, PPE and point-age limitations still apply.
+
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
   python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_weighting \
   --repository . --output artifacts/bokesjon-weighting-result
 ```
+
+Add `--owner-resampling` to include the optional sensitivity in the result.
 
 ## What the basin check shows
 
