@@ -32,6 +32,48 @@ A distinct model comparator checked Betula/(Betula + Ulmus) against the exact pu
 
 These model discrepancies remain measured outcomes. They do not establish independent vegetation accuracy or authenticate historical source membership, chronology, geometry or weighting. Published marginal standard errors supply no cross-taxon covariance; their panel-ratio standard error remains uncomputed. No physical fits, model distances or native R calculation were repeated for this comparison.
 
+## Shared-PPE covariance across retained results
+
+A separate source-bound reader applies one explicitly shared, diagonal PPE
+covariance to the 45 complete Betula/Ulmus baseline grid/window results. It
+preserves all 75 original dispositions: 45 complete, 27 partial and three
+all-members-absent. The assumed PPE vector uses Betula 5.106 (SD 0.303) and
+Ulmus 1.27 (SD 0.05) from the cited public parameter table. Its versioned
+first-order scenario holds each modeled count, deposition response, basin and
+point-age assignment fixed. It is one declared cross-result dependence
+scenario, not a newly observed dependence law.
+
+The output retains each grid/window axis and gives an exact rational Gram
+representation of the PPE-only covariance of the retained binary64 Betula
+covers; Ulmus signs reverse on either taxon axis. For example, the PPE-only
+Betula covariance between grid 779, 100–350 BP and grid 880, 7200–7700 BP is
+approximately **0.00030417 fraction²**. The represented rational matrix is
+positive semidefinite by its Gram form; this does not claim that an independently
+rounded floating-point matrix is PSD. The reader compares each component's
+diagonal to the retained total conditional SE squared with an absolute
+**1e-12 fraction²** tolerance. This is a consistency check, not a certified
+floating-point error enclosure.
+
+The complementary taxon axis uses exact `1 - q` for retained binary64 Betula
+cover `q`; it does not claim the separately serialized float is exactly its
+complement. This PPE component does not include counting cross-covariance,
+shared-sample effects, chronology or basin uncertainty, joint posterior
+coverage, ecological transfer or independent vegetation validation. The reader
+uses retained published account bytes and does not rerun the physical transport
+or authenticate the historical capture's entire dependency chain. Neotoma,
+European Pollen Database, DOI and investigator attributions remain in the
+[retained attribution account](attribution.json); those public-use terms do
+not grant rights to historical workbooks or private author copies. The public
+parameter source is Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0.
+
+To write the full ordered factors and all 75 dispositions under `artifacts/`:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src \
+  python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.source_observed_panels.shared_ppe \
+  --repository . > artifacts/swedish-shared-ppe-component.json
+```
+
 Actual independent integration terminal 9eeaa5f127fdf9e19dd02ac2298fe907c3475985b6f2817fa29a1506b69624d0 and review 160c8a6ddee227cafd659af17920446b9a0adebf201990e58160002d5e0de920: exit 0 in 1.0674115419969894 s, all 3,485 frozen members unchanged. Actual publication qualification terminal 24b0c305a2a8d142a1fcdd47615b98d9cd169f89d1b6d5b73aaac9838a241a67 and product 80e1e9d6654fb9f4928a748b83d1a9c8a7a2d5dedbb339dab3d4f95f86aae1bb: exit 0 in 0.3394797910004854 s, all 3,500 members unchanged. Actual Betula/Ulmus comparator terminal 0c6037e7f481bdfa0b24e33edc6e43b4124fc5c72183a2097e83e02d83433ff8 and product ff30b1079a4e74d741a5a8a44e8417d5a04f9bb18a6d2690dbc381cc0ca67e11: exit 0 in 0.7129722919780761 s, all 3,486 members unchanged. No owned survivors were observed in any of these jobs.
 
 

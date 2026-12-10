@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#978](https://github.com/bijux/bijux-pollenomics/pull/978) — Swedish shared-PPE covariance
+
+Account for the shared-PPE delta covariance component across retained Swedish results.
+
 ### [#977](https://github.com/bijux/bijux-pollenomics/pull/977) — LandClim quality cohort sensitivity
 
 Compare native-label summaries across fixed common and always-high quality cell cohorts.
