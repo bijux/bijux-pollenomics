@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#967](https://github.com/bijux/bijux-pollenomics/pull/967) — ancient Bökesjön three-taxon panel
+
+Compare the selected ancient pollen samples with a conditional three-taxon REVEALS panel.
+
 ### [#966](https://github.com/bijux/bijux-pollenomics/pull/966) — Bökesjön owner-resampling variance
 
 Report exact and sampled variance for the declared same-core resampling sensitivity.
