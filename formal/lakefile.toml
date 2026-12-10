@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "three-taxon-normalization-checker", "owner-resampling-checker", "decimal-residual-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-regional-correction-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-regional-correction-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -59,3 +59,7 @@ root = "Pollenomics.Commands.Methods.LOVE.RegionalCorrection"
 [[lean_exe]]
 name = "three-taxon-normalization-checker"
 root = "Pollenomics.Commands.Methods.REVEALS.ThreeTaxonNormalization"
+
+[[lean_exe]]
+name = "ppe-box-checker"
+root = "Pollenomics.Commands.Methods.REVEALS.PPEBox"

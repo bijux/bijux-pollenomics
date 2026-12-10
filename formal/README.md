@@ -319,3 +319,16 @@ owner draws and the supplied exact fractions. It does not prove the assumed
 working law, source authentication, floating-point conversion, a random-number
 generator, the separately reported 256-draw sample variance, or ecological
 uncertainty. The caller supplies and trusts the checker executable.
+
+## Bökesjön rational PPE-box bounds
+
+The optional PPE-box checker binds each emitted corner fraction to supplied
+native counts, represented deposition factors and represented PPE endpoints.
+Its theorem derives lower and upper share inequalities for every positive
+rational point in the box, with independently chosen denominators for the
+three PPE values. The checker is invoked separately for each cyclic taxon axis.
+The source reader checks the source and reopened products; the caller must
+trust the checker executable. The theorem does not authenticate source parsing,
+prove host floating-point error bounds or establish probability, chronology,
+basin validity or ecological interpretation. Marginal extrema for different
+axes need not be jointly attainable.

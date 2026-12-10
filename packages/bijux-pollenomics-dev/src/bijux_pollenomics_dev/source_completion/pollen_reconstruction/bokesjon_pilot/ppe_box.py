@@ -3,16 +3,85 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import csv
 from fractions import Fraction
+from io import StringIO
 from itertools import product
 import json
-from math import isfinite
+from math import isfinite, lcm
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 
 from . import ancient_three_taxon
+
+
+def check_full_box(
+    counts: list[int],
+    factors: list[float],
+    endpoints: list[tuple[float, float]],
+    ranges: list[dict[str, str]],
+    checker: Path,
+) -> None:
+    """Ask a trusted checker to bind each exact corner to a rational box bound."""
+    if not (len(counts) == len(factors) == len(endpoints) == len(ranges) == 3):
+        raise ValueError("PPE box checker requires three aligned axes")
+    if any(type(n) is not int or n <= 0 for n in counts):
+        raise ValueError("PPE box checker requires positive native counts")
+    if any(not isfinite(k) or k <= 0 for k in factors):
+        raise ValueError("PPE box checker requires positive deposition")
+    if any(
+        not isfinite(lo) or not isfinite(hi) or lo <= 0 or lo > hi
+        for lo, hi in endpoints
+    ):
+        raise ValueError("PPE box checker requires ordered positive endpoints")
+    if [row["taxon"] for row in ranges] != list(ancient_three_taxon.TAXA):
+        raise ValueError("PPE box checker taxon axis differs")
+    exact_factors = [Fraction.from_float(value) for value in factors]
+    coefficients = [Fraction(n) / k for n, k in zip(counts, exact_factors, strict=True)]
+    coeff_scale = lcm(*(value.denominator for value in coefficients))
+    coeffs = [int(value * coeff_scale) for value in coefficients]
+    bounds = [
+        (Fraction.from_float(lo), Fraction.from_float(hi)) for lo, hi in endpoints
+    ]
+    scale = lcm(*(v.denominator for pair in bounds for v in pair))
+    for i in range(3):
+        order = (i, (i + 1) % 3, (i + 2) % 3)
+        request: dict[str, Any] = {
+            "a": coeffs[order[0]],
+            "b": coeffs[order[1]],
+            "c": coeffs[order[2]],
+            "scale": scale,
+        }
+        for j, source in enumerate(order):
+            request[f"lo{j}"] = int(bounds[source][0] * scale)
+            request[f"hi{j}"] = int(bounds[source][1] * scale)
+            for label, value in zip(("lower", "upper"), bounds[source], strict=True):
+                request[f"{label}_{j}"] = {
+                    "num": value.numerator,
+                    "den": value.denominator,
+                }
+            request[("left", "middle", "right")[j]] = {
+                "count": counts[source],
+                "dep_num": exact_factors[source].numerator,
+                "dep_den": exact_factors[source].denominator,
+            }
+        for label in ("minimum", "maximum"):
+            value = Fraction(ranges[i][label])
+            if value < 0:
+                raise ValueError("PPE box checker requires nonnegative shares")
+            request[label] = {"num": value.numerator, "den": value.denominator}
+        checked = subprocess.run(
+            [str(checker)],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        if checked.returncode != 0 or checked.stdout != b"ppe-box-accepted\n":
+            raise ValueError("PPE box checker refused the bound")
 
 
 def corner_profiles(base: dict[str, Any]) -> list[tuple[tuple[str, ...], list[float]]]:
@@ -51,6 +120,7 @@ def compute(
     native: list[list[int]],
     baseline: dict[str, Any],
     checker: Path | None = None,
+    bound_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Reopen the actual host product at all eight declared PPE corners."""
     base_path = output / "three-taxon"
@@ -106,7 +176,7 @@ def compute(
         read_lra_product(path, expected_manifest_sha256=row["manifest_sha256"])
         if (path / factor_path).read_bytes() != factor_bytes:
             raise ValueError("PPE sensitivity deposition changed")
-    return {
+    result = {
         "taxa": list(ancient_three_taxon.TAXA),
         "counts": baseline["counts"],
         "source_nominal_ppe": [r["ppe"] for r in base["parameters"]],
@@ -115,3 +185,29 @@ def compute(
         "corner_ranges": ranges,
         "scope": "Eight represented-input corners of a chosen nominal plus/minus reported SD box with fixed counts, deposition and basin. Marginal corner ranges are not a probability, confidence interval, joint composition, ecological validation or a certified global bound.",
     }
+    if bound_checker is not None:
+        factor_rows = list(csv.DictReader(StringIO(factor_bytes.decode("utf-8"))))
+        if [row["index"] for row in factor_rows] != list(ancient_three_taxon.TAXA):
+            raise ValueError("PPE box checker deposition axis differs")
+        factors = [float(row["K"]) for row in factor_rows]
+        profiles = corner_profiles(base)
+        endpoints = list(zip(profiles[0][1], profiles[-1][1], strict=True))
+        check_full_box(baseline["counts"], factors, endpoints, ranges, bound_checker)
+        read_lra_product(
+            base_path, expected_manifest_sha256=baseline["manifest_sha256"]
+        )
+        if (base_path / factor_path).read_bytes() != factor_bytes:
+            raise ValueError("PPE sensitivity baseline deposition changed")
+        for row in corners:
+            path = output / row["product"]
+            read_lra_product(path, expected_manifest_sha256=row["manifest_sha256"])
+            if (path / factor_path).read_bytes() != factor_bytes:
+                raise ValueError("PPE sensitivity deposition changed")
+        result["scope"] = (
+            "Eight represented-input corners of a chosen nominal plus/minus reported SD box with fixed counts, deposition and basin. Marginal ranges are not a probability, confidence interval, joint composition, ecological validation or a bound on host floating-point error."
+        )
+        result["rational_box_checker"] = {
+            "status": "caller-supplied-checker-accepted",
+            "scope": "The trusted checker binds each emitted exact corner share and bounds the exact inverse-weight law over the positive rational PPE box. It does not authenticate source parsing or the checker, bound host float error, establish a probability or jointly attain all marginal endpoints.",
+        }
+    return result

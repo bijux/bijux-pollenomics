@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#980](https://github.com/bijux/bijux-pollenomics/pull/980) — Bökesjön rational PPE bounds
+
+Check exact rational PPE-box bounds for the ancient three-taxon sensitivity.
+
 ### [#979](https://github.com/bijux/bijux-pollenomics/pull/979) — Neotoma dataset identity
 
 Refuse native dataset identifiers that would lose their numeric identity during decoding.
