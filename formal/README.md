@@ -28,3 +28,23 @@ input capture is not an atomic caller snapshot. The selected toolchain archive
 hash authenticates bytes against the recorded digest, not the toolchain's
 provenance or every runner dependency. These remain separate trust boundaries;
 this check is not a proof of the full LRA workflow or of scientific validity.
+
+## Analytical LOVE count comparison
+
+The count checker accepts two ordered lists of natural numbers and an exact
+natural-number total. Its soundness statement says that acceptance implies the
+lists are equal and both sums equal that total. The CI shadow test captures a supplied
+integer-only analytical input row before the analytical LOVE `sample_counts` owner runs,
+compares the owner's returned ordered integer-valued binary64 counts with that
+capture, checks the taxon labels separately, and returns the original result to
+LOVE. It includes a sample whose exact sum cannot be recovered from NumPy's
+floating-point total, along with altered counts, total, order, length, boolean
+and fractional inputs. This finite comparison does not establish a general
+Python extraction theorem or validate all accepted LOVE samples.
+
+Taxon identity and order checks, source capture, integer recovery, JSON decoding,
+Lean compiler and executable, and the CI runner remain outside the theorem.
+Fractional pollen weights are not modeled by this integer-only check. In
+particular, the natural-number sum is not a guarantee about NumPy floating-point
+summation or LOVE's numerical results. Production LOVE does not run this shadow
+checker or acquire a verified status from it.

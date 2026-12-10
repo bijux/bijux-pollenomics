@@ -48,6 +48,8 @@ jobs:
           python3 test_axioms.py
           lake env lean PairingAudit.lean | tee pairing-axioms.txt
           python3 check_axioms.py pairing-axioms.txt
+          lake env lean CountAudit.lean | tee count-axioms.txt
+          python3 check_axioms.py count-axioms.txt Pollenomics.countCheck_sound
           sha256sum Pollenomics/Pairing.lean PairingAudit.lean .lake/build/bin/pairing-checker
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -57,9 +59,10 @@ jobs:
           enable-cache: false
       - name: Exercise actual series with the checker built in this job
         env:
+          BIJUX_LRA_COUNT_CHECKER: ${{ github.workspace }}/artifacts/lra-pairing-proof/.lake/build/bin/count-checker
           BIJUX_LRA_PAIRING_CHECKER: ${{ github.workspace }}/artifacts/lra-pairing-proof/.lake/build/bin/pairing-checker
           PYTHONDONTWRITEBYTECODE: '1'
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/lra-pairing-python
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py --basetemp=artifacts/lra-pairing-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py --basetemp=artifacts/lra-pairing-pytest
