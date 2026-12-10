@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "owner-resampling-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "owner-resampling-checker", "decimal-residual-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -27,3 +27,7 @@ root = "WeightedNormalizationMain"
 [[lean_exe]]
 name = "owner-resampling-checker"
 root = "OwnerResamplingMain"
+
+[[lean_exe]]
+name = "decimal-residual-checker"
+root = "DecimalResidualMain"

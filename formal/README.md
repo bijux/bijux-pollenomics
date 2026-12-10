@@ -134,6 +134,19 @@ all four Bokesjon products through both checks. The theorem does not establish
 the correctness of Python's conversion, JSON or binary execution, numerical
 error bounds, source authenticity, ecological assumptions, or paper equivalence.
 
+## Reported decimal residual
+
+The optional decimal-residual checker compares each actual CSV decimal token
+with the ideal two-taxon percentage represented by the checked weight ratio.
+Its exact integer inequalities require the absolute difference to be at most
+0.0005 percentage points, including both boundary ties. The intended same-job
+example checks both axes in all four Bokesjon products. The reader requires
+the separate weighted checker, but neither caller-supplied executable is
+authenticated by the reader. This is a per-result residual bound, not a proof
+of the underlying floating-point calculation, its rounding convention, kernel
+integration, source authenticity or ecological accuracy. Python's decimal
+token parsing and the executable/compiler remain outside the theorem.
+
 ## Three-owner resampling account
 
 The separate owner-resampling checker checks a specified set of ten canonical

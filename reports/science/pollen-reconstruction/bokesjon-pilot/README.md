@@ -188,6 +188,13 @@ floating-point calculations, the averaging operation, source authenticity, or
 the ecological assumptions. Product and witness changes are checked again
 before the comparison is returned.
 
+With the additional intended weighted and decimal-residual checkers, each
+reported CSV value is checked against its exact-input two-taxon ratio within
+0.0005 percentage points, including boundary ties. The caller supplies and
+trusts these executables. The bound concerns the reported decimal and the
+specified ratio; it is not a proof of floating-point rounding, kernel accuracy,
+source authenticity or vegetation accuracy.
+
 An optional sensitivity draws three owners with replacement from these same
 three core samples, pooling each selected count panel before REVEALS. Under the
 declared uniform working law, the 27 ordered selections form ten multisets
