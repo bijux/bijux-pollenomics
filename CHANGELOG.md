@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#957](https://github.com/bijux/bijux-pollenomics/pull/957) — LOVE draw accounting witness
+
+Check conditioned draw statuses and per-ring accounting through serialization.
+
 ### [#956](https://github.com/bijux/bijux-pollenomics/pull/956) — conditioned LOVE cover witness
 
 Check clipped LOVE cover support and closure against the existing consumer.
