@@ -35,6 +35,15 @@ def _config() -> LRAConfig:
     )
 
 
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+def test_love_refuses_nonfinite_total_of_finite_local_counts(method: str) -> None:
+    local, regional, params, rings = load_love_example()
+    local.iloc[:, 1:] = 1e308
+    config = LoveConfig(method, "lake", 300, 12.9, 10, repeats=2, stochastic=False)
+    with pytest.raises(ValidationError, match="total.*finite"):
+        run_love(local, regional, params["ppes"], rings, config)
+
+
 def test_series_refuses_distinct_fractional_coordinates_that_round_together() -> None:
     local, regional, params, rings = load_love_example()
     local[local.columns[0]] = pd.Series(

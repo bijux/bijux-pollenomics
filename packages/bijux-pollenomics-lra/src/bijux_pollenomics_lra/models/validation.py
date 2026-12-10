@@ -483,7 +483,11 @@ def sample_counts(
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_vector[1:], name)
         taxa = [f"taxon_{index + 1}" for index in range(len(counts))]
-    if counts.sum() <= 0:
+    with np.errstate(over="ignore"):
+        total = counts.sum()
+    if not np.isfinite(total):
+        raise ValidationError(f"{name} total pollen must be finite")
+    if total <= 0:
         raise ValidationError(f"{name} has zero total pollen")
     return counts, taxa, coordinate
 

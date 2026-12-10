@@ -58,6 +58,22 @@ def test_analytical_preparation_refuses_inexact_integer_count() -> None:
         )
 
 
+@pytest.mark.parametrize("frame", [False, True])
+def test_local_sample_refuses_nonfinite_total_from_finite_counts(frame: bool) -> None:
+    sample = (
+        pd.DataFrame({"age": [100], "a": [1e308], "b": [1e308]})
+        if frame
+        else [100, 1e308, 1e308]
+    )
+    with pytest.raises(ValidationError, match="total.*finite"):
+        sample_counts(sample, "local_pollen")
+
+
+def test_local_sample_accepts_large_finite_total() -> None:
+    counts, _, _ = sample_counts([100, 8e307, 8e307])
+    assert counts.tolist() == [8e307, 8e307]
+
+
 def test_true_zero_and_tiny_coordinate_remain_admissible() -> None:
     counts, _, age = sample_counts([0, Decimal("0"), 1])
     assert counts.tolist() == [0, 1]
