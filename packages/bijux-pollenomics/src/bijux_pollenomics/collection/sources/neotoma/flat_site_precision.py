@@ -1,4 +1,4 @@
-"""Refuse changed site IDs in flat Neotoma site inventories."""
+"""Refuse changed owner IDs in flat Neotoma site inventories."""
 
 from decimal import Decimal, InvalidOperation
 import json
@@ -10,10 +10,30 @@ class _FloatToken(str):
     """Preserve a JSON floating-point token before conversion."""
 
 
-def _site_ids(payload: object) -> list[object]:
+def _identity_values(payload: object) -> list[object]:
     if not isinstance(payload, dict) or not isinstance(payload.get("rows"), list):
         return []
-    return [row.get("siteid") for row in payload["rows"] if isinstance(row, dict)]
+    values = []
+    for row in payload["rows"]:
+        if not isinstance(row, dict):
+            continue
+        values.append(row.get("siteid"))
+        units = row.get("collectionunits")
+        if not isinstance(units, list):
+            continue
+        for unit in units:
+            if not isinstance(unit, dict):
+                continue
+            values.append(unit.get("collectionunitid"))
+            datasets = unit.get("datasets")
+            if not isinstance(datasets, list):
+                continue
+            values.extend(
+                dataset.get("datasetid")
+                for dataset in datasets
+                if isinstance(dataset, dict)
+            )
+    return values
 
 
 def _check(value: object) -> None:
@@ -41,10 +61,10 @@ def _check(value: object) -> None:
 
 
 def check_flat_site_tokens(content: str, parsed: object) -> None:
-    """Check only flat rows consumed by the repository site materializer."""
-    if any(isinstance(value, float) for value in _site_ids(parsed)):
+    """Check owner IDs on flat rows consumed by the site materializer."""
+    if any(isinstance(value, float) for value in _identity_values(parsed)):
         tokens: Any = json.loads(
             content, parse_float=_FloatToken, parse_constant=_FloatToken
         )
-        for value in _site_ids(tokens):
+        for value in _identity_values(tokens):
             _check(value)
