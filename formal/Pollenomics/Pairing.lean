@@ -17,20 +17,43 @@ def PairingValid (localKeys regionalKeys : List Key) (mapping : List Nat) : Prop
     mapping.Perm (List.range regionalKeys.length) ∧
     (∀ pair ∈ localKeys.zip mapping, regionalKeys[pair.2]? = some pair.1)
 
+/-- The executable check uses the list permutation algorithm directly. -/
+def PairingCheckable (localKeys regionalKeys : List Key) (mapping : List Nat) : Prop :=
+  localKeys.Nodup ∧ regionalKeys.Nodup ∧
+    (∀ key ∈ localKeys, 0 < key.denominator) ∧
+    (∀ key ∈ regionalKeys, 0 < key.denominator) ∧
+    mapping.length = localKeys.length ∧
+    mapping.isPerm (List.range regionalKeys.length) = true ∧
+    (∀ pair ∈ localKeys.zip mapping, regionalKeys[pair.2]? = some pair.1)
+
 instance (localKeys regionalKeys : List Key) (mapping : List Nat) :
-    Decidable (PairingValid localKeys regionalKeys mapping) := by
-  unfold PairingValid
+    Decidable (PairingCheckable localKeys regionalKeys mapping) := by
+  unfold PairingCheckable
   infer_instance
 
-/-- Decide the finite decoded-key pairing statement. -/
+/-- A successful executable permutation check gives a permutation witness. -/
+theorem isPerm_sound : ∀ (left right : List Nat), left.isPerm right = true → left.Perm right
+  | [], [], _ => .nil
+  | [], _ :: _, accepted => by simp [List.isPerm] at accepted
+  | a :: left, right, accepted => by
+      have parts : right.contains a = true ∧ left.isPerm (right.erase a) = true := by
+        simpa [List.isPerm] using accepted
+      have member : a ∈ right := List.contains_iff_mem.mp parts.1
+      exact ((isPerm_sound left _ parts.2).cons a).trans (List.perm_cons_erase member).symm
+
+/-- Decide the finite decoded-key pairing conditions. -/
 def pairingCheck (localKeys regionalKeys : List Key) (mapping : List Nat) : Bool :=
-  decide (PairingValid localKeys regionalKeys mapping)
+  decide (PairingCheckable localKeys regionalKeys mapping)
 
 /-- Acceptance implies the complete stated decoded-key pairing relation. -/
 theorem pairingCheck_sound (localKeys regionalKeys : List Key) (mapping : List Nat)
     (accepted : pairingCheck localKeys regionalKeys mapping = true) :
     PairingValid localKeys regionalKeys mapping := by
-  change decide (PairingValid localKeys regionalKeys mapping) = true at accepted
-  exact of_decide_eq_true accepted
+  change decide (PairingCheckable localKeys regionalKeys mapping) = true at accepted
+  have checked := of_decide_eq_true accepted
+  rcases checked with ⟨distinctLocal, distinctRegional, positiveLocal, positiveRegional,
+    lengthMatches, permutation, matching⟩
+  exact ⟨distinctLocal, distinctRegional, positiveLocal, positiveRegional, lengthMatches,
+    isPerm_sound mapping _ permutation, matching⟩
 
 end Pollenomics
