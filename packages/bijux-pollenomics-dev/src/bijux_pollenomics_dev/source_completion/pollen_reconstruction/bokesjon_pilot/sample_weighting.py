@@ -6,6 +6,7 @@ import argparse
 from copy import deepcopy
 import csv
 from decimal import Decimal, localcontext
+from fractions import Fraction
 import hashlib
 import inspect
 import json
@@ -18,6 +19,7 @@ from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
+from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 from .sample_contributions import read_contributions
 from .taxa.native import audit_native_window
@@ -27,6 +29,44 @@ REQUEST = Path(
 )
 REQUEST_SHA256 = "c5aea451438bda9f6dede0269fc1b03549702540cabeb6bc693908f2c791da8c"
 OWNERS = [552419, 552422, 552421]
+
+
+def _verify_unrounded_reveals(
+    counts: list[list[int]], factors: list[float], ppe: list[float]
+) -> list[list[float]]:
+    """Compare both model axes to exact ratios of the supplied binary64 values."""
+    rows = [[sum(row[i] for row in counts) for i in range(2)], *counts]
+    checked = []
+    for row in rows:
+        weights = [
+            Fraction(row[i])
+            / Fraction.from_float(ppe[i])
+            / Fraction.from_float(factors[i])
+            for i in range(2)
+        ]
+        total = sum(weights, Fraction())
+        reference = [100 * weight / total for weight in weights]
+        actual = reveals_cover(row, ppe, factors, round_digits=None)
+        if len(actual) != 2 or any(
+            not isfinite(float(value))
+            or abs(Fraction.from_float(float(value)) - expected) > Fraction(1, 10**10)
+            for value, expected in zip(actual, reference, strict=True)
+        ):
+            raise ValueError("Unrounded REVEALS differs from exact rational reference")
+        checked.append([float(value) for value in actual])
+    return checked
+
+
+def _verify_reported_axes(
+    reported_axes: list[list[float]], unrounded_axes: list[list[float]]
+) -> None:
+    """Bind the rounded reader product to both checked model axes."""
+    for reported, unrounded in zip(reported_axes, unrounded_axes, strict=True):
+        if any(
+            not isfinite(observed) or abs(observed - expected) > 0.0005 + 1e-10
+            for observed, expected in zip(reported, unrounded, strict=True)
+        ):
+            raise ValueError("Host axes differ from checked unrounded REVEALS")
 
 
 def summarize(
@@ -97,11 +137,16 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     base["parameters"] = [
         row for row in base["parameters"] if row["taxon"] in base["taxa"]
     ]
+    ppe = [
+        float(next(row["ppe"] for row in base["parameters"] if row["taxon"] == taxon))
+        for taxon in base["taxa"]
+    ]
     request_rows = [("pooled", samples)] + [
         (str(row["sample_id"]), [row]) for row in samples
     ]
     output.mkdir(parents=True)
     products = []
+    reported_axes = []
     factors = None
     for label, members in request_rows:
         request = deepcopy(base)
@@ -161,8 +206,13 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
                 "host_betula_percent": float(reconstruction[0]["Betula.mean"]),
             }
         )
+        reported_axes.append(
+            [float(reconstruction[0][f"{taxon}.mean"]) for taxon in request["taxa"]]
+        )
     assert factors is not None
-    result = summarize(counts, factors, [5.106, 1.27])
+    result = summarize(counts, factors, ppe)
+    unrounded_axes = _verify_unrounded_reveals(counts, factors, ppe)
+    _verify_reported_axes(reported_axes, unrounded_axes)
     for row, expected in zip(
         products,
         [result["pooled_betula_percent"], *result["individual_betula_percent"]],
