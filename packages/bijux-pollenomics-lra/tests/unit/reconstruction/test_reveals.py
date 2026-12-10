@@ -654,3 +654,24 @@ def test_regional_unmasked_array_preserves_positive_support() -> None:
     values = np.ma.array([Decimal("1e-400"), Decimal("2")], mask=[False, False])
     with pytest.raises(ValidationError):
         multidraw(values, rng=1)
+
+
+def test_constant_reveals_draws_have_zero_sd_in_result_and_csv(tmp_path: Path) -> None:
+    dataset = load_dataset("Tiefer_See")
+    config = RevealsConfig(
+        "lake", 600, iterations=100, stochastic=False, retain_samples=True
+    )
+    result = run_reveals(dataset["pollenTS"].head(1), dataset["paramsTS"], config)
+    assert result.samples is not None
+    np.testing.assert_array_equal(
+        result.samples, np.broadcast_to(result.samples[:, :1], result.samples.shape)
+    )
+    columns = [
+        name for name in result.table if isinstance(name, str) and name.endswith(".sd")
+    ]
+    assert columns
+    np.testing.assert_array_equal(result.table[columns].to_numpy(), 0)
+    saved = pd.read_csv(
+        result.write(tmp_path / "constant-reveals") / "reconstruction.csv"
+    )
+    np.testing.assert_array_equal(saved[columns].to_numpy(), 0)
