@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import hashlib
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -161,6 +162,39 @@ def test_actual_public_reader_refuses_wrong_source_identity(
     )
     with pytest.raises(ValueError, match="Source identity differs"):
         read_contributions(repository)
+
+
+def test_public_reader_refuses_contradictory_chronology_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions as consumer,
+    )
+
+    repository = _public_repository()
+    original = consumer._pinned_bytes
+
+    def modified(path: Path, size: int, digest: str) -> bytes:
+        raw = original(path, size, digest)
+        if path.name != SOURCES["BOKE"][0]:
+            return raw
+        document = json.loads(raw)
+        site = next(
+            row["site"]
+            for row in document["rows"]
+            if row["site"]["dataset"]["datasetid"] == 54001
+        )
+        model = next(
+            row["chronology"]
+            for row in site["collectionunit"]["chronologies"]
+            if row["chronology"]["chronologyid"] == 38422
+        )
+        model["chronology"]["modelagetype"] = "Radiocarbon years BP"
+        return json.dumps(document).encode()
+
+    monkeypatch.setattr(consumer, "_pinned_bytes", modified)
+    with pytest.raises(ValueError, match="chronology model"):
+        consumer.read_contributions(repository)
 
 
 def test_marginal_support_keeps_half_open_boundaries_and_unknowns() -> None:

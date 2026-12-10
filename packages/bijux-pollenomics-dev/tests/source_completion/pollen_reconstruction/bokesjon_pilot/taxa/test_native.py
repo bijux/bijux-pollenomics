@@ -55,6 +55,16 @@ def source() -> dict[str, Any]:
                     "collectionunit": {
                         "collectionunitid": 30,
                         "handle": "example",
+                        "chronologies": [
+                            {
+                                "chronology": {
+                                    "chronologyid": 7,
+                                    "chronology": {
+                                        "modelagetype": "Calibrated radiocarbon years BP"
+                                    },
+                                }
+                            }
+                        ],
                         "dataset": {"datasetid": 10, "samples": samples},
                     },
                 }
@@ -71,6 +81,20 @@ def audit(raw: dict[str, Any]) -> dict[str, Any]:
     return audit_native_window(
         raw, dataset_id=10, collection_unit_id=30, chronology_id=7, window=(2700, 3200)
     )
+
+
+@pytest.mark.parametrize("damage", ["missing", "duplicate", "wrong_type"])
+def test_selected_model_catalogue_must_bind_the_sample_age_basis(damage: str) -> None:
+    raw = source()
+    models = raw["rows"][0]["site"]["collectionunit"]["chronologies"]
+    if damage == "missing":
+        models.clear()
+    elif damage == "duplicate":
+        models.append(deepcopy(models[0]))
+    else:
+        models[0]["chronology"]["chronology"]["modelagetype"] = "Radiocarbon years BP"
+    with pytest.raises(ValueError, match="chronology model"):
+        audit(raw)
 
 
 def test_literal_zero_and_omitted_dataset_taxon_are_not_conflated() -> None:

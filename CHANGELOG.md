@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#916](https://github.com/bijux/bijux-pollenomics/pull/916) — native chronology model identity
+
+Require the selected Bökesjön and Krageholm sample ages to agree with a unique calibrated chronology model in their source catalogue.
+
 ### [#915](https://github.com/bijux/bijux-pollenomics/pull/915) — ROOTSI private field roles
 
 Create a private chronology disposition successor from caller-declared field roles bound to source workbooks, leaving undeclared roles unknown.
