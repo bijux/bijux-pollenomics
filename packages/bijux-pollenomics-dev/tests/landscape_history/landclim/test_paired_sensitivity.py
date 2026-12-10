@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import csv
+from dataclasses import replace
 import os
 from pathlib import Path
 
@@ -101,6 +102,166 @@ def test_changed_cell_identity_or_support_is_refused(
         selected["grid_ids"][0] = "unexpected"
     with pytest.raises(ValueError):
         analyze(cells, rows, dispositions)
+
+
+def test_matched_grid_cannot_move_longitude_between_windows(sources: Sources) -> None:
+    """A matching ID does not prove the two windows cover the same cell."""
+    cells, rows, dispositions = sources
+    shifted = tuple(
+        replace(cell, longitude=cell.longitude + 1)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == (0, 100)
+        else cell
+        for cell in cells
+    )
+    assert shifted != cells
+    updated = deepcopy(dispositions)
+    record = next(
+        row
+        for row in updated
+        if row["grid_id"] == "779"
+        and row["younger_bp"] == "0"
+        and row["older_bp"] == "100"
+    )
+    record["longitude"] = str(float(record["longitude"]) + 1)
+    with pytest.raises(ValueError, match="Source-grid center changes between windows"):
+        analyze(shifted, rows, updated)
+
+
+@pytest.mark.parametrize("axis", ["longitude", "latitude"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_matching_nonfinite_source_coordinates_are_refused(
+    sources: Sources, axis: str, value: float
+) -> None:
+    """Matching disposition text does not make a nonfinite location usable."""
+    cells, rows, dispositions = sources
+    changed = tuple(
+        (
+            replace(cell, longitude=value)
+            if axis == "longitude"
+            else replace(cell, latitude=value)
+        )
+        if cell.grid_id == "779"
+        else cell
+        for cell in cells
+    )
+    updated = deepcopy(dispositions)
+    for row in updated:
+        if row["grid_id"] == "779":
+            row[axis] = str(value)
+    with pytest.raises(ValueError):
+        analyze(changed, rows, updated)
+
+
+@pytest.mark.parametrize("axis", ["longitude", "latitude"])
+@pytest.mark.parametrize("value", [True, False])
+def test_matching_boolean_source_coordinates_are_refused(
+    sources: Sources, axis: str, value: bool
+) -> None:
+    """Boolean truth values are not geographic coordinates."""
+    cells, rows, dispositions = sources
+    changed = tuple(
+        (
+            replace(cell, longitude=value)
+            if axis == "longitude"
+            else replace(cell, latitude=value)
+        )
+        if cell.grid_id == "779"
+        else cell
+        for cell in cells
+    )
+    updated = deepcopy(dispositions)
+    for row in updated:
+        if row["grid_id"] == "779":
+            row[axis] = str(float(value))
+    with pytest.raises(ValueError):
+        analyze(changed, rows, updated)
+
+
+def test_matched_grid_cannot_move_latitude_within_band(sources: Sources) -> None:
+    """A reconciled per-window latitude still cannot describe a moved grid."""
+    cells, rows, dispositions = sources
+    changed = tuple(
+        replace(cell, latitude=cell.latitude + 0.001)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == (0, 100)
+        else cell
+        for cell in cells
+    )
+    updated = deepcopy(dispositions)
+    record = next(
+        row
+        for row in updated
+        if row["grid_id"] == "779"
+        and row["younger_bp"] == "0"
+        and row["older_bp"] == "100"
+    )
+    record["latitude"] = str(float(record["latitude"]) + 0.001)
+    with pytest.raises(ValueError):
+        analyze(changed, rows, updated)
+
+
+@pytest.mark.parametrize("window", [(350, 700), (5700, 6200)])
+def test_fixed_grid_cannot_move_in_another_window(
+    sources: Sources, window: tuple[int, int]
+) -> None:
+    """A fixed cohort must retain each grid center across its source windows."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis import (
+        derive_rows,
+    )
+
+    cells, rows, _ = sources
+    changed = tuple(
+        replace(cell, longitude=cell.longitude + 1)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == window
+        else cell
+        for cell in cells
+    )
+    assert changed != cells
+    with pytest.raises(ValueError, match="Source-grid center changes between windows"):
+        derive_rows(changed, rows)
+
+
+@pytest.mark.parametrize("axis", ["longitude", "latitude"])
+@pytest.mark.parametrize(
+    "value", [float("nan"), float("inf"), float("-inf"), True, False]
+)
+def test_shared_fixed_cohort_refuses_invalid_center(
+    sources: Sources, axis: str, value: float
+) -> None:
+    """The shared cohort reader applies the same coordinate type rules as the loader."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis import (
+        derive_rows,
+    )
+
+    cells, rows, _ = sources
+    changed = tuple(
+        (
+            replace(cell, longitude=value)
+            if axis == "longitude"
+            else replace(cell, latitude=value)
+        )
+        if cell.grid_id == "779"
+        else cell
+        for cell in cells
+    )
+    with pytest.raises(ValueError, match="Invalid source-grid center"):
+        derive_rows(changed, rows)
+
+
+def test_fixed_grid_cannot_move_latitude_in_another_window(sources: Sources) -> None:
+    """The shared cohort reader refuses even a small within-band movement."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis import (
+        derive_rows,
+    )
+
+    cells, rows, _ = sources
+    changed = tuple(
+        replace(cell, latitude=cell.latitude + 0.001)
+        if cell.grid_id == "779" and (cell.younger_bp, cell.older_bp) == (350, 700)
+        else cell
+        for cell in cells
+    )
+    with pytest.raises(ValueError, match="Source-grid center changes between windows"):
+        derive_rows(changed, rows)
 
 
 def test_input_pin_change_is_refused(

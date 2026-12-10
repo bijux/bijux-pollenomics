@@ -9,7 +9,7 @@ from typing import Any
 
 from ..aggregation import BAND_COUNTS, POLICIES, WEIGHTINGS, band_index, cell_area_km2
 from ..classification import CLOSURE_TOLERANCE_PP, GROUPS, classify_means
-from ..inputs import WINDOWS, CellWindow
+from ..inputs import WINDOWS, CellWindow, _finite_coordinate
 from .inputs import BASE_METRICS, STATS, BaseRow, Statistics
 
 METRICS = (
@@ -124,6 +124,16 @@ def derive_rows(
     keys = [(c.grid_id, c.younger_bp, c.older_bp) for c in cells]
     if len(keys) != len(set(keys)):
         raise ValueError("Duplicate source cell/window")
+    locations: dict[str, tuple[float, float]] = {}
+    for cell in cells:
+        if not _finite_coordinate(cell.longitude) or not _finite_coordinate(
+            cell.latitude
+        ):
+            raise ValueError("Invalid source-grid center")
+        center = (cell.longitude, cell.latitude)
+        if cell.grid_id in locations and locations[cell.grid_id] != center:
+            raise ValueError("Source-grid center changes between windows")
+        locations[cell.grid_id] = center
     support: dict[str, set[tuple[int, int]]] = {}
     for c in cells:
         if c.status == "eligible":

@@ -20,7 +20,7 @@ from .aggregation import BAND_COUNTS, band_index, cell_area_km2
 from .classification import CLOSURE_TOLERANCE_PP, METRIC_KEYS, classify_means
 from .indicators.analysis import derive_rows
 from .indicators.inputs import BASE_CSV, BASE_SHA256, BaseRow, read_base_rows
-from .inputs import SOURCE, CellWindow, load_cells
+from .inputs import SOURCE, CellWindow, _finite_coordinate, load_cells
 
 DISPOSITIONS = "reports/science/swedish-landscape-history/cell-dispositions.csv"
 SOURCE_READER = "reports/science/swedish-landscape-history/README.md"
@@ -72,7 +72,9 @@ def _reconcile(
         ):
             raise ValueError("Disposition mask changed")
         if (
-            float(row["longitude"]) != c.longitude
+            not _finite_coordinate(c.longitude)
+            or not _finite_coordinate(c.latitude)
+            or float(row["longitude"]) != c.longitude
             or float(row["latitude"]) != c.latitude
         ):
             raise ValueError("Disposition coordinates changed")
@@ -145,7 +147,9 @@ def analyze(
             ids = sorted(set(older["grid_ids"]) & set(younger["grid_ids"]))
             pairs = [(by_key[g, OLDER], by_key[g, YOUNGER]) for g in ids]
             if any(
-                a.latitude != b.latitude or band_index(a.latitude, n) != i
+                a.longitude != b.longitude
+                or a.latitude != b.latitude
+                or band_index(a.latitude, n) != i
                 for a, b in pairs
             ):
                 raise ValueError("Matched cell location changed")
