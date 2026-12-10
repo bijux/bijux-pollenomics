@@ -295,6 +295,7 @@ def checkREVEALS(
             "result dimension; this profile requires at least two taxa",
             reason_code="unsupported_source_taxon_dimensions",
         )
+    _pollen_float_array(pollen_table.iloc[:, 1:])
     _float_array(pollen_table, "pollen")
     for coordinate in _pollen_source_values(pollen_table.iloc[:, 0]):
         if (
@@ -426,7 +427,10 @@ def _reconstruct_frame(
         ("sd", "sdsim"),
     )
 
-    for sample_index, row in enumerate(pollen_table.to_numpy(dtype=float)):
+    coordinates = _float_array(pollen_table.iloc[:, 0], "pollen coordinate")
+    counts = _pollen_float_array(pollen_table.iloc[:, 1:])
+    pollen_rows = np.column_stack((coordinates, counts))
+    for sample_index, row in enumerate(pollen_rows):
         result = REVEALS(
             row,
             n,

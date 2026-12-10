@@ -12,6 +12,7 @@ from bijux_pollenomics_lra.models.validation import (
     rng_from,
     vector,
 )
+from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_float_array
 
 
 def rnorm_reveals(
@@ -85,7 +86,7 @@ def multidraw(
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
     """Return one multinomial pollen-count draw."""
-    values = vector(counts, "counts", nonnegative=True)
+    values = vector(_pollen_float_array(counts), "counts", nonnegative=True)
     total = _multinomial_pollen_total(values)
     probabilities = _pollen_probabilities(values, total)
     return rng_from(rng).multinomial(int(round(total)), probabilities)
@@ -99,7 +100,7 @@ def rmultinom_reveals(
 ) -> np.ndarray:
     """Draw pollen percentages in the source taxa-by-replicates orientation."""
     n = integer(n, "n")
-    values = vector(pollen, "pollen", nonnegative=True)
+    values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     total = _multinomial_pollen_total(values)
     probabilities = _pollen_probabilities(values, total)
     draws = rng_from(rng).multinomial(int(round(total)), probabilities, size=n)
@@ -116,7 +117,7 @@ def maher_counts(
 ) -> np.ndarray:
     """Apply the Maher uncertainty equation to a counts-only vector."""
     del n  # retained for callback compatibility
-    values = vector(pollen, "pollen", nonnegative=True)
+    values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     with np.errstate(over="ignore"):
         total = float(values.sum())
     if not np.isfinite(total):
