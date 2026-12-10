@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#922](https://github.com/bijux/bijux-pollenomics/pull/922) — taxon identity admission
+
+Reject missing taxon identities across LRA workflows and keep draw-only LOVE admission in the preparation module.
+
 ### [#921](https://github.com/bijux/bijux-pollenomics/pull/921) — finite LOVE pollen totals
 
 Refuse overflowing nominal pollen totals and optimized LOVE draw totals before they produce invalid proportions.
