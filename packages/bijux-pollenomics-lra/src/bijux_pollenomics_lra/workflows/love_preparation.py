@@ -22,6 +22,30 @@ from bijux_pollenomics_lra.models.validation import (
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
 
 
+def _prepare_regional_table(
+    regional_pollen: pd.DataFrame | None,
+    config: LoveConfig | RegionalDrawLoveConfig,
+    draw_source: RegionalCoverDrawSource | None,
+    frame_fn: Callable[[Any, str], pd.DataFrame],
+) -> pd.DataFrame | None:
+    """Enforce regional ownership before preparing LOVE inputs."""
+    if isinstance(config, RegionalDrawLoveConfig) and draw_source is None:
+        raise ValidationError(
+            "RegionalDrawLoveConfig is valid only for authenticated draw-only LOVE",
+            reason_code="invalid_draw_only_love",
+        )
+    if regional_pollen is None and draw_source is None:
+        raise ValidationError(
+            "Regional pollen is required outside draw-only LOVE",
+            reason_code="regional_pollen_required",
+        )
+    return (
+        None
+        if regional_pollen is None
+        else frame_fn(regional_pollen, "regional_pollen")
+    )
+
+
 def _validate_draw_only_inputs(
     draw_source: RegionalCoverDrawSource | None,
     regional_table: pd.DataFrame | None,

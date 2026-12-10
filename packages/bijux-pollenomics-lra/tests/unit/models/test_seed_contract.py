@@ -233,3 +233,170 @@ def test_float_coercible_object_without_exact_integer_refuses() -> None:
 
     with pytest.raises(ValidationError, match="seed"):
         config("reveals", FloatOnly())
+
+
+def test_unseeded_reveals_records_entropy_and_replays() -> None:
+    from dataclasses import replace
+
+    _, regional, inputs, _ = load_love_example()
+    configuration = RevealsConfig(
+        "lake", 300, iterations=4, stochastic=True, retain_samples=True
+    )
+    first = run_reveals(regional, inputs["ppes"], configuration)
+    second = run_reveals(regional, inputs["ppes"], configuration)
+    assert first.manifest.seed is None
+    assert type(first.manifest.parameters["effective_rng_entropy"]) is int
+    assert first.manifest.scientific_identity() != second.manifest.scientific_identity()
+    replay = run_reveals(
+        regional,
+        inputs["ppes"],
+        replace(configuration, seed=first.manifest.parameters["effective_rng_entropy"]),
+    )
+    np.testing.assert_array_equal(first.samples, replay.samples)
+
+
+@pytest.mark.parametrize("coupled", [True, False])
+def test_unseeded_paired_children_record_replayable_entropy(coupled: bool) -> None:
+    from dataclasses import replace
+
+    local, regional, inputs, rings = load_love_example()
+    configuration = replace(config("paired", None), couple_regional_draws=coupled)
+    first = run_lra(local, regional, inputs["ppes"], rings, configuration)
+    second = run_lra(local, regional, inputs["ppes"], rings, configuration)
+    assert first.manifest.scientific_identity() != second.manifest.scientific_identity()
+    assert type(first.regional.manifest.parameters["effective_rng_entropy"]) is int
+    assert type(first.local.manifest.parameters["effective_rng_entropy"]) is int
+    replay_config = replace(
+        configuration,
+        reveals=replace(
+            configuration.reveals,
+            seed=first.regional.manifest.parameters["effective_rng_entropy"],
+        ),
+        love=replace(
+            configuration.love,
+            seed=first.local.manifest.parameters["effective_rng_entropy"],
+        ),
+    )
+    replay = run_lra(local, regional, inputs["ppes"], rings, replay_config)
+    np.testing.assert_array_equal(
+        first.regional.table.to_numpy(), replay.regional.table.to_numpy()
+    )
+    np.testing.assert_array_equal(
+        first.local.cover["mean"].to_numpy(), replay.local.cover["mean"].to_numpy()
+    )
+
+
+def test_unseeded_series_binds_and_replays_each_child() -> None:
+    from dataclasses import replace
+
+    import pandas as pd
+
+    from bijux_pollenomics_lra.workflows.series import run_lra_series
+
+    local, regional, inputs, rings = load_love_example()
+    local = pd.concat([local, local], ignore_index=True)
+    regional = pd.concat([regional, regional], ignore_index=True)
+    local.iloc[:, 0] = [1.0, 2.0]
+    regional.iloc[:, 0] = [1.0, 2.0]
+    configuration = config("paired", None)
+    first = run_lra_series(local, regional, inputs["ppes"], rings, configuration)
+    second = run_lra_series(local, regional, inputs["ppes"], rings, configuration)
+    assert first.manifest.scientific_identity() != second.manifest.scientific_identity()
+    for index, run in enumerate(first.runs.values()):
+        regional_seed = run.regional.manifest.parameters["effective_rng_entropy"]
+        local_seed = run.local.manifest.parameters["effective_rng_entropy"]
+        replay_config = replace(
+            configuration,
+            reveals=replace(configuration.reveals, seed=regional_seed),
+            love=replace(configuration.love, seed=local_seed),
+        )
+        replay = run_lra(
+            local.iloc[[index]],
+            regional.iloc[[index]],
+            inputs["ppes"],
+            rings,
+            replay_config,
+        )
+        np.testing.assert_array_equal(
+            run.regional.table.to_numpy(), replay.regional.table.to_numpy()
+        )
+        np.testing.assert_array_equal(
+            run.local.cover["mean"].to_numpy(), replay.local.cover["mean"].to_numpy()
+        )
+
+
+def test_unseeded_deterministic_reveals_does_not_invent_entropy() -> None:
+    _, regional, inputs, _ = load_love_example()
+    result = run_reveals(
+        regional, inputs["ppes"], RevealsConfig("lake", 300, stochastic=False)
+    )
+    assert result.manifest.seed is None
+    assert "effective_rng_entropy" not in result.manifest.parameters
+
+
+def test_unseeded_optimized_love_captures_rng_with_deterministic_pollen() -> None:
+    from dataclasses import replace
+
+    from bijux_pollenomics_lra.workflows.local import run_love
+
+    local, regional, inputs, rings = load_love_example()
+    rings.loc[rings.index[0], "terrestrial"] = 1.0
+    configuration = LoveConfig(
+        "optimized",
+        "lake",
+        300,
+        12.9,
+        1,
+        repeats=1,
+        stochastic=False,
+        optimized_profile="ring-taxon-preserving",
+        optimizer_iterations=10,
+        optimizer_max_evaluations=5000,
+        optimizer_tolerance=1.0,
+    )
+    with pytest.warns(UserWarning, match="Terrestrial"):
+        first = run_love(local, regional, inputs["ppes"], rings, configuration)
+    entropy = first.manifest.parameters["effective_rng_entropy"]
+    assert first.manifest.seed is None and type(entropy) is int
+    assert first.manifest.stochastic is False
+    with pytest.warns(UserWarning, match="Terrestrial"):
+        replay = run_love(
+            local, regional, inputs["ppes"], rings, replace(configuration, seed=entropy)
+        )
+    np.testing.assert_array_equal(
+        first.cover["mean"].to_numpy(), replay.cover["mean"].to_numpy()
+    )
+
+
+def test_supplied_analytical_draws_do_not_add_unused_entropy() -> None:
+    from bijux_pollenomics_lra.workflows.local import run_love
+
+    local, regional, inputs, rings = load_love_example()
+    n_taxa = len(local.columns) - 1
+    configuration = LoveConfig(
+        "analytical", "lake", 300, 12.9, 10, repeats=2, stochastic=True
+    )
+    kwargs: dict[str, Any] = {
+        "regional_cover_draws": np.full((2, n_taxa), 1 / n_taxa),
+        "local_ppe_draws": np.ones((2, 10, n_taxa)),
+        "local_count_draws": np.ones((2, 10, n_taxa)),
+    }
+    first = run_love(local, regional, inputs["ppes"], rings, configuration, **kwargs)
+    second = run_love(local, regional, inputs["ppes"], rings, configuration, **kwargs)
+    assert "effective_rng_entropy" not in first.manifest.parameters
+    assert first.manifest.scientific_identity() == second.manifest.scientific_identity()
+
+
+def test_generated_entropy_survives_written_manifest(tmp_path: Path) -> None:
+    _, regional, inputs, _ = load_love_example()
+    result = run_reveals(
+        regional, inputs["ppes"], RevealsConfig("lake", 300, iterations=2)
+    )
+    destination = result.write(tmp_path / "result")
+    payload = json.loads((destination / "run_manifest.json").read_text())
+    assert payload["seed"] is None
+    assert (
+        payload["parameters"]["effective_rng_entropy"]
+        == result.manifest.parameters["effective_rng_entropy"]
+    )
+    jsonschema.validate(payload, load_schema("run-manifest.schema.json"))

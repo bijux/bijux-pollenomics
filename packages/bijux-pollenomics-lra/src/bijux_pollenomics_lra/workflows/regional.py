@@ -10,6 +10,7 @@ from bijux_pollenomics_lra.models.configuration import (
     RevealsConfig,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.randomness import stage_entropy
 from bijux_pollenomics_lra.models.results import (
     RevealsResult,
 )
@@ -45,6 +46,10 @@ def run_reveals(
         pollen, params, config, ppe_draws, pollen_draws = capture_reveals_inputs(
             pollen, params, config, ppe_draws, pollen_draws
         )
+    effective_seed, entropy_receipt = stage_entropy(
+        config.seed,
+        required=config.stochastic and (ppe_draws is None or pollen_draws is None),
+    )
     table, deposition, samples = _reconstruct_frame(
         pollen,
         params,
@@ -57,7 +62,7 @@ def run_reveals(
         None,
         False,
         False,
-        rng=config.seed,
+        rng=effective_seed,
         stochastic=config.stochastic,
         ppe_draws=ppe_draws,
         pollen_draws=pollen_draws,
@@ -69,6 +74,7 @@ def run_reveals(
         "REVEALS",
         {
             **config.as_dict(),
+            **entropy_receipt(),
             "paired_ppe_draws": ppe_draws is not None,
             "paired_pollen_draws": pollen_draws is not None,
             "equation": "Sugita-2007-B1",
