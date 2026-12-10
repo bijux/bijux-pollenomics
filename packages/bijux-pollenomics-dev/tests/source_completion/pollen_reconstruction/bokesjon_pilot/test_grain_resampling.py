@@ -13,6 +13,9 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilo
     grain_resampling,
     sample_weighting,
 )
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions import (
+    read_contributions,
+)
 
 
 def _contains(bounds: dict[str, str], value: Fraction) -> bool:
@@ -112,7 +115,7 @@ def test_changed_source_during_grain_calculation_refuses_completion(
     selected = os.environ.get("BIJUX_BOKESJON_REPOSITORY")
     if selected is None:
         pytest.skip("public source checkout was not selected")
-    original = sample_weighting.read_contributions
+    original = read_contributions
     calls = 0
 
     def changed(repository: Path, **kwargs: object) -> dict[str, object]:
