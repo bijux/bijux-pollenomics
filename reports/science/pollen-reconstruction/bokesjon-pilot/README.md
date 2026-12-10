@@ -204,7 +204,11 @@ multiset is checked against the unrounded REVEALS calculation; a separately
 seeded 256-selection mean is reported as a finite sample, not the exact mean.
 The samples are from one core. This scenario is not a multisite bootstrap,
 pollen-grain multinomial resampling, an age probability, or an empirical
-uncertainty estimate. Fixed geometry, PPE and point-age limitations still apply.
+uncertainty estimate. The exact population variance of this 27-outcome working
+law is **3.1362 percentage-points squared**. For seed 19 using NumPy 2.4.6 and PCG64, the 256 selections have a sample
+variance of **3.7318 percentage-points squared**, using the 255-degree
+denominator. That finite sample may depend on the NumPy version and is not
+an empirical uncertainty estimate. Fixed geometry, PPE and point-age limitations still apply.
 
 When the intended Lean-built executables are supplied, the optional resampling
 checker verifies the ten emitted owner combinations, their multiplicities,
@@ -213,6 +217,7 @@ checks each row's count/PPE/deposition relationship. Both
 executables are supplied and trusted by the caller, not authenticated by the
 consumer. Their mathematical statements concern the supplied exact integers and
 do not prove the numerical model, source conversion, or the assumed sampling law.
+The variance is computed in Python and is not checked by either Lean executable.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \

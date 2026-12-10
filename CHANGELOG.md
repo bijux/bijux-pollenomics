@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#966](https://github.com/bijux/bijux-pollenomics/pull/966) — Bökesjön owner-resampling variance
+
+Report exact and sampled variance for the declared same-core resampling sensitivity.
+
 ### [#965](https://github.com/bijux/bijux-pollenomics/pull/965) — LOVE cover normalization
 
 Preserve finite LOVE cover and deposition proportions when their totals overflow.
