@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -27,6 +27,99 @@ from bijux_pollenomics_lra.reconstruction.publication import bootstrap_cover_var
 
 def draws() -> dict[str, np.ndarray]:
     return {"recent": np.tile([[0, 0], [0, 1], [1, 0], [1, 1]], (250, 1))}
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("counts", [[[2**53 + 1, 1.0, 1.0]], [[1.0, 1.0, 1.0]]]),
+        ("counts", [[[True, 2, 3]], [[1, 1, 1]]]),
+        ("ppe", [2**53 + 1, 0.5, 1.0]),
+        ("ppe", [np.array(2**53 + 1), 0.5, 1.0]),
+        ("ppe", [np.array(True), 0.5, 1.0]),
+        ("ppe", [np.ma.array(2**53 + 1, mask=False), 0.5, 1.0]),
+        ("ppe", [np.ma.array(True, mask=False), 0.5, 1.0]),
+        (
+            "ppe_covariance",
+            pd.DataFrame(
+                {"a": [2**53 + 1, 0, 0], "b": [0.0, 1.0, 0.0], "c": [0.0, 0.0, 1.0]}
+            ),
+        ),
+    ],
+)
+def test_native_integer_and_boolean_values_are_checked_before_promotion(
+    publication_inputs: MultisiteRevealsInput, field: str, value: Any
+) -> None:
+    with pytest.raises(ValidationError):
+        replace(publication_inputs, **{field: value})
+
+
+def test_multisite_rejects_misleading_integer_subclass(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    class Misleading(int):
+        def __int__(self) -> int:
+            return 1
+
+    with pytest.raises(ValidationError):
+        replace(publication_inputs, ppe=cast(Any, [Misleading(2**53 + 1), 0.5, 1.0]))
+
+
+def test_multisite_rejects_integer_with_untrusted_float_conversion(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    class Misleading(int):
+        def __float__(self) -> float:
+            return 999.0
+
+    with pytest.raises(ValidationError):
+        replace(publication_inputs, ppe=cast(Any, [Misleading(3), 0.5, 1.0]))
+
+
+def test_multisite_rejects_untrusted_numpy_integer_subclass(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    class Misleading(np.int64):
+        def __int__(self) -> int:
+            return 1
+
+    with pytest.raises(ValidationError):
+        replace(publication_inputs, ppe=cast(Any, [Misleading(2**53 + 1), 0.5, 1.0]))
+
+
+@pytest.mark.parametrize("wrap", [lambda x: x, pd.Series])
+def test_nullable_integer_source_is_checked_before_missing_value_promotion(
+    wrap: Any,
+) -> None:
+    from bijux_pollenomics_lra.models.publication import _array
+
+    source = wrap(pd.array([2**53 + 1, None], dtype="Int64"))
+    with pytest.raises(ValidationError, match="integer values exceed"):
+        _array(source, "pollen", (2,))
+    np.testing.assert_equal(
+        _array(wrap(pd.array([2, None], dtype="Int64")), "pollen", (2,)),
+        [2, np.nan],
+    )
+
+
+def test_multisite_snapshots_nested_counts_before_numeric_conversion(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    source: list[Any] = []
+
+    class MutatingFloat(float):
+        def __float__(self) -> float:
+            source[0][0][1] = 2**53 + 1
+            return 1.0
+
+    source.extend([[[MutatingFloat(1), 2, 3]], [[4, 5, 6]]])
+    inputs = replace(publication_inputs, counts=cast(Any, source))
+    assert inputs.counts[0, 0, 1] == 2
+    assert source[0][0][1] == 2**53 + 1
+    result = run_reveals_multisite(
+        inputs, PublicationRevealsConfig("synthetic-bp-v1"), bootstrap_indices=draws()
+    )
+    assert np.isfinite(result.cover.to_numpy()).all()
 
 
 def test_single_site_matches_pinned_independent_r_counterexample(

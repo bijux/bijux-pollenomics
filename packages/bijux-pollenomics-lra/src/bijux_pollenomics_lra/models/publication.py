@@ -4,11 +4,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from numbers import Real
+from typing import Any, cast
 
 import numpy as np
+import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.validation import _reject_masked_values
+from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
+from bijux_pollenomics_lra.models.validation import (
+    _reject_masked_values,
+    _snapshot_scalar_arrays,
+)
 
 PUBLICATION_PROFILE = "landclimii-2016-release-source-v1"
 PUBLICATION_REVISION = "57ead2e2fcc493d099be4e5a3092fc396e1c3d3a"
@@ -77,7 +83,45 @@ def _array(value: object, name: str, shape: tuple[int, ...]) -> np.ndarray:
     validate its domain and missing-value semantics separately.
     """
     _reject_masked_values(value, name)
-    original = np.asarray(value)
+    pandas_source = type(value) in (
+        pd.DataFrame,
+        pd.Series,
+        pd.Index,
+        pd.RangeIndex,
+        pd.arrays.IntegerArray,
+    )
+    source = (
+        cast(Any, value).to_numpy(dtype=object, copy=True) if pandas_source else value
+    )
+    snapshot, inspectable = _snapshot_uncertainty(source, shape)
+    if inspectable:
+        cells = _snapshot_scalar_arrays(
+            list(np.asarray(snapshot, dtype=object).flat), name
+        )
+        for item in cells:
+            depth = 0
+            while type(item) is np.ma.MaskedArray and item.ndim == 0:
+                depth += 1
+                if depth > 32:
+                    raise ValidationError(f"{name} has recursive scalar containers")
+                item = _snapshot_scalar_arrays([item.item()], name)[0]
+            if isinstance(item, (bool, np.bool_)):
+                raise ValidationError(
+                    f"{name} must contain numeric values, not coerced strings or booleans"
+                )
+            if isinstance(item, int):
+                if type(item).__float__ is not int.__float__:
+                    raise ValidationError(
+                        f"{name} has an unsupported integer conversion"
+                    )
+                item = int.__int__(item)
+            if isinstance(item, np.integer) and type(item) is not item.dtype.type:
+                raise ValidationError(f"{name} has an unsupported integer conversion")
+            if isinstance(item, (int, np.integer)) and abs(int(item)) > 2**53 - 1:
+                raise ValidationError(
+                    f"{name} integer values exceed exact count/radius conversion support"
+                )
+    original = np.asarray(value if pandas_source or not inspectable else snapshot)
     if original.dtype.kind not in "iuf":
         raise ValidationError(
             f"{name} must contain numeric values, not coerced strings or booleans"
@@ -88,6 +132,12 @@ def _array(value: object, name: str, shape: tuple[int, ...]) -> np.ndarray:
         raise ValidationError(
             f"{name} integer values exceed exact count/radius conversion support"
         )
+    if pandas_source and inspectable:
+        detached = cast(np.ndarray, snapshot)
+        for index in np.ndindex(detached.shape):
+            if cast(Any, detached[index]) is pd.NA:
+                detached[index] = np.nan
+        original = detached
     result = np.array(original, dtype=float, copy=True)
     if result.shape != shape:
         raise ValidationError(f"{name} must have shape {shape}")

@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#936](https://github.com/bijux/bijux-pollenomics/pull/936) — multisite source value admission
+
+Check native multisite values before NumPy promotion can round integers or coerce Boolean inputs.
+
 ### [#935](https://github.com/bijux/bijux-pollenomics/pull/935) — Maher pollen draw precision
 
 Preserve tested zero and small positive Maher draws and refuse nonfinite arithmetic.
