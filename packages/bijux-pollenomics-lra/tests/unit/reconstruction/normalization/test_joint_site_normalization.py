@@ -197,9 +197,16 @@ def test_ordinary_longdouble_input_retains_supported_precision() -> None:
     direct = weights / weights.sum(axis=1, keepdims=True)
     np.testing.assert_array_equal(result.cover_draws, direct)
     assert result.cover_draws.dtype == direct.dtype
-    np.testing.assert_array_equal(
-        result.covariance, np.cov(direct, rowvar=False, ddof=1)
-    )
+    if np.dtype(np.longdouble) == np.dtype(np.float64):
+        np.testing.assert_allclose(
+            result.covariance, np.cov(direct, rowvar=False, ddof=1)
+        )
+        assert result.covariance_status == "exact_stored_binary64"
+    else:
+        np.testing.assert_array_equal(
+            result.covariance, np.cov(direct, rowvar=False, ddof=1)
+        )
+        assert result.covariance_status == "floating_point_unverified"
 
 
 @pytest.mark.skipif(

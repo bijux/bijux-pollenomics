@@ -8,19 +8,32 @@ import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
+from bijux_pollenomics_lra.reconstruction.covariance import (
+    exact_binary64_sample_covariance,
+)
+
+JOINT_COVARIANCE_EXACT_WORK_BUDGET = 500_000
 
 PROFILE = "reveals-joint-site-count-ppe-draws-v1"
 
 
 @dataclass(frozen=True, slots=True)
 class JointSiteDrawResult:
-    """Closed draw rows and sample covariance on fixed geometry and chronology."""
+    """Closed rows and sample covariance on fixed geometry and chronology.
+
+    ``covariance_status`` is ``exact_stored_binary64`` when covariance is
+    rounded from the exact sample covariance of stored binary64 rows. It is
+    ``floating_point_unverified`` when a work limit or extended dtype requires
+    NumPy arithmetic; those values can have cancellation error or wrong signs.
+    Neither status certifies input, closure arithmetic, or a sampling model.
+    """
 
     cover_draws: np.ndarray
     mean_cover: np.ndarray
     covariance: np.ndarray
     standard_error: np.ndarray
     profile: str = PROFILE
+    covariance_status: str = "floating_point_unverified"
 
 
 def _closed_joint_draws(
@@ -91,7 +104,13 @@ def joint_site_cover_draws(
     to zero in any replicate, the entire result is refused. Exact zero-count taxa
     remain valid. A positive draw mean or a variance of distinct draw values
     that rounds to zero is also refused; nonzero floating-point results do not
-    certify their precision. Numeric inputs reject explicit Boolean values;
+    certify their precision. Binary64 sample covariance is calculated exactly
+    from stored closed draws within a bounded work budget, then rounded. Above
+    that budget or for an extended dtype, NumPy covariance is returned with an
+    explicit unverified status and can have cancellation error or wrong signs.
+    Constant stored columns have exact zero covariance. An unresolved zero for
+    varying columns or an unrepresentable exact covariance is refused. Numeric
+    inputs reject explicit Boolean values;
     a Boolean already converted upstream to a number cannot be distinguished.
     """
     for value, name in (
@@ -185,13 +204,42 @@ def joint_site_cover_draws(
             "Joint REVEALS positive draw mean rounded to zero",
             reason_code="joint_draw_positive_support_unresolved",
         )
-    covariance = np.cov(closed, rowvar=False, ddof=1)
-    if np.any(np.any(closed != closed[0], axis=0) & (np.diag(covariance) == 0)):
+    count, width = closed.shape
+    varying = np.any(closed != closed[0], axis=0)
+    work = count * (width + width * (width + 1) // 2)
+    if (
+        closed.dtype == np.dtype(np.float64)
+        and work <= JOINT_COVARIANCE_EXACT_WORK_BUDGET
+    ):
+        covariance = exact_binary64_sample_covariance(closed)
+        covariance_status = "exact_stored_binary64"
+    else:
+        covariance = np.cov(closed, rowvar=False, ddof=1)
+        covariance[~varying, :] = 0
+        covariance[:, ~varying] = 0
+        covariance_status = "floating_point_unverified"
+        if not np.isfinite(covariance).all() or np.any(
+            (covariance == 0) & varying[:, None] & varying[None, :]
+        ):
+            raise ValidationError(
+                "Joint REVEALS covariance is numerically unresolved",
+                reason_code="joint_draw_covariance_unresolved",
+            )
+    if np.any(
+        varying & ((np.diag(covariance) == 0) | ~np.isfinite(np.diag(covariance)))
+    ):
         raise ValidationError(
             "Joint REVEALS distinct draw variance rounded to zero",
             reason_code="joint_draw_variance_unresolved",
         )
+    if not np.isfinite(covariance).all():
+        raise ValidationError(
+            "Joint REVEALS covariance is numerically unresolved",
+            reason_code="joint_draw_covariance_unresolved",
+        )
     standard_error = np.sqrt(np.maximum(np.diag(covariance), 0))
     for value in (closed, mean, covariance, standard_error):
         value.setflags(write=False)
-    return JointSiteDrawResult(closed, mean, covariance, standard_error)
+    return JointSiteDrawResult(
+        closed, mean, covariance, standard_error, covariance_status=covariance_status
+    )

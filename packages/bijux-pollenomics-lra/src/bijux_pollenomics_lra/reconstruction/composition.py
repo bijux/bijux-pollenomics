@@ -8,6 +8,9 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.reconstruction.covariance import (
+    exact_binary64_sample_covariance,
+)
 
 MAX_COVARIANCE_ENTRIES = 100_000
 COVARIANCE_EXACT_WORK_BUDGET = 500_000
@@ -46,32 +49,6 @@ def _exact_covariance_column(
     return cache[index]
 
 
-def _bounded_exact_covariance(selected: np.ndarray) -> np.ndarray:
-    """Round exact sample covariance of retained binary64 inputs."""
-    count, width = selected.shape
-    columns = [
-        tuple(Fraction.from_float(float(x)) for x in selected[:, i])
-        for i in range(width)
-    ]
-    sums = [sum(column) for column in columns]
-    matrix = np.empty((width, width), dtype=float)
-    for i, left in enumerate(columns):
-        for j in range(i, width):
-            numerator = (
-                count * sum(a * b for a, b in zip(left, columns[j], strict=True))
-                - sums[i] * sums[j]
-            )
-            exact = numerator / (count * (count - 1))
-            try:
-                value = float(exact)
-            except OverflowError:
-                value = np.nan
-            if exact and value == 0:
-                value = np.nan
-            matrix[i, j] = matrix[j, i] = value
-    return matrix
-
-
 def conditioned_draw_covariance(
     cover: np.ndarray, status: np.ndarray, taxa: list[str]
 ) -> pd.DataFrame:
@@ -104,7 +81,7 @@ def conditioned_draw_covariance(
         if all_constant:
             matrix = np.zeros((width, width))
         elif exact_used:
-            matrix = _bounded_exact_covariance(selected)
+            matrix = exact_binary64_sample_covariance(selected)
             exact_work_remaining -= exact_work
         elif count > 1:
             with np.errstate(over="ignore", under="ignore", invalid="ignore"):

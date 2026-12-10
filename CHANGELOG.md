@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#982](https://github.com/bijux/bijux-pollenomics/pull/982) — joint-site covariance precision
+
+Preserve bounded exact covariance of represented joint-site draws and report fallback status.
+
 ### [#981](https://github.com/bijux/bijux-pollenomics/pull/981) — Neotoma flat inventory identity
 
 Preserve native site and nested identities in inventory and fieldwork note joins.

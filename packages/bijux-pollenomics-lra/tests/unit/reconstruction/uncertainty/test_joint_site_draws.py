@@ -284,3 +284,111 @@ def test_numeric_nested_lists_remain_admitted(field: str) -> None:
     values[field] = values[field].tolist()
     actual = joint_site_cover_draws(**values)
     np.testing.assert_array_equal(actual.cover_draws, expected.cover_draws)
+
+
+def test_constant_cover_has_no_spurious_covariance() -> None:
+    counts = np.ones((2, 3), dtype=int)
+    number = 100
+    target = np.column_stack((np.full(number, 0.1), np.resize([0.25, 0.4], number)))
+    target = np.column_stack((target, 1 - target.sum(axis=1)))
+    result = joint_site_cover_draws(
+        counts,
+        np.ones_like(counts, dtype=float),
+        np.tile([0, 1], (number, 1)),
+        np.tile(counts, (number, 1, 1)),
+        1 / target,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    assert np.all(result.cover_draws[:, 0] == result.cover_draws[0, 0])
+    np.testing.assert_array_equal(result.covariance[0], np.zeros(3))
+    assert result.standard_error[0] == 0
+    assert result.covariance_status == "exact_stored_binary64"
+
+
+def test_joint_covariance_resolves_near_orthogonal_cancellation() -> None:
+    from fractions import Fraction
+
+    counts = np.ones((2, 3), dtype=int)
+    ppe = np.array(
+        [
+            [4.999999999999997, 5.000000000000001, 1.6666666666666667],
+            [3.3333333333333317, 5.000000000000003, 2.0000000000000004],
+            [4.999999999999997, 3.333333333333335, 2.0000000000000004],
+            [3.3333333333333317, 3.3333333333333335, 2.500000000000001],
+        ]
+    )
+    result = joint_site_cover_draws(
+        counts,
+        np.ones((2, 3)),
+        np.tile([0, 1], (4, 1)),
+        np.tile(counts, (4, 1, 1)),
+        ppe,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    x = [Fraction.from_float(float(v)) for v in result.cover_draws[:, 0]]
+    y = [Fraction.from_float(float(v)) for v in result.cover_draws[:, 1]]
+    expected = (sum(a * b for a, b in zip(x, y, strict=True)) - sum(x) * sum(y) / 4) / 3
+    assert expected < 0
+    assert result.covariance[0, 1] == float(expected)
+    assert result.covariance[1, 0] == float(expected)
+
+
+def test_joint_covariance_reports_budget_exhaustion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.uncertainty import joint_site_draws
+
+    monkeypatch.setattr(joint_site_draws, "JOINT_COVARIANCE_EXACT_WORK_BUDGET", 0)
+    counts, deposition, indices, count_draws, ppe_draws = _inputs()
+    result = joint_site_cover_draws(
+        counts,
+        deposition,
+        indices,
+        count_draws,
+        ppe_draws,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    assert result.covariance_status == "floating_point_unverified"
+    np.testing.assert_array_equal(
+        result.covariance, np.cov(result.cover_draws, rowvar=False, ddof=1)
+    )
+
+
+def test_joint_covariance_refuses_unrepresentable_cross_entry() -> None:
+    counts = np.ones((2, 3), dtype=int)
+    x = np.array([1, 2, 1, 2], dtype=float) * 1e-160
+    y = np.array([1, 1, 2, 2], dtype=float) * 1e-160
+    y[0] = np.nextafter(y[0], np.inf)
+    ppe = 1 / np.column_stack((x, y, np.ones(4)))
+    with pytest.raises(ValidationError) as error:
+        joint_site_cover_draws(
+            counts,
+            np.ones((2, 3)),
+            np.tile([0, 1], (4, 1)),
+            np.tile(counts, (4, 1, 1)),
+            ppe,
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
+    assert error.value.reason_code == "joint_draw_covariance_unresolved"
+
+
+def test_budget_exhaustion_refuses_unverified_zero_between_varying_taxa(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.uncertainty import joint_site_draws
+
+    monkeypatch.setattr(joint_site_draws, "JOINT_COVARIANCE_EXACT_WORK_BUDGET", 0)
+    counts = np.ones((2, 3), dtype=int)
+    x = np.array([0.125, 0.25, 0.125, 0.25])
+    y = np.array([0.125, 0.125, 0.25, 0.25])
+    ppe = 1 / np.column_stack((x, y, 1 - x - y))
+    with pytest.raises(ValidationError) as error:
+        joint_site_cover_draws(
+            counts,
+            np.ones((2, 3)),
+            np.tile([0, 1], (4, 1)),
+            np.tile(counts, (4, 1, 1)),
+            ppe,
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
+    assert error.value.reason_code == "joint_draw_covariance_unresolved"
