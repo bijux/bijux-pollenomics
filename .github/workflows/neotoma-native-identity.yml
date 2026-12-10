@@ -1,0 +1,38 @@
+name: Neotoma native identity
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/**'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/**'
+      - 'packages/bijux-pollenomics/tests/support/neotoma/**'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/neotoma-native-identity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-identity:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Neotoma native identity"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Check native identities through both intake paths
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/neotoma-identity-python
+        run: |
+          uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_dataset_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_site_unit_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_sample_identity_precision.py --basetemp=artifacts/neotoma-identity-pytest
