@@ -393,6 +393,49 @@ attributed modeled results under CC BY 4.0, not proof of rights to underlying po
 inputs. A common cross-edition claim requires a qualified shared taxonomy,
 chronology and contributor packet.
 
+## Swedish-centre cross-edition source labels
+
+The same source-label comparison can be inspected across the entire retained
+Swedish-centre overlap for the five LandClim I windows. The source-bound reader
+rebuilds LandClim I's selected workbook cells and reconciles LandClim II's
+published archive, means, standard errors and quality records. It joins only
+identical derived one-degree footprints and printed window bounds, preserves
+unmatched and refused rows, and converts the LandClim I fraction to percent
+before subtracting it from the LandClim II OL value. The I label is Open
+Grass/Herb; II calls its category OL. Their taxon membership, contributing
+samples and endpoint rules remain unverified across editions.
+
+| Window BP | Paired | I only | II only | Median II minus I (pp) | Range (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0–100 | 22 | 1 | 4 | 5.554 | −9.864 to 22.266 |
+| 100–350 | 24 | 1 | 2 | 5.815 | −7.602 to 23.062 |
+| 350–700 | 24 | 1 | 2 | 5.049 | −18.510 to 23.300 |
+| 2700–3200 | 24 | 1 | 2 | 2.789 | −10.982 to 24.390 |
+| 5700–6200 | 23 | 1 | 3 | 2.322 | −6.030 to 26.462 |
+
+These 117 row differences describe published modeled source labels, not an
+admitted harmonized ecological contrast, an estimate of temporal change,
+statistical significance, or validation against measured vegetation. The
+reader retains the two marginal SEs separately; it does not infer their
+covariance. Its footprint is derived from each source's coordinates and the
+country label uses the existing centre-selection rule, not a clipped national
+land area. Both public datasets are CC BY 4.0: Gaillard (2019),
+[PANGAEA 897303](https://doi.org/10.1594/PANGAEA.897303), and Fyfe et al.
+(2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075). The dataset
+licenses do not establish rights to underlying pollen inputs.
+
+To reproduce all 135 paired and unmatched source rows, with hashes and native
+LandClim I worksheet locators, run from the repository root:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
+  python -m bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence \
+  --repository . > artifacts/landclim-edition-correspondence.json
+```
+
+The recorded source hashes bind bytes read in this run; they do not authenticate
+the loaded runtime or establish atomic protection against concurrent changes.
+
 ## A Marquer source candidate for the northern cell
 
 We also checked the older [Marquer et al. release](https://doi.org/10.1594/PANGAEA.900966)

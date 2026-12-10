@@ -1,0 +1,35 @@
+name: LandClim edition correspondence
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/**'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_edition_correspondence.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/boundaries/**'
+      - 'data/landclim/**'
+      - 'data/boundaries/**'
+      - 'uv.lock'
+      - '.github/workflows/landclim-edition-correspondence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-correspondence:
+    name: LandClim source correspondence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Compare source-owned rows and exercise refusals
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/landclim-python
+        run: |
+          uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_edition_correspondence.py --basetemp=artifacts/landclim-test
