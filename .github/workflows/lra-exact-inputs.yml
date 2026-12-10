@@ -65,6 +65,12 @@ jobs:
           python3 check_axioms.py normalization-axioms.txt Pollenomics.normalizationCheck_sound
           lake env lean NormalizationSwapAudit.lean | tee normalization-swap-axioms.txt
           python3 check_axioms.py normalization-swap-axioms.txt Pollenomics.normalizationCheck_swapped
+          lake env lean AgeWindowAudit.lean | tee age-window-axioms.txt
+          python3 check_axioms.py age-window-axioms.txt Pollenomics.pointCheck_sound
+          lake env lean AgeOverlapAudit.lean | tee age-overlap-axioms.txt
+          python3 check_axioms.py age-overlap-axioms.txt Pollenomics.interval_overlap_iff
+          lake env lean AgeContainmentAudit.lean | tee age-containment-axioms.txt
+          python3 check_axioms.py age-containment-axioms.txt Pollenomics.interval_contained_iff
           sha256sum Pollenomics/Pairing.lean PairingAudit.lean .lake/build/bin/pairing-checker
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -75,6 +81,8 @@ jobs:
       - name: Exercise actual LRA inputs with the checkers built in this job
         env:
           BIJUX_BOKESJON_REPOSITORY: ${{ github.workspace }}
+          BIJUX_LRA_AGE_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/age-window-checker
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
           BIJUX_LRA_NORMALIZATION_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/normalization-checker
           BIJUX_LRA_COUNT_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/count-checker
           BIJUX_LRA_PAIRING_CHECKER: ${{ github.workspace }}/artifacts/lra-input-proof/.lake/build/bin/pairing-checker
@@ -83,4 +91,4 @@ jobs:
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
           uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --inexact --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py --basetemp=artifacts/lra-input-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py --basetemp=artifacts/lra-input-pytest
