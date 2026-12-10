@@ -5,13 +5,20 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import csv
+from decimal import Decimal
+from fractions import Fraction
 import hashlib
 import json
 from math import isfinite
 from pathlib import Path
+import subprocess
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.rootsi.cells.decoding import parser
+from bijux_pollenomics.core.filesystem import BoundedInputTree
+from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
+    require_absent_artifact_output,
+)
 
 DATASET_ID = 54001
 SITE_ID = 28872
@@ -19,18 +26,43 @@ RAW_SHA256 = "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134"
 WORKBOOK_SHA256 = "d95da5626a877b340e365317769fa0ef39cf371687b84004a996c30353dc4bc4"
 
 
-def _digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _capture(path: Path, expected_sha256: str, error: str) -> bytes:
+    """Return the bounded bytes whose identity is checked before decoding."""
+    limit = 32 * 1024 * 1024
+    path = path.absolute()
+    with BoundedInputTree(
+        path.parent, max_bytes=limit, max_files=1, selected=path.name
+    ) as tree:
+        payload = tree.read(path, max_bytes=limit)
+    if hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError(error)
+    return payload
 
 
 def _number(value: object, label: str) -> float:
     if (
         isinstance(value, bool)
-        or not isinstance(value, (int, float))
+        or not isinstance(value, (int, float, Decimal))
         or not isfinite(value)
     ):
         raise ValueError(f"{label} is not finite and numeric")
     return float(value)
+
+
+def _age_fraction(value: object) -> Fraction:
+    """Bound decimal precision before constructing an exact age ratio."""
+    number = Decimal(str(value))
+    if not number.is_finite():
+        raise ValueError("Age label must be finite")
+    representation = number.as_tuple()
+    exponent = representation.exponent
+    if (
+        not isinstance(exponent, int)
+        or len(representation.digits) > 256
+        or abs(exponent) > 1024
+    ):
+        raise ValueError("Age decimal precision exceeds the supported bound")
+    return Fraction(number)
 
 
 def _count(value: object, label: str) -> int:
@@ -41,9 +73,10 @@ def _count(value: object, label: str) -> int:
 
 
 def _workbook(path: Path) -> tuple[list[str], list[dict[str, object]]]:
-    if _digest(path) != WORKBOOK_SHA256:
-        raise ValueError("Bökesjön workbook bytes differ from retained receipt")
-    book = parser().open_workbook(file_contents=path.read_bytes(), formatting_info=True)
+    payload = _capture(
+        path, WORKBOOK_SHA256, "Bökesjön workbook bytes differ from retained receipt"
+    )
+    book = parser().open_workbook(file_contents=payload, formatting_info=True)
     try:
         sheets = book.sheets()
         if len(sheets) != 1 or sheets[0].nrows != 53 or sheets[0].ncols != 168:
@@ -82,9 +115,10 @@ def _workbook(path: Path) -> tuple[list[str], list[dict[str, object]]]:
 
 
 def _source_samples(path: Path) -> list[dict[str, Any]]:
-    if _digest(path) != RAW_SHA256:
-        raise ValueError("Neotoma raw part bytes differ from retained receipt")
-    raw = json.loads(path.read_text())
+    payload = _capture(
+        path, RAW_SHA256, "Neotoma raw part bytes differ from retained receipt"
+    )
+    raw = json.loads(payload, parse_float=Decimal)
     if raw["part_number"] != 8:
         raise ValueError("Neotoma raw part identity differs")
     sites = [
@@ -97,7 +131,26 @@ def _source_samples(path: Path) -> list[dict[str, Any]]:
     samples = sites[0]["collectionunit"]["dataset"]["samples"]
     if len(samples) != 52:
         raise ValueError("Neotoma sample denominator differs")
-    return cast(list[dict[str, Any]], samples)
+
+    def restore_binary(value: Any) -> Any:
+        """Retain legacy decoded fields apart from the source age token."""
+        if isinstance(value, Decimal):
+            return float(value)
+        if isinstance(value, list):
+            return [restore_binary(item) for item in value]
+        if isinstance(value, dict):
+            return {key: restore_binary(item) for key, item in value.items()}
+        return value
+
+    result = []
+    for sample in samples:
+        restored = restore_binary(sample)
+        for original_age, restored_age in zip(
+            sample["ages"], restored["ages"], strict=True
+        ):
+            restored_age["age"] = original_age["age"]
+        result.append(restored)
+    return cast(list[dict[str, Any]], result)
 
 
 def compare_cells(
@@ -130,6 +183,7 @@ def compare_cells(
     cells: list[dict[str, object]] = []
     totals: Counter[str] = Counter()
     age_differences: list[float] = []
+    ages_within_tolerance = 0
     for depth in sorted(workbook_by_depth):
         row = workbook_by_depth[depth]
         sample = source_by_depth[depth]
@@ -143,6 +197,7 @@ def compare_cells(
         ages = sample["ages"]
         if (
             len(ages) != 1
+            or ages[0].get("chronologyid") != 38422
             or ages[0]["chronologyname"] != "LANDCLIM"
             or ages[0]["agetype"] != "Calibrated radiocarbon years BP"
             or ages[0]["ageolder"] is not None
@@ -153,6 +208,9 @@ def compare_cells(
             _number(row["age_label"], "workbook age")
             - _number(ages[0]["age"], "Neotoma age")
         )
+        ages_within_tolerance += abs(
+            _age_fraction(row["age_label"]) - _age_fraction(ages[0]["age"])
+        ) <= Fraction(1, 20)
         for taxon in shared:
             workbook_count = _count(counts[taxon], "workbook count")
             matching = datums.get(taxon, [])
@@ -214,9 +272,7 @@ def compare_cells(
         "neotoma_only_taxon_labels": sorted(source_taxa - set(taxa)),
         "cell_status_counts": dict(sorted(totals.items())),
         "max_absolute_numeric_age_label_difference": max(map(abs, age_differences)),
-        "age_labels_within_0_05_of_neotoma": sum(
-            abs(difference) <= 0.05 for difference in age_differences
-        ),
+        "age_labels_within_0_05_of_neotoma": ages_within_tolerance,
         "workbook_age_header": "Sample age (LANDCLIM)",
         "neotoma_age_type": "Calibrated radiocarbon years BP",
         "age_model_identity": "not_established",
@@ -225,13 +281,62 @@ def compare_cells(
     }
 
 
+def _repository_root(path: Path) -> Path:
+    """Identify the Git worktree root that owns local report artifacts."""
+    repository = path.resolve(strict=True)
+    result = subprocess.run(
+        ["git", "-C", str(repository), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode or Path(result.stdout.strip()).resolve() != repository:
+        raise ValueError("repository must be the Git worktree root")
+    return repository
+
+
 def main() -> int:
     """Run the CLI to pair retained Bökesjön workbook cells with explicit Neotoma NISP rows."""
     parser_ = argparse.ArgumentParser(description=__doc__)
     parser_.add_argument("--workbook", type=Path, required=True)
     parser_.add_argument("--raw-part", type=Path, required=True)
+    parser_.add_argument("--repository", type=Path, default=Path.cwd())
     parser_.add_argument("--output", type=Path, required=True)
     args = parser_.parse_args()
+    args.output = require_absent_artifact_output(
+        _repository_root(args.repository), args.output
+    )
+    for name in ("cell-correspondence.csv", "report.json", "REPORT.md"):
+        ignored = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(args.repository),
+                "check-ignore",
+                "--no-index",
+                "--quiet",
+                str(args.output / name),
+            ],
+            check=False,
+        )
+        if ignored.returncode:
+            raise ValueError("repository must ignore private output files")
+        tracked = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(args.repository),
+                "ls-files",
+                "--error-unmatch",
+                "--",
+                str(args.output / name),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if tracked.returncode != 1:
+            raise ValueError("private output files must not be tracked")
     taxa, workbook_rows = _workbook(args.workbook)
     cells, summary = compare_cells(taxa, workbook_rows, _source_samples(args.raw_part))
     args.output.mkdir(parents=True, exist_ok=False)

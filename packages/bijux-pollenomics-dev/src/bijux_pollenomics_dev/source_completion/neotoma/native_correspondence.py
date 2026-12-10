@@ -118,6 +118,8 @@ def run(
             "--output",
             str(raw),
         ]
+        if descriptor == BASE_DESCRIPTOR:
+            sys.argv[1:1] = ["--repository", str(repository)]
         try:
             result = case.main()
             if type(result) is not int or result != 0:
