@@ -191,7 +191,7 @@ def run(
     if hashlib.sha256(raw).hexdigest() != REQUEST_SHA256:
         raise ValueError("Bokesjon host request identity differs")
     base = json.loads(raw)
-    before = read_contributions(repository)
+    before = read_contributions(repository, sites=("BOKE",))
     site = before["sites"]["BOKE"]
     samples = site["samples"]
     if [sample["sample_id"] for sample in samples] != OWNERS:
@@ -294,35 +294,54 @@ def run(
             or abs(row["host_betula_percent"] - expected) > 0.0005
         ):
             raise ValueError("Host REVEALS differs from independent decimal closure")
-    witness_sha256 = None
+    witness_hashes: dict[str, str] = {}
     if normalization_checker is not None:
         from bijux_pollenomics.analysis.lra.outputs.normalization import (
             prepare_two_taxon_witness,
         )
 
-        pooled_directory = output / "pooled"
-        manifest_sha256 = products[0]["manifest_sha256"]
-        witness = prepare_two_taxon_witness(
-            pooled_directory,
-            expected_manifest_sha256=manifest_sha256,
-            input_root=repository,
-        )
-        witness_path = output / "normalization-witness.json"
-        witness_bytes = (
-            json.dumps(witness, sort_keys=True, allow_nan=False) + "\n"
-        ).encode()
-        witness_path.write_bytes(witness_bytes)
-        read_lra_product(
-            pooled_directory,
-            expected_manifest_sha256=manifest_sha256,
-            normalization_certificate=witness_path,
-            normalization_source_root=repository,
-            normalization_checker=normalization_checker,
-        )
-        witness_sha256 = hashlib.sha256(witness_bytes).hexdigest()
+        checked_shares: list[Fraction] = []
+        for product_row in products:
+            label = product_row["label"]
+            directory = output / label
+            manifest_sha256 = product_row["manifest_sha256"]
+            witness = prepare_two_taxon_witness(
+                directory,
+                expected_manifest_sha256=manifest_sha256,
+                input_root=repository,
+            )
+            witness_path = output / (
+                "normalization-witness.json"
+                if label == "pooled"
+                else f"normalization-witness-{label}.json"
+            )
+            witness_bytes = (
+                json.dumps(witness, sort_keys=True, allow_nan=False) + "\n"
+            ).encode()
+            witness_path.write_bytes(witness_bytes)
+            read_lra_product(
+                directory,
+                expected_manifest_sha256=manifest_sha256,
+                normalization_certificate=witness_path,
+                normalization_source_root=repository,
+                normalization_checker=normalization_checker,
+            )
+            if witness_path.read_bytes() != witness_bytes:
+                raise ValueError("Normalization witness changed during comparison")
+            check = witness["check"]
+            checked_shares.append(100 * Fraction(check["first"], check["total"]))
+            witness_hashes[label] = hashlib.sha256(witness_bytes).hexdigest()
+        equal = sum(checked_shares[1:], Fraction()) / len(samples)
+        checked_result = {
+            "individual_betula_percent": list(map(float, checked_shares[1:])),
+            "pooled_betula_percent": float(checked_shares[0]),
+            "equal_sample_betula_percent": float(equal),
+            "difference_pp": float(equal - checked_shares[0]),
+        }
+        result.update(checked_result)
     if (
         (repository / REQUEST).read_bytes() != raw
-        or read_contributions(repository) != before
+        or read_contributions(repository, sites=("BOKE",)) != before
         or producer
         != {
             name: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -330,6 +349,22 @@ def run(
         }
     ):
         raise ValueError("Source support or request changed during comparison")
+    if witness_hashes:
+        for product_row in products:
+            label = product_row["label"]
+            witness_path = output / (
+                "normalization-witness.json"
+                if label == "pooled"
+                else f"normalization-witness-{label}.json"
+            )
+            if (
+                hashlib.sha256(witness_path.read_bytes()).hexdigest()
+                != witness_hashes[label]
+            ):
+                raise ValueError("Normalization witness changed during comparison")
+            read_lra_product(
+                output / label, expected_manifest_sha256=product_row["manifest_sha256"]
+            )
     result.update(
         {
             "source_sample_ids": OWNERS,
@@ -346,8 +381,9 @@ def run(
             "scope": "Conditional Bokesjon regional REVEALS two-taxon point-age panel; sample bounds are unreported. Not a full vegetation estimate, historical membership, chronology validation, or scientific admission.",
         }
     )
-    if witness_sha256 is not None:
-        result["normalization_witness_sha256"] = witness_sha256
+    if witness_hashes:
+        result["normalization_witness_sha256"] = witness_hashes["pooled"]
+        result["normalization_witnesses_sha256"] = witness_hashes
     if owner_resampling:
         result["owner_resampling"] = _owner_resampling(counts, factors, ppe, OWNERS)
     (output / "result.json").write_text(

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from fractions import Fraction
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import sys
+from typing import Any
 
 import pytest
 
@@ -26,8 +28,10 @@ def test_normalization_evidence_requires_source_and_checker(tmp_path: Path) -> N
 
 def test_bokesjon_reader_checks_source_bound_normalization_witness(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        sample_contributions,
         sample_weighting,
     )
 
@@ -50,6 +54,22 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
     else:
         checker = Path(selected_checker)
 
+    pinned_bytes = sample_contributions._pinned_bytes
+
+    def boke_only(path: Path, size: int, digest: str) -> bytes:
+        assert path.name != sample_contributions.SOURCES["KRAG"][0]
+        return pinned_bytes(path, size, digest)
+
+    monkeypatch.setattr(sample_contributions, "_pinned_bytes", boke_only)
+    original_open = Path.open
+    krag_path = root / "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json"
+
+    def without_krag(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if path == krag_path:
+            raise FileNotFoundError(path)
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", without_krag)
     output = tmp_path / "comparison"
     result = sample_weighting.run(root, output, normalization_checker=checker)
     pooled = output / "pooled"
@@ -73,6 +93,65 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
             (output / "normalization-witness.json").read_bytes()
         ).hexdigest()
     )
+    shares = []
+    for product in result["products"]:
+        label = product["label"]
+        witness_file = output / (
+            "normalization-witness.json"
+            if label == "pooled"
+            else f"normalization-witness-{label}.json"
+        )
+        assert (
+            result["normalization_witnesses_sha256"][label]
+            == hashlib.sha256(witness_file.read_bytes()).hexdigest()
+        )
+        item = json.loads(witness_file.read_bytes())
+        checked = item["check"]
+        shares.append(100 * Fraction(checked["first"], checked["total"]))
+        read_lra_product(
+            output / label,
+            expected_manifest_sha256=product["manifest_sha256"],
+            normalization_certificate=witness_file,
+            normalization_source_root=root,
+            normalization_checker=checker,
+        )
+    equal = sum(shares[1:], Fraction()) / 3
+    assert result["pooled_betula_percent"] == float(shares[0])
+    assert result["individual_betula_percent"] == list(map(float, shares[1:]))
+    assert result["equal_sample_betula_percent"] == float(equal)
+    assert result["difference_pp"] == float(equal - shares[0])
+
+    def corrupt_individual(*args: Any, **kwargs: Any) -> object:
+        certificate = kwargs.get("normalization_certificate")
+        if isinstance(certificate, Path) and certificate.name == (
+            "normalization-witness-552422.json"
+        ):
+            changed = json.loads(certificate.read_bytes())
+            changed["native_source"]["sample_ids"][0] = 552419
+            certificate.write_text(json.dumps(changed))
+        return read_lra_product(*args, **kwargs)
+
+    with monkeypatch.context() as context:
+        context.setattr(sample_weighting, "read_lra_product", corrupt_individual)
+        refused_output = tmp_path / "substituted-owner"
+        with pytest.raises(LRARefusal):
+            sample_weighting.run(root, refused_output, normalization_checker=checker)
+        assert not (refused_output / "result.json").exists()
+
+    def corrupt_earlier(*args: Any, **kwargs: Any) -> object:
+        certificate = kwargs.get("normalization_certificate")
+        if isinstance(certificate, Path) and certificate.name == (
+            "normalization-witness-552421.json"
+        ):
+            (certificate.parent / "normalization-witness.json").write_text("{}")
+        return read_lra_product(*args, **kwargs)
+
+    with monkeypatch.context() as context:
+        context.setattr(sample_weighting, "read_lra_product", corrupt_earlier)
+        refused_output = tmp_path / "changed-after-check"
+        with pytest.raises(ValueError, match="witness changed"):
+            sample_weighting.run(root, refused_output, normalization_checker=checker)
+        assert not (refused_output / "result.json").exists()
 
     def read(product: Path = pooled, source_root: Path = root) -> object:
         return read_lra_product(

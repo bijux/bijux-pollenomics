@@ -173,7 +173,7 @@ def test_source_support_is_checked_before_running_host(
         source["sites"]["BOKE"]["samples"][0]["sample_id"] = -1
     else:
         source["sites"]["BOKE"]["samples"][0]["panel_counts"]["Betula"] = None
-    monkeypatch.setattr(sample_weighting, "read_contributions", lambda _: source)
+    monkeypatch.setattr(sample_weighting, "read_contributions", lambda _r, **_k: source)
     with pytest.raises(ValueError, match="owners differ|count is missing"):
         sample_weighting.run(repository, tmp_path / "refused")
     assert not (tmp_path / "refused").exists()
@@ -188,10 +188,10 @@ def test_changed_source_support_refuses_completion(
     original = read_contributions
     calls = 0
 
-    def changed(repository: Path) -> dict[str, object]:
+    def changed(repository: Path, **_kwargs: object) -> dict[str, object]:
         nonlocal calls
         calls += 1
-        result = original(repository)
+        result = original(repository, sites=("BOKE",))
         if calls == 2:
             result["sites"]["BOKE"]["samples"][0]["pollen_N"] += 1
         return result
