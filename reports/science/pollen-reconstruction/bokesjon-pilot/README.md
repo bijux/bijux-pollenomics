@@ -162,6 +162,11 @@ the results against an independent decimal calculation. With the retained
 geometry and parameter settings, the pooled Betula estimate is 51.9471%; the
 equal-sample mean is 53.0649%, a difference of 1.1179 percentage points. The
 three BOKE owners are distinct from the four previously examined KRAG owners.
+The reader also checks both unrounded REVEALS axes against exact rational
+normalization of the supplied binary64 inputs, within 0.0000000001 percentage
+points, and checks that both rounded host-product axes match those values.
+This is a tested comparison for these inputs, not a proof of all floating-point
+executions or of the scientific assumptions.
 This comparison uses the 2,553 reported pollen counts and 675 selected panel
 counts from the pinned BOKE edition. Point-age selection and unreported age
 bounds do not establish historical membership or a complete terrestrial

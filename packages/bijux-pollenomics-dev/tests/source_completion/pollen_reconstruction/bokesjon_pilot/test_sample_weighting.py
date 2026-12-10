@@ -13,6 +13,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilo
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions import (
     read_contributions,
 )
+from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 
 def test_equal_sample_mean_is_not_pooled_counts() -> None:
@@ -24,6 +25,32 @@ def test_equal_sample_mean_is_not_pooled_counts() -> None:
     assert result["difference_pp"] == pytest.approx(50 - 100 * 92 / 112)
     with pytest.raises(ValueError):
         sample_weighting.summarize([[9, 1], [1, None]], [1.0, 1.0], [1.0, 1.0])  # type: ignore[list-item]
+
+
+def test_exact_unrounded_reference_checks_both_taxon_axes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    counts = [[202, 7], [153, 4]]
+    factors = [0.2945208330227387, 0.23580255968120864]
+    ppe = [5.106, 1.27]
+    sample_weighting._verify_unrounded_reveals(counts, factors, ppe)
+
+    actual = reveals_cover
+
+    def swapped(*args: object, **kwargs: object) -> object:
+        return actual(*args, **kwargs)[::-1]  # type: ignore[arg-type]
+
+    monkeypatch.setattr(sample_weighting, "reveals_cover", swapped)
+    with pytest.raises(ValueError, match="exact rational"):
+        sample_weighting._verify_unrounded_reveals(counts, factors, ppe)
+
+
+def test_checked_unrounded_values_bind_both_reported_axes() -> None:
+    sample_weighting._verify_reported_axes([[60.123, 39.877]], [[60.1234, 39.8766]])
+    with pytest.raises(ValueError, match="Host axes"):
+        sample_weighting._verify_reported_axes([[60.123, 39.0]], [[60.1234, 39.8766]])
+    with pytest.raises(ValueError):
+        sample_weighting._verify_reported_axes([[60.123]], [[60.1234, 39.8766]])
 
 
 def test_retained_bokesjon_window_runs_actual_host_reader(tmp_path: Path) -> None:
