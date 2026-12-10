@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#912](https://github.com/bijux/bijux-pollenomics/pull/912) — LandClim paired grid locations
 
-Refuse nonfinite grid coordinates and paired modeled-cover comparisons when a grid changes longitude between the selected windows.
+Refuse nonfinite or boolean grid coordinates and paired modeled-cover comparisons when a grid changes longitude between the selected windows.
 
 ### [#911](https://github.com/bijux/bijux-pollenomics/pull/911) — author LRA ring-axis consistency
 

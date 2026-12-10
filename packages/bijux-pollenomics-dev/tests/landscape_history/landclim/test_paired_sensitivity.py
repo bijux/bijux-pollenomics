@@ -135,13 +135,44 @@ def test_matching_nonfinite_source_coordinates_are_refused(
     """Matching disposition text does not make a nonfinite location usable."""
     cells, rows, dispositions = sources
     changed = tuple(
-        replace(cell, **{axis: value}) if cell.grid_id == "779" else cell
+        (
+            replace(cell, longitude=value)
+            if axis == "longitude"
+            else replace(cell, latitude=value)
+        )
+        if cell.grid_id == "779"
+        else cell
         for cell in cells
     )
     updated = deepcopy(dispositions)
     for row in updated:
         if row["grid_id"] == "779":
             row[axis] = str(value)
+    with pytest.raises(ValueError):
+        analyze(changed, rows, updated)
+
+
+@pytest.mark.parametrize("axis", ["longitude", "latitude"])
+@pytest.mark.parametrize("value", [True, False])
+def test_matching_boolean_source_coordinates_are_refused(
+    sources: Sources, axis: str, value: bool
+) -> None:
+    """Boolean truth values are not geographic coordinates."""
+    cells, rows, dispositions = sources
+    changed = tuple(
+        (
+            replace(cell, longitude=value)
+            if axis == "longitude"
+            else replace(cell, latitude=value)
+        )
+        if cell.grid_id == "779"
+        else cell
+        for cell in cells
+    )
+    updated = deepcopy(dispositions)
+    for row in updated:
+        if row["grid_id"] == "779":
+            row[axis] = str(float(value))
     with pytest.raises(ValueError):
         analyze(changed, rows, updated)
 

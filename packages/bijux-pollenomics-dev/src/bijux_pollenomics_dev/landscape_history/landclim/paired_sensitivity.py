@@ -11,7 +11,7 @@ from collections.abc import Callable
 import csv
 import hashlib
 import json
-from math import fsum, isclose, isfinite
+from math import fsum, isclose
 from pathlib import Path
 import sys
 from typing import Any
@@ -20,7 +20,7 @@ from .aggregation import BAND_COUNTS, band_index, cell_area_km2
 from .classification import CLOSURE_TOLERANCE_PP, METRIC_KEYS, classify_means
 from .indicators.analysis import derive_rows
 from .indicators.inputs import BASE_CSV, BASE_SHA256, BaseRow, read_base_rows
-from .inputs import SOURCE, CellWindow, load_cells
+from .inputs import SOURCE, CellWindow, _finite_coordinate, load_cells
 
 DISPOSITIONS = "reports/science/swedish-landscape-history/cell-dispositions.csv"
 SOURCE_READER = "reports/science/swedish-landscape-history/README.md"
@@ -72,8 +72,8 @@ def _reconcile(
         ):
             raise ValueError("Disposition mask changed")
         if (
-            not isfinite(c.longitude)
-            or not isfinite(c.latitude)
+            not _finite_coordinate(c.longitude)
+            or not _finite_coordinate(c.latitude)
             or float(row["longitude"]) != c.longitude
             or float(row["latitude"]) != c.latitude
         ):
