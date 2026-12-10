@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'formal/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**'
+      - 'packages/bijux-pollenomics-dev/tests/ci/formal/**'
       - 'packages/bijux-pollenomics-lra/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/paired_uncertainty/**'
       - 'packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py'
@@ -65,50 +67,52 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 test_axioms.py
-          lake env lean PairingAudit.lean | tee pairing-axioms.txt
-          python3 check_axioms.py pairing-axioms.txt
-          lake env lean CountAudit.lean | tee count-axioms.txt
-          python3 check_axioms.py count-axioms.txt Pollenomics.countCheck_sound
-          lake env lean NormalizationAudit.lean | tee normalization-axioms.txt
-          python3 check_axioms.py normalization-axioms.txt Pollenomics.normalizationCheck_sound
-          lake env lean NormalizationSwapAudit.lean | tee normalization-swap-axioms.txt
-          python3 check_axioms.py normalization-swap-axioms.txt Pollenomics.normalizationCheck_swapped
-          lake env lean LoveEquationAudit.lean | tee love-equation-axioms.txt
-          python3 check_axioms.py love-equation-axioms.txt Pollenomics.loveEquationCheck_sound
-          lake env lean LoveRegionalCorrectionAudit.lean | tee love-regional-correction-axioms.txt
-          python3 check_axioms.py love-regional-correction-axioms.txt Pollenomics.regionalCorrectionCheck_sound
-          lake env lean LoveRingGateAudit.lean | tee love-ring-gate-axioms.txt
-          python3 check_axioms.py love-ring-gate-axioms.txt Pollenomics.loveRingGateCheck_sound
-          lake env lean LoveCovarianceAudit.lean | tee love-covariance-axioms.txt
-          python3 check_axioms.py love-covariance-axioms.txt Pollenomics.covarianceCheck_sound
-          lake env lean LoveConditioningAudit.lean | tee love-conditioning-axioms.txt
-          python3 check_axioms.py love-conditioning-axioms.txt Pollenomics.conditionedCheck_sound
-          lake env lean LoveDrawAccountingAudit.lean | tee love-draw-accounting-axioms.txt
-          python3 check_axioms.py love-draw-accounting-axioms.txt Pollenomics.loveDrawAccountingCheck_sound
-          lake env lean LoveClampSupportAudit.lean | tee love-clamp-support-axioms.txt
-          python3 check_axioms.py love-clamp-support-axioms.txt Pollenomics.clampCover_support
-          lake env lean LoveClampIdempotenceAudit.lean | tee love-clamp-idempotence-axioms.txt
-          python3 check_axioms.py love-clamp-idempotence-axioms.txt Pollenomics.clampCover_idempotent
-          lake env lean LoveConditioningIdempotenceAudit.lean | tee love-conditioning-idempotence-axioms.txt
-          python3 check_axioms.py love-conditioning-idempotence-axioms.txt Pollenomics.conditionedCheck_idempotent
-          lake env lean AgeWindowAudit.lean | tee age-window-axioms.txt
-          python3 check_axioms.py age-window-axioms.txt Pollenomics.pointCheck_sound
-          lake env lean AgeOverlapAudit.lean | tee age-overlap-axioms.txt
-          python3 check_axioms.py age-overlap-axioms.txt Pollenomics.interval_overlap_iff
-          lake env lean AgeContainmentAudit.lean | tee age-containment-axioms.txt
-          python3 check_axioms.py age-containment-axioms.txt Pollenomics.interval_contained_iff
-          lake env lean ThreeTaxonNormalizationAudit.lean | tee three-taxon-axioms.txt
-          python3 check_axioms.py three-taxon-axioms.txt Pollenomics.threeTaxonCheck_sound
-          lake env lean WeightedNormalizationAudit.lean | tee weighted-normalization-axioms.txt
-          python3 check_axioms.py weighted-normalization-axioms.txt Pollenomics.weightedNormalizationCheck_sound
-          lake env lean OwnerResamplingAudit.lean | tee owner-resampling-axioms.txt
-          python3 check_axioms.py owner-resampling-axioms.txt Pollenomics.resamplingCheck_sound
-          lake env lean OwnerVarianceAudit.lean | tee owner-variance-axioms.txt
-          python3 check_axioms.py owner-variance-axioms.txt Pollenomics.resamplingVarianceCheck_sound
-          lake env lean DecimalResidualAudit.lean | tee decimal-residual-axioms.txt
-          python3 check_axioms.py decimal-residual-axioms.txt Pollenomics.decimalResidualCheck_sound
-          sha256sum Pollenomics/Pairing.lean PairingAudit.lean .lake/build/bin/pairing-checker
+          export PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src"
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/tests/ci/formal/test_axioms.py"
+          lake env lean Tests/Data/PairingAudit.lean | tee pairing-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" pairing-axioms.txt
+          lake env lean Tests/Data/CountAudit.lean | tee count-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" count-axioms.txt Pollenomics.countCheck_sound
+          lake env lean Tests/Methods/REVEALS/NormalizationAudit.lean | tee normalization-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" normalization-axioms.txt Pollenomics.normalizationCheck_sound
+          lake env lean Tests/Methods/REVEALS/NormalizationSwapAudit.lean | tee normalization-swap-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" normalization-swap-axioms.txt Pollenomics.normalizationCheck_swapped
+          lake env lean Tests/Methods/LOVE/LoveEquationAudit.lean | tee love-equation-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-equation-axioms.txt Pollenomics.loveEquationCheck_sound
+          lake env lean Tests/Methods/LOVE/LoveRegionalCorrectionAudit.lean | tee love-regional-correction-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-regional-correction-axioms.txt Pollenomics.regionalCorrectionCheck_sound
+          lake env lean Tests/Methods/LOVE/LoveRingGateAudit.lean | tee love-ring-gate-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-ring-gate-axioms.txt Pollenomics.loveRingGateCheck_sound
+          lake env lean Tests/Methods/LOVE/LoveCovarianceAudit.lean | tee love-covariance-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-covariance-axioms.txt Pollenomics.covarianceCheck_sound
+          lake env lean Tests/Methods/LOVE/LoveConditioningAudit.lean | tee love-conditioning-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-conditioning-axioms.txt Pollenomics.conditionedCheck_sound
+          lake env lean Tests/Methods/LOVE/LoveDrawAccountingAudit.lean | tee love-draw-accounting-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-draw-accounting-axioms.txt Pollenomics.loveDrawAccountingCheck_sound
+          lake env lean Tests/Methods/LOVE/LoveClampSupportAudit.lean | tee love-clamp-support-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-clamp-support-axioms.txt Pollenomics.clampCover_support
+          lake env lean Tests/Methods/LOVE/LoveClampIdempotenceAudit.lean | tee love-clamp-idempotence-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-clamp-idempotence-axioms.txt Pollenomics.clampCover_idempotent
+          lake env lean Tests/Methods/LOVE/LoveConditioningIdempotenceAudit.lean | tee love-conditioning-idempotence-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" love-conditioning-idempotence-axioms.txt Pollenomics.conditionedCheck_idempotent
+          lake env lean Tests/Time/AgeWindowAudit.lean | tee age-window-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" age-window-axioms.txt Pollenomics.pointCheck_sound
+          lake env lean Tests/Time/AgeOverlapAudit.lean | tee age-overlap-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" age-overlap-axioms.txt Pollenomics.interval_overlap_iff
+          lake env lean Tests/Time/AgeContainmentAudit.lean | tee age-containment-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" age-containment-axioms.txt Pollenomics.interval_contained_iff
+          lake env lean Tests/Methods/REVEALS/ThreeTaxonNormalizationAudit.lean | tee three-taxon-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" three-taxon-axioms.txt Pollenomics.threeTaxonCheck_sound
+          lake env lean Tests/Methods/REVEALS/WeightedNormalizationAudit.lean | tee weighted-normalization-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" weighted-normalization-axioms.txt Pollenomics.weightedNormalizationCheck_sound
+          lake env lean Tests/Statistics/OwnerResamplingAudit.lean | tee owner-resampling-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" owner-resampling-axioms.txt Pollenomics.resamplingCheck_sound
+          lake env lean Tests/Statistics/OwnerVarianceAudit.lean | tee owner-variance-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" owner-variance-axioms.txt Pollenomics.resamplingVarianceCheck_sound
+          lake env lean Tests/Methods/REVEALS/DecimalResidualAudit.lean | tee decimal-residual-axioms.txt
+          python3 "$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/axioms.py" decimal-residual-axioms.txt Pollenomics.decimalResidualCheck_sound
+          sha256sum Pollenomics/Data/Pairing.lean Tests/Data/PairingAudit.lean .lake/build/bin/pairing-checker
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -141,4 +145,4 @@ jobs:
         run: |
           uv sync --frozen --package bijux-pollenomics-lra --extra dev --no-default-groups --python 3.11
           uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --inexact --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_underflow.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_candidate_overflow.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_multinomial_support.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_retained_optimized_love.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_love_regional_correction.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_conditioning.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_covariance.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_draw_accounting.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_ring_gate.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_sampled_age_depth.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_three_taxon_checker.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py --basetemp=artifacts/lra-input-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_underflow.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_candidate_overflow.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_multinomial_support.py packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_retained_optimized_love.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_love_regional_correction.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_conditioning.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_covariance.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_draw_accounting.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_ring_gate.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_sampled_age_depth.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_three_taxon_checker.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py --basetemp=artifacts/lra-input-pytest

@@ -6,56 +6,56 @@ name = "Pollenomics"
 
 [[lean_exe]]
 name = "pairing-checker"
-root = "Main"
+root = "Pollenomics.Commands.Data.Pairing"
 
 [[lean_exe]]
 name = "count-checker"
-root = "CountMain"
+root = "Pollenomics.Commands.Data.Count"
 
 [[lean_exe]]
 name = "normalization-checker"
-root = "NormalizationMain"
+root = "Pollenomics.Commands.Methods.REVEALS.Normalization"
 
 [[lean_exe]]
 name = "age-window-checker"
-root = "AgeWindowMain"
+root = "Pollenomics.Commands.Time.AgeWindow"
 
 [[lean_exe]]
 name = "weighted-normalization-checker"
-root = "WeightedNormalizationMain"
+root = "Pollenomics.Commands.Methods.REVEALS.WeightedNormalization"
 
 [[lean_exe]]
 name = "owner-resampling-checker"
-root = "OwnerResamplingMain"
+root = "Pollenomics.Commands.Statistics.OwnerResampling"
 
 [[lean_exe]]
 name = "decimal-residual-checker"
-root = "DecimalResidualMain"
+root = "Pollenomics.Commands.Methods.REVEALS.DecimalResidual"
 
 [[lean_exe]]
 name = "love-equation-checker"
-root = "LoveEquationMain"
+root = "Pollenomics.Commands.Methods.LOVE.Equation"
 
 [[lean_exe]]
 name = "love-ring-gate-checker"
-root = "LoveRingGateMain"
+root = "Pollenomics.Commands.Methods.LOVE.RingGate"
 
 [[lean_exe]]
 name = "love-conditioning-checker"
-root = "LoveConditioningMain"
+root = "Pollenomics.Commands.Methods.LOVE.Conditioning"
 
 [[lean_exe]]
 name = "love-draw-accounting-checker"
-root = "LoveDrawAccountingMain"
+root = "Pollenomics.Commands.Methods.LOVE.DrawAccounting"
 
 [[lean_exe]]
 name = "love-covariance-checker"
-root = "LoveCovarianceMain"
+root = "Pollenomics.Commands.Methods.LOVE.Covariance"
 
 [[lean_exe]]
 name = "love-regional-correction-checker"
-root = "LoveRegionalCorrectionMain"
+root = "Pollenomics.Commands.Methods.LOVE.RegionalCorrection"
 
 [[lean_exe]]
 name = "three-taxon-normalization-checker"
-root = "ThreeTaxonNormalizationMain"
+root = "Pollenomics.Commands.Methods.REVEALS.ThreeTaxonNormalization"
