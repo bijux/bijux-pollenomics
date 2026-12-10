@@ -285,6 +285,7 @@ def run(
     *,
     owner_resampling: bool = False,
     grain_resampling: bool = False,
+    three_taxon_panel: bool = False,
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
     resampling_checker: Path | None = None,
@@ -316,6 +317,12 @@ def run(
         from .grain_resampling import grain_resampling as grain_law
 
         producer_paths["grain_resampling.py"] = Path(inspect.getfile(grain_law))
+    if three_taxon_panel:
+        from . import ancient_three_taxon
+
+        producer_paths["ancient_three_taxon.py"] = Path(
+            inspect.getfile(ancient_three_taxon)
+        )
     producer = {
         name: hashlib.sha256(path.read_bytes()).hexdigest()
         for name, path in producer_paths.items()
@@ -324,6 +331,7 @@ def run(
     if hashlib.sha256(raw).hexdigest() != REQUEST_SHA256:
         raise ValueError("Bokesjon host request identity differs")
     base = json.loads(raw)
+    full_base = deepcopy(base) if three_taxon_panel else None
     before = read_contributions(repository, sites=("BOKE",))
     site = before["sites"]["BOKE"]
     samples = site["samples"]
@@ -533,6 +541,35 @@ def run(
         result["normalization_witnesses_sha256"] = witness_hashes
     if resampling is not None:
         result["owner_resampling"] = resampling
+    if three_taxon_panel:
+        assert full_base is not None
+        panel_before = ancient_three_taxon.native_panel(repository)
+        panel = ancient_three_taxon.compute(
+            repository, output / "three-taxon", full_base, samples, panel_before
+        )
+        if (
+            abs(
+                float(Fraction(panel["betula_percent_within_betula_ulmus"]))
+                - unrounded_axes[0][0]
+            )
+            > 1e-10
+        ):
+            raise ValueError("Ancient panel differs from the two-taxon comparison")
+        if (
+            ancient_three_taxon.native_panel(repository) != panel_before
+            or (repository / REQUEST).read_bytes() != raw
+            or read_contributions(repository, sites=("BOKE",)) != before
+            or producer
+            != {
+                name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for name, path in producer_paths.items()
+            }
+        ):
+            raise ValueError("Source support or request changed during ancient panel")
+        read_lra_product(
+            output / "three-taxon", expected_manifest_sha256=panel["manifest_sha256"]
+        )
+        result["ancient_three_taxon_panel"] = panel
     if grain_resampling:
         result["grain_resampling"] = grain_law(
             [sum(row[i] for row in counts) for i in range(2)], factors, ppe
@@ -562,6 +599,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--owner-resampling", action="store_true")
     parser.add_argument("--grain-resampling", action="store_true")
+    parser.add_argument("--three-taxon-panel", action="store_true")
     parser.add_argument("--normalization-checker", type=Path)
     parser.add_argument("--weighted-normalization-checker", type=Path)
     parser.add_argument("--decimal-residual-checker", type=Path)
@@ -574,6 +612,7 @@ def main() -> None:
                 args.output,
                 owner_resampling=args.owner_resampling,
                 grain_resampling=args.grain_resampling,
+                three_taxon_panel=args.three_taxon_panel,
                 normalization_checker=args.normalization_checker,
                 weighted_normalization_checker=args.weighted_normalization_checker,
                 decimal_residual_checker=args.decimal_residual_checker,

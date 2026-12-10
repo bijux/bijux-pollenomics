@@ -195,6 +195,22 @@ trusts these executables. The bound concerns the reported decimal and the
 specified ratio; it is not a proof of floating-point rounding, kernel accuracy,
 source authenticity or vegetation accuracy.
 
+With `--three-taxon-panel`, the same consumer also reopens a three-taxon
+host product for the ancient `[2700,3200)` point-age window. The pinned public
+BÖKE source reports Betula/Fraxinus/Ulmus counts of **570/94/105** across the
+same three owners: **769** panel grains and **1,784** other reported grains
+out of **2,553** total. Under the declared static basin and parameter profile,
+REVEALS reports **37.077% / 28.626% / 34.297%** on that three-taxon panel.
+The exact represented-input Betula share within Betula plus Ulmus remains
+the two-taxon result; adding Fraxinus changes the composition denominator.
+This is a conditional modeled panel, not full vegetation, a validated ancient
+basin, an age-uncertainty distribution or empirical accuracy. The public
+Neotoma/European Pollen Database source is attributed to Marie-José
+Gaillard-Lemdahl and Anna-Kari Trondman under its retained CC BY 4.0 source
+notice; no KRAG or private workbook rows are used. The exact-rational axis
+comparison is performed in Python and is not a Lean-certified three-taxon
+proof or a physical deposition error bound.
+
 An optional sensitivity draws three owners with replacement from these same
 three core samples, pooling each selected count panel before REVEALS. Under the
 declared uniform working law, the 27 ordered selections form ten multisets
