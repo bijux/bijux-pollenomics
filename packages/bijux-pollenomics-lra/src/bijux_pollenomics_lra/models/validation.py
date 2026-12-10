@@ -293,6 +293,8 @@ def _require_present_taxon_labels(values: Iterable[object]) -> None:
             if id(value) not in visited:
                 visited.add(id(value))
                 pending.extend(value)
+        elif isinstance(value, str) and not value.strip():
+            raise ValidationError("Pollen contains a blank taxon identity")
         elif (
             np.ma.is_masked(value)
             or (type(value) is Decimal and value.is_nan())
