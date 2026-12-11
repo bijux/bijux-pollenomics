@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1058](https://github.com/bijux/bijux-pollenomics/pull/1058) — unrounded regional draws
+
+Offer an explicit full-precision REVEALS draw profile for paired LOVE through Python and host paths, retaining source-rounded replay by default. Preserving small computational components does not establish empirical accuracy.
+
 ### [#1057](https://github.com/bijux/bijux-pollenomics/pull/1057) — shared local LOVE realizations
 
 Offer an opt-in analytical LOVE profile that shares each local pollen and PPE realization across eligible rings, with retained identities and host support. The historical per-ring profile remains the default; regional and local PPE uncertainty is not coupled by this change.
