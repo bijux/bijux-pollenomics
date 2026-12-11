@@ -11,6 +11,7 @@ from typing import Any, cast
 import pytest
 
 from bijux_pollenomics_dev.ci.rebuild_reports import InventoryEntry
+from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.ci.report_rebuild.ownership import (
     DEFAULT_INVENTORY,
     _load_inventory,
@@ -184,12 +185,12 @@ def test_original_source_metadata_must_stay_fresh_through_the_join(
         )
 
 
-def test_actual_saved_owner_authenticates_history_without_admitting_current_reuse() -> (
-    None
-):
+def test_actual_saved_owner_refuses_unreviewed_current_correspondence() -> None:
     root = next(
-        parent for parent in Path(__file__).parents if (parent / ".git").is_dir()
+        parent for parent in Path(__file__).parents if (parent / ".git").exists()
     )
+    if not (root / ".git").is_dir():
+        pytest.skip("retained source authentication requires a physical Git clone")
     raw = (root / subject.REPORT).read_bytes()
     checksum = hashlib.sha256(raw).hexdigest()
     entry = InventoryEntry(
@@ -201,10 +202,43 @@ def test_actual_saved_owner_authenticates_history_without_admitting_current_reus
     )
     owners = _load_inventory(root, DEFAULT_INVENTORY)["owners"]
     before = deepcopy(owners)
+    with pytest.raises(
+        ReportRebuildError, match="Invalid retained current Sweden source receipt"
+    ) as error:
+        subject.validated_sweden_country_capture(root, {subject.REPORT: entry}, owners)
+    assert isinstance(error.value.__cause__, ValueError)
+    assert "differs without a named role" in str(error.value.__cause__)
+    assert owners == before and (root / subject.REPORT).read_bytes() == raw
+
+
+def test_saved_owner_keeps_historical_scope_after_correspondence_gate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = next(
+        parent for parent in Path(__file__).parents if (parent / ".git").exists()
+    )
+    if not (root / ".git").is_dir():
+        pytest.skip("retained source authentication requires a physical Git clone")
+    raw = (root / subject.REPORT).read_bytes()
+    checksum = hashlib.sha256(raw).hexdigest()
+    entry = InventoryEntry(
+        subject.REPORT.removeprefix("docs/report/"),
+        "file",
+        len(raw),
+        checksum,
+        checksum,
+    )
+    owners = _load_inventory(root, DEFAULT_INVENTORY)["owners"]
+    before = deepcopy(owners)
+    # This isolates downstream receipt checks; current correspondence is not certified.
+    monkeypatch.setattr(
+        subject, "validate_recorded_source_contracts", lambda *args: {"fixture": True}
+    )
     entries, evidence = subject.validated_sweden_country_capture(
         root, {subject.REPORT: entry}, owners
     )
     assert entries == () and evidence is not None
+    assert evidence["recorded_producer_source_contracts"] == {"fixture": True}
     assert evidence["admitted_inventory_entries"] == 0
     assert evidence["original_owner_role"] == "unresolved"
     assert evidence["original_owner_acceptance_established"] is False
