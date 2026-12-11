@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1150](https://github.com/bijux/bijux-pollenomics/pull/1150) — finite conditioned variance diagonal witness
+
+Check exact sample-variance diagonals against represented conditioned LOVE draws. This does not establish general covariance positive semidefiniteness or closure.
+
 ### [#1149](https://github.com/bijux/bijux-pollenomics/pull/1149) — Dags Mosse laboratory correspondence
 
 Compare three published laboratory assays with the retained Neotoma chronology controls without inferring a specimen match or depth transformation.

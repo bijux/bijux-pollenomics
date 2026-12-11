@@ -1168,3 +1168,10 @@ a multinomial distribution, are independent, or are scientifically appropriate.
 This opt-in covers explicit arrays in the direct Python workflows, not callback
 samplers, percentage-valued draws, or a host request. Omitted contracts preserve
 the existing supplied-draw behavior for source replay and counterfactuals.
+
+The finite conditioned-variance witness checks a supplied complete-case draw
+axis through its exact centered sum of squares and sample denominator. A
+synthetic 31-taxon, 1,000-draw LOVE consumer test also checks selected emitted
+and serialized diagonal values against the correctly rounded represented-input
+rationals. This is a diagonal arithmetic check, not a proof of whole-matrix
+positive semidefiniteness, closure, physical validity or ecological accuracy.

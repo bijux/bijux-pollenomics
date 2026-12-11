@@ -119,6 +119,11 @@ AUDITS = (
         "se-triangle-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/FiniteDiagonalAudit.lean",
+        "Pollenomics.finiteDiagonalCheck_sound",
+        "love-finite-diagonal-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/MarginalWindowAudit.lean",
         "Pollenomics.marginalWindowCheck_sound",
         "marginal-window-axioms.txt",
@@ -210,6 +215,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_point_membership_consumer.py",
@@ -236,6 +242,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "love-finite-diagonal-checker",
+        "Pollenomics.Commands.Methods.LOVE.FiniteDiagonal",
+        "BIJUX_LRA_FINITE_DIAGONAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_diagonal",
+                "test_actual_love_finite_diagonal_witness",
+            ),
+        ),
+    ),
     Checker(
         "se-triangle-checker",
         "Pollenomics.Commands.Statistics.StandardErrorTriangle",
