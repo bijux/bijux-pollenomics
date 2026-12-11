@@ -234,9 +234,12 @@ def validate_build_sources(formal: Path, build: Path) -> None:
     """Reject stale, missing or extra proof source files in the build root."""
 
     def sources(root: Path) -> dict[str, bytes]:
-        paths = [
-            p for p in root.rglob("*.lean") if ".lake" not in p.relative_to(root).parts
-        ]
+        domains = (root / "Pollenomics", root / "Tests")
+        if any(p.is_symlink() or not p.is_dir() for p in domains):
+            raise ValueError("Formal source contains a missing or linked domain")
+        paths = list(root.glob("*.lean"))
+        for domain in domains:
+            paths.extend(domain.rglob("*.lean"))
         paths.extend(
             root / name
             for name in ("lean-toolchain", "lakefile.toml", "lake-manifest.json")

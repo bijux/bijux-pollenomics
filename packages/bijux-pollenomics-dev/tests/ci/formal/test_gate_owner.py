@@ -331,3 +331,22 @@ def test_build_refuses_hardlinked_receipt_before_writing(
     with pytest.raises(ValueError, match="receipt"):
         gate.run_build(tmp_path)
     assert outside.read_text() == "preserve"
+
+
+def test_build_source_validation_excludes_consumer_scratch_but_not_proofs(
+    tmp_path: Path,
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    scratch = tmp_path / "consumer-tests-example/Pollenomics/Injected.lean"
+    scratch.parent.mkdir(parents=True)
+    scratch.write_text("test fixture")
+    gate.validate_build_sources(ROOT / "formal", tmp_path)
+    injected = tmp_path / "Pollenomics/Injected.lean"
+    injected.write_text("unexpected proof")
+    with pytest.raises(ValueError, match="source"):
+        gate.validate_build_sources(ROOT / "formal", tmp_path)

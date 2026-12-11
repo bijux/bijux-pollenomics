@@ -33,6 +33,12 @@ require that gate-owned path and matching build and audit receipts. A single sta
 full gate. This route preserves the existing verification scope; it does not
 add a strict lint gate or certify the scientific pipeline as a whole.
 
+Local build receipts fingerprint the resolved `lean`, `lake` and
+`leanchecker` executables and the compiled proof tree; they do not authenticate
+shared libraries, the complete toolchain installation or operating-system
+dependencies. Local toolchains remain trusted. Hosted CI verifies its initial
+Lean archive against the pinned digest before extraction.
+
 ## Decoded series pairing check
 
 This workspace specifies a finite relation over two lists of already-decoded
