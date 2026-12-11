@@ -137,6 +137,8 @@ def test_consumer_stage_uses_its_own_python_and_cache(
     monkeypatch.setattr(gate, "validate_audit_receipt", lambda *args: None)
     monkeypatch.setenv("UV_PROJECT_ENVIRONMENT", "/foreign/python")
     monkeypatch.setenv("UV_CACHE_DIR", "/foreign/cache")
+    monkeypatch.setenv("PYTEST_ADDOPTS", "-k only_one_test")
+    monkeypatch.setenv("PYTEST_PLUGINS", "foreign_plugin")
     for name in gate.CHECKER_ENV.values():
         checker = tmp_path / ".lake/build/bin" / name
         checker.parent.mkdir(parents=True, exist_ok=True)
@@ -148,6 +150,18 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         env = kwargs["env"]
         assert isinstance(env, dict)
         seen.append(env)
+        command = args[0]
+        assert isinstance(command, list)
+        for item in command:
+            if isinstance(item, str) and item.startswith("--junitxml="):
+                report = Path(item.split("=", 1)[1])
+                cases = "".join(
+                    f'<testcase classname="{module}" name="{name}"/>'
+                    for module, name in gate.REQUIRED_CHECKER_TESTS
+                )
+                report.write_text(
+                    f"<testsuites><testsuite>{cases}</testsuite></testsuites>"
+                )
         return subprocess.CompletedProcess(["fake"], 0, "", "")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
@@ -157,6 +171,9 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         env["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python") for env in seen
     )
     assert all(env["UV_CACHE_DIR"] == str(tmp_path / "uv-cache") for env in seen)
+    assert all(
+        "PYTEST_ADDOPTS" not in env and "PYTEST_PLUGINS" not in env for env in seen
+    )
 
 
 def test_consumer_stage_requires_a_passed_audit_receipt(
@@ -350,3 +367,21 @@ def test_build_source_validation_excludes_consumer_scratch_but_not_proofs(
     injected.write_text("unexpected proof")
     with pytest.raises(ValueError, match="source"):
         gate.validate_build_sources(ROOT / "formal", tmp_path)
+
+
+def test_required_checker_results_reject_skipped_missing_or_wrong_owner(
+    tmp_path: Path,
+) -> None:
+    report = tmp_path / "junit.xml"
+    for case in (
+        '<testcase classname="expected" name="one"><skipped/></testcase>',
+        '<testcase classname="expected" name="other"/>',
+        '<testcase classname="other" name="one"/>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{case}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (("expected", "one"),))
+    report.write_text(
+        '<testsuites><testsuite><testcase classname="expected" name="one"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (("expected", "one"),))

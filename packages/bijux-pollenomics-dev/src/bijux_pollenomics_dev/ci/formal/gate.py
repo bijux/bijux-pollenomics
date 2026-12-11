@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from xml.etree import ElementTree
 
 from bijux_pollenomics_dev.ci.formal.axioms import check
 
@@ -204,6 +205,78 @@ CHECKER_ENV = {
     "BIJUX_LRA_COUNT_CHECKER": "count-checker",
     "BIJUX_LRA_PAIRING_CHECKER": "pairing-checker",
 }
+
+
+REQUIRED_CHECKER_TESTS = (
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_series_pairing",
+        "test_lean_shadow_checker_for_real_series",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_counts",
+        "test_exact_counts_shadow_actual_analytical_love",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
+        "test_exact_normalization_shadows_real_reveals",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_age_membership",
+        "test_bokesjon_native_point_membership_shadow",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
+        "test_weighted_checker_accepts_only_the_declared_ratio",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_three_taxon_checker",
+        "test_actual_source_and_compiled_checker",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_ppe_box_bound_checker",
+        "test_actual_boke_products_and_compiled_box_checker",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_owner_resampling",
+        "test_source_owner_resampling_account",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_decimal_residual",
+        "test_decimal_residual_inclusive_bound_and_refusals",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
+        "test_signed_equation_checks_actual_love_and_retained_r",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_ring_gate",
+        "test_real_love_ring_gate_and_serialized_status",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_conditioning",
+        "test_actual_love_retains_raw_draws_and_checks_conditioned_axis",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_draw_accounting",
+        "test_actual_and_one_survivor_accounting",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_covariance",
+        "test_actual_love_covariance_has_exact_three_draw_gram_witness",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_love_regional_correction",
+        "test_retained_love_regional_corrections",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.outputs.test_three_taxon_reader",
+        "test_compiled_checker_reopens_real_product",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_point_membership_consumer",
+        "test_compiled_checker_runs_through_actual_product_consumer",
+    ),
+)
 
 
 def validate_audits(formal: Path, audits: tuple[Audit, ...]) -> None:
@@ -478,10 +551,33 @@ def run_audits(formal: Path, build: Path) -> None:
     )
 
 
+def validate_checker_results(
+    report: Path, required: tuple[tuple[str, str], ...]
+) -> None:
+    """Require every named compiled-checker test to have passed, not skipped."""
+    try:
+        cases = list(ElementTree.parse(report).iter("testcase"))
+    except (OSError, ElementTree.ParseError) as error:
+        raise ValueError("Formal checker test report is missing or invalid") from error
+    for module, name in required:
+        matches = [
+            case
+            for case in cases
+            if case.get("classname") == module and case.get("name") == name
+        ]
+        if len(matches) != 1 or any(
+            matches[0].find(kind) is not None
+            for kind in ("skipped", "failure", "error")
+        ):
+            raise ValueError(f"Required checker test did not pass: {module}::{name}")
+
+
 def run_consumers(build: Path) -> None:
     """Run the existing scientific consumer selection with same-build checkers."""
     validate_audit_receipt(ROOT / "formal", build)
-    env = os.environ.copy()
+    env = {
+        key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")
+    }
     env["BIJUX_BOKESJON_REPOSITORY"] = str(ROOT)
     env["PYTHONPATH"] = str(ROOT / "packages/bijux-pollenomics-dev/src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -541,6 +637,7 @@ def run_consumers(build: Path) -> None:
         check=True,
     )
     pytest_root = Path(tempfile.mkdtemp(prefix="consumer-tests-", dir=build))
+    report = pytest_root / "checker-results.xml"
     subprocess.run(
         [
             "uv",
@@ -552,13 +649,16 @@ def run_consumers(build: Path) -> None:
             "-m",
             "pytest",
             *CONSUMER_ARGS,
+            f"--rootdir={ROOT}",
             "packages/bijux-pollenomics-dev/tests/ci/formal/test_gate_owner.py",
-            f"--basetemp={pytest_root}",
+            f"--basetemp={pytest_root / 'scratch'}",
+            f"--junitxml={report}",
         ],
         cwd=ROOT,
         env=env,
         check=True,
     )
+    validate_checker_results(report, REQUIRED_CHECKER_TESTS)
     validate_audit_receipt(ROOT / "formal", build)
 
 
