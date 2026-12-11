@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1141](https://github.com/bijux/bijux-pollenomics/pull/1141) — HYDE common-support contrasts
+
+Preserve representable modeled contrast residuals across common HYDE support and refuse nonzero differences lost to conversion. This does not establish an error in retained results.
+
 ### [#1139](https://github.com/bijux/bijux-pollenomics/pull/1139) — KRAG marginal chronology witness
 
 Check retained KRAG marginal interval dispositions with an exact Lean predicate and source-bound consumer controls. This does not establish a joint chronology or source truth.
