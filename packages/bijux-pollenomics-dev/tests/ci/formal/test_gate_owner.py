@@ -250,6 +250,49 @@ def test_proof_import_boundary_rejects_invalid_dependency_output(
         gate.validate_proof_imports(tmp_path, (source,))
 
 
+@pytest.mark.skipif(shutil.which("lake") is None, reason="Lean toolchain unavailable")
+def test_module_reachability_uses_default_roots_and_current_imports(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "lean-toolchain").write_text("leanprover/lean4:v4.28.0\n")
+    config = (
+        'name = "Pollenomics"\n'
+        'defaultTargets = ["Pollenomics", "checker"]\n'
+        '[[lean_lib]]\nname = "Pollenomics"\n'
+        '[[lean_exe]]\nname = "checker"\nroot = "Pollenomics.Commands.Checker"\n'
+    )
+    (tmp_path / "lakefile.toml").write_text(config)
+    sources = {
+        "Pollenomics.lean": "import Pollenomics.Shared\n",
+        "Pollenomics/Shared.lean": "import Pollenomics.Deep\n",
+        "Pollenomics/Deep.lean": "def deep : Nat := 1\n",
+        "Pollenomics/Commands/Checker.lean": "import Pollenomics.CheckerOnly\n",
+        "Pollenomics/CheckerOnly.lean": "def checkerOnly : Nat := 1\n",
+        "Pollenomics/Orphan.lean": "def orphan : Nat := 1\n",
+    }
+    for name, content in sources.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+        compiled = tmp_path / ".lake/build/lib/lean" / Path(name).with_suffix(".olean")
+        compiled.parent.mkdir(parents=True, exist_ok=True)
+        compiled.touch()
+    # A stale object for the orphan must not make it reachable.
+    with pytest.raises(ValueError, match="outside default build roots.*Orphan"):
+        gate.validate_module_reachability(tmp_path)
+    (tmp_path / "Pollenomics/Orphan.lean").unlink()
+    gate.validate_module_reachability(tmp_path)
+    (tmp_path / "lakefile.toml").write_text(
+        config.replace('"Pollenomics", "checker"', '"Pollenomics"')
+    )
+    with pytest.raises(ValueError, match="checker must be a default"):
+        gate.validate_module_reachability(tmp_path)
+    (tmp_path / "lakefile.toml").write_text(config)
+    (tmp_path / ".lake/build/lib/lean/Pollenomics/Deep.olean").unlink()
+    with pytest.raises(ValueError, match="dependency object is missing"):
+        gate.validate_module_reachability(tmp_path)
+
+
 def test_strict_lint_rejects_trailing_whitespace(tmp_path: Path) -> None:
     source = tmp_path / "Pollenomics.lean"
     source.write_text("def value := 0  \n")
