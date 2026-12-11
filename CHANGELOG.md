@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1033](https://github.com/bijux/bijux-pollenomics/pull/1033) — draw-fed LOVE parameter correspondence
+
+Bind draw-fed LOVE to the nominal taxon, PPE and fall-speed profile declared by its verified multisite source. Legacy bundles remain readable but require qualified parameter identity for this calculation; the binding does not establish source accuracy or joint stochastic PPE.
+
 ### [#1032](https://github.com/bijux/bijux-pollenomics/pull/1032) — labelled reconstruction draw taxa
 
 Validate supplied draw labels against pollen taxon order, and refuse labelled draws when a lower-level input has no reliable taxon axis. Positional arrays retain their existing contract.
