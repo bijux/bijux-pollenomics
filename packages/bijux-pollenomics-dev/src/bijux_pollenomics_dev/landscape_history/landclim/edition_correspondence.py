@@ -22,6 +22,11 @@ from bijux_pollenomics.collection.sources.landclim.time_windows.value_lineage im
 )
 from bijux_pollenomics.config import NORDIC_BBOX
 
+from .edition_taxon_audit import (
+    SINGLETON_CANDIDATES,
+    candidate_rows,
+    validate_source_definitions,
+)
 from .inputs import SOURCE, SOURCE_PATHS, load_cells
 from .source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
 
@@ -267,6 +272,9 @@ def inspect(repository: Path) -> dict[str, Any]:
         }
 
     before = hashes()
+    validate_source_definitions(
+        (raw / "landclim_ii_taxa_pft_ppe_fsp_values.csv").read_bytes()
+    )
     if any(
         before[f"data/landclim/raw/{name}"] != digest
         for name, digest in WORKBOOK_PINS.items()
@@ -296,6 +304,7 @@ def inspect(repository: Path) -> dict[str, Any]:
         raise ValueError("Duplicate LandClim I source cell/window")
     features = json.loads((repository / SOURCE).read_text())["features"]
     first: dict[tuple[str, str], dict[str, Any]] = {}
+    first_taxa: dict[tuple[str, str], dict[str, Any]] = {}
     for feature in features:
         p = feature["properties"]
         if p.get("dataset_id") != "897303" or p.get("country") != "Sweden":
@@ -320,6 +329,16 @@ def inspect(repository: Path) -> dict[str, Any]:
             raise ValueError(
                 "LandClim I normalized source differs from native workbook"
             )
+        first_taxa[key] = {
+            "mean": {
+                code: p["reconstruction_values"]["plant_functional_types"][code]
+                for code, *_ in SINGLETON_CANDIDATES
+            },
+            "se": {
+                code: p["standard_errors"]["plant_functional_types"][code]
+                for code, *_ in SINGLETON_CANDIDATES
+            },
+        }
         first[key] = {
             "grid": locator["source_grid_id"],
             "mean": p["reconstruction_values"]["land_cover_types"]["Open Grass/Herb"],
@@ -357,6 +376,7 @@ def inspect(repository: Path) -> dict[str, Any]:
             feature["geometry"]
         )
     second: dict[tuple[str, str], dict[str, Any]] = {}
+    second_taxa: dict[tuple[str, str], dict[str, Any]] = {}
     for c in cells:
         window = f"{c.younger_bp}-{c.older_bp} BP"
         if window not in WINDOWS:
@@ -364,6 +384,7 @@ def inspect(repository: Path) -> dict[str, Any]:
         key = (physical_keys[(c.grid_id, c.younger_bp, c.older_bp)], window)
         if key in second:
             raise ValueError("Duplicate LandClim II physical cell/window")
+        second_taxa[key] = {"mean": c.estimates, "se": c.standard_errors}
         second[key] = {
             "grid": c.grid_id,
             "mean": c.estimates["OL"] if math.isfinite(c.estimates["OL"]) else None,
@@ -395,6 +416,14 @@ def inspect(repository: Path) -> dict[str, Any]:
         "schema": "landclim-native-label-correspondence.v1",
         "source_sha256": before,
         "rows": rows,
+        "singleton_candidates": {
+            "scope": "Native labels and source values retained separately; no cross-edition taxon or denominator mapping is admitted.",
+            "first_edition_definition": "https://doi.org/10.1111/gcb.12737",
+            "second_edition_parameter_source": "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
+            "nominal_panel_sizes": {"landclim_i": 25, "landclim_ii": 31},
+            "missing_evidence": "Authenticated per-cell/window pollen-type definitions, included taxa and denominator transformation for each edition, with an expert-reviewed mapping.",
+            "rows": candidate_rows(rows, first_taxa, second_taxa),
+        },
         "windows": summary,
         "common_support": common_support(rows),
         "quality_sensitivity": quality_sensitivity(rows),

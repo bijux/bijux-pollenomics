@@ -439,6 +439,26 @@ samples and endpoint rules remain unverified across editions.
 | 2700–3200 | 24 | 1 | 2 | 2.789 | −10.982 to 24.390 |
 | 5700–6200 | 23 | 1 | 3 | 2.322 | −6.030 to 26.462 |
 
+The reader separately retains six singleton PFT candidates (TBE1, TBE2, IBE,
+TSE, TSD and LSE) on the 135-cell/window source union, producing 810
+candidate records. It preserves each edition's native means, standard errors,
+units, missingness and row status; it emits no candidate cross-edition
+differences. For each candidate, the LandClim II PFT and its named taxon have
+exactly equal parsed mean and SE values in the 124 eligible II cell/windows.
+Five II no-data, one invalid and five II-absent cell/windows remain separately
+identified, rather than interpreted as zero or as eligible comparisons.
+
+[Trondman et al. Table 1](https://doi.org/10.1111/gcb.12737) describes the
+first edition's PFT members in a nominal 25-taxon panel; the pinned
+[LandClim II deposit](https://doi.org/10.1594/PANGAEA.937075) describes 31
+nominal taxa. Four candidate names change from a genus in the first table to a
+species in the second parameter table. Neither exact labels nor the observed
+within-edition arithmetic establish identical pollen concepts or the included
+cell/window denominators across editions. All six remain unadmitted until the
+producer's mappings and denominator treatment are available and reviewed.
+The deposits state CC BY 4.0; this does not grant rights to contributing pollen
+records or establish independent ecological validation.
+
 The paired cell set changes between windows. Restricting the same comparison
 to cells paired in **all five** windows retains 19 of the 27 cells in the
 observed source union, or 95 paired rows. The eight excluded cells and their
