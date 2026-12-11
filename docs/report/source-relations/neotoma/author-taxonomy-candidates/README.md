@@ -110,13 +110,12 @@ account remains 88,004 native NISP = 86,691 author-assigned + 1,311 excluded +
 two unmapped. All 34 screened counts remain unmapped and no LRA sample is
 admitted by this review preparation.
 
-The source request `rhododendron-pollen-synonym` identifies the need for
-the native determination and its source-specific pollen concept, lookup/use
+Source clarification is needed for the native determination and its
+source-specific pollen concept, lookup/use
 authority, and a qualified decision on the proposed Ericaceae aggregation.
-The matching review question asks whether that
-botanical synonym supports this native pollen concept on the stated population.
-Its decision is `not_received`; the reviewer is unassigned. An answer for the
-two Abborrtjärnen counts would not automatically approve the other Swedish or
+The botanical synonym alone does not decide whether this native pollen concept
+supports the proposed aggregation; no qualified decision is recorded. An answer
+for the two Abborrtjärnen counts would not automatically approve the other Swedish or
 Norwegian occurrences. A returned scoped decision must precede any change to
 the mapping, denominator or affected prediction.
 
