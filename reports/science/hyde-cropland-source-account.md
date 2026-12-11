@@ -146,6 +146,18 @@ upper names are source scenarios, not probability intervals or pointwise
 bounds. Our [source review](../../docs/public/pollenomics-data/sources/hyde.md)
 retains the detailed axis and scenario observations.
 
+The authenticated NetCDF inventory's 48 headers share 128 whole-day time
+coordinates with units `days since 1-5-1 00:00:00` and calendar `365_day`.
+The model-calendar decoder retains each source offset and interprets that axis
+using a 365-day year and astronomical model-year zero. The first and last
+coordinates decode to model dates −10000-05-01 and 2025-05-01, respectively;
+an independent calendar calculation matched all 128. This is a conditional
+arithmetic interpretation, consistent with the [CF calendar specification](https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.pdf)
+and [cftime's idealized-calendar convention](https://unidata.github.io/cftime/api.html).
+It does not resolve the provider's historical year-zero interpretation, map
+the model dates to ASCII labels or BP windows, or change the source-rights and
+release refusals. Fractional-day offsets and other declarations are refused.
+
 We independently checked that one pinned 2000 CE base-cropland ZIP member
 reproduces the selected 72,576 source tokens, missing mask, numeric-zero
 count and literal-axis edges. The check read all 9,331,200 source cells and
@@ -161,8 +173,8 @@ matched pollen-model HYDE comparison. The remaining
 evidence question concerns provider binding of the
 known files to release-specific rights, CRS, dates, units and scenario meaning;
 it no longer concerns an unknown download origin. This report owns our current
-decision. The declared origin does not supply a formal datum, resolve year zero
-or the NetCDF calendar, establish category/denominator equivalence, or establish
+decision. The declared origin does not supply a formal datum, resolve historical
+year-zero or NetCDF calendar correspondence, establish category/denominator equivalence, or establish
 independence from the target pollen reconstructions discussed below.
 
 We use these modeled totals as external land-use context. They do not measure
