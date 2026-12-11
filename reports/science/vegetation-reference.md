@@ -123,7 +123,8 @@ the directly checked pollen metadata states 70. The article page could not be
 opened in this screen, so the discrepancy and selection description remain
 provisional pending the full source and deposited inventory. Existing study
 exposure prevents assuming an untouched confirmation cohort. A defensible
-development comparison would first require pinned authorised source bytes,
+numerical development comparison is not yet qualified. It would first require
+pinned authorised source bytes,
 complete sample-to-plot identities and selection history, taxon and
 missing-value rules, comparable field measurements and a specified spatial
 and temporal support. Surface moss/soil pollen and 2 m or 15 m vegetation
