@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..engine.discovery import EngineBinding
+from ..engine.discovery import (
+    SHARED_LOCAL_DRAW_CAPABILITY,
+    EngineBinding,
+    require_binding_capability,
+)
 from ..engine.errors import LRARefusal
 from ..inputs.validation import ValidatedRequest
 
@@ -14,6 +18,8 @@ def _configuration(
 ) -> tuple[Any, Any, Any]:
     supplied = payload["configuration"]
     operation = payload["operation"]
+    if supplied.get("love", {}).get("local_draw_profile") == "shared-local-repeat-v1":
+        require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     if "seed" not in supplied:
         raise LRARefusal(
             "missing_random_seed",
@@ -55,6 +61,8 @@ def _configuration(
         if values is None:
             continue
         for key, value in supplied.get(name, {}).items():
+            if key == "local_draw_profile" and value == "source-per-ring-v1":
+                continue
             if key in values and values[key] != value:
                 raise LRARefusal(
                     "configuration_evidence_conflict",

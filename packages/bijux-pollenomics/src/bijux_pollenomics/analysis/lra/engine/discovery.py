@@ -25,6 +25,7 @@ LANDCLIM_ANALYTICAL_LOVE_CAPABILITY = (
 MULTISITE_DRAW_LOVE_CAPABILITY = (
     "lra.love.analytical.multisite-cover-draws.parameter-identity-v1"
 )
+SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
 _LANDCLIM_FALL_SPEED_PROFILE = "landclimii-2016-gpm-neutral-analytical-v1"
@@ -33,6 +34,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         MULTISITE_PUBLICATION_CAPABILITY,
         LANDCLIM_ANALYTICAL_LOVE_CAPABILITY,
         MULTISITE_DRAW_LOVE_CAPABILITY,
+        SHARED_LOCAL_DRAW_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
     )
 )
@@ -58,6 +60,21 @@ class EngineBinding:
             "extension_name": "lra",
             "extension_target": TARGET,
         }
+
+
+def require_binding_capability(binding: EngineBinding, capability: str) -> None:
+    """Check another optional capability on the already selected engine."""
+    try:
+        descriptor = binding.api.extension_descriptor()
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise LRARefusal(
+            "lra_extension_broken", "Engine capability metadata is unavailable"
+        ) from exc
+    if not isinstance(descriptor, dict):
+        raise LRARefusal(
+            "lra_extension_incompatible", "Engine capability metadata is invalid"
+        )
+    _require_optional_capability(binding.api, descriptor, capability)
 
 
 def required_capability_for_profile(method_profile: str) -> str | None:
@@ -172,6 +189,20 @@ def _require_optional_capability(
                 )
             except Exception:
                 complete = False
+    elif capability == SHARED_LOCAL_DRAW_CAPABILITY:
+        config_types = (
+            getattr(api, "LoveConfig", None),
+            getattr(api, "RegionalDrawLoveConfig", None),
+        )
+        complete = all(
+            isinstance(config_type, type)
+            and is_dataclass(config_type)
+            and "local_draw_profile" in {field.name for field in fields(config_type)}
+            for config_type in config_types
+        ) and all(
+            callable(getattr(api, name, None))
+            for name in ("run_love", "run_love_from_regional_draws")
+        )
     elif capability == OPTIMIZED_RING_TAXON_CAPABILITY:
         config_type = getattr(api, "LoveConfig", None)
         profile_type = getattr(api, "OptimizedLoveProfile", None)
