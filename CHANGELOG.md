@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1130](https://github.com/bijux/bijux-pollenomics/pull/1130) — strict likelihood convergence guard
+
+Guard precision-sensitive homogeneous likelihood convergence with a bounded exact represented-simplex check or explicit refusal. Default floating diagnostics remain non-certifying.
+
 ### [#1129](https://github.com/bijux/bijux-pollenomics/pull/1129) — supplied fixed-total pollen draws
 
 Offer a direct-workflow declaration that validates fixed-total count support for supplied REVEALS and LOVE pollen draws. This does not establish a calibrated sampling law.
