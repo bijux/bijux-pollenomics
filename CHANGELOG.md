@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1119](https://github.com/bijux/bijux-pollenomics/pull/1119) — LandClim directional change residuals
+
+Preserve represented-input directional change residuals through cancellation and refuse nonzero results that cannot be represented. Source and area uncertainty remain outside this numerical correction.
+
 ### [#1116](https://github.com/bijux/bijux-pollenomics/pull/1116) — quality-support marginal bounds
 
 Enclose the exact marginal quality-support bounds for represented LandClim inputs and refuse nonzero support lost to binary64 conversion. Rounded display tables and source uncertainty remain outside the enclosure guarantee.
