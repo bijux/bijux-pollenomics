@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from fractions import Fraction
 import warnings
 
 import numpy as np
@@ -262,6 +263,80 @@ def _regional_cover(
     return result.filter(regex=r"\.mean$").iloc[0].to_numpy(dtype=float) / 100
 
 
+SUMMARY_EXACT_WORK_BUDGET = 500_000
+
+
+def _finite_rational(value: Fraction) -> float:
+    """Round a rational, leaving overflow or nonzero underflow unresolved."""
+    try:
+        result = float(value)
+    except OverflowError:
+        return float("nan")
+    if not np.isfinite(result) or (value and result == 0):
+        return float("nan")
+    return result
+
+
+def _recover_overflowed_summaries(
+    values: np.ndarray, summaries: dict[str, np.ndarray], mean_na_rm: bool
+) -> None:
+    """Recover finite binary64 populations with one order-independent budget."""
+    counts = np.sum(np.isfinite(values), axis=0)
+    eligible = (counts > 0) & ~np.any(np.isinf(values), axis=0)
+    masks: dict[str, np.ndarray] = {}
+    for name in summaries:
+        mask = ~np.isfinite(summaries[name]) & eligible
+        if name == "mean" and not mean_na_rm:
+            mask &= ~np.any(np.isnan(values), axis=0)
+        if name == "SD":
+            mask &= counts >= 2
+        masks[name] = mask
+    work = sum(
+        int(counts[i, j]) for mask in masks.values() for i, j in np.argwhere(mask)
+    )
+    if work > SUMMARY_EXACT_WORK_BUDGET or values.dtype != np.dtype(float):
+        for name, mask in masks.items():
+            summaries[name][mask] = np.nan
+        return
+    for name, mask in masks.items():
+        for ring, taxon in np.argwhere(mask):
+            observations = values[:, ring, taxon]
+            observations = observations[np.isfinite(observations)]
+            if name == "SD":
+                # Center before scaling if the span is representable, keeping
+                # adjacent large values distinct; otherwise scale first.
+                with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                    low_value, high_value = np.min(observations), np.max(observations)
+                    span = high_value - low_value
+                    if np.isfinite(span) and span > 0:
+                        normalized = (observations - low_value) / span
+                        scale = span
+                    else:
+                        scale = np.max(np.abs(observations))
+                        normalized = observations / scale
+                    recovered = np.std(normalized, ddof=1) * scale
+                summaries[name][ring, taxon] = (
+                    recovered if np.isfinite(recovered) and recovered > 0 else np.nan
+                )
+                continue
+            if name == "mean":
+                exact = sum(
+                    (Fraction.from_float(float(item)) for item in observations),
+                    Fraction(),
+                ) / len(observations)
+            else:
+                probability = 0.1 if name == "Q10" else 0.9
+                ordered = np.sort(observations)
+                position = (len(ordered) - 1) * probability
+                left = int(position)
+                right = min(left + 1, len(ordered) - 1)
+                weight = Fraction.from_float(position - left)
+                a = Fraction.from_float(float(ordered[left]))
+                b = Fraction.from_float(float(ordered[right]))
+                exact = a * (1 - weight) + b * weight
+            summaries[name][ring, taxon] = _finite_rational(exact)
+
+
 def _summary_frames(
     values: np.ndarray,
     radii: np.ndarray,
@@ -275,6 +350,11 @@ def _summary_frames(
     Return mean, linear-interpolated 10th and 90th quantiles, and optional
     sample standard deviation. Missing values are omitted from the mean only
     when ``mean_na_rm`` is true; quantiles and SD omit them in either case.
+    Overflowed binary64 summaries receive bounded, all-or-none recovery;
+    unresolved over-budget, extended-precision, or unrepresentable results
+    remain missing. The budget counts affected observations for each summary
+    and does not depend on ring/taxon order. This
+    fallback does not certify upstream floating-point calculations.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -322,6 +402,7 @@ def _summary_frames(
                     recovered if np.isfinite(recovered) and recovered > 0 else np.nan
                 )
             summaries["SD"] = standard_deviation
+        _recover_overflowed_summaries(values, summaries, mean_na_rm)
     return {
         name: pd.DataFrame(array, index=radii, columns=taxa)
         for name, array in summaries.items()
