@@ -324,6 +324,90 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
                         raise ValueError("Adjusted LOVE mean cover is not closed")
 
 
+def _equal_json_values(actual: Any, expected: Any) -> bool:
+    """Compare JSON recursively without treating booleans as numeric values."""
+    if type(actual) is bool or type(expected) is bool:
+        return type(actual) is bool and type(expected) is bool and actual == expected
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(
+            _equal_json_values(actual[key], value) for key, value in expected.items()
+        )
+    if isinstance(actual, list) and isinstance(expected, list):
+        return len(actual) == len(expected) and all(
+            _equal_json_values(left, right)
+            for left, right in zip(actual, expected, strict=True)
+        )
+    return bool(actual == expected)
+
+
+def _declared_radial_support(root: Path, payload: dict[str, Any]) -> None:
+    """Bind saved scalar support and partitions to the explicit host request."""
+    requested = payload["configuration"].get("radial_support_contract")
+    if requested is None:
+        return
+    contract = {"comparison_id": "", "interpretation": "", **requested}
+    parameters = _json(root / "run_manifest.json")["parameters"]
+    local_parameters = _json(root / "local_love" / "run_manifest.json")["parameters"]
+    extent = parameters.get("effective_regional_extent", {})
+    support = extent.get("declared_radial_support", {})
+    local_extent = local_parameters.get("effective_regional_extent", {})
+    rings = payload["rings"]
+    count = int(float(payload["configuration"]["love"]["max_ring"]))
+    start = payload["local"]["basin"]["diameter_m"] / 2
+    end = float(
+        payload["configuration"].get("reveals", {}).get("region_cutoff_m", 100_000)
+    )
+    cursor = start
+    gaps = []
+    overrun = []
+    for ring in rings:
+        low, high = ring["inner_m"], ring["outer_m"]
+        if cursor < end and low > cursor:
+            gaps.append([cursor, min(low, end)])
+        if high > end:
+            overrun.append([max(low, end), high])
+        cursor = high
+    if cursor < end:
+        gaps.append([cursor, end])
+    expected_rings = [
+        {
+            "inner_m": row["inner_m"],
+            "outer_m": row["outer_m"],
+            "ring_index": index + 1,
+            "within_max_ring": index < count,
+        }
+        for index, row in enumerate(rings)
+    ]
+    expected_partitions = [
+        {
+            "output_ring_index": index + 1,
+            "local_ring_index_range_inclusive": [1, index + 1],
+            "regional_ring_index_range_inclusive": [index + 2, len(rings)],
+        }
+        for index in range(count)
+    ]
+    expected_support = {
+        "contract": contract,
+        "scope": "scalar radii only; origin identity does not prove geographic overlap or physical kernel completeness",
+        "local_boundary_m": start,
+        "regional_cutoff_m": end,
+        "evaluated_ring_count": count,
+        "rings": expected_rings,
+        "per_output_partitions": expected_partitions,
+        "uncovered_intervals_m": gaps,
+        "beyond_cutoff_intervals_m": overrun,
+    }
+    if (
+        not _equal_json_values(parameters.get("radial_support_contract"), contract)
+        or parameters.get("input_ownership") != "snapshot"
+        or local_parameters.get("input_ownership") != "parent-snapshot"
+        or not _equal_json_values(local_extent.get("declared_radial_support"), support)
+        or not _equal_json_values(support, expected_support)
+        or (contract["mode"] == "matched-radii-v1" and (gaps or overrun))
+    ):
+        raise ValueError("Saved radial support differs from request")
+
+
 def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
     """Check primary table axes/types while preserving source-declared missingness.
 
@@ -340,6 +424,7 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
     elif operation == "love":
         stages = [(numerical, "love", [])]
     elif operation == "lra":
+        _declared_radial_support(numerical, payload)
         coordinates = [
             sample["coordinate"] for sample in payload["regional"]["samples"]
         ]
@@ -348,10 +433,26 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
             (numerical / "local_love", "love", coordinates),
         ]
     elif operation == "series":
+        requested_support = payload["configuration"].get("radial_support_contract")
+        if requested_support is not None:
+            series_parameters = _json(numerical / "run_manifest.json")["parameters"]
+            expected_contract = {
+                "comparison_id": "",
+                "interpretation": "",
+                **requested_support,
+            }
+            if (
+                not _equal_json_values(
+                    series_parameters.get("radial_support_contract"), expected_contract
+                )
+                or series_parameters.get("input_ownership") != "snapshot"
+            ):
+                raise ValueError("Saved series radial support differs from request")
         index = _json(numerical / "series_index.json")
         coordinates = [sample["coordinate"] for sample in payload["local"]["samples"]]
         if (
             not isinstance(index, list)
+            or (requested_support is not None and not index)
             or [_number(str(row["coordinate"])) for row in index] != coordinates
         ):
             raise ValueError("Series index differs from requested coordinates")
@@ -367,6 +468,7 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
                 raise ValueError("Invalid or duplicate series stage path")
             seen.add(relative.as_posix())
             coordinate = float(row["coordinate"])
+            _declared_radial_support(numerical / relative, payload)
             stages.extend(
                 [
                     (

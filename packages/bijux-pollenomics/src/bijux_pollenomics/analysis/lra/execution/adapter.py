@@ -6,6 +6,7 @@ from typing import Any
 
 from ..engine.discovery import (
     JOINT_PPE_CAPABILITY,
+    RADIAL_SUPPORT_CAPABILITY,
     RING_IDENTITY_CAPABILITY,
     SERIES_COORDINATE_SEED_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
@@ -28,6 +29,13 @@ def _configuration(
         require_binding_capability(binding, RING_IDENTITY_CAPABILITY)
     if supplied.get("series_seed_profile") == "coordinate-rational-sha256-v1":
         require_binding_capability(binding, SERIES_COORDINATE_SEED_CAPABILITY)
+    if "radial_support_contract" in supplied:
+        if operation not in {"lra", "series"}:
+            raise LRARefusal(
+                "unsupported_radial_support_operation",
+                "Declared radial support requires paired LRA or series",
+            )
+        require_binding_capability(binding, RADIAL_SUPPORT_CAPABILITY)
     if "joint_ppe_draws" in supplied:
         if operation != "lra":
             raise LRARefusal(
@@ -145,6 +153,15 @@ def _configuration(
                 love,
                 seed=supplied["seed"],
                 couple_regional_draws=supplied.get("couple_regional_draws", True),
+                **(
+                    {
+                        "radial_support_contract": binding.api.RadialSupportContract(
+                            **supplied["radial_support_contract"]
+                        )
+                    }
+                    if "radial_support_contract" in supplied
+                    else {}
+                ),
             )
     except LRARefusal:
         raise
@@ -209,19 +226,15 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
             if payload["operation"] == "series"
             else binding.api.run_lra
         )
+        extra: dict[str, Any] = {}
+        if "radial_support_contract" in payload["configuration"]:
+            extra["input_ownership"] = "snapshot"
         series_profile = payload["configuration"].get("series_seed_profile")
         if (
             payload["operation"] == "series"
             and series_profile == "coordinate-rational-sha256-v1"
         ):
-            return operation(
-                tables["local"],
-                tables["regional"],
-                parameters,
-                rings,
-                paired,
-                series_seed_profile=series_profile,
-            )
+            extra["series_seed_profile"] = series_profile
         if "joint_ppe_draws" in payload["configuration"]:
             rows = payload["configuration"]["joint_ppe_draws"]
             if any(len(row) != len(payload["taxa"]) for row in rows):
@@ -229,16 +242,11 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
                     "invalid_joint_ppe_shape",
                     "Joint PPE rows must match the taxon count",
                 )
-            joint = pd.DataFrame(rows, columns=payload["taxa"])
-            return operation(
-                tables["local"],
-                tables["regional"],
-                parameters,
-                rings,
-                paired,
-                joint_ppe_draws=joint,
-            )
-        return operation(tables["local"], tables["regional"], parameters, rings, paired)
+            extra["joint_ppe_draws"] = pd.DataFrame(rows, columns=payload["taxa"])
+        return operation(
+            tables["local"], tables["regional"], parameters, rings, paired, **extra
+        )
+
     except binding.api.LRAError as exc:
         raise LRARefusal(
             getattr(exc, "reason_code", "lra_numerical_refusal"),

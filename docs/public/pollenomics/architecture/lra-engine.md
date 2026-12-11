@@ -179,8 +179,13 @@ regional remainder, because the partition changes as the evaluated ring expands.
 local and regional origin and decision identities; these assertions do not
 prove the different basin-centered geographic footprints coincide, that the
 deposition support is physically complete, or that the result is scientifically
-validated. Omission keeps the historical behavior. This direct-engine contract
-is not yet available in the host request schema.
+validated. Omission keeps the historical behavior. The exploratory host accepts
+the same declaration in `configuration.radial_support_contract` for paired LRA
+and series requests, requires an engine that advertises and implements it, and
+uses snapshot ownership. Saved products are checked against the request's
+declaration, ring geometry and local/regional partitions on reopening. These
+checks retain the scalar-only limits above and do not establish geographic or
+physical support.
 
 The request records sample/site identities separately from exact numeric pairing
 coordinates. All source age intervals remain typed BP support. An explicit

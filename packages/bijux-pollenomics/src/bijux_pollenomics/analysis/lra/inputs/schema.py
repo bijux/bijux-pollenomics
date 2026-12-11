@@ -143,6 +143,27 @@ REQUEST_SCHEMA = {
                     "series_seed_profile": {
                         "enum": ["position-v1", "coordinate-rational-sha256-v1"]
                     },
+                    "radial_support_contract": _object(
+                        {
+                            "mode": {
+                                "enum": [
+                                    "matched-radii-v1",
+                                    "named-radii-comparison-v1",
+                                ]
+                            },
+                            "local_origin_id": IDENTITY,
+                            "regional_origin_id": IDENTITY,
+                            "decision_id": IDENTITY,
+                            "comparison_id": IDENTITY,
+                            "interpretation": IDENTITY,
+                        },
+                        (
+                            "mode",
+                            "local_origin_id",
+                            "regional_origin_id",
+                            "decision_id",
+                        ),
+                    ),
                     "joint_ppe_draws": {
                         "type": "array",
                         "minItems": 1,
