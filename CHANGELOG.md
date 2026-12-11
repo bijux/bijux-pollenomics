@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1065](https://github.com/bijux/bijux-pollenomics/issues/1065) — conditional cereal union bounds
+### [#1154](https://github.com/bijux/bijux-pollenomics/pull/1154) — conditional cereal union bounds
 
 Check omission-preserving cereal category union bounds under explicitly declared shared counting and disjoint owner assumptions.
 
