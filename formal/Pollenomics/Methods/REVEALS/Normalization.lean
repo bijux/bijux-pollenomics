@@ -23,9 +23,9 @@ theorem normalizationCheck_sound (a b total scale : Nat)
   have secondBound : b ≤ total := by omega
   have swapped : b + a = total := by omega
   have firstScaled : (scale * a) * total = a * (scale * total) := by
-    simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    simp [Nat.mul_comm, Nat.mul_left_comm]
   have secondScaled : (scale * b) * total = b * (scale * total) := by
-    simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    simp [Nat.mul_comm, Nat.mul_left_comm]
   exact ⟨sum, positive, scalePositive, firstBound, secondBound, swapped,
     firstScaled, secondScaled⟩
 

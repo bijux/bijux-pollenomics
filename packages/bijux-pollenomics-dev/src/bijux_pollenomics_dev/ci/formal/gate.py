@@ -22,6 +22,7 @@ from bijux_pollenomics_dev.ci.formal.axioms import check
 
 ROOT = Path(__file__).resolve().parents[6]
 PIN = "leanprover/lean4:v4.28.0"
+LEAN_STRICT_FLAGS = ("-DwarningAsError=true", "-Dlinter.unusedVariables=true")
 
 
 @dataclass(frozen=True)
@@ -567,6 +568,7 @@ def invalidate_audit_receipt(build: Path) -> None:
 def run_audit_stage(build: Path) -> None:
     """Invalidate earlier success, test the validator, then run all audits."""
     invalidate_audit_receipt(build)
+    run_lint(ROOT / "formal", build, False)
     subprocess.run(
         [
             sys.executable,
@@ -575,6 +577,65 @@ def run_audit_stage(build: Path) -> None:
         check=True,
     )
     run_audits(ROOT / "formal", build)
+
+
+def validate_lean_style(sources: tuple[Path, ...]) -> None:
+    """Reject whitespace that obscures the governed Lean sources."""
+    for source in sources:
+        content = source.read_bytes()
+        if (
+            not content.endswith(b"\n")
+            or b"\r" in content
+            or any(
+                b"\t" in line[: len(line) - len(line.lstrip(b" \t"))]
+                or line.rstrip(b" \t") != line
+                for line in content.splitlines()
+            )
+        ):
+            raise ValueError(f"Lean source whitespace is invalid: {source}")
+
+
+def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
+    """Strictly elaborate authored sources against the verified build."""
+    validate_build_receipt(formal, build)
+    sources = tuple(sorted(build.glob("*.lean"))) + tuple(
+        sorted(
+            path
+            for domain in ("Pollenomics", "Tests")
+            for path in (build / domain).rglob("*.lean")
+        )
+    )
+    validate_lean_style(sources)
+    with tempfile.TemporaryDirectory(prefix="lean-lint-control-", dir=build) as name:
+        fixture = Path(name) / "unused-variable.lean"
+        fixture.write_text("def ignored (unused : Nat) : Nat := 0\n")
+        control = subprocess.run(
+            ["lake", "env", "lean", *LEAN_STRICT_FLAGS, str(fixture)],
+            cwd=build,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if control.returncode == 0 or "unused variable" not in (
+            control.stdout + control.stderr
+        ):
+            raise ValueError("Lean warning-as-error control did not fail as expected")
+    audit_paths = {item.path for item in AUDITS}
+    for source in sources:
+        if not include_audits and source.relative_to(build).as_posix() in audit_paths:
+            continue
+        subprocess.run(
+            [
+                "lake",
+                "env",
+                "lean",
+                *LEAN_STRICT_FLAGS,
+                source.relative_to(build).as_posix(),
+            ],
+            cwd=build,
+            check=True,
+        )
+    validate_build_receipt(formal, build)
 
 
 def record_build_receipt(formal: Path, build: Path) -> None:
@@ -675,7 +736,7 @@ def run_audits(formal: Path, build: Path) -> None:
     print(f"Formal audit logs: {logs}", flush=True)
     for item in AUDITS:
         result = subprocess.run(
-            ["lake", "env", "lean", item.path],
+            ["lake", "env", "lean", *LEAN_STRICT_FLAGS, item.path],
             cwd=build,
             capture_output=True,
             text=True,
@@ -825,7 +886,7 @@ def main() -> None:
     """Run the requested formal verification stage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "stage", choices=("prepare", "build", "audits", "consumers", "check")
+        "stage", choices=("prepare", "build", "lint", "audits", "consumers", "check")
     )
     parser.add_argument("--build-root", type=Path)
     args = parser.parse_args()
@@ -856,6 +917,8 @@ def main() -> None:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.stage in ("check", "build"):
             run_build(build)
+        if args.stage == "lint":
+            run_lint(ROOT / "formal", build)
         if args.stage in ("check", "audits"):
             run_audit_stage(build)
         if args.stage in ("check", "consumers"):

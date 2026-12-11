@@ -26,12 +26,18 @@ consumer environment. It creates an isolated build and test environment under
 A later run can reuse a gate-owned root by setting `LEAN_BUILD_ROOT`; it will
 rebuild and independently recheck the workspace before using its artifacts.
 The hosted `exact-inputs` job uses the same gate stages after installing its
-pinned Linux toolchain. For diagnosis, `make lean-prepare`, `make lean-build`, `make lean-audits`
-and `make lean-consumers` accept `LEAN_BUILD_ROOT` as a direct child of the
+pinned Linux toolchain. For diagnosis, `make lean-prepare`, `make lean-build`,
+`make lean-lint`, `make lean-test`, `make lean-audits` and `make lean-consumers`
+accept `LEAN_BUILD_ROOT` as a direct child of the
 repository artifact directory. Prepare requires a new path; later stages
 require that gate-owned path and matching build and audit receipts. A single stage does not stand in for the
-full gate. This route preserves the existing verification scope; it does not
-add a strict lint gate or certify the scientific pipeline as a whole.
+full gate. The audit stage elaborates every authored Lean source and
+audit with warnings treated as errors, checks basic source whitespace, and
+verifies that an unused-variable control is rejected. `lean-test` runs the same
+strict examples and named axiom audits as `lean-audits`. Four declaration-local
+constructor-name exceptions preserve the existing `zero` named argument in
+LOVE draw accounting; other warnings remain enabled. This route does not
+certify the scientific pipeline as a whole.
 
 Local build receipts fingerprint the resolved `lean`, `lake` and
 `leanchecker` executables and the compiled proof tree; they do not authenticate

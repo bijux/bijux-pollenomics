@@ -36,6 +36,6 @@ theorem covarianceCheck_sound (first second third weights : List Int) (matrix : 
   have valid := of_decide_eq_true accepted
   obtain ⟨_, _, _, _, _, equality⟩ := valid
   rw [equality]
-  exact Int.ofNat_nonneg _
+  exact Int.natCast_nonneg _
 
 end Pollenomics
