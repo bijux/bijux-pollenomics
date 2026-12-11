@@ -164,6 +164,18 @@ six later unmatched BUS windows. This is a new conditional reconstruction;
 both cores enter each fit, so its likelihood describes the fitted inputs.
 It supplies no withheld-site or measured-vegetation accuracy result.
 
+A [source-inclusion check](../../packages/bijux-pollenomics-dev/tests/essd_reproduction/test_pooled_source_inclusion.py)
+compares the retained corrected-count pool with a hypothetical removal of BOKE,
+using the saved counts and represented response factors. In the 0–100 cal BP
+window, BOKE contributes about 0.8203 of corrected mass and the L1 distance
+between the inclusive and BOKE-excluded two-taxon fractions is about 0.4918;
+the general conditional bound is twice the removed mass fraction. These are
+fraction units, not percentage points. This is a sensitivity of the fitted-input
+baseline, not a withheld prediction or evidence of leakage. The separate KRAG
+coupled experiment declares KRAG as its single regional anchor and BOKE, BUS
+and SOLSOE83 as local targets; it does not use this two-core pool as its
+regional source. Distinct owner labels do not establish physical independence.
+
 For site s and taxon i, the model is
 `p_si = a_si * v_i / sum_j(a_sj * v_j)`, with `a_si = PPE_i * K_si` fixed.
 Integer projected grain totals weight the multinomial likelihood. The
