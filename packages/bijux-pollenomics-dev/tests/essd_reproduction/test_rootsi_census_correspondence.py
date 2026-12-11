@@ -35,6 +35,15 @@ def test_retained_account_and_row_level_mutation_controls() -> None:
     target["anomaly_row_numbers"]["noninteger"][0] += 1
     with pytest.raises(ValueError, match="row dispositions"):
         compare(changed, report)
+    for replacement in (False, 0.0):
+        changed = deepcopy(rows)
+        changed[0]["excel_date_mode_raw"] = replacement
+        with pytest.raises(ValueError, match="row dispositions"):
+            compare(changed, report)
+    corrupted = deepcopy(report)
+    corrupted["exclusive_row_partition"]["numeric_with_negative"] = False
+    with pytest.raises(ValueError, match="partition or flag totals"):
+        compare(rows, corrupted)
     for key in ("retained_workbook_count", "retained_workbook_bytes"):
         corrupted = deepcopy(report)
         corrupted[key] += 1

@@ -12,6 +12,21 @@ from bijux_pollenomics_dev.essd_reproduction.rootsi_feature_census import (
 )
 
 
+def _same_typed(left: Any, right: Any) -> bool:
+    """Compare JSON-shaped values without conflating booleans and numbers."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(
+            _same_typed(left[key], right[key]) for key in left
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            _same_typed(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return bool(left == right)
+
+
 def compare(fresh: Sequence[dict[str, Any]], retained: dict[str, Any]) -> None:
     """Refuse changed workbook dispositions and inconsistent report totals.
 
@@ -29,25 +44,29 @@ def compare(fresh: Sequence[dict[str, Any]], retained: dict[str, Any]) -> None:
     expected, actual = indexed(old), indexed(fresh)
     if actual.keys() != expected.keys():
         raise ValueError("Workbook populations differ")
-    if any(actual[key] != expected[key] for key in expected):
+    if any(not _same_typed(actual[key], expected[key]) for key in expected):
         raise ValueError("Workbook source or row dispositions differ")
-    if (
-        len(fresh) != retained["retained_workbook_count"]
-        or sum(row["bytes"] for row in fresh) != retained["retained_workbook_bytes"]
+    if not _same_typed(
+        len(fresh), retained["retained_workbook_count"]
+    ) or not _same_typed(
+        sum(row["bytes"] for row in fresh), retained["retained_workbook_bytes"]
     ):
         raise ValueError("Workbook count or byte totals differ")
     statuses = Counter(row["status"] for row in fresh)
-    if dict(statuses) != retained["status_counts"]:
+    if not _same_typed(dict(statuses), retained["status_counts"]):
         raise ValueError("Workbook status totals differ")
     computed = [row for row in fresh if row["status"] == "computed"]
     if any(row["status"] not in {"computed", "refused"} for row in fresh):
         raise ValueError("Census contains a failed workbook")
     mechanical = sum(row["mechanical_row_count"] for row in fresh)
     classified = sum(row["mechanical_row_count"] for row in computed)
-    if (mechanical, classified, mechanical - classified) != (
-        retained["mechanical_rows"],
-        retained["classified_rows"],
-        retained["unclassified_mechanical_rows"],
+    if not _same_typed(
+        [mechanical, classified, mechanical - classified],
+        [
+            retained["mechanical_rows"],
+            retained["classified_rows"],
+            retained["unclassified_mechanical_rows"],
+        ],
     ):
         raise ValueError("Mechanical or classified row totals differ")
     for field, names, target in (
@@ -55,5 +74,5 @@ def compare(fresh: Sequence[dict[str, Any]], retained: dict[str, Any]) -> None:
         ("orthogonal_flag_counts", FLAGS, "orthogonal_row_flag_counts"),
     ):
         total = {name: sum(row[field][name] for row in computed) for name in names}
-        if total != retained[target]:
+        if not _same_typed(total, retained[target]):
             raise ValueError("Retained partition or flag totals differ")
