@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1031](https://github.com/bijux/bijux-pollenomics/pull/1031) — effective Lean toolchain receipts
+
+Record and check the selected Lean executables and version in formal verification receipts. Dispatcher behavior is covered by synthetic tests; live Elan selection has not been verified locally.
+
 ### [#1030](https://github.com/bijux/bijux-pollenomics/pull/1030) — optimized LOVE ring areas
 
 Validate circular ring and terrestrial areas before scientific optimized LOVE while preserving DISQOVER source replay behavior. The validation does not establish historical basin geometry.
