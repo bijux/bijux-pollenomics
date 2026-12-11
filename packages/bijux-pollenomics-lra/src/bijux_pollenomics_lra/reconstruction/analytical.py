@@ -11,7 +11,9 @@ import pandas as pd
 
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
 from bijux_pollenomics_lra.models.configuration import (
+    FINITE_ANALYTICAL_DEPOSITION,
     SHARED_LOCAL_DRAW_PROFILE,
+    SOURCE_ANALYTICAL_DEPOSITION,
     SOURCE_LOCAL_DRAW_PROFILE,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
@@ -283,6 +285,7 @@ def LOVEr(
     return_samples: bool = False,
     draw_source: RegionalCoverDrawSource | None = None,
     local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE,
+    deposition_profile: str = SOURCE_ANALYTICAL_DEPOSITION,
 ) -> AnalyticalOutput:
     """Run the complete analytical LOVE workflow.
 
@@ -294,7 +297,15 @@ def LOVEr(
     generated or supplied realization across valid rings.
     Supplied regional fractions must close within the REVEALS percentage
     rounding bound; generated REVEALS values retain their source arithmetic.
+    The opt-in ``finite-positive-v1`` checks evaluated-ring deposition factors
+    and refuses positive correction contributions lost to zero or nonfinite
+    arithmetic. This numerical guard does not establish physical support.
     """
+    if type(deposition_profile) is not str or deposition_profile not in {
+        SOURCE_ANALYTICAL_DEPOSITION,
+        FINITE_ANALYTICAL_DEPOSITION,
+    }:
+        raise ValidationError("Unknown analytical deposition profile")
     if type(local_draw_profile) is not str or local_draw_profile not in {
         SOURCE_LOCAL_DRAW_PROFILE,
         SHARED_LOCAL_DRAW_PROFILE,
@@ -385,6 +396,16 @@ def LOVEr(
             )
             for fall_speed in fall_speeds
         ]
+        if deposition_profile == FINITE_ANALYTICAL_DEPOSITION and (
+            not np.isfinite(regional_k[ring_index]).all()
+            or not np.isfinite(local_k[ring_index]).all()
+            or np.any(regional_k[ring_index] <= 0)
+            or np.any(local_k[ring_index] <= 0)
+        ):
+            raise ValidationError(
+                "Analytical LOVE deposition factors must be finite and positive",
+                reason_code="unsupported_analytical_deposition_support",
+            )
         if fall_speed_profile != DEFAULT_FALL_SPEED_PROFILE and (
             not np.isfinite(regional_k[ring_index]).all()
             or not np.isfinite(local_k[ring_index]).all()
@@ -481,12 +502,38 @@ def LOVEr(
         for ring_index in range(maximum_ring):
             if not valid_ring[ring_index]:
                 continue
-            denominator = np.sum(regional_cover * local_k[ring_index])
-            if not np.isfinite(denominator) or denominator == 0:
-                raise ValidationError(
-                    "LOVE regional correction denominator is zero or undefined"
+            if deposition_profile == FINITE_ANALYTICAL_DEPOSITION:
+                with np.errstate(
+                    over="ignore", under="ignore", invalid="ignore", divide="ignore"
+                ):
+                    local_terms = regional_cover * local_k[ring_index]
+                    regional_terms = regional_cover * regional_k[ring_index]
+                    denominator = np.sum(local_terms)
+                    regional_correction = regional_terms / denominator
+                active = regional_cover > 0
+                if (
+                    not np.isfinite(local_terms).all()
+                    or not np.isfinite(regional_terms).all()
+                    or np.any(active & (local_terms == 0))
+                    or np.any(active & (regional_terms == 0))
+                    or not np.isfinite(denominator)
+                    or denominator <= 0
+                    or not np.isfinite(regional_correction).all()
+                    or np.any(active & (regional_correction == 0))
+                ):
+                    raise ValidationError(
+                        "Analytical LOVE deposition support is numerically unresolved",
+                        reason_code="unsupported_analytical_deposition_support",
+                    )
+            else:
+                denominator = np.sum(regional_cover * local_k[ring_index])
+                if not np.isfinite(denominator) or denominator == 0:
+                    raise ValidationError(
+                        "LOVE regional correction denominator is zero or undefined"
+                    )
+                regional_correction = (
+                    regional_cover * regional_k[ring_index] / denominator
                 )
-            regional_correction = regional_cover * regional_k[ring_index] / denominator
             samples[repeat_index, ring_index] = _lov_arrays(
                 prepared.local_counts,
                 prepared.ppe_means,

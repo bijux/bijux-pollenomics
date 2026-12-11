@@ -120,6 +120,11 @@ def love_compatibility_mode(config: LoveConfig | RegionalDrawLoveConfig) -> str:
     """Name the numerical LOVE equations carried into parent manifests."""
     if (
         config.method == LoveMethod.ANALYTICAL.value
+        and config.analytical_deposition_profile == "finite-positive-v1"
+    ):
+        return f"analytical-love-{config.analytical_cover_policy}-finite-positive-deposition-v1"
+    if (
+        config.method == LoveMethod.ANALYTICAL.value
         and config.analytical_cover_policy == "clip-and-renormalize"
     ):
         return "analytical-love-clip-and-renormalize"
