@@ -21,6 +21,7 @@ class CheckerLaunchObserver:
     """Associate direct Python subprocess launch attempts with one test call."""
 
     def __init__(self, expected: dict[str, str]) -> None:
+        """Bind test node IDs to their expected executable paths."""
         self.expected = expected
         self.active: str | None = None
         self.observed = False
@@ -28,6 +29,7 @@ class CheckerLaunchObserver:
         self.duplicates: set[str] = set()
 
     def start(self, nodeid: str) -> None:
+        """Begin attribution for one serial test call."""
         if self.active is not None:
             raise ValueError("Overlapping checker test calls are unsupported")
         if nodeid in self.expected:
@@ -38,6 +40,7 @@ class CheckerLaunchObserver:
         self.observed = False
 
     def audit(self, event: str, args: tuple[object, ...]) -> None:
+        """Record an exact-path direct launch attempt during the active call."""
         if event != "subprocess.Popen" or self.active not in self.expected or not args:
             return
         executable = args[0]
@@ -48,6 +51,7 @@ class CheckerLaunchObserver:
             self.observed = True
 
     def finish(self, nodeid: str) -> None:
+        """Refuse a required call without its assigned launch attempt."""
         if self.active != nodeid:
             raise ValueError("Checker test attribution changed")
         missing = nodeid in self.expected and not self.observed
@@ -58,6 +62,7 @@ class CheckerLaunchObserver:
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_call(self, item: pytest.Item) -> Generator[None, Any, None]:
+        """Apply launch attribution to pytest's call phase."""
         self.start(item.nodeid)
         outcome = yield
         try:
@@ -67,6 +72,7 @@ class CheckerLaunchObserver:
                 outcome.force_exception(AssertionError(str(error)))
 
     def pytest_sessionfinish(self, session: pytest.Session) -> None:
+        """Fail the session when required calls are missing or duplicated."""
         missing = set(self.expected) - self.visited
         if missing or self.duplicates:
             reporter = session.config.pluginmanager.get_plugin("terminalreporter")
