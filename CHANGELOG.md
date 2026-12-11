@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1117](https://github.com/bijux/bijux-pollenomics/issues/1117) — REVEALS rounding interval witness
+### [#1156](https://github.com/bijux/bijux-pollenomics/pull/1156) — REVEALS rounding interval witness
 
 Check exact nearest-even percentage intervals against the retained Bökesjön represented-input and fresh pre-round witnesses. This does not certify floating-point execution or source accuracy.
 
