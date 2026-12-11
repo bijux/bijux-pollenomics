@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1159](https://github.com/bijux/bijux-pollenomics/pull/1159) — supplied pollen percentage composition
+
+Declare and validate snapshot-owned counterfactual percentage-point pollen vectors in direct REVEALS and LOVE workflows.
+
 ### [#1158](https://github.com/bijux/bijux-pollenomics/pull/1158) — host radial support declaration
 
 Allow paired and series host products to declare and retain scalar radial support, with request-bound verification. These declarations do not establish geographic overlap or physical completeness.

@@ -20,7 +20,9 @@ from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawS
 from bijux_pollenomics_lra.models.results import LoveResult
 from bijux_pollenomics_lra.models.supplied_pollen import (
     FIXED_TOTAL_POLLEN_COUNTS,
+    POLLEN_PERCENTAGE_COMPOSITION,
     validate_fixed_total_pollen,
+    validate_percentage_pollen,
 )
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE as LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
@@ -122,12 +124,16 @@ def run_love(
         raise ValidationError("Unknown LOVE input ownership")
     if supplied_pollen_contract is not None and (
         type(supplied_pollen_contract) is not str
-        or supplied_pollen_contract != FIXED_TOTAL_POLLEN_COUNTS
+        or supplied_pollen_contract
+        not in {FIXED_TOTAL_POLLEN_COUNTS, POLLEN_PERCENTAGE_COMPOSITION}
         or input_ownership != "snapshot"
         or local_count_draws is None
     ):
         raise ValidationError(
-            "Fixed-total pollen contract requires snapshot ownership and explicit draws"
+            "Percentage pollen contract requires snapshot ownership and explicit draws"
+            if type(supplied_pollen_contract) is str
+            and supplied_pollen_contract == POLLEN_PERCENTAGE_COMPOSITION
+            else "Fixed-total pollen contract requires snapshot ownership and explicit draws"
         )
     for pollen in (local_pollen, regional_pollen):
         if isinstance(pollen, pd.DataFrame):
@@ -173,11 +179,14 @@ def run_love(
             or config.local_draw_profile == "shared-local-repeat-v1"
             else (config.repeats, config.max_ring, len(taxa))
         )
-        validate_fixed_total_pollen(
-            local_table.iloc[:, 1:].to_numpy(dtype=object),
-            supplied[np.newaxis, ...],
-            (1, *shape),
-        )
+        if supplied_pollen_contract == FIXED_TOTAL_POLLEN_COUNTS:
+            validate_fixed_total_pollen(
+                local_table.iloc[:, 1:].to_numpy(dtype=object),
+                supplied[np.newaxis, ...],
+                (1, *shape),
+            )
+        else:
+            validate_percentage_pollen(supplied, shape)
     if regional_table is not None:
         _, regional_taxa, _ = sample_counts(regional_table, "regional_pollen")
         if taxa != regional_taxa:

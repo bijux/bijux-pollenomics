@@ -17,7 +17,9 @@ from bijux_pollenomics_lra.models.results import (
 )
 from bijux_pollenomics_lra.models.supplied_pollen import (
     FIXED_TOTAL_POLLEN_COUNTS,
+    POLLEN_PERCENTAGE_COMPOSITION,
     validate_fixed_total_pollen,
+    validate_percentage_pollen,
 )
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
@@ -56,12 +58,16 @@ def run_reveals(
         raise ValidationError("Unknown REVEALS input ownership")
     if supplied_pollen_contract is not None and (
         type(supplied_pollen_contract) is not str
-        or supplied_pollen_contract != FIXED_TOTAL_POLLEN_COUNTS
+        or supplied_pollen_contract
+        not in {FIXED_TOTAL_POLLEN_COUNTS, POLLEN_PERCENTAGE_COMPOSITION}
         or input_ownership != "snapshot"
         or pollen_draws is None
     ):
         raise ValidationError(
-            "Fixed-total pollen contract requires snapshot ownership and explicit draws"
+            "Percentage pollen contract requires snapshot ownership and explicit draws"
+            if type(supplied_pollen_contract) is str
+            and supplied_pollen_contract == POLLEN_PERCENTAGE_COMPOSITION
+            else "Fixed-total pollen contract requires snapshot ownership and explicit draws"
         )
     if isinstance(pollen, pd.DataFrame):
         _require_present_taxon_labels(pollen.columns[1:])
@@ -69,11 +75,15 @@ def run_reveals(
         pollen, params, config, ppe_draws, pollen_draws = capture_reveals_inputs(
             pollen, params, config, ppe_draws, pollen_draws
         )
-    if supplied_pollen_contract is not None:
+    if supplied_pollen_contract == FIXED_TOTAL_POLLEN_COUNTS:
         validate_fixed_total_pollen(
             pollen.iloc[:, 1:].to_numpy(dtype=object),
             pollen_draws,
             (len(pollen), config.iterations, pollen.shape[1] - 1),
+        )
+    elif supplied_pollen_contract == POLLEN_PERCENTAGE_COMPOSITION:
+        validate_percentage_pollen(
+            pollen_draws, (len(pollen), config.iterations, pollen.shape[1] - 1)
         )
     effective_seed, entropy_receipt = stage_entropy(
         config.seed,

@@ -1,5 +1,6 @@
-"""Support admission for explicitly declared fixed-total pollen draws."""
+"""Admission for explicitly declared supplied pollen draw representations."""
 
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -7,7 +8,45 @@ import numpy as np
 from bijux_pollenomics_lra.models.errors import ValidationError
 
 FIXED_TOTAL_POLLEN_COUNTS = "fixed-total-counts-v1"
+POLLEN_PERCENTAGE_COMPOSITION = "percentage-composition-v1"
 _MAX_EXACT_COUNT = 2**53 - 1
+_PERCENTAGE_CLOSURE_TOLERANCE = Fraction(1, 10**10)
+
+
+def validate_percentage_pollen(draws: object, expected_shape: tuple[int, ...]) -> None:
+    """Admit percentage-point vectors without modifying or rescaling them.
+
+    Closure is checked against 100 with an absolute tolerance of 1e-10
+    percentage points on exact represented binary64 values.
+    """
+    values = np.asarray(draws, dtype=object)
+    if values.shape != expected_shape or not expected_shape or expected_shape[-1] == 0:
+        raise ValidationError("Percentage pollen draw axes differ from expected axes")
+    for row in values.reshape(-1, expected_shape[-1]):
+        total = Fraction()
+        for value in row:
+            if isinstance(value, np.generic):
+                if (
+                    type(value) is not value.dtype.type
+                    or value.dtype.kind not in "iuf"
+                    or value.dtype.itemsize > 8
+                ):
+                    raise ValidationError(
+                        "Percentage pollen requires supported numeric scalars"
+                    )
+            elif type(value) not in (int, float):
+                raise ValidationError(
+                    "Percentage pollen requires supported numeric scalars"
+                )
+            if value < 0 or value > 100 or not np.isfinite(value):
+                raise ValidationError(
+                    "Percentage pollen values must be finite and within 0–100"
+                )
+            total += Fraction.from_float(float(value))
+        if abs(total - 100) > _PERCENTAGE_CLOSURE_TOLERANCE:
+            raise ValidationError(
+                "Percentage pollen draws must sum to 100 percentage points"
+            )
 
 
 def _count(value: Any) -> int:
