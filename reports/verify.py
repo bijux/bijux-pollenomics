@@ -650,10 +650,7 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
     """Check visible scientific statements and packaged routes without private queues."""
     from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
         load_routes,
-        render_route,
-    )
-    from bijux_pollenomics.reporting.presentation.report_portal.scientific_qualifications import (
-        validate_evidence,
+        render_publication_route,
     )
     from bijux_pollenomics_dev.reader_reports.scientific_limits import (
         validate_embedded_report,
@@ -674,9 +671,10 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
     routes = load_routes()
     for relative, route in routes.items():
         raw = (root / relative).read_bytes()
-        if raw != render_route(raw, route) or route.qualification is None:
+        if route.qualification is None or raw != render_publication_route(
+            root, raw, route, portal=False
+        ):
             raise ValueError(f"Scientific route is absent or unqualified: {relative}")
-        validate_evidence(root, route.qualification, portal=False)
         if any(account.report_path not in accounts for account in route.accounts):
             raise ValueError(f"Scientific route account is missing: {relative}")
     return len(accounts), len(routes)

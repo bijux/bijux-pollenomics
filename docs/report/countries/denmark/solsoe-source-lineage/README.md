@@ -3,10 +3,13 @@
 Our source decision is in `reports/science/solsoe-lra-input.md`. The
 [source-bound machine result](source-correspondence.json) retains the LandClim
 I/II and Neotoma site/core identities, reported basin fields, sample
-denominators, source hashes and zero LRA admission. We use the 91 selected
-Neotoma samples for observed-pollen development only. The separately
+denominators, source hashes and LRA admission. The separately
 [retained earlier result](report.json) preserves its original input-manifest
 identity for historical citations.
+
+<!-- solsoe-source-claims:begin -->
+The source account reports 79 published LandClim II pollen samples across 25 time windows and 92 Neotoma source samples from 2 cores. It lists 91 selected Neotoma samples for observed-pollen development and 0 samples admitted for LRA.
+<!-- solsoe-source-claims:end -->
 
 The primary checks remain available here:
 
@@ -19,9 +22,9 @@ The primary checks remain available here:
 - [Odgaard 1981/1983 core selection](original-core-selection/README.md)
 - [Current closed central-point source result](closed-central-point-selection/report.json)
 
-The published 79 LandClim II pollen samples have not been identified among
-the 92 Neotoma source samples. A reported lake area or site radius in metres
-does not provide the sample-age basin boundaries needed for LRA. The root
+The published LandClim II selection has not been identified among the
+Neotoma source samples. A reported lake area or site radius in metres does
+not provide the sample-age basin boundaries needed for LRA. The root
 research account gives the exact unresolved source packet and reproduction
 command; this page remains a stable website citation to the governed evidence.
 
@@ -29,11 +32,11 @@ command; this page remains a stable website citation to the governed evidence.
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
 
-Solsø two-core native counts/ages, source lineage and unresolved historical79 versus current92 selection.
+Solsø native counts and ages, source lineage and unresolved historical selection.
 
 **Supported claim.** This stable research pointer links the governed Solsø source decision and its machine account; it adds zero observations, fits or independent scientific checks.
 
-**Unsupported claim.** The link does not identify the 79 published LandClim II source samples, authenticate author chronology or convert static site area/radius into sample-age basin geometry.
+**Unsupported claim.** The link does not identify the published LandClim II source samples, authenticate author chronology or convert static site area/radius into sample-age basin geometry.
 
 **Actual verification performed.** The maintained owner was run against the current source receipts; its source-bound output matches the current machine report. The earlier machine report remains pinned for historical citations and differs in its recorded input-manifest identity. A separate retained closed central-point source replay and independent observer returned native zero; this pointer does not rerun that source operation.
 
@@ -41,13 +44,13 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Cause category.** Citation routing to incomplete historical input lineage.
 
-**Consequence.** The 91 selected Neotoma samples support observed-pollen development only; the website citation is not a second experiment or LRA admission.
+**Consequence.** The selected Neotoma samples support observed-pollen development only; the website citation is not a second experiment or LRA admission.
 
-**Precise next acceptance route.** Inspect the source-owned report and primary joins, then obtain the 79-row historical selection and age-specific basin packet before declaring executable Danish LRA input.
+**Precise next acceptance route.** Inspect the source-owned report and primary joins, then obtain the historical selection and age-specific basin packet before declaring executable Danish LRA input.
 
-**Negative or refused result.** The 79-vs 92 sample mismatch and zero LRA admission remain explicit; static 2.5 ha/89 m fields do not resolve them.
+**Negative or refused result.** The source sample mismatch and zero LRA admission remain explicit; static area and radius fields do not resolve them.
 
-**Matched denominator.** Own experiment population 0. Linked LandClim II79 samples/25 windows versus Neotoma 92 samples from two cores,91 selected observed-pollen candidates; LRA-admitted 0.
+**Matched denominator.** The linked source counts and time windows are reported above; no samples are admitted for LRA.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/source-correspondence.json](source-correspondence.json) (SHA-256 `658439b5e4decf4d93084b0e4f7ab070f74dfded22649027e50a0192bf80d18f`).
 
