@@ -158,18 +158,18 @@ def test_optimized_preserves_ring_defined_support(cutoff: float, coupled: bool) 
     pollen, params, _ = _inputs()
     rings = pd.DataFrame(
         {
-            "inner": [11.0, 500.0, 1000.0],
-            "outer": [500.0, 1000.0, 4000.0],
-            "mean": [255.5, 750.0, 2500.0],
+            "inner": [11.0, 500.0, 1100.0],
+            "outer": [500.0, 1100.0, 4000.0],
+            "mean": [255.5, 800.0, 2550.0],
             "ring": np.pi
             * (
-                np.array([500.0, 1000.0, 4000.0]) ** 2
-                - np.array([11.0, 500.0, 1000.0]) ** 2
+                np.array([500.0, 1100.0, 4000.0]) ** 2
+                - np.array([11.0, 500.0, 1100.0]) ** 2
             ),
             "terrestrial": np.pi
             * (
-                np.array([500.0, 1000.0, 4000.0]) ** 2
-                - np.array([11.0, 500.0, 1000.0]) ** 2
+                np.array([500.0, 1100.0, 4000.0]) ** 2
+                - np.array([11.0, 500.0, 1100.0]) ** 2
             ),
         }
     )

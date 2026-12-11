@@ -90,6 +90,10 @@ def run_love(
     area support is refused. The DISQOVER source profile instead preserves its
     historical area-ratio and warning behavior for replay.
 
+    Ring-taxon-preserving optimized LOVE also refuses nonfinite or negative
+    source kernel factors and zero factors in rings with terrestrial support;
+    these checks do not establish physical kernel validity.
+
     Labelled regional-cover and optimized local-count draw tables must have
     the same taxon columns, in order, as the pollen input. Unlabelled arrays
     and sequences use that order positionally. Analytical local PPE and count
