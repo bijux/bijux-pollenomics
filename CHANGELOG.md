@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1091](https://github.com/bijux/bijux-pollenomics/pull/1091) — REVEALS sample coordinate identity
+
+Refuse distinct sample coordinates that collapse to the same binary64 label and integer coordinates that lose identity before standalone REVEALS output. This protects numeric labels without establishing their scientific meaning.
+
 ### [#1090](https://github.com/bijux/bijux-pollenomics/pull/1090) — conditioned LOVE covariance for larger panels
 
 Compute bounded exact covariance for represented conditioned draws in larger LOVE panels, retaining conservative unresolved results when numerical or resource limits prevent certification. The calculation describes supplied draws and does not validate the reconstruction.
