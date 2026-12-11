@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1146](https://github.com/bijux/bijux-pollenomics/pull/1146) — analytical LOVE feasibility evidence
+
+Check a conditional analytical LOVE sign relation and reconcile separate retained refusal summaries. This does not establish a constrained optimum or physical validity.
+
 ### [#1144](https://github.com/bijux/bijux-pollenomics/pull/1144) — Swedish figure comparison bounds
 
 Check the retained figure comparison and conditional rounding bounds without claiming the source transcription or rounding model is independently established.
