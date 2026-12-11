@@ -159,6 +159,17 @@ retains the measured plot volume, date, distance and private-source hashes;
 plot identifiers and coordinates remain private. The
 [historical-map coverage rows](vegetation-reference/smaland-historical-maps/coverage.json)
 keep the distinct TW3 and TW4 map periods and the three shared pollen counts.
+
+An independent arithmetic check of the retained nine rows reconciles the
+region/taxon labels, stored absolute errors and region and pooled denominators.
+If each displayed whole percentage is assumed to be rounded to the nearest
+integer, the triangle inequality gives conservative mean-error intervals of
+4.111–6.112 percentage points for REVEALS and 16.333–18.334 for pollen. These
+intervals remain separated under that assumed rounding model; the source does
+not establish the model, and this does not check the original transcription or
+validate repository predictions. The reproducible check is in
+[`published_figure_comparison.py`](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py).
+
 The [published-figure calculation](vegetation-reference/southern-sweden-figure/report.json)
 and [printed-label transcription](vegetation-reference/southern-sweden-figure/printed-labels.csv)
 keep the nine-label denominator visible. Their source-bound producers and
