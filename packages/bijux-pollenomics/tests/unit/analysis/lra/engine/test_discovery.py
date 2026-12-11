@@ -18,6 +18,7 @@ from bijux_pollenomics.analysis.lra.engine.discovery import (
     MULTISITE_DRAW_LOVE_CAPABILITY,
     MULTISITE_PUBLICATION_CAPABILITY,
     OPTIMIZED_RING_TAXON_CAPABILITY,
+    UNROUNDED_REVEALS_CAPABILITY,
     load_engine,
 )
 
@@ -50,6 +51,19 @@ def _installed() -> tuple[SimpleNamespace, StubAPI]:
     for name in discovery.OPERATIONS:
         setattr(api, name, lambda *args: None)
     return distribution, api
+
+
+def test_unrounded_capability_rejects_advertisement_without_facade() -> None:
+    distribution, api = _installed()
+    descriptor = api.extension_descriptor()
+    descriptor["capabilities"] = [UNROUNDED_REVEALS_CAPABILITY]
+    with (
+        patch.object(metadata, "distribution", return_value=distribution),
+        patch.object(discovery, "import_module", return_value=api),
+        pytest.raises(LRARefusal) as raised,
+    ):
+        load_engine(required_capability=UNROUNDED_REVEALS_CAPABILITY)
+    assert raised.value.reason_code == "lra_extension_capability_invalid"
 
 
 def test_missing_extension_has_actionable_reason_without_importing_it() -> None:

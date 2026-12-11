@@ -152,6 +152,17 @@ establish chronological compatibility. This is a declared modeling assumption,
 not a chronology review verdict. Included/excluded sample identities must be
 disjoint and unique.
 
+The default REVEALS draw precision reproduces DISQOVER's three-decimal
+percentage rounding. `RevealsConfig(draw_precision="unrounded-v1")` instead
+retains unrounded percentage draws and derives summaries from those same draws.
+In coupled LRA, the percentage draws are converted to fractions for LOVE;
+positive values lost in that conversion are refused. `retain_samples` controls
+whether regional draws remain in the returned and written result after that
+handoff. The host accepts this opt-in for coupled analytical LRA or series
+under `method_profile="unrounded-reveals-analytical-v1"` and requires an engine
+that advertises the corresponding capability. This improves numerical precision;
+it does not establish source accuracy, empirical validity or scientific review.
+
 Geometry records use metres and square metres, with explicit source references.
 The optimized profile consumes terrestrial-to-ring area ratios; it needs
 regional rings beyond the separately declared local `max_ring`. The analytical
