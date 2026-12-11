@@ -22,5 +22,7 @@ prediction is introduced; a constrained optimizer is a different calculation.
 Run from the repository root with the normal LRA test environment:
 
 ```sh
-python -m pytest packages/bijux-pollenomics-lra/tests/reference/analytical_feasibility/test_signed_feasibility.py
+python -m pytest --import-mode=importlib \
+  packages/bijux-pollenomics-lra/tests/reference/analytical_feasibility/test_signed_feasibility.py \
+  packages/bijux-pollenomics-dev/tests/essd_reproduction/test_analytical_refusal_summaries.py
 ```
