@@ -13,11 +13,15 @@ from bijux_pollenomics_lra.api import (
     LoveConfig,
     LRAConfig,
     RegionalDrawLoveConfig,
+    RegionalCoverDrawSource,
     RevealsConfig,
     ValidationError,
     run_love,
+    run_love_from_regional_draws,
     run_lra,
 )
+from bijux_pollenomics_lra.models.regional_draw_source import regional_parameter_sha256
+from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.reconstruction import analytical
 
 PROFILE = "finite-positive-v1"
@@ -140,6 +144,36 @@ def test_paired_consumer_refuses_reversed_source_integration() -> None:
     )
     with pytest.raises(ValidationError, match="finite and positive"):
         run_lra(pollen, pollen, params, rings, paired_config)
+
+
+def test_authenticated_regional_draw_consumer_records_profile() -> None:
+    pollen, params, rings, _ = _inputs()
+    draws = np.array([[0.5, 0.5]])
+    source = RegionalCoverDrawSource(
+        values=draws,
+        taxon_ids=("A", "B"),
+        bin_id="bin",
+        younger_bp=1250,
+        older_bp=1750,
+        draw_ids=(0,),
+        regional_site_ids=("a", "b"),
+        eligible_site_ids=("a", "b"),
+        parent_manifest_sha256="a" * 64,
+        draw_member_sha256="b" * 64,
+        selected_tensor_sha256=sha256_object(draws),
+        diagnostic_prefix=True,
+        regional_parameter_sha256=regional_parameter_sha256(
+            ("A", "B"), params["ppe"].to_numpy(), params["fallspeed"].to_numpy()
+        ),
+    )
+    config = RegionalDrawLoveConfig(
+        20.0, 1, repeats=1, stochastic=False, analytical_deposition_profile=PROFILE
+    )
+    result = run_love_from_regional_draws(
+        pollen, source, params, rings, config, local_site_id="a", local_sample_id="x"
+    )
+    assert result.manifest.parameters["analytical_deposition_profile"] == PROFILE
+    assert "finite-positive-deposition" in result.manifest.compatibility_mode
 
 
 @pytest.mark.parametrize("invalid", [0.0, -1.0, np.nan, np.inf])
