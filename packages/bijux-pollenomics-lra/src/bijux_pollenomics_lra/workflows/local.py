@@ -422,6 +422,7 @@ def run_love(
         tolerance=config.optimizer_tolerance,
         return_samples=config.retain_samples,
         optimized_profile=config.optimized_profile,
+        output_policy=config.optimized_output_policy,
     )
     if not raw["optimizers"]:
         raise ValidationError(

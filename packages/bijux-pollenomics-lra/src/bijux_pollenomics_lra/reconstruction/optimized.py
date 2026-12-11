@@ -11,7 +11,12 @@ import pandas as pd
 
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
 from bijux_pollenomics_lra.dispersal.rounding import r_round
-from bijux_pollenomics_lra.models.configuration import OptimizedLoveProfile
+from bijux_pollenomics_lra.models.configuration import (
+    SOURCE_OPTIMIZED_OUTPUT,
+    UNROUNDED_OPTIMIZED_OUTPUT,
+    OptimizedLoveProfile,
+    _optimized_output_policy,
+)
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
@@ -245,6 +250,7 @@ def LOVEoptim(
     return_samples: bool = False,
     optimized_profile: OptimizedLoveProfile
     | str = OptimizedLoveProfile.DISQOVER_SOURCE,
+    output_policy: str = SOURCE_OPTIMIZED_OUTPUT,
 ) -> OptimizedOutput:
     """Run the complete native forward-optimization LOVE workflow.
 
@@ -260,6 +266,7 @@ def LOVEoptim(
     the supplied ring area. The DISQOVER source profile retains its historical
     ratio and warning behavior for source replay.
     """
+    _optimized_output_policy(output_policy)
     try:
         profile = OptimizedLoveProfile(optimized_profile)
     except ValueError as error:
@@ -432,19 +439,21 @@ def LOVEoptim(
             proportions = optimization_result.x / optimization_result.x.sum()
             cover_samples[repeat_index, ring_index] = (
                 proportions
-                if optimization_result.algorithm == "scipy.slsqp-simplex-uniform"
+                if output_policy == UNROUNDED_OPTIMIZED_OUTPUT
+                or optimization_result.algorithm == "scipy.slsqp-simplex-uniform"
                 else r_round(proportions, 4)
             )
-            pollen_samples[repeat_index, ring_index] = r_round(
-                100
-                * love_pollen(
-                    optimization_result.x,
-                    regional_deposition,
-                    local_k,
-                    local_fraction,
-                    nominal_ppe,
-                ),
-                2,
+            predicted_percent = 100 * love_pollen(
+                optimization_result.x,
+                regional_deposition,
+                local_k,
+                local_fraction,
+                nominal_ppe,
+            )
+            pollen_samples[repeat_index, ring_index] = (
+                predicted_percent
+                if output_policy == UNROUNDED_OPTIMIZED_OUTPUT
+                else r_round(predicted_percent, 2)
             )
             best_values[ring_index, repeat_index] = optimization_result.fun
             diagnostics.append(optimization_result)

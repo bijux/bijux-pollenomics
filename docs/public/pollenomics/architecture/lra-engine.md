@@ -1049,3 +1049,24 @@ The rename provides atomic visibility on the supported filesystem; it is not a
 claim that files have been flushed to durable storage or protection against a
 malicious actor able to replace paths at the same instant. The separate
 multisite publication writer retains its own publication behavior.
+
+## Optimized LOVE output precision
+
+Optimized LOVE accepts `optimized_output_policy="unrounded-v1"` to retain the
+binary64 cover and predicted-pollen values used by the numerical calculation
+without decimal rounding before summaries or serialization. For each repeat and
+ring, cover is the optimizer's nonnegative vector divided by its total and is
+stored as a taxon fraction. Predicted pollen is the modeled local plus regional
+deposition divided by its taxon total and multiplied by 100; it is stored in
+percent. Summaries are calculated from these retained values. The objective uses
+the predicted fraction and the observed count fraction plus 0.001 for each
+taxon, without renormalizing that offset vector.
+
+The default `source-compatible-v1` preserves historical output behavior: cover
+is rounded to four decimals for candidate replay and differential evolution,
+while SLSQP cover remains unrounded; predicted pollen is rounded to two decimal
+places for all three. This policy does not alter optimization, random streams,
+regional REVEALS precision or the nominal PPE assumptions of optimized LOVE.
+Unrounded binary64 output does not establish empirical accuracy or source-data
+quality. The host requires an engine advertising the new capability when the
+unrounded policy is selected, and the saved result contract records the policy.

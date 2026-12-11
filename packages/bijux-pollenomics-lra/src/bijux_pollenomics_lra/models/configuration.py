@@ -74,6 +74,16 @@ def _boolean(value: object, name: str) -> bool:
 
 SOURCE_LOCAL_DRAW_PROFILE = "source-per-ring-v1"
 SHARED_LOCAL_DRAW_PROFILE = "shared-local-repeat-v1"
+SOURCE_OPTIMIZED_OUTPUT = "source-compatible-v1"
+UNROUNDED_OPTIMIZED_OUTPUT = "unrounded-v1"
+
+
+def _optimized_output_policy(value: str) -> None:
+    if type(value) is not str or value not in (
+        SOURCE_OPTIMIZED_OUTPUT,
+        UNROUNDED_OPTIMIZED_OUTPUT,
+    ):
+        raise ValidationError("Unknown optimized output precision policy")
 
 
 def _local_draw_profile(value: str) -> None:
@@ -210,12 +220,19 @@ class LoveConfig:
     optimizer_backend: str = "scipy.differential_evolution"
     analytical_cover_policy: str = "clip-and-renormalize"
     local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
+    optimized_output_policy: str = SOURCE_OPTIMIZED_OUTPUT
 
     def __post_init__(self) -> None:
         """Validate the selected local reconstruction profile."""
         method = _enum_value(self.method, LoveMethod, "method")
         _cover_policy(self.analytical_cover_policy)
         _local_draw_profile(self.local_draw_profile)
+        _optimized_output_policy(self.optimized_output_policy)
+        if (
+            method != LoveMethod.OPTIMIZED.value
+            and self.optimized_output_policy != SOURCE_OPTIMIZED_OUTPUT
+        ):
+            raise ValidationError("Unrounded optimized output requires optimized LOVE")
         if (
             method != LoveMethod.ANALYTICAL.value
             and self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE
@@ -323,6 +340,8 @@ class LoveConfig:
             settings["analytical_cover_policy"] = self.analytical_cover_policy
         if self.optimizer_backend != "scipy.differential_evolution":
             settings["optimizer_backend"] = self.optimizer_backend
+        if self.optimized_output_policy != SOURCE_OPTIMIZED_OUTPUT:
+            settings["optimized_output_policy"] = self.optimized_output_policy
         if self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE:
             settings["local_draw_profile"] = self.local_draw_profile
         return settings

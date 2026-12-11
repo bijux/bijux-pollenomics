@@ -119,6 +119,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.reveals.multisite.joint-aliquot-delta-covariance",
             "lra.reveals.multisite.joint-site-count-ppe-draws",
             "lra.love.analytical",
+            "lra.love.optimized.unrounded-output-v1",
             "lra.love.analytical.shared-local-repeat-v1",
             "lra.paired.caller-shared-ppe-repeat-v1",
             "lra.love.analytical.fall-speed-profile."
