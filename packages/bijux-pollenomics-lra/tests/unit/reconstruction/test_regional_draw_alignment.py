@@ -1,5 +1,6 @@
 """Require every supplied regional draw to have a corresponding LOVE repeat."""
 
+from decimal import Decimal
 from typing import Any
 
 import numpy as np
@@ -100,6 +101,86 @@ def test_each_matching_regional_draw_produces_a_repeat(method: str) -> None:
     result = _run(method, [[0.5, 0.5], [0.1, 0.9]], 2)
     assert result.shape == (2, 2, 2)
     assert np.isfinite(result[:, 1, :]).all()
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+@pytest.mark.parametrize(
+    "draw", [[0.0, 0.0], [0.2, 0.2], [0.8, 0.8], [20.0, 80.0], [0.500006, 0.500006]]
+)
+def test_direct_and_public_love_refuse_nonclosing_regional_draws(
+    method: str, draw: list[float]
+) -> None:
+    with pytest.raises(ValidationError, match="closed fractions"):
+        _run(method, [draw], 1)
+    pollen, params, rings = _inputs()
+    config = LoveConfig(method, "lake", 100, 10, 2, repeats=1, stochastic=False)
+    with pytest.raises(ValidationError, match="closed fractions"):
+        run_love(
+            pollen, pollen, params["ppes"], rings, config, regional_cover_draws=[draw]
+        )
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+@pytest.mark.parametrize(
+    "draw", [[0.5, 0.5], [0.500004, 0.500004], [0.499996, 0.499996]]
+)
+def test_rounded_regional_draws_are_admitted(method: str, draw: list[float]) -> None:
+    assert np.isfinite(_run(method, [draw], 1)[:, 1, :]).all()
+
+
+def test_optimized_consumes_rounded_fractions_without_normalizing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import optimized
+    from bijux_pollenomics_lra.reconstruction.inputs import _regional_cover as original
+
+    actual_cover: list[np.ndarray] = []
+
+    def capture(*args: Any, **kwargs: Any) -> np.ndarray:
+        result = original(*args, **kwargs)
+        actual_cover.append(result.copy())
+        return result
+
+    monkeypatch.setattr(optimized, "_regional_cover", capture)
+    _run("optimized", [[0.500004, 0.500004]], 1)
+    np.testing.assert_array_equal(actual_cover[0], [0.500004, 0.500004])
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+@pytest.mark.parametrize("tiny", [Decimal("-1e-400"), Decimal("1e-400")])
+def test_regional_draws_refuse_source_values_lost_to_underflow(
+    method: str, tiny: Decimal
+) -> None:
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        _run(method, [[tiny, Decimal("1")]], 1)
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+def test_regional_draws_refuse_out_of_range_decimal_rounded_to_one(method: str) -> None:
+    with pytest.raises(ValidationError, match="must contain fractions"):
+        _run(method, [[Decimal("1.000000000000000000001"), 0]], 1)
+
+
+def test_selector_checks_only_current_source_row(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import inputs
+
+    _, params, _ = _inputs()
+    checked_sizes: list[int] = []
+    original = inputs._validate_regional_source_bounds
+
+    def record(source: object, values: np.ndarray) -> None:
+        checked_sizes.append(np.asarray(source).size)
+        original(source, values)
+
+    monkeypatch.setattr(inputs, "_validate_regional_source_bounds", record)
+    draws = np.tile([1.0, 0.0], (20, 1))
+    for index in range(len(draws)):
+        inputs._regional_cover(
+            None, params["ppes"], {}, np.random.default_rng(2), False, draws, index
+        )
+    assert checked_sizes == [2] * 20
 
 
 @pytest.mark.parametrize("method", ["analytical", "optimized"])

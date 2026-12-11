@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
+from typing import Any, cast
 import warnings
 
 import numpy as np
@@ -13,6 +15,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     _float_array,
+    _refuse_lost_pollen_support,
     _validate_draw_taxa,
     fall_speed_bounds,
     frame,
@@ -24,6 +27,7 @@ from bijux_pollenomics_lra.models.validation import (
     vector,
 )
 from bijux_pollenomics_lra.reconstruction.regional import REVEALSinR
+from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_source_values
 from bijux_pollenomics_lra.reconstruction.ring_geometry import (
     _capture_source_radii,
     _validate_source_radii,
@@ -204,16 +208,60 @@ def _prepare_inputs(
 def _regional_cover_draws(
     draws: object | None, repeats: int, taxa: list[str], *, allow_vector: bool = True
 ) -> np.ndarray | None:
-    """Bind every supplied regional draw to exactly one requested repeat."""
+    """Bind supplied draws to repeats and validate source-rounded closure."""
     if draws is None:
         return None
     _validate_draw_taxa(draws, taxa, "regional_cover_draws")
     values = _float_array(draws, "regional_cover_draws")
+    _validate_regional_source_bounds(draws, values)
     if values.ndim == 1 and repeats == 1 and allow_vector:
         values = values[None, :]
     if values.shape != (repeats, len(taxa)):
         raise ValidationError("regional_cover_draws must have shape (repeats, taxa)")
+    _validate_regional_cover(values)
     return values
+
+
+def _validate_regional_source_bounds(source: object, values: np.ndarray) -> None:
+    """Refuse known source components rounded onto a misleading boundary."""
+    if np.any(values == 0):
+        _refuse_lost_pollen_support(source, "regional_cover_draws")
+    if not np.any(values == 1):
+        return
+    for item in _pollen_source_values(source):
+        if type(item) in (str, bytes, np.str_, np.bytes_):
+            try:
+                text = (
+                    item.decode("ascii") if isinstance(item, bytes) else cast(str, item)
+                )
+                item = Decimal(text)
+            except (InvalidOperation, UnicodeDecodeError) as error:
+                raise ValidationError(
+                    "regional_cover_draws must contain fractions"
+                ) from error
+        if isinstance(item, Decimal) and not item.is_finite():
+            continue
+        if (
+            type(item) in (int, float, Decimal, Fraction)
+            or isinstance(item, (np.integer, np.floating))
+        ) and (cast(Any, item) < 0 or cast(Any, item) > 1):
+            raise ValidationError("regional_cover_draws must contain fractions")
+
+
+def _validate_regional_cover(values: np.ndarray) -> None:
+    """Admit fractions closed within the source's percentage-rounding bound."""
+    # REVEALS rounds percentages to 0.001 before converting to fractions.
+    rounding_bound = values.shape[-1] * 0.000005 + 1e-12
+    if (
+        not np.isfinite(values).all()
+        or np.any(values < 0)
+        or np.any(values > 1)
+        or np.any(values.sum(axis=-1) <= 0)
+        or not np.allclose(values.sum(axis=-1), 1, rtol=0, atol=rounding_bound)
+    ):
+        raise ValidationError(
+            "regional_cover_draws must be closed fractions, not percentages"
+        )
 
 
 def _regional_cover(
@@ -227,11 +275,13 @@ def _regional_cover(
 ) -> np.ndarray:
     """Select an explicit regional cover draw or estimate it with REVEALS.
 
-    Explicit draws are taxon-aligned nonnegative fractions with positive total.
+    Explicit draws are taxon-aligned fractions closed within the declared
+    REVEALS percentage-rounding bound; their values are not renormalized.
     The REVEALS path converts its percent means to fractions for the LOVE step.
     """
     if draws is not None:
         values = _float_array(draws, "regional_cover_draws")
+        one_dimensional = values.ndim == 1
         if values.ndim == 1:
             values = values[None, :]
         if repeat_index >= len(values) or values.shape[1] != len(ppe_table):
@@ -239,10 +289,17 @@ def _regional_cover(
                 "regional_cover_draws must have shape (repeats, taxa)"
             )
         cover = vector(values[repeat_index], "regional_cover_draw", nonnegative=True)
-        if cover.sum() <= 0:
-            raise ValidationError("Regional cover draw must have positive total")
-        if np.any(cover > 1):
-            raise ValidationError("regional_cover_draws must contain fractions")
+        if np.any(cover == 0) or np.any(cover == 1):
+            if isinstance(draws, pd.DataFrame):
+                source_row: object = draws.iloc[repeat_index]
+            elif isinstance(draws, pd.Series) or one_dimensional:
+                source_row = draws
+            elif type(draws) in (list, tuple, np.ndarray, np.ma.MaskedArray):
+                source_row = cast(Any, draws)[repeat_index]
+            else:
+                source_row = None
+            _validate_regional_source_bounds(source_row, cover)
+        _validate_regional_cover(cover)
         return cover
 
     if regional is None:

@@ -282,6 +282,8 @@ def LOVEr(
     Regional cover draws use shape ``(repeats, taxa)`` and contain fractions.  These hooks support exact R/Python wrapper comparisons.
     Labelled regional draws must name pollen taxa in order; unlabelled arrays
     are positional. Local three-dimensional tensors are positional.
+    Supplied regional fractions must close within the REVEALS percentage
+    rounding bound; generated REVEALS values retain their source arithmetic.
     """
     fall_speed_profile = str(
         parameter_value(lParams, "fall_speed_profile", DEFAULT_FALL_SPEED_PROFILE)
@@ -328,20 +330,6 @@ def LOVEr(
         allow_vector=fall_speed_profile
         != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     )
-    if fall_speed_profile == LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE:
-        assert regional_values is not None
-        draws = regional_values
-        rounding_bound = len(taxa) * 0.000005 + 1e-12
-        if (
-            draws.shape != (repeat_count, len(taxa))
-            or not np.isfinite(draws).all()
-            or np.any(draws < 0)
-            or np.any(draws > 1)
-            or not np.allclose(draws.sum(axis=1), 1, rtol=0, atol=rounding_bound)
-        ):
-            raise ValidationError(
-                "regional_cover_draws must be closed fractions, not percentages"
-            )
     generator = rng_from(rng)
     local_diameter = finite_number(
         parameter_value(lParams, "dBasinLocal"),
