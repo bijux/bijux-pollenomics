@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1084](https://github.com/bijux/bijux-pollenomics/pull/1084) — LandClim edition eligibility
+
+Require eligible records from both LandClim editions before producing a paired difference or including a cell in common support, retaining each edition’s unavailability reason. The retained paired numerical results are unchanged.
+
 ### [#1083](https://github.com/bijux/bijux-pollenomics/pull/1083) — LandClim paired component correspondence
 
 Reconcile published native means and standard errors before the source-bound paired cereal diagnostic, while preserving the explicitly unqualified caller-data analysis. This source check does not establish empirical accuracy or covariance.

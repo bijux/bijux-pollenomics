@@ -421,7 +421,10 @@ to cells paired in **all five** windows retains 19 of the 27 cells in the
 observed source union, or 95 paired rows. The eight excluded cells and their
 unavailable windows are retained by the reader. Cells absent from both
 editions are outside this union; the existing II admission permits eligible
-high- and low-quality cells.
+high- and low-quality cells. A numerical difference requires eligible records
+from both editions; missing and refused records retain their separate source
+statuses and reasons in the common-support exclusions. This admission check
+does not establish that the editions' categories are harmonized.
 
 | Window BP | Median on all available pairs (pp) | Median on the same 19 cells (pp) |
 | --- | ---: | ---: |

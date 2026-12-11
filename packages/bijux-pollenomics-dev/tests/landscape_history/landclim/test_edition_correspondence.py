@@ -1,5 +1,7 @@
 """Cross-edition comparisons retain support and distinguish source units."""
 
+from typing import Any, cast
+
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import join
@@ -7,6 +9,16 @@ from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence imp
 
 def entry(value: float, *, unit: str = "proportion_of_grid_cell") -> dict[str, object]:
     return {"grid": "1", "mean": value, "se": 0.1, "unit": unit, "status": "eligible"}
+
+
+def paired_row(
+    cell: str, window: str, value: float, quality: str | None = None
+) -> dict[str, object]:
+    key = (cell, window)
+    return join(
+        {key: entry(0)},
+        {key: {**entry(value, unit="percentage_cover"), "quality": quality}},
+    )[0]
 
 
 def test_explicit_fraction_to_percentage_and_missing() -> None:
@@ -143,23 +155,25 @@ def test_common_support_excludes_incomplete_cells_from_every_window() -> None:
     )
 
     rows = [
-        {
-            "physical_cell": cell,
-            "window": window,
-            "status": "paired",
-            "difference_pp": value,
-        }
+        paired_row(cell, window, value)
         for cell, value in (("a", 1.0), ("b", 9.0))
         for window in WINDOWS
     ]
-    rows[-1] = {**rows[-1], "status": "missing_landclim_i", "difference_pp": None}
+    key = ("b", WINDOWS[-1])
+    rows[-1] = join({}, {key: entry(9, unit="percentage_cover")})[0]
     result = common_support(rows)
     assert result["complete_cell_ids"] == ["a"]
     assert result["excluded_cells"] == [
         {
             "physical_cell": "b",
             "unavailable_windows": [
-                {"window": WINDOWS[-1], "status": "missing_landclim_i"}
+                {
+                    "window": WINDOWS[-1],
+                    "status": "missing_landclim_i",
+                    "unavailable_editions": [
+                        {"edition": "landclim_i", "status": "missing", "reason": None}
+                    ],
+                }
             ],
         }
     ]
@@ -176,12 +190,7 @@ def test_common_support_refuses_duplicate_cell_window() -> None:
         common_support,
     )
 
-    row = {
-        "physical_cell": "a",
-        "window": WINDOWS[0],
-        "status": "paired",
-        "difference_pp": 1.0,
-    }
+    row = paired_row("a", WINDOWS[0], 1.0)
     with pytest.raises(ValueError, match="Duplicate"):
         common_support([row, dict(row)])
 
@@ -217,15 +226,7 @@ def test_common_support_missing_window_leaves_empty_cohort() -> None:
         common_support,
     )
 
-    rows = [
-        {
-            "physical_cell": "a",
-            "window": window,
-            "status": "paired",
-            "difference_pp": 1.0,
-        }
-        for window in WINDOWS[:-1]
-    ]
+    rows = [paired_row("a", window, 1.0) for window in WINDOWS[:-1]]
     result = common_support(rows)
     assert result["complete_cell_ids"] == [] and result["paired_rows"] == 0
     assert result["excluded_cells"][0]["unavailable_windows"] == [
@@ -280,13 +281,7 @@ def test_quality_sensitivity_keeps_mixed_and_missing_out_of_high_cohort() -> Non
         "unknown": [None, "high", "high", "high", "high"],
     }
     rows = [
-        {
-            "physical_cell": cell,
-            "window": window,
-            "status": "paired",
-            "difference_pp": value,
-            "landclim_ii": {"quality": quality},
-        }
+        paired_row(cell, window, value, quality)
         for value, (cell, labels) in enumerate(patterns.items(), start=1)
         for window, quality in zip(WINDOWS, labels, strict=True)
     ]
@@ -313,16 +308,7 @@ def test_quality_sensitivity_cannot_promote_incomplete_cell() -> None:
         quality_sensitivity,
     )
 
-    rows = [
-        {
-            "physical_cell": "incomplete",
-            "window": window,
-            "status": "paired",
-            "difference_pp": 2.0,
-            "landclim_ii": {"quality": "high"},
-        }
-        for window in WINDOWS[:-1]
-    ]
+    rows = [paired_row("incomplete", window, 2.0, "high") for window in WINDOWS[:-1]]
     result = quality_sensitivity(rows)
     assert result["always_high_cell_ids"] == []
     assert result["excluded_common_support_cells"][0]["unavailable_windows"] == [
@@ -375,3 +361,145 @@ def test_source_quality_mutation_is_refused(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(edition_correspondence, "load_cells", changed)
     with pytest.raises(ValueError, match="quality differs"):
         edition_correspondence.inspect(Path(__file__).resolve().parents[5])
+
+
+def test_ineligible_first_is_not_subtracted_or_included_in_common_support() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        WINDOWS,
+        common_support,
+    )
+
+    first = {
+        ("cell", window): {
+            **entry(0.2),
+            "status": "invalid",
+            "mean": "malformed",
+            "reason": "first source refused",
+        }
+        for window in WINDOWS
+    }
+    second = {
+        ("cell", window): entry(30, unit="percentage_cover") for window in WINDOWS
+    }
+    rows = join(first, second)
+    assert all(
+        row["status"] == "landclim_i_invalid" and row["difference_pp"] is None
+        for row in rows
+    )
+    assert rows[0]["landclim_i"]["mean"] == "malformed"
+    support = common_support(rows)
+    assert support["complete_cell_ids"] == [] and support["paired_rows"] == 0
+    assert support["excluded_cells"][0]["unavailable_windows"][0][
+        "unavailable_editions"
+    ] == [
+        {"edition": "landclim_i", "status": "invalid", "reason": "first source refused"}
+    ]
+
+
+def test_second_and_both_ineligible_keep_each_reason() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        common_support,
+    )
+
+    key = ("cell", "0-100 BP")
+    first = {
+        **entry(0.2),
+        "status": "no_data",
+        "mean": None,
+        "reason": "no first observation",
+    }
+    second = {
+        **entry(30, unit="percentage_cover"),
+        "status": "invalid",
+        "mean": "bad",
+        "reason": "second uncertainty refused",
+    }
+    only_second = join({key: entry(0.2)}, {key: second})[0]
+    assert (
+        only_second["status"] == "landclim_ii_invalid"
+        and only_second["difference_pp"] is None
+    )
+    both = join({key: first}, {key: second})[0]
+    assert (
+        both["status"] == "both_editions_ineligible" and both["difference_pp"] is None
+    )
+    reasons = both["unavailable_editions"]
+    assert reasons == [
+        {
+            "edition": "landclim_i",
+            "status": "no_data",
+            "reason": "no first observation",
+        },
+        {
+            "edition": "landclim_ii",
+            "status": "invalid",
+            "reason": "second uncertainty refused",
+        },
+    ]
+    assert (
+        common_support([both])["excluded_cells"][0]["unavailable_windows"][0][
+            "unavailable_editions"
+        ]
+        == reasons
+    )
+
+
+def test_missing_and_ineligible_sources_are_distinct_and_preserved() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        common_support,
+    )
+
+    key = ("cell", "0-100 BP")
+    second = {
+        **entry(30, unit="percentage_cover"),
+        "status": "no_data",
+        "mean": None,
+        "reason": "no second data",
+    }
+    row = join({}, {key: second})[0]
+    assert row["status"] == "missing_landclim_i"
+    assert row["unavailable_editions"] == [
+        {"edition": "landclim_i", "status": "missing", "reason": None},
+        {"edition": "landclim_ii", "status": "no_data", "reason": "no second data"},
+    ]
+    assert (
+        common_support([row])["excluded_cells"][0]["unavailable_windows"][0][
+            "unavailable_editions"
+        ]
+        == row["unavailable_editions"]
+    )
+    both = join({key: cast(Any, None)}, {})[0]
+    assert both["status"] == "missing_both_editions" and both["difference_pp"] is None
+
+
+def test_unknown_status_and_forged_paired_rows_are_refused() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.edition_correspondence import (
+        common_support,
+    )
+
+    key = ("cell", "0-100 BP")
+    with pytest.raises(ValueError, match="source status"):
+        join(
+            {key: {**entry(0.2), "status": "unknown"}},
+            {key: entry(30, unit="percentage_cover")},
+        )
+    with pytest.raises(ValueError, match="source value"):
+        join({key: entry(10**1000)}, {key: entry(30, unit="percentage_cover")})
+    row = join(
+        {key: {**entry(0.2), "status": "invalid"}},
+        {key: entry(30, unit="percentage_cover")},
+    )[0]
+    row["status"], row["difference_pp"] = "paired", 10.0
+    with pytest.raises(ValueError, match="differs from edition records"):
+        common_support([row])
+    with pytest.raises(ValueError, match="edition records are required"):
+        common_support(
+            [
+                {
+                    "physical_cell": "cell",
+                    "window": "0-100 BP",
+                    "status": "paired",
+                    "difference_pp": 10.0,
+                }
+            ]
+        )
