@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1144](https://github.com/bijux/bijux-pollenomics/pull/1144) — Swedish figure comparison bounds
+
+Check the retained figure comparison and conditional rounding bounds without claiming the source transcription or rounding model is independently established.
+
 ### [#1143](https://github.com/bijux/bijux-pollenomics/pull/1143) — LandClim standard-error triangle envelope
 
 Prove a conditional exact scaled-length triangle-envelope relation and check the retained Swedish diagnostic with a compiled Lean checker. This does not establish a covariance model or ecological validity.
