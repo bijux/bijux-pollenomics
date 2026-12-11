@@ -183,6 +183,15 @@ LOVE policy is not applied to these already published REVEALS means. The
 cereal/non-tree ratio in the CSV is a ratio of aggregated covers, undefined
 at zero denominator; it is not farming intensity or total arable area.
 
+The operational partition is checked against the separately maintained
+PANGAEA 937075 source-taxon roster, with each source taxon required exactly
+once and the two cereal types kept together. At classification, an independent
+exact-rational calculation of the represented binary64 source values checks
+the emitted component sums and ratio arithmetic; their total is checked against
+the exact source total within half an ulp per rounded component. This check does not validate
+the source estimates, the botanical grouping, or a historical land-cover model;
+it is not a Lean proof or a cross-edition comparison.
+
 ## Uncertainty and scientific limits
 
 Marginal source standard errors remain attached to their original cell and

@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from math import fsum, isfinite
 
+from .partition_check import check_classification, check_partition
+
 GROUPS = {
     "conifers": ("Abies.alba", "Picea", "Pinus"),
     "broadleaved_trees": (
@@ -69,6 +71,7 @@ DEFINITIONS = {
 
 def classify_means(estimates: Mapping[str, float]) -> dict[str, float | None]:
     """Refuse unsupported compositions and sum a disjoint operational partition."""
+    check_partition(GROUPS)
     if not set(TAXA).issubset(estimates) or not {"OL", "AL"}.issubset(estimates):
         raise ValueError("missing_mean")
     if any(not isfinite(v) for v in estimates.values()):
@@ -95,7 +98,7 @@ def classify_means(estimates: Mapping[str, float]) -> dict[str, float | None]:
     ) > CLOSURE_TOLERANCE_PP:
         raise ValueError("open_source_mismatch")
     non_tree = fsum(groups[k] for k in ("shrubs_heath", "non_cereal_herbs", "cereals"))
-    return {
+    result = {
         **groups,
         "tree_assigned": fsum(groups[k] for k in ("conifers", "broadleaved_trees")),
         "non_tree": non_tree,
@@ -106,3 +109,5 @@ def classify_means(estimates: Mapping[str, float]) -> dict[str, float | None]:
         if non_tree
         else None,
     }
+    check_classification(estimates, GROUPS, result)
+    return result

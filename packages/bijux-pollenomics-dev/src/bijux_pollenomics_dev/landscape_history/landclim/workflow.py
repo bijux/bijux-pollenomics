@@ -34,6 +34,7 @@ CALCULATION_FILES = (
     "__init__.py",
     "__main__.py",
     "classification.py",
+    "partition_check.py",
     "inputs.py",
     "source_correspondence.py",
     "source_cohort.py",

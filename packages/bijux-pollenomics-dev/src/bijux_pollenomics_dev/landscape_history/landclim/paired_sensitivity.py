@@ -68,6 +68,7 @@ CALCULATION_MODULES = (
     "bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity",
     "bijux_pollenomics_dev.landscape_history.landclim.aggregation",
     "bijux_pollenomics_dev.landscape_history.landclim.classification",
+    "bijux_pollenomics_dev.landscape_history.landclim.partition_check",
     "bijux_pollenomics_dev.landscape_history.landclim.inputs",
     "bijux_pollenomics_dev.landscape_history.landclim.source_cohort",
     "bijux_pollenomics_dev.landscape_history.landclim.source_correspondence",
