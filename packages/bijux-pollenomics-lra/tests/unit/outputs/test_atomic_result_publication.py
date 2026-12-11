@@ -337,3 +337,17 @@ def test_no_replace_syscall_reports_existing_destination(
     monkeypatch.setattr(ctypes, "CDLL", lambda *args, **kwargs: Library())
     with pytest.raises(FileExistsError):
         atomic._rename_no_replace(tmp_path / "source", tmp_path / "target")
+
+
+def test_windows_no_replace_conflict_preserves_error_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    def conflict(source: Path, destination: Path) -> None:
+        raise FileExistsError("native conflict")
+
+    monkeypatch.setattr(atomic, "_platform", lambda: "win32")
+    monkeypatch.setattr(os, "rename", conflict)
+    with pytest.raises(FileExistsError, match="existing bundle"):
+        atomic._rename_no_replace(tmp_path / "source", tmp_path / "destination")

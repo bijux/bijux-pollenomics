@@ -18,7 +18,12 @@ def _platform() -> str:
 def _rename_no_replace(source: Path, destination: Path) -> None:
     """Use an OS no-replace operation; never fall back to check-then-rename."""
     if _platform() == "win32":
-        os.rename(source, destination)
+        try:
+            os.rename(source, destination)
+        except FileExistsError as exc:
+            raise FileExistsError(
+                errno.EEXIST, "Refusing to replace an existing bundle", str(destination)
+            ) from exc
         return
     library = ctypes.CDLL(None, use_errno=True)
     if _platform() == "darwin" and hasattr(library, "renamex_np"):
@@ -44,7 +49,9 @@ def _rename_no_replace(source: Path, destination: Path) -> None:
     if result:
         error = ctypes.get_errno()
         if error in (errno.EEXIST, errno.ENOTEMPTY):
-            raise FileExistsError(error, os.strerror(error), str(destination))
+            raise FileExistsError(
+                error, "Refusing to replace an existing bundle", str(destination)
+            )
         if error in (errno.ENOSYS, errno.EINVAL, errno.ENOTSUP):
             raise OSError(errno.ENOTSUP, os.strerror(error), str(destination))
         raise OSError(error, os.strerror(error), str(destination))
