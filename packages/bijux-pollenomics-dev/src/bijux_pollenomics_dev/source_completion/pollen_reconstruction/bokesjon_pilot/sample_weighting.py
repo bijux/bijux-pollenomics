@@ -297,6 +297,7 @@ def run(
     weighted_normalization_checker: Path | None = None,
     resampling_checker: Path | None = None,
     decimal_residual_checker: Path | None = None,
+    point_age_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Reopen four host products using the three retained source owners.
 
@@ -326,6 +327,10 @@ def run(
         "sample_contributions.py": Path(inspect.getfile(read_contributions)),
         "taxa/native.py": Path(inspect.getfile(audit_native_window)),
     }
+    if point_age_checker is not None:
+        from . import point_membership
+
+        producer_paths["point_membership.py"] = Path(inspect.getfile(point_membership))
     if grain_resampling:
         from .grain_resampling import grain_resampling as grain_law
 
@@ -349,7 +354,18 @@ def run(
         raise ValueError("Bokesjon host request identity differs")
     base = json.loads(raw)
     full_base = deepcopy(base) if three_taxon_panel else None
-    before = read_contributions(repository, sites=("BOKE",))
+    before = read_contributions(
+        repository, sites=("BOKE",), point_age_checker=point_age_checker
+    )
+    if point_age_checker is not None and (
+        (repository / REQUEST).read_bytes() != raw
+        or producer
+        != {
+            name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for name, path in producer_paths.items()
+        }
+    ):
+        raise ValueError("Source support or request changed during point check")
     site = before["sites"]["BOKE"]
     samples = site["samples"]
     if [sample["sample_id"] for sample in samples] != OWNERS:
@@ -675,6 +691,7 @@ def main() -> None:
     parser.add_argument("--weighted-normalization-checker", type=Path)
     parser.add_argument("--decimal-residual-checker", type=Path)
     parser.add_argument("--resampling-checker", type=Path)
+    parser.add_argument("--point-age-checker", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -691,6 +708,7 @@ def main() -> None:
                 weighted_normalization_checker=args.weighted_normalization_checker,
                 decimal_residual_checker=args.decimal_residual_checker,
                 resampling_checker=args.resampling_checker,
+                point_age_checker=args.point_age_checker,
             ),
             indent=2,
         )

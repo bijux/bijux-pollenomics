@@ -117,7 +117,7 @@ for closed integer intervals against half-open integer windows. Their endpoint
 examples are synthetic; reversed bounds do not satisfy the ordered-interval
 premise. They do not turn a point estimate into an age interval or a probability.
 
-The CI-only shadow reads the retained public Neotoma Bökesjön pollen dataset
+The CI shadow reads the retained public Neotoma Bökesjön pollen dataset
 54001 and uses its native audit owner for the 2700–3200 cal BP window. It checks
 52 selected-chronology point dispositions, of which three are in the window;
 both age bounds are absent for all 52 and remain unknown. It does not read the
@@ -134,6 +134,17 @@ does not prove the source parser, chronological calibration, Python/JSON and
 binary64-to-rational conversion, identity correspondence, source licensing
 beyond the retained notices, or the Lean executable and runner. It supplies no
 sample-age uncertainty interval, model law, or probability of membership.
+
+The existing Bökesjön contribution reader and sample-weighting comparison can
+also take a caller-supplied point checker. Before producing comparison products,
+they bind all 52 ordered source owners, ages and audit dispositions to the
+pinned source, check each point against the same half-open window, and recheck
+the source and protocol after the checker runs. A refusal stops the checked
+comparison. The unchecked path remains available. The caller trusts the checker
+binary; this option does not authenticate it or assign a general verified
+status to the products. The source decoding, roster completeness, chronology
+model, unreported age bounds and ecological interpretation remain outside the
+point theorem.
 
 ## Exact weight relation
 
