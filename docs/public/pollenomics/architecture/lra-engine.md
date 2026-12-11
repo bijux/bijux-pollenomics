@@ -939,3 +939,34 @@ an older contract without a policy field denotes source-raw cover. A bin without
 successful children has no observed local policy, and mixed successful child
 policies are refused. This presentation does not change retained v1 joint products
 or establish ecological accuracy.
+
+## Conditional single-site REVEALS uncertainty
+
+`run_reveals_multisite` accepts the opt-in `PublicationRevealsConfig` profile
+`reveals-single-site-delta-v1` for bins containing at most one available site.
+Its labelled site and regional standard errors use the fixed-site first-order
+covariance estimator, with fixed-total multinomial counts and the full supplied
+PPE covariance. Choosing this profile declares every listed taxon measured,
+including zero counts, and assumes independent count and PPE uncertainty. Basin
+geometry, site selection, time support and PPE covariance are treated as fixed.
+The result manifest names the profile and assumptions; the published numerical
+bundle preserves the taxon labels and the chosen standard errors. The engine
+advertises `lra.reveals.single-site.delta-publication-v1` for this behavior.
+
+The default `landclimii-2016-release-source-v1` remains the historical replay,
+including its taxon-order-dependent uncertainty. The alternative changes the
+uncertainty method and is not source replay, ecological validation, a site
+bootstrap, or an uncertainty estimate for chronology, geometry or source data.
+A synthetic example with correlated PPE uncertainty tests permutation and an
+independent derivative calculation; it does not validate a particular dataset.
+
+For a reproducible synthetic comparison, one 25 m radius peatland has taxa
+A, B, C with counts `[100, 200, 300]`, PPE `[1, 2, 3]`, fall speeds
+`[0.02, 0.03, 0.04]` m/s, and PPE covariance
+`[[0.04, 0.015, -0.005], [0.015, 0.09, 0.01], [-0.005, 0.01, 0.0225]]`.
+With the default 3 m/s wind and 100 km regional extent, both profiles give
+cover approximately `[0.25450, 0.31651, 0.42898]`. Their standard errors are
+respectively `[0.06471, 0.10345, 0.08614]` (source) and
+`[0.04378, 0.03638, 0.04066]` (delta), in fractional cover units. This
+illustrates the methods' different answers for an invented dataset; neither
+is an empirical accuracy claim.
