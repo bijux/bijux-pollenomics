@@ -144,6 +144,16 @@ with regional REVEALS and does not establish a joint uncertainty law, source
 accuracy or scientific validation. The host requires an engine advertising the
 shared-local-draw capability when the profile is selected.
 
+Analytical LOVE can opt into `analytical_deposition_profile="finite-positive-v1"`
+for evaluated rings. It refuses nonfinite, zero or negative local or regional
+source-calculated deposition factors and refuses positive regional contributions
+lost to zero or nonfinite correction arithmetic. The default preserves the
+source-compatible profile; draw-fed LandClim admission retains its existing
+factor checks. This selection is available through the direct engine API,
+including paired engine runs; host selection is not established here. This
+numerical guard does not establish a physical kernel, a
+complete spatial partition, empirical accuracy or historical scientific approval.
+
 LOVE can opt into `ring_identity_profile="ordered-ring-id-v1"`. This labels
 result axes `ring_1`, `ring_2`, and so on in admitted input order and stores
 all inner, outer and display-mean radii in metres in a ring geometry table.

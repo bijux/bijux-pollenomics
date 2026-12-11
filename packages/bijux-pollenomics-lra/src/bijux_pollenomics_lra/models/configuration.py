@@ -77,6 +77,8 @@ SOURCE_LOCAL_DRAW_PROFILE = "source-per-ring-v1"
 SHARED_LOCAL_DRAW_PROFILE = "shared-local-repeat-v1"
 SOURCE_OPTIMIZED_OUTPUT = "source-compatible-v1"
 UNROUNDED_OPTIMIZED_OUTPUT = "unrounded-v1"
+SOURCE_ANALYTICAL_DEPOSITION = "source-compatible-v1"
+FINITE_ANALYTICAL_DEPOSITION = "finite-positive-v1"
 
 
 def _optimized_output_policy(value: str) -> None:
@@ -93,6 +95,14 @@ def _local_draw_profile(value: str) -> None:
         SHARED_LOCAL_DRAW_PROFILE,
     }:
         raise ValidationError("Unknown analytical local draw profile")
+
+
+def _analytical_deposition_profile(value: str) -> None:
+    if type(value) is not str or value not in {
+        SOURCE_ANALYTICAL_DEPOSITION,
+        FINITE_ANALYTICAL_DEPOSITION,
+    }:
+        raise ValidationError("Unknown analytical deposition profile")
 
 
 def _cover_policy(value: str) -> None:
@@ -223,13 +233,22 @@ class LoveConfig:
     local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
     optimized_output_policy: str = SOURCE_OPTIMIZED_OUTPUT
     ring_identity_profile: str = "legacy-radius-v1"
+    analytical_deposition_profile: str = SOURCE_ANALYTICAL_DEPOSITION
 
     def __post_init__(self) -> None:
         """Validate the selected local reconstruction profile."""
         method = _enum_value(self.method, LoveMethod, "method")
         _cover_policy(self.analytical_cover_policy)
         _local_draw_profile(self.local_draw_profile)
+        _analytical_deposition_profile(self.analytical_deposition_profile)
         _optimized_output_policy(self.optimized_output_policy)
+        if (
+            method != LoveMethod.ANALYTICAL.value
+            and self.analytical_deposition_profile != SOURCE_ANALYTICAL_DEPOSITION
+        ):
+            raise ValidationError(
+                "Analytical deposition profile requires analytical LOVE"
+            )
         if (
             method != LoveMethod.OPTIMIZED.value
             and self.optimized_output_policy != SOURCE_OPTIMIZED_OUTPUT
@@ -355,6 +374,10 @@ class LoveConfig:
             settings["local_draw_profile"] = self.local_draw_profile
         if self.ring_identity_profile != "legacy-radius-v1":
             settings["ring_identity_profile"] = self.ring_identity_profile
+        if self.analytical_deposition_profile != SOURCE_ANALYTICAL_DEPOSITION:
+            settings["analytical_deposition_profile"] = (
+                self.analytical_deposition_profile
+            )
         return settings
 
 
@@ -372,6 +395,7 @@ class RegionalDrawLoveConfig:
     analytical_cover_policy: str = "clip-and-renormalize"
     local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
     ring_identity_profile: str = "legacy-radius-v1"
+    analytical_deposition_profile: str = SOURCE_ANALYTICAL_DEPOSITION
 
     method = LoveMethod.ANALYTICAL.value
     distance_weighting = DistanceWeighting.GPM_NEUTRAL.value
@@ -381,6 +405,7 @@ class RegionalDrawLoveConfig:
         """Validate analytical reconstruction from admitted regional draws."""
         _cover_policy(self.analytical_cover_policy)
         _local_draw_profile(self.local_draw_profile)
+        _analytical_deposition_profile(self.analytical_deposition_profile)
         if type(
             self.ring_identity_profile
         ) is not str or self.ring_identity_profile not in {
@@ -427,6 +452,10 @@ class RegionalDrawLoveConfig:
             settings["local_draw_profile"] = self.local_draw_profile
         if self.ring_identity_profile != "legacy-radius-v1":
             settings["ring_identity_profile"] = self.ring_identity_profile
+        if self.analytical_deposition_profile != SOURCE_ANALYTICAL_DEPOSITION:
+            settings["analytical_deposition_profile"] = (
+                self.analytical_deposition_profile
+            )
         return settings
 
 

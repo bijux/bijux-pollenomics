@@ -99,6 +99,12 @@ def run_love(
     source kernel factors and zero factors in rings with terrestrial support;
     these checks do not establish physical kernel validity.
 
+    Analytical LOVE can opt into ``finite-positive-v1`` deposition admission.
+    For evaluated rings, source-calculated local and regional factors must be
+    finite and positive; positive regional contributions must survive the
+    correction arithmetic. This does not qualify physical deposition support.
+    The default retains the source-compatible behavior.
+
     Labelled regional-cover and optimized local-count draw tables must have
     the same taxon columns, in order, as the pollen input. Unlabelled arrays
     and sequences use that order positionally. Analytical local PPE and count
@@ -215,6 +221,7 @@ def run_love(
             return_samples=True,
             draw_source=_draw_source,
             local_draw_profile=config.local_draw_profile,
+            deposition_profile=config.analytical_deposition_profile,
         )
         if not bool(analytical_raw["valid_ring"].any()):
             raise ValidationError(
