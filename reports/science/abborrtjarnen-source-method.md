@@ -620,8 +620,10 @@ positional taxon order; the witness checks the two declared window axes, not
 the provenance of the supplied identities. Synthetic three-taxon tests run
 those choices through the actual
 unrounded REVEALS consumer, including zero components and nonuniform fixed
-deposition. This finite-axis characterization has not been proved in Lean,
-and the numerical tests do not prove binary64 refinement. The two-taxon ABB
+deposition. The Lean finite-axis checker establishes the stated one-sided
+cross-product implications and equality under its exact integer premises; it
+does not prove the mixed-sign characterization or the Python conversion. The
+numerical tests do not prove binary64 refinement. The two-taxon ABB
 source witness described in the formal account is separate; no retained
 multi-taxon chronology/parameter comparison is qualified here. Unrestricted
 positive PPE is a mathematical domain, not a claim that the constructed
