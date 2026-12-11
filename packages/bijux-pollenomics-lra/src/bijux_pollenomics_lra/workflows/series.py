@@ -18,6 +18,7 @@ from bijux_pollenomics_lra.models.results import (
     LRAResult,
     LRASeriesResult,
 )
+from bijux_pollenomics_lra.models.series_coordinates import SeriesCoordinateContract
 from bijux_pollenomics_lra.models.validation import (
     _require_present_taxon_labels,
     _taxon_labels,
@@ -152,6 +153,7 @@ def run_lra_series(
     replay_candidates: object | None = None,
     input_ownership: str = "borrowed",
     series_seed_profile: str = _POSITIONAL_SEED_PROFILE,
+    coordinate_contract: SeriesCoordinateContract | str | None = None,
 ) -> LRASeriesResult:
     """Run paired LRA reconstructions for all exactly matching coordinates.
 
@@ -160,7 +162,19 @@ def run_lra_series(
     implicitly interpolated or re-ordered. The optional coordinate seed profile
     makes a seeded child's streams independent of row order and unrelated rows;
     the numeric pairing key does not establish a scientific coordinate meaning.
+    An optional coordinate contract records caller-declared, identical axis
+    semantics and a decision identity; it does not verify the assertion. The
+    explicit "numeric-only-v1" contract preserves historical pairing behavior.
+    Omitting the contract preserves historical pairing and manifest identity.
     """
+    if coordinate_contract is None:
+        admitted_contract: dict[str, object] | None = None
+    elif type(coordinate_contract) is str and coordinate_contract == "numeric-only-v1":
+        admitted_contract = {"profile": "numeric-only-v1"}
+    elif type(coordinate_contract) is SeriesCoordinateContract:
+        admitted_contract = coordinate_contract.admitted()
+    else:
+        raise ValidationError("Unknown LRA series coordinate contract")
     if type(series_seed_profile) is not str or series_seed_profile not in {
         _POSITIONAL_SEED_PROFILE,
         _COORDINATE_SEED_PROFILE,
@@ -231,6 +245,11 @@ def run_lra_series(
             {
                 **config.as_dict(),
                 "coordinates": list(runs),
+                **(
+                    {"series_coordinate_contract": admitted_contract}
+                    if admitted_contract is not None
+                    else {}
+                ),
                 **(
                     {
                         "series_seed_profile": _COORDINATE_SEED_PROFILE,

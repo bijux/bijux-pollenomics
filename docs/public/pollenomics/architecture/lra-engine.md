@@ -207,6 +207,21 @@ key is not, by itself, evidence of chronology or scientific comparability. The
 host requires an engine advertising the coordinate-seed capability when the
 profile is selected; older engines retain the default positional path.
 
+The Python `run_lra_series` API also accepts an optional `coordinate_contract`
+constructed from `SeriesCoordinateContract` and two `SeriesCoordinateAxis`
+values. It admits age in `year` or depth in `m` or `cm`, with exact, matching
+caller-defined reference and support identities and a nonempty pairing decision
+identity. All four axis fields must match: the engine does not convert units,
+infer chronologies or establish sample correspondence. The admitted declaration
+is recorded in the series manifest; it is a caller assertion,
+not validation of the source or scientific truth. The default remains the
+legacy numeric-only pairing contract and preserves historical replay identity.
+The same pairing behavior can be selected and recorded explicitly with
+`coordinate_contract="numeric-only-v1"`.
+The host's separately validated numeric keys remain opaque; its request retains
+its own temporal-bin decision and typed age support.
+
+
 Saved primary tables must agree with the request's taxa, numeric coordinates,
 ring support, method and declared result units. Numeric fields reject malformed
 or nonfinite values; source-defined empty SD/local-statistic cells remain missing.
