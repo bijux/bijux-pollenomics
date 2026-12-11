@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1154](https://github.com/bijux/bijux-pollenomics/pull/1154) — conditional cereal union bounds
+
+Check omission-preserving cereal category union bounds under explicitly declared shared counting and disjoint owner assumptions.
+
 ### [#1153](https://github.com/bijux/bijux-pollenomics/pull/1153) — Garryidae source concept comparison
 
 Distinguish the published 2007 and 2015 Garryidae concepts while preserving the captured Neotoma status and unresolved provider interpretation.

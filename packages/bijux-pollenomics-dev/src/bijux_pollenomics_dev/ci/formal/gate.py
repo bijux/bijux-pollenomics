@@ -124,6 +124,26 @@ AUDITS = (
         "love-finite-diagonal-axioms.txt",
     ),
     Audit(
+        "Tests/Data/ConditionalUnionAudit.lean",
+        "Pollenomics.conditionalUnion_bounds",
+        "conditional-union-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OmittedCategoryAudit.lean",
+        "Pollenomics.omittedCategory_unbounded",
+        "omitted-category-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/DisjointOwnerSumAudit.lean",
+        "Pollenomics.disjointOwner_lower_sum",
+        "disjoint-owner-sum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ConditionalUnionCheckAudit.lean",
+        "Pollenomics.conditionalUnionCheck_sound",
+        "conditional-union-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/MarginalWindowAudit.lean",
         "Pollenomics.marginalWindowCheck_sound",
         "marginal-window-axioms.txt",
@@ -216,6 +236,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_point_membership_consumer.py",
@@ -250,6 +271,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_diagonal",
                 "test_actual_love_finite_diagonal_witness",
+            ),
+        ),
+    ),
+    Checker(
+        "conditional-union-checker",
+        "Pollenomics.Commands.Data.ConditionalUnion",
+        "BIJUX_LRA_CEREAL_UNION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_cereal_union",
+                "test_krag_conditional_cereal_union_shadow",
             ),
         ),
     ),
