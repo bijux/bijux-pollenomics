@@ -39,6 +39,10 @@ from bijux_pollenomics_lra.models.results import (
     PreparedForwardInputs,
     RevealsResult,
 )
+from bijux_pollenomics_lra.models.series_coordinates import (
+    SeriesCoordinateAxis,
+    SeriesCoordinateContract,
+)
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
@@ -124,6 +128,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.love.optimized",
             "lra.love.optimized." + OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
             "lra.series.exact-coordinate",
+            "lra.series.declared-coordinate-compatibility-v1",
             "lra.series.coordinate-seed.rational-sha256-v1",
             "lra.forward.homogeneous-local",
             "lra.love.homogeneous-fixed-input-likelihood",
@@ -174,6 +179,8 @@ __all__ = [
     "RevealsDrawPrecision",
     "RevealsResult",
     "SharedPpeLikelihoodResult",
+    "SeriesCoordinateAxis",
+    "SeriesCoordinateContract",
     "ValidationError",
     "TwoTaxonCountingInterval",
     "HomogeneousCountingSet",
