@@ -18,6 +18,8 @@ from bijux_pollenomics_lra.models.results import (
     LRASeriesResult,
     RevealsResult,
 )
+from bijux_pollenomics_lra.outputs import serialization
+from bijux_pollenomics_lra.outputs.serialization import _snapshot_reveals_for_write
 from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows.paired import run_lra
 
@@ -69,7 +71,7 @@ def test_existing_bundle_is_preserved_before_new_run(
 ) -> None:
     result = result_for(kind, paired_result)
     target = tmp_path / kind
-    result.write(target)
+    result.write(target, allow_unverified=isinstance(result, LRASeriesResult))
     sentinel = target / "prior-diagnostic.json"
     sentinel.write_text("prior result", encoding="utf-8")
     before = snapshot(target)
@@ -95,8 +97,31 @@ def test_empty_destination_is_supported_and_symlink_refused(
     with pytest.raises(FileExistsError, match="existing bundle"):
         result.write(alias)
     assert not list(real.iterdir())
-    result.write(real)
+    result.write(real, allow_unverified=isinstance(result, LRASeriesResult))
     assert (real / "checksums.json").is_file()
+
+
+def test_destination_created_during_snapshot_is_preserved(
+    paired_result: LRAResult, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    destination = tmp_path / "competing"
+    original = _snapshot_reveals_for_write
+
+    def snapshot_then_create(
+        result: RevealsResult, *, allow_unverified: bool
+    ) -> tuple[RevealsResult, bool]:
+        captured = original(result, allow_unverified=allow_unverified)
+        destination.mkdir()
+        (destination / "sentinel").write_text("other writer")
+        return captured
+
+    monkeypatch.setattr(
+        serialization, "_snapshot_reveals_for_write", snapshot_then_create
+    )
+    with pytest.raises(FileExistsError, match="existing bundle"):
+        paired_result.regional.write(destination)
+    assert (destination / "sentinel").read_text() == "other writer"
+    assert [path.name for path in destination.iterdir()] == ["sentinel"]
 
 
 def test_retained_draws_cannot_be_misattributed_to_later_unretained_run(

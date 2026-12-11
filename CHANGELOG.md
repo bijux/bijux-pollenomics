@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1070](https://github.com/bijux/bijux-pollenomics/pull/1070) — reconstruction computation-content identity
+
+Bind supported ordinary REVEALS, LOVE, paired LRA and series output snapshots to producer-captured content identities before publication. Unsupported or intentionally changed content requires explicitly labelled unverified publication; the separate multisite writer is outside this scope.
+
 ### [#1060](https://github.com/bijux/bijux-pollenomics/pull/1060) — conditional single-site REVEALS uncertainty
 
 Offer an opt-in single-site covariance profile with fixed-total multinomial counts and supplied full PPE covariance, retaining historical source replay by default. Its synthetic comparison and fixed-support assumptions do not establish empirical accuracy.

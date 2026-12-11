@@ -21,6 +21,7 @@ from bijux_pollenomics_lra.models.validation import (
     _require_present_taxon_labels,
     fall_speed_bounds,
 )
+from bijux_pollenomics_lra.provenance.content_identity import seal_reveals_result
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
 from bijux_pollenomics_lra.workflows.reveals_input_capture import capture_reveals_inputs
@@ -34,6 +35,7 @@ def run_reveals(
     ppe_draws: object | None = None,
     pollen_draws: object | None = None,
     input_ownership: str = "borrowed",
+    _defer_content_identity: bool = False,
 ) -> RevealsResult:
     """Run a Python regional REVEALS reconstruction."""
     if type(input_ownership) is not str or input_ownership not in {
@@ -124,4 +126,5 @@ def run_reveals(
                 },
             },
         )
-    return RevealsResult(table, deposition, manifest, samples)
+    result = RevealsResult(table, deposition, manifest, samples)
+    return result if _defer_content_identity else seal_reveals_result(result)

@@ -19,6 +19,14 @@ from bijux_pollenomics_lra.models.results import (
     RevealsResult,
 )
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
+from bijux_pollenomics_lra.provenance.content_identity import (
+    CONTENT_IDENTITY_VERSION,
+    UnsupportedContentIdentity,
+    love_content_sha256,
+    lra_content_sha256,
+    reveals_content_sha256,
+    series_content_sha256,
+)
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.paired_handoff import paired_handoff_digests
 from bijux_pollenomics_lra.reconstruction.composition import (
@@ -49,20 +57,55 @@ def _write_series(series: pd.Series, path: Path) -> None:
     )
 
 
-def _prepare_result_directory(directory: str | Path) -> Path:
-    """Refuse existing bundle members before writing any result files."""
+def _check_result_destination(directory: str | Path) -> Path:
+    """Refuse occupied destinations without modifying the filesystem."""
     destination = Path(directory)
     if destination.is_symlink() or (
         destination.exists()
         and (not destination.is_dir() or any(destination.iterdir()))
     ):
         raise FileExistsError(f"Refusing to replace an existing bundle: {destination}")
+    return destination
+
+
+def _prepare_result_directory(directory: str | Path) -> Path:
+    """Recheck the destination immediately before creating result files."""
+    destination = _check_result_destination(directory)
     destination.mkdir(parents=True, exist_ok=True)
     return destination
 
 
-def write_reveals_result(result: RevealsResult, directory: str | Path) -> Path:
+def _content_matches(result: Any, identity: Any) -> bool:
+    if result._content_identity is None:
+        return False
+    try:
+        return bool(identity(result) == result._content_identity)
+    except UnsupportedContentIdentity:
+        return False
+
+
+def _snapshot_reveals_for_write(
+    result: RevealsResult, *, allow_unverified: bool
+) -> tuple[RevealsResult, bool]:
+    if type(allow_unverified) is not bool:
+        raise TypeError("allow_unverified must be boolean")
+    result = deepcopy(result)
+    verified = _content_matches(result, reveals_content_sha256)
+    if not verified and not allow_unverified:
+        raise ValueError(
+            "REVEALS computation content is unverified or differs from producer identity"
+        )
+    return result, verified
+
+
+def write_reveals_result(
+    result: RevealsResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
     """Write REVEALS table, K factors, samples, provenance, and checksums."""
+    _check_result_destination(directory)
+    result, verified = _snapshot_reveals_for_write(
+        result, allow_unverified=allow_unverified
+    )
     destination = _prepare_result_directory(directory)
     result.table.to_csv(destination / "reconstruction.csv", index=False)
     _write_series(result.deposition, destination / "deposition_factors.csv")
@@ -77,6 +120,14 @@ def write_reveals_result(result: RevealsResult, directory: str | Path) -> Path:
                 "schema_version": "1.0.0",
                 "result_type": "reveals",
                 "primary_artifact": "reconstruction.csv",
+                "computation_content_identity": (
+                    {
+                        "version": CONTENT_IDENTITY_VERSION,
+                        "sha256": result._content_identity,
+                    }
+                    if verified
+                    else {"status": "unverified"}
+                ),
                 "units": {"cover": "percent", "distance": "metre"},
                 "taxon_statistic_column_pattern": "<taxon>.<mean|median|q90|q10|sd>",
             },
@@ -89,8 +140,28 @@ def write_reveals_result(result: RevealsResult, directory: str | Path) -> Path:
     return destination
 
 
-def write_love_result(result: LoveResult, directory: str | Path) -> Path:
+def _snapshot_love_for_write(
+    result: LoveResult, *, allow_unverified: bool
+) -> tuple[LoveResult, bool]:
+    if type(allow_unverified) is not bool:
+        raise TypeError("allow_unverified must be boolean")
+    result = deepcopy(result)
+    verified = _content_matches(result, love_content_sha256)
+    if not verified and not allow_unverified:
+        raise ValueError(
+            "LOVE computation content is unverified or differs from producer identity"
+        )
+    return result, verified
+
+
+def write_love_result(
+    result: LoveResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
     """Write all local reconstruction summaries and diagnostics."""
+    _check_result_destination(directory)
+    result, verified = _snapshot_love_for_write(
+        result, allow_unverified=allow_unverified
+    )
     destination = _prepare_result_directory(directory)
     for statistic, frame in result.cover.items():
         _write_frame(frame, destination / f"cover_{_safe_name(statistic)}.csv")
@@ -140,6 +211,14 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
             {
                 "schema_version": "1.0.0",
                 "result_type": "love",
+                "computation_content_identity": (
+                    {
+                        "version": CONTENT_IDENTITY_VERSION,
+                        "sha256": result._content_identity,
+                    }
+                    if verified
+                    else {"status": "unverified"}
+                ),
                 "method": result.method,
                 "primary_artifact": "cover_mean.csv",
                 "units": {
@@ -282,15 +361,25 @@ def _snapshot_paired_result(result: LRAResult) -> LRAResult:
                 or digests.get("regional_cover_draws") != typed_digest
             ):
                 raise ValueError("Retained regional handoff differs from local input")
-    return replace(
+    regional_copy = replace(result.regional, manifest=regional_manifest, samples=copied)
+    object.__setattr__(
+        regional_copy, "_content_identity", result.regional._content_identity
+    )
+    local_copy = replace(result.local, manifest=local_manifest)
+    object.__setattr__(local_copy, "_content_identity", result.local._content_identity)
+    paired_copy = replace(
         result,
         manifest=parent,
-        regional=replace(result.regional, manifest=regional_manifest, samples=copied),
-        local=replace(result.local, manifest=local_manifest),
+        regional=regional_copy,
+        local=local_copy,
     )
+    object.__setattr__(paired_copy, "_content_identity", result._content_identity)
+    return paired_copy
 
 
-def write_lra_result(result: LRAResult, directory: str | Path) -> Path:
+def write_lra_result(
+    result: LRAResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
     """Write a paired result, checking retained regional handoff identity.
 
     Current coupled results snapshot the retained regional draws and compare
@@ -299,16 +388,45 @@ def write_lra_result(result: LRAResult, directory: str | Path) -> Path:
     establish that comparison. This is an internal consistency check, not
     source authentication or protection for unrelated mutable tables or files.
     """
-    result = _snapshot_paired_result(result)
+    _check_result_destination(directory)
+    if type(allow_unverified) is not bool:
+        raise TypeError("allow_unverified must be boolean")
+    result = _snapshot_paired_result(deepcopy(result))
+    verified = _content_matches(result, lra_content_sha256)
+    if not verified and not allow_unverified:
+        raise ValueError(
+            "LRA computation content is unverified or differs from producer identity"
+        )
+    result.regional, regional_verified = _snapshot_reveals_for_write(
+        result.regional, allow_unverified=allow_unverified
+    )
+    result.local, local_verified = _snapshot_love_for_write(
+        result.local, allow_unverified=allow_unverified
+    )
+    verified = verified and regional_verified and local_verified
     destination = _prepare_result_directory(directory)
-    write_reveals_result(result.regional, destination / "regional_reveals")
-    write_love_result(result.local, destination / "local_love")
+    write_reveals_result(
+        result.regional,
+        destination / "regional_reveals",
+        allow_unverified=allow_unverified,
+    )
+    write_love_result(
+        result.local, destination / "local_love", allow_unverified=allow_unverified
+    )
     result.manifest.write(destination / "run_manifest.json")
     (destination / "product_manifest.json").write_text(
         json.dumps(
             {
                 "schema_version": "1.0.0",
                 "product_type": "bijux-pollenomics-lra",
+                "computation_content_identity": (
+                    {
+                        "version": CONTENT_IDENTITY_VERSION,
+                        "sha256": result._content_identity,
+                    }
+                    if verified
+                    else {"status": "unverified"}
+                ),
                 "stages": [
                     {
                         "name": "regional_reveals",
@@ -340,13 +458,38 @@ def write_lra_result(result: LRAResult, directory: str | Path) -> Path:
     return destination
 
 
-def write_lra_series_result(result: LRASeriesResult, directory: str | Path) -> Path:
+def write_lra_series_result(
+    result: LRASeriesResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
     """Write one directory per coordinate plus a series index."""
+    _check_result_destination(directory)
+    if type(allow_unverified) is not bool:
+        raise TypeError("allow_unverified must be boolean")
+    result = deepcopy(result)
+    verified = _content_matches(result, series_content_sha256)
+    if not verified and not allow_unverified:
+        raise ValueError(
+            "LRA series computation content is unverified or differs from producer identity"
+        )
+    for run in result.runs.values():
+        checked = _snapshot_paired_result(run)
+        _, regional_verified = _snapshot_reveals_for_write(
+            checked.regional, allow_unverified=allow_unverified
+        )
+        _, local_verified = _snapshot_love_for_write(
+            checked.local, allow_unverified=allow_unverified
+        )
+        parent_verified = _content_matches(checked, lra_content_sha256)
+        if not parent_verified and not allow_unverified:
+            raise ValueError(
+                "LRA computation content is unverified or differs from producer identity"
+            )
+        verified = verified and parent_verified and regional_verified and local_verified
     destination = _prepare_result_directory(directory)
     index: list[dict[str, Any]] = []
     for coordinate, run in result.runs.items():
         relative = Path("samples") / _safe_name(coordinate)
-        write_lra_result(run, destination / relative)
+        write_lra_result(run, destination / relative, allow_unverified=allow_unverified)
         index.append(
             {
                 "coordinate": coordinate,
@@ -356,6 +499,16 @@ def write_lra_series_result(result: LRASeriesResult, directory: str | Path) -> P
         )
     (destination / "series_index.json").write_text(
         json.dumps(index, indent=2) + "\n", encoding="utf-8"
+    )
+    (destination / "computation_content_identity.json").write_text(
+        json.dumps(
+            {"version": CONTENT_IDENTITY_VERSION, "sha256": result._content_identity}
+            if verified
+            else {"status": "unverified"},
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
     )
     result.manifest.write(destination / "run_manifest.json")
     _write_checksum_manifest(destination)
