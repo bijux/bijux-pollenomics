@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import replace
 import json
@@ -18,7 +19,11 @@ from bijux_pollenomics_lra.models.results import (
     LRASeriesResult,
     RevealsResult,
 )
-from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
+from bijux_pollenomics_lra.outputs.atomic import publish_bundle
+from bijux_pollenomics_lra.outputs.checksums import (
+    _validate_checksum_tree,
+    _write_checksum_manifest,
+)
 from bijux_pollenomics_lra.provenance.content_identity import (
     CONTENT_IDENTITY_VERSION,
     UnsupportedContentIdentity,
@@ -98,7 +103,7 @@ def _snapshot_reveals_for_write(
     return result, verified
 
 
-def write_reveals_result(
+def _build_reveals_result(
     result: RevealsResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write REVEALS table, K factors, samples, provenance, and checksums."""
@@ -154,7 +159,7 @@ def _snapshot_love_for_write(
     return result, verified
 
 
-def write_love_result(
+def _build_love_result(
     result: LoveResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write all local reconstruction summaries and diagnostics."""
@@ -377,7 +382,7 @@ def _snapshot_paired_result(result: LRAResult) -> LRAResult:
     return paired_copy
 
 
-def write_lra_result(
+def _build_lra_result(
     result: LRAResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write a paired result, checking retained regional handoff identity.
@@ -405,12 +410,12 @@ def write_lra_result(
     )
     verified = verified and regional_verified and local_verified
     destination = _prepare_result_directory(directory)
-    write_reveals_result(
+    _build_reveals_result(
         result.regional,
         destination / "regional_reveals",
         allow_unverified=allow_unverified,
     )
-    write_love_result(
+    _build_love_result(
         result.local, destination / "local_love", allow_unverified=allow_unverified
     )
     result.manifest.write(destination / "run_manifest.json")
@@ -458,7 +463,7 @@ def write_lra_result(
     return destination
 
 
-def write_lra_series_result(
+def _build_lra_series_result(
     result: LRASeriesResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write one directory per coordinate plus a series index."""
@@ -489,7 +494,9 @@ def write_lra_series_result(
     index: list[dict[str, Any]] = []
     for coordinate, run in result.runs.items():
         relative = Path("samples") / _safe_name(coordinate)
-        write_lra_result(run, destination / relative, allow_unverified=allow_unverified)
+        _build_lra_result(
+            run, destination / relative, allow_unverified=allow_unverified
+        )
         index.append(
             {
                 "coordinate": coordinate,
@@ -513,3 +520,169 @@ def write_lra_series_result(
     result.manifest.write(destination / "run_manifest.json")
     _write_checksum_manifest(destination)
     return destination
+
+
+def _require_staged_members(directory: Path, kind: str, result: Any) -> None:
+    """Check the complete output layout against the captured result."""
+    required = {
+        "reveals": (
+            "reconstruction.csv",
+            "deposition_factors.csv",
+            "run_manifest.json",
+            "result_contract.json",
+            "checksums.json",
+        ),
+        "love": (
+            "cover_mean.csv",
+            "run_manifest.json",
+            "result_contract.json",
+            "checksums.json",
+        ),
+        "paired": ("run_manifest.json", "product_manifest.json", "checksums.json"),
+        "series": (
+            "run_manifest.json",
+            "series_index.json",
+            "computation_content_identity.json",
+            "checksums.json",
+        ),
+    }[kind]
+    if any(not (directory / name).is_file() for name in required):
+        raise ValueError("Staged bundle is missing required output members")
+    if kind in ("reveals", "love"):
+        contract = json.loads(
+            (directory / "result_contract.json").read_text(encoding="utf-8")
+        )
+        primary = "reconstruction.csv" if kind == "reveals" else "cover_mean.csv"
+        if (
+            not isinstance(contract, dict)
+            or contract.get("result_type") != kind
+            or contract.get("primary_artifact") != primary
+        ):
+            raise ValueError("Staged result contract is invalid")
+        samples_expected = (
+            result.samples is not None if kind == "reveals" else bool(result.samples)
+        )
+        if (directory / "monte_carlo_samples.npz").is_file() != samples_expected:
+            raise ValueError("Staged bundle retained-sample output differs")
+        if kind == "love":
+            files = [f"cover_{_safe_name(name)}.csv" for name in result.cover]
+            files += [
+                f"pollen_percentages_{_safe_name(name)}.csv"
+                for name in result.pollen_percentages
+            ]
+            files += [
+                f"aux_{_safe_name(name)}.{('csv' if isinstance(value, (pd.DataFrame, pd.Series)) else 'json')}"
+                for name, value in result.auxiliary.items()
+            ]
+            files += [
+                name
+                for name, value in (
+                    ("outliers.csv", result.outlier),
+                    ("outliers_quantiles.csv", result.outlier_quantile),
+                    ("objective_values.csv", result.objective_values),
+                )
+                if value is not None
+            ]
+            if result.diagnostics:
+                files.append("optimizer_diagnostics.json")
+            if len(files) != len(set(files)) or any(
+                not (directory / name).is_file() for name in files
+            ):
+                raise ValueError(
+                    "Staged LOVE output is incomplete or has colliding names"
+                )
+    elif kind == "paired":
+        _require_staged_members(
+            directory / "regional_reveals", "reveals", result.regional
+        )
+        _require_staged_members(directory / "local_love", "love", result.local)
+    else:
+        index = json.loads(
+            (directory / "series_index.json").read_text(encoding="utf-8")
+        )
+        if not isinstance(index, list) or len(index) != len(result.runs):
+            raise ValueError("Staged series index differs from the computed runs")
+        seen: set[str] = set()
+        for item, (coordinate, run) in zip(index, result.runs.items(), strict=True):
+            if not isinstance(item, dict) or item.get("coordinate") != coordinate:
+                raise ValueError("Staged series entry differs from the computed runs")
+            expected = Path("samples") / _safe_name(coordinate)
+            if (
+                item.get("path") != str(expected)
+                or item.get("manifest") != str(expected / "run_manifest.json")
+                or str(expected) in seen
+            ):
+                raise ValueError("Staged series child is missing or misidentified")
+            seen.add(str(expected))
+            _require_staged_members(directory / expected, "paired", run)
+
+
+def _validate_staged_bundle(directory: Path, kind: str, result: Any) -> None:
+    """Check expected members as well as all nested checksum inventories."""
+    _require_staged_members(directory, kind, result)
+    _validate_checksum_tree(directory)
+
+
+def _publish_result(
+    result: Any,
+    directory: str | Path,
+    kind: str,
+    builder: Callable[..., Path],
+    *,
+    allow_unverified: bool,
+) -> Path:
+    captured: Any = None
+
+    def build(stage: Path) -> None:
+        nonlocal captured
+        captured = deepcopy(result)
+        builder(captured, stage, allow_unverified=allow_unverified)
+
+    def validate(stage: Path) -> None:
+        _validate_staged_bundle(stage, kind, captured)
+
+    return publish_bundle(directory, build, validate)
+
+
+def write_reveals_result(
+    result: RevealsResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
+    return _publish_result(
+        result,
+        directory,
+        "reveals",
+        _build_reveals_result,
+        allow_unverified=allow_unverified,
+    )
+
+
+def write_love_result(
+    result: LoveResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
+    return _publish_result(
+        result, directory, "love", _build_love_result, allow_unverified=allow_unverified
+    )
+
+
+def write_lra_result(
+    result: LRAResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
+    return _publish_result(
+        result,
+        directory,
+        "paired",
+        _build_lra_result,
+        allow_unverified=allow_unverified,
+    )
+
+
+def write_lra_series_result(
+    result: LRASeriesResult, directory: str | Path, *, allow_unverified: bool = False
+) -> Path:
+    return _publish_result(
+        result,
+        directory,
+        "series",
+        _build_lra_series_result,
+        allow_unverified=allow_unverified,
+    )
