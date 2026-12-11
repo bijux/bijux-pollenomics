@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1000](https://github.com/bijux/bijux-pollenomics/pull/1000) — Solsø source-bound claims
+
+Derive and verify the managed Solsø reader counts from the pinned source account.
+
 ### [#998](https://github.com/bijux/bijux-pollenomics/pull/998) — formal consumer dependency routing
 
 Run formal consumer checks when their LRA filesystem dependencies change.
