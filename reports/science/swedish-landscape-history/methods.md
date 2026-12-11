@@ -307,11 +307,14 @@ points. Other cereal changes from 1.97% to 1.87% (−0.10 points), with a
 leave-one-out range of −0.30 to +0.18 points. This range changes sign and should
 not be read as a consistent decline across cells. The components are nested in
 total cereals and remain modeled cover, not independent crop acreage or a
-causal attribution. The diagnostic checks the retained source hash before and
-after reading; it does not bind each read to one open file. Its lower-level
-`analyze` function accepts caller-supplied cells, and aggregate cereal checks
-do not authenticate the individual component values. The northern fixed-cohort
-gap and all other qualifications above remain unchanged.
+causal attribution. The diagnostic compares each native-variable mean and
+standard error to the predecessor-bridged published grid/window records, and
+checks source and
+calculation hashes before and after reading. This does not bind each read to one
+open file, authenticate acquisition, or establish independent scientific
+validation. Its lower-level `analyze` function accepts caller-supplied cells;
+aggregate cereal checks do not authenticate individual component values. The
+northern fixed-cohort gap and all other qualifications above remain unchanged.
 
 
 ## Swedish administrative-polygon weighting sensitivity
