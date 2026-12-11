@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1147](https://github.com/bijux/bijux-pollenomics/pull/1147) — setup-node verification action
+
+Prepare the setup-node 7.2.0 upgrade for the atlas and scientific-reading verification workflows, including the scientific-reading action allowlist.
+
 ### [#1146](https://github.com/bijux/bijux-pollenomics/pull/1146) — analytical LOVE feasibility evidence
 
 Check a conditional analytical LOVE sign relation and reconcile separate retained refusal summaries. This does not establish a constrained optimum or physical validity.
