@@ -161,6 +161,9 @@ REGIONAL_DRAW_LOVE_REQUEST_SCHEMA = {
                             "analytical_cover_policy": {
                                 "enum": ["clip-and-renormalize", "source-raw"]
                             },
+                            "local_draw_profile": {
+                                "enum": ["source-per-ring-v1", "shared-local-repeat-v1"]
+                            },
                         },
                         (
                             "max_ring",

@@ -65,6 +65,18 @@ def _boolean(value: object, name: str) -> bool:
     return bool(value)
 
 
+SOURCE_LOCAL_DRAW_PROFILE = "source-per-ring-v1"
+SHARED_LOCAL_DRAW_PROFILE = "shared-local-repeat-v1"
+
+
+def _local_draw_profile(value: str) -> None:
+    if type(value) is not str or value not in {
+        SOURCE_LOCAL_DRAW_PROFILE,
+        SHARED_LOCAL_DRAW_PROFILE,
+    }:
+        raise ValidationError("Unknown analytical local draw profile")
+
+
 def _cover_policy(value: str) -> None:
     if value not in ("clip-and-renormalize", "source-raw"):
         raise ValidationError(
@@ -180,11 +192,18 @@ class LoveConfig:
     optimized_profile: OptimizedLoveProfile | str = OptimizedLoveProfile.DISQOVER_SOURCE
     optimizer_backend: str = "scipy.differential_evolution"
     analytical_cover_policy: str = "clip-and-renormalize"
+    local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
 
     def __post_init__(self) -> None:
         """Validate the selected local reconstruction profile."""
         method = _enum_value(self.method, LoveMethod, "method")
         _cover_policy(self.analytical_cover_policy)
+        _local_draw_profile(self.local_draw_profile)
+        if (
+            method != LoveMethod.ANALYTICAL.value
+            and self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE
+        ):
+            raise ValidationError("Shared local draws require analytical LOVE")
         optimized_profile = _enum_value(
             self.optimized_profile, OptimizedLoveProfile, "optimized_profile"
         )
@@ -287,6 +306,8 @@ class LoveConfig:
             settings["analytical_cover_policy"] = self.analytical_cover_policy
         if self.optimizer_backend != "scipy.differential_evolution":
             settings["optimizer_backend"] = self.optimizer_backend
+        if self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE:
+            settings["local_draw_profile"] = self.local_draw_profile
         return settings
 
 
@@ -302,6 +323,7 @@ class RegionalDrawLoveConfig:
     retain_samples: bool = False
     ppe_error: bool = True
     analytical_cover_policy: str = "clip-and-renormalize"
+    local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
 
     method = LoveMethod.ANALYTICAL.value
     distance_weighting = DistanceWeighting.GPM_NEUTRAL.value
@@ -310,6 +332,7 @@ class RegionalDrawLoveConfig:
     def __post_init__(self) -> None:
         """Validate analytical reconstruction from admitted regional draws."""
         _cover_policy(self.analytical_cover_policy)
+        _local_draw_profile(self.local_draw_profile)
         local_diameter = finite_number(
             self.local_basin_diameter_m,
             "local_basin_diameter_m",
@@ -331,7 +354,7 @@ class RegionalDrawLoveConfig:
 
     def as_dict(self) -> dict[str, object]:
         """Return only settings that affect the draw-fed calculation."""
-        return {
+        settings: dict[str, object] = {
             "configuration_kind": "regional-cover-draws",
             "analytical_cover_policy": self.analytical_cover_policy,
             "method": self.method,
@@ -345,6 +368,9 @@ class RegionalDrawLoveConfig:
             "retain_samples": self.retain_samples,
             "ppe_error": self.ppe_error,
         }
+        if self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE:
+            settings["local_draw_profile"] = self.local_draw_profile
+        return settings
 
 
 @dataclass(frozen=True, slots=True)
