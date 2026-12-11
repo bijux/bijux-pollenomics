@@ -303,7 +303,12 @@ def _summary_frames(
                 # Recenter when mean rounding can dominate a small spread;
                 # this threshold selects a fallback, not an error certificate.
                 near_equal = spread <= np.sqrt(np.finfo(float).eps) * scale
-            vulnerable = (spread > 0) & ((standard_deviation == 0) | near_equal)
+            vulnerable = (
+                np.isfinite(low)
+                & np.isfinite(high)
+                & (spread > 0)
+                & ((standard_deviation == 0) | near_equal)
+            )
             for ring, taxon in np.argwhere(vulnerable):
                 observations = values[:, ring, taxon]
                 observations = observations[np.isfinite(observations)]

@@ -546,3 +546,46 @@ def test_constant_sd_requires_two_finite_values_and_rejects_infinity() -> None:
     assert np.isnan(result["one"])
     assert np.isnan(result["infinite"])
     assert result["distinct"] > 0
+
+
+@pytest.mark.parametrize("nonfinite", [np.inf, -np.inf])
+def test_near_equal_sd_does_not_omit_infinite_draw(nonfinite: float) -> None:
+    from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
+
+    values = np.array([0.1, np.nextafter(0.1, 1.0), nonfinite])[:, None, None]
+    sd = _summary_frames(values, np.array([1.0]), ["taxon"], include_sd=True)["SD"]
+    assert np.isnan(sd.iloc[0, 0])
+
+
+def test_raw_love_sd_keeps_infinite_draw_unresolved(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    local, regional, params, rings = load_love_example()
+    original = analytical._lov_arrays
+    calls = 0
+    values = [0.1, np.nextafter(0.1, 1.0), np.inf]
+
+    def injected(*args: object, **kwargs: object) -> np.ndarray:
+        nonlocal calls
+        result = original(*args, **kwargs)  # type: ignore[arg-type]
+        if calls % 3 == 0:
+            result[0] = values[calls // 3]
+        calls += 1
+        return result
+
+    monkeypatch.setattr(analytical, "_lov_arrays", injected)
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        10,
+        repeats=3,
+        stochastic=False,
+        retain_samples=True,
+        analytical_cover_policy="source-raw",
+    )
+    result = run_love(local, regional, params["ppes"], rings, config)
+    assert np.isnan(result.cover["sd"].iloc[7, 0])
+    saved = pd.read_csv(result.write(tmp_path / "result") / "cover_sd.csv", index_col=0)
+    assert np.isnan(saved.iloc[7, 0])
