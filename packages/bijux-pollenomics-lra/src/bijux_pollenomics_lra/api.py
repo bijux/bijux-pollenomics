@@ -43,6 +43,7 @@ from bijux_pollenomics_lra.models.series_coordinates import (
     SeriesCoordinateAxis,
     SeriesCoordinateContract,
 )
+from bijux_pollenomics_lra.models.spatial_support import RadialSupportContract
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
@@ -123,6 +124,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.love.ordered-ring-id-v1",
             "lra.love.analytical.shared-local-repeat-v1",
             "lra.paired.caller-shared-ppe-repeat-v1",
+            "lra.paired.declared-radial-support-v1",
             "lra.love.analytical.fall-speed-profile."
             + LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
             "lra.love.analytical.multisite-cover-draws.landclimii-2016-v1",
@@ -172,6 +174,7 @@ __all__ = [
     "LoveResult",
     "MultisiteRevealsInput",
     "MultisiteRevealsResult",
+    "RadialSupportContract",
     "RegionalCoverDrawSource",
     "RegionalDrawLoveConfig",
     "PollenObservationDraws",

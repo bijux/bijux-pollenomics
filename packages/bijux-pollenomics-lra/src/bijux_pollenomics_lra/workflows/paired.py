@@ -33,6 +33,7 @@ from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.local import love_compatibility_mode, run_love
 from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
+from bijux_pollenomics_lra.workflows.radial_support import analyze_radial_support
 from bijux_pollenomics_lra.workflows.regional import run_reveals
 from bijux_pollenomics_lra.workflows.reveals_input_capture import (
     _frame,
@@ -63,12 +64,19 @@ def run_lra(
     input_ownership: str = "borrowed",
     joint_ppe_draws: pd.DataFrame | None = None,
 ) -> LRAResult:
-    """Run the complete regional REVEALS then local LOVE workflow."""
+    """Run the complete regional REVEALS then local LOVE workflow.
+
+    An optional radial support contract compares scalar interval bounds before
+    either stage; its caller declarations do not establish geographic overlap.
+    The contract applies only to coupled optimized LOVE.
+    """
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
         "snapshot",
     }:
         raise ValidationError("Unknown LRA input ownership")
+    if config.radial_support_contract is not None and input_ownership != "snapshot":
+        raise ValidationError("Declared radial support requires snapshot ownership")
     if input_ownership == "snapshot":
         local_pollen, regional_pollen, params, rings, config, replay_candidates = (
             capture_paired_inputs(
@@ -77,6 +85,17 @@ def run_lra(
         )
     reveals_config = config.reveals
     love_config = config.love
+    radial_support = (
+        analyze_radial_support(
+            config.radial_support_contract,
+            rings,
+            shore=love_config.local_basin_diameter_m / 2,
+            cutoff=reveals_config.region_cutoff_m,
+            local_count=love_config.max_ring,
+        )
+        if config.radial_support_contract is not None
+        else None
+    )
     joint_values = None
     if joint_ppe_draws is not None:
         if (
@@ -188,6 +207,11 @@ def run_lra(
         **joint_kwargs,
     )
     extent = {
+        **(
+            {"declared_radial_support": radial_support}
+            if radial_support is not None
+            else {}
+        ),
         "reveals_cutoff_m": reveals_config.region_cutoff_m,
         "love_background_cutoff_m": (
             reveals_config.region_cutoff_m if config.couple_regional_draws else 100_000

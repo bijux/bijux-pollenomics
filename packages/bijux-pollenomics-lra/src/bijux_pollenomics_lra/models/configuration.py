@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 from enum import Enum, StrEnum
 from typing import Any
@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.spatial_support import RadialSupportContract
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
@@ -437,6 +438,7 @@ class LRAConfig:
     love: LoveConfig
     seed: int | None = None
     couple_regional_draws: bool = True
+    radial_support_contract: RadialSupportContract | None = None
 
     def __post_init__(self) -> None:
         """Validate compatibility before either paired numerical stage runs."""
@@ -456,6 +458,14 @@ class LRAConfig:
         if self.reveals.distance_weighting != self.love.distance_weighting:
             raise ValidationError(
                 "REVEALS and LOVE distance-weighting methods must agree"
+            )
+        if self.radial_support_contract is not None and (
+            type(self.radial_support_contract) is not RadialSupportContract
+            or self.love.method != LoveMethod.OPTIMIZED.value
+            or not self.couple_regional_draws
+        ):
+            raise ValidationError(
+                "Radial support declaration requires coupled optimized LOVE"
             )
         # Analytical Kreg always integrates to the historical 100 km limit.
         # Uncoupled LOVE also estimates its own regional cover at that limit;
@@ -477,6 +487,11 @@ class LRAConfig:
             "love": self.love.as_dict(),
             "seed": _seed_for_export(self.seed),
             "couple_regional_draws": self.couple_regional_draws,
+            **(
+                {"radial_support_contract": asdict(self.radial_support_contract)}
+                if self.radial_support_contract is not None
+                else {}
+            ),
         }
 
 

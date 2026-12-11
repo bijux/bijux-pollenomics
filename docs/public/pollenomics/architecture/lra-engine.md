@@ -155,6 +155,23 @@ reopening an opt-in product. Default source-compatible results retain their
 historical mean-radius indices and schema. The labels do not validate the
 physical suitability of the ring geometry.
 
+Direct paired and series LRA can opt into a `RadialSupportContract` on
+`LRAConfig` for coupled optimized LOVE with snapshot ownership, so the checked
+rings are the rings consumed by the numerical stages. Capture remains sequential,
+not atomic against concurrent mutation. `matched-radii-v1` requires ordered,
+contiguous scalar ring bounds from the declared local basin shore to the
+REVEALS cutoff, including at least one remaining regional ring. A
+`named-radii-comparison-v1` declaration allows gaps or overrun only with a
+comparison identity and interpretation; the resulting provenance records each
+interval, uncovered intervals and intervals beyond the cutoff. For each output
+ring the provenance records inclusive index ranges for its local prefix and
+regional remainder, because the partition changes as the evaluated ring expands. Bounds must be exactly representable as binary64. The caller supplies
+local and regional origin and decision identities; these assertions do not
+prove the different basin-centered geographic footprints coincide, that the
+deposition support is physically complete, or that the result is scientifically
+validated. Omission keeps the historical behavior. This direct-engine contract
+is not yet available in the host request schema.
+
 The request records sample/site identities separately from exact numeric pairing
 coordinates. All source age intervals remain typed BP support. An explicit
 `declared_bin_stationarity` decision identifies common time bins containing the
