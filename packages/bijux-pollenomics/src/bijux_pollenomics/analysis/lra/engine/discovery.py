@@ -27,6 +27,7 @@ MULTISITE_DRAW_LOVE_CAPABILITY = (
 )
 SERIES_COORDINATE_SEED_CAPABILITY = "lra.series.coordinate-seed.rational-sha256-v1"
 SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
+JOINT_PPE_CAPABILITY = "lra.paired.caller-shared-ppe-repeat-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
 UNROUNDED_REVEALS_PROFILE = "unrounded-reveals-analytical-v1"
@@ -39,6 +40,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         MULTISITE_DRAW_LOVE_CAPABILITY,
         SERIES_COORDINATE_SEED_CAPABILITY,
         SHARED_LOCAL_DRAW_CAPABILITY,
+        JOINT_PPE_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
         UNROUNDED_REVEALS_CAPABILITY,
     )
@@ -238,6 +240,20 @@ def _require_optional_capability(
                 )
             except Exception:
                 complete = False
+    elif capability == JOINT_PPE_CAPABILITY:
+        operation = getattr(api, "run_lra", None)
+        try:
+            parameter = (
+                signature(operation).parameters.get("joint_ppe_draws")
+                if callable(operation)
+                else None
+            )
+            complete = parameter is not None and parameter.kind in (
+                Parameter.KEYWORD_ONLY,
+                Parameter.POSITIONAL_OR_KEYWORD,
+            )
+        except (TypeError, ValueError):
+            complete = False
     elif capability == OPTIMIZED_RING_TAXON_CAPABILITY:
         config_type = getattr(api, "LoveConfig", None)
         profile_type = getattr(api, "OptimizedLoveProfile", None)
