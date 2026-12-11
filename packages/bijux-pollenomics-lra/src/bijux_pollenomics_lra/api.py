@@ -107,6 +107,7 @@ def extension_descriptor() -> dict[str, Any]:
         "capabilities": [
             "lra.reveals.regional",
             "lra.reveals.multisite.publication-source",
+            "lra.reveals.single-site.delta-publication-v1",
             "lra.reveals.multisite.fixed-site-delta-covariance",
             "lra.reveals.multisite.joint-fixed-site-delta-covariance",
             "lra.reveals.multisite.joint-aliquot-delta-covariance",

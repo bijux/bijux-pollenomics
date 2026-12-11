@@ -15,6 +15,7 @@ from bijux_pollenomics_lra.models.publication import (
     PUBLICATION_LIMITATIONS,
     PUBLICATION_REVISION,
     PUBLICATION_SOURCE_SHA256,
+    SINGLE_SITE_DELTA_PROFILE,
     MultisiteRevealsInput,
     PublicationRevealsConfig,
 )
@@ -25,6 +26,9 @@ from bijux_pollenomics_lra.models.regional_draw_source import (
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.provenance.manifest import build_manifest
+from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
+    fixed_site_cover_covariance,
+)
 from bijux_pollenomics_lra.reconstruction.publication import (
     bootstrap_cover_variance_with_draws,
     individual_cover_variance,
@@ -85,8 +89,9 @@ def run_reveals_multisite(
 
     Indices are zero-based original site positions, not positions in a filtered
     eligible-site list. No random stream is inferred and no sites are pooled
-    before individual geometry correction. This profile preserves known source
-    uncertainty defects; it is unsuitable for claiming corrected uncertainty.
+    before individual geometry correction. The default preserves known source
+    uncertainty defects. The opt-in single-site delta profile assumes fixed
+    geometry and independent multinomial counts and PPE uncertainty.
     """
     if type(inputs) is not MultisiteRevealsInput:
         raise ValidationError(
@@ -107,6 +112,12 @@ def run_reveals_multisite(
     if not inputs.availability.any():
         raise ValidationError(
             "No site/bin has pollen support", reason_code="no_supported_bins"
+        )
+    if config.profile == SINGLE_SITE_DELTA_PROFILE and np.any(
+        inputs.availability.sum(axis=0) > 1
+    ):
+        raise ValidationError(
+            "Single-site delta profile requires at most one site per bin"
         )
     if np.any(inputs.basin_radius_m[inputs.availability] >= config.regional_extent_m):
         raise ValidationError(
@@ -135,12 +146,23 @@ def run_reveals_multisite(
                 config.regional_extent_m,
             )
             deposition[site_index, time_index] = k
-            cover, variance = individual_cover_variance(
-                inputs.counts[site_index, time_index],
-                inputs.ppe,
-                inputs.ppe_covariance,
-                k,
-            )
+            if config.profile == SINGLE_SITE_DELTA_PROFILE:
+                counts = inputs.counts[site_index, time_index][None, :]
+                estimate = fixed_site_cover_covariance(
+                    counts,
+                    k[None, :],
+                    inputs.ppe,
+                    inputs.ppe_covariance,
+                    taxon_measured=np.ones_like(counts, dtype=bool),
+                )
+                cover, variance = estimate.cover, np.diag(estimate.total_covariance)
+            else:
+                cover, variance = individual_cover_variance(
+                    inputs.counts[site_index, time_index],
+                    inputs.ppe,
+                    inputs.ppe_covariance,
+                    k,
+                )
             site_cover[site_index, time_index] = cover
             site_variance[site_index, time_index] = variance
             negative = np.flatnonzero(variance < 0)
@@ -178,12 +200,39 @@ def run_reveals_multisite(
     )
     manifest = replace(
         build_manifest(
-            "REVEALS-multisite-publication-source",
+            (
+                "REVEALS-single-site-delta"
+                if config.profile == SINGLE_SITE_DELTA_PROFILE
+                else "REVEALS-multisite-publication-source"
+            ),
             {
                 **asdict(config),
-                "bootstrap_replicates": 1000,
-                "bootstrap_sampling": "explicit_original_site_indices_uniform_resampling_reference",
-                "known_source_limitations": list(PUBLICATION_LIMITATIONS),
+                "bootstrap_replicates": 0
+                if config.profile == SINGLE_SITE_DELTA_PROFILE
+                else 1000,
+                "bootstrap_sampling": (
+                    "none_single_site_profile"
+                    if config.profile == SINGLE_SITE_DELTA_PROFILE
+                    else "explicit_original_site_indices_uniform_resampling_reference"
+                ),
+                "known_source_limitations": list(
+                    PUBLICATION_LIMITATIONS[-2:]
+                    if config.profile == SINGLE_SITE_DELTA_PROFILE
+                    else PUBLICATION_LIMITATIONS
+                ),
+                **(
+                    {
+                        "single_site_uncertainty_assumptions": [
+                            "all declared taxa measured including zero counts",
+                            "fixed-total multinomial pollen counts",
+                            "count and full PPE covariance independent",
+                            "geometry and site selection fixed",
+                            "first-order delta approximation",
+                        ]
+                    }
+                    if config.profile == SINGLE_SITE_DELTA_PROFILE
+                    else {}
+                ),
                 "source_revision": PUBLICATION_REVISION,
                 "source_file_sha256": PUBLICATION_SOURCE_SHA256,
                 "units": {
@@ -194,8 +243,14 @@ def run_reveals_multisite(
                 },
                 "missing_support": "masked_nan_instead_of_source_zero",
                 "single_site_regional_output": "same_individual_cover_and_se",
-                "regional_cover_draws": "closed_Vx_rows_for_multisite_bins_only",
-                "regional_cover_draw_index_base": 0,
+                **(
+                    {"regional_cover_draws": "none_single_site_profile"}
+                    if config.profile == SINGLE_SITE_DELTA_PROFILE
+                    else {
+                        "regional_cover_draws": "closed_Vx_rows_for_multisite_bins_only",
+                        "regional_cover_draw_index_base": 0,
+                    }
+                ),
                 "time_bins": "explicit_calendar_years_bp_1950CE_younger_older",
                 "source_axes": source_axes,
                 "regional_parameter_identity": {

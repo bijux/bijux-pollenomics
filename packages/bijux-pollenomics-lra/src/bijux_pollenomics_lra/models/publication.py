@@ -18,6 +18,7 @@ from bijux_pollenomics_lra.models.validation import (
 )
 
 PUBLICATION_PROFILE = "landclimii-2016-release-source-v1"
+SINGLE_SITE_DELTA_PROFILE = "reveals-single-site-delta-v1"
 PUBLICATION_REVISION = "57ead2e2fcc493d099be4e5a3092fc396e1c3d3a"
 PUBLICATION_LIMITATIONS = (
     "single_site_ppe_diagonal_preserves_source_operator_order",
@@ -45,7 +46,7 @@ class PublicationRevealsConfig:
 
     def __post_init__(self) -> None:
         """Validate the source profile, time-bin identity and positive parameters."""
-        if self.profile != PUBLICATION_PROFILE:
+        if self.profile not in (PUBLICATION_PROFILE, SINGLE_SITE_DELTA_PROFILE):
             raise ValidationError("Unsupported publication REVEALS profile")
         if (
             not isinstance(self.time_bin_profile, str)
