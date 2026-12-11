@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#988](https://github.com/bijux/bijux-pollenomics/pull/988) — Bökesjön three-taxon reader
+
+Recheck reopened three-taxon products against their retained source when requested.
+
 ### [#987](https://github.com/bijux/bijux-pollenomics/pull/987) — LOVE summary overflow
 
 Recover representable LOVE draw summaries after intermediate overflow within a bounded work budget.
