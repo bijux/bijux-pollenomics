@@ -961,9 +961,10 @@ historical paired profile remains the default when no matrix is supplied.
 
 ## Computation-content identity
 
-New REVEALS, LOVE, paired LRA and series results carry a versioned identity
-captured from their computed content and scientific manifests before the result
-is returned. Writers copy the result, validate the copy against that identity,
+When their content is supported, results from `run_reveals`, `run_love`,
+`run_lra` and `run_lra_series` carry a versioned identity captured from their
+computed content and scientific manifests before the result is returned.
+Writers copy the result, validate the copy against that identity,
 and serialize the validated copy. Paired and series identities also bind the
 ordered child identities; their verified status requires the child checks to
 pass. The ordinary checksums continue to identify the files actually written.
@@ -980,3 +981,5 @@ publication within the local process; it does not authenticate the author,
 prevent deliberate in-process tampering, verify the input source, or establish
 scientific accuracy. Reopening a host product verifies its recorded bytes and
 identity graph; it does not independently repeat the computation.
+The separate `run_reveals_multisite` result and its publication writer do not
+yet carry this computation-content identity.
