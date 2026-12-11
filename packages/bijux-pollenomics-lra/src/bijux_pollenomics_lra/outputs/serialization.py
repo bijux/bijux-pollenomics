@@ -57,14 +57,20 @@ def _write_series(series: pd.Series, path: Path) -> None:
     )
 
 
-def _prepare_result_directory(directory: str | Path) -> Path:
-    """Refuse existing bundle members before writing any result files."""
+def _check_result_destination(directory: str | Path) -> Path:
+    """Refuse occupied destinations without modifying the filesystem."""
     destination = Path(directory)
     if destination.is_symlink() or (
         destination.exists()
         and (not destination.is_dir() or any(destination.iterdir()))
     ):
         raise FileExistsError(f"Refusing to replace an existing bundle: {destination}")
+    return destination
+
+
+def _prepare_result_directory(directory: str | Path) -> Path:
+    """Recheck the destination immediately before creating result files."""
+    destination = _check_result_destination(directory)
     destination.mkdir(parents=True, exist_ok=True)
     return destination
 
@@ -96,6 +102,7 @@ def write_reveals_result(
     result: RevealsResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write REVEALS table, K factors, samples, provenance, and checksums."""
+    _check_result_destination(directory)
     result, verified = _snapshot_reveals_for_write(
         result, allow_unverified=allow_unverified
     )
@@ -151,6 +158,7 @@ def write_love_result(
     result: LoveResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write all local reconstruction summaries and diagnostics."""
+    _check_result_destination(directory)
     result, verified = _snapshot_love_for_write(
         result, allow_unverified=allow_unverified
     )
@@ -380,6 +388,7 @@ def write_lra_result(
     establish that comparison. This is an internal consistency check, not
     source authentication or protection for unrelated mutable tables or files.
     """
+    _check_result_destination(directory)
     if type(allow_unverified) is not bool:
         raise TypeError("allow_unverified must be boolean")
     result = _snapshot_paired_result(deepcopy(result))
@@ -453,6 +462,7 @@ def write_lra_series_result(
     result: LRASeriesResult, directory: str | Path, *, allow_unverified: bool = False
 ) -> Path:
     """Write one directory per coordinate plus a series index."""
+    _check_result_destination(directory)
     if type(allow_unverified) is not bool:
         raise TypeError("allow_unverified must be boolean")
     result = deepcopy(result)
