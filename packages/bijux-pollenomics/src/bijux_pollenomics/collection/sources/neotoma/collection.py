@@ -102,6 +102,7 @@ def fetch_neotoma_pollen_rows(
     download_rows = fetch_neotoma_dataset_download_rows(
         extract_neotoma_dataset_ids(matched_inventory_rows)
     )
+    require_download_chronology_populations(download_rows)
     return build_neotoma_site_rows_from_downloads(download_rows)
 
 
