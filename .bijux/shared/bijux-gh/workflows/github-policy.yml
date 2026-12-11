@@ -137,7 +137,7 @@ jobs:
           printf 'BIJUX_WORKFLOW_SOURCE_SHA=%s\n' "${source_sha}" >> "${GITHUB_ENV}"
 
       - name: Provision selected workflow parser
-        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7
         with:
           ruby-version: '3.3.12'
 
