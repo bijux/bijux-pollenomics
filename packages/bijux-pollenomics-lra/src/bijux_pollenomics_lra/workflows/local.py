@@ -22,9 +22,7 @@ from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE as LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
 from bijux_pollenomics_lra.models.validation import (
-    _float_array,
     _require_present_taxon_labels,
-    _validate_draw_taxa,
     frame,
     sample_counts,
 )
@@ -45,7 +43,10 @@ from bijux_pollenomics_lra.reconstruction.composition import (
     condition_love_cover,
     conditioned_draw_covariance,
 )
-from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
+from bijux_pollenomics_lra.reconstruction.inputs import (
+    _regional_cover_draws,
+    _summary_frames,
+)
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE as COMPATIBILITY_MODE
 from bijux_pollenomics_lra.workflows.love_input_capture import capture_love_inputs
@@ -91,6 +92,10 @@ def run_love(
     and sequences use that order positionally. Analytical local PPE and count
     draws require three-dimensional positional tensors. Snapshot ownership
     currently refuses labelled draw tables.
+
+    Supplied regional-cover draws must be fractions between zero and one whose
+    sum is within ``taxa * 0.000005 + 1e-12`` of one, allowing the historical
+    REVEALS percentage rounding. Admitted values are used without normalization.
     """
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
@@ -150,24 +155,9 @@ def run_love(
         regional_cover_draws,
         frame,
     )
-    if regional_cover_draws is not None:
-        _validate_draw_taxa(regional_cover_draws, taxa, "regional_cover_draws")
-        draws = _float_array(regional_cover_draws, "regional_cover_draws")
-        if draws.shape != (config.repeats, len(taxa)):
-            raise ValidationError(
-                "regional_cover_draws must have shape (repeats, taxa)"
-            )
-        # REVEALS rounds each percentage to .001 before conversion to fractions.
-        rounding_bound = len(taxa) * 0.000005 + 1e-12
-        if (
-            not np.isfinite(draws).all()
-            or np.any(draws < 0)
-            or np.any(draws > 1)
-            or not np.allclose(draws.sum(axis=1), 1, rtol=0, atol=rounding_bound)
-        ):
-            raise ValidationError(
-                "regional_cover_draws must be closed fractions, not percentages"
-            )
+    _regional_cover_draws(
+        regional_cover_draws, config.repeats, taxa, allow_vector=False
+    )
     love_params = _prepare_love_params(params, taxa, config)
     effective_seed, entropy_receipt = love_stage_entropy(config, replay_candidates)
 
