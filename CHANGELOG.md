@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1115](https://github.com/bijux/bijux-pollenomics/pull/1115) — paired LRA radial support declaration
+
+Offer a direct-engine declaration of paired regional cutoff and LOVE ring support, recording gaps and per-output ring roles. Scalar-radius declarations do not establish geographic or physical equivalence.
+
 ### [#1109](https://github.com/bijux/bijux-pollenomics/pull/1109) — modeled cereal-share numerical stability
 
 Use exact represented-input ratios for the two modeled cereal-share estimators, refusing unrepresentable results and preserving zero-open-land exclusions.
