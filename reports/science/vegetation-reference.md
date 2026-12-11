@@ -77,6 +77,60 @@ realized masks and area-transformation arrays remain unavailable. The
 calculation compares pollen and mapped-vegetation subcompositions; it is not a
 model prediction score.
 
+## North American surface-pollen candidate
+
+We screened provider metadata for a separate development candidate in
+northwestern Canada and Alaska, not a Nordic lake validation set. The
+[pollen counts](https://doi.pangaea.de/10.1594/PANGAEA.995450) and
+[pollen percentages](https://doi.pangaea.de/10.1594/PANGAEA.995774), both
+published 17 July 2026, describe moss/soil surface samples collected in
+2022–2024. The provider describes 70 samples and at least 300 terrestrial
+pollen and spore grains counted per sample. Counts and percentages are
+related representations, not independent cohorts. The
+[derived vegetation index](https://doi.pangaea.de/10.1594/PANGAEA.997477),
+published 4 December 2026, uses ground vegetation and tree observations from
+the same broad campaigns; its DOI registration was still in progress when
+checked on 11 December 2026. Each of these three pages lists CC BY 4.0 and a
+tabular download. This is a metadata check, not a verification of downloaded
+bytes or any additional asset-level conditions.
+
+The three displayed provider events, EN22006, EN22007 and EN22021, agree
+across the count, percentage and index pages in identifier, IGSN, latitude,
+longitude and date. The provider records a correction of EN22021 from 21 to
+27 July 2022. These three matching event descriptions are not a complete
+inventory or a verified pollen-sample-to-vegetation-plot row crosswalk. The
+provider's data-point totals are not counts of independent sites. Repeated
+samples, plots and rings need explicit identity before pairing.
+
+The index is dimensionless, not percentage cover. Its provider describes the
+unweighted mean of four ground-cover percentages in a 2 m radius plot, divided
+by 100, plus 15 m radius tree-cover percentage divided by 100 and multiplied
+by `(15 / 2)^2`. For example, 0% ground and 10% tree cover give an index of
+5.625. Normalizing these indices would yield a composition of the index,
+not measured percent ground or canopy cover. The provider's raw
+[herbaceous](https://doi.pangaea.de/10.1594/PANGAEA.996750) and
+[moss](https://doi.pangaea.de/10.1594/PANGAEA.996755) records describe
+separate 2022 cover observations and list CC BY 4.0. The provider says they
+replace [959412](https://doi.pangaea.de/10.1594/PANGAEA.959412) and
+[959411](https://doi.pangaea.de/10.1594/PANGAEA.959411), respectively, with
+missing vegetation data added; this does not establish that all other values
+are unchanged. The separate tall-shrub/tree record was not accessible in this
+screen, so its observation access and terms remain unverified.
+
+An indexed rendering of the [associated article](https://doi.org/10.1016/j.revpalbo.2026.105682)
+describes vegetation-PCA selection of ten samples per year from 71 collected;
+the directly checked pollen metadata states 70. The article page could not be
+opened in this screen, so the discrepancy and selection description remain
+provisional pending the full source and deposited inventory. Existing study
+exposure prevents assuming an untouched confirmation cohort. A defensible
+development comparison would first require pinned authorised source bytes,
+complete sample-to-plot identities and selection history, taxon and
+missing-value rules, comparable field measurements and a specified spatial
+and temporal support. Surface moss/soil pollen and 2 m or 15 m vegetation
+plots do not automatically share a source area or accumulation interval.
+No observation table was opened or scored here, and no new Nordic measured
+pair, accuracy result or independent confirmation is admitted.
+
 ## Fixed forest-plot development comparison
 
 The [16-row forest-plot table](vegetation-reference/forest-plot-pollen.csv)
