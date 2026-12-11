@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fractions import Fraction
 from math import fsum, isfinite
 
 from ..quarantine import IntakeRefusal
@@ -160,6 +161,51 @@ def _aggregate(
     )
 
 
+def _common_differences(
+    left: DeclaredGridLayer,
+    right: DeclaredGridLayer,
+    target: Bounds,
+    mask: frozenset[int],
+) -> tuple[float, float]:
+    """Compare represented common-cell values before rounding the totals."""
+    selected = _selected_cells(left, target)
+    difference = Fraction()
+    area_total = Fraction()
+    for index, area in selected:
+        if index not in mask:
+            continue
+        a, b = left.values[index], right.values[index]
+        assert a is not None and b is not None
+        weight = Fraction.from_float(area)
+        area_total += weight
+        delta = Fraction(a) - Fraction(b)
+        difference += (
+            delta * weight if left.variable.quantity == "land_fraction" else delta
+        )
+    if area_total <= 0:
+        raise IntakeRefusal("hyde_no_common_observed_land_support", repr(target))
+    mean = (
+        difference / area_total
+        if left.variable.quantity == "land_fraction"
+        else difference
+    )
+
+    def represented(value: Fraction) -> float:
+        try:
+            result = float(value)
+        except OverflowError as exc:
+            raise IntakeRefusal(
+                "hyde_comparison_precision_loss", "difference overflow"
+            ) from exc
+        if value and result == 0:
+            raise IntakeRefusal(
+                "hyde_comparison_precision_loss", "nonzero difference underflow"
+            )
+        return result
+
+    return represented(mean), represented(difference)
+
+
 def compare_layers(
     left: DeclaredGridLayer,
     right: DeclaredGridLayer,
@@ -211,6 +257,7 @@ def compare_layers(
         or right_common.total is None
     ):
         raise IntakeRefusal("hyde_no_common_observed_land_support", repr(target))
+    value_difference, total_difference = _common_differences(left, right, target, mask)
     return ModeledComparison(
         left_common=left_common,
         right_common=right_common,
@@ -219,6 +266,6 @@ def compare_layers(
         class_match_reference=class_match_reference,
         category_key=left.variable.category_key,
         scenarios=(left.variable.scenario, right.variable.scenario),
-        value_difference=left_common.value - right_common.value,
-        total_difference=left_common.total - right_common.total,
+        value_difference=value_difference,
+        total_difference=total_difference,
     )
