@@ -144,8 +144,21 @@ def test_budget_refuses_all_affected_cells_independent_of_taxon_order(
     reason="host longdouble has no extended exponent range",
 )
 def test_extended_dtype_overflow_does_not_narrow_to_binary64() -> None:
-    value = np.longdouble("1e4930")
-    values = np.full((100, 1, 1), value, dtype=np.longdouble)
+    value = np.finfo(np.longdouble).max / np.longdouble(2)
+    values = np.full((3, 1, 1), value, dtype=np.longdouble)
+    assert np.isfinite(values).all()
+    with np.errstate(over="ignore", invalid="ignore"):
+        assert np.isinf(np.nanmean(values, axis=0)).all()
+    result = _summary_frames(values, np.array([1.0]), ["taxon"], include_sd=True)
+    assert result["mean"].isna().iat[0, 0]
+
+
+def test_float32_overflow_also_refuses_binary64_reinterpretation() -> None:
+    value = np.finfo(np.float32).max / np.float32(2)
+    values = np.full((3, 1, 1), value, dtype=np.float32)
+    assert np.isfinite(values).all()
+    with np.errstate(over="ignore", invalid="ignore"):
+        assert np.isinf(np.nanmean(values, axis=0)).all()
     result = _summary_frames(values, np.array([1.0]), ["taxon"], include_sd=True)
     assert result["mean"].isna().iat[0, 0]
 
