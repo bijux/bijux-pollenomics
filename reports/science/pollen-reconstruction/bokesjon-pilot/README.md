@@ -49,7 +49,18 @@ modeled panel. Its manifest SHA-256 is
 the [request](regional-point-reveals/request.json) binds the native source,
 chronology, sample IDs, literal counts and parameter evidence. A separate
 decimal calculation from the emitted coefficients reproduces the displayed
-values. Two cold executions agree on the scientific manifest and numerical
+values. A [rounding correspondence check](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/rounding_correspondence.py)
+compares the retained CSV against exact nearest-even thousandths for both the
+ideal ratio of represented count/PPE/deposition inputs and a fresh current-engine
+pre-round binary64 result; each taxon agrees with both witnesses in this point
+case. The saved
+deposition decimals and inputs are treated as represented values, not exact
+physical quantities. Elsewhere, source-compatible floating rounding can differ
+from exact decimal rounding of its binary64 pre-round value: a synthetic
+`[1, 199999]` two-taxon equal-factor case gives a pre-round value slightly above
+0.0005%, but source rounding returns 0.000%. This observation does not change
+source replay or certify a general floating-point error bound. Two cold
+executions agree on the scientific manifest and numerical
 tables; changing the pooled count is refused by the source binding.
 
 This is a point-membership scenario with unknown age bounds and a declared
