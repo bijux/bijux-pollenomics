@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1116](https://github.com/bijux/bijux-pollenomics/pull/1116) — quality-support marginal bounds
+
+Enclose the exact marginal quality-support bounds for represented LandClim inputs and refuse nonzero support lost to binary64 conversion. Rounded display tables and source uncertainty remain outside the enclosure guarantee.
+
 ### [#1115](https://github.com/bijux/bijux-pollenomics/pull/1115) — paired LRA radial support declaration
 
 Offer a direct-engine declaration of paired regional cutoff and LOVE ring support, recording gaps and per-output ring roles. Scalar-radius declarations do not establish geographic or physical equivalence.

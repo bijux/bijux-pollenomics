@@ -1,7 +1,8 @@
 """Bound eligible modeled cover from the high-quality subset alone."""
 
 from collections.abc import Iterable
-from math import fsum, isfinite
+from fractions import Fraction
+from math import fsum, inf, isfinite, nextafter
 from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
@@ -49,20 +50,55 @@ def bound_quality(rows: Iterable[tuple[float, bool, float, float]]) -> QualityBo
         for w, high, ol, al in cells
     ):
         raise ValueError("Expected positive areas and nested modeled AL and OL")
-    area = fsum(w for w, _, _, _ in cells)
-    high_area = fsum(w for w, high, _, _ in cells if high)
 
-    def metric(index: int) -> MetricBounds:
+    def rational(value: float) -> Fraction:
+        try:
+            return Fraction(value)
+        except TypeError:
+            numerator, denominator = value.as_integer_ratio()
+            return Fraction(numerator, denominator)
+
+    exact = [
+        (rational(w), high, rational(ol), rational(al)) for w, high, ol, al in cells
+    ]
+    zero = Fraction(0)
+    area = sum((w for w, _, _, _ in exact), zero)
+    high_area = sum((w for w, high, _, _ in exact if high), zero)
+    low_area = sum((w for w, high, _, _ in exact if not high), zero)
+
+    def rounded(value: Fraction, *, direction: int = 0) -> float:
+        result = float(value)
+        if direction < 0 and Fraction(result) > value:
+            return nextafter(result, -inf)
+        if direction > 0 and Fraction(result) < value:
+            return nextafter(result, inf)
+        if direction == 0 and value and result == 0:
+            raise ValueError("Positive modeled quantity is not representable")
+        return result
+
+    def metric(*, cereal: bool) -> MetricBounds:
         """Compute one marginal interval with the same eligible denominator."""
-        known = fsum(row[0] * row[index] for row in cells if row[1])
-        total = fsum(row[0] * row[index] for row in cells)
+        known = sum(
+            (w * (al if cereal else ol) for w, high, ol, al in exact if high), zero
+        )
+        total = sum((w * (al if cereal else ol) for w, _, ol, al in exact), zero)
         return {
-            "bounds": (known / area, (known + 100 * (area - high_area)) / area),
-            "high_mean": known / high_area if high_area else None,
-            "all_mean": total / area,
+            "bounds": (
+                rounded(known / area, direction=-1),
+                rounded((known + 100 * low_area) / area, direction=1),
+            ),
+            "high_mean": rounded(known / high_area) if high_area else None,
+            "all_mean": rounded(total / area),
         }
 
-    return {"high_area_fraction": high_area / area, "OL": metric(2), "AL": metric(3)}
+    high_fraction = rounded(high_area / area)
+    if low_area and high_fraction == 1:
+        raise ValueError("Low-quality area fraction is not representable")
+    return {
+        "high_area_fraction": high_fraction,
+        "OL": metric(cereal=False),
+        "AL": metric(cereal=True),
+    }
 
 
 def summarize_quality(

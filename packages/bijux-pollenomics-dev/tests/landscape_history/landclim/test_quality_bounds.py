@@ -1,5 +1,9 @@
 """High-quality subset bounds retain their all-eligible population."""
 
+from fractions import Fraction
+from typing import Any
+
+import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.quality_bounds import (
@@ -23,6 +27,50 @@ def test_no_high_quality_retains_full_unknown_bounds() -> None:
     result = bound_quality([(1.0, False, 40.0, 10.0)])
     assert result["OL"]["high_mean"] is None
     assert result["OL"]["bounds"] == (0, 100)
+
+
+def test_small_low_quality_area_is_not_erased_from_upper_bound() -> None:
+    result = bound_quality([(1e16, True, 0.0, 0.0), (1.0, False, 100.0, 100.0)])
+    exact = Fraction(100, 10**16 + 1)
+    for metric in ("OL", "AL"):
+        lower, upper = result[metric]["bounds"]
+        assert lower == 0
+        assert Fraction(upper) >= exact
+        assert result[metric]["all_mean"] > 0
+
+
+def test_all_high_endpoint_encloses_unrepresentable_weighted_mean() -> None:
+    rows = [(0.1, True, 0.1, 0.1), (0.2, True, 0.2, 0.2)]
+    exact = sum(Fraction(w) * Fraction(ol) for w, _, ol, _ in rows) / sum(
+        Fraction(w) for w, _, _, _ in rows
+    )
+    lower, upper = bound_quality(rows)["OL"]["bounds"]
+    assert Fraction(lower) <= exact <= Fraction(upper)
+    assert lower < upper
+
+
+def test_nonzero_low_area_fraction_cannot_round_to_complete_high_support() -> None:
+    with pytest.raises(
+        ValueError, match="Low-quality area fraction is not representable"
+    ):
+        bound_quality([(1.0, True, 50.0, 25.0), (5e-324, False, 0.0, 0.0)])
+
+
+@pytest.mark.parametrize("scalar", [np.float32, np.longdouble])
+def test_numpy_scalar_bounds_enclose_their_exact_values(scalar: Any) -> None:
+    rows = [
+        (scalar("0.1"), True, scalar("0.7"), scalar("0.2")),
+        (scalar("0.3"), False, scalar("0.4"), scalar("0.1")),
+    ]
+    a, b = rows
+
+    def r(x: Any) -> Fraction:
+        return Fraction(*x.as_integer_ratio())
+
+    exact_low = r(a[0]) * r(a[2]) / (r(a[0]) + r(b[0]))
+    exact_high = (r(a[0]) * r(a[2]) + 100 * r(b[0])) / (r(a[0]) + r(b[0]))
+    low, high = bound_quality(rows)["OL"]["bounds"]
+    assert Fraction(low) <= exact_low <= exact_high <= Fraction(high)
 
 
 @pytest.mark.parametrize(
