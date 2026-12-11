@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from importlib.resources import files
+import math
 from typing import Final
 
 import numpy as np
@@ -174,6 +175,35 @@ def lake_annulus_influx(
     return float(influx * annulus_area)
 
 
+def _gpm_point_interval_difference(
+    inner: float,
+    outer: float,
+    fall: float,
+    diffusion: float,
+    turbulence: float,
+    wind: float,
+) -> float:
+    """Compute an ordered or reversed GPM survival difference without subtraction."""
+    if inner == outer:
+        return 0.0
+    lower, upper = min(inner, outer), max(inner, outer)
+    sign = 1.0 if inner < outer else -1.0
+    coefficient = (4 * fall) / (turbulence * wind * math.sqrt(math.pi) * diffusion)
+    exponent = turbulence / 2.0
+    inner_hazard = coefficient * lower**exponent
+    if lower == 0.0 or inner_hazard == 0.0:
+        hazard_difference = coefficient * upper**exponent
+    else:
+        relative_increment = (upper - lower) / lower
+        log_ratio = (
+            math.log1p(relative_increment)
+            if math.isfinite(relative_increment)
+            else math.log(upper) - math.log(lower)
+        )
+        hazard_difference = inner_hazard * math.expm1(exponent * log_ratio)
+    return sign * math.exp(-inner_hazard) * -math.expm1(-hazard_difference)
+
+
 @lru_cache(maxsize=16384)
 def _factor_scalar(
     fall_speed_m_s: float,
@@ -212,7 +242,37 @@ def _factor_scalar(
         outer = model.predict(region_cutoff_m)
 
     if basin_type == "peatland":
-        return float(inner - outer if region_cutoff_m <= 1e6 else inner)
+        if region_cutoff_m > 1e6:
+            return float(inner)
+        difference = float(inner - outer)
+        if (
+            method.startswith("gpm")
+            and basin_diameter_m != region_cutoff_m
+            and math.isfinite(float(inner))
+            and math.isfinite(float(outer))
+            and max(inner, outer) > 0
+            # A relative 1e-4 switch selects ill-conditioned subtraction;
+            # it is a recovery heuristic, not a certified error bound.
+            and (
+                abs(difference) <= 1e-4 * max(inner, outer)
+                or abs(basin_diameter_m - region_cutoff_m)
+                <= 1e-4 * max(basin_diameter_m, region_cutoff_m)
+            )
+        ):
+            try:
+                return _gpm_point_interval_difference(
+                    basin_diameter_m,
+                    region_cutoff_m,
+                    fall_speed_m_s,
+                    diffusion,
+                    turbulence,
+                    wind_speed_m_s,
+                )
+            except (OverflowError, ZeroDivisionError, ValueError):
+                # Preserve the source result when extreme parameters exceed
+                # the range of this numerical recovery.
+                pass
+        return difference
 
     if model is None:
         model = _distance_model(fall_speed_m_s, method, wind_speed_m_s)
@@ -246,7 +306,14 @@ def dispersal_factor(
     """Calculate the LRA dispersal/deposition factor ``K``.
 
     Basin diameter may be scalar or array-like.  All other arguments are scalar.
-    The return shape follows ``basin_diameter_m``.
+    The return shape follows ``basin_diameter_m``. For peatland GPM intervals,
+    subtraction close to cancellation uses a stable equivalent when either
+    represented radius or survival differs by at most 1e-4 relative; nonzero
+    values in that region can differ from historical source arithmetic. This
+    switch is not a certified error bound. Extreme parameter scaling may still
+    underflow, including a positive mass that rounds to zero in intermediate
+    arithmetic. Well-separated source arithmetic and the cutoff convention
+    are retained.
     """
     fall_speed = finite_number(
         scalar(fall_speed_m_s, "fall_speed_m_s"),

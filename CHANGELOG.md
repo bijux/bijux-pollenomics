@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#985](https://github.com/bijux/bijux-pollenomics/pull/985) — GPM narrow interval mass
+
+Recover peatland dispersal mass lost to cancellation in narrow GPM intervals.
+
 ### [#984](https://github.com/bijux/bijux-pollenomics/pull/984) — constant-draw spread
 
 Report zero standard deviation for identical REVEALS and LOVE output draws, and preserve infinite draws in LOVE spread summaries.
