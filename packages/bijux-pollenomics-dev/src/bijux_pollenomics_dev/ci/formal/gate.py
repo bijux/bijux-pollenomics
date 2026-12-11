@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 from dataclasses import dataclass
 import fcntl
 import hashlib
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from xml.etree import ElementTree
 
 from bijux_pollenomics_dev.ci.formal.axioms import check
@@ -148,6 +150,8 @@ CONSUMER_ARGS = (
     "-q",
     "-p",
     "no:cacheprovider",
+    "-p",
+    "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_site_draws.py",
@@ -190,95 +194,244 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py",
 )
 
-CHECKER_ENV = {
-    "BIJUX_LRA_AGE_CHECKER": "age-window-checker",
-    "BIJUX_LRA_COVARIANCE_CHECKER": "love-covariance-checker",
-    "BIJUX_LRA_CONDITIONING_CHECKER": "love-conditioning-checker",
-    "BIJUX_LRA_DRAW_ACCOUNTING_CHECKER": "love-draw-accounting-checker",
-    "BIJUX_LRA_REGIONAL_CORRECTION_CHECKER": "love-regional-correction-checker",
-    "BIJUX_LRA_LOVE_EQUATION_CHECKER": "love-equation-checker",
-    "BIJUX_LRA_RING_GATE_CHECKER": "love-ring-gate-checker",
-    "BIJUX_LRA_NORMALIZATION_CHECKER": "normalization-checker",
-    "BIJUX_LRA_THREE_TAXON_CHECKER": "three-taxon-normalization-checker",
-    "BIJUX_LRA_PPE_BOX_CHECKER": "ppe-box-checker",
-    "BIJUX_LRA_WEIGHTED_CHECKER": "weighted-normalization-checker",
-    "BIJUX_LRA_DECIMAL_CHECKER": "decimal-residual-checker",
-    "BIJUX_LRA_RESAMPLING_CHECKER": "owner-resampling-checker",
-    "BIJUX_LRA_COUNT_CHECKER": "count-checker",
-    "BIJUX_LRA_PAIRING_CHECKER": "pairing-checker",
-}
+
+@dataclass(frozen=True)
+class Checker:
+    """Bind a Lake executable to its environment and required consumer tests."""
+
+    binary: str
+    module: str
+    env: str
+    tests: tuple[tuple[str, str], ...]
 
 
-REQUIRED_CHECKER_TESTS = (
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_series_pairing",
-        "test_lean_shadow_checker_for_real_series",
+CHECKERS = (
+    Checker(
+        "age-window-checker",
+        "Pollenomics.Commands.Time.AgeWindow",
+        "BIJUX_LRA_AGE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_age_membership",
+                "test_bokesjon_native_point_membership_shadow",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_point_membership_consumer",
+                "test_compiled_checker_runs_through_actual_product_consumer",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_counts",
-        "test_exact_counts_shadow_actual_analytical_love",
+    Checker(
+        "love-covariance-checker",
+        "Pollenomics.Commands.Methods.LOVE.Covariance",
+        "BIJUX_LRA_COVARIANCE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_covariance",
+                "test_actual_love_covariance_has_exact_three_draw_gram_witness",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
-        "test_exact_normalization_shadows_real_reveals",
+    Checker(
+        "love-conditioning-checker",
+        "Pollenomics.Commands.Methods.LOVE.Conditioning",
+        "BIJUX_LRA_CONDITIONING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_conditioning",
+                "test_actual_love_retains_raw_draws_and_checks_conditioned_axis",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_age_membership",
-        "test_bokesjon_native_point_membership_shadow",
+    Checker(
+        "love-draw-accounting-checker",
+        "Pollenomics.Commands.Methods.LOVE.DrawAccounting",
+        "BIJUX_LRA_DRAW_ACCOUNTING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_draw_accounting",
+                "test_actual_and_one_survivor_accounting",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
-        "test_weighted_checker_accepts_only_the_declared_ratio",
+    Checker(
+        "love-regional-correction-checker",
+        "Pollenomics.Commands.Methods.LOVE.RegionalCorrection",
+        "BIJUX_LRA_REGIONAL_CORRECTION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_love_regional_correction",
+                "test_retained_love_regional_corrections",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_three_taxon_checker",
-        "test_actual_source_and_compiled_checker",
+    Checker(
+        "love-equation-checker",
+        "Pollenomics.Commands.Methods.LOVE.Equation",
+        "BIJUX_LRA_LOVE_EQUATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
+                "test_signed_equation_checks_actual_love_and_retained_r",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_ppe_box_bound_checker",
-        "test_actual_boke_products_and_compiled_box_checker",
+    Checker(
+        "love-ring-gate-checker",
+        "Pollenomics.Commands.Methods.LOVE.RingGate",
+        "BIJUX_LRA_RING_GATE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_ring_gate",
+                "test_real_love_ring_gate_and_serialized_status",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_owner_resampling",
-        "test_source_owner_resampling_account",
+    Checker(
+        "normalization-checker",
+        "Pollenomics.Commands.Methods.REVEALS.Normalization",
+        "BIJUX_LRA_NORMALIZATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
+                "test_exact_normalization_shadows_real_reveals",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_decimal_residual",
-        "test_decimal_residual_inclusive_bound_and_refusals",
+    Checker(
+        "three-taxon-normalization-checker",
+        "Pollenomics.Commands.Methods.REVEALS.ThreeTaxonNormalization",
+        "BIJUX_LRA_THREE_TAXON_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_three_taxon_checker",
+                "test_actual_source_and_compiled_checker",
+            ),
+            (
+                "packages.bijux-pollenomics.tests.unit.analysis.lra.outputs.test_three_taxon_reader",
+                "test_compiled_checker_reopens_real_product",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
-        "test_signed_equation_checks_actual_love_and_retained_r",
+    Checker(
+        "ppe-box-checker",
+        "Pollenomics.Commands.Methods.REVEALS.PPEBox",
+        "BIJUX_LRA_PPE_BOX_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_ppe_box_bound_checker",
+                "test_actual_boke_products_and_compiled_box_checker",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_ring_gate",
-        "test_real_love_ring_gate_and_serialized_status",
+    Checker(
+        "weighted-normalization-checker",
+        "Pollenomics.Commands.Methods.REVEALS.WeightedNormalization",
+        "BIJUX_LRA_WEIGHTED_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
+                "test_weighted_checker_accepts_only_the_declared_ratio",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_conditioning",
-        "test_actual_love_retains_raw_draws_and_checks_conditioned_axis",
+    Checker(
+        "decimal-residual-checker",
+        "Pollenomics.Commands.Methods.REVEALS.DecimalResidual",
+        "BIJUX_LRA_DECIMAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_decimal_residual",
+                "test_decimal_residual_inclusive_bound_and_refusals",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_draw_accounting",
-        "test_actual_and_one_survivor_accounting",
+    Checker(
+        "owner-resampling-checker",
+        "Pollenomics.Commands.Statistics.OwnerResampling",
+        "BIJUX_LRA_RESAMPLING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_owner_resampling",
+                "test_source_owner_resampling_account",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_covariance",
-        "test_actual_love_covariance_has_exact_three_draw_gram_witness",
+    Checker(
+        "count-checker",
+        "Pollenomics.Commands.Data.Count",
+        "BIJUX_LRA_COUNT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_counts",
+                "test_exact_counts_shadow_actual_analytical_love",
+            ),
+        ),
     ),
-    (
-        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_love_regional_correction",
-        "test_retained_love_regional_corrections",
-    ),
-    (
-        "packages.bijux-pollenomics.tests.unit.analysis.lra.outputs.test_three_taxon_reader",
-        "test_compiled_checker_reopens_real_product",
-    ),
-    (
-        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_point_membership_consumer",
-        "test_compiled_checker_runs_through_actual_product_consumer",
+    Checker(
+        "pairing-checker",
+        "Pollenomics.Commands.Data.Pairing",
+        "BIJUX_LRA_PAIRING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_series_pairing",
+                "test_lean_shadow_checker_for_real_series",
+            ),
+        ),
     ),
 )
+
+CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
+REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
+
+
+def validate_checker_ownership(
+    root: Path, checkers: tuple[Checker, ...], consumer_args: tuple[str, ...]
+) -> None:
+    """Require every declared checker to have selected, named consumers."""
+    lake = tomllib.loads((root / "formal/lakefile.toml").read_text())
+    targets = [entry["name"] for entry in lake["lean_exe"]]
+    roots = {entry["name"]: entry["root"] for entry in lake["lean_exe"]}
+    binaries = [item.binary for item in checkers]
+    environments = [item.env for item in checkers]
+    if (
+        len(targets) != len(set(targets))
+        or len(binaries) != len(set(binaries))
+        or len(environments) != len(set(environments))
+        or set(targets) != set(binaries)
+        or any(roots.get(item.binary) != item.module for item in checkers)
+        or not set(targets).issubset(lake["defaultTargets"])
+        or any(not item.env.startswith("BIJUX_LRA_") for item in checkers)
+    ):
+        raise ValueError("Formal checker ownership differs from Lake targets")
+    tests = [test for item in checkers for test in item.tests]
+    if len(tests) != len(set(tests)) or any(not item.tests for item in checkers):
+        raise ValueError("Formal checker consumer ownership is incomplete or duplicate")
+    for item in checkers:
+        for module, name in item.tests:
+            path = module.replace(".", "/") + ".py"
+            selected = any(
+                arg == path or arg == f"{path}::{name}" for arg in consumer_args
+            )
+            source = root / path
+            if not selected or not source.is_file() or source.is_symlink():
+                raise ValueError(
+                    f"Formal checker consumer is not selected: {module}::{name}"
+                )
+            tree = ast.parse(source.read_text())
+            matches = [
+                node
+                for node in tree.body
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and node.name == name
+            ]
+            if len(matches) != 1 or not any(
+                isinstance(node, ast.Constant) and node.value == item.env
+                for node in ast.walk(matches[0])
+            ):
+                raise ValueError(
+                    f"Formal checker consumer is missing: {module}::{name}"
+                )
 
 
 def validate_audits(formal: Path, audits: tuple[Audit, ...]) -> None:
@@ -579,6 +732,7 @@ def validate_checker_results(
 
 def run_consumers(build: Path) -> None:
     """Run the existing scientific consumer selection with same-build checkers."""
+    validate_checker_ownership(ROOT, CHECKERS, CONSUMER_ARGS)
     validate_audit_receipt(ROOT / "formal", build)
     env = {
         key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")

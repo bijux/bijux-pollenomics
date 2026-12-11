@@ -1,0 +1,97 @@
+"""Observe direct checker launch attempts during named scientific tests.
+
+This is Python-process evidence, not proof of process completion, checker input,
+output use, thread attribution, or launches made by descendants. It is not an
+adversarial security boundary. The tests retain their own checks.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Generator
+import os
+import sys
+from typing import Any
+
+import pytest
+
+from .gate import CHECKERS
+
+
+class CheckerLaunchObserver:
+    """Associate direct Python subprocess launch attempts with one test call."""
+
+    def __init__(self, expected: dict[str, str]) -> None:
+        self.expected = expected
+        self.active: str | None = None
+        self.observed = False
+        self.visited: set[str] = set()
+        self.duplicates: set[str] = set()
+
+    def start(self, nodeid: str) -> None:
+        if self.active is not None:
+            raise ValueError("Overlapping checker test calls are unsupported")
+        if nodeid in self.expected:
+            if nodeid in self.visited:
+                self.duplicates.add(nodeid)
+            self.visited.add(nodeid)
+        self.active = nodeid
+        self.observed = False
+
+    def audit(self, event: str, args: tuple[object, ...]) -> None:
+        if event != "subprocess.Popen" or self.active not in self.expected or not args:
+            return
+        executable = args[0]
+        if (
+            isinstance(executable, (str, bytes, os.PathLike))
+            and os.fsdecode(executable) == self.expected[self.active]
+        ):
+            self.observed = True
+
+    def finish(self, nodeid: str) -> None:
+        if self.active != nodeid:
+            raise ValueError("Checker test attribution changed")
+        missing = nodeid in self.expected and not self.observed
+        self.active = None
+        self.observed = False
+        if missing:
+            raise ValueError(f"Required checker was not launched by {nodeid}")
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_call(self, item: pytest.Item) -> Generator[None, Any, None]:
+        self.start(item.nodeid)
+        outcome = yield
+        try:
+            self.finish(item.nodeid)
+        except ValueError as error:
+            if outcome.excinfo is None:
+                outcome.force_exception(AssertionError(str(error)))
+
+    def pytest_sessionfinish(self, session: pytest.Session) -> None:
+        missing = set(self.expected) - self.visited
+        if missing or self.duplicates:
+            reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+            if reporter is not None:
+                reporter.write_line(
+                    f"Checker observations missing={sorted(missing)} "
+                    f"duplicates={sorted(self.duplicates)}"
+                )
+            session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Install observation only in the formal consumer process."""
+    if hasattr(config, "workerinput") or getattr(config.option, "numprocesses", None):
+        raise pytest.UsageError("Formal checker observation requires serial pytest")
+    expected: dict[str, str] = {}
+    for checker in CHECKERS:
+        executable = os.environ.get(checker.env)
+        if not executable or not os.path.isabs(executable):
+            raise pytest.UsageError(f"Missing absolute checker path: {checker.env}")
+        for module, name in checker.tests:
+            nodeid = f"{module.replace('.', '/')}.py::{name}"
+            if nodeid in expected:
+                raise pytest.UsageError(f"Duplicate checker test: {nodeid}")
+            expected[nodeid] = executable
+    observer = CheckerLaunchObserver(expected)
+    sys.addaudithook(observer.audit)
+    config.pluginmanager.register(observer, "formal-checker-launch-observer")
