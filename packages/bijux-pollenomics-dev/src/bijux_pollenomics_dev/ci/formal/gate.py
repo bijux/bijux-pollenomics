@@ -189,6 +189,16 @@ AUDITS = (
         "owner-variance-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/NearestEvenCompleteAudit.lean",
+        "Pollenomics.nearestEvenPercentCheck_complete",
+        "reveals-nearest-even-complete-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/NearestEvenAudit.lean",
+        "Pollenomics.nearestEvenPercentCheck_sound",
+        "reveals-nearest-even-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/DecimalResidualAudit.lean",
         "Pollenomics.decimalResidualCheck_sound",
         "decimal-residual-axioms.txt",
@@ -242,6 +252,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_point_membership_consumer.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_sampled_age_depth.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_nearest_even.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py",
@@ -433,6 +444,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
                 "test_weighted_checker_accepts_only_the_declared_ratio",
+            ),
+        ),
+    ),
+    Checker(
+        "reveals-nearest-even-checker",
+        "Pollenomics.Commands.Methods.REVEALS.NearestEven",
+        "BIJUX_LRA_REVEALS_NEAREST_EVEN_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_nearest_even",
+                "test_retained_rounding_and_boundaries",
             ),
         ),
     ),

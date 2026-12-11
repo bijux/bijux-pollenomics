@@ -7,6 +7,7 @@ import Pollenomics.Methods.REVEALS.WeightedNormalization
 import Pollenomics.Methods.REVEALS.SharedPPEDirection
 import Pollenomics.Statistics.OwnerResampling
 import Pollenomics.Methods.REVEALS.DecimalResidual
+import Pollenomics.Methods.REVEALS.NearestEven
 import Pollenomics.Methods.LOVE.RingGate
 import Pollenomics.Methods.LOVE.Equation
 import Pollenomics.Methods.LOVE.Conditioning

@@ -241,6 +241,19 @@ of the underlying floating-point calculation, its rounding convention, kernel
 integration, source authenticity or ecological accuracy. Python's decimal
 token parsing and the executable/compiler remain outside the theorem.
 
+## Percentage nearest-even interval
+
+The optional `reveals-nearest-even-checker` checks a nonnegative rational in
+percentage units against a bounded integer number of thousandths. Its integer
+interval includes an exact half-thousandth endpoint only for an even output.
+The soundness and completeness statements concern this interval predicate;
+they do not prove the Python parser, compiled executable, decimal serialization,
+or floating-point rounding algorithm. The source-bound Bökesjön test checks
+the retained CSV against both the ideal represented-input ratio and a fresh
+pre-round binary64 value, with separate axis and input hash checks. This is a
+per-witness correspondence, not a general floating-point or ecological result.
+The caller supplies the executable; its custody remains a separate question.
+
 ## Three-owner resampling account
 
 The separate owner-resampling checker checks a specified set of ten canonical
