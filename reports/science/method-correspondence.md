@@ -1,5 +1,9 @@
 # What we reproduced from the numerical method
 
+The [synthetic lake quadrature account](../../packages/bijux-pollenomics-lra/tests/reference/lake_deposition/README.md)
+compares source-compatible lake integration with a numerical reference under
+the same fitted curve. Its sensitivity results do not validate lake physics.
+
 We [bound the released author profile](publication-correspondence/author-method-profile.md)
 to its 17 example sites, 31-taxon PPE/covariance axis and 25 bins. We
 checked bounded numerical contracts against retained author source cases
