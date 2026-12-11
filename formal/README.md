@@ -427,3 +427,13 @@ representations and preserves all 650 eligible and refused records. This is
 an arithmetic witness for the stated triangle constraint, not a derivation of
 that constraint from centered vectors, a joint covariance reconstruction, an
 inference of source rounding, or a proof of ecological validity.
+
+The `love-finite-diagonal-checker` checks the integer centered-square numerator
+and positive sample denominator for an arbitrary finite list of represented
+binary64 draws with a shared exact denominator. `finiteDiagonalCheck_sound`
+proves that an accepted numerator is nonnegative; a source test connects it
+to three serialized diagonal entries of a synthetic 31-taxon, 1,000-draw
+conditioned LOVE run. Conversion to the emitted float is checked separately
+against a correctly rounded Python rational. The result does not prove
+cross-covariance symmetry, general matrix positive semidefiniteness or exact
+binary64 closure, nor validate the source data or model assumptions.

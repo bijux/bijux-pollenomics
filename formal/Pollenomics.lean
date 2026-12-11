@@ -19,3 +19,5 @@ import Pollenomics.Methods.REVEALS.ThreeTaxonNormalization
 import Pollenomics.Methods.REVEALS.PPEBox
 
 import Pollenomics.Statistics.StandardErrorTriangle
+
+import Pollenomics.Methods.LOVE.FiniteDiagonal
