@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1060](https://github.com/bijux/bijux-pollenomics/pull/1060) — conditional single-site REVEALS uncertainty
+
+Offer an opt-in single-site covariance profile with fixed-total multinomial counts and supplied full PPE covariance, retaining historical source replay by default. Its synthetic comparison and fixed-support assumptions do not establish empirical accuracy.
+
 ### [#1059](https://github.com/bijux/bijux-pollenomics/pull/1059) — joint paired PPE realizations
 
 Offer an opt-in caller-supplied PPE realization shared by paired REVEALS and analytical LOVE, with taxon identity and host support. Historical replay remains the default; the supplied realizations do not establish a joint calibration law.
