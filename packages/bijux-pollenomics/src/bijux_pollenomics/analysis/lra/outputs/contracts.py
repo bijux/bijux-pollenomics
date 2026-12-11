@@ -272,6 +272,12 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
                 "method", "analytical"
             ):
                 raise ValueError("Saved LOVE method differs from request")
+            if contract.get("method") == "optimized" and contract.get(
+                "optimized_output_policy", "source-compatible-v1"
+            ) != payload["configuration"]["love"].get(
+                "optimized_output_policy", "source-compatible-v1"
+            ):
+                raise ValueError("Saved optimized output policy differs from request")
             policy = contract.get("analytical_cover_policy", "source-raw")
             if policy not in {"source-raw", "clip-and-renormalize"}:
                 raise ValueError("Unsupported saved LOVE cover policy")
