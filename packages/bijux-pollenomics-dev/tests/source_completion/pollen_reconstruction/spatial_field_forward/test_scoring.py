@@ -50,10 +50,10 @@ def test_closed_panel_scores_have_exact_identity_and_disjoint_support_controls()
     None
 ):
     exact = scores((0.4, 0.6), (4, 6))
-    assert exact.signed_fraction_errors == (0, 0)
+    assert exact.signed_fraction_errors == (0.0, 0.0)
     assert exact.mae == exact.total_variation == exact.hellinger == 0
     disjoint = scores((1, 0), (0, 4))
-    assert disjoint.signed_fraction_errors == (1, -1)
+    assert disjoint.signed_fraction_errors == (1.0, -1.0)
     assert disjoint.mae == disjoint.total_variation == disjoint.hellinger == 1
     interior = scores((0.25, 0.75), (3, 1))
     assert interior.signed_fraction_errors == (-0.5, 0.5)

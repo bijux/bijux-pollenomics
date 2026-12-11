@@ -259,7 +259,7 @@ def _unit_identity(
     support = _support(row.get("support"))
     if site.support is None or support != site.support:
         refuse("Observation source support differs from the exact frozen scope")
-    status, reason = row.get("status"), row.get("reason_code")
+    status, reason = cast(UnitStatus, row.get("status")), row.get("reason_code")
     if status not in {"available", "missing", "refused"} or (status == "available") != (
         reason is None
     ):
@@ -268,7 +268,7 @@ def _unit_identity(
         required_identity(cast(str, reason))
     return (
         support,
-        cast(UnitStatus, status),
+        status,
         cast(str | None, reason),
         cast(str, row["source_sample_id"]),
     )
