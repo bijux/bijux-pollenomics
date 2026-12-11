@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1106](https://github.com/bijux/bijux-pollenomics/pull/1106) — lake deposition quadrature characterization
+
+Compare source-compatible lake-deposition quadrature with an independent same-kernel numerical reference and document synthetic downstream sensitivity. The comparison does not validate ecological assumptions.
+
 ### [#1105](https://github.com/bijux/bijux-pollenomics/pull/1105) — subnormal LOVE summary spread
 
 Preserve representable standard deviations for conditioned LOVE draws whose intermediate variance is subnormal, using scaled differences without changing normal or missing-value handling.
