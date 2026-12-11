@@ -61,6 +61,7 @@ from bijux_pollenomics_lra.workflows.love_preparation import (
 from bijux_pollenomics_lra.workflows.love_preparation import (
     love_compatibility_mode as love_compatibility_mode,
 )
+from bijux_pollenomics_lra.workflows.ring_identity import bind_ring_identities
 
 
 def run_love(
@@ -375,6 +376,10 @@ def run_love(
                 compatibility_mode=love_compatibility_mode(config),
             ),
         )
+        if config.ring_identity_profile == "ordered-ring-id-v1":
+            result = bind_ring_identities(
+                result, rings, config.max_ring, config.repeats
+            )
         return result if _defer_content_identity else seal_love_result(result)
 
     if not isinstance(config, LoveConfig):
@@ -531,6 +536,8 @@ def run_love(
             compatibility_mode=love_compatibility_mode(config),
         ),
     )
+    if config.ring_identity_profile == "ordered-ring-id-v1":
+        result = bind_ring_identities(result, rings, config.max_ring, config.repeats)
     return result if _defer_content_identity else seal_love_result(result)
 
 

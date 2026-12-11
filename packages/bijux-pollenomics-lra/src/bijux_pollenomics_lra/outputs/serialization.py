@@ -217,7 +217,35 @@ def _build_love_result(
     (destination / "result_contract.json").write_text(
         json.dumps(
             {
-                "schema_version": "1.0.0",
+                "schema_version": (
+                    "1.1.0"
+                    if result.manifest.parameters.get("ring_identity_profile")
+                    == "ordered-ring-id-v1"
+                    else "1.0.0"
+                ),
+                **(
+                    {
+                        "ring_identity_profile": "ordered-ring-id-v1",
+                        "ring_geometry_artifact": "aux_ring_geometry.csv",
+                        "ring_identity_scope": "ordered-input-geometry",
+                        "ring_indexed_samples": {
+                            name: {
+                                "axis": 1,
+                                "geometry_rows": "within_max_ring in order",
+                            }
+                            for name in ("cover", "raw_cover", "pollen_percentages")
+                            if name in result.samples
+                        },
+                        **(
+                            {"optimizer_diagnostics_axis": "aux_optimizer_axis.csv"}
+                            if result.method == "optimized"
+                            else {}
+                        ),
+                    }
+                    if result.manifest.parameters.get("ring_identity_profile")
+                    == "ordered-ring-id-v1"
+                    else {}
+                ),
                 "result_type": "love",
                 "computation_content_identity": (
                     {

@@ -29,6 +29,7 @@ SERIES_COORDINATE_SEED_CAPABILITY = "lra.series.coordinate-seed.rational-sha256-
 SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
 UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY = "lra.love.optimized.unrounded-output-v1"
 JOINT_PPE_CAPABILITY = "lra.paired.caller-shared-ppe-repeat-v1"
+RING_IDENTITY_CAPABILITY = "lra.love.ordered-ring-id-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
 UNROUNDED_REVEALS_PROFILE = "unrounded-reveals-analytical-v1"
@@ -44,6 +45,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY,
         JOINT_PPE_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
+        RING_IDENTITY_CAPABILITY,
         UNROUNDED_REVEALS_CAPABILITY,
     )
 )
@@ -211,6 +213,40 @@ def _require_optional_capability(
             )
         except (AttributeError, TypeError, ValueError):
             complete = False
+    elif capability == RING_IDENTITY_CAPABILITY:
+        config_types = (
+            getattr(api, "LoveConfig", None),
+            getattr(api, "RegionalDrawLoveConfig", None),
+        )
+        complete = all(
+            isinstance(config_type, type)
+            and is_dataclass(config_type)
+            and "ring_identity_profile" in {field.name for field in fields(config_type)}
+            for config_type in config_types
+        ) and all(
+            callable(getattr(api, name, None))
+            for name in ("run_love", "run_love_from_regional_draws")
+        )
+        if complete:
+            try:
+                selected = api.LoveConfig(
+                    "analytical",
+                    "lake",
+                    300,
+                    12.9,
+                    1,
+                    ring_identity_profile="ordered-ring-id-v1",
+                )
+                draw_selected = api.RegionalDrawLoveConfig(
+                    12.9, 1, ring_identity_profile="ordered-ring-id-v1"
+                )
+                complete = all(
+                    config.as_dict().get("ring_identity_profile")
+                    == "ordered-ring-id-v1"
+                    for config in (selected, draw_selected)
+                )
+            except Exception:
+                complete = False
     elif capability == SHARED_LOCAL_DRAW_CAPABILITY:
         config_types = (
             getattr(api, "LoveConfig", None),

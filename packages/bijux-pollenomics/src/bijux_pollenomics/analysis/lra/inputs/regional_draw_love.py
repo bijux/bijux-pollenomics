@@ -161,6 +161,9 @@ REGIONAL_DRAW_LOVE_REQUEST_SCHEMA = {
                             "analytical_cover_policy": {
                                 "enum": ["clip-and-renormalize", "source-raw"]
                             },
+                            "ring_identity_profile": {
+                                "enum": ["legacy-radius-v1", "ordered-ring-id-v1"]
+                            },
                             "local_draw_profile": {
                                 "enum": ["source-per-ring-v1", "shared-local-repeat-v1"]
                             },

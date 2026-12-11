@@ -8,6 +8,7 @@ from typing import Any
 
 from ..engine.discovery import (
     MULTISITE_DRAW_LOVE_CAPABILITY,
+    RING_IDENTITY_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
     EngineBinding,
     load_engine,
@@ -63,6 +64,9 @@ def _reconstruct(
     )
     supplied = payload["configuration"]["love"]
     profile = supplied.get("local_draw_profile")
+    ring_profile = supplied.get("ring_identity_profile")
+    if ring_profile == "ordered-ring-id-v1":
+        require_binding_capability(binding, RING_IDENTITY_CAPABILITY)
     if profile == "shared-local-repeat-v1":
         require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     try:
@@ -76,6 +80,11 @@ def _reconstruct(
             ppe_error=supplied["ppe_error"],
             analytical_cover_policy=supplied.get(
                 "analytical_cover_policy", "clip-and-renormalize"
+            ),
+            **(
+                {"ring_identity_profile": ring_profile}
+                if ring_profile == "ordered-ring-id-v1"
+                else {}
             ),
             **(
                 {"local_draw_profile": profile}
@@ -113,6 +122,11 @@ def validate_regional_draw_love_inputs(
         == "shared-local-repeat-v1"
     ):
         require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
+    if (
+        request.payload()["configuration"]["love"].get("ring_identity_profile")
+        == "ordered-ring-id-v1"
+    ):
+        require_binding_capability(binding, RING_IDENTITY_CAPABILITY)
     return request
 
 
