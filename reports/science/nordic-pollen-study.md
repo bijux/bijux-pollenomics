@@ -28,6 +28,11 @@ collection-unit date. Our [Bökesjön basin review](../../docs/report/source-rel
 found a 1984 mapped lake and two modern area measurements, neither bound to
 the fossil core and sample ages.
 
+A separate [Dags Mosse chronology comparison](pollen-reconstruction/dags-mosse-chronology/README.md)
+keeps three published 1982 laboratory assays distinct from the 2026 retained
+Neotoma controls. One raw-age/error pair coincides, but laboratory IDs are
+missing and depth references differ; no specimen match or depth offset follows.
+
 We refused a Gilltjärnen basin transfer because
 [LandClim II row 994](../../docs/report/source-relations/rootsi-landclim-overlap/README.md)
 gives a 169 m radius and 101 samples at 15.083333° E, while the 101-sample
