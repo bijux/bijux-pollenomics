@@ -2,9 +2,10 @@
 
 import argparse
 from collections.abc import Iterable
+from fractions import Fraction
 import hashlib
 import json
-from math import fsum, isfinite
+from math import isfinite
 from pathlib import Path
 import sys
 from typing import Any, TypedDict
@@ -30,21 +31,47 @@ def summarize(rows: Iterable[tuple[float, float, float]]) -> Shares:
     ):
         raise ValueError("Invalid area or nested modeled cover")
     positive = [(w, ol, al) for w, ol, al in data if ol > 0]
-    area = fsum(w for w, _, _ in positive)
+
+    def ratio(value: float) -> Fraction:
+        try:
+            return Fraction(value)
+        except TypeError:
+            numerator, denominator = value.as_integer_ratio()
+            return Fraction(numerator, denominator)
+
+    exact = [(ratio(w), ratio(ol), ratio(al)) for w, ol, al in positive]
+
+    def percentage(value: Fraction) -> float:
+        result = float(100 * value)
+        if value > 0 and result == 0:
+            raise ValueError("Positive modeled percentage is not representable")
+        return result
+
+    weighted_open = sum((w * ol for w, ol, _ in exact), Fraction(0))
+    weighted_cereal = sum((w * al for w, _, al in exact), Fraction(0))
+    weighted_cell_ratios = sum((w * al / ol for w, ol, al in exact), Fraction(0))
+    exact_area = sum((w for w, _, _ in exact), Fraction(0))
+    exact_zero_area = sum((ratio(w) for w, ol, _ in data if ol == 0), Fraction(0))
+
+    def represented_area(value: Fraction) -> float:
+        try:
+            result = float(value)
+        except OverflowError as exc:
+            raise ValueError("Total modeled area is not representable") from exc
+        if value > 0 and result == 0:
+            raise ValueError("Total modeled area is not representable")
+        return result
+
+    area = represented_area(exact_area)
+    zero_area = represented_area(exact_zero_area)
     return {
         "positive_denominator_area_km2": area,
-        "zero_denominator_area_km2": fsum(w for w, ol, _ in data if ol == 0),
+        "zero_denominator_area_km2": zero_area,
         "ratio_of_weighted_covers_percent": (
-            100
-            * fsum(w * al for w, _, al in positive)
-            / fsum(w * ol for w, ol, _ in positive)
-            if positive
-            else None
+            percentage(weighted_cereal / weighted_open) if positive else None
         ),
         "weighted_mean_cell_ratio_percent": (
-            100 * fsum(w * al / ol for w, ol, al in positive) / area
-            if positive
-            else None
+            percentage(weighted_cell_ratios / exact_area) if positive else None
         ),
     }
 
