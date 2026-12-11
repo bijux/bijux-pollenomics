@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1120](https://github.com/bijux/bijux-pollenomics/pull/1120) — LandClim support-change residuals
+
+Preserve represented-input changes through support decomposition and regenerate its governed table. The correction concerns numerical precision, not ecological significance.
+
 ### [#1119](https://github.com/bijux/bijux-pollenomics/pull/1119) — LandClim directional change residuals
 
 Preserve represented-input directional change residuals through cancellation and refuse nonzero results that cannot be represented. Source and area uncertainty remain outside this numerical correction.
