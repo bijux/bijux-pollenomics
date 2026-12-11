@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -18,6 +19,80 @@ from bijux_pollenomics_lra.reconstruction.likelihood.homogeneous_likelihood impo
     homogeneous_cover_to_mixture,
     homogeneous_vertices,
 )
+
+
+def test_strict_tolerance_does_not_accept_a_rounded_zero_gap() -> None:
+    observed = [0.5001, 0.4999]
+    local, regional = [1e-12, 1e-12], [1.0, 1.0]
+    fit = fit_homogeneous_likelihood(
+        observed,
+        local,
+        regional,
+        gap_tolerance=1e-20,
+        max_steps=0,
+        max_condition_number=1e15,
+    )
+    vertices, _ = homogeneous_vertices(local, regional)
+    q = [Fraction(value) for value in observed]
+    m = [Fraction(float(value)) for value in fit.mixture]
+    y = [[Fraction(float(value)) for value in row] for row in vertices]
+    pollen = [
+        sum((value * weight for value, weight in zip(row, m, strict=True)), Fraction())
+        for row in y
+    ]
+    gradient = [
+        -sum((y[i][j] * q[i] / pollen[i] for i in range(2)), Fraction())
+        for j in range(2)
+    ]
+    expected = sum((m[j] * (gradient[j] - min(gradient)) for j in range(2)), Fraction())
+    assert expected > Fraction(1, 10**20)
+    assert Fraction(fit.optimality_gap) >= expected
+    assert not fit.converged and fit.stop_reason == "step_limit"
+    with pytest.raises(
+        ValidationError, match="descent direction is numerically unresolved"
+    ):
+        fit_homogeneous_likelihood(
+            observed,
+            local,
+            regional,
+            gap_tolerance=1e-20,
+            max_steps=1,
+            max_condition_number=1e15,
+        )
+
+
+def test_strict_tolerance_exact_fit_and_axis_budget() -> None:
+    exact = fit_homogeneous_likelihood(
+        [1, 1], [1, 1], [0, 0], gap_tolerance=1e-20, max_steps=0
+    )
+    assert exact.converged and exact.optimality_gap == 0
+    with pytest.raises(ValidationError, match="exact axis budget"):
+        fit_homogeneous_likelihood(
+            [1] * 9, [1] * 9, [0] * 9, gap_tolerance=1e-20, max_steps=0
+        )
+
+
+def test_strict_gap_refuses_inexact_closure_and_exhausted_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.likelihood import (
+        homogeneous_likelihood as owner,
+    )
+
+    with pytest.raises(ValidationError, match="exact represented simplex closure"):
+        fit_homogeneous_likelihood(
+            [0.1, 0.9], [1, 1], [0, 0], gap_tolerance=1e-20, max_steps=0
+        )
+    monkeypatch.setattr(owner, "MAX_EXACT_GAP_BITS", 1)
+    with pytest.raises(ValidationError, match="exact arithmetic budget"):
+        fit_homogeneous_likelihood(
+            [0.5001, 0.4999],
+            [1e-12, 1e-12],
+            [1, 1],
+            gap_tolerance=1e-20,
+            max_steps=0,
+            max_condition_number=1e15,
+        )
 
 
 def test_pure_taxon_columns_match_independent_forward_and_recover_cover() -> None:
