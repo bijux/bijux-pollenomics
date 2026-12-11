@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1138](https://github.com/bijux/bijux-pollenomics/pull/1138) — REVEALS output rounding witnesses
+
+Check retained Bökesjön REVEALS values against represented-input normalization and document a synthetic rounding boundary while preserving source-compatible replay.
+
 ### [#1137](https://github.com/bijux/bijux-pollenomics/pull/1137) — joint chronology path evaluation
 
 Evaluate declared propagation paths under shared finite chronology assignments, retaining refusals and scenario identity. The result is conditional and does not establish an observed route.
