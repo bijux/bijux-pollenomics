@@ -43,6 +43,20 @@ southern boundaries are included and northern boundaries excluded, except
 70°N is included in the last band. Boundaries were fixed before examining
 the curves.
 
+The source inventory contains 10,500 published grid-window records. Applying
+the existing Nordic bounding box, 55–70°N study extent and strict unique
+country-center containment against the receipt-bound Natural Earth 5.1.1
+boundaries to the published coordinates recovers the 650 selected grid-windows: 26 centers
+in all 25 source windows. The source also contains 150 records for six grid
+IDs without usable published coordinates; their country membership cannot be
+determined from these records. Other records are retained as outside the
+bounding box or study latitude, assigned to another country, or unassigned
+under the boundary rule. This check does not infer the location of missing
+coordinates or turn whole source cells into Swedish land-area intersections.
+The study workflow writes `source-cohort.json` with the source-keyed selection
+or exclusion reason, country when assigned, and coordinate-refusal reason for
+each published row; selected rows retain their separate quality dispositions.
+
 The 26 source centres range from 55.5 to 68.5°N. Their one-degree cells are
 selected by Swedish centre containment, following the existing source
 projection. Full cells can cross borders and include water. Weights are their

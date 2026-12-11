@@ -20,7 +20,13 @@ from .aggregation import BAND_COUNTS, band_index, cell_area_km2
 from .classification import CLOSURE_TOLERANCE_PP, METRIC_KEYS, classify_means
 from .indicators.analysis import derive_rows
 from .indicators.inputs import BASE_CSV, BASE_SHA256, BaseRow, read_base_rows
-from .inputs import SOURCE, CellWindow, _finite_coordinate, load_cells
+from .inputs import (
+    BOUNDARY_AUTHORITY_PATHS,
+    SOURCE,
+    CellWindow,
+    _finite_coordinate,
+    load_cells,
+)
 from .source_correspondence import (
     PREDECESSOR_RECEIPT,
     SOURCE_MODULES,
@@ -48,6 +54,7 @@ PUBLISHED_SOURCE_PATHS = (
     "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
     "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
     PREDECESSOR_RECEIPT,
+    *BOUNDARY_AUTHORITY_PATHS,
 )
 COUNTRY_BOUNDARY = "data/boundaries/normalized/nordic_country_boundaries.geojson"
 COUNTRY_DECISIONS = "data/boundaries/review/country-decisions/landclim.json"
@@ -62,6 +69,7 @@ CALCULATION_MODULES = (
     "bijux_pollenomics_dev.landscape_history.landclim.aggregation",
     "bijux_pollenomics_dev.landscape_history.landclim.classification",
     "bijux_pollenomics_dev.landscape_history.landclim.inputs",
+    "bijux_pollenomics_dev.landscape_history.landclim.source_cohort",
     "bijux_pollenomics_dev.landscape_history.landclim.source_correspondence",
     *(module.__name__ for module in SOURCE_MODULES),
     "bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis",
