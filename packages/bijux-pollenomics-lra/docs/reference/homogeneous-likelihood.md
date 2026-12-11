@@ -30,6 +30,13 @@ objective and the declared gap tolerance. Result arrays are owned and read-only.
 For gradient `g`, `g @ lambda - min(g)` bounds remaining objective
 suboptimality in exact arithmetic. `converged` checks its floating-point value;
 it is not an interval-arithmetic certificate or a vegetation-error bound.
+When the requested tolerance is below eight binary64 epsilons and the computed
+gap is near that threshold, the solver instead checks the represented vertices,
+weights and mixture as exact rationals. This check requires exact simplex
+closure, at most eight taxa and a bounded rational arithmetic budget. It rounds
+the represented-input gap outward; unsupported cases and unresolved descent
+directions refuse. The check does not certify the preceding vertex construction,
+source assumptions or the exact ecological model.
 The returned candidate remains inspectable after budget exhaustion. Callers
 must check `converged` before accepting numerical completion. Invalid aggregate
 mass, underflow, nonfinite diagnostics and unstable composition conversion

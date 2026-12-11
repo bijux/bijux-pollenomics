@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+import math
 
 import numpy as np
 import pandas as pd
@@ -20,6 +21,9 @@ from bijux_pollenomics_lra.models.validation import (
 PROFILE = "homogeneous-fixed-input-likelihood-v1"
 CLOSURE_TOLERANCE = 1e-12
 MAX_EXACT_MIXTURE_AXES = 4096
+MAX_EXACT_GAP_AXES = 8
+MAX_EXACT_GAP_BITS = 8192
+GAP_PRECISION_GUARD = 8 * np.finfo(float).eps
 DEFAULT_MAX_MATRIX_BYTES = 64 * 1024 * 1024
 
 
@@ -77,6 +81,69 @@ def _composition(values: object, name: str) -> np.ndarray:
     if abs(_mass(result, name) - 1.0) > CLOSURE_TOLERANCE:
         raise ValidationError(f"{name} must sum to one within absolute 1e-12")
     return result
+
+
+def _represented_simplex_gap(
+    vertices: np.ndarray, observed: np.ndarray, mixture: np.ndarray
+) -> float:
+    """Enclose the exact gap for a small, exactly closed binary64 simplex."""
+    if len(mixture) > MAX_EXACT_GAP_AXES:
+        raise ValidationError(
+            "Strict likelihood gap exceeds exact axis budget",
+            reason_code="likelihood_gap_precision_unresolved",
+        )
+    q = [Fraction.from_float(float(value)) for value in observed]
+    m = [Fraction.from_float(float(value)) for value in mixture]
+    y = [[Fraction.from_float(float(value)) for value in row] for row in vertices]
+    if (
+        sum(q, Fraction(0)) != 1
+        or sum(m, Fraction(0)) != 1
+        or any(sum((row[j] for row in y), Fraction(0)) != 1 for j in range(len(m)))
+    ):
+        raise ValidationError(
+            "Strict likelihood gap requires exact represented simplex closure",
+            reason_code="likelihood_gap_precision_unresolved",
+        )
+    pollen = [
+        sum((value * weight for value, weight in zip(row, m, strict=True)), Fraction(0))
+        for row in y
+    ]
+    if any(weight and value <= 0 for weight, value in zip(q, pollen, strict=True)):
+        raise ValidationError(
+            "Strict likelihood gap has invalid positive support",
+            reason_code="likelihood_gap_precision_unresolved",
+        )
+    gradient = []
+    for j in range(len(m)):
+        value = Fraction(0)
+        for i in range(len(q)):
+            if q[i]:
+                value -= y[i][j] * q[i] / pollen[i]
+                if (
+                    max(value.numerator.bit_length(), value.denominator.bit_length())
+                    > MAX_EXACT_GAP_BITS
+                ):
+                    raise ValidationError(
+                        "Strict likelihood gap exceeds exact arithmetic budget",
+                        reason_code="likelihood_gap_precision_unresolved",
+                    )
+        gradient.append(value)
+    minimum = min(gradient)
+    gap = Fraction(0)
+    for weight, value in zip(m, gradient, strict=True):
+        gap += weight * (value - minimum)
+        if (
+            max(gap.numerator.bit_length(), gap.denominator.bit_length())
+            > MAX_EXACT_GAP_BITS
+        ):
+            raise ValidationError(
+                "Strict likelihood gap exceeds exact arithmetic budget",
+                reason_code="likelihood_gap_precision_unresolved",
+            )
+    rounded = float(gap)
+    if Fraction.from_float(rounded) < gap:
+        rounded = math.nextafter(rounded, math.inf)
+    return rounded
 
 
 def homogeneous_vertices(
@@ -302,6 +369,13 @@ def fit_homogeneous_likelihood(
         current_gap = float(g @ mixture - g.min())
         if not np.isfinite(current_gap) or current_gap < -CLOSURE_TOLERANCE:
             raise ValidationError("Invalid homogeneous likelihood optimality gap")
+        if tolerance < GAP_PRECISION_GUARD and current_gap <= GAP_PRECISION_GUARD:
+            current_gap = _represented_simplex_gap(y, q, mixture)
+            if current_gap > tolerance:
+                raise ValidationError(
+                    "Strict likelihood descent direction is numerically unresolved",
+                    reason_code="likelihood_gap_precision_unresolved",
+                )
         if current_gap <= tolerance:
             stop = "gap_tolerance"
             break
@@ -370,6 +444,8 @@ def fit_homogeneous_likelihood(
     if not np.isfinite(raw_gap) or raw_gap < -CLOSURE_TOLERANCE or not np.isfinite(nll):
         raise ValidationError("Invalid final homogeneous likelihood diagnostics")
     gap = max(0.0, raw_gap)
+    if tolerance < GAP_PRECISION_GUARD and gap <= GAP_PRECISION_GUARD:
+        gap = _represented_simplex_gap(y, q, mixture)
     converged = gap <= tolerance
     if converged:
         stop = "gap_tolerance"
