@@ -23,6 +23,9 @@ def test_workflow_preserves_deterministic_source_bound_outputs(
         SOURCE,
         WINDOWS,
     )
+    from bijux_pollenomics_dev.landscape_history.landclim.source_cohort import (
+        SourceCohortDisposition,
+    )
     from bijux_pollenomics_dev.landscape_history.landclim.workflow import (
         STUDY_SOURCE_PATHS,
         run,
@@ -31,7 +34,14 @@ def test_workflow_preserves_deterministic_source_bound_outputs(
     # This fixture tests aggregation with invented rows, not published provenance.
     monkeypatch.setattr(
         "bijux_pollenomics_dev.landscape_history.landclim.workflow.reconcile_published_cells",
-        lambda _root, _cells: None,
+        lambda _root, _cells: (
+            SourceCohortDisposition(
+                "unknown",
+                "0-100 BP",
+                "coordinate_refused",
+                coordinate_refusal_reason="published_coordinates_missing",
+            ),
+        ),
     )
 
     monkeypatch.setattr(
@@ -108,8 +118,25 @@ def test_workflow_preserves_deterministic_source_bound_outputs(
             "calculation_source_pins"
         ]
     )
+    cohort = json.loads((out / "source-cohort.json").read_text())
+    assert (
+        cohort["records"][0]["coordinate_refusal_reason"]
+        == "published_coordinates_missing"
+    )
+    assert cohort["records"][0]["country"] is None
     summary = json.loads((out / "summary.json").read_text())
     pins = {item["path"]: item["sha256"] for item in summary["calculation_source_pins"]}
+    assert any(path.endswith("/landclim/source_cohort.py") for path in pins)
+    assert any(path.endswith("/collection/spatial/__init__.py") for path in pins)
+    assert any(
+        item["path"] == "data/boundaries/raw/sweden.geojson"
+        for item in summary["input_pins"]
+    )
+    products = {item["path"]: item["sha256"] for item in summary["products"]}
+    assert (
+        products["source-cohort.json"]
+        == hashlib.sha256((out / "source-cohort.json").read_bytes()).hexdigest()
+    )
     for module in (contracts, metric_families):
         assert module.__file__ is not None
         module_path = Path(module.__file__)

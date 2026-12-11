@@ -36,6 +36,7 @@ CALCULATION_FILES = (
     "classification.py",
     "inputs.py",
     "source_correspondence.py",
+    "source_cohort.py",
     "aggregation.py",
     "peak_openness.py",
     "workflow.py",
@@ -63,10 +64,16 @@ def _source_pins() -> list[dict[str, Any]]:
         location = module.__file__
         if location is None:
             raise ValueError("Calculation dependency has no source-file identity")
+        relative = module.__name__.replace(".", "/")
+        label = (
+            f"{relative}/__init__.py"
+            if Path(location).name == "__init__.py"
+            else f"{relative}.py"
+        )
         dependencies.append(
             _pin(
                 Path(location),
-                f"packages/bijux-pollenomics/src/{module.__name__.replace('.', '/')}.py",
+                f"packages/bijux-pollenomics/src/{label}",
             )
         )
     return own + dependencies
@@ -183,7 +190,7 @@ def run(repository: Path, output: Path) -> Path:
     pins = [_pin(repository / name, name) for name in STUDY_SOURCE_PATHS]
     source_pins = _source_pins()
     cells = load_cells(repository)
-    reconcile_published_cells(repository, cells)
+    source_cohort = reconcile_published_cells(repository, cells)
     rows = aggregate(cells)
     peaks = summarize_peaks(cells, source_tokens(repository, cells))
     for peak in peaks:
@@ -203,6 +210,15 @@ def run(repository: Path, output: Path) -> Path:
     protocol = _protocol()
     output.mkdir(parents=True)
     _write_json(output / "protocol.json", protocol)
+    _write_json(
+        output / "source-cohort.json",
+        {
+            "schema_version": "landclim-source-cohort-dispositions.v1",
+            "source": "10.1594/PANGAEA.937075",
+            "scope": "Center-selection dispositions; coordinate refusals do not imply a country.",
+            "records": [asdict(item) for item in source_cohort],
+        },
+    )
     _write_json(
         output / "trajectories.json",
         {
@@ -278,6 +294,7 @@ def run(repository: Path, output: Path) -> Path:
             _pin(output / name, name)
             for name in (
                 "protocol.json",
+                "source-cohort.json",
                 "trajectories.json",
                 "trajectories.csv",
                 "cells.csv",

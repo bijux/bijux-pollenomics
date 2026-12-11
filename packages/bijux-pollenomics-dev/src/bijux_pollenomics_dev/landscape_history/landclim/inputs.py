@@ -18,6 +18,13 @@ from bijux_pollenomics.reporting.modeled_context.metric_families import (
 from .classification import classify_means
 
 SOURCE = "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+BOUNDARY_AUTHORITY_PATHS = (
+    "data/boundaries/raw/source_manifest.json",
+    "data/boundaries/raw/sweden.geojson",
+    "data/boundaries/raw/norway.geojson",
+    "data/boundaries/raw/finland.geojson",
+    "data/boundaries/raw/denmark.geojson",
+)
 SOURCE_PATHS = (
     SOURCE,
     "data/landclim/raw/landclim_sources.json",
@@ -25,7 +32,7 @@ SOURCE_PATHS = (
     "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
     "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
     "data/boundaries/normalized/nordic_country_boundaries.geojson",
-    "data/boundaries/raw/source_manifest.json",
+    *BOUNDARY_AUTHORITY_PATHS,
 )
 WINDOWS = tuple(
     (younger, older) for _, younger, older in PANGAEA_WINDOWS_PRESENT_TO_OLDEST

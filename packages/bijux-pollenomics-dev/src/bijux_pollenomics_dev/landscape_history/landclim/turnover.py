@@ -89,11 +89,23 @@ def calculation_pins(repository: Path) -> dict[str, str]:
     """Bind selected executed source bytes to the requested checkout."""
     from bijux_pollenomics.reporting.modeled_context import contracts, metric_families
 
-    from . import aggregation, classification, inputs, source_correspondence
+    from . import (
+        aggregation,
+        classification,
+        inputs,
+        source_cohort,
+        source_correspondence,
+    )
 
     prefix = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim"
     sources = {f"{prefix}/turnover.py": Path(__file__)}
-    for module in (aggregation, classification, inputs, source_correspondence):
+    for module in (
+        aggregation,
+        classification,
+        inputs,
+        source_cohort,
+        source_correspondence,
+    ):
         if module.__file__ is None:
             raise ValueError("Runtime source has no file identity")
         sources[f"{prefix}/{module.__name__.rsplit('.', 1)[-1]}.py"] = Path(
@@ -102,9 +114,13 @@ def calculation_pins(repository: Path) -> dict[str, str]:
     for module in (contracts, metric_families, *source_correspondence.SOURCE_MODULES):
         if module.__file__ is None:
             raise ValueError("Runtime source has no file identity")
-        sources[
-            f"packages/bijux-pollenomics/src/{module.__name__.replace('.', '/')}.py"
-        ] = Path(module.__file__)
+        relative = module.__name__.replace(".", "/")
+        label = (
+            f"{relative}/__init__.py"
+            if Path(module.__file__).name == "__init__.py"
+            else f"{relative}.py"
+        )
+        sources[f"packages/bijux-pollenomics/src/{label}"] = Path(module.__file__)
     result = {}
     for name, runtime in sources.items():
         digest = hashlib.sha256(runtime.read_bytes()).hexdigest()
