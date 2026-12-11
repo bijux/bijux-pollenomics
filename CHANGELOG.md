@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1105](https://github.com/bijux/bijux-pollenomics/pull/1105) — subnormal LOVE summary spread
+
+Preserve representable standard deviations for conditioned LOVE draws whose intermediate variance is subnormal, using scaled differences without changing normal or missing-value handling.
+
 ### [#1104](https://github.com/bijux/bijux-pollenomics/pull/1104) — HYDE model-calendar dates
 
 Decode the retained whole-day 365-day model axis while preserving its raw offsets and declaration. Historical calendar correspondence and source rights remain unresolved.
