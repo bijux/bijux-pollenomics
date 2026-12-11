@@ -6,6 +6,7 @@ from typing import Any
 
 from ..engine.discovery import (
     JOINT_PPE_CAPABILITY,
+    RING_IDENTITY_CAPABILITY,
     SERIES_COORDINATE_SEED_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
     UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY,
@@ -23,6 +24,8 @@ def _configuration(
     operation = payload["operation"]
     if supplied.get("love", {}).get("optimized_output_policy") == "unrounded-v1":
         require_binding_capability(binding, UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY)
+    if supplied.get("love", {}).get("ring_identity_profile") == "ordered-ring-id-v1":
+        require_binding_capability(binding, RING_IDENTITY_CAPABILITY)
     if supplied.get("series_seed_profile") == "coordinate-rational-sha256-v1":
         require_binding_capability(binding, SERIES_COORDINATE_SEED_CAPABILITY)
     if "joint_ppe_draws" in supplied:

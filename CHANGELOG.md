@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1092](https://github.com/bijux/bijux-pollenomics/pull/1092) — LOVE reconstruction ring identities
+
+Offer an opt-in profile that retains distinct ring IDs and geometry through LOVE summaries, diagnostics, covariance and host publication, while preserving the existing radius-based profile.
+
 ### [#1091](https://github.com/bijux/bijux-pollenomics/pull/1091) — REVEALS sample coordinate identity
 
 Refuse distinct sample coordinates that collapse to the same binary64 label and integer coordinates that lose identity before standalone REVEALS output. This protects numeric labels without establishing their scientific meaning.

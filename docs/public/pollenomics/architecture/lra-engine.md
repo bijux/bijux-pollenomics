@@ -144,6 +144,17 @@ with regional REVEALS and does not establish a joint uncertainty law, source
 accuracy or scientific validation. The host requires an engine advertising the
 shared-local-draw capability when the profile is selected.
 
+LOVE can opt into `ring_identity_profile="ordered-ring-id-v1"`. This labels
+result axes `ring_1`, `ring_2`, and so on in admitted input order and stores
+all inner, outer and display-mean radii in metres in a ring geometry table.
+Samples use the order of within_max_ring geometry rows; optimized kernel rows include
+all input rings and optimizer diagnostics have a repeat/ring axis table. IDs
+identify positions within this geometry, not universal identities across
+reordered or changed inputs. The host checks the geometry and result axes when
+reopening an opt-in product. Default source-compatible results retain their
+historical mean-radius indices and schema. The labels do not validate the
+physical suitability of the ring geometry.
+
 The request records sample/site identities separately from exact numeric pairing
 coordinates. All source age intervals remain typed BP support. An explicit
 `declared_bin_stationarity` decision identifies common time bins containing the

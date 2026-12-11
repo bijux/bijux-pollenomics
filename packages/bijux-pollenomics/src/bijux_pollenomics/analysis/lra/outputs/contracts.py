@@ -6,7 +6,7 @@ import csv
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 
 def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
@@ -150,22 +150,153 @@ def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> 
 
 
 def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
+    identified = (
+        payload["configuration"]["love"].get("ring_identity_profile")
+        == "ordered-ring-id-v1"
+    )
+    rings = payload["rings"]
+    maximum = payload["configuration"]["love"]["max_ring"]
+    expected = (
+        [f"ring_{i + 1}" for i in range(maximum)]
+        if identified
+        else [ring["mean_m"] for ring in rings[:maximum]]
+    )
+    axis_header = "ring_id" if identified else "index"
+    if identified:
+        geometry_header, geometry_rows = _table(root / "aux_ring_geometry.csv")
+        if geometry_header != [
+            "ring_id",
+            "inner_m",
+            "outer_m",
+            "mean_m",
+            "within_max_ring",
+        ] or len(geometry_rows) != len(rings):
+            raise ValueError("Saved LOVE ring geometry differs from request")
+        for i, (row, ring) in enumerate(zip(geometry_rows, rings, strict=True)):
+            if (
+                row[0] != f"ring_{i + 1}"
+                or [_number(value) for value in row[1:4]]
+                != [ring["inner_m"], ring["outer_m"], ring["mean_m"]]
+                or row[4] != str(i < maximum)
+            ):
+                raise ValueError("Saved LOVE ring geometry differs from request")
+    if identified:
+        all_ids = [f"ring_{i + 1}" for i in range(len(rings))]
+        full_axis = {"aux_K.csv", "aux_terrestrial_fraction.csv"}
+        evaluated_axis = {
+            "aux_Kreg.csv",
+            "aux_Kloc.csv",
+            "aux_valid_ring.csv",
+            "aux_raw_outlier_draw_accounting.csv",
+            "aux_raw_mean_cell_status.csv",
+            "aux_raw_cover_mean.csv",
+            "aux_raw_cover_q10.csv",
+            "aux_raw_cover_q90.csv",
+            "aux_raw_cover_sd.csv",
+            "outliers.csv",
+            "outliers_quantiles.csv",
+            "objective_values.csv",
+        }
+        for path in root.glob("*.csv"):
+            if path.name in full_axis | evaluated_axis:
+                header, rows = _table(path)
+                wanted = all_ids if path.name in full_axis else expected
+                if (
+                    not header
+                    or header[0] != "ring_id"
+                    or [row[0] for row in rows] != wanted
+                ):
+                    raise ValueError(
+                        "Saved LOVE auxiliary ring axis differs from request"
+                    )
+        status_path = root / "aux_cover_draw_status.csv"
+        if status_path.exists():
+            status_header, _ = _table(status_path)
+            if status_header != ["draw", *expected]:
+                raise ValueError(
+                    "Saved LOVE draw status ring axis differs from request"
+                )
+    if identified:
+        accounting = root / "aux_cover_draw_accounting.csv"
+        if accounting.exists():
+            header, rows = _table(accounting)
+            if (
+                len(header) < 2
+                or header[1] != "ring"
+                or [row[1] for row in rows] != expected
+            ):
+                raise ValueError(
+                    "Saved LOVE draw accounting ring axis differs from request"
+                )
+        covariance = root / "aux_cover_draw_covariance.csv"
+        if covariance.exists():
+            header, rows = _table(covariance)
+            expected_pairs = [
+                (ring, left, right)
+                for ring in expected
+                for left in payload["taxa"]
+                for right in payload["taxa"]
+            ]
+            if (
+                header[1:4] != ["ring", "taxon_i", "taxon_j"]
+                or [tuple(row[1:4]) for row in rows] != expected_pairs
+            ):
+                raise ValueError("Saved LOVE covariance axes differ from request")
+        if payload["configuration"]["love"].get("method", "analytical") == "optimized":
+            if not (root / "aux_optimizer_axis.csv").is_file():
+                raise ValueError("Saved LOVE optimizer diagnostic axis is missing")
+            fraction_header, fraction_rows = _table(
+                root / "aux_terrestrial_fraction.csv"
+            )
+            if (
+                fraction_header != ["ring_id", "value"]
+                or [row[0] for row in fraction_rows] != all_ids
+            ):
+                raise ValueError(
+                    "Saved LOVE terrestrial fraction axes differ from request"
+                )
+            fractions = [cast(float, _number(row[1])) for row in fraction_rows]
+            attempted = [
+                name
+                for i, name in enumerate(expected)
+                if any(value > 0 for value in fractions[: i + 1])
+            ]
+            repeats = payload["configuration"]["love"].get("repeats", 100)
+            expected_diagnostics = [
+                (str(i), str(repeat + 1), name)
+                for i, (repeat, name) in enumerate(
+                    (repeat, name) for repeat in range(repeats) for name in attempted
+                )
+            ]
+            axis_header_actual, axis_rows = _table(root / "aux_optimizer_axis.csv")
+            if (
+                axis_header_actual != ["index", "repeat", "ring_id"]
+                or [tuple(row) for row in axis_rows] != expected_diagnostics
+            ):
+                raise ValueError(
+                    "Saved LOVE optimizer diagnostic axis differs from request"
+                )
+            diagnostic_path = root / "optimizer_diagnostics.json"
+            diagnostics = _json(diagnostic_path) if diagnostic_path.exists() else []
+            if not isinstance(diagnostics, list) or len(diagnostics) != len(
+                expected_diagnostics
+            ):
+                raise ValueError(
+                    "Saved LOVE optimizer diagnostics differ from ring axis"
+                )
     header, rows = _table(root / "cover_mean.csv")
-    if header != ["index", *payload["taxa"]]:
+    if header != [axis_header, *payload["taxa"]]:
         raise ValueError("Local cover table differs from retained taxa")
-    coordinates = [_number(row[0]) for row in rows]
-    expected = [
-        ring["mean_m"]
-        for ring in payload["rings"][: payload["configuration"]["love"]["max_ring"]]
-    ]
+    coordinates = [row[0] if identified else _number(row[0]) for row in rows]
     if coordinates != expected:
         raise ValueError("Local cover table differs from declared ring support")
     for path in sorted(root.glob("*.csv")):
         header, rows = _table(path)
         if path.name.startswith(("cover_", "pollen_percentages_")):
             if (
-                header != ["index", *payload["taxa"]]
-                or [_number(row[0]) for row in rows] != expected
+                header != [axis_header, *payload["taxa"]]
+                or [row[0] if identified else _number(row[0]) for row in rows]
+                != expected
             ):
                 raise ValueError("Local statistic axes differ from request")
             for row in rows:
@@ -259,7 +390,14 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
             units["pollen_percentages"] = "percent"
         if (
             not isinstance(contract, dict)
-            or contract.get("schema_version") != "1.0.0"
+            or contract.get("schema_version")
+            != (
+                "1.1.0"
+                if kind == "love"
+                and payload["configuration"]["love"].get("ring_identity_profile")
+                == "ordered-ring-id-v1"
+                else "1.0.0"
+            )
             or contract.get("result_type") != kind
             or contract.get("primary_artifact") != primary
             or contract.get("units") != units
@@ -268,6 +406,31 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
         if kind == "reveals":
             _regional(root, payload, stage_coordinates)
         else:
+            if payload["configuration"]["love"].get(
+                "ring_identity_profile"
+            ) == "ordered-ring-id-v1" and (
+                contract.get("ring_identity_profile") != "ordered-ring-id-v1"
+                or contract.get("ring_geometry_artifact") != "aux_ring_geometry.csv"
+                or contract.get("ring_identity_scope") != "ordered-input-geometry"
+                or contract.get("ring_indexed_samples")
+                != {
+                    name: {"axis": 1, "geometry_rows": "within_max_ring in order"}
+                    for name in (
+                        ("cover", "pollen_percentages")
+                        if contract.get("method") == "optimized"
+                        else ("cover", "raw_cover")
+                    )
+                    if payload["configuration"]["love"].get("retain_samples", False)
+                }
+                or (
+                    contract.get("method") == "optimized"
+                    and contract.get("optimizer_diagnostics_axis")
+                    != "aux_optimizer_axis.csv"
+                )
+            ):
+                raise ValueError(
+                    "Saved LOVE ring identity contract differs from request"
+                )
             if contract.get("method") != payload["configuration"]["love"].get(
                 "method", "analytical"
             ):

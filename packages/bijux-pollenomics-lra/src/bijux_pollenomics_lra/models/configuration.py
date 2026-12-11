@@ -221,6 +221,7 @@ class LoveConfig:
     analytical_cover_policy: str = "clip-and-renormalize"
     local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
     optimized_output_policy: str = SOURCE_OPTIMIZED_OUTPUT
+    ring_identity_profile: str = "legacy-radius-v1"
 
     def __post_init__(self) -> None:
         """Validate the selected local reconstruction profile."""
@@ -233,6 +234,13 @@ class LoveConfig:
             and self.optimized_output_policy != SOURCE_OPTIMIZED_OUTPUT
         ):
             raise ValidationError("Unrounded optimized output requires optimized LOVE")
+        if type(
+            self.ring_identity_profile
+        ) is not str or self.ring_identity_profile not in {
+            "legacy-radius-v1",
+            "ordered-ring-id-v1",
+        }:
+            raise ValidationError("Unknown LOVE ring identity profile")
         if (
             method != LoveMethod.ANALYTICAL.value
             and self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE
@@ -344,6 +352,8 @@ class LoveConfig:
             settings["optimized_output_policy"] = self.optimized_output_policy
         if self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE:
             settings["local_draw_profile"] = self.local_draw_profile
+        if self.ring_identity_profile != "legacy-radius-v1":
+            settings["ring_identity_profile"] = self.ring_identity_profile
         return settings
 
 
@@ -360,6 +370,7 @@ class RegionalDrawLoveConfig:
     ppe_error: bool = True
     analytical_cover_policy: str = "clip-and-renormalize"
     local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE
+    ring_identity_profile: str = "legacy-radius-v1"
 
     method = LoveMethod.ANALYTICAL.value
     distance_weighting = DistanceWeighting.GPM_NEUTRAL.value
@@ -369,6 +380,13 @@ class RegionalDrawLoveConfig:
         """Validate analytical reconstruction from admitted regional draws."""
         _cover_policy(self.analytical_cover_policy)
         _local_draw_profile(self.local_draw_profile)
+        if type(
+            self.ring_identity_profile
+        ) is not str or self.ring_identity_profile not in {
+            "legacy-radius-v1",
+            "ordered-ring-id-v1",
+        }:
+            raise ValidationError("Unknown LOVE ring identity profile")
         local_diameter = finite_number(
             self.local_basin_diameter_m,
             "local_basin_diameter_m",
@@ -406,6 +424,8 @@ class RegionalDrawLoveConfig:
         }
         if self.local_draw_profile != SOURCE_LOCAL_DRAW_PROFILE:
             settings["local_draw_profile"] = self.local_draw_profile
+        if self.ring_identity_profile != "legacy-radius-v1":
+            settings["ring_identity_profile"] = self.ring_identity_profile
         return settings
 
 

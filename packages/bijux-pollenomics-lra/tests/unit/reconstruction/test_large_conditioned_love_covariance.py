@@ -79,7 +79,10 @@ def test_integer_operand_and_work_budgets_preserve_unresolved(
     assert (output.covariance_status == "numerically_unresolved").all()
 
 
-def test_actual_love_reports_large_conditioned_covariance(tmp_path: Path) -> None:
+@pytest.mark.parametrize("ring_profile", ["legacy-radius-v1", "ordered-ring-id-v1"])
+def test_actual_love_reports_large_conditioned_covariance(
+    tmp_path: Path, ring_profile: str
+) -> None:
     from bijux_pollenomics_lra.api import LoveConfig, run_love
     from bijux_pollenomics_lra.resources.examples import load_love_example
 
@@ -110,12 +113,16 @@ def test_actual_love_reports_large_conditioned_covariance(tmp_path: Path) -> Non
             stochastic=True,
             seed=42,
             retain_samples=True,
+            ring_identity_profile=ring_profile,
         ),
     )
     matrix = cast(pd.DataFrame, result.auxiliary["cover_draw_covariance"])
     assert (matrix.covariance_status == "estimated").sum() == 10 * 31 * 31
     ring = matrix[matrix.ring == "ring_8"].covariance.to_numpy().reshape(31, 31)
     assert ring[0, 1] == _reference(result.samples["cover"][:, 7, :], 0, 1)
+    if ring_profile == "ordered-ring-id-v1":
+        assert result.cover["mean"].index[7] == "ring_8"
+        assert result.auxiliary["ring_geometry"].index[7] == "ring_8"
     saved = result.write(tmp_path / "love")
     persisted = pd.read_csv(saved / "aux_cover_draw_covariance.csv", index_col=0)
     assert (persisted.covariance_status == "estimated").sum() == 10 * 31 * 31
