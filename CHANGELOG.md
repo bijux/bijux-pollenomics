@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1044](https://github.com/bijux/bijux-pollenomics/pull/1044) — multinomial pollen totals
+
+Preserve the validated multinomial trial count across binary64 summation boundaries and refuse counts that cannot be represented safely by the sampler or downstream consumers. The reproduced precision boundary is synthetic.
+
 ### [#1033](https://github.com/bijux/bijux-pollenomics/pull/1033) — draw-fed LOVE parameter correspondence
 
 Bind draw-fed LOVE to the nominal taxon, PPE and fall-speed profile declared by its verified multisite source. Legacy bundles remain readable but require qualified parameter identity for this calculation; the binding does not establish source accuracy or joint stochastic PPE.
