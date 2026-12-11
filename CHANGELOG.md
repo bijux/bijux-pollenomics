@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034) — analytical LOVE deposition admission
+
+Offer an opt-in numerical guard for evaluated analytical LOVE deposition factors and regional correction arithmetic. Physical qualification and complete radial accounting remain open.
+
 ### [#1150](https://github.com/bijux/bijux-pollenomics/pull/1150) — finite conditioned variance diagonal witness
 
 Check exact sample-variance diagonals against represented conditioned LOVE draws. This does not establish general covariance positive semidefiniteness or closure.
