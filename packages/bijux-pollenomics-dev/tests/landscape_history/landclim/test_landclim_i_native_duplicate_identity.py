@@ -1,6 +1,7 @@
 """Bind repeated source project IDs to actual consumed physical cells."""
 
 import hashlib
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -12,7 +13,6 @@ from bijux_pollenomics.collection.sources.landclim.time_windows import (
 from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_i import (
     _merge_landclim_i_time_windows,
 )
-from bijux_pollenomics.core.repository import repository_data_root
 
 BOUNDARIES = {
     name: {
@@ -49,7 +49,7 @@ def test_real_repeated_project_id_preserves_source_owners_and_consumed_values(
         physical_cell_key,
     )
 
-    path = repository_data_root(__file__) / "landclim" / "raw" / filename
+    path = Path(__file__).resolve().parents[5] / "data" / "landclim" / "raw" / filename
     if not path.is_file():
         pytest.skip("retained LandClim I workbook is unavailable")
     from bijux_pollenomics.collection.sources.landclim.time_windows.value_lineage import (

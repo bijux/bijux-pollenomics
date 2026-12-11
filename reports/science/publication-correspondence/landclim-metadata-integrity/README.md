@@ -50,7 +50,7 @@ different locations. The [published dataset description](https://doi.pangaea.de/
 identifies those IDs as internal project identifiers and the cell coordinates
 as the northwest corners of one-degree grid cells.
 
-A [current-reader check](../../../../packages/bijux-pollenomics/tests/unit/collection/sources/landclim/time_windows/test_landclim_i_native_duplicate_identity.py)
+A [current-reader check](../../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_landclim_i_native_duplicate_identity.py)
 authenticates both workbook bytes and verifies the two source owners across all
 20 result tabs. The reader retains seven cell/window results per workbook in
 the bounded Dutch/German test geometry: the northern cell has explicit `No
