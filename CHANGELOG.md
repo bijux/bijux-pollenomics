@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1046](https://github.com/bijux/bijux-pollenomics/pull/1046) — coordinate-based series seeds
+
+Offer an opt-in coordinate-keyed seed derivation for LRA series through the Python and host APIs, retaining positional replay by default. Numeric pairing identity does not establish scientific coordinate compatibility.
+
 ### [#1045](https://github.com/bijux/bijux-pollenomics/pull/1045) — LOVE regional-cover admission
 
 Apply the rounded REVEALS closure contract consistently to supplied regional cover draws in public and direct LOVE entry points while preserving generated source replay behavior.

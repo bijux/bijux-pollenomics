@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 from numbers import Integral, Real
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -105,6 +105,40 @@ def _pairing_positions(
     return [regional_lookup[identity] for identity in local_identities]
 
 
+_POSITIONAL_SEED_PROFILE = "position-v1"
+_COORDINATE_SEED_PROFILE = "coordinate-rational-sha256-v1"
+
+
+def _coordinate_child_seed(seed: Any, identity: tuple[int, int]) -> int:
+    """Derive an order-independent seed from exact pairing identity and entropy."""
+    entropy = np.random.SeedSequence(seed).generate_state(4, dtype=np.uint32)
+    digest = sha256_object(
+        {
+            "profile": _COORDINATE_SEED_PROFILE,
+            "entropy_words": [int(value) for value in entropy],
+            "numerator_hex": hex(identity[0]),
+            "denominator_hex": hex(identity[1]),
+        }
+    )
+    return int(digest, 16)
+
+
+def _coordinate_child_seeds(seed: Any, identities: list[tuple[int, int]]) -> list[int]:
+    """Refuse duplicate downstream stage seed values before any model runs."""
+    seeds = [_coordinate_child_seed(seed, identity) for identity in identities]
+    stage_seeds = [
+        _seed_from_sequence(stage)
+        for child in seeds
+        for stage in np.random.SeedSequence(child).spawn(2)
+    ]
+    if len(set(stage_seeds)) != len(stage_seeds):
+        raise ValidationError(
+            "Coordinate-derived series stage seeds collide",
+            reason_code="series_seed_collision",
+        )
+    return seeds
+
+
 def run_lra_series(
     local_pollen: pd.DataFrame,
     regional_pollen: pd.DataFrame,
@@ -114,13 +148,23 @@ def run_lra_series(
     *,
     replay_candidates: object | None = None,
     input_ownership: str = "borrowed",
+    series_seed_profile: str = _POSITIONAL_SEED_PROFILE,
 ) -> LRASeriesResult:
     """Run paired LRA reconstructions for all exactly matching coordinates.
 
     The first column of each pollen table is the pairing key.  Duplicate keys,
     missing counterparts, and differing taxon order are rejected rather than
-    implicitly interpolated or re-ordered.
+    implicitly interpolated or re-ordered. The optional coordinate seed profile
+    makes a seeded child's streams independent of row order and unrelated rows;
+    the numeric pairing key does not establish a scientific coordinate meaning.
     """
+    if type(series_seed_profile) is not str or series_seed_profile not in {
+        _POSITIONAL_SEED_PROFILE,
+        _COORDINATE_SEED_PROFILE,
+    }:
+        raise ValidationError("Unknown LRA series seed profile")
+    if series_seed_profile == _COORDINATE_SEED_PROFILE and config.seed is None:
+        raise ValidationError("Coordinate-derived series seeds require a parent seed")
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
         "snapshot",
@@ -144,22 +188,25 @@ def run_lra_series(
     local_coordinates, local_identities = _pairing_coordinates(local.iloc[:, 0])
     _, regional_identities = _pairing_coordinates(regional.iloc[:, 0])
     regional_positions = _pairing_positions(local_identities, regional_identities)
-    parent_sequences = (
-        np.random.SeedSequence(config.seed).spawn(len(local))
-        if config.seed is not None
-        else [None] * len(local)
-    )
+    if series_seed_profile == _COORDINATE_SEED_PROFILE:
+        child_seeds: list[int | None] = list(
+            _coordinate_child_seeds(config.seed, local_identities)
+        )
+    elif config.seed is not None:
+        child_seeds = [
+            _seed_from_sequence(sequence)
+            for sequence in np.random.SeedSequence(config.seed).spawn(len(local))
+        ]
+    else:
+        child_seeds = [None] * len(local)
     runs: dict[str, LRAResult] = {}
     for position, coordinate in enumerate(local_coordinates):
         numeric_coordinate = float(coordinate)
         regional_index = regional_positions[position]
         child_config = config
-        parent_sequence = parent_sequences[position]
-        if parent_sequence is not None:
-            child_config = replace(
-                config,
-                seed=_seed_from_sequence(parent_sequence),
-            )
+        child_seed = child_seeds[position]
+        if child_seed is not None:
+            child_config = replace(config, seed=child_seed)
         # Seventeen significant digits preserve distinct binary64 coordinates.
         key = format(numeric_coordinate, ".17g")
         runs[key] = run_lra(
@@ -180,6 +227,14 @@ def run_lra_series(
             {
                 **config.as_dict(),
                 "coordinates": list(runs),
+                **(
+                    {
+                        "series_seed_profile": _COORDINATE_SEED_PROFILE,
+                        "series_seed_coordinate_semantics": "numeric_pairing_key_only",
+                    }
+                    if series_seed_profile == _COORDINATE_SEED_PROFILE
+                    else {}
+                ),
                 **(
                     {"input_ownership": "snapshot"}
                     if input_ownership == "snapshot"
