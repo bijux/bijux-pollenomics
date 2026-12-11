@@ -237,6 +237,14 @@ def _temporal_and_denominators(payload: dict[str, Any], roles: dict[str, str]) -
 def _method_profile(payload: dict[str, Any]) -> None:
     """Bind the public method label to the exact configured LOVE equations."""
     love = payload["configuration"].get("love", {})
+    if (
+        "series_seed_profile" in payload["configuration"]
+        and payload["operation"] != "series"
+    ):
+        _refuse(
+            "unused_lra_configuration",
+            "Series seed profile requires a series operation",
+        )
     revised = payload["method_profile"] == "ring-taxon-preserving"
     selected = love.get("optimized_profile") == "ring-taxon-preserving"
     if revised != selected or (

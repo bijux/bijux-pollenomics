@@ -136,6 +136,9 @@ REQUEST_SCHEMA = {
                     "love": {"type": "object"},
                     "seed": {"type": "integer", "minimum": 0},
                     "couple_regional_draws": {"type": "boolean"},
+                    "series_seed_profile": {
+                        "enum": ["position-v1", "coordinate-rational-sha256-v1"]
+                    },
                 },
                 (),
             ),

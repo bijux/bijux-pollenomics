@@ -171,6 +171,18 @@ files and changed numerical bytes. An independently retained manifest digest
 can identify an expected bundle; internal consistency alone does not establish
 authorship or scientific approval.
 
+For a series, the default seeded stream allocation follows input row position
+for historical replay. A host request may opt into
+`configuration.series_seed_profile: coordinate-rational-sha256-v1`; the public
+Python `run_lra_series` entry point accepts the same `series_seed_profile`
+keyword. The profile derives each paired run's entropy from the parent seed and
+exact admitted numeric pairing identity, so row permutations and unrelated
+coordinate insertions do not change that run's streams. The engine refuses a
+derived downstream stage-seed collision before running any child. The pairing
+key is not, by itself, evidence of chronology or scientific comparability. The
+host requires an engine advertising the coordinate-seed capability when the
+profile is selected; older engines retain the default positional path.
+
 Saved primary tables must agree with the request's taxa, numeric coordinates,
 ring support, method and declared result units. Numeric fields reject malformed
 or nonfinite values; source-defined empty SD/local-statistic cells remain missing.
