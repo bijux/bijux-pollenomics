@@ -13,6 +13,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     _float_array,
+    _validate_draw_taxa,
     fall_speed_bounds,
     frame,
     integer,
@@ -201,15 +202,16 @@ def _prepare_inputs(
 
 
 def _regional_cover_draws(
-    draws: object | None, repeats: int, taxa: int, *, allow_vector: bool = True
+    draws: object | None, repeats: int, taxa: list[str], *, allow_vector: bool = True
 ) -> np.ndarray | None:
     """Bind every supplied regional draw to exactly one requested repeat."""
     if draws is None:
         return None
+    _validate_draw_taxa(draws, taxa, "regional_cover_draws")
     values = _float_array(draws, "regional_cover_draws")
     if values.ndim == 1 and repeats == 1 and allow_vector:
         values = values[None, :]
-    if values.shape != (repeats, taxa):
+    if values.shape != (repeats, len(taxa)):
         raise ValidationError("regional_cover_draws must have shape (repeats, taxa)")
     return values
 
