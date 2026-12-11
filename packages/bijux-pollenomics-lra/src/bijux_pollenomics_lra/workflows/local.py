@@ -33,6 +33,7 @@ from bijux_pollenomics_lra.optimization.solver import (
     ReplayOptimizer,
     SimplexSLSQPOptimizer,
 )
+from bijux_pollenomics_lra.provenance.content_identity import seal_love_result
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.reconstruction.analytical import (
     LOVEr,
@@ -77,6 +78,7 @@ def run_love(
     _draw_source: RegionalCoverDrawSource | None = None,
     _local_site_id: str | None = None,
     _local_sample_id: str | None = None,
+    _defer_content_identity: bool = False,
 ) -> LoveResult:
     """Run analytical or optimized Python LOVE for one paired sample.
 
@@ -269,7 +271,7 @@ def run_love(
             analytical_samples["local_counts"] = analytical_raw[
                 "local_count_realizations"
             ]
-        return LoveResult(
+        result = LoveResult(
             method=config.method,
             cover=cover,
             outlier=analytical_raw["Outlier"],
@@ -373,6 +375,7 @@ def run_love(
                 compatibility_mode=love_compatibility_mode(config),
             ),
         )
+        return result if _defer_content_identity else seal_love_result(result)
 
     if not isinstance(config, LoveConfig):
         raise ValidationError(
@@ -445,7 +448,7 @@ def run_love(
             "cover": raw["cover_samples"],
             "pollen_percentages": raw["pollen_samples"],
         }
-    return LoveResult(
+    result = LoveResult(
         method=config.method,
         cover=cover,
         pollen_percentages=pollen_percentages,
@@ -527,6 +530,7 @@ def run_love(
             compatibility_mode=love_compatibility_mode(config),
         ),
     )
+    return result if _defer_content_identity else seal_love_result(result)
 
 
 def run_love_from_regional_draws(

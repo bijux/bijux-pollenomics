@@ -958,3 +958,25 @@ values. This mode does not infer covariance from marginal errors, authenticate
 input values, or establish empirical validity. Regional and local pollen count
 uncertainty remains controlled by the corresponding stage configuration. The
 historical paired profile remains the default when no matrix is supplied.
+
+## Computation-content identity
+
+New REVEALS, LOVE, paired LRA and series results carry a versioned identity
+captured from their computed content and scientific manifests before the result
+is returned. Writers copy the result, validate the copy against that identity,
+and serialize the validated copy. Paired and series identities also bind the
+ordered child identities; their verified status requires the child checks to
+pass. The ordinary checksums continue to identify the files actually written.
+
+A caller who intentionally changes a result, or holds an older manually
+constructed result without a producer identity, may use
+`write(path, allow_unverified=True)`. Such output is labelled
+`unverified`; it is not assigned a new computation identity. Other
+existing handoff validations still apply. Existing
+bundles remain readable. The typed content identity distinguishes values and
+axes without relying on string representations. Results containing unsupported
+values remain unsealed and require the unverified publication option. The check protects against ordinary changes between computation and
+publication within the local process; it does not authenticate the author,
+prevent deliberate in-process tampering, verify the input source, or establish
+scientific accuracy. Reopening a host product verifies its recorded bytes and
+identity graph; it does not independently repeat the computation.

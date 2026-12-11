@@ -1,6 +1,8 @@
 """Coordinate-keyed series streams remain stable under unrelated row changes."""
 
 from dataclasses import replace
+import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,6 +19,27 @@ from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows import series
 
 PROFILE = "coordinate-rational-sha256-v1"
+
+
+def test_series_coordinate_change_refuses_before_publication(tmp_path: Path) -> None:
+    local, regional, params, rings, config = _inputs()
+    result = run_lra_series(local, regional, params, rings, config)
+    result.runs = {"wrong": next(iter(result.runs.values()))}
+    destination = tmp_path / "changed-series"
+    with pytest.raises(ValueError, match="series computation content"):
+        result.write(destination)
+    assert not destination.exists()
+
+
+def test_unverified_child_marks_series_unverified(tmp_path: Path) -> None:
+    local, regional, params, rings, config = _inputs()
+    result = run_lra_series(local, regional, params, rings, config)
+    result.runs["100"].local.cover["mean"].iloc[0, 0] = 123.0
+    destination = result.write(tmp_path / "unverified-series", allow_unverified=True)
+    series = json.loads((destination / "computation_content_identity.json").read_text())
+    paired = json.loads((destination / "samples/100/product_manifest.json").read_text())
+    assert series["status"] == "unverified"
+    assert paired["computation_content_identity"]["status"] == "unverified"
 
 
 def _inputs() -> tuple[
