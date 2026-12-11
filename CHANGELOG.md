@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1071](https://github.com/bijux/bijux-pollenomics/pull/1071) — series coordinate declarations
+
+Allow LRA series callers to declare and record compatible coordinate meanings before pairing, while retaining numeric-only legacy replay. A declaration is not scientific validation of chronology.
+
 ### [#1070](https://github.com/bijux/bijux-pollenomics/pull/1070) — reconstruction computation-content identity
 
 Bind supported ordinary REVEALS, LOVE, paired LRA and series output snapshots to producer-captured content identities before publication. Unsupported or intentionally changed content requires explicitly labelled unverified publication; the separate multisite writer is outside this scope.
