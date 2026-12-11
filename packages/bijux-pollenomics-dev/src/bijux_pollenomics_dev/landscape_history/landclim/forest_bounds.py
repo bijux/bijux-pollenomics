@@ -1,7 +1,8 @@
 """Bound changes in the tree-associated proxy under ambiguous Betula."""
 
 from collections.abc import Iterable
-from math import fsum, isfinite
+from fractions import Fraction
+from math import fsum, inf, isfinite, nextafter
 from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
@@ -16,7 +17,7 @@ class Bounds(TypedDict):
 
 
 def bound_changes(rows: Iterable[tuple[float, float, float, float, float]]) -> Bounds:
-    """Bound changes for area, other-tree covers and Betula covers at two dates."""
+    """Enclose bounds for represented areas and covers at two dates."""
     cells = list(rows)
     if not cells or any(
         not all(isfinite(v) for v in row)
@@ -26,15 +27,47 @@ def bound_changes(rows: Iterable[tuple[float, float, float, float, float]]) -> B
         for row in cells
     ):
         raise ValueError("Invalid area or modeled tree and Betula covers")
-    area = fsum(row[0] for row in cells)
-    base = fsum(w * (after - before) for w, before, after, _, _ in cells)
-    shared_low = fsum(w * min(after - before, 0) for w, _, _, before, after in cells)
-    shared_high = fsum(w * max(after - before, 0) for w, _, _, before, after in cells)
-    earlier = fsum(w * before for w, _, _, before, _ in cells)
-    later = fsum(w * after for w, _, _, _, after in cells)
+
+    def ratio(value: float) -> Fraction:
+        try:
+            return Fraction(value)
+        except TypeError:
+            numerator, denominator = value.as_integer_ratio()
+            return Fraction(numerator, denominator)
+
+    exact = [tuple(ratio(value) for value in row) for row in cells]
+    if any(
+        before + earlier > 100 or after + later > 100
+        for _, before, after, earlier, later in exact
+    ):
+        raise ValueError("Invalid area or modeled tree and Betula covers")
+    zero = Fraction(0)
+    area = sum((row[0] for row in exact), zero)
+    base = sum((w * (after - before) for w, before, after, _, _ in exact), zero)
+    shared_low = sum(
+        (w * min(after - before, zero) for w, _, _, before, after in exact), zero
+    )
+    shared_high = sum(
+        (w * max(after - before, zero) for w, _, _, before, after in exact), zero
+    )
+    earlier = sum((w * before for w, _, _, before, _ in exact), zero)
+    later = sum((w * after for w, _, _, _, after in exact), zero)
+
+    def outward(value: Fraction, *, lower: bool) -> float:
+        rounded = float(value)
+        if Fraction(rounded) > value if lower else Fraction(rounded) < value:
+            return nextafter(rounded, -inf if lower else inf)
+        return rounded
+
     return {
-        "shared_fraction_pp": ((base + shared_low) / area, (base + shared_high) / area),
-        "independent_fractions_pp": ((base - earlier) / area, (base + later) / area),
+        "shared_fraction_pp": (
+            outward((base + shared_low) / area, lower=True),
+            outward((base + shared_high) / area, lower=False),
+        ),
+        "independent_fractions_pp": (
+            outward((base - earlier) / area, lower=True),
+            outward((base + later) / area, lower=False),
+        ),
     }
 
 

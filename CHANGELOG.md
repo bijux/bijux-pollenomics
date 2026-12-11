@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1108](https://github.com/bijux/bijux-pollenomics/pull/1108) — represented LandClim forest bounds
+
+Enclose the exact weighted forest bounds for represented input values using rational arithmetic and outward-rounded endpoints. Source and area uncertainty remain outside this guarantee.
+
 ### [#1107](https://github.com/bijux/bijux-pollenomics/pull/1107) — Swedish LandClim source cohort membership
 
 Derive and record source-grid dispositions using the documented country boundary policy before accepting the Swedish study cohort. Source rows without usable coordinates remain country-unknown.
