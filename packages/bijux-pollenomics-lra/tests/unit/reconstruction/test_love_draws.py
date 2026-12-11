@@ -13,7 +13,10 @@ from bijux_pollenomics_lra.models.configuration import (
     RegionalDrawLoveConfig,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
+from bijux_pollenomics_lra.models.regional_draw_source import (
+    RegionalCoverDrawSource,
+    regional_parameter_sha256,
+)
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
@@ -39,6 +42,7 @@ class DrawSourceInputs(TypedDict):
     draw_member_sha256: str
     selected_tensor_sha256: str
     diagnostic_prefix: NotRequired[bool]
+    regional_parameter_sha256: NotRequired[str]
 
 
 def _invalid_draw_source(values: Mapping[str, object]) -> RegionalCoverDrawSource:
@@ -80,6 +84,11 @@ def test_draw_only_love_preserves_numerics_without_placeholder_pollen(
         draw_member_sha256="b" * 64,
         selected_tensor_sha256=sha256_object(draws),
         diagnostic_prefix=True,
+        regional_parameter_sha256=regional_parameter_sha256(
+            tuple(local.columns[1:]),
+            params["ppe"].to_numpy(),
+            params["fallspeed"].to_numpy(),
+        ),
     )
     config = LoveConfig(
         "analytical",
@@ -121,6 +130,32 @@ def test_draw_only_love_preserves_numerics_without_placeholder_pollen(
     np.testing.assert_array_equal(
         draw_only.samples["cover"], historical.samples["cover"]
     )
+    text_params = params.copy(deep=True)
+    for name in ("ppe", "fallspeed"):
+        text_params[name] = text_params[name].map(str)
+    text_result = run_love_from_regional_draws(
+        local,
+        source,
+        text_params,
+        supported_rings,
+        draw_config,
+        local_site_id="site-a",
+        local_sample_id="sample-a",
+    )
+    np.testing.assert_array_equal(
+        text_result.samples["cover"], draw_only.samples["cover"]
+    )
+    text_params.loc[text_params.index[0], "ppe"] = "not-a-number"
+    with pytest.raises(ValidationError):
+        run_love_from_regional_draws(
+            local,
+            source,
+            text_params,
+            supported_rings,
+            draw_config,
+            local_site_id="site-a",
+            local_sample_id="sample-a",
+        )
     np.testing.assert_array_equal(
         draw_only.auxiliary["Kreg"].to_numpy(),
         historical.auxiliary["Kreg"].to_numpy(),
@@ -257,6 +292,11 @@ def test_draw_only_publication_profile_uses_all_1000_draws(tmp_path: Path) -> No
         "parent_manifest_sha256": "a" * 64,
         "draw_member_sha256": "b" * 64,
         "selected_tensor_sha256": sha256_object(draws),
+        "regional_parameter_sha256": regional_parameter_sha256(
+            tuple(local.columns[1:]),
+            params["ppe"].to_numpy(),
+            params["fallspeed"].to_numpy(),
+        ),
     }
     with pytest.raises(ValidationError, match="exactly 1000"):
         _invalid_draw_source(

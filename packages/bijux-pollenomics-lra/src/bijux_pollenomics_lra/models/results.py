@@ -116,6 +116,19 @@ class MultisiteRevealsResult:
     taxon_ids: tuple[str, ...]
     diagnostics: list[dict[str, object]]
     manifest: RunManifest
+    regional_parameter_sha256: str | None = None
+
+    def __setattr__(self, name: str, value: object) -> None:
+        """Keep the producer's parameter identity fixed after construction."""
+        if name == "regional_parameter_sha256" and hasattr(self, name):
+            raise AttributeError("Regional parameter identity cannot be replaced")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name: str) -> None:
+        """Keep the producer's parameter identity present for publication."""
+        if name == "regional_parameter_sha256":
+            raise AttributeError("Regional parameter identity cannot be deleted")
+        object.__delattr__(self, name)
 
     def write(self, directory: str | Path) -> Path:
         """Write estimates, masks, draws and explicit numerical provenance."""

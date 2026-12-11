@@ -14,10 +14,14 @@ from bijux_pollenomics_lra.models.configuration import (
     RegionalDrawLoveConfig,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
+from bijux_pollenomics_lra.models.regional_draw_source import (
+    RegionalCoverDrawSource,
+    regional_parameter_sha256,
+)
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     normalise_parameters,
+    vector,
 )
 from bijux_pollenomics_lra.version import COMPATIBILITY_MODE
 
@@ -88,6 +92,27 @@ def _validate_draw_only_inputs(
         raise ValidationError(
             "Draw-only PPE rows must match source taxon order exactly",
             reason_code="draw_only_ppe_axis_mismatch",
+        )
+    if draw_source.regional_parameter_sha256 is None:
+        raise ValidationError(
+            "Regional source does not declare a nominal parameter identity",
+            reason_code="regional_parameter_identity_missing",
+        )
+    normalized = normalise_parameters(
+        ordered_params,
+        taxa,
+        fall_speed_profile=config.fall_speed_profile,
+        distance_weighting=config.distance_weighting,
+    )
+    actual = regional_parameter_sha256(
+        tuple(taxa),
+        vector(normalized["ppe"], "ppe", positive=True),
+        vector(normalized["fallspeed"], "fallspeed", positive=True),
+    )
+    if actual != draw_source.regional_parameter_sha256:
+        raise ValidationError(
+            "LOVE nominal PPE or fall speed differs from the regional source",
+            reason_code="regional_parameter_identity_mismatch",
         )
 
 

@@ -205,8 +205,10 @@ def regional_draw_love_fixture(
             "cohort_disposition": cohort_disposition,
         },
         "parameters": [
-            {"taxon": taxon, "fallspeed_m_s": 0.02, "ppe": 1, "ppe_sd": 0}
-            for taxon in taxa
+            {"taxon": taxon, "fallspeed_m_s": speed, "ppe": ppe, "ppe_sd": 0}
+            for taxon, speed, ppe in zip(
+                taxa, (0.02, 0.03, 0.04), (1, 2, 3), strict=True
+            )
         ],
         "rings": [
             {

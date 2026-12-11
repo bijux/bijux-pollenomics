@@ -104,10 +104,14 @@ host input module `analysis.lra.inputs.regional_draw_love` owns these fields.
 The [supported facade](../interfaces/api-surface.md#optional-landscape-reconstruction-facade)
 and [CLI instructions](../interfaces/cli-surface.md#landscape-reconstruction)
 describe the existing validation and execution boundaries. The installed engine must advertise
-`lra.love.analytical.multisite-cover-draws.landclimii-2016-v1`; the optional
-extra's broad version range alone does not guarantee that capability. These
-checks do not admit an empirical common regional background, source chronology
-or scientific accuracy.
+`lra.love.analytical.multisite-cover-draws.parameter-identity-v1`; the optional
+extra's broad version range alone does not guarantee that capability. A verified
+regional bundle records a versioned identity for ordered taxa, nominal PPE and
+fall speed in metres per second. Draw-fed LOVE requires its effective nominal
+parameters to match that identity; a legacy bundle without it is refused for
+this operation. The identity is a declared correspondence check, not proof of
+the source values or computation, empirical background, chronology or scientific
+accuracy. It does not couple regional and local stochastic PPE realizations.
 
 ### Evidence files
 

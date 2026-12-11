@@ -9,7 +9,10 @@ from bijux_pollenomics_lra.models.configuration import (
     RegionalDrawLoveConfig,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
+from bijux_pollenomics_lra.models.regional_draw_source import (
+    RegionalCoverDrawSource,
+    regional_parameter_sha256,
+)
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows import local as workflow
@@ -91,6 +94,11 @@ def test_draw_source_snapshot_keeps_sealed_draw_identity(
         draw_member_sha256="b" * 64,
         selected_tensor_sha256=sha256_object(draws),
         diagnostic_prefix=True,
+        regional_parameter_sha256=regional_parameter_sha256(
+            tuple(local.columns[1:]),
+            data["ppes"]["ppe"].to_numpy(),
+            data["ppes"]["fallspeed"].to_numpy(),
+        ),
     )
     cfg = RegionalDrawLoveConfig(
         12.9, 3, repeats=2, stochastic=False, analytical_cover_policy="source-raw"
