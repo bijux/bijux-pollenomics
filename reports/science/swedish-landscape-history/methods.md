@@ -1047,3 +1047,11 @@ Retained evidence: [reports/science/swedish-landscape-history/result.json](resul
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
+
+An exact Lean arithmetic check binds the hypothetical standard-error envelope
+to the retained Swedish diagnostic. For nonnegative represented ET/ST/OL
+standard errors and an assumed common ±epsilon, the three deficits are at most
+three epsilon exactly when nonnegative triangle-compatible lengths exist on a
+one-third-scaled rational grid. The check addresses the conditional triangle
+constraint only: it does not derive it from a source covariance, recover a
+joint law, infer provider rounding or validate the modeled landscape.

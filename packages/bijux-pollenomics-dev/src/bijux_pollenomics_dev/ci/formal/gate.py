@@ -104,6 +104,11 @@ AUDITS = (
         "love-conditioning-idempotence-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/StandardErrorTriangleAudit.lean",
+        "Pollenomics.triangle_envelope_iff",
+        "se-triangle-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/MarginalWindowAudit.lean",
         "Pollenomics.marginalWindowCheck_sound",
         "marginal-window-axioms.txt",
@@ -194,6 +199,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_point_membership_consumer.py",
@@ -220,6 +226,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "se-triangle-checker",
+        "Pollenomics.Commands.Statistics.StandardErrorTriangle",
+        "BIJUX_LRA_SE_TRIANGLE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_checked_se_triangle",
+                "test_retained_swedish_triangle_envelopes",
+            ),
+        ),
+    ),
     Checker(
         "marginal-window-checker",
         "Pollenomics.Commands.Time.MarginalWindow",
