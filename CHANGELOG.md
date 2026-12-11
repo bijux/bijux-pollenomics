@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1126](https://github.com/bijux/bijux-pollenomics/issues/1126) — North American pollen and vegetation source screen
+
+Qualify pollen and field-vegetation metadata as an out-of-domain development candidate without admitting a measured validation pair.
+
 ### [#1154](https://github.com/bijux/bijux-pollenomics/pull/1154) — conditional cereal union bounds
 
 Check omission-preserving cereal category union bounds under explicitly declared shared counting and disjoint owner assumptions.
