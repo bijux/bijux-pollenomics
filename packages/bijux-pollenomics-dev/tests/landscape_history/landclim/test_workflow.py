@@ -137,6 +137,12 @@ def test_workflow_preserves_deterministic_source_bound_outputs(
         products["source-cohort.json"]
         == hashlib.sha256((out / "source-cohort.json").read_bytes()).hexdigest()
     )
+    from bijux_pollenomics_dev.landscape_history.landclim import partition_check
+
+    assert partition_check.__file__ is not None
+    witness = Path(partition_check.__file__)
+    witness_label = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py"
+    assert pins[witness_label] == hashlib.sha256(witness.read_bytes()).hexdigest()
     for module in (contracts, metric_families):
         assert module.__file__ is not None
         module_path = Path(module.__file__)

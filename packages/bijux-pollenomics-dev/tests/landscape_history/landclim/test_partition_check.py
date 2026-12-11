@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from fractions import Fraction
+import hashlib
+from pathlib import Path
 
 import pytest
 
@@ -98,3 +100,21 @@ def test_emitted_components_preserve_source_total_within_rounding_bound() -> Non
     )
     assert exact_source != exact_emitted
     check_partition_total(rounded_source, rounded_components)
+
+
+def test_report_consumers_pin_partition_witness() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim import (
+        paired_sensitivity,
+        partition_check,
+        turnover,
+        workflow,
+    )
+
+    assert partition_check.__file__ is not None
+    digest = hashlib.sha256(Path(partition_check.__file__).read_bytes()).hexdigest()
+    label = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py"
+    assert {pin["path"]: pin["sha256"] for pin in workflow._source_pins()}[
+        label
+    ] == digest
+    assert turnover.calculation_pins(Path.cwd())[label] == digest
+    assert paired_sensitivity._calculation_pins()[partition_check.__name__] == digest

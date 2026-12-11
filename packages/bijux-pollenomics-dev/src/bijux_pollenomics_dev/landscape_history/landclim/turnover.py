@@ -93,6 +93,7 @@ def calculation_pins(repository: Path) -> dict[str, str]:
         aggregation,
         classification,
         inputs,
+        partition_check,
         source_cohort,
         source_correspondence,
     )
@@ -103,6 +104,7 @@ def calculation_pins(repository: Path) -> dict[str, str]:
         aggregation,
         classification,
         inputs,
+        partition_check,
         source_cohort,
         source_correspondence,
     ):
