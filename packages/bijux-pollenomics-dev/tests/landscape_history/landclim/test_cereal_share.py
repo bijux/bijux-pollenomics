@@ -1,10 +1,12 @@
 """Check cereal fractions on identical positive-open-land support."""
 
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from types import ModuleType
-from typing import cast
+from typing import Any, cast
 
+import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.cereal_share import summarize
@@ -53,6 +55,24 @@ def test_unrepresentable_positive_area_refuses_in_either_group(
     row = (Decimal("1e-1000"), open_land, open_land)
     with pytest.raises(ValueError, match="area is not representable"):
         summarize([cast(tuple[float, float, float], row)])
+
+
+@pytest.mark.parametrize("scalar", [np.float32, np.longdouble])
+def test_numpy_scalars_preserve_unequal_weight_estimands(scalar: Any) -> None:
+    rows = [
+        (scalar("0.1"), scalar("0.7"), scalar("0.2")),
+        (scalar("0.3"), scalar("0.4"), scalar("0.1")),
+    ]
+    exact = [
+        tuple(Fraction(*value.as_integer_ratio()) for value in row) for row in rows
+    ]
+    ratio = (
+        100 * sum(w * al for w, ol, al in exact) / sum(w * ol for w, ol, al in exact)
+    )
+    mean = 100 * sum(w * al / ol for w, ol, al in exact) / sum(w for w, ol, al in exact)
+    result = summarize(rows)
+    assert result["ratio_of_weighted_covers_percent"] == float(ratio)
+    assert result["weighted_mean_cell_ratio_percent"] == float(mean)
 
 
 @pytest.mark.parametrize(
