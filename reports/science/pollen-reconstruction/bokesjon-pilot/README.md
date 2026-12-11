@@ -59,7 +59,10 @@ physical quantities. Elsewhere, source-compatible floating rounding can differ
 from exact decimal rounding of its binary64 pre-round value: a synthetic
 `[1, 199999]` two-taxon equal-factor case gives a pre-round value slightly above
 0.0005%, but source rounding returns 0.000%. This observation does not change
-source replay or certify a general floating-point error bound. Two cold
+source replay or certify a general floating-point error bound. The optional Lean
+checker separately tests the exact parity-dependent rounding interval for these
+two rational witnesses and the serialized thousandths; it does not certify the
+Python conversion or the general floating-point computation. Two cold
 executions agree on the scientific manifest and numerical
 tables; changing the pooled count is refused by the source binding.
 

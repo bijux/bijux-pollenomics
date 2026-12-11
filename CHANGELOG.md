@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1117](https://github.com/bijux/bijux-pollenomics/issues/1117) — REVEALS rounding interval witness
+
+Check exact nearest-even percentage intervals against the retained Bökesjön represented-input and fresh pre-round witnesses. This does not certify floating-point execution or source accuracy.
+
 ### [#1155](https://github.com/bijux/bijux-pollenomics/pull/1155) — North American pollen and vegetation source screen
 
 Qualify pollen and field-vegetation metadata as an out-of-domain development candidate without admitting a measured validation pair.

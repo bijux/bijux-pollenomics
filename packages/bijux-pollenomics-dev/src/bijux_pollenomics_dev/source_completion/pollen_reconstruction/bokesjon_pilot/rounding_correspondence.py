@@ -82,6 +82,8 @@ def inspect(repository: Path) -> list[dict[str, Any]]:
         result.append(
             {
                 "taxon": taxon,
+                "ideal_percent": ideal,
+                "represented_percent": represented,
                 "emitted_percent": emitted,
                 "ideal_nearest_even": nearest_even_thousandth(ideal),
                 "represented_nearest_even": nearest_even_thousandth(represented),
