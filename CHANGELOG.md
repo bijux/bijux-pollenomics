@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1059](https://github.com/bijux/bijux-pollenomics/pull/1059) — joint paired PPE realizations
+
+Offer an opt-in caller-supplied PPE realization shared by paired REVEALS and analytical LOVE, with taxon identity and host support. Historical replay remains the default; the supplied realizations do not establish a joint calibration law.
+
 ### [#1058](https://github.com/bijux/bijux-pollenomics/pull/1058) — unrounded regional draws
 
 Offer an explicit full-precision REVEALS draw profile for paired LOVE through Python and host paths, retaining source-rounded replay by default. Preserving small computational components does not establish empirical accuracy.
