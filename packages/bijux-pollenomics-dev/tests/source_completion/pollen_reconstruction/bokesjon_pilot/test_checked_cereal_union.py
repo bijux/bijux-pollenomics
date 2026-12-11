@@ -101,3 +101,25 @@ def test_krag_conditional_cereal_union_shadow() -> None:
     assert not _check(
         executable, {"rows": [omitted], "disjoint": True, "lower": 4, "upper": 4}
     )
+
+    # Two fully reported owners: overlap 0..2 yields the first union 8..6,
+    # while overlap 0..1 yields the second union 7..6. The resulting sums
+    # all lie in the declared 12..15 interval under disjoint ownership.
+    known = [
+        {"owner": 1, "first": 2, "second": 6, "lower": 6, "upper": 8},
+        {"owner": 2, "first": 1, "second": 6, "lower": 6, "upper": 7},
+    ]
+    complete = {"rows": known, "disjoint": True, "lower": 12, "upper": 15}
+    assert _check(executable, complete)
+    assert {8 - left + 7 - right for left in range(3) for right in range(2)} == {
+        12,
+        13,
+        14,
+        15,
+    }
+    assert not _check(executable, {**complete, "lower": 13})
+    assert not _check(executable, {**complete, "upper": 14})
+    for index, endpoint, wrong in ((0, "lower", 7), (0, "upper", 7)):
+        altered = deepcopy(complete)
+        altered["rows"][index][endpoint] = wrong
+        assert not _check(executable, altered)
