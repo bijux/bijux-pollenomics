@@ -209,6 +209,9 @@ def run_lra_series(
             child_config = replace(config, seed=child_seed)
         # Seventeen significant digits preserve distinct binary64 coordinates.
         key = format(numeric_coordinate, ".17g")
+        ownership_kwargs: dict[str, Any] = (
+            {"input_ownership": "snapshot"} if input_ownership == "snapshot" else {}
+        )
         runs[key] = run_lra(
             local.iloc[[position]],
             regional.iloc[[regional_index]],
@@ -216,9 +219,7 @@ def run_lra_series(
             rings,
             child_config,
             replay_candidates=replay_candidates,
-            **(
-                {"input_ownership": "snapshot"} if input_ownership == "snapshot" else {}
-            ),
+            **ownership_kwargs,
         )
 
     manifest = replace(
