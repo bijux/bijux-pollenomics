@@ -29,6 +29,7 @@ SERIES_COORDINATE_SEED_CAPABILITY = "lra.series.coordinate-seed.rational-sha256-
 SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
 UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY = "lra.love.optimized.unrounded-output-v1"
 JOINT_PPE_CAPABILITY = "lra.paired.caller-shared-ppe-repeat-v1"
+RADIAL_SUPPORT_CAPABILITY = "lra.paired.declared-radial-support-v1"
 RING_IDENTITY_CAPABILITY = "lra.love.ordered-ring-id-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
@@ -46,6 +47,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         JOINT_PPE_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
         RING_IDENTITY_CAPABILITY,
+        RADIAL_SUPPORT_CAPABILITY,
         UNROUNDED_REVEALS_CAPABILITY,
     )
 )
@@ -213,6 +215,48 @@ def _require_optional_capability(
             )
         except (AttributeError, TypeError, ValueError):
             complete = False
+    elif capability == RADIAL_SUPPORT_CAPABILITY:
+        contract_type = getattr(api, "RadialSupportContract", None)
+        config_type = getattr(api, "LRAConfig", None)
+        complete = (
+            isinstance(contract_type, type)
+            and isinstance(config_type, type)
+            and is_dataclass(config_type)
+            and "radial_support_contract"
+            in {field.name for field in fields(config_type)}
+        )
+        if complete:
+            try:
+                assert isinstance(contract_type, type) and isinstance(config_type, type)
+                contract = contract_type(
+                    "matched-radii-v1", "local", "regional", "decision"
+                )
+                reveals = api.RevealsConfig("lake", 300, iterations=1)
+                love = api.LoveConfig("optimized", "lake", 300, 20, 1, repeats=1)
+                configured = config_type(
+                    reveals, love, radial_support_contract=contract
+                )
+                complete = configured.as_dict().get("radial_support_contract") == {
+                    "mode": "matched-radii-v1",
+                    "local_origin_id": "local",
+                    "regional_origin_id": "regional",
+                    "decision_id": "decision",
+                    "comparison_id": "",
+                    "interpretation": "",
+                } and all(
+                    (
+                        parameter := signature(getattr(api, name)).parameters.get(
+                            "input_ownership"
+                        )
+                    )
+                    is not None
+                    and parameter.kind
+                    in (Parameter.KEYWORD_ONLY, Parameter.POSITIONAL_OR_KEYWORD)
+                    for name in ("run_lra", "run_lra_series")
+                )
+            except Exception:
+                complete = False
+
     elif capability == RING_IDENTITY_CAPABILITY:
         config_types = (
             getattr(api, "LoveConfig", None),

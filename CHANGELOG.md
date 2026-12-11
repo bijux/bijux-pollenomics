@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1036](https://github.com/bijux/bijux-pollenomics/issues/1036) — host radial support declaration
+
+Allow paired and series host products to declare and retain scalar radial support, with request-bound verification. These declarations do not establish geographic overlap or physical completeness.
+
 ### [#1157](https://github.com/bijux/bijux-pollenomics/pull/1157) — Rhododendron pollen reference evidence
 
 Qualify Scandinavian and Korean reference morphology without changing native pollen determinations, mapping or reconstruction inputs.
