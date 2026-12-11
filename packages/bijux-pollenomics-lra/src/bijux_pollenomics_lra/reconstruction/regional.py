@@ -6,6 +6,7 @@ from collections.abc import Callable
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 import warnings
 
 import numpy as np
@@ -296,6 +297,69 @@ def REVEALS(
     return result
 
 
+def _check_coordinate_subtypes(values: pd.Series) -> None:
+    """Reject numeric subclasses before any potentially overridden conversion."""
+    types = (str, bytes, int, float, Decimal, Fraction)
+    for value in _pollen_source_values(values):
+        if isinstance(value, np.generic):
+            if type(value) is not value.dtype.type:
+                raise ValidationError("Unsupported numeric pollen coordinate type")
+        elif isinstance(value, types) and type(value) not in types:
+            raise ValidationError("Unsupported numeric pollen coordinate type")
+
+
+def _check_coordinate_identity(values: pd.Series) -> None:
+    """Refuse distinct source keys that become indistinguishable as binary64."""
+    seen: dict[float, Fraction] = {}
+    unsupported = False
+    for value in _pollen_source_values(values):
+        trusted = type(value) in (
+            str,
+            bytes,
+            np.str_,
+            np.bytes_,
+            int,
+            float,
+            Decimal,
+            Fraction,
+        )
+        trusted_numpy = (
+            isinstance(value, np.generic) and type(value) is value.dtype.type
+        )
+        if not trusted and not trusted_numpy:
+            # Inspect all known values without repeating opaque conversions.
+            unsupported = True
+            continue
+        numeric = finite_number(value, "pollen coordinate")
+        if type(value) in (str, bytes, np.str_, np.bytes_):
+            text = value.decode("ascii") if isinstance(value, bytes) else str(value)
+            identity = Fraction(Decimal(text))
+        elif type(value) in (int, float, Decimal, Fraction):
+            identity = Fraction(cast(int | float | Decimal | Fraction, value))
+        elif isinstance(value, np.generic) and type(value) is value.dtype.type:
+            if np.issubdtype(value.dtype, np.integer):
+                identity = Fraction(int(value))
+            elif np.issubdtype(value.dtype, np.floating):
+                identity = Fraction(*cast(np.floating, value).as_integer_ratio())
+            else:
+                raise ValidationError("Unsupported numeric pollen coordinate identity")
+        else:
+            raise ValidationError("Unsupported numeric pollen coordinate identity")
+        if identity.denominator == 1 and int(numeric) != identity.numerator:
+            raise ValidationError(
+                "Pollen integer coordinate loses binary64 identity",
+                reason_code="coordinate_precision_loss",
+            )
+        if numeric in seen and seen[numeric] != identity:
+            raise ValidationError(
+                "Distinct pollen coordinates collide after binary64 conversion",
+                reason_code="coordinate_precision_loss",
+            )
+        seen[numeric] = identity
+    if unsupported:
+        raise ValidationError("Unsupported numeric pollen coordinate type")
+
+
 def checkREVEALS(
     pollen: pd.DataFrame,
     params: pd.DataFrame,
@@ -321,14 +385,9 @@ def checkREVEALS(
             reason_code="unsupported_source_taxon_dimensions",
         )
     _pollen_float_array(pollen_table.iloc[:, 1:])
+    _check_coordinate_subtypes(pollen_table.iloc[:, 0])
     _float_array(pollen_table, "pollen")
-    for coordinate in _pollen_source_values(pollen_table.iloc[:, 0]):
-        if (
-            type(coordinate) in (str, bytes, np.str_, np.bytes_, Decimal, Fraction)
-            or isinstance(coordinate, np.floating)
-            and type(coordinate) is coordinate.dtype.type
-        ):
-            finite_number(coordinate, "pollen coordinate")
+    _check_coordinate_identity(pollen_table.iloc[:, 0])
     _pollen_float_array(pollen_table.iloc[:, 1:])
     try:
         numeric = pollen_table.apply(pd.to_numeric, errors="raise").to_numpy(float)
