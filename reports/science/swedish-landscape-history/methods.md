@@ -961,6 +961,11 @@ are descriptive calculations from the release, not validation of the subset.
 Full-cell areas use the existing spherical weights. Excluded no-data or invalid
 cells are outside the eligible denominator and their areas are shown separately.
 
+The numerical output uses exact rational arithmetic on represented areas and
+covers, with bounds rounded outward to binary64. The table rounds its values to
+three decimal places for display and is not itself an outward enclosure. Neither
+calculation bounds source-cover or geometric-area uncertainty.
+
 | Latitude | High / eligible grids | Excluded area km² | OL: high; all; bounds (%) | AL: high; all; bounds (%) |
 | --- | --- | --- | --- | --- |
 | 55–58°N | 8 / 8 | 0 | 49.518; 49.518; 49.518–49.518 | 2.945; 2.945; 2.945–2.945 |
