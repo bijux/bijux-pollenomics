@@ -40,6 +40,27 @@ source clarification; it is neither silently changed to `extant` nor used as an
 automatic pollen exclusion. Successful parsing establishes a native source
 record, not an ecological or taxon-panel decision.
 
+### Published Garryidae concepts
+
+Two botanical publications use the name for different clade circumscriptions.
+[Cantino et al. (2007), electronic supplement E30](https://donoghuelab.yale.edu/sites/default/files/165_cantino_taxon07.pdf#page=30),
+described a broad Garryidae that, in their usage, includes Garryales,
+Icacinaceae, Oncothecaceae and the total clade of Lamiidae. [Stull et al.
+(2015)](https://doi.org/10.3732/ajb.1500298) applied Garryidae to the
+narrower Garryales plus Lamianae clade and described its defining species as
+extant. These are dated source concepts, not an assertion that every use of
+the same name denotes the same group.
+
+The 17 November 2026 Neotoma capture above identifies taxon `9654`, parent
+`9655` and publication ID `3711`, and its literal status remains `extinct`.
+The captured taxon response's publication text names Cantino et al. (2007);
+this records a source-text association, not an independent verification of the
+provider's intended circumscription or reference semantics. The 2015 comparison
+is external context and does not establish how Neotoma uses that name. Neither
+publication explains the captured flag, its cause or whether it should be
+changed. No fresh provider lookup, taxon reclassification, automatic pollen
+exclusion, morphology or PPE assignment, or new source-use permission follows.
+
 ## Captured classification references
 
 The separately received publication titles are:
