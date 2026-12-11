@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1010](https://github.com/bijux/bijux-pollenomics/pull/1010) — formal module reachability
+
+Require authored Lean modules to be reachable from the library or checker build roots.
+
 ### [#1008](https://github.com/bijux/bijux-pollenomics/pull/1008) — formal consumer fixture routing
 
 Run formal checks when the shared Bökesjön consumer fixture changes.
