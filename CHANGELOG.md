@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#984](https://github.com/bijux/bijux-pollenomics/pull/984) — constant-draw spread
+
+Report zero standard deviation for identical REVEALS and LOVE output draws.
+
 ### [#983](https://github.com/bijux/bijux-pollenomics/pull/983) — Neotoma flat count integrity
 
 Refuse lossy numeric counts before flat inventory map and review projection.
