@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1118](https://github.com/bijux/bijux-pollenomics/issues/1118) — shared-PPE direction witnesses
+### [#1160](https://github.com/bijux/bijux-pollenomics/pull/1160) — shared-PPE direction witnesses
 
 Classify exact finite-panel direction, construct synthetic shared-PPE witnesses and check one-sided direction with Lean. This does not establish mixed-sign necessity, floating-point refinement or a qualified retained multi-taxon comparison.
 
