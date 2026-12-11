@@ -892,6 +892,11 @@ The tree-associated proxy assigns the operational conifer and broadleaved-tree g
 
 For each fixed recent-cohort grid, a shared fraction stays the same across both dates but may differ across grids. Its lower and upper bounds independently choose zero or one according to the sign of that cell's Betula change. The independently varying scenario allows each date's fraction to differ, giving the opposite-date endpoints. Bounds are area-weighted differences in percentage points of modeled total cover, not probabilities, evidence of dwarf birch, measured forest area, or bounds on other sources of uncertainty. For the 100–350 to 0–100 BP transition:
 
+The calculation encloses the extrema for the represented binary64 cover and
+area inputs using exact rational arithmetic and outward-rounded endpoints.
+This does not bound error in the source covers or the preceding geometric
+area calculation.
+
 | Latitude | Grid IDs | Shared fraction, pp | Independently varying fractions, pp |
 | --- | --- | --- | --- |
 | 61–64°N | 1082, 1128, 1178, 1180 | +2.849 to +5.569 | −10.258 to +18.676 |

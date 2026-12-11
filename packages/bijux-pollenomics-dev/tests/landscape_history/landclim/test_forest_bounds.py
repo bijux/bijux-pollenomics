@@ -1,9 +1,11 @@
 """Bounds for the ambiguous modeled Betula classification."""
 
 from collections.abc import Sequence
+from fractions import Fraction
 import re
 from typing import Any
 
+import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.forest_bounds import bound_changes
@@ -35,6 +37,49 @@ def test_no_betula_collapses_both_bounds() -> None:
     result = bound_changes([(2.0, 30.0, 40.0, 0.0, 0.0)])
     assert result["shared_fraction_pp"] == pytest.approx((10, 10))
     assert result["independent_fractions_pp"] == pytest.approx((10, 10))
+
+
+def test_rounded_bounds_enclose_exact_represented_values() -> None:
+    """A rounded endpoint must not exclude the exact represented scenario."""
+    cells = [(0.1, 0.0, 0.1, 0.0, 0.0), (0.2, 0.0, 0.2, 0.0, 0.0)]
+    expected = sum(Fraction(w) * Fraction(after) for w, _, after, _, _ in cells) / sum(
+        Fraction(row[0]) for row in cells
+    )
+    bounds = bound_changes(cells)
+    for lower, upper in (
+        bounds["shared_fraction_pp"],
+        bounds["independent_fractions_pp"],
+    ):
+        assert Fraction(lower) <= expected <= Fraction(upper)
+        assert lower < upper
+
+
+def test_shared_interval_is_contained_in_independent_interval() -> None:
+    cells = [(0.1, 20.0, 22.0, 10.0, 1.0), (0.2, 30.0, 29.0, 3.0, 9.0)]
+    bounds = bound_changes(cells)
+    sl, sh = bounds["shared_fraction_pp"]
+    il, ih = bounds["independent_fractions_pp"]
+    assert il <= sl <= sh <= ih
+
+
+@pytest.mark.parametrize("scalar", [np.float32, np.longdouble])
+def test_numpy_float_inputs_preserve_their_exact_identity(scalar: Any) -> None:
+    after = scalar("0.1")
+    numerator, denominator = after.as_integer_ratio()
+    expected = Fraction(numerator, denominator)
+    bounds = bound_changes([(scalar(1), scalar(0), after, scalar(0), scalar(0))])
+    low, high = bounds["shared_fraction_pp"]
+    assert Fraction(low) <= expected <= Fraction(high)
+
+
+@pytest.mark.parametrize(
+    "row", [(1.0, 1e-20, 0.0, 100.0, 0.0), (1.0, 0.0, 1e-20, 0.0, 100.0)]
+)
+def test_cover_admission_uses_exact_represented_sum(
+    row: tuple[float, float, float, float, float],
+) -> None:
+    with pytest.raises(ValueError, match="Invalid area or modeled tree"):
+        bound_changes([row])
 
 
 def test_bounds_against_published_taxon_members() -> None:
