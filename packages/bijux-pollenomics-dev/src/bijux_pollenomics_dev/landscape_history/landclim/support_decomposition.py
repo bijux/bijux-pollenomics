@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 from math import fsum
 from typing import Any, cast
 
@@ -51,17 +52,34 @@ def decompose(
                 "weights": {grid: value / area for grid, value in areas.items()},
             }
 
-        def mean(ids: set[str], window: tuple[int, int], metric: str) -> float | None:
+        def mean(
+            ids: set[str], window: tuple[int, int], metric: str
+        ) -> Fraction | None:
             if not ids:
                 return None
             values = [
                 (
-                    cell_area_km2(centers[grid][1]),
-                    cast(float, classify_means(lookup[grid, window].estimates)[metric]),
+                    Fraction(cell_area_km2(centers[grid][1])),
+                    Fraction(
+                        cast(
+                            float,
+                            classify_means(lookup[grid, window].estimates)[metric],
+                        )
+                    ),
                 )
                 for grid in sorted(ids)
             ]
-            return fsum(w * value for w, value in values) / fsum(w for w, _ in values)
+            return sum((w * value for w, value in values), Fraction(0)) / sum(
+                (w for w, _ in values), Fraction(0)
+            )
+
+        def represented(value: Fraction | None) -> float | None:
+            if value is None:
+                return None
+            rounded = float(value)
+            if value and rounded == 0:
+                raise ValueError("Support decomposition value is not representable")
+            return rounded
 
         metrics = {}
         for metric in METRIC_KEYS:
@@ -70,14 +88,22 @@ def decompose(
             a, b = mean(old_ids, older, metric), mean(new_ids, younger, metric)
             x, y = mean(shared, older, metric), mean(shared, younger, metric)
             metrics[metric] = {
-                "older_mean": a,
-                "older_intersection_mean": x,
-                "younger_intersection_mean": y,
-                "younger_mean": b,
-                "difference_pp": b - a if a is not None and b is not None else None,
-                "older_support_pp": x - a if x is not None and a is not None else None,
-                "within_cell_pp": y - x if x is not None and y is not None else None,
-                "newer_support_pp": b - y if b is not None and y is not None else None,
+                "older_mean": represented(a),
+                "older_intersection_mean": represented(x),
+                "younger_intersection_mean": represented(y),
+                "younger_mean": represented(b),
+                "difference_pp": represented(
+                    b - a if a is not None and b is not None else None
+                ),
+                "older_support_pp": represented(
+                    x - a if x is not None and a is not None else None
+                ),
+                "within_cell_pp": represented(
+                    y - x if x is not None and y is not None else None
+                ),
+                "newer_support_pp": represented(
+                    b - y if b is not None and y is not None else None
+                ),
             }
         rows.append(
             {
