@@ -2,7 +2,7 @@
 
 from decimal import Decimal, localcontext
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -34,7 +34,7 @@ def test_normal_constant_and_singleton_populations_keep_prior_semantics() -> Non
     )["SD"]
     assert result.iloc[0, 0] == np.std([0.0, 1.0], ddof=1)
     assert result.iloc[0, 1] == 0.0
-    assert np.isnan(result.iloc[0, 2])
+    assert np.isnan(cast(float, result.iloc[0, 2]))
 
 
 @pytest.mark.parametrize("mean_na_rm", [True, False])
@@ -52,13 +52,13 @@ def test_small_spread_with_missing_and_infinite_draws_keeps_summary_semantics(
     assert result["SD"].iloc[0, 0] == pytest.approx(
         _reference(1e-161), rel=5e-15, abs=0
     )
-    assert np.isnan(result["SD"].iloc[0, 1])
+    assert np.isnan(cast(float, result["SD"].iloc[0, 1]))
     assert (
-        np.isnan(result["mean"].iloc[0, 0])
+        np.isnan(cast(float, result["mean"].iloc[0, 0]))
         if not mean_na_rm
         else result["mean"].iloc[0, 0] == 5e-162
     )
-    assert np.isinf(result["mean"].iloc[0, 1])
+    assert np.isinf(cast(float, result["mean"].iloc[0, 1]))
     with np.errstate(invalid="ignore"):
         for name, quantile in (("Q10", 0.1), ("Q90", 0.9)):
             expected = np.nanquantile(values, quantile, axis=0, method="linear")
