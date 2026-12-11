@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+from typing import cast
 from xml.etree import ElementTree
 
 import pytest
@@ -384,28 +385,60 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         assert f"bijux_pollenomics_dev.ci.formal.gate {stage}" in workflow
 
 
-def test_workflow_routes_filesystem_dependencies_of_real_lra_consumers() -> None:
+def _workflow_paths() -> list[str]:
     workflow = yaml.load(
         (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
         Loader=yaml.BaseLoader,
     )
-    paths = workflow["on"]["pull_request"]["paths"]
+    return cast(list[str], workflow["on"]["pull_request"]["paths"])
 
-    def matches(pattern: str, changed: str) -> bool:
-        # The current workflow uses literal paths and * / ** glob segments.
-        assert not any(token in pattern for token in ("!", "?", "[", "]"))
-        expression = re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
-        return re.fullmatch(expression, changed) is not None
 
-    assert matches("one/*/three.py", "one/two/three.py")
-    assert not matches("one/*/three.py", "one/two/deep/three.py")
-    assert matches("one/**", "one/two/deep/three.py")
+def _matches_workflow_path(pattern: str, changed: str) -> bool:
+    # Support the current literal, single-star and trailing-double-star routes.
+    assert not any(token in pattern for token in ("!", "?", "[", "]", "**/"))
+    expression = re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
+    return re.fullmatch(expression, changed) is not None
+
+
+def test_workflow_routes_filesystem_dependencies_of_real_lra_consumers() -> None:
+    paths = _workflow_paths()
+    assert _matches_workflow_path("one/*/three.py", "one/two/three.py")
+    assert not _matches_workflow_path("one/*/three.py", "one/two/deep/three.py")
+    assert _matches_workflow_path("one/**", "one/two/deep/three.py")
     for changed in (
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/anchors.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
     ):
-        assert any(matches(pattern, changed) for pattern in paths), changed
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
+def test_workflow_routes_selected_consumer_ancestor_fixtures() -> None:
+    paths = _workflow_paths()
+    selected = [
+        arg.split("::", 1)[0]
+        for arg in gate.CONSUMER_ARGS
+        if arg.startswith("packages/")
+    ]
+    selected.append(Path(__file__).relative_to(ROOT).as_posix())
+    assert selected
+    fixtures: set[str] = set()
+    for name in selected:
+        test = ROOT / name
+        assert test.is_file(), name
+        for parent in (test.parent, *test.parent.parents):
+            if not parent.is_relative_to(ROOT):
+                break
+            fixture = parent / "conftest.py"
+            if fixture.is_file():
+                fixtures.add(fixture.relative_to(ROOT).as_posix())
+    assert fixtures
+    for fixture_name in sorted(fixtures):
+        assert any(
+            _matches_workflow_path(pattern, fixture_name) for pattern in paths
+        ), fixture_name
 
 
 def test_every_lake_checker_has_a_consumer_binding() -> None:
