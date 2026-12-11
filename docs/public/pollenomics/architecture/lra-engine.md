@@ -928,3 +928,22 @@ an older contract without a policy field denotes source-raw cover. A bin without
 successful children has no observed local policy, and mixed successful child
 policies are refused. This presentation does not change retained v1 joint products
 or establish ecological accuracy.
+
+### Caller-supplied joint PPE realizations
+
+Paired analytical LRA can accept a labelled repeat-by-taxon PPE matrix using
+`joint_ppe_draws`. Each row is supplied to both REVEALS and LOVE for the same
+repeat; LOVE must select `shared-local-repeat-v1`. This mode requires one
+regional sample, coupled regional draws, and equal REVEALS iteration and LOVE
+repeat counts. The host `lra` request accepts the same matrix in
+`configuration.joint_ppe_draws`, ordered by its declared taxa. Series,
+optimized LOVE, and external draw bundles do not consume this option.
+Rows are interpreted in repeat order; DataFrame index labels are not draw IDs.
+The parent identity records the effective binary64 matrix, so it cannot recover
+precision already lost before the input was supplied.
+
+The caller is responsible for the calibration and joint distribution of these
+values. This mode does not infer covariance from marginal errors, authenticate
+input values, or establish empirical validity. Regional and local pollen count
+uncertainty remains controlled by the corresponding stage configuration. The
+historical paired profile remains the default when no matrix is supplied.
