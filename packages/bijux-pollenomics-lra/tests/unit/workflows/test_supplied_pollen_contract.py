@@ -158,6 +158,7 @@ def test_optimized_love_validates_positional_draws_and_preserves_bool_identity()
         repeats=2,
         stochastic=False,
         optimized_profile="ring-taxon-preserving",
+        ring_identity_profile="ordered-ring-id-v1",
     )
     result = run_love(
         local,
@@ -171,6 +172,16 @@ def test_optimized_love_validates_positional_draws_and_preserves_bool_identity()
         supplied_pollen_contract=PROFILE,
     )
     assert result.manifest.parameters["supplied_pollen_contract"] == PROFILE
+    assert result.cover["mean"].index.tolist() == ["ring_1"]
+    assert result.auxiliary["ring_geometry"].index.tolist() == [
+        "ring_1",
+        "ring_2",
+        "ring_3",
+    ]
+    assert result.auxiliary["optimizer_axis"]["ring_id"].tolist() == [
+        "ring_1",
+        "ring_1",
+    ]
     local.iloc[0, 1:] = [1, 7, 0]
     with pytest.raises(ValidationError, match="numeric scalars"):
         run_love(
