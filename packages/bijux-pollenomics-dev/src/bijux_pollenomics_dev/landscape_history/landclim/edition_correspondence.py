@@ -26,6 +26,81 @@ from .inputs import SOURCE, SOURCE_PATHS, load_cells
 from .source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
 
 WINDOWS = ("0-100 BP", "100-350 BP", "350-700 BP", "2700-3200 BP", "5700-6200 BP")
+SOURCE_STATUSES = {"eligible", "invalid", "no_data"}
+
+
+def _source_status(value: dict[str, Any] | None, unit: str) -> str:
+    if value is None:
+        return "missing"
+    if not isinstance(value, dict):
+        raise ValueError("LandClim source record must be an object")
+    if value.get("unit") != unit:
+        raise ValueError("LandClim source unit differs")
+    status = value.get("status")
+    if not isinstance(status, str) or status not in SOURCE_STATUSES:
+        raise ValueError("Unknown LandClim source status")
+    if status == "eligible":
+        for field in ("mean", "se"):
+            number = value.get(field)
+            try:
+                valid = (
+                    not isinstance(number, bool)
+                    and isinstance(number, (int, float))
+                    and math.isfinite(number)
+                    and number >= 0
+                )
+            except OverflowError:
+                valid = False
+            if not valid:
+                raise ValueError("LandClim source value is invalid")
+        if value["mean"] > (1 if unit == "proportion_of_grid_cell" else 100):
+            raise ValueError("LandClim source mean exceeds its unit")
+    return status
+
+
+def _edition_row(
+    key: tuple[str, str], a: dict[str, Any] | None, b: dict[str, Any] | None
+) -> dict[str, Any]:
+    first = _source_status(a, "proportion_of_grid_cell")
+    second = _source_status(b, "percentage_cover")
+    status = (
+        "missing_both_editions"
+        if first == second == "missing"
+        else "missing_landclim_i"
+        if first == "missing"
+        else "missing_landclim_ii"
+        if second == "missing"
+        else "both_editions_ineligible"
+        if first != "eligible" and second != "eligible"
+        else "landclim_i_" + first
+        if first != "eligible"
+        else "landclim_ii_" + second
+        if second != "eligible"
+        else "paired"
+    )
+    unavailable = [
+        {
+            "edition": edition,
+            "status": state,
+            "reason": None if value is None else value.get("reason"),
+        }
+        for edition, state, value in (
+            ("landclim_i", first, a),
+            ("landclim_ii", second, b),
+        )
+        if state != "eligible"
+    ]
+    return {
+        "physical_cell": key[0],
+        "window": key[1],
+        "status": status,
+        "landclim_i": a,
+        "landclim_ii": b,
+        "difference_pp": b["mean"] - 100 * a["mean"]
+        if status == "paired" and a is not None and b is not None
+        else None,
+        **({"unavailable_editions": unavailable} if unavailable else {}),
+    }
 
 
 def join(
@@ -35,46 +110,7 @@ def join(
     """Join literal windows and physical cells while preserving missing members."""
     rows = []
     for key in sorted(first.keys() | second.keys()):
-        a, b = first.get(key), second.get(key)
-        for value, unit in ((a, "proportion_of_grid_cell"), (b, "percentage_cover")):
-            if value is None:
-                continue
-            if value["unit"] != unit:
-                raise ValueError("LandClim source unit differs")
-            if value["status"] != "eligible":
-                continue
-            for field in ("mean", "se"):
-                number = value[field]
-                if (
-                    isinstance(number, bool)
-                    or not isinstance(number, (int, float))
-                    or not math.isfinite(number)
-                    or number < 0
-                ):
-                    raise ValueError("LandClim source value is invalid")
-            if value["mean"] > (1 if unit == "proportion_of_grid_cell" else 100):
-                raise ValueError("LandClim source mean exceeds its unit")
-        status = (
-            "missing_landclim_i"
-            if a is None
-            else "missing_landclim_ii"
-            if b is None
-            else "landclim_ii_" + b["status"]
-            if b["status"] != "eligible"
-            else "paired"
-        )
-        rows.append(
-            {
-                "physical_cell": key[0],
-                "window": key[1],
-                "status": status,
-                "landclim_i": a,
-                "landclim_ii": b,
-                "difference_pp": b["mean"] - 100 * a["mean"]
-                if status == "paired" and a is not None and b is not None
-                else None,
-            }
-        )
+        rows.append(_edition_row(key, first.get(key), second.get(key)))
     return rows
 
 
@@ -87,25 +123,42 @@ def common_support(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "missing_landclim_ii",
         "landclim_ii_invalid",
         "landclim_ii_no_data",
+        "landclim_i_invalid",
+        "landclim_i_no_data",
+        "both_editions_ineligible",
+        "missing_both_editions",
     }
     for row in rows:
         cell, window, status = row["physical_cell"], row["window"], row["status"]
         if not isinstance(cell, str) or not cell or window not in WINDOWS:
             raise ValueError("Invalid LandClim cell or printed window")
-        if status not in valid_statuses:
+        if not isinstance(status, str) or status not in valid_statuses:
             raise ValueError("Unknown LandClim correspondence status")
         if window in cells.setdefault(cell, {}):
             raise ValueError("Duplicate LandClim cell/window")
         difference = row["difference_pp"]
         if status == "paired":
-            if (
-                isinstance(difference, bool)
-                or not isinstance(difference, (int, float))
-                or not math.isfinite(difference)
-            ):
+            try:
+                finite = (
+                    not isinstance(difference, bool)
+                    and isinstance(difference, (int, float))
+                    and math.isfinite(difference)
+                )
+            except OverflowError:
+                finite = False
+            if not finite:
                 raise ValueError("Paired LandClim difference must be finite")
         elif difference is not None:
             raise ValueError("Unavailable LandClim difference must remain missing")
+        if "landclim_i" not in row or "landclim_ii" not in row:
+            raise ValueError("LandClim edition records are required for support")
+        actual = _edition_row((cell, window), row["landclim_i"], row["landclim_ii"])
+        if status != actual["status"] or difference != actual["difference_pp"]:
+            raise ValueError("LandClim disposition differs from edition records")
+        if row.get("unavailable_editions", []) != actual.get(
+            "unavailable_editions", []
+        ):
+            raise ValueError("LandClim unavailable reasons differ from edition records")
         cells[cell][window] = row
     complete = []
     excluded = []
@@ -116,6 +169,11 @@ def common_support(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "status": windows[window]["status"]
                 if window in windows
                 else "missing_cell_window",
+                **(
+                    {"unavailable_editions": windows[window]["unavailable_editions"]}
+                    if window in windows and "unavailable_editions" in windows[window]
+                    else {}
+                ),
             }
             for window in WINDOWS
             if window not in windows or windows[window]["status"] != "paired"
