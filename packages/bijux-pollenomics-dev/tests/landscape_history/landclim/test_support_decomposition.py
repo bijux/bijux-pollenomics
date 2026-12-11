@@ -1,5 +1,7 @@
 """Changing support must not masquerade as within-cell change."""
 
+from fractions import Fraction
+
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.classification import TAXA
@@ -44,6 +46,41 @@ def test_stationary_cells_turning_membership_and_empty_intersection() -> None:
     assert empty["reason"] == "empty_intersection"
     assert empty["metrics"]["conifers"]["difference_pp"] == pytest.approx(-100)
     assert empty["metrics"]["conifers"]["within_cell_pp"] is None
+
+
+def test_small_matched_change_survives_rounded_mean_cancellation() -> None:
+    cells = tuple(
+        cell(grid, 59.5, window, *(old if window == WINDOWS[1] else new))
+        for grid, old, new in [
+            ("a", (0.0, 100.0), (1.0, 99.0)),
+            ("b", (1.0, 99.0), (0.0, 100.0)),
+            ("c", (0.0, 100.0), (1e-20, 100.0)),
+        ]
+        for window in WINDOWS[:2]
+    )
+    metric = decompose(cells, WINDOWS[1], WINDOWS[0])[1]["metrics"]["conifers"]
+    assert metric["older_mean"] == metric["younger_mean"]
+    assert metric["difference_pp"] == float(Fraction(1e-20) / 3)
+    assert metric["within_cell_pp"] == metric["difference_pp"]
+    assert metric["older_support_pp"] == metric["newer_support_pp"] == 0.0
+
+
+def test_unrepresentable_nonzero_mean_refuses() -> None:
+    cells = tuple(
+        cell(
+            grid,
+            59.5,
+            window,
+            5e-324 if grid == "a" and window == WINDOWS[0] else 0.0,
+            100.0,
+        )
+        for grid in ("a", "b", "c", "d")
+        for window in WINDOWS[:2]
+    )
+    with pytest.raises(
+        ValueError, match="Support decomposition value is not representable"
+    ):
+        decompose(cells, WINDOWS[1], WINDOWS[0])
 
 
 def test_every_transition_matches_raw_archive_and_closes() -> None:

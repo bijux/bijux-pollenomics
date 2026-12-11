@@ -922,6 +922,9 @@ older and younger grid populations and I their intersection. For each additive
 modeled cover, the signed change is `(mean(I, older) − mean(A, older)) +
 (mean(I, younger) − mean(I, older)) + (mean(B, younger) − mean(I, younger))`.
 Each population uses its own normalized full-cell spherical-area weights. The
+calculation accumulates represented group covers and areas exactly before
+rounding each mean or change, so equal displayed means need not imply a zero
+change. This does not bound source-cover or geometric-area error. The
 [complete table](support-decomposition.csv) includes population IDs, counts,
 areas and normalized weights, the four means and the three terms in percentage
 points. It covers all 24 adjacent source-window pairs and all five bands.
