@@ -21,6 +21,11 @@ from .classification import CLOSURE_TOLERANCE_PP, METRIC_KEYS, classify_means
 from .indicators.analysis import derive_rows
 from .indicators.inputs import BASE_CSV, BASE_SHA256, BaseRow, read_base_rows
 from .inputs import SOURCE, CellWindow, _finite_coordinate, load_cells
+from .source_correspondence import (
+    PREDECESSOR_RECEIPT,
+    SOURCE_MODULES,
+    reconcile_published_cells,
+)
 
 DISPOSITIONS = "reports/science/swedish-landscape-history/cell-dispositions.csv"
 SOURCE_READER = "reports/science/swedish-landscape-history/README.md"
@@ -32,6 +37,18 @@ PINS = {
     SOURCE_READER: "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     INDEPENDENT_CHECK: "98fb8d33c65093242f40b4dca3befeb50b07164a30f69a8c9dd9b3bc175d3782",
 }
+PUBLISHED_SOURCE_PATHS = (
+    "data/landclim/raw/landclim_sources.json",
+    "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+    "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+    "data/landclim/raw/landclim_ii_contributors.xlsx",
+    "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
+    "data/landclim/raw/landclim_ii_reveals_results.zip",
+    "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+    "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
+    "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
+    PREDECESSOR_RECEIPT,
+)
 COUNTRY_BOUNDARY = "data/boundaries/normalized/nordic_country_boundaries.geojson"
 COUNTRY_DECISIONS = "data/boundaries/review/country-decisions/landclim.json"
 COUNTRY_PINS = {
@@ -45,6 +62,8 @@ CALCULATION_MODULES = (
     "bijux_pollenomics_dev.landscape_history.landclim.aggregation",
     "bijux_pollenomics_dev.landscape_history.landclim.classification",
     "bijux_pollenomics_dev.landscape_history.landclim.inputs",
+    "bijux_pollenomics_dev.landscape_history.landclim.source_correspondence",
+    *(module.__name__ for module in SOURCE_MODULES),
     "bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis",
     "bijux_pollenomics_dev.landscape_history.landclim.indicators.inputs",
     "bijux_pollenomics.reporting.modeled_context.contracts",
@@ -310,6 +329,11 @@ def diagnostic(
     if _pins(repository) != PINS:
         raise ValueError("Retained input identity changed")
     calculation_pins = _calculation_pins()
+    source_paths = PUBLISHED_SOURCE_PATHS
+    source_pins = {
+        name: hashlib.sha256((repository / name).read_bytes()).hexdigest()
+        for name in source_paths
+    }
     country_before = (
         {
             name: hashlib.sha256((repository / name).read_bytes()).hexdigest()
@@ -321,6 +345,7 @@ def diagnostic(
     if country_weights and country_before != COUNTRY_PINS:
         raise ValueError("Retained country boundary identity changed")
     cells = load_cells(repository)
+    reconcile_published_cells(repository, cells)
     centers: dict[str, tuple[float, float]] = {}
     if country_weights:
         seen_windows: set[tuple[str, int, int]] = set()
@@ -395,7 +420,15 @@ def diagnostic(
             raise ValueError(
                 "Country boundary or calculation identity changed during analysis"
             )
-    if _pins(repository) != PINS or _calculation_pins() != calculation_pins:
+    source_after = {
+        name: hashlib.sha256((repository / name).read_bytes()).hexdigest()
+        for name in source_paths
+    }
+    if (
+        _pins(repository) != PINS
+        or _calculation_pins() != calculation_pins
+        or source_after != source_pins
+    ):
         raise ValueError("Input or calculation identity changed during analysis")
     return {
         "schema_version": (
@@ -408,10 +441,10 @@ def diagnostic(
         **(
             {
                 "component_identity_scope": (
-                    "Cereal components are read from the source-pinned input; "
-                    "aggregate reconciliation alone does not authenticate "
-                    "individual components. Source hash gates do not bind every "
-                    "read to a single opened file."
+                    "Each source cell/window is reconciled against the published "
+                    "native-variable means and standard errors. Source hash gates "
+                    "do not bind every read to a single opened file or establish "
+                    "independent validation."
                 )
             }
             if cereal_components
@@ -425,6 +458,7 @@ def diagnostic(
         "younger_bp": YOUNGER,
         "weighting": "spherical whole-cell area proportional to cosine of center latitude",
         "input_sha256": PINS,
+        "published_source_sha256": source_pins,
         "calculation_sha256": calculation_pins,
         "bands": results,
         **({"country_weighted": country_result} if country_weights else {}),

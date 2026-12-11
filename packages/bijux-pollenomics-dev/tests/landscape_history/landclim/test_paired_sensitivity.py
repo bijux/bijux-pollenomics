@@ -534,3 +534,78 @@ def test_retained_reader_preserves_historical_identity() -> None:
         ).hexdigest()
         == expected
     )
+
+
+@pytest.mark.parametrize("mutation", ["component_means", "component_standard_error"])
+def test_source_diagnostic_refuses_changed_published_components(
+    sources: Sources, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    """Source correspondence catches changes hidden by aggregate cereals."""
+    from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    cells, _, _ = sources
+    altered = deepcopy(cells)
+    cell = next(
+        item
+        for item in altered
+        if item.grid_id == "829" and (item.younger_bp, item.older_bp) == (0, 100)
+    )
+    if mutation == "component_means":
+        cell.estimates["Secale"] += 1
+        cell.estimates["Cerealia.t"] -= 1
+    else:
+        cell.standard_errors["Secale"] += 1
+    monkeypatch.setattr(paired_sensitivity, "load_cells", lambda _: altered)
+    monkeypatch.setattr(
+        paired_sensitivity, "analyze", lambda *_a, **_kw: pytest.fail("model ran")
+    )
+    with pytest.raises(ValueError, match="published source values differ.*829"):
+        paired_sensitivity.diagnostic(root, cereal_components=True)
+
+
+def test_source_diagnostic_keeps_paired_and_leave_one_out_results(
+    sources: Sources,
+) -> None:
+    """Source-qualified consumer retains the actual matched-cell calculations."""
+    from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    actual = paired_sensitivity.diagnostic(root, cereal_components=True)
+    expected = analyze(*sources, cereal_components=True)
+    assert actual["bands"] == expected
+    assert "reconciled" in actual["component_identity_scope"]
+    assert (
+        "data/landclim/raw/landclim_ii_reveals_results.zip"
+        in actual["published_source_sha256"]
+    )
+    assert (
+        "data/landclim/provenance/landclim-raw-predecessor.json"
+        in actual["published_source_sha256"]
+    )
+
+
+def test_source_diagnostic_without_country_weights_does_not_read_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    boundary = root / paired_sensitivity.COUNTRY_BOUNDARY
+    original_read_bytes = Path.read_bytes
+
+    def read_bytes(path: Path) -> bytes:
+        if path == boundary:
+            pytest.fail("unweighted diagnostic read the country boundary")
+        return original_read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    result = paired_sensitivity.diagnostic(root, cereal_components=True)
+    assert len(result["bands"]) == 15
+    assert paired_sensitivity.COUNTRY_BOUNDARY not in result["published_source_sha256"]
