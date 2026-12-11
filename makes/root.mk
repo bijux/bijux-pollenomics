@@ -99,3 +99,11 @@ check-config-layout: ## Validate the repository config tree shape and required t
 check-make-layout: ## Validate the repository make tree shape and required entrypoints
 
 include makes/docs-publication.mk
+
+.PHONY: lean-check lean-prepare lean-build lean-audits lean-consumers
+lean-check: ## Run the complete isolated Lean and scientific consumer gate
+	@PYTHONPATH="$(ROOT_DEV_PYTHONPATH)" python3 -m bijux_pollenomics_dev.ci.formal.gate check $(if $(LEAN_BUILD_ROOT),--build-root "$(LEAN_BUILD_ROOT)")
+
+lean-prepare lean-build lean-audits lean-consumers: ## Run one Lean gate stage using LEAN_BUILD_ROOT
+	@test -n "$(LEAN_BUILD_ROOT)" || { echo "Set LEAN_BUILD_ROOT to the isolated proof workspace" >&2; exit 1; }
+	@PYTHONPATH="$(ROOT_DEV_PYTHONPATH)" python3 -m bijux_pollenomics_dev.ci.formal.gate $(patsubst lean-%,%,$@) --build-root "$(LEAN_BUILD_ROOT)"

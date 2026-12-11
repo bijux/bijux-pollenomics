@@ -1,0 +1,333 @@
+"""The formal gate must execute, not merely enumerate, each named audit."""
+
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+from bijux_pollenomics_dev.ci.formal import gate
+
+ROOT = Path(__file__).resolve().parents[5]
+
+
+def test_audit_registry_covers_every_authored_audit() -> None:
+    gate.validate_audits(ROOT / "formal", gate.AUDITS)
+    reduced = tuple(
+        item for item in gate.AUDITS if item.theorem != "Pollenomics.ppeBoxCheck_sound"
+    )
+    with pytest.raises(ValueError, match="audit"):
+        gate.validate_audits(ROOT / "formal", reduced)
+
+
+def test_audit_stage_rejects_a_failed_axiom_validator(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fake_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        command = args[0]
+        assert isinstance(command, list)
+        audit = str(command[-1])
+        theorem = next(item.theorem for item in gate.AUDITS if item.path == audit)
+        output = (
+            f"'{theorem}' depends on axioms: [sorryAx]"
+            if theorem == "Pollenomics.ppeBoxCheck_sound"
+            else f"'{theorem}' does not depend on any axioms"
+        )
+        return subprocess.CompletedProcess(command, 0, output, "")
+
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    with pytest.raises(ValueError, match="axiom"):
+        gate.run_audits(ROOT / "formal", tmp_path)
+
+
+def test_gate_rejects_missing_lake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises((FileNotFoundError, subprocess.CalledProcessError)):
+        gate.run_build(tmp_path)
+
+
+def test_gate_refuses_stale_proof_source(tmp_path: Path) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    source = tmp_path / "Pollenomics/Data/Pairing.lean"
+    source.write_text(source.read_text() + "\n-- changed\n")
+    with pytest.raises(ValueError, match="source"):
+        gate.validate_build_sources(ROOT / "formal", tmp_path)
+
+
+def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
+    workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
+    for route in (
+        "formal/**",
+        "makes/root.mk",
+        "configs/pytest.ini",
+        "pyproject.toml",
+        "packages/*/pyproject.toml",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**",
+    ):
+        assert f"'{route}'" in workflow
+    assert "  exact-inputs:" in workflow
+    for stage in ("build", "audits", "consumers"):
+        assert f"bijux_pollenomics_dev.ci.formal.gate {stage}" in workflow
+
+
+def test_every_lake_checker_has_a_consumer_binding() -> None:
+    import tomllib
+
+    lake = tomllib.loads((ROOT / "formal/lakefile.toml").read_text())
+    assert {item["name"] for item in lake["lean_exe"]} == set(gate.CHECKER_ENV.values())
+
+
+def test_consumer_stage_refuses_missing_checker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *args: None)
+    with pytest.raises(ValueError, match="Missing executable checker"):
+        gate.run_consumers(tmp_path)
+
+
+def test_changed_compiled_checker_invalidates_build_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    binary = tmp_path / ".lake/build/bin/pairing-checker"
+    binary.parent.mkdir(parents=True)
+    binary.write_bytes(b"checked checker")
+    monkeypatch.setattr(gate, "toolchain_identity", lambda: {"lean": "test"})
+    gate.record_build_receipt(ROOT / "formal", tmp_path)
+    gate.validate_build_receipt(ROOT / "formal", tmp_path)
+    binary.write_bytes(b"substituted checker")
+    with pytest.raises(ValueError, match="build receipt"):
+        gate.validate_build_receipt(ROOT / "formal", tmp_path)
+
+
+def test_consumer_stage_uses_its_own_python_and_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *args: None)
+    monkeypatch.setenv("UV_PROJECT_ENVIRONMENT", "/foreign/python")
+    monkeypatch.setenv("UV_CACHE_DIR", "/foreign/cache")
+    for name in gate.CHECKER_ENV.values():
+        checker = tmp_path / ".lake/build/bin" / name
+        checker.parent.mkdir(parents=True, exist_ok=True)
+        checker.write_text("checker")
+        checker.chmod(0o755)
+    seen: list[dict[str, str]] = []
+
+    def fake_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        env = kwargs["env"]
+        assert isinstance(env, dict)
+        seen.append(env)
+        return subprocess.CompletedProcess(["fake"], 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    gate.run_consumers(tmp_path)
+    assert len(seen) == 3
+    assert all(
+        env["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python") for env in seen
+    )
+    assert all(env["UV_CACHE_DIR"] == str(tmp_path / "uv-cache") for env in seen)
+
+
+def test_consumer_stage_requires_a_passed_audit_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    with pytest.raises(ValueError, match="audit receipt"):
+        gate.validate_audit_receipt(ROOT / "formal", tmp_path)
+
+
+@pytest.mark.parametrize("name", ["python", "uv-cache"])
+def test_recovery_rejects_symlinked_python_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *args: None)
+    external = tmp_path / "external"
+    external.mkdir()
+    build = tmp_path / "build"
+    build.mkdir()
+    (build / name).symlink_to(external, target_is_directory=True)
+    for name in gate.CHECKER_ENV.values():
+        checker = build / ".lake/build/bin" / name
+        checker.parent.mkdir(parents=True, exist_ok=True)
+        checker.write_text("checker")
+        checker.chmod(0o755)
+
+    def unexpected(*args: object, **kwargs: object) -> None:
+        pytest.fail("consumer command ran with a linked environment")
+
+    monkeypatch.setattr(subprocess, "run", unexpected)
+    with pytest.raises(ValueError, match="environment"):
+        gate.run_consumers(build)
+    assert not list(external.iterdir())
+
+
+def test_build_receipt_rejects_linked_lake_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+    (outside / "build/bin").mkdir(parents=True)
+    (outside / "build/bin/pairing-checker").write_text("checker")
+    (tmp_path / ".lake").symlink_to(outside, target_is_directory=True)
+    monkeypatch.setattr(gate, "toolchain_identity", lambda: {"lean": "test"})
+    with pytest.raises(ValueError, match="link"):
+        gate.record_build_receipt(ROOT / "formal", tmp_path)
+
+
+def test_failed_rebuild_invalidates_previous_receipts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    (tmp_path / ".lake/build").mkdir(parents=True)
+    monkeypatch.setattr(gate, "toolchain_identity", lambda: {"lean": "test"})
+    gate.record_build_receipt(ROOT / "formal", tmp_path)
+
+    def fail(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise subprocess.CalledProcessError(1, ["fake"])
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        gate.run_build(tmp_path)
+    with pytest.raises(ValueError, match="build receipt"):
+        gate.validate_build_receipt(ROOT / "formal", tmp_path)
+
+
+def test_full_gate_rejects_linked_artifacts_before_creating_scratch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sys
+
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (repository / "artifacts").symlink_to(outside, target_is_directory=True)
+    monkeypatch.setattr(gate, "ROOT", repository)
+    monkeypatch.setattr(sys, "argv", ["gate", "check"])
+    with pytest.raises(ValueError, match="artifact"):
+        gate.main()
+    assert not list(outside.iterdir())
+
+
+def test_audit_stage_refuses_linked_receipt_before_writing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    outside = tmp_path.parent / f"{tmp_path.name}-receipt"
+    outside.write_text("preserve")
+    (tmp_path / ".formal-gate-audits.json").symlink_to(outside)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    with pytest.raises(ValueError, match="receipt"):
+        gate.run_audits(ROOT / "formal", tmp_path)
+    assert outside.read_text() == "preserve"
+
+
+def test_build_rejects_linked_lake_descendant_before_launch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    outside = tmp_path.parent / f"{tmp_path.name}-lake"
+    outside.mkdir()
+    (tmp_path / ".lake").mkdir()
+    (tmp_path / ".lake/build").symlink_to(outside, target_is_directory=True)
+
+    def unexpected(*args: object, **kwargs: object) -> None:
+        pytest.fail("Lake was started with a linked build subtree")
+
+    monkeypatch.setattr(subprocess, "run", unexpected)
+    with pytest.raises(ValueError, match="link"):
+        gate.run_build(tmp_path)
+    assert not list(outside.iterdir())
+
+
+def test_failed_validator_selftest_invalidates_previous_audit_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    receipt = tmp_path / ".formal-gate-audits.json"
+    receipt.write_text('{"status":"passed","build_receipt":"old"}')
+
+    def fail(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise subprocess.CalledProcessError(1, ["fake"])
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        gate.run_audit_stage(tmp_path)
+    assert '"running"' in receipt.read_text()
+
+
+@pytest.mark.parametrize(
+    "name", [".formal-gate-build.json", ".formal-gate-audits.json"]
+)
+def test_build_refuses_hardlinked_receipt_before_writing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    import os
+
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+    outside.write_text("preserve")
+    os.link(outside, tmp_path / name)
+
+    def unexpected(*args: object, **kwargs: object) -> None:
+        pytest.fail("build started with a hard-linked receipt")
+
+    monkeypatch.setattr(subprocess, "run", unexpected)
+    with pytest.raises(ValueError, match="receipt"):
+        gate.run_build(tmp_path)
+    assert outside.read_text() == "preserve"

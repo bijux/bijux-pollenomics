@@ -17,6 +17,22 @@ executables. The axiom-log validator lives in the development package, outside
 the Lean workspace. Each statement below describes its own trust boundary;
 building the library does not extend those guarantees.
 
+
+Run the existing Lean build, independent kernel check, named axiom audits and
+selected consumer tests together with `make lean-check`. The command requires
+the pinned Lean 4.28 toolchain on `PATH`, `uv`, and Python 3.11 for the
+consumer environment. It creates an isolated build and test environment under
+`artifacts/` and prints its location; the run does not remove earlier evidence.
+A later run can reuse a gate-owned root by setting `LEAN_BUILD_ROOT`; it will
+rebuild and independently recheck the workspace before using its artifacts.
+The hosted `exact-inputs` job uses the same gate stages after installing its
+pinned Linux toolchain. For diagnosis, `make lean-prepare`, `make lean-build`, `make lean-audits`
+and `make lean-consumers` accept `LEAN_BUILD_ROOT` as a direct child of the
+repository artifact directory. Prepare requires a new path; later stages
+require that gate-owned path and matching build and audit receipts. A single stage does not stand in for the
+full gate. This route preserves the existing verification scope; it does not
+add a strict lint gate or certify the scientific pipeline as a whole.
+
 ## Decoded series pairing check
 
 This workspace specifies a finite relation over two lists of already-decoded
