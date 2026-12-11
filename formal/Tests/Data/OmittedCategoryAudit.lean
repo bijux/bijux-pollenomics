@@ -1,0 +1,2 @@
+import Pollenomics.Data.ConditionalUnion
+#print axioms Pollenomics.omittedCategory_unbounded

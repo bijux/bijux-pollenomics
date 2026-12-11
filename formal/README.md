@@ -437,3 +437,14 @@ conditioned LOVE run. Conversion to the emitted float is checked separately
 against a correctly rounded Python rational. The result does not prove
 cross-covariance symmetry, general matrix positive semidefiniteness or exact
 binary64 closure, nor validate the source data or model assumptions.
+
+The `conditional-union-checker` checks per-owner known cereal-category counts,
+omissions, declared disjoint-owner premise and aggregate bounds. The
+`conditionalUnion_bounds` theorem derives the two-category interval from the
+finite-cardinality identity and intersection limits; `omittedCategory_unbounded`
+shows why an omitted category supplies no finite upper bound, and
+`disjointOwner_lower_sum` adds pointwise lower bounds over the same owner axis.
+The checker accepts any unique positive owner IDs; the pinned Python reader and
+source test bind them to the four selected KRAG owners. These
+are conditional set-count claims: the check does not establish biological grain
+identity, shared counting universes, disjoint ownership or a pollen denominator.
