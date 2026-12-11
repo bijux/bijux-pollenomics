@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
@@ -58,20 +60,43 @@ def rnorm_reveals(
     raise ValidationError("Positive-PPE rejection sampler exceeded max_attempts")
 
 
-def _multinomial_pollen_total(values: np.ndarray) -> float:
-    """Validate the total before requesting a NumPy multinomial draw."""
+def _multinomial_pollen_total(values: np.ndarray) -> int:
+    """Validate the trial count without rounding an integral source sum.
+
+    Fractional source counts retain the historical near-integer total rule.
+    With multiple positive taxa, totals above 2**53 are refused because a
+    possible integer outcome cannot be represented by downstream float counts.
+    """
     with np.errstate(over="ignore"):
         total = float(values.sum())
     if not np.isfinite(total):
         raise ValidationError("A multinomial pollen total must be finite")
-    if total >= 2**63:
-        raise ValidationError("A multinomial pollen total exceeds the supported range")
-    if total <= 0 or not np.isclose(total, round(total), rtol=0, atol=1e-8):
+    exact_total = sum(
+        (Fraction.from_float(float(value)) for value in values), Fraction()
+    )
+    trials = round(exact_total)
+    if exact_total <= 0 or abs(exact_total - trials) > Fraction.from_float(1e-8):
         raise ValidationError("A multinomial pollen total must be a positive integer")
-    return total
+    if trials <= 0:
+        raise ValidationError("A multinomial pollen total must be a positive integer")
+    if trials > np.iinfo(np.int64).max:
+        raise ValidationError("A multinomial pollen total exceeds the supported range")
+    if trials > 2**53 and (
+        np.count_nonzero(values) > 1 or int(float(trials)) != trials
+    ):
+        raise ValidationError(
+            "A multinomial pollen total cannot preserve exact float counts"
+        )
+    return trials
 
 
-def _pollen_probabilities(values: np.ndarray, total: float) -> np.ndarray:
+def _multinomial_denominator(values: np.ndarray, trials: int) -> float | int:
+    """Keep ordinary source arithmetic unless its rounded total loses a trial."""
+    total = float(values.sum())
+    return total if round(total) == trials else trials
+
+
+def _pollen_probabilities(values: np.ndarray, total: float | int) -> np.ndarray:
     """Do not convert a positive taxon into an impossible outcome."""
     with np.errstate(under="ignore"):
         probabilities = values / total
@@ -80,9 +105,11 @@ def _pollen_probabilities(values: np.ndarray, total: float) -> np.ndarray:
     return probabilities
 
 
-def _multinomial_probabilities(values: np.ndarray, total: float) -> np.ndarray:
+def _multinomial_probabilities(values: np.ndarray, total: int) -> np.ndarray:
     """Refuse a collapsed conditional probability before a later positive taxon."""
-    probabilities = _pollen_probabilities(values, total)
+    probabilities = _pollen_probabilities(
+        values, _multinomial_denominator(values, total)
+    )
     last_positive = int(np.flatnonzero(values > 0)[-1])
     remaining = 1.0
     for index, probability in enumerate(probabilities[:-1]):
@@ -103,11 +130,16 @@ def multidraw(
     *,
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
-    """Return one multinomial pollen-count draw."""
+    """Return a multinomial count draw.
+
+    Fractional inputs retain the near-integer rule: the exact sum of their
+    binary64 values must be within 1e-8 of a positive integer, which is sampled.
+    Their sum is not claimed to be an exact integer observation.
+    """
     values = vector(_pollen_float_array(counts), "counts", nonnegative=True)
     total = _multinomial_pollen_total(values)
     probabilities = _multinomial_probabilities(values, total)
-    return rng_from(rng).multinomial(int(round(total)), probabilities)
+    return rng_from(rng).multinomial(total, probabilities)
 
 
 def rmultinom_reveals(
@@ -121,10 +153,11 @@ def rmultinom_reveals(
     values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     total = _multinomial_pollen_total(values)
     probabilities = _multinomial_probabilities(values, total)
-    draws = rng_from(rng).multinomial(int(round(total)), probabilities, size=n)
+    draws = rng_from(rng).multinomial(total, probabilities, size=n)
+    denominator = _multinomial_denominator(values, total)
     if total > np.iinfo(np.int64).max // 100:
-        return 100.0 * (draws.T / total)
-    return 100 * draws.T / total
+        return 100.0 * (draws.T / denominator)
+    return 100 * draws.T / denominator
 
 
 def maher_counts(
