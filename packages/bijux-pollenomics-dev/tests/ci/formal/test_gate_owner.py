@@ -2,12 +2,14 @@
 
 from dataclasses import replace
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 from xml.etree import ElementTree
 
 import pytest
+import yaml
 
 from bijux_pollenomics_dev.ci.formal import gate
 
@@ -330,6 +332,30 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "  exact-inputs:" in workflow
     for stage in ("build", "audits", "consumers"):
         assert f"bijux_pollenomics_dev.ci.formal.gate {stage}" in workflow
+
+
+def test_workflow_routes_filesystem_dependencies_of_real_lra_consumers() -> None:
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+
+    def matches(pattern: str, changed: str) -> bool:
+        # The current workflow uses literal paths and * / ** glob segments.
+        assert not any(token in pattern for token in ("!", "?", "[", "]"))
+        expression = re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
+        return re.fullmatch(expression, changed) is not None
+
+    assert matches("one/*/three.py", "one/two/three.py")
+    assert not matches("one/*/three.py", "one/two/deep/three.py")
+    assert matches("one/**", "one/two/deep/three.py")
+    for changed in (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/anchors.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
+    ):
+        assert any(matches(pattern, changed) for pattern in paths), changed
 
 
 def test_every_lake_checker_has_a_consumer_binding() -> None:
