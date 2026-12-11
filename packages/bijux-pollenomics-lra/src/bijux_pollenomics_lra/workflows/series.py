@@ -39,7 +39,8 @@ def _pairing_coordinates(
     # Preserve original object scalars: pandas numeric coercion can round a large
     # integer when another row is a fractional float, before any later check.
     for original in values.tolist():
-        if isinstance(original, (bool, np.bool_)) or not isinstance(original, Real):
+        is_real = isinstance(original, Real)
+        if isinstance(original, (bool, np.bool_)) or not is_real:
             raise ValidationError(
                 "LRA series coordinates must be numeric scalars, excluding booleans",
                 reason_code="invalid_coordinate_type",
