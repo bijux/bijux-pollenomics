@@ -563,15 +563,47 @@ def _tree_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
-def toolchain_identity() -> dict[str, str]:
-    """Identify the actual local executables used by the gate."""
-    result = {}
-    for name in ("lean", "lake", "leanchecker"):
-        executable = shutil.which(name)
-        if executable is None:
+def toolchain_identity(build: Path) -> dict[str, object]:
+    """Identify the tools Lake selects in the pinned workspace, including proxies."""
+    if (build / "lean-toolchain").read_text().strip() != PIN:
+        raise ValueError("Lean toolchain pin differs")
+    probe = (
+        "import json, os, shutil; "
+        "print(json.dumps({'sysroot': os.environ.get('LEAN_SYSROOT'), "
+        "'executables': {n: shutil.which(n) for n in "
+        "('lean', 'lake', 'leanchecker')}}))"
+    )
+    selected = json.loads(
+        subprocess.run(
+            ["lake", "env", sys.executable, "-c", probe],
+            cwd=build,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    root = Path(selected["sysroot"]).resolve()
+    executables = {}
+    for name, value in selected["executables"].items():
+        if value is None:
             raise FileNotFoundError(f"Missing toolchain executable: {name}")
-        result[name] = _digest_file(Path(executable).resolve())
-    return result
+        executable = Path(value).resolve()
+        if executable != root / "bin" / name or not executable.is_file():
+            raise ValueError(f"Unexpected toolchain executable: {name}")
+        executables[name] = {
+            "path": str(executable),
+            "sha256": _digest_file(executable),
+        }
+    version = subprocess.run(
+        ["lake", "env", "lean", "--version"],
+        cwd=build,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if not version.startswith("Lean (version 4.28.0,"):
+        raise ValueError("Lean executable does not match the pinned version")
+    return {"version": version, "executables": executables}
 
 
 def _validate_lake_tree(build: Path) -> None:
@@ -595,7 +627,7 @@ def _receipt(formal: Path, build: Path) -> dict[str, object]:
         "source": _tree_digest(formal / "Pollenomics"),
         "audits": _tree_digest(formal / "Tests"),
         "build": _tree_digest(build / ".lake/build"),
-        "toolchain": toolchain_identity(),
+        "toolchain": toolchain_identity(build),
         "runner": _digest_file(Path(__file__)),
         "axiom_policy": _digest_file(Path(__file__).with_name("axioms.py")),
         "validator_test": _digest_file(
@@ -726,12 +758,15 @@ def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
     validate_build_receipt(formal, build)
 
 
-def record_build_receipt(formal: Path, build: Path) -> None:
+def record_build_receipt(
+    formal: Path, build: Path, *, expected_toolchain: dict[str, object] | None = None
+) -> None:
     """Record the exact local build immediately after kernel rechecking."""
     receipt = _receipt_path(build, ".formal-gate-build.json")
-    receipt.write_text(
-        json.dumps(_receipt(formal, build), sort_keys=True), encoding="utf-8"
-    )
+    details = _receipt(formal, build)
+    if expected_toolchain is not None and details["toolchain"] != expected_toolchain:
+        raise ValueError("Lean toolchain changed before the build receipt")
+    receipt.write_text(json.dumps(details, sort_keys=True), encoding="utf-8")
 
 
 def validate_build_receipt(formal: Path, build: Path) -> None:
@@ -804,15 +839,13 @@ def run_build(build: Path) -> None:
     _validate_lake_tree(build)
     for name in (".formal-gate-build.json", ".formal-gate-audits.json"):
         _receipt_path(build, name).write_text('{"status":"running"}', encoding="utf-8")
-    version = subprocess.run(
-        ["lean", "--version"], capture_output=True, text=True, check=True
-    )
-    if not version.stdout.startswith("Lean (version 4.28.0,"):
-        raise ValueError("Lean executable does not match the pinned version")
+    selected_toolchain = toolchain_identity(build)
     subprocess.run(["lake", "build"], cwd=build, check=True)
     validate_module_reachability(build)
     subprocess.run(["lake", "env", "leanchecker"], cwd=build, check=True)
-    record_build_receipt(ROOT / "formal", build)
+    if toolchain_identity(build) != selected_toolchain:
+        raise ValueError("Lean toolchain changed during build")
+    record_build_receipt(ROOT / "formal", build, expected_toolchain=selected_toolchain)
 
 
 def run_audits(formal: Path, build: Path) -> None:
@@ -960,6 +993,7 @@ def run_consumers(build: Path) -> None:
             *CONSUMER_ARGS,
             f"--rootdir={ROOT}",
             "packages/bijux-pollenomics-dev/tests/ci/formal/test_gate_owner.py",
+            "packages/bijux-pollenomics-dev/tests/ci/formal/test_toolchain_identity.py",
             f"--basetemp={pytest_root / 'scratch'}",
             f"--junitxml={report}",
         ],

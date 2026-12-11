@@ -517,7 +517,7 @@ def test_changed_compiled_checker_invalidates_build_receipt(
     binary = tmp_path / ".lake/build/bin/pairing-checker"
     binary.parent.mkdir(parents=True)
     binary.write_bytes(b"checked checker")
-    monkeypatch.setattr(gate, "toolchain_identity", lambda: {"lean": "test"})
+    monkeypatch.setattr(gate, "toolchain_identity", lambda _build: {"lean": "test"})
     gate.record_build_receipt(ROOT / "formal", tmp_path)
     gate.validate_build_receipt(ROOT / "formal", tmp_path)
     binary.write_bytes(b"substituted checker")
@@ -616,7 +616,7 @@ def test_build_receipt_rejects_linked_lake_parent(
     (outside / "build/bin").mkdir(parents=True)
     (outside / "build/bin/pairing-checker").write_text("checker")
     (tmp_path / ".lake").symlink_to(outside, target_is_directory=True)
-    monkeypatch.setattr(gate, "toolchain_identity", lambda: {"lean": "test"})
+    monkeypatch.setattr(gate, "toolchain_identity", lambda _build: {"lean": "test"})
     with pytest.raises(ValueError, match="link"):
         gate.record_build_receipt(ROOT / "formal", tmp_path)
 
@@ -631,7 +631,7 @@ def test_failed_rebuild_invalidates_previous_receipts(
         ignore=shutil.ignore_patterns(".lake"),
     )
     (tmp_path / ".lake/build").mkdir(parents=True)
-    monkeypatch.setattr(gate, "toolchain_identity", lambda: {"lean": "test"})
+    monkeypatch.setattr(gate, "toolchain_identity", lambda _build: {"lean": "test"})
     gate.record_build_receipt(ROOT / "formal", tmp_path)
 
     def fail(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
