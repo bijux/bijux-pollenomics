@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.dispersal.kernels import (
     DispersalFactorK,
 )
 from bijux_pollenomics_lra.dispersal.rounding import r_round
+from bijux_pollenomics_lra.models.configuration import RevealsDrawPrecision
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
@@ -126,6 +127,8 @@ def _reveals_cover_batch(
     pollen: object,
     ppe: object,
     deposition: np.ndarray,
+    *,
+    draw_precision: str = RevealsDrawPrecision.SOURCE_ROUNDED.value,
 ) -> np.ndarray:
     """Evaluate equation B1 for an already dimensioned draw batch."""
     pollen_values = matrix(pollen, "pollen draws", nonnegative=True)
@@ -140,7 +143,11 @@ def _reveals_cover_batch(
         raise ValidationError("PPE and deposition factors must be strictly positive")
 
     cover = _reveals_percentages(pollen_values, ppe_values, deposition)
-    return np.asarray(r_round(cover, 3), dtype=float)
+    if draw_precision == RevealsDrawPrecision.SOURCE_ROUNDED.value:
+        return np.asarray(r_round(cover, 3), dtype=float)
+    if draw_precision == RevealsDrawPrecision.UNROUNDED.value:
+        return np.asarray(cover, dtype=float)
+    raise ValidationError("Unknown REVEALS draw_precision")
 
 
 def REVEALS(
@@ -159,6 +166,7 @@ def REVEALS(
     pollen_draws: object | None = None,
     return_samples: bool = False,
     output_dir: str | Path = ".",
+    draw_precision: str = RevealsDrawPrecision.SOURCE_ROUNDED.value,
 ) -> dict[str, np.ndarray]:
     """Run Python REVEALS for one coordinate-prefixed pollen sample.
 
@@ -167,6 +175,11 @@ def REVEALS(
     They are positional: labelled tables are refused because this low-level
     entry point has no authoritative taxon axis.
     """
+    if draw_precision not in (
+        RevealsDrawPrecision.SOURCE_ROUNDED.value,
+        RevealsDrawPrecision.UNROUNDED.value,
+    ):
+        raise ValidationError("Unknown REVEALS draw_precision")
     n = integer(n, "n")
     generator = rng_from(rng)
     row = _pollen_float_array(pollen, skip_first=True).reshape(-1)
@@ -252,6 +265,7 @@ def REVEALS(
         sampled_pollen,
         sampled_ppe,
         deposition_values,
+        draw_precision=draw_precision,
     )
 
     if n > 1:
@@ -375,6 +389,7 @@ def _reconstruct_frame(
     output_dir: str | Path,
     collect_samples: bool,
     fall_speed_profile: str = DEFAULT_FALL_SPEED_PROFILE,
+    draw_precision: str = RevealsDrawPrecision.SOURCE_ROUNDED.value,
 ) -> tuple[pd.DataFrame, pd.Series, np.ndarray | None]:
     pollen_table = frame(pollen, "pollen")
     taxa = list(map(str, pollen_table.columns[1:]))
@@ -459,6 +474,7 @@ def _reconstruct_frame(
             ),
             return_samples=collect_samples,
             output_dir=output_dir,
+            draw_precision=draw_precision,
         )
         rows.append(
             [method, basin_type, row[0]]
@@ -487,6 +503,8 @@ def _reconstruct_frame(
             "deposition": deposition_series.to_dict(),
         }
     )
+    if draw_precision == RevealsDrawPrecision.UNROUNDED.value:
+        output.attrs["draw_precision"] = draw_precision
 
     if writeresults:
         raise ValidationError(

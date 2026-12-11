@@ -99,7 +99,11 @@ REQUEST_SCHEMA = {
             "purpose": {"const": "exploratory"},
             "data_kind": {"enum": ["synthetic", "source_observations"]},
             "method_profile": {
-                "enum": ["disqover-0.9.14-source-compatible", "ring-taxon-preserving"]
+                "enum": [
+                    "disqover-0.9.14-source-compatible",
+                    "ring-taxon-preserving",
+                    "unrounded-reveals-analytical-v1",
+                ]
             },
             "operation": {"enum": ["reveals", "love", "lra", "series"]},
             "pollen_unit": {"const": "count"},

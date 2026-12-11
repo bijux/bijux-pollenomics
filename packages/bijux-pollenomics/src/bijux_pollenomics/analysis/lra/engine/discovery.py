@@ -29,6 +29,8 @@ SERIES_COORDINATE_SEED_CAPABILITY = "lra.series.coordinate-seed.rational-sha256-
 SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
+UNROUNDED_REVEALS_PROFILE = "unrounded-reveals-analytical-v1"
+UNROUNDED_REVEALS_CAPABILITY = "lra.reveals.regional.unrounded-v1"
 _LANDCLIM_FALL_SPEED_PROFILE = "landclimii-2016-gpm-neutral-analytical-v1"
 _OPTIONAL_CAPABILITIES = frozenset(
     (
@@ -38,6 +40,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         SERIES_COORDINATE_SEED_CAPABILITY,
         SHARED_LOCAL_DRAW_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
+        UNROUNDED_REVEALS_CAPABILITY,
     )
 )
 
@@ -83,6 +86,8 @@ def required_capability_for_profile(method_profile: str) -> str | None:
     """Select an optional facade only for the revised host method profile."""
     if method_profile == OPTIMIZED_RING_TAXON_PROFILE:
         return OPTIMIZED_RING_TAXON_CAPABILITY
+    if method_profile == UNROUNDED_REVEALS_PROFILE:
+        return UNROUNDED_REVEALS_CAPABILITY
     return None
 
 
@@ -216,6 +221,23 @@ def _require_optional_capability(
             callable(getattr(api, name, None))
             for name in ("run_love", "run_love_from_regional_draws")
         )
+    elif capability == UNROUNDED_REVEALS_CAPABILITY:
+        config_type = getattr(api, "RevealsConfig", None)
+        complete = (
+            isinstance(config_type, type)
+            and is_dataclass(config_type)
+            and "draw_precision" in {field.name for field in fields(config_type)}
+            and callable(getattr(api, "run_lra", None))
+        )
+        if complete and isinstance(config_type, type):
+            try:
+                selected = config_type("lake", 300, draw_precision="unrounded-v1")
+                complete = (
+                    selected.draw_precision == "unrounded-v1"
+                    and selected.as_dict().get("draw_precision") == "unrounded-v1"
+                )
+            except Exception:
+                complete = False
     elif capability == OPTIMIZED_RING_TAXON_CAPABILITY:
         config_type = getattr(api, "LoveConfig", None)
         profile_type = getattr(api, "OptimizedLoveProfile", None)

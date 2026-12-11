@@ -51,6 +51,13 @@ class OptimizedLoveProfile(StrEnum):
     RING_TAXON_PRESERVING = "ring-taxon-preserving"
 
 
+class RevealsDrawPrecision(StrEnum):
+    """Choose source-compatible or unrounded regional realizations."""
+
+    SOURCE_ROUNDED = "disqover-rounded-v1"
+    UNROUNDED = "unrounded-v1"
+
+
 def _enum_value(value: str | Enum, enum: type[Enum], name: str) -> str:
     raw = value.value if isinstance(value, Enum) else str(value).strip().lower()
     allowed = {member.value for member in enum}
@@ -126,6 +133,7 @@ class RevealsConfig:
     seed: int | None = None
     retain_samples: bool = False
     fall_speed_profile: str = DEFAULT_FALL_SPEED_PROFILE
+    draw_precision: RevealsDrawPrecision | str = RevealsDrawPrecision.SOURCE_ROUNDED
 
     def __post_init__(self) -> None:
         """Validate regional sampling and integration support."""
@@ -147,6 +155,9 @@ class RevealsConfig:
         object.__setattr__(self, "seed", _normalized_seed(self.seed))
         stochastic = _boolean(self.stochastic, "stochastic")
         retain_samples = _boolean(self.retain_samples, "retain_samples")
+        draw_precision = _enum_value(
+            self.draw_precision, RevealsDrawPrecision, "draw_precision"
+        )
         object.__setattr__(self, "basin_type", basin_type)
         object.__setattr__(self, "distance_weighting", method)
         object.__setattr__(self, "basin_diameter_m", diameter)
@@ -154,6 +165,7 @@ class RevealsConfig:
         object.__setattr__(self, "region_cutoff_m", cutoff)
         object.__setattr__(self, "stochastic", stochastic)
         object.__setattr__(self, "retain_samples", retain_samples)
+        object.__setattr__(self, "draw_precision", draw_precision)
 
     def as_dict(self) -> dict[str, object]:
         """Return JSON-compatible settings."""
@@ -167,6 +179,11 @@ class RevealsConfig:
             "seed": _seed_for_export(self.seed),
             "retain_samples": self.retain_samples,
             "fall_speed_profile": self.fall_speed_profile,
+            **(
+                {"draw_precision": self.draw_precision}
+                if self.draw_precision != RevealsDrawPrecision.SOURCE_ROUNDED.value
+                else {}
+            ),
         }
 
 

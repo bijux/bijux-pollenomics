@@ -8,6 +8,7 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
     RevealsConfig,
+    RevealsDrawPrecision,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.randomness import stage_entropy
@@ -69,6 +70,7 @@ def run_reveals(
         output_dir=".",
         collect_samples=config.retain_samples,
         fall_speed_profile=config.fall_speed_profile,
+        draw_precision=config.draw_precision,
     )
     manifest = build_manifest(
         "REVEALS",
@@ -92,10 +94,16 @@ def run_reveals(
         seed=config.seed,
         seed_contract=SEED_CONTRACT,
     )
+    if config.draw_precision == RevealsDrawPrecision.UNROUNDED.value:
+        manifest = replace(manifest, compatibility_mode="reveals-unrounded-v1")
     if config.fall_speed_profile == LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE:
         manifest = replace(
             manifest,
-            compatibility_mode="landclimii-gpm-neutral-expanded-regional-v1",
+            compatibility_mode=(
+                "landclimii-gpm-neutral-expanded-regional-unrounded-v1"
+                if config.draw_precision == RevealsDrawPrecision.UNROUNDED.value
+                else "landclimii-gpm-neutral-expanded-regional-v1"
+            ),
             parameters={
                 **manifest.parameters,
                 "fall_speed_contract": {

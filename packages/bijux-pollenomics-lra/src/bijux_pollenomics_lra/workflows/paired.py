@@ -10,6 +10,7 @@ import pandas as pd
 from bijux_pollenomics_lra.models.configuration import (
     LoveMethod,
     LRAConfig,
+    RevealsDrawPrecision,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.results import (
@@ -24,6 +25,14 @@ from bijux_pollenomics_lra.workflows.regional import run_reveals
 
 def _seed_from_sequence(sequence: np.random.SeedSequence) -> int:
     return int(sequence.generate_state(1, dtype=np.uint32)[0])
+
+
+def _lra_compatibility_mode(config: LRAConfig) -> str:
+    """Name the local equations and the selected regional precision together."""
+    local = love_compatibility_mode(config.love)
+    if config.reveals.draw_precision == RevealsDrawPrecision.UNROUNDED.value:
+        return f"{local}+reveals-unrounded-v1"
+    return local
 
 
 def run_lra(
@@ -81,7 +90,19 @@ def run_lra(
             raise ValidationError(
                 "Coupled LRA requires exactly one regional pollen sample"
             )
-        regional_draws = regional_result.samples[0, : love_config.repeats, :] / 100
+        percentages = regional_result.samples[0, : love_config.repeats, :]
+        if reveals_config.draw_precision == RevealsDrawPrecision.UNROUNDED.value:
+            with np.errstate(under="ignore"):
+                regional_draws = percentages / 100
+        else:
+            regional_draws = percentages / 100
+        if (
+            reveals_config.draw_precision == RevealsDrawPrecision.UNROUNDED.value
+            and np.any((percentages > 0) & (regional_draws == 0))
+        ):
+            raise ValidationError(
+                "Unrounded regional cover loses positive support in fraction conversion"
+            )
 
     local_result = run_love(
         local_pollen,
@@ -164,6 +185,6 @@ def run_lra(
             seed=config.seed,
             seed_contract=SEED_CONTRACT,
         ),
-        compatibility_mode=love_compatibility_mode(love_config),
+        compatibility_mode=_lra_compatibility_mode(config),
     )
     return LRAResult(regional_result, local_result, manifest)

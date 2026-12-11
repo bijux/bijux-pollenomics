@@ -25,8 +25,11 @@ from bijux_pollenomics_lra.models.validation import (
 )
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
-from bijux_pollenomics_lra.workflows.local import love_compatibility_mode
-from bijux_pollenomics_lra.workflows.paired import _seed_from_sequence, run_lra
+from bijux_pollenomics_lra.workflows.paired import (
+    _lra_compatibility_mode,
+    _seed_from_sequence,
+    run_lra,
+)
 from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
 
 
@@ -260,6 +263,6 @@ def run_lra_series(
             seed=config.seed,
             seed_contract=SEED_CONTRACT,
         ),
-        compatibility_mode=love_compatibility_mode(config.love),
+        compatibility_mode=_lra_compatibility_mode(config),
     )
     return LRASeriesResult(runs, manifest)

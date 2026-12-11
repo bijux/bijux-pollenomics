@@ -14,6 +14,7 @@ from bijux_pollenomics_lra.models.configuration import (
     OptimizedLoveProfile,
     RegionalDrawLoveConfig,
     RevealsConfig,
+    RevealsDrawPrecision,
 )
 from bijux_pollenomics_lra.models.errors import (
     ConvergenceError,
@@ -106,6 +107,7 @@ def extension_descriptor() -> dict[str, Any]:
         "integration_mode": "optional-separate-distribution",
         "capabilities": [
             "lra.reveals.regional",
+            "lra.reveals.regional.unrounded-v1",
             "lra.reveals.multisite.publication-source",
             "lra.reveals.multisite.fixed-site-delta-covariance",
             "lra.reveals.multisite.joint-fixed-site-delta-covariance",
@@ -167,6 +169,7 @@ __all__ = [
     "PreparedForwardInputs",
     "PublicationRevealsConfig",
     "RevealsConfig",
+    "RevealsDrawPrecision",
     "RevealsResult",
     "SharedPpeLikelihoodResult",
     "ValidationError",

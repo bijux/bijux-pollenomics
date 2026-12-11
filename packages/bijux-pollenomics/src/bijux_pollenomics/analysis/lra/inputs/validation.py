@@ -245,6 +245,20 @@ def _method_profile(payload: dict[str, Any]) -> None:
             "unused_lra_configuration",
             "Series seed profile requires a series operation",
         )
+    reveals = payload["configuration"].get("reveals", {})
+    unrounded = payload["method_profile"] == "unrounded-reveals-analytical-v1"
+    if unrounded != (reveals.get("draw_precision") == "unrounded-v1") or (
+        unrounded
+        and (
+            payload["operation"] not in {"lra", "series"}
+            or love.get("method") != "analytical"
+            or payload["configuration"].get("couple_regional_draws", True) is not True
+        )
+    ):
+        _refuse(
+            "method_profile_configuration_mismatch",
+            "Unrounded REVEALS requires the paired analytical profile",
+        )
     revised = payload["method_profile"] == "ring-taxon-preserving"
     selected = love.get("optimized_profile") == "ring-taxon-preserving"
     if revised != selected or (
