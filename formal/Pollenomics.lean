@@ -3,6 +3,7 @@ import Pollenomics.Data.Count
 import Pollenomics.Methods.REVEALS.Normalization
 import Pollenomics.Time.AgeWindow
 import Pollenomics.Methods.REVEALS.WeightedNormalization
+import Pollenomics.Methods.REVEALS.SharedPPEDirection
 import Pollenomics.Statistics.OwnerResampling
 import Pollenomics.Methods.REVEALS.DecimalResidual
 import Pollenomics.Methods.LOVE.RingGate

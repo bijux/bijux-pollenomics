@@ -36,6 +36,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/SharedPPEDirectionAudit.lean",
+        "Pollenomics.sharedPPEDirection",
+        "shared-ppe-direction-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PairingAudit.lean",
         "Pollenomics.pairingCheck_sound",
         "pairing-axioms.txt",
@@ -154,6 +159,8 @@ CONSUMER_ARGS = (
     "-p",
     "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_site_draws.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/normalization/test_joint_site_normalization.py",
