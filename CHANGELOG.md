@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1032](https://github.com/bijux/bijux-pollenomics/pull/1032) — labelled reconstruction draw taxa
+
+Validate supplied draw labels against pollen taxon order, and refuse labelled draws when a lower-level input has no reliable taxon axis. Positional arrays retain their existing contract.
+
 ### [#1031](https://github.com/bijux/bijux-pollenomics/pull/1031) — effective Lean toolchain receipts
 
 Record and check the selected Lean executables and version in formal verification receipts. Dispatcher behavior is covered by synthetic tests; live Elan selection has not been verified locally.

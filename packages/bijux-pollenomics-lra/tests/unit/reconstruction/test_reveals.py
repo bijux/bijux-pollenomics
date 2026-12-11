@@ -91,6 +91,20 @@ def test_reveals_supplied_draws_and_sample_sd() -> None:
     np.testing.assert_allclose(result["q10sim"], np.quantile(expected, 0.1, axis=0))
 
 
+@pytest.mark.parametrize("draw_name", ["ppe_draws", "pollen_draws"])
+def test_low_level_reveals_refuses_unbound_labelled_draws(draw_name: str) -> None:
+    draws = pd.DataFrame([[0.2, 0.8]], columns=["B", "A"])
+    with pytest.raises(ValidationError, match="known taxon axis"):
+        REVEALS(
+            [0, 1, 2],
+            1,
+            [[1, 0], [1, 0]],
+            deposition=[1, 1],
+            ppe_draws=draws if draw_name == "ppe_draws" else None,
+            pollen_draws=draws if draw_name == "pollen_draws" else None,
+        )
+
+
 def test_reveals_batch_preserves_rng_order_inputs_and_scalar_equation() -> None:
     params = pd.DataFrame({"ppe": [1.0, 2.0, 3.0], "ppe.error": [0.1, 0.2, 0.3]})
     deposition = np.array([0.2, 0.3, 0.5])

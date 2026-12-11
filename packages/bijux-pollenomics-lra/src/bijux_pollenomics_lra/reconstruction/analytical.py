@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
     _refuse_lost_pollen_support,
+    _validate_draw_taxa,
     fall_speed_bounds,
     finite_number,
     frame,
@@ -102,8 +103,14 @@ def lov(
 
     As in the source, valid mathematical outputs are not clipped to ``[0, 1]``;
     negative or greater-than-one estimates are diagnostic information.
+    Labelled supplied vectors require a labelled pollen table and must match
+    its taxon order; unlabelled vectors are positional.
     """
     observed, taxa, _ = sample_counts(vSampleLoc, "vSampleLoc")
+    source_taxa = taxa if isinstance(vSampleLoc, pd.DataFrame) else None
+    _validate_draw_taxa(sr, source_taxa, "sr")
+    _validate_draw_taxa(alpha, source_taxa, "alpha")
+    _validate_draw_taxa(counts, source_taxa, "counts")
     if "ppes" not in lParams:
         raise ValidationError("LOVE parameters require a ppes table")
     ppe_table = normalise_parameters(frame(lParams["ppes"], "ppes"), taxa)
@@ -273,6 +280,8 @@ def LOVEr(
 
     Local paired-draw arrays use shape ``(repeats, maxRingLove, taxa)``.
     Regional cover draws use shape ``(repeats, taxa)`` and contain fractions.  These hooks support exact R/Python wrapper comparisons.
+    Labelled regional draws must name pollen taxa in order; unlabelled arrays
+    are positional. Local three-dimensional tensors are positional.
     """
     fall_speed_profile = str(
         parameter_value(lParams, "fall_speed_profile", DEFAULT_FALL_SPEED_PROFILE)
@@ -315,7 +324,7 @@ def LOVEr(
     regional_values = _regional_cover_draws(
         regional_cover_draws,
         repeat_count,
-        len(taxa),
+        taxa,
         allow_vector=fall_speed_profile
         != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     )
@@ -384,6 +393,8 @@ def LOVEr(
             )
 
     samples = np.full((repeat_count, maximum_ring, len(taxa)), np.nan, dtype=float)
+    _validate_draw_taxa(local_ppe_draws, taxa, "local_ppe_draws")
+    _validate_draw_taxa(local_count_draws, taxa, "local_count_draws")
     ppe_values = (
         None
         if local_ppe_draws is None
