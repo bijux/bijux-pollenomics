@@ -612,6 +612,10 @@ windows must have positive totals. If all nonzero cross-products have one
 sign, every positive shared PPE vector has that direction; if all are zero,
 the focal shares tie. When positive and negative terms coexist, positive PPE
 vectors can be constructed for either sign if their domain is unrestricted.
+For a selected nonzero term `c_j`, set its reciprocal-PPE weight to
+`1 + sum_i(abs(c_i)) / abs(c_j)` and every other weight to one. The selected
+contribution then exceeds the absolute sum of all other contributions, so
+choosing a positive or negative term gives the corresponding strict sign.
 
 The [exact rational witness](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/shared_ppe_direction.py)
 classifies this sign pattern and constructs parameter choices for the mixed
