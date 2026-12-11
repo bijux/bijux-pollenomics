@@ -10,11 +10,15 @@ import pandas as pd
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.reconstruction.covariance import (
     exact_binary64_sample_covariance,
+    integer_binary64_sample_covariance,
 )
 
 MAX_COVARIANCE_ENTRIES = 100_000
 COVARIANCE_EXACT_WORK_BUDGET = 500_000
 COVARIANCE_EXACT_ZERO_WORK_BUDGET = 100_000
+COVARIANCE_INTEGER_WORK_BUDGET = 6_000_000
+COVARIANCE_INTEGER_MAX_OPERAND_BITS = 256
+COVARIANCE_INTEGER_MAX_CELLS = 100_000
 
 
 class LoveCoverDrawError(ValidationError):
@@ -68,6 +72,7 @@ def conditioned_draw_covariance(
     rows: list[dict[str, object]] = []
     exact_work_remaining = COVARIANCE_EXACT_WORK_BUDGET
     zero_work_remaining = COVARIANCE_EXACT_ZERO_WORK_BUDGET
+    integer_work_remaining = COVARIANCE_INTEGER_WORK_BUDGET
     for ring in range(cover.shape[1]):
         valid = status[:, ring] == "valid"
         selected = cover[valid, ring, :]
@@ -78,17 +83,31 @@ def conditioned_draw_covariance(
         exact_work = count * (width + width * (width + 1) // 2)
         all_constant = count > 1 and not np.any(selected != selected[0])
         exact_used = count > 1 and exact_work <= exact_work_remaining
+        integer_matrix = None
+        if (
+            count >= 100
+            and not all_constant
+            and not exact_used
+            and exact_work <= integer_work_remaining
+            and count * width <= COVARIANCE_INTEGER_MAX_CELLS
+        ):
+            integer_work_remaining -= exact_work
+            integer_matrix = integer_binary64_sample_covariance(
+                selected, max_operand_bits=COVARIANCE_INTEGER_MAX_OPERAND_BITS
+            )
         if all_constant:
             matrix = np.zeros((width, width))
         elif exact_used:
             matrix = exact_binary64_sample_covariance(selected)
             exact_work_remaining -= exact_work
+        elif integer_matrix is not None:
+            matrix = integer_matrix
         elif count > 1:
             with np.errstate(over="ignore", under="ignore", invalid="ignore"):
                 matrix = np.atleast_2d(np.cov(selected, rowvar=False, ddof=1))
         else:
             matrix = np.full((len(taxa), len(taxa)), np.nan)
-        if count > 1 and not exact_used and not all_constant:
+        if count > 1 and not exact_used and integer_matrix is None and not all_constant:
             varying = np.any(selected != selected[0], axis=0)
             # Identical stored values have exactly zero covariance even if the
             # floating-point mean introduces a spurious rounding residual.
