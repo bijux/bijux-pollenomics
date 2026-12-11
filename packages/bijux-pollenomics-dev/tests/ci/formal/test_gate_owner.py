@@ -155,6 +155,90 @@ def test_checker_ownership_covers_lake_and_selected_consumers(tmp_path: Path) ->
         gate.validate_checker_ownership(tmp_path, gate.CHECKERS, gate.CONSUMER_ARGS)
 
 
+def test_strict_lint_elaborates_all_sources_and_rejects_warning(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    commands: list[list[str]] = []
+
+    def fake_run(
+        command: list[str], **kwargs: object
+    ) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        fixture = Path(command[-1]).name == "unused-variable.lean"
+        return subprocess.CompletedProcess(
+            command, 1 if fixture else 0, "unused variable" if fixture else "", ""
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    gate.run_lint(ROOT / "formal", tmp_path)
+    governed = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.lean")}
+    executed = {
+        command[-1]
+        for command in commands
+        if not command[-1].endswith("unused-variable.lean")
+    }
+    assert governed == executed
+    assert all("-DwarningAsError=true" in command for command in commands)
+    assert all("-Dlinter.unusedVariables=true" in command for command in commands)
+    commands.clear()
+    gate.run_lint(ROOT / "formal", tmp_path, False)
+    executed = {
+        command[-1]
+        for command in commands
+        if not command[-1].endswith("unused-variable.lean")
+    }
+    assert executed == governed - {item.path for item in gate.AUDITS}
+
+
+def test_strict_lint_rejects_trailing_whitespace(tmp_path: Path) -> None:
+    source = tmp_path / "Pollenomics.lean"
+    source.write_text("def value := 0  \n")
+    with pytest.raises(ValueError, match="whitespace"):
+        gate.validate_lean_style((source,))
+    source.write_text("\tdef value := 0\n")
+    with pytest.raises(ValueError, match="whitespace"):
+        gate.validate_lean_style((source,))
+    source.write_text('def value := "a\tb"\n')
+    gate.validate_lean_style((source,))
+
+
+def test_strict_lint_refuses_a_broken_warning_control(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda command, **kwargs: subprocess.CompletedProcess(
+            command, 1, "", "tool error"
+        ),
+    )
+    with pytest.raises(ValueError, match="warning-as-error control"):
+        gate.run_lint(ROOT / "formal", tmp_path)
+
+
+def test_failed_lint_invalidates_prior_audit_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    receipt = tmp_path / ".formal-gate-audits.json"
+    receipt.write_text('{"status":"passed"}')
+
+    def fail(*args: object) -> None:
+        raise ValueError("strict lint failed")
+
+    monkeypatch.setattr(gate, "run_lint", fail)
+    with pytest.raises(ValueError, match="strict lint"):
+        gate.run_audit_stage(tmp_path)
+    assert '"running"' in receipt.read_text()
+
+
 def test_audit_registry_covers_every_authored_audit() -> None:
     gate.validate_audits(ROOT / "formal", gate.AUDITS)
     reduced = tuple(
@@ -170,6 +254,8 @@ def test_audit_stage_rejects_a_failed_axiom_validator(
     def fake_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         command = args[0]
         assert isinstance(command, list)
+        assert "-DwarningAsError=true" in command
+        assert "-Dlinter.unusedVariables=true" in command
         audit = str(command[-1])
         theorem = next(item.theorem for item in gate.AUDITS if item.path == audit)
         output = (
@@ -461,6 +547,7 @@ def test_failed_validator_selftest_invalidates_previous_audit_receipt(
     def fail(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         raise subprocess.CalledProcessError(1, ["fake"])
 
+    monkeypatch.setattr(gate, "run_lint", lambda *args: None)
     monkeypatch.setattr(subprocess, "run", fail)
     with pytest.raises(subprocess.CalledProcessError):
         gate.run_audit_stage(tmp_path)
