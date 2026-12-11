@@ -45,6 +45,14 @@ bounds can be passed to `aggregate_layer` or `compare_layers`; arbitrary numeric
 bounds are still checked strictly and partial-cell transfers are refused. This
 helper does not snap coordinates or establish native HYDE grid semantics.
 
+A `compare_layers` result calculates each signed difference directly over the
+common observed cells using exact arithmetic on the represented cell values and
+land areas, then rounds once to binary64. Its difference can therefore be
+nonzero even when subtracting the separately rounded aggregate fields gives
+zero. An unrepresentable nonzero difference is refused. This preserves a
+numerical contrast; it does not establish source accuracy or a physical error
+bound.
+
 The declared-grid constructor requires each normalized value to match its parsed
 source value or declared missing sentinel. This is an internal consistency
 check; the cell sequences must be immutable tuples. `load_declared_grid` checks
