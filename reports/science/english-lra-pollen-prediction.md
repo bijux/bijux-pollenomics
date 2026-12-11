@@ -77,6 +77,11 @@ paired ranking of algorithms on one admitted response:
 | [Differential-evolution optimized LOVE](../../docs/report/pollen-reconstruction/author-lra-optimized-feasibility/README.md), 30 taxa after excluding 159 `Filipendula` counts | One selected regional/local training pair; two bounded requests | Neither request converged; no valid LRA product or held-out score. |
 | Our constrained SLSQP LOVE, the same declared 30-taxon subcomposition | 15 whole-site outer folds; 195 training items | Fourteen folds yielded 42 frozen forward-pollen predictions; BECKHAM refused because three training fits did not converge. |
 
+The [conditional analytical feasibility check](../../packages/bijux-pollenomics-lra/tests/reference/analytical_feasibility/README.md)
+reconciles the separate 31- and 30-taxon retained refusal summaries and tests
+the exact sign condition on synthetic inputs through the analytical consumer.
+It does not rerun the historical products or establish physical adequacy.
+
 The analytical equation replay agrees with its saved ring outputs to
 `2.67e-15`; it confirms the negative values are produced by that equation,
 not that they describe a physical landscape. The differential-evolution
