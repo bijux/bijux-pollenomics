@@ -1,0 +1,712 @@
+"""Execute the same Lean build, audits and scientific consumers locally and in CI."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from xml.etree import ElementTree
+
+from bijux_pollenomics_dev.ci.formal.axioms import check
+
+ROOT = Path(__file__).resolve().parents[6]
+PIN = "leanprover/lean4:v4.28.0"
+
+
+@dataclass(frozen=True)
+class Audit:
+    """Identify a named theorem audit and its output log."""
+
+    path: str
+    theorem: str
+    log: str
+
+
+AUDITS = (
+    Audit(
+        "Tests/Data/PairingAudit.lean",
+        "Pollenomics.pairingCheck_sound",
+        "pairing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CountAudit.lean", "Pollenomics.countCheck_sound", "count-axioms.txt"
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/NormalizationAudit.lean",
+        "Pollenomics.normalizationCheck_sound",
+        "normalization-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/NormalizationSwapAudit.lean",
+        "Pollenomics.normalizationCheck_swapped",
+        "normalization-swap-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveEquationAudit.lean",
+        "Pollenomics.loveEquationCheck_sound",
+        "love-equation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveRegionalCorrectionAudit.lean",
+        "Pollenomics.regionalCorrectionCheck_sound",
+        "love-regional-correction-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveRingGateAudit.lean",
+        "Pollenomics.loveRingGateCheck_sound",
+        "love-ring-gate-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveCovarianceAudit.lean",
+        "Pollenomics.covarianceCheck_sound",
+        "love-covariance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveConditioningAudit.lean",
+        "Pollenomics.conditionedCheck_sound",
+        "love-conditioning-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveDrawAccountingAudit.lean",
+        "Pollenomics.loveDrawAccountingCheck_sound",
+        "love-draw-accounting-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveClampSupportAudit.lean",
+        "Pollenomics.clampCover_support",
+        "love-clamp-support-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveClampIdempotenceAudit.lean",
+        "Pollenomics.clampCover_idempotent",
+        "love-clamp-idempotence-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/LoveConditioningIdempotenceAudit.lean",
+        "Pollenomics.conditionedCheck_idempotent",
+        "love-conditioning-idempotence-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/AgeWindowAudit.lean",
+        "Pollenomics.pointCheck_sound",
+        "age-window-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/AgeOverlapAudit.lean",
+        "Pollenomics.interval_overlap_iff",
+        "age-overlap-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/AgeContainmentAudit.lean",
+        "Pollenomics.interval_contained_iff",
+        "age-containment-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/ThreeTaxonNormalizationAudit.lean",
+        "Pollenomics.threeTaxonCheck_sound",
+        "three-taxon-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/PPEBoxAudit.lean",
+        "Pollenomics.ppeBoxCheck_sound",
+        "ppe-box-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/WeightedNormalizationAudit.lean",
+        "Pollenomics.weightedNormalizationCheck_sound",
+        "weighted-normalization-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/OwnerResamplingAudit.lean",
+        "Pollenomics.resamplingCheck_sound",
+        "owner-resampling-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/OwnerVarianceAudit.lean",
+        "Pollenomics.resamplingVarianceCheck_sound",
+        "owner-variance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DecimalResidualAudit.lean",
+        "Pollenomics.decimalResidualCheck_sound",
+        "decimal-residual-axioms.txt",
+    ),
+)
+
+CONSUMER_ARGS = (
+    "-c",
+    "configs/pytest.ini",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
+    "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_site_draws.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/normalization/test_joint_site_normalization.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_conditioned_love_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_summary_overflow.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_reveals.py::test_constant_reveals_draws_have_zero_sd_in_result_and_csv",
+    "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_gpm_interval_precision.py",
+    "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_receiver_annulus.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_handoff_integrity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_handoff_digests.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_underflow.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_candidate_overflow.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_multinomial_support.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_series_pairing.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_counts.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_retained_optimized_love.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_love_regional_correction.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_conditioning.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_draw_accounting.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_ring_gate.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_normalization.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_reveals_weights.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_point_membership_consumer.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_sampled_age_depth.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ppe_box_sensitivity.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ppe_box_bound_checker.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_three_taxon_checker.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py",
+)
+
+CHECKER_ENV = {
+    "BIJUX_LRA_AGE_CHECKER": "age-window-checker",
+    "BIJUX_LRA_COVARIANCE_CHECKER": "love-covariance-checker",
+    "BIJUX_LRA_CONDITIONING_CHECKER": "love-conditioning-checker",
+    "BIJUX_LRA_DRAW_ACCOUNTING_CHECKER": "love-draw-accounting-checker",
+    "BIJUX_LRA_REGIONAL_CORRECTION_CHECKER": "love-regional-correction-checker",
+    "BIJUX_LRA_LOVE_EQUATION_CHECKER": "love-equation-checker",
+    "BIJUX_LRA_RING_GATE_CHECKER": "love-ring-gate-checker",
+    "BIJUX_LRA_NORMALIZATION_CHECKER": "normalization-checker",
+    "BIJUX_LRA_THREE_TAXON_CHECKER": "three-taxon-normalization-checker",
+    "BIJUX_LRA_PPE_BOX_CHECKER": "ppe-box-checker",
+    "BIJUX_LRA_WEIGHTED_CHECKER": "weighted-normalization-checker",
+    "BIJUX_LRA_DECIMAL_CHECKER": "decimal-residual-checker",
+    "BIJUX_LRA_RESAMPLING_CHECKER": "owner-resampling-checker",
+    "BIJUX_LRA_COUNT_CHECKER": "count-checker",
+    "BIJUX_LRA_PAIRING_CHECKER": "pairing-checker",
+}
+
+
+REQUIRED_CHECKER_TESTS = (
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_series_pairing",
+        "test_lean_shadow_checker_for_real_series",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_counts",
+        "test_exact_counts_shadow_actual_analytical_love",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
+        "test_exact_normalization_shadows_real_reveals",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_age_membership",
+        "test_bokesjon_native_point_membership_shadow",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
+        "test_weighted_checker_accepts_only_the_declared_ratio",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_three_taxon_checker",
+        "test_actual_source_and_compiled_checker",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_ppe_box_bound_checker",
+        "test_actual_boke_products_and_compiled_box_checker",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_owner_resampling",
+        "test_source_owner_resampling_account",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_decimal_residual",
+        "test_decimal_residual_inclusive_bound_and_refusals",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
+        "test_signed_equation_checks_actual_love_and_retained_r",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_ring_gate",
+        "test_real_love_ring_gate_and_serialized_status",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_conditioning",
+        "test_actual_love_retains_raw_draws_and_checks_conditioned_axis",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_draw_accounting",
+        "test_actual_and_one_survivor_accounting",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_covariance",
+        "test_actual_love_covariance_has_exact_three_draw_gram_witness",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.regression.workflows.test_love_regional_correction",
+        "test_retained_love_regional_corrections",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.outputs.test_three_taxon_reader",
+        "test_compiled_checker_reopens_real_product",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_point_membership_consumer",
+        "test_compiled_checker_runs_through_actual_product_consumer",
+    ),
+)
+
+
+def validate_audits(formal: Path, audits: tuple[Audit, ...]) -> None:
+    """Refuse missing, duplicate or mismatched named audit execution entries."""
+    paths = [item.path for item in audits]
+    logs = [item.log for item in audits]
+    actual = {
+        p.relative_to(formal).as_posix()
+        for p in (formal / "Tests").rglob("*Audit.lean")
+    }
+    if (
+        len(paths) != len(set(paths))
+        or len(logs) != len(set(logs))
+        or set(paths) != actual
+    ):
+        raise ValueError("Formal audit registry differs from authored audit files")
+    for item in audits:
+        declarations = re.findall(
+            r"^#print axioms\s+(\S+)\s*$",
+            (formal / item.path).read_text(),
+            re.MULTILINE,
+        )
+        if declarations != [item.theorem]:
+            raise ValueError(f"Formal audit theorem differs: {item.path}")
+
+
+def validate_build_sources(formal: Path, build: Path) -> None:
+    """Reject stale, missing or extra proof source files in the build root."""
+
+    def sources(root: Path) -> dict[str, bytes]:
+        domains = (root / "Pollenomics", root / "Tests")
+        if any(p.is_symlink() or not p.is_dir() for p in domains):
+            raise ValueError("Formal source contains a missing or linked domain")
+        paths = list(root.glob("*.lean"))
+        for domain in domains:
+            paths.extend(domain.rglob("*.lean"))
+        paths.extend(
+            root / name
+            for name in ("lean-toolchain", "lakefile.toml", "lake-manifest.json")
+        )
+        if any(not p.is_file() or p.is_symlink() for p in paths):
+            raise ValueError("Formal source contains a missing or linked file")
+        return {p.relative_to(root).as_posix(): p.read_bytes() for p in paths}
+
+    if sources(formal) != sources(build):
+        raise ValueError("Formal build source differs from current source")
+
+
+def _digest_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _tree_digest(root: Path) -> str:
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("Formal build receipt requires a real build tree")
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Formal build tree contains a link")
+        if path.is_file():
+            name = path.relative_to(root).as_posix().encode()
+            digest.update(len(name).to_bytes(8, "big"))
+            digest.update(name)
+            digest.update(bytes.fromhex(_digest_file(path)))
+    return digest.hexdigest()
+
+
+def toolchain_identity() -> dict[str, str]:
+    """Identify the actual local executables used by the gate."""
+    result = {}
+    for name in ("lean", "lake", "leanchecker"):
+        executable = shutil.which(name)
+        if executable is None:
+            raise FileNotFoundError(f"Missing toolchain executable: {name}")
+        result[name] = _digest_file(Path(executable).resolve())
+    return result
+
+
+def _validate_lake_tree(build: Path) -> None:
+    """Refuse linked or special Lake-owned paths before invoking Lake."""
+    lake = build / ".lake"
+    if lake.is_symlink() or (lake.exists() and not lake.is_dir()):
+        raise ValueError("Formal Lake tree contains a link or invalid entry")
+    if not lake.exists():
+        return
+    for item in lake.rglob("*"):
+        if item.is_symlink() or not (item.is_file() or item.is_dir()):
+            raise ValueError("Formal Lake tree contains a link or invalid entry")
+        if item.is_file() and item.stat().st_nlink != 1:
+            raise ValueError("Formal Lake tree contains a hard link")
+
+
+def _receipt(formal: Path, build: Path) -> dict[str, object]:
+    validate_build_sources(formal, build)
+    _validate_lake_tree(build)
+    return {
+        "source": _tree_digest(formal / "Pollenomics"),
+        "audits": _tree_digest(formal / "Tests"),
+        "build": _tree_digest(build / ".lake/build"),
+        "toolchain": toolchain_identity(),
+        "runner": _digest_file(Path(__file__)),
+        "axiom_policy": _digest_file(Path(__file__).with_name("axioms.py")),
+        "validator_test": _digest_file(
+            ROOT / "packages/bijux-pollenomics-dev/tests/ci/formal/test_axioms.py"
+        ),
+        "lakefile": _digest_file(formal / "lakefile.toml"),
+        "manifest": _digest_file(formal / "lake-manifest.json"),
+        "pin": _digest_file(formal / "lean-toolchain"),
+        "entry": _digest_file(formal / "Pollenomics.lean"),
+    }
+
+
+def _receipt_path(build: Path, name: str) -> Path:
+    receipt = build / name
+    if receipt.is_symlink() or (
+        receipt.exists() and (not receipt.is_file() or receipt.stat().st_nlink != 1)
+    ):
+        raise ValueError("Formal gate receipt cannot be linked or invalid")
+    return receipt
+
+
+def invalidate_audit_receipt(build: Path) -> None:
+    """Mark the audit as incomplete before executing it."""
+    _receipt_path(build, ".formal-gate-audits.json").write_text(
+        '{"status":"running"}', encoding="utf-8"
+    )
+
+
+def run_audit_stage(build: Path) -> None:
+    """Invalidate earlier success, test the validator, then run all audits."""
+    invalidate_audit_receipt(build)
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "packages/bijux-pollenomics-dev/tests/ci/formal/test_axioms.py"),
+        ],
+        check=True,
+    )
+    run_audits(ROOT / "formal", build)
+
+
+def record_build_receipt(formal: Path, build: Path) -> None:
+    """Record the exact local build immediately after kernel rechecking."""
+    receipt = _receipt_path(build, ".formal-gate-build.json")
+    receipt.write_text(
+        json.dumps(_receipt(formal, build), sort_keys=True), encoding="utf-8"
+    )
+
+
+def validate_build_receipt(formal: Path, build: Path) -> None:
+    """Require the current proof build to match its verified receipt."""
+    receipt = _receipt_path(build, ".formal-gate-build.json")
+    try:
+        previous = json.loads(receipt.read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError("Formal build receipt is missing or invalid") from error
+    if previous != _receipt(formal, build):
+        raise ValueError("Formal build receipt differs from current build")
+
+
+def validate_audit_receipt(formal: Path, build: Path) -> None:
+    """Require successful audits for the current verified build."""
+    validate_build_receipt(formal, build)
+    receipt = _receipt_path(build, ".formal-gate-audits.json")
+    try:
+        audit = json.loads(receipt.read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError("Formal audit receipt is missing or invalid") from error
+    if audit != {
+        "build_receipt": _digest_file(build / ".formal-gate-build.json"),
+        "status": "passed",
+    }:
+        raise ValueError("Formal audit receipt does not match the verified build")
+
+
+def _owned_root(candidate: Path) -> Path:
+    artifacts = ROOT / "artifacts"
+    if artifacts.is_symlink() or candidate.is_symlink():
+        raise ValueError("Formal gate root cannot be a symlink")
+    root = candidate.resolve()
+    if root.parent != artifacts.resolve() or not root.is_dir():
+        raise ValueError("Formal gate root must be a direct artifact directory")
+    marker = root / ".formal-gate-owned"
+    if marker.is_symlink() or not marker.is_file() or marker.read_text() != str(ROOT):
+        raise ValueError("Formal gate root lacks its ownership marker")
+    return root
+
+
+def _prepare(candidate: Path, *, exists: bool = False) -> Path:
+    artifacts = ROOT / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    if (
+        artifacts.is_symlink()
+        or candidate.is_symlink()
+        or candidate.resolve().parent != artifacts.resolve()
+    ):
+        raise ValueError("Formal gate root must be a direct artifact directory")
+    if not exists:
+        candidate.mkdir()
+    elif any(candidate.iterdir()):
+        raise ValueError("Formal gate root must start empty")
+    shutil.copytree(
+        ROOT / "formal",
+        candidate,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    (candidate / ".formal-gate-owned").write_text(str(ROOT), encoding="utf-8")
+    return _owned_root(candidate)
+
+
+def run_build(build: Path) -> None:
+    """Build and independently check the exact pinned proof workspace."""
+    validate_build_sources(ROOT / "formal", build)
+    if (build / "lean-toolchain").read_text().strip() != PIN:
+        raise ValueError("Lean toolchain pin differs")
+    _validate_lake_tree(build)
+    for name in (".formal-gate-build.json", ".formal-gate-audits.json"):
+        _receipt_path(build, name).write_text('{"status":"running"}', encoding="utf-8")
+    version = subprocess.run(
+        ["lean", "--version"], capture_output=True, text=True, check=True
+    )
+    if not version.stdout.startswith("Lean (version 4.28.0,"):
+        raise ValueError("Lean executable does not match the pinned version")
+    subprocess.run(["lake", "build"], cwd=build, check=True)
+    subprocess.run(["lake", "env", "leanchecker"], cwd=build, check=True)
+    record_build_receipt(ROOT / "formal", build)
+
+
+def run_audits(formal: Path, build: Path) -> None:
+    """Elaborate every intended statement and reject unexpected axioms."""
+    validate_build_receipt(formal, build)
+    validate_audits(formal, AUDITS)
+    validate_audits(build, AUDITS)
+    invalidate_audit_receipt(build)
+    logs = Path(tempfile.mkdtemp(prefix="axiom-audits-", dir=build))
+    print(f"Formal audit logs: {logs}", flush=True)
+    for item in AUDITS:
+        result = subprocess.run(
+            ["lake", "env", "lean", item.path],
+            cwd=build,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        print(result.stdout, end="", flush=True)
+        if result.stderr:
+            print(result.stderr, file=sys.stderr, end="", flush=True)
+        check(result.stdout, item.theorem)
+        (logs / item.log).write_text(result.stdout, encoding="utf-8")
+    for relative in (
+        "Pollenomics/Data/Pairing.lean",
+        "Tests/Data/PairingAudit.lean",
+        ".lake/build/bin/pairing-checker",
+    ):
+        digest = hashlib.sha256()
+        with (build / relative).open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        print(f"{digest.hexdigest()}  {relative}")
+    validate_build_receipt(formal, build)
+    _receipt_path(build, ".formal-gate-audits.json").write_text(
+        json.dumps(
+            {
+                "build_receipt": _digest_file(build / ".formal-gate-build.json"),
+                "status": "passed",
+            },
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
+
+
+def validate_checker_results(
+    report: Path, required: tuple[tuple[str, str], ...]
+) -> None:
+    """Require every named compiled-checker test to have passed, not skipped."""
+    try:
+        cases = list(ElementTree.parse(report).iter("testcase"))
+    except (OSError, ElementTree.ParseError) as error:
+        raise ValueError("Formal checker test report is missing or invalid") from error
+    for module, name in required:
+        matches = [
+            case
+            for case in cases
+            if case.get("classname") == module and case.get("name") == name
+        ]
+        if len(matches) != 1 or any(
+            matches[0].find(kind) is not None
+            for kind in ("skipped", "failure", "error")
+        ):
+            raise ValueError(f"Required checker test did not pass: {module}::{name}")
+
+
+def run_consumers(build: Path) -> None:
+    """Run the existing scientific consumer selection with same-build checkers."""
+    validate_audit_receipt(ROOT / "formal", build)
+    env = {
+        key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")
+    }
+    env["BIJUX_BOKESJON_REPOSITORY"] = str(ROOT)
+    env["PYTHONPATH"] = str(ROOT / "packages/bijux-pollenomics-dev/src")
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    for key, binary in CHECKER_ENV.items():
+        executable = build / ".lake/build/bin" / binary
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise ValueError(f"Missing executable checker: {binary}")
+        env[key] = str(executable)
+    for key in (
+        "BIJUX_LRA_REQUIRE_REGIONAL_CORRECTION",
+        "BIJUX_LRA_REQUIRE_THREE_TAXON",
+        "BIJUX_LRA_REQUIRE_PPE_BOX",
+        "BIJUX_LRA_REQUIRE_RESAMPLING",
+    ):
+        env[key] = "1"
+    for name in ("python", "uv-cache"):
+        destination = build / name
+        if destination.is_symlink() or (
+            destination.exists() and not destination.is_dir()
+        ):
+            raise ValueError(
+                "Formal consumer environment or cache is linked or invalid"
+            )
+    env["UV_PROJECT_ENVIRONMENT"] = str(build / "python")
+    env["UV_CACHE_DIR"] = str(build / "uv-cache")
+    subprocess.run(
+        [
+            "uv",
+            "sync",
+            "--frozen",
+            "--package",
+            "bijux-pollenomics-lra",
+            "--extra",
+            "dev",
+            "--no-default-groups",
+            "--python",
+            "3.11",
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
+    subprocess.run(
+        [
+            "uv",
+            "sync",
+            "--frozen",
+            "--package",
+            "bijux-pollenomics-dev",
+            "--no-default-groups",
+            "--inexact",
+            "--python",
+            "3.11",
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
+    pytest_root = Path(tempfile.mkdtemp(prefix="consumer-tests-", dir=build))
+    report = pytest_root / "checker-results.xml"
+    subprocess.run(
+        [
+            "uv",
+            "run",
+            "--python",
+            "3.11",
+            "--no-sync",
+            "python",
+            "-m",
+            "pytest",
+            *CONSUMER_ARGS,
+            f"--rootdir={ROOT}",
+            "packages/bijux-pollenomics-dev/tests/ci/formal/test_gate_owner.py",
+            f"--basetemp={pytest_root / 'scratch'}",
+            f"--junitxml={report}",
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
+    validate_checker_results(report, REQUIRED_CHECKER_TESTS)
+    validate_audit_receipt(ROOT / "formal", build)
+
+
+def main() -> None:
+    """Run the requested formal verification stage."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "stage", choices=("prepare", "build", "audits", "consumers", "check")
+    )
+    parser.add_argument("--build-root", type=Path)
+    args = parser.parse_args()
+    if args.stage == "prepare":
+        if args.build_root is None:
+            raise ValueError("Prepare requires an explicit new build root")
+        _prepare(args.build_root)
+        return
+    if args.stage == "check" and args.build_root is None:
+        artifacts = ROOT / "artifacts"
+        if artifacts.is_symlink():
+            raise ValueError("Formal artifact root cannot be a link")
+        artifacts.mkdir(exist_ok=True)
+        build = _prepare(
+            Path(tempfile.mkdtemp(prefix="formal-gate-", dir=artifacts)), exists=True
+        )
+    else:
+        if args.build_root is None:
+            raise ValueError("Stage requires an explicit build root")
+        build = _owned_root(args.build_root)
+    print(f"Formal gate build root: {build}", flush=True)
+    lock = build / ".formal-gate.lock"
+    if lock.is_symlink() or (
+        lock.exists() and (not lock.is_file() or lock.stat().st_nlink != 1)
+    ):
+        raise ValueError("Formal gate lock cannot be linked or invalid")
+    with lock.open("a") as lease:
+        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.stage in ("check", "build"):
+            run_build(build)
+        if args.stage in ("check", "audits"):
+            run_audit_stage(build)
+        if args.stage in ("check", "consumers"):
+            run_consumers(build)
+
+
+if __name__ == "__main__":
+    main()

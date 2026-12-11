@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#992](https://github.com/bijux/bijux-pollenomics/pull/992) — shared Lean verification gate
+
+Run the pinned Lean build, audits and checker consumers through one local and hosted owner.
+
 ### [#991](https://github.com/bijux/bijux-pollenomics/pull/991) — mypy version compatibility
 
 Keep preflight type checks compatible with supported mypy releases.
