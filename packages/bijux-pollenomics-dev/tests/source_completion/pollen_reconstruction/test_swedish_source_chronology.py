@@ -136,6 +136,10 @@ def test_every_source_identity_is_enforced_before_output(
         ("false_covariance", "covariance components"),
         ("false_se", "standard error"),
         ("false_source_scope", "conditional source scope"),
+        ("changed_ppe", "changes fixed parameters or response"),
+        ("changed_ppe_sd", "changes fixed parameters or response"),
+        ("changed_response", "changes fixed parameters or response"),
+        ("response_boolean_as_integer", "changes fixed parameters or response"),
         ("false_diagnostic", "summary differs from diagnostic"),
     ],
 )
@@ -188,6 +192,20 @@ def test_saved_output_invariants_refuse_changed_payload(
         _object(_array(report["cases"])[0])["source_measurement_complete_claimed"] = (
             True
         )
+    elif mutation in ("changed_ppe", "changed_ppe_sd"):
+        case = _object(_array(report["cases"])[1])
+        values = _array(
+            case["parameter_ppe" if mutation == "changed_ppe" else "parameter_sd"]
+        )
+        values[0] = _number(values[0]) + 0.1
+    elif mutation == "changed_response":
+        case = _object(_array(report["cases"])[1])
+        response = _object(case["fixed_response"])
+        factors = _array(_array(response["factors"])[0])
+        factors[0] = _number(factors[0]) + 0.1
+    elif mutation == "response_boolean_as_integer":
+        case = _object(_array(report["cases"])[1])
+        _object(case["fixed_response"])["rigorous_error_bound"] = 0
     elif mutation == "false_diagnostic":
         changed_record = _object(_array(diagnostic["parameter_summaries"])[0])
         changed_record["signed_conditional_cover_change"] = (

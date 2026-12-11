@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import json
 import math
 from typing import TypedDict
 
@@ -162,7 +163,11 @@ def _window(row: Mapping[str, object], size: int) -> tuple[float, float]:
 def summarize(
     report: Mapping[str, object], diagnostic: Mapping[str, object]
 ) -> dict[str, object]:
-    """Inspect saved structure and derive changes; execute no physical model."""
+    """Inspect saved structure and fixed paired parameters; execute no physical model.
+
+    Equal saved parameter and response records do not authenticate the private
+    sample assignments or validate either chronology or physical response.
+    """
     profiles = ("native_default_calibrated_points", "published_TP_depth_matched_points")
     if (
         report["native_sample_population"] != 45
@@ -170,6 +175,7 @@ def summarize(
     ):
         raise ValueError("captured baseline population differs")
     cases = {}
+    parameter_contracts = {}
     for case in _records(report["cases"]):
         key = _token(case["parameter_profile"]), _token(case["chronology_profile"])
         taxa = _tokens(case["parameter_taxa"])
@@ -199,6 +205,12 @@ def summarize(
                 cell < 0 or (name == "parameter_ppe" and cell == 0) for cell in axis
             ):
                 raise ValueError("captured parameter axis differs")
+        parameter_contracts[key] = json.dumps(
+            [case["parameter_ppe"], case["parameter_sd"], case["fixed_response"]],
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
         windows = {}
         for row in _records(case["results"]):
             window = _window(row, len(taxa))
@@ -239,6 +251,13 @@ def summarize(
         other_taxa, alternative = cases[name, profiles[1]]
         if taxa != other_taxa or taxa != comparison["parameter_taxa"]:
             raise ValueError("captured comparison taxon axis differs")
+        if (
+            parameter_contracts[name, profiles[0]]
+            != parameter_contracts[name, profiles[1]]
+        ):
+            raise ValueError(
+                "captured chronology pair changes fixed parameters or response"
+            )
         union = sorted(set(native) | set(alternative))
         seen = set()
         changes: list[tuple[float, float, str, tuple[float, float]]] = []

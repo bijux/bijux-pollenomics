@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1132](https://github.com/bijux/bijux-pollenomics/pull/1132) — paired chronology parameter records
+
+Check that retained paired chronology cases carry identical typed PPE, uncertainty and fixed-response records before presenting a fixed-parameter comparison. This does not validate chronology or source assignments.
+
 ### [#1131](https://github.com/bijux/bijux-pollenomics/pull/1131) — LandClim singleton taxon evidence
 
 Retain source-bound singleton candidate values and availability across LandClim editions while refusing unqualified cross-edition differences. Taxon and denominator correspondence remain unresolved.
