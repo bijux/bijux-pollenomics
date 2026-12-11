@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1136](https://github.com/bijux/bijux-pollenomics/pull/1136) — pooled owner contribution audit
+
+Check a hypothetical owner-exclusion contrast for the retained BOKE/BUS pooled baseline and preserve the separate KRAG single-anchor fold identity. This is not a held-out validation score.
+
 ### [#1135](https://github.com/bijux/bijux-pollenomics/pull/1135) — LOVE relative-density ambiguity
 
 Characterize a synthetic two-taxon LOVE forward-model ambiguity under unknown relative regional deposition. This conditional example does not estimate historical density or establish physical validity.
