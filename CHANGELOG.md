@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1133](https://github.com/bijux/bijux-pollenomics/pull/1133) — ROOTSI workbook census correspondence
+
+Verify the retained workbook census against a source-bound replay of the maintained parser, including row anomalies and aggregate counts. This does not establish biological admission or redistribution rights.
+
 ### [#1132](https://github.com/bijux/bijux-pollenomics/pull/1132) — paired chronology parameter records
 
 Check that retained paired chronology cases carry identical typed PPE, uncertainty and fixed-response records before presenting a fixed-parameter comparison. This does not validate chronology or source assignments.
