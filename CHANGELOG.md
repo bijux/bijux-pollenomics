@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1104](https://github.com/bijux/bijux-pollenomics/pull/1104) — HYDE model-calendar dates
+
+Decode the retained whole-day 365-day model axis while preserving its raw offsets and declaration. Historical calendar correspondence and source rights remain unresolved.
+
 ### [#1093](https://github.com/bijux/bijux-pollenomics/pull/1093) — custom optimizer evaluation accounting
 
 Require custom optimizers to report search evaluations consistent with observed objective calls even without a budget, keeping terminal certification separate from search.
