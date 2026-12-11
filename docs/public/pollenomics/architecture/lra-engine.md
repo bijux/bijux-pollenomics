@@ -143,6 +143,16 @@ checks do not independently verify source geometry. The optimized source
 objective uses nominal PPE; its nested method manifest retains that source
 limitation even when other stages draw PPE uncertainty.
 
+For ring-taxon-preserving optimized LOVE, each supplied ring area must match the
+circular annulus defined by its radii within a relative tolerance of `1e-8`.
+Terrestrial area must be between zero and the supplied ring area, inclusive;
+positive support that cannot be represented as a fraction is refused. This
+arithmetic tolerance does not qualify rounded or uncertain source geometry.
+Annuli whose area cannot be represented as a positive finite binary64 value are
+also refused.
+The DISQOVER source profile preserves its historical ratio and warning behavior
+for replay, including ratios above one.
+
 Products retain source-file hashes, explicit omissions, numerical units, actual
 installed engine identity, code/resource inventories, diagnostic files and
 separate operational/scientific hashes. Source and code changes during a run

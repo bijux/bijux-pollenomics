@@ -199,6 +199,9 @@ def test_snapshot_keeps_optimized_replay_candidates_after_mutation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     local, regional, data, rings = load_love_example()
+    land = rings["terrestrial"] > 0
+    rings["ring"] = np.pi * (rings["outer"] ** 2 - rings["inner"] ** 2)
+    rings["terrestrial"] = rings["ring"] * land
     candidates = np.full((1, len(local.columns) - 1), 0.1)
     digest = sha256_object(candidates)
     cfg = LoveConfig(

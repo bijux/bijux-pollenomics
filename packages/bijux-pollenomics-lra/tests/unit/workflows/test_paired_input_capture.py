@@ -143,6 +143,9 @@ def test_snapshot_binds_optimized_replay_after_between_stage_mutation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     local, regional, data, rings = load_love_example()
+    land = rings["terrestrial"] > 0
+    rings["ring"] = np.pi * (rings["outer"] ** 2 - rings["inner"] ** 2)
+    rings["terrestrial"] = rings["ring"] * land
     candidates = np.full((1, len(local.columns) - 1), 0.1)
     digest = sha256_object(candidates)
     paired_config = LRAConfig(

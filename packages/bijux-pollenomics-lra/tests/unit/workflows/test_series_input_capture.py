@@ -92,6 +92,9 @@ def test_snapshot_keeps_optimizer_candidates_and_series_manifest_aligned(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     local, regional, params, rings = inputs()
+    land = rings["terrestrial"] > 0
+    rings["ring"] = np.pi * (rings["outer"] ** 2 - rings["inner"] ** 2)
+    rings["terrestrial"] = rings["ring"] * land
     candidates = np.full((1, len(local.columns) - 1), 0.1)
     digest = sha256_object(candidates)
     original = series.run_lra

@@ -12,6 +12,30 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _snapshot_scalar_arrays
 
 
+def _validate_circular_areas(
+    inner: np.ndarray, outer: np.ndarray, area: np.ndarray, land: np.ndarray
+) -> None:
+    """Validate square-metre annuli and terrestrial support for a scientific run.
+
+    A relative tolerance of 1e-8 permits ordinary binary64 arithmetic in the
+    computed annulus area. It does not admit uncertainty in source geometry.
+    Terrestrial area is bounded exactly by the supplied area so the fraction
+    passed to the model never exceeds one.
+    """
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        expected = ((outer - inner) * outer) * (np.pi * (1 + inner / outer))
+        relative_error = np.abs(area / expected - 1)
+    if (
+        not np.isfinite(expected).all()
+        or np.any(expected <= 0)
+        or not np.isfinite(relative_error).all()
+        or np.any(relative_error > 1e-8)
+    ):
+        raise ValidationError("ring must be circular annulus area in square metres")
+    if np.any(land > area):
+        raise ValidationError("terrestrial area must lie between zero and ring area")
+
+
 def _exact_radius(value: object) -> Fraction:
     """Read supported radius scalars exactly, with bounded rational size."""
     if isinstance(value, (bool, np.bool_)):
@@ -66,6 +90,32 @@ def _capture_source_radii(radii: pd.DataFrame) -> pd.DataFrame:
         if result[column].dtype.kind == "O":
             result[column] = pd.Series(values, index=result.index, dtype=object)
     return result
+
+
+def _validate_source_areas(radii: pd.DataFrame) -> None:
+    """Compare source areas before binary64 conversion can erase their order."""
+    for supplied_ring, supplied_land in zip(
+        radii["ring"], radii["terrestrial"], strict=True
+    ):
+        try:
+            ring = _exact_radius(supplied_ring)
+            land = _exact_radius(supplied_land)
+        except ValidationError as error:
+            raise ValidationError(
+                "ring and terrestrial areas require finite numbers"
+            ) from error
+        if ring <= 0 or land < 0 or land > ring:
+            raise ValidationError(
+                "terrestrial area must lie between zero and ring area"
+            )
+        try:
+            converted_land = float(land)
+        except OverflowError as error:
+            raise ValidationError(
+                "terrestrial area must be representable as float"
+            ) from error
+        if land > 0 and converted_land == 0:
+            raise ValidationError("terrestrial area cannot lose positive support")
 
 
 def _validate_source_radii(

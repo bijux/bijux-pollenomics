@@ -161,8 +161,16 @@ def test_optimized_preserves_ring_defined_support(cutoff: float, coupled: bool) 
             "inner": [11.0, 500.0, 1000.0],
             "outer": [500.0, 1000.0, 4000.0],
             "mean": [255.5, 750.0, 2500.0],
-            "ring": [1.0, 1.0, 1.0],
-            "terrestrial": [1.0, 1.0, 1.0],
+            "ring": np.pi
+            * (
+                np.array([500.0, 1000.0, 4000.0]) ** 2
+                - np.array([11.0, 500.0, 1000.0]) ** 2
+            ),
+            "terrestrial": np.pi
+            * (
+                np.array([500.0, 1000.0, 4000.0]) ** 2
+                - np.array([11.0, 500.0, 1000.0]) ** 2
+            ),
         }
     )
     candidates = np.array([[0.2, 0.8], [0.5, 0.5], [0.8, 0.2]])
