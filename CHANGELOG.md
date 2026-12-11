@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#1118](https://github.com/bijux/bijux-pollenomics/issues/1118) — shared-PPE direction witnesses
 
-Classify exact finite-panel direction and construct synthetic shared-PPE sign witnesses without claiming a qualified retained multi-taxon comparison.
+Classify exact finite-panel direction, construct synthetic shared-PPE witnesses and check one-sided direction with Lean. This does not establish mixed-sign necessity, floating-point refinement or a qualified retained multi-taxon comparison.
 
 ### [#1159](https://github.com/bijux/bijux-pollenomics/pull/1159) — supplied pollen percentage composition
 

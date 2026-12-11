@@ -194,6 +194,21 @@ AUDITS = (
         "reveals-nearest-even-complete-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionAudit.lean",
+        "Pollenomics.FiniteDirection.increasingCheck_sound",
+        "reveals-finite-direction-increasing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionDecreasingAudit.lean",
+        "Pollenomics.FiniteDirection.decreasingCheck_sound",
+        "reveals-finite-direction-decreasing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionEqualAudit.lean",
+        "Pollenomics.FiniteDirection.equalCheck_sound",
+        "reveals-finite-direction-equal-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/NearestEvenAudit.lean",
         "Pollenomics.nearestEvenPercentCheck_sound",
         "reveals-nearest-even-axioms.txt",
@@ -253,6 +268,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_sampled_age_depth.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_nearest_even.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_finite_direction.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py",
@@ -444,6 +460,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
                 "test_weighted_checker_accepts_only_the_declared_ratio",
+            ),
+        ),
+    ),
+    Checker(
+        "reveals-finite-direction-checker",
+        "Pollenomics.Commands.Methods.REVEALS.FiniteDirection",
+        "BIJUX_LRA_FINITE_DIRECTION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_finite_direction",
+                "test_finite_direction_checker_matches_exact_consumer",
             ),
         ),
     ),

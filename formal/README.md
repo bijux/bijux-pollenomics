@@ -241,6 +241,26 @@ of the underlying floating-point calculation, its rounding convention, kernel
 integration, source authenticity or ecological accuracy. Python's decimal
 token parsing and the executable/compiler remain outside the theorem.
 
+## Finite shared-PPE direction
+
+The finite direction checker evaluates exact integer-scaled count/deposition
+components and strictly positive inverse-PPE weights on a nonempty ordered axis.
+The executable checks both declared axis lists against unique row labels and
+selects the focal row by name; the Lean sign theorems concern integer values,
+not the meaning or authenticity of those labels. Their premises require
+nonnegative components, positive weighted totals and weights, and a homogeneous
+sign among focal cross products. They establish sufficient strict increasing or
+decreasing cross-product inequalities, or equality when all terms vanish.
+Mixed signs are reported unsupported: the theorems do not establish necessity,
+construct opposite PPE vectors or bound the biological parameter domain.
+
+A synthetic consumer test converts the exact Fraction inputs of the existing
+Python classifier using one positive common component denominator and a separate
+positive reciprocal-PPE denominator. It checks term correspondence, focal and
+axis alignment, invalid axes and zero weights against the compiled checker. The
+Python conversion, executable/compiler, source truth and binary64 model
+execution remain outside these theorems. This is not ecological validation.
+
 ## Percentage nearest-even interval
 
 The optional `reveals-nearest-even-checker` checks a nonnegative rational in
