@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1109](https://github.com/bijux/bijux-pollenomics/pull/1109) — modeled cereal-share numerical stability
+
+Use exact represented-input ratios for the two modeled cereal-share estimators, refusing unrepresentable results and preserving zero-open-land exclusions.
+
 ### [#1108](https://github.com/bijux/bijux-pollenomics/pull/1108) — represented LandClim forest bounds
 
 Enclose the exact weighted forest bounds for represented input values using rational arithmetic and outward-rounded endpoints. Source and area uncertainty remain outside this guarantee.

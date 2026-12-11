@@ -794,6 +794,10 @@ independent ecological validation or admit events.
 
 These two descriptive fractions use the same fixed recent cohort, restricted to cells whose published open-land estimate OL is strictly positive. The first is `100 × Σ(area × AL) / Σ(area × OL)`; the second is `100 × Σ(area × AL / OL) / Σ(area)`. Both are percentages of **modeled open land**, not percentage points of total cover, farming intensity, or total arable land. AL is the published cereal-associated class. The area is the full one-degree grid-cell area, not a Swedish-polygon intersection. Missing fixed cohorts remain unavailable; zero OL is excluded from both denominators and reported separately. Excluded area is the rest of the band’s source-grid area outside the fixed cohort.
 
+The calculation accumulates ratios over the represented inputs exactly before
+rounding the percentages to binary64. It refuses a positive result or total area
+that cannot be represented. This does not bound source or geometric-area error.
+
 The values derive from the published Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075) deposit, CC BY 4.0, after reconciling the source grid, estimates and quality with the retained study inputs. This license does not establish rights to underlying pollen records. These are modeled values, not measured vegetation, land conversions, or an independent validation.
 
 | Latitude | Window BP | Fixed cells with OL > 0 | Ratio of weighted covers (%) | Area-weighted cell fractions (%) | Excluded area (km²) | Zero-OL area (km²) |
