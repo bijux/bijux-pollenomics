@@ -9,10 +9,10 @@ import pytest
 from bijux_pollenomics.analysis.propagation.candidates import (
     CandidatePropagationScenario,
 )
-from bijux_pollenomics.analysis.propagation.network import PhenomenonEvent
 from bijux_pollenomics.analysis.propagation.event_estimation import (
     estimate_first_observed,
 )
+from bijux_pollenomics.analysis.propagation.network import PhenomenonEvent
 from bijux_pollenomics_dev.lra_validation.joint_propagation import evaluate_joint_path
 from bijux_pollenomics_dev.lra_validation.propagation_challenge import _EVENTS, _inputs
 

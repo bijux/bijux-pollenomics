@@ -9,21 +9,25 @@ from typing import TypedDict
 from bijux_pollenomics.analysis.propagation.candidates import (
     CandidatePropagationScenario,
 )
-from bijux_pollenomics.analysis.propagation.network.codec import _event_manifest_digest
 from bijux_pollenomics.analysis.propagation.network import (
     PhenomenonEvent,
     PropagationCandidate,
     evaluate_propagation_pair,
 )
+from bijux_pollenomics.analysis.propagation.network.codec import _event_manifest_digest
 
 
 class ScenarioResult(TypedDict):
+    """One declared joint assignment and its pair decisions."""
+
     ages_bp: dict[str, float]
     pair_statuses: list[str]
     path_feasible: bool
 
 
 class JointPathResult(TypedDict):
+    """Conditional path status and its declared inputs."""
+
     event_manifest_digest: str
     scenario_id: str
     maximum_distance_km: float
@@ -82,7 +86,7 @@ def evaluate_joint_path(
                 raise ValueError("assignment age lies outside the event interval")
             points.append(replace(event, younger_bp=age, older_bp=age))
         statuses = []
-        for index, (source, target) in enumerate(zip(points, points[1:])):
+        for index, (source, target) in enumerate(zip(points, points[1:], strict=False)):
             decision = evaluate_propagation_pair(source, target, scenario=scenario)
             if isinstance(decision, PropagationCandidate):
                 status = decision.candidate_status
