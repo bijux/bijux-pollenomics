@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) — paired supplied pollen contracts
+
+Bind separately declared regional and local pollen draws through coupled LRA and its exploratory host product.
+
 ### [#1160](https://github.com/bijux/bijux-pollenomics/pull/1160) — shared-PPE direction witnesses
 
 Classify exact finite-panel direction, construct synthetic shared-PPE witnesses and check one-sided direction with Lean. This does not establish mixed-sign necessity, floating-point refinement or a qualified retained multi-taxon comparison.
