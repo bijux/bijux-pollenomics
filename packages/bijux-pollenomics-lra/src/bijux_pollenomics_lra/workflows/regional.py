@@ -37,7 +37,13 @@ def run_reveals(
     input_ownership: str = "borrowed",
     _defer_content_identity: bool = False,
 ) -> RevealsResult:
-    """Run a Python regional REVEALS reconstruction."""
+    """Run a Python regional REVEALS reconstruction.
+
+    Sample coordinates are numeric output labels, not inferred ages or source
+    IDs. Distinct known source values that collapse to one binary64 label and
+    integers not exactly representable in binary64 are refused. Repeated equal
+    labels remain permitted; caller-side sample identity stays separate.
+    """
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
         "snapshot",

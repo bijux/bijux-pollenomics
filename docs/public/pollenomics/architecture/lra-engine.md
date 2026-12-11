@@ -152,6 +152,16 @@ establish chronological compatibility. This is a declared modeling assumption,
 not a chronology review verdict. Included/excluded sample identities must be
 disjoint and unique.
 
+Standalone REVEALS retains numeric sample coordinates as output labels, not
+inferred ages or source sample IDs. It refuses a known integer coordinate that
+is not exactly representable as binary64 and distinct known source values that
+collapse to the same binary64 output label. Source identity uses exact numeric
+values, so mixing decimal text `"0.1"` with binary64 `0.1` is refused when they
+would share a label. Custom numeric subclasses and opaque coordinate objects
+are refused. Repeated identical coordinates are permitted; callers must maintain
+independent sample identities where needed.
+Ordinary numeric replay and the output table format are retained.
+
 The default REVEALS draw precision reproduces DISQOVER's three-decimal
 percentage rounding. `RevealsConfig(draw_precision="unrounded-v1")` instead
 retains unrounded percentage draws and derives summaries from those same draws.
