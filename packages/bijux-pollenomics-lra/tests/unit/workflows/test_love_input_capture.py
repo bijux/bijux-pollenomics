@@ -1,5 +1,8 @@
 """Standalone LOVE capture preserves consumed inputs and authenticated draw linkage."""
 
+from collections.abc import Callable
+from typing import Any, cast
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -46,7 +49,7 @@ def test_snapshot_keeps_supplied_inputs_after_caller_mutation(
         "local_ppe_draws": sha256_object(ppe_draws),
         "local_count_draws": sha256_object(count_draws),
     }
-    kwargs = {
+    kwargs: dict[str, Any] = {
         "regional_cover_draws": regional_draws,
         "local_ppe_draws": ppe_draws,
         "local_count_draws": count_draws,
@@ -54,12 +57,12 @@ def test_snapshot_keeps_supplied_inputs_after_caller_mutation(
     expected = workflow.run_love(
         local, regional, params, rings, cfg, input_ownership="snapshot", **kwargs
     )
-    original = workflow.LOVEr
+    original = cast(Callable[..., Any], cast(Any, workflow).LOVEr)
 
-    def mutate_after_math(*args: object, **options: object) -> object:
+    def mutate_after_math(*args: Any, **options: Any) -> Any:
         result = original(*args, **options)
-        local.iloc[0, 1] += 10
-        regional.iloc[0, 1] += 10
+        cast(Any, local).iloc[0, 1] += 10
+        cast(Any, regional).iloc[0, 1] += 10
         params.loc[params.index[0], "ppe"] *= 2
         rings.loc[rings.index[0], "outer"] += 0.01
         regional_draws[0, 0] = 0.9
@@ -123,15 +126,15 @@ def test_draw_source_snapshot_keeps_sealed_draw_identity(
             local_sample_id="x",
             input_ownership="snapshot",
         )
-    original = workflow.LOVEr
+    original = cast(Callable[..., Any], cast(Any, workflow).LOVEr)
 
-    def verify_link_and_mutate(*args: object, **options: object) -> object:
+    def verify_link_and_mutate(*args: Any, **options: Any) -> Any:
         assert options["regional_cover_draws"] is source.values
         assert options["draw_source"] is source
         result = original(*args, **options)
-        local.iloc[0, 1] += 10
+        cast(Any, local).iloc[0, 1] += 10
         data["ppes"].loc[data["ppes"].index[0], "ppe"] *= 2
-        supported_rings.iloc[0, supported_rings.columns.get_loc("outer")] += 0.01
+        cast(Any, supported_rings).loc[supported_rings.index[0], "outer"] += 0.01
         ppe_draws[0, 0, 0] = 9
         count_draws[0, 0, 0] = 99
         return result
@@ -222,9 +225,9 @@ def test_snapshot_keeps_optimized_replay_candidates_after_mutation(
         stochastic=False,
         optimized_profile="ring-taxon-preserving",
     )
-    original = workflow.LOVEoptim
+    original = cast(Callable[..., Any], cast(Any, workflow).LOVEoptim)
 
-    def mutate_after_math(*args: object, **options: object) -> object:
+    def mutate_after_math(*args: Any, **options: Any) -> Any:
         result = original(*args, **options)
         candidates[0, 0] = 0.9
         return result
