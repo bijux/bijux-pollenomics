@@ -32,6 +32,15 @@ def content_sha256(value: object) -> str:
         digest.update(len(data).to_bytes(8, "big"))
         digest.update(data)
 
+    def immutable_cell(item: Any) -> bool:
+        if item is None or type(item) in (bool, int, float, str):
+            return True
+        if isinstance(item, np.generic):
+            return type(item) is item.dtype.type and item.dtype.kind in "biufSU"
+        if type(item) is tuple:
+            return all(immutable_cell(part) for part in item)
+        return False
+
     def encode(item: Any) -> None:
         if item is None:
             part(b"n")
@@ -44,7 +53,7 @@ def content_sha256(value: object) -> str:
         elif type(item) is str:
             part(b"s", item.encode("utf-8"))
         elif isinstance(item, np.generic):
-            if item.dtype.kind not in "biufSU":
+            if type(item) is not item.dtype.type or item.dtype.kind not in "biufSU":
                 raise UnsupportedContentIdentity(
                     "Unsupported NumPy scalar in result identity"
                 )
@@ -62,6 +71,12 @@ def content_sha256(value: object) -> str:
                     raise UnsupportedContentIdentity("Cyclic result identity")
                 active.add(id(item))
                 for element in item.flat:
+                    if id(element) in active:
+                        raise UnsupportedContentIdentity("Cyclic result identity")
+                    if not immutable_cell(element):
+                        raise UnsupportedContentIdentity(
+                            "Mutable object cells cannot be safely snapshotted"
+                        )
                     encode(element)
                 active.remove(id(item))
             elif item.size == 0:
@@ -112,7 +127,12 @@ def content_sha256(value: object) -> str:
             part(b"I", type(item).__name__.encode("ascii"))
             part(b"d", str(item.dtype).encode("utf-8"))
             encode(tuple(item.names))
-            encode(tuple(item.tolist()))
+            labels = tuple(item.tolist())
+            if not all(immutable_cell(label) for label in labels):
+                raise UnsupportedContentIdentity(
+                    "Mutable index labels cannot be safely snapshotted"
+                )
+            encode(labels)
         elif type(item) in (list, tuple):
             marker = id(item)
             if marker in active:

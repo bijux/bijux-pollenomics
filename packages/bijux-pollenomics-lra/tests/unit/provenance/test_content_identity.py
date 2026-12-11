@@ -49,3 +49,23 @@ def test_multiindex_is_distinct_from_tuple_object_index() -> None:
     right = pd.DataFrame({"x": [1, 2]}, index=plain)
     assert left.to_csv() != right.to_csv()
     assert content_sha256(left) != content_sha256(right)
+
+
+def test_mutable_object_cells_are_not_treated_as_owned_snapshots() -> None:
+    frame = pd.DataFrame({"x": [[1]]})
+    with pytest.raises(TypeError, match="Mutable object cells"):
+        content_sha256(frame)
+
+
+def test_numpy_scalar_subclass_is_not_treated_as_immutable() -> None:
+    class MutableScalar(np.float64):
+        label: str
+
+        def __str__(self) -> str:
+            return self.label
+
+    value = MutableScalar(1.0)
+    value.label = "before"
+    frame = pd.DataFrame({"x": pd.Series([value], dtype=object)})
+    with pytest.raises(TypeError, match="Mutable object cells"):
+        content_sha256(frame)

@@ -11,6 +11,7 @@ import pytest
 
 from bijux_pollenomics_lra.api import RevealsConfig, run_reveals
 from bijux_pollenomics_lra.models.results import RevealsResult
+from bijux_pollenomics_lra.provenance.content_identity import seal_reveals_result
 from bijux_pollenomics_lra.resources.examples import load_love_example
 
 
@@ -104,3 +105,32 @@ def test_snapshot_write_is_not_changed_by_caller_mutation(
         contract["computation_content_identity"]["version"]
         == "lra-typed-content-sha256-v1"
     )
+
+
+def test_mutable_object_cell_cannot_be_sealed_or_written_as_verified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, regional, data, _ = load_love_example()
+    result = run_reveals(
+        regional.iloc[:1],
+        data["ppes"],
+        RevealsConfig("lake", 300, iterations=2, stochastic=False),
+        _defer_content_identity=True,
+    )
+    result.table = result.table.astype(object)
+    shared = [1]
+    cast(Any, result.table.iat)[0, 2] = shared
+    seal_reveals_result(result)
+    called = False
+
+    def mutate_during_write(*args: Any, **kwargs: Any) -> None:
+        nonlocal called
+        called = True
+        shared.append(2)
+
+    monkeypatch.setattr(pd.DataFrame, "to_csv", mutate_during_write)
+    destination = tmp_path / "aliased"
+    with pytest.raises(ValueError, match="unverified"):
+        result.write(destination)
+    assert not called
+    assert not destination.exists()

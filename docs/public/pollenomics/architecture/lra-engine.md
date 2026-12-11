@@ -1007,7 +1007,9 @@ constructed result without a producer identity, may use
 existing handoff validations still apply. Existing
 bundles remain readable. The typed content identity distinguishes values and
 axes without relying on string representations. Results containing unsupported
-values remain unsealed and require the unverified publication option. The check protects against ordinary changes between computation and
+values, including mutable Python objects in table cells or index labels, remain
+unsealed and require the unverified publication option. The check protects
+against ordinary changes between computation and
 publication within the local process; it does not authenticate the author,
 prevent deliberate in-process tampering, verify the input source, or establish
 scientific accuracy. Reopening a host product verifies its recorded bytes and
