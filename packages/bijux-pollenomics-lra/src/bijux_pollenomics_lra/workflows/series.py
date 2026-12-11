@@ -23,6 +23,7 @@ from bijux_pollenomics_lra.models.validation import (
     _taxon_labels,
     frame,
 )
+from bijux_pollenomics_lra.provenance.content_identity import seal_series_result
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.paired import (
@@ -266,4 +267,6 @@ def run_lra_series(
         ),
         compatibility_mode=_lra_compatibility_mode(config),
     )
-    return LRASeriesResult(runs, manifest)
+    result = LRASeriesResult(runs, manifest)
+    seal_series_result(result)
+    return result

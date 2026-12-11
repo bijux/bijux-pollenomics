@@ -24,6 +24,11 @@ from bijux_pollenomics_lra.models.validation import (
     _taxon_labels,
     _validate_draw_taxa,
 )
+from bijux_pollenomics_lra.provenance.content_identity import (
+    seal_love_result,
+    seal_lra_result,
+    seal_reveals_result,
+)
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.local import love_compatibility_mode, run_love
@@ -125,13 +130,19 @@ def run_lra(
         else reveals_config
     )
     regional_result = (
-        run_reveals(regional_pollen, params, internal_reveals_config)
+        run_reveals(
+            regional_pollen,
+            params,
+            internal_reveals_config,
+            _defer_content_identity=True,
+        )
         if joint_values is None
         else run_reveals(
             regional_pollen,
             params,
             internal_reveals_config,
             ppe_draws=joint_values[np.newaxis, :, :],
+            _defer_content_identity=True,
         )
     )
     if input_ownership == "snapshot":
@@ -173,6 +184,7 @@ def run_lra(
         love_config,
         replay_candidates=replay_candidates,
         regional_cover_draws=regional_draws,
+        _defer_content_identity=True,
         **joint_kwargs,
     )
     extent = {
@@ -212,6 +224,8 @@ def run_lra(
     )
     if not reveals_config.retain_samples:
         regional_result.samples = None
+    seal_reveals_result(regional_result)
+    seal_love_result(local_result)
     manifest = replace(
         build_manifest(
             "LRA",
@@ -259,4 +273,6 @@ def run_lra(
         ),
         compatibility_mode=_lra_compatibility_mode(config),
     )
-    return LRAResult(regional_result, local_result, manifest)
+    result = LRAResult(regional_result, local_result, manifest)
+    seal_lra_result(result)
+    return result

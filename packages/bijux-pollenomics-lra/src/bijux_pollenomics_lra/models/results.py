@@ -22,12 +22,23 @@ class RevealsResult:
     deposition: pd.Series
     manifest: RunManifest
     samples: np.ndarray | None = None
+    _content_identity: str | None = field(default=None, init=False, repr=False)
 
-    def write(self, directory: str | Path) -> Path:
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be replaced")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be deleted")
+        object.__delattr__(self, name)
+
+    def write(self, directory: str | Path, *, allow_unverified: bool = False) -> Path:
         """Write a complete artifact bundle."""
         from bijux_pollenomics_lra.outputs.serialization import write_reveals_result
 
-        return write_reveals_result(self, directory)
+        return write_reveals_result(self, directory, allow_unverified=allow_unverified)
 
 
 @dataclass(slots=True)
@@ -44,12 +55,23 @@ class LoveResult:
     diagnostics: list[OptimizationResult] = field(default_factory=list)
     samples: Mapping[str, np.ndarray] = field(default_factory=dict)
     auxiliary: Mapping[str, Any] = field(default_factory=dict)
+    _content_identity: str | None = field(default=None, init=False, repr=False)
 
-    def write(self, directory: str | Path) -> Path:
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be replaced")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be deleted")
+        object.__delattr__(self, name)
+
+    def write(self, directory: str | Path, *, allow_unverified: bool = False) -> Path:
         """Write a complete artifact bundle."""
         from bijux_pollenomics_lra.outputs.serialization import write_love_result
 
-        return write_love_result(self, directory)
+        return write_love_result(self, directory, allow_unverified=allow_unverified)
 
 
 @dataclass(slots=True)
@@ -59,12 +81,23 @@ class LRAResult:
     regional: RevealsResult
     local: LoveResult
     manifest: RunManifest
+    _content_identity: str | None = field(default=None, init=False, repr=False)
 
-    def write(self, directory: str | Path) -> Path:
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be replaced")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be deleted")
+        object.__delattr__(self, name)
+
+    def write(self, directory: str | Path, *, allow_unverified: bool = False) -> Path:
         """Write regional, local, and parent manifests."""
         from bijux_pollenomics_lra.outputs.serialization import write_lra_result
 
-        return write_lra_result(self, directory)
+        return write_lra_result(self, directory, allow_unverified=allow_unverified)
 
 
 @dataclass(slots=True)
@@ -73,13 +106,26 @@ class LRASeriesResult:
 
     runs: Mapping[str, LRAResult]
     manifest: RunManifest
+    _content_identity: str | None = field(default=None, init=False, repr=False)
 
-    def write(self, directory: str | Path) -> Path:
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be replaced")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be deleted")
+        object.__delattr__(self, name)
+
+    def write(self, directory: str | Path, *, allow_unverified: bool = False) -> Path:
         from bijux_pollenomics_lra.outputs.serialization import (
             write_lra_series_result,
         )
 
-        return write_lra_series_result(self, directory)
+        return write_lra_series_result(
+            self, directory, allow_unverified=allow_unverified
+        )
 
 
 @dataclass(frozen=True, slots=True)
