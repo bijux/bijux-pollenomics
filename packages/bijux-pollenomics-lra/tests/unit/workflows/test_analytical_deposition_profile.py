@@ -146,7 +146,8 @@ def test_paired_consumer_refuses_reversed_source_integration() -> None:
         run_lra(pollen, pollen, params, rings, paired_config)
 
 
-def test_authenticated_regional_draw_consumer_records_profile() -> None:
+def test_regional_draw_consumer_records_profile() -> None:
+    """Exercise declared synthetic draw identity, not bundle authentication."""
     pollen, params, rings, _ = _inputs()
     draws = np.array([[0.5, 0.5]])
     source = RegionalCoverDrawSource(
