@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1083](https://github.com/bijux/bijux-pollenomics/pull/1083) — LandClim paired component correspondence
+
+Reconcile published native means and standard errors before the source-bound paired cereal diagnostic, while preserving the explicitly unqualified caller-data analysis. This source check does not establish empirical accuracy or covariance.
+
 ### [#1082](https://github.com/bijux/bijux-pollenomics/pull/1082) — unrounded optimized LOVE results
 
 Offer an opt-in profile retaining unrounded optimized LOVE cover fractions and predicted pollen percentages through host publication, while preserving the historical backend-specific output default. This preserves computational precision rather than establishing empirical accuracy.
