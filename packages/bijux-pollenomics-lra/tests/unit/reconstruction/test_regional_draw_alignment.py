@@ -6,9 +6,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from bijux_pollenomics_lra.models.configuration import LoveConfig
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
+from bijux_pollenomics_lra.reconstruction.analytical import LOVEr, lov
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
+from bijux_pollenomics_lra.workflows.local import run_love
 
 
 def _inputs() -> tuple[pd.DataFrame, dict[str, Any], pd.DataFrame]:
@@ -98,3 +100,157 @@ def test_each_matching_regional_draw_produces_a_repeat(method: str) -> None:
     result = _run(method, [[0.5, 0.5], [0.1, 0.9]], 2)
     assert result.shape == (2, 2, 2)
     assert np.isfinite(result[:, 1, :]).all()
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+@pytest.mark.parametrize("columns", [["B", "A"], ["A", "A"], ["A", "C"], ["A", pd.NA]])
+def test_labelled_regional_draws_refuse_incompatible_taxa(
+    method: str, columns: list[object]
+) -> None:
+    with pytest.raises(ValidationError, match="taxon labels"):
+        _run(method, pd.DataFrame([[0.8, 0.2]], columns=columns), 1)
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+def test_labelled_regional_draws_match_positional_arrays(method: str) -> None:
+    labelled = _run(method, pd.DataFrame([[0.8, 0.2]], columns=["A", "B"]), 1)
+    positional = _run(method, np.array([[0.8, 0.2]]), 1)
+    np.testing.assert_array_equal(labelled, positional)
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+def test_labelled_regional_series_requires_taxon_order(method: str) -> None:
+    ordered = _run(method, pd.Series([0.8, 0.2], index=["A", "B"]), 1)
+    positional = _run(method, [0.8, 0.2], 1)
+    np.testing.assert_array_equal(ordered, positional)
+    with pytest.raises(ValidationError, match="taxon labels"):
+        _run(method, pd.Series([0.8, 0.2], index=["B", "A"]), 1)
+
+
+@pytest.mark.parametrize("name", ["sr", "alpha", "counts"])
+def test_direct_lov_rejects_mislabelled_vectors(name: str) -> None:
+    pollen, params, _ = _inputs()
+    values = {"sr": [0.8, 0.2], "alpha": [1.0, 2.0], "counts": [9.0, 1.0]}
+    supplied = pd.Series(values[name], index=["B", "A"])
+    if name == "sr":
+        with pytest.raises(ValidationError, match="taxon labels"):
+            lov(pollen, supplied, params, stochastic=False)
+    else:
+        with pytest.raises(ValidationError, match="taxon labels"):
+            lov(
+                pollen,
+                values["sr"],
+                params,
+                stochastic=False,
+                alpha=supplied if name == "alpha" else None,
+                counts=supplied if name == "counts" else None,
+            )
+
+
+def test_direct_lov_refuses_labels_without_named_pollen_axis() -> None:
+    _, params, _ = _inputs()
+    with pytest.raises(ValidationError, match="known taxon axis"):
+        lov(
+            np.array([0, 9, 1]),
+            pd.Series([0.8, 0.2], index=["taxon_1", "taxon_2"]),
+            params,
+        )
+
+
+def test_numeric_labels_follow_pollen_normalization_without_collisions() -> None:
+    pollen, params, rings = _inputs()
+    pollen.columns = ["age", 1, 2]
+    params["ppes"]["Taxon"] = [1, 2]
+    params["fallspeed"]["Taxon"] = [1, 2]
+    config = LoveConfig("analytical", "lake", 100, 10, 2, repeats=1, stochastic=False)
+    matched = pd.DataFrame([[0.8, 0.2]], columns=[1, 2])
+    result = run_love(
+        pollen, pollen, params["ppes"], rings, config, regional_cover_draws=matched
+    )
+    assert result.manifest.parameters["regional_draw_taxon_axis"] == "labelled-columns"
+    duplicate = pd.DataFrame([[0.8, 0.2]], columns=[1, "1"])
+    with pytest.raises(ValidationError, match="taxon labels"):
+        run_love(
+            pollen,
+            pollen,
+            params["ppes"],
+            rings,
+            config,
+            regional_cover_draws=duplicate,
+        )
+
+
+def test_public_love_records_matching_regional_draw_axis() -> None:
+    pollen, params, rings = _inputs()
+    config = LoveConfig("analytical", "lake", 100, 10, 2, repeats=1, stochastic=False)
+    draws = pd.DataFrame([[0.8, 0.2]], columns=["A", "B"])
+    result = run_love(
+        pollen, pollen, params["ppes"], rings, config, regional_cover_draws=draws
+    )
+    assert result.manifest.parameters["regional_draw_taxon_axis"] == "labelled-columns"
+    with pytest.raises(ValidationError, match="taxon labels"):
+        run_love(
+            pollen,
+            pollen,
+            params["ppes"],
+            rings,
+            config,
+            regional_cover_draws=draws[["B", "A"]],
+        )
+
+
+def test_optimized_local_count_draws_require_taxon_order() -> None:
+    pollen, params, rings = _inputs()
+    counts = pd.DataFrame([[9.0, 1.0]], columns=["A", "B"])
+    regional = np.array([[0.8, 0.2]])
+
+    def run(draws: object) -> np.ndarray:
+        return LOVEoptim(
+            pollen,
+            pollen,
+            params,
+            rings,
+            2,
+            repeats=1,
+            stochastic=False,
+            rng=42,
+            regional_cover_draws=regional,
+            return_samples=True,
+            itermax=10,
+            local_count_draws=draws,
+        )["cover_samples"]
+
+    np.testing.assert_array_equal(run(counts), run(counts.to_numpy()))
+    with pytest.raises(ValidationError, match="taxon labels"):
+        run(counts[["B", "A"]])
+
+
+@pytest.mark.parametrize("ownership", ["borrowed", "snapshot"])
+def test_public_optimized_records_and_validates_count_axis(ownership: str) -> None:
+    pollen, params, rings = _inputs()
+    config = LoveConfig("optimized", "lake", 100, 10, 2, repeats=1, stochastic=False)
+    counts = pd.DataFrame([[9.0, 1.0]], columns=["A", "B"])
+
+    def run(draws: object) -> Any:
+        return run_love(
+            pollen,
+            pollen,
+            params["ppes"],
+            rings,
+            config,
+            local_count_draws=draws,
+            regional_cover_draws=np.array([[0.8, 0.2]]),
+            replay_candidates=np.array([[0.5, 0.5]]),
+            input_ownership=ownership,
+        )
+
+    if ownership == "snapshot":
+        with pytest.raises(ValidationError, match="snapshot requires supported"):
+            run(counts)
+        return
+    result = run(counts)
+    assert (
+        result.manifest.parameters["local_count_draw_taxon_axis"] == "labelled-columns"
+    )
+    with pytest.raises(ValidationError, match="taxon labels"):
+        run(counts[["B", "A"]])

@@ -24,6 +24,7 @@ from bijux_pollenomics_lra.models.validation import (
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
     _require_present_taxon_labels,
+    _validate_draw_taxa,
     frame,
     sample_counts,
 )
@@ -84,6 +85,12 @@ def run_love(
     lie between zero and the supplied annulus area. Unrepresentable positive
     area support is refused. The DISQOVER source profile instead preserves its
     historical area-ratio and warning behavior for replay.
+
+    Labelled regional-cover and optimized local-count draw tables must have
+    the same taxon columns, in order, as the pollen input. Unlabelled arrays
+    and sequences use that order positionally. Analytical local PPE and count
+    draws require three-dimensional positional tensors. Snapshot ownership
+    currently refuses labelled draw tables.
     """
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
@@ -144,6 +151,7 @@ def run_love(
         frame,
     )
     if regional_cover_draws is not None:
+        _validate_draw_taxa(regional_cover_draws, taxa, "regional_cover_draws")
         draws = _float_array(regional_cover_draws, "regional_cover_draws")
         if draws.shape != (config.repeats, len(taxa)):
             raise ValidationError(
@@ -300,6 +308,11 @@ def run_love(
                             else {}
                         ),
                         "paired_regional_cover_draws": regional_cover_draws is not None,
+                        **(
+                            {"regional_draw_taxon_axis": "labelled-columns"}
+                            if isinstance(regional_cover_draws, pd.DataFrame)
+                            else {}
+                        ),
                         "paired_local_ppe_draws": local_ppe_draws is not None,
                         "paired_local_count_draws": local_count_draws is not None,
                         "equations": ["Sugita-2007-6", "Sugita-2007-7"],
@@ -462,6 +475,16 @@ def run_love(
                         else None
                     ),
                     "paired_regional_cover_draws": regional_cover_draws is not None,
+                    **(
+                        {"regional_draw_taxon_axis": "labelled-columns"}
+                        if isinstance(regional_cover_draws, pd.DataFrame)
+                        else {}
+                    ),
+                    **(
+                        {"local_count_draw_taxon_axis": "labelled-columns"}
+                        if isinstance(local_count_draws, pd.DataFrame)
+                        else {}
+                    ),
                     "paired_local_count_draws": local_count_draws is not None,
                     "source_quirks": [
                         "calK_forces_peatland",

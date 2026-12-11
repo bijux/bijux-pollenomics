@@ -21,6 +21,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     _float_array,
+    _validate_draw_taxa,
     finite_number,
     frame,
     integer,
@@ -163,6 +164,8 @@ def REVEALS(
 
     Explicit ``ppe_draws`` and ``pollen_draws`` use shape ``(n, taxa)`` and
     override callbacks and RNG sampling.  They are the paired-parity interface.
+    They are positional: labelled tables are refused because this low-level
+    entry point has no authoritative taxon axis.
     """
     n = integer(n, "n")
     generator = rng_from(rng)
@@ -189,6 +192,8 @@ def REVEALS(
     expected_shape = (n, len(counts))
     means = ppe_table["ppe"].to_numpy(dtype=float)
     errors = ppe_table["ppe.error"].to_numpy(dtype=float)
+    _validate_draw_taxa(ppe_draws, None, "ppe_draws")
+    _validate_draw_taxa(pollen_draws, None, "pollen_draws")
     sampled_ppe = (
         _float_array(ppe_draws, "ppe_draws")
         if ppe_draws is not None

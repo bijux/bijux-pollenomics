@@ -16,6 +16,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
     _refuse_lost_pollen_support,
+    _validate_draw_taxa,
     frame,
     parameter_value,
     rng_from,
@@ -250,6 +251,8 @@ def LOVEoptim(
     The source draws a PPE vector on each repeat but then uses nominal PPEs in
     both the target and final pollen calculation.  The unused draw is preserved
     for source-compatible random-consumption semantics.
+    Labelled regional-cover and local-count draws must name pollen taxa in
+    order; unlabelled arrays and sequences use that order positionally.
 
     The ring-taxon-preserving profile requires radii in metres and circular
     ring and terrestrial areas in square metres. Ring area must match its
@@ -348,6 +351,7 @@ def LOVEoptim(
     )
     pollen_samples = np.full_like(cover_samples, np.nan)
     best_values = np.full((maximum_ring, repeat_count), np.nan, dtype=float)
+    _validate_draw_taxa(local_count_draws, taxa, "local_count_draws")
     count_values = (
         None
         if local_count_draws is None
@@ -364,9 +368,7 @@ def LOVEoptim(
         for row in count_values:
             _local_draw_total(vector(row, "local counts", nonnegative=True))
 
-    regional_values = _regional_cover_draws(
-        regional_cover_draws, repeat_count, len(taxa)
-    )
+    regional_values = _regional_cover_draws(regional_cover_draws, repeat_count, taxa)
     diagnostics: list[OptimizationResult] = []
     for repeat_index in range(repeat_count):
         regional_cover = _regional_cover(

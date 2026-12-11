@@ -236,6 +236,29 @@ def _float_array(value: Any, name: str) -> np.ndarray:
         ) from error
 
 
+def _validate_draw_taxa(value: object, taxa: list[str] | None, name: str) -> None:
+    """Check labelled draw axes before numeric conversion discards their labels."""
+    labels = (
+        value.columns
+        if isinstance(value, pd.DataFrame)
+        else value.index
+        if isinstance(value, pd.Series)
+        else None
+    )
+    if labels is None:
+        return
+    if taxa is None:
+        raise ValidationError(f"{name} labelled input requires a known taxon axis")
+    try:
+        normalized = _taxon_labels(labels)
+    except ValidationError as error:
+        raise ValidationError(
+            f"{name} taxon labels must be present and unique"
+        ) from error
+    if normalized != taxa:
+        raise ValidationError(f"{name} taxon labels must match pollen taxa in order")
+
+
 def vector(
     value: Any,
     name: str,
