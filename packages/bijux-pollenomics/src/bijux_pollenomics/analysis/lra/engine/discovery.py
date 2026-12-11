@@ -26,6 +26,7 @@ MULTISITE_DRAW_LOVE_CAPABILITY = (
     "lra.love.analytical.multisite-cover-draws.parameter-identity-v1"
 )
 SERIES_COORDINATE_SEED_CAPABILITY = "lra.series.coordinate-seed.rational-sha256-v1"
+SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
 _LANDCLIM_FALL_SPEED_PROFILE = "landclimii-2016-gpm-neutral-analytical-v1"
@@ -35,6 +36,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         LANDCLIM_ANALYTICAL_LOVE_CAPABILITY,
         MULTISITE_DRAW_LOVE_CAPABILITY,
         SERIES_COORDINATE_SEED_CAPABILITY,
+        SHARED_LOCAL_DRAW_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
     )
 )
@@ -200,6 +202,20 @@ def _require_optional_capability(
             )
         except (AttributeError, TypeError, ValueError):
             complete = False
+    elif capability == SHARED_LOCAL_DRAW_CAPABILITY:
+        config_types = (
+            getattr(api, "LoveConfig", None),
+            getattr(api, "RegionalDrawLoveConfig", None),
+        )
+        complete = all(
+            isinstance(config_type, type)
+            and is_dataclass(config_type)
+            and "local_draw_profile" in {field.name for field in fields(config_type)}
+            for config_type in config_types
+        ) and all(
+            callable(getattr(api, name, None))
+            for name in ("run_love", "run_love_from_regional_draws")
+        )
     elif capability == OPTIMIZED_RING_TAXON_CAPABILITY:
         config_type = getattr(api, "LoveConfig", None)
         profile_type = getattr(api, "OptimizedLoveProfile", None)

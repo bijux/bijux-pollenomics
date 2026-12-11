@@ -180,6 +180,7 @@ def run_love(
             local_count_draws=local_count_draws,
             return_samples=True,
             draw_source=_draw_source,
+            local_draw_profile=config.local_draw_profile,
         )
         if not bool(analytical_raw["valid_ring"].any()):
             raise ValidationError(
@@ -263,6 +264,11 @@ def run_love(
             if config.retain_samples
             else {}
         )
+        if config.retain_samples and "local_ppe_realizations" in analytical_raw:
+            analytical_samples["local_ppe"] = analytical_raw["local_ppe_realizations"]
+            analytical_samples["local_counts"] = analytical_raw[
+                "local_count_realizations"
+            ]
         return LoveResult(
             method=config.method,
             cover=cover,
@@ -327,6 +333,18 @@ def run_love(
                         ),
                         "params": params,
                         "rings": rings,
+                        **(
+                            {
+                                "effective_local_ppe": analytical_raw[
+                                    "local_ppe_realizations"
+                                ],
+                                "effective_local_counts": analytical_raw[
+                                    "local_count_realizations"
+                                ],
+                            }
+                            if "local_ppe_realizations" in analytical_raw
+                            else {}
+                        ),
                         **(
                             {"regional_draw_source": _draw_source.as_provenance()}
                             if _draw_source is not None

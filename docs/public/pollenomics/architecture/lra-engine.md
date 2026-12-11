@@ -131,6 +131,19 @@ These custody checks establish input consistency alongside the existing taxon,
 time-support and regional-cohort checks. Scientific source admission remains a
 separate decision.
 
+Analytical LOVE defaults to its source-compatible per-ring local sampling. An
+opt-in `shared-local-repeat-v1` local-draw profile uses one local pollen and PPE
+realization per repeat across every eligible ring, supporting like-for-like
+radius contrasts. Explicit shared draws have repeat-by-taxon axes; explicit
+ring-specific tensors remain available through the source per-ring profile.
+The manifest records separate identities for the consumed local pollen and PPE
+realizations, and retained sample archives include both arrays. Changing the
+set of eligible rings does not change those local realizations for a fixed seed
+and otherwise identical inputs. This profile does not share PPE realizations
+with regional REVEALS and does not establish a joint uncertainty law, source
+accuracy or scientific validation. The host requires an engine advertising the
+shared-local-draw capability when the profile is selected.
+
 The request records sample/site identities separately from exact numeric pairing
 coordinates. All source age intervals remain typed BP support. An explicit
 `declared_bin_stationarity` decision identifies common time bins containing the

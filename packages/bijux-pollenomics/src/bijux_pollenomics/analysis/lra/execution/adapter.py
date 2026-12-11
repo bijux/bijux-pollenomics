@@ -6,6 +6,7 @@ from typing import Any
 
 from ..engine.discovery import (
     SERIES_COORDINATE_SEED_CAPABILITY,
+    SHARED_LOCAL_DRAW_CAPABILITY,
     EngineBinding,
     require_binding_capability,
 )
@@ -20,6 +21,8 @@ def _configuration(
     operation = payload["operation"]
     if supplied.get("series_seed_profile") == "coordinate-rational-sha256-v1":
         require_binding_capability(binding, SERIES_COORDINATE_SEED_CAPABILITY)
+    if supplied.get("love", {}).get("local_draw_profile") == "shared-local-repeat-v1":
+        require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     if "seed" not in supplied:
         raise LRARefusal(
             "missing_random_seed",
@@ -61,6 +64,8 @@ def _configuration(
         if values is None:
             continue
         for key, value in supplied.get(name, {}).items():
+            if key == "local_draw_profile" and value == "source-per-ring-v1":
+                continue
             if key in values and values[key] != value:
                 raise LRARefusal(
                     "configuration_evidence_conflict",

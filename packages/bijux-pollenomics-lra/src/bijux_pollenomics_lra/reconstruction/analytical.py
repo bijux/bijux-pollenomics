@@ -10,6 +10,10 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
+from bijux_pollenomics_lra.models.configuration import (
+    SHARED_LOCAL_DRAW_PROFILE,
+    SOURCE_LOCAL_DRAW_PROFILE,
+)
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
 from bijux_pollenomics_lra.models.validation import (
@@ -45,6 +49,7 @@ from bijux_pollenomics_lra.reconstruction.preparation import (
     prepare_analytical_inputs,
 )
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
+from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_float_array
 
 
 class AnalyticalOutput(TypedDict):
@@ -61,6 +66,8 @@ class AnalyticalOutput(TypedDict):
     Kloc: pd.DataFrame
     valid_ring: pd.Series
     samples: NotRequired[np.ndarray]
+    local_ppe_realizations: NotRequired[np.ndarray]
+    local_count_realizations: NotRequired[np.ndarray]
 
 
 def analytical_mean_status(mean: pd.DataFrame, valid_ring: pd.Series) -> pd.DataFrame:
@@ -275,16 +282,24 @@ def LOVEr(
     local_count_draws: object | None = None,
     return_samples: bool = False,
     draw_source: RegionalCoverDrawSource | None = None,
+    local_draw_profile: str = SOURCE_LOCAL_DRAW_PROFILE,
 ) -> AnalyticalOutput:
     """Run the complete analytical LOVE workflow.
 
     Local paired-draw arrays use shape ``(repeats, maxRingLove, taxa)``.
     Regional cover draws use shape ``(repeats, taxa)`` and contain fractions.  These hooks support exact R/Python wrapper comparisons.
     Labelled regional draws must name pollen taxa in order; unlabelled arrays
-    are positional. Local three-dimensional tensors are positional.
+    are positional. Local three-dimensional tensors are positional. The shared
+    profile uses two-dimensional repeat-by-taxon local inputs and shares each
+    generated or supplied realization across valid rings.
     Supplied regional fractions must close within the REVEALS percentage
     rounding bound; generated REVEALS values retain their source arithmetic.
     """
+    if type(local_draw_profile) is not str or local_draw_profile not in {
+        SOURCE_LOCAL_DRAW_PROFILE,
+        SHARED_LOCAL_DRAW_PROFILE,
+    }:
+        raise ValidationError("Unknown analytical local draw profile")
     fall_speed_profile = str(
         parameter_value(lParams, "fall_speed_profile", DEFAULT_FALL_SPEED_PROFILE)
     )
@@ -391,6 +406,8 @@ def LOVEr(
     count_values = (
         None
         if local_count_draws is None
+        else _pollen_float_array(local_count_draws)
+        if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE
         else _float_array(local_count_draws, "local_count_draws")
     )
     if count_values is not None and np.any(count_values == 0):
@@ -399,8 +416,13 @@ def LOVEr(
         (ppe_values, "local_ppe_draws"),
         (count_values, "local_count_draws"),
     ):
-        if supplied is not None and supplied.shape != samples.shape:
-            raise ValidationError(f"{name} must have shape {samples.shape}")
+        expected_shape = (
+            (repeat_count, len(taxa))
+            if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE
+            else samples.shape
+        )
+        if supplied is not None and supplied.shape != expected_shape:
+            raise ValidationError(f"{name} must have shape {expected_shape}")
 
     prepared = prepare_analytical_inputs(
         local,
@@ -414,6 +436,13 @@ def LOVEr(
         _multinomial_probabilities(
             prepared.local_counts, _multinomial_pollen_total(prepared.local_counts)
         )
+    shared_shape = (
+        (repeat_count, len(taxa))
+        if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE
+        else (0, 0)
+    )
+    shared_ppe = np.empty(shared_shape, dtype=float)
+    shared_count_rows: list[np.ndarray] = []
     for repeat_index in range(repeat_count):
         regional_cover = (
             _prepared_regional_cover(prepared, generator, stochastic)
@@ -428,6 +457,27 @@ def LOVEr(
                 repeat_index,
             )
         )
+        if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE:
+            shared_ppe[repeat_index] = (
+                ppe_values[repeat_index]
+                if ppe_values is not None
+                else rnorm_reveals(
+                    len(prepared.ppe_means),
+                    prepared.ppe_means,
+                    prepared.ppe_errors,
+                    rng=generator,
+                )
+                if prepared.local_error
+                else prepared.ppe_means
+            )
+            shared_count_row = (
+                count_values[repeat_index]
+                if count_values is not None
+                else multidraw(prepared.local_counts, rng=generator)
+                if prepared.local_error
+                else prepared.local_counts
+            )
+            shared_count_rows.append(np.array(shared_count_row, copy=True))
         for ring_index in range(maximum_ring):
             if not valid_ring[ring_index]:
                 continue
@@ -445,10 +495,16 @@ def LOVEr(
                 regional_correction,
                 generator,
                 alpha=(
-                    None if ppe_values is None else ppe_values[repeat_index, ring_index]
+                    shared_ppe[repeat_index]
+                    if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE
+                    else None
+                    if ppe_values is None
+                    else ppe_values[repeat_index, ring_index]
                 ),
                 counts=(
-                    None
+                    shared_count_rows[repeat_index]
+                    if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE
+                    else None
                     if count_values is None
                     else count_values[repeat_index, ring_index]
                 ),
@@ -501,4 +557,7 @@ def LOVEr(
     }
     if return_samples:
         result["samples"] = samples
+    if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE:
+        result["local_ppe_realizations"] = shared_ppe
+        result["local_count_realizations"] = np.stack(shared_count_rows)
     return result

@@ -8,8 +8,10 @@ from typing import Any
 
 from ..engine.discovery import (
     MULTISITE_DRAW_LOVE_CAPABILITY,
+    SHARED_LOCAL_DRAW_CAPABILITY,
     EngineBinding,
     load_engine,
+    require_binding_capability,
 )
 from ..engine.errors import LRARefusal
 from ..inputs.regional_draw_love import (
@@ -60,6 +62,9 @@ def _reconstruct(
         ]
     )
     supplied = payload["configuration"]["love"]
+    profile = supplied.get("local_draw_profile")
+    if profile == "shared-local-repeat-v1":
+        require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     try:
         config = binding.api.RegionalDrawLoveConfig(
             local_basin_diameter_m=payload["local"]["basin"]["diameter_m"],
@@ -71,6 +76,11 @@ def _reconstruct(
             ppe_error=supplied["ppe_error"],
             analytical_cover_policy=supplied.get(
                 "analytical_cover_policy", "clip-and-renormalize"
+            ),
+            **(
+                {"local_draw_profile": profile}
+                if profile == "shared-local-repeat-v1"
+                else {}
             ),
         )
         return binding.api.run_love_from_regional_draws(
@@ -97,7 +107,12 @@ def validate_regional_draw_love_inputs(
 ) -> ValidatedRequest:
     """Validate request, evidence, source product and installed capability."""
     request = validate_regional_draw_love_request(payload, input_root=input_root)
-    load_engine(required_capability=MULTISITE_DRAW_LOVE_CAPABILITY)
+    binding = load_engine(required_capability=MULTISITE_DRAW_LOVE_CAPABILITY)
+    if (
+        request.payload()["configuration"]["love"].get("local_draw_profile")
+        == "shared-local-repeat-v1"
+    ):
+        require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     return request
 
 

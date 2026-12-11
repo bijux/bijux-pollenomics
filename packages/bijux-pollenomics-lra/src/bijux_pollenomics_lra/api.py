@@ -112,6 +112,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.reveals.multisite.joint-aliquot-delta-covariance",
             "lra.reveals.multisite.joint-site-count-ppe-draws",
             "lra.love.analytical",
+            "lra.love.analytical.shared-local-repeat-v1",
             "lra.love.analytical.fall-speed-profile."
             + LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
             "lra.love.analytical.multisite-cover-draws.landclimii-2016-v1",
