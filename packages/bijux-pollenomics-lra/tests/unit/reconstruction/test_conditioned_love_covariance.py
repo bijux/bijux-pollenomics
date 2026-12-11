@@ -554,7 +554,7 @@ def test_near_equal_sd_does_not_omit_infinite_draw(nonfinite: float) -> None:
 
     values = np.array([0.1, np.nextafter(0.1, 1.0), nonfinite])[:, None, None]
     sd = _summary_frames(values, np.array([1.0]), ["taxon"], include_sd=True)["SD"]
-    assert np.isnan(sd.iloc[0, 0])
+    assert sd.isna().iloc[0, 0]
 
 
 def test_raw_love_sd_keeps_infinite_draw_unresolved(
@@ -586,6 +586,6 @@ def test_raw_love_sd_keeps_infinite_draw_unresolved(
         analytical_cover_policy="source-raw",
     )
     result = run_love(local, regional, params["ppes"], rings, config)
-    assert np.isnan(result.cover["sd"].iloc[7, 0])
+    assert result.cover["sd"].isna().iloc[7, 0]
     saved = pd.read_csv(result.write(tmp_path / "result") / "cover_sd.csv", index_col=0)
-    assert np.isnan(saved.iloc[7, 0])
+    assert saved.isna().iloc[7, 0]
