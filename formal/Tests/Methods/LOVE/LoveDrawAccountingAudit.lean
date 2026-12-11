@@ -16,5 +16,7 @@ example : loveDrawAccountingCheck [2,2,2] false 0 0 0 0 0 = true := by decide
 example : loveDrawAccountingCheck [0,1,1] true 3 2 1 0 1 = false := by decide
 example : loveDrawAccountingCheck [0,3] true 2 1 0 1 1 = false := by decide
 example : loveDrawAccountingCheck [1,1] true 2 0 2 0 2 = false := by decide
+example : LoveDrawAccountingValid [] false 0 0 (zero := 0) 0 0 := by
+  exact loveDrawAccountingCheck_sound [] false 0 0 (zero := 0) 0 0 (by decide)
 
 #print axioms Pollenomics.loveDrawAccountingCheck_sound

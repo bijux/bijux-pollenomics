@@ -2,6 +2,8 @@ import Lean
 
 namespace Pollenomics
 
+-- Preserve the public `zero` named argument in these declarations.
+set_option linter.constructorNameAsVariable false in
 /-- Codes 0, 1 and 2 mean valid, zero positive mass and unsupported. -/
 def LoveDrawAccountingValid (statuses : List Nat) (supported : Bool)
     (attempted valid zero nonfinite failed : Nat) : Prop :=
@@ -11,15 +13,18 @@ def LoveDrawAccountingValid (statuses : List Nat) (supported : Bool)
   (supported = false ∧ statuses.all (fun s => s == 2) = true ∧
     attempted = 0 ∧ valid = 0 ∧ zero = 0 ∧ nonfinite = 0 ∧ failed = 0)
 
+set_option linter.constructorNameAsVariable false in
 instance (statuses : List Nat) (supported : Bool) (attempted valid zero nonfinite failed : Nat) :
     Decidable (LoveDrawAccountingValid statuses supported attempted valid zero nonfinite failed) := by
   unfold LoveDrawAccountingValid
   infer_instance
 
+set_option linter.constructorNameAsVariable false in
 def loveDrawAccountingCheck (statuses : List Nat) (supported : Bool)
     (attempted valid zero nonfinite failed : Nat) : Bool :=
   decide (LoveDrawAccountingValid statuses supported attempted valid zero nonfinite failed)
 
+set_option linter.constructorNameAsVariable false in
 /-- Accepted successful accounting has the declared status partition. -/
 theorem loveDrawAccountingCheck_sound (statuses : List Nat) (supported : Bool)
     (attempted valid zero nonfinite failed : Nat)
