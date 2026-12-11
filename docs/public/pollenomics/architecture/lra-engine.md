@@ -1180,9 +1180,23 @@ not an atomic snapshot against concurrent mutation.
 These checks establish that the supplied vectors satisfy count support for the
 declared fixed-total model; they do not establish that the draws actually follow
 a multinomial distribution, are independent, or are scientifically appropriate.
-This opt-in covers explicit arrays in the direct Python workflows, not callback
+The fixed-total opt-in covers explicit arrays in the direct Python workflows, not callback
 samplers, percentage-valued draws, or a host request. Omitted contracts preserve
 the existing supplied-draw behavior for source replay and counterfactuals.
+
+For explicit counterfactual pollen compositions, direct `run_reveals` and
+`run_love` also accept `supplied_pollen_contract="percentage-composition-v1"`
+with snapshot ownership. Each supplied vector uses **percentage points**, has
+finite components in 0–100, and must sum to 100 within an absolute 1e-10
+percentage-point tolerance computed on the represented numeric values. The
+same sample/repeat/ring axis shapes apply as for fixed-total draws. The
+declaration permits a positive value for a taxon absent from the observed
+sample; it asserts a representation, not a multinomial or empirical sampling
+law. Admission does not rescale the supplied values; the existing REVEALS and
+LOVE equations subsequently use relative weights as usual. The manifest records
+the declaration. Snapshot capture is sequential, not atomic against concurrent
+mutation. Callback samplers, paired/host request propagation and an explicit
+historical replay declaration remain outside this profile.
 
 The finite conditioned-variance witness checks a supplied complete-case draw
 axis through its exact centered sum of squares and sample denominator. A
