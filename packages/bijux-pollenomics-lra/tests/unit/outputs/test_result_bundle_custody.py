@@ -86,7 +86,7 @@ def test_existing_bundle_is_preserved_before_new_run(
 
 
 @pytest.mark.parametrize("kind", ["reveals", "love", "paired", "series"])
-def test_empty_destination_is_supported_and_symlink_refused(
+def test_empty_destination_and_symlink_are_preserved(
     kind: str, paired_result: LRAResult, tmp_path: Path
 ) -> None:
     result = result_for(kind, paired_result)
@@ -97,8 +97,9 @@ def test_empty_destination_is_supported_and_symlink_refused(
     with pytest.raises(FileExistsError, match="existing bundle"):
         result.write(alias)
     assert not list(real.iterdir())
-    result.write(real, allow_unverified=isinstance(result, LRASeriesResult))
-    assert (real / "checksums.json").is_file()
+    with pytest.raises(FileExistsError, match="existing bundle"):
+        result.write(real)
+    assert not list(real.iterdir())
 
 
 def test_destination_created_during_snapshot_is_preserved(

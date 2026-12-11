@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1072](https://github.com/bijux/bijux-pollenomics/pull/1072) — atomic reconstruction bundle publication
+
+Stage and verify ordinary REVEALS, LOVE, paired LRA and series bundles before no-replace publication. Existing destinations are preserved and failed stages remain for inspection; the separate multisite writer is outside this scope.
+
 ### [#1071](https://github.com/bijux/bijux-pollenomics/pull/1071) — series coordinate declarations
 
 Allow LRA series callers to declare and record compatible coordinate meanings before pairing, while retaining numeric-only legacy replay. A declaration is not scientific validation of chronology.

@@ -1031,3 +1031,21 @@ scientific accuracy. Reopening a host product verifies its recorded bytes and
 identity graph; it does not independently repeat the computation.
 The separate `run_reveals_multisite` result and its publication writer do not
 yet carry this computation-content identity.
+
+## Numerical bundle publication
+
+Ordinary REVEALS, LOVE, paired LRA and series writers build a complete bundle
+in a private sibling directory, verify required members and nested checksum
+inventories, then publish using an operating-system no-replace rename. The
+final path must be absent: an existing empty directory, file or symlink is
+preserved and refused. Writers return the resolved published path, including
+when the requested parent is a symlink. If the required no-replace primitive is unavailable,
+publication refuses instead of falling back to a check followed by replacement.
+The staging directory becomes the destination on success. A failed build does
+not publish its result and preserves its staging directory for inspection; a
+destination created by another writer may still exist.
+
+The rename provides atomic visibility on the supported filesystem; it is not a
+claim that files have been flushed to durable storage or protection against a
+malicious actor able to replace paths at the same instant. The separate
+multisite publication writer retains its own publication behavior.
