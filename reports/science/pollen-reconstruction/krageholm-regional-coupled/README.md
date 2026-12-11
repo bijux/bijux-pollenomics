@@ -237,6 +237,26 @@ ratio. Chronology, geometry, PPE covariance and model uncertainty are not
 propagated here. Historical NR/R markers and current local analytical use do not
 supply new redistribution rights, dated shoreline evidence or field permission.
 
+The density ambiguity has an exact, synthetic two-taxon illustration using
+the homogeneous forward equation. Let closed pollen be `p`, positive local
+response be `a` (PPE times the sum of terrestrial ring-kernel responses),
+regional deposition be `r` already weighted by PPE, and relative density be
+`ρ ≥ 0`. For an admissible `ρ`, define
+`m = (1 + ρ Σ(rᵢ/aᵢ)) / Σ(pᵢ/aᵢ)` and
+`vᵢ = (m pᵢ − ρ rᵢ) / aᵢ`. The cover `v` sums to one; it is feasible
+only when every component is nonnegative. Its forward deposition is `m p`,
+so closure recovers `p`. The cover is affine in `ρ`; for two distinct feasible
+densities it differs exactly when `r` is not proportional to `p`. Taxa must
+be aligned throughout. With
+`p = (1/2, 1/2)`, `a = (1, 2)` and `r = (1/4, 0)`, densities 1 and 2
+give the distinct covers `(7/12, 5/12)` and `(1/2, 1/2)`. The exact rational
+calculation is in `essd_reproduction.relative_density`; its test also sends
+both cases through `forward_deposition` using binary64 inputs. Density can
+be irrelevant in degenerate cases, including zero regional deposition or
+regional composition proportional to `p`; infeasible covers are refused.
+This example neither estimates a KRAG density nor says either synthetic state
+occurred. The retained KRAG comparison does not establish the density ratio.
+
 Preparation closes and authenticates all six prediction products before any
 score API opens its outcome inventory. Shared native evidence carries fixed
 identities and assumptions; quantitative all-source projections stay in separate
