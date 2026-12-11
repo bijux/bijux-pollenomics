@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1149](https://github.com/bijux/bijux-pollenomics/pull/1149) — Dags Mosse laboratory correspondence
+
+Compare three published laboratory assays with the retained Neotoma chronology controls without inferring a specimen match or depth transformation.
+
 ### [#1147](https://github.com/bijux/bijux-pollenomics/pull/1147) — setup-node verification action
 
 Prepare the setup-node 7.2.0 upgrade for the atlas and scientific-reading verification workflows, including the scientific-reading action allowlist.
