@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052) — finite conditioned variance diagonal witness
+### [#1150](https://github.com/bijux/bijux-pollenomics/pull/1150) — finite conditioned variance diagonal witness
 
 Check exact sample-variance diagonals against represented conditioned LOVE draws. This does not establish general covariance positive semidefiniteness or closure.
 
