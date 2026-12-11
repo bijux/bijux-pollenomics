@@ -304,6 +304,18 @@ def test_gate_refuses_stale_proof_source(tmp_path: Path) -> None:
         gate.validate_build_sources(ROOT / "formal", tmp_path)
 
 
+def test_gate_refuses_a_missing_build_proof(tmp_path: Path) -> None:
+    shutil.copytree(
+        ROOT / "formal",
+        tmp_path,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(".lake"),
+    )
+    (tmp_path / "Pollenomics/Methods/LOVE/Covariance.lean").unlink()
+    with pytest.raises(ValueError, match="source"):
+        gate.validate_build_sources(ROOT / "formal", tmp_path)
+
+
 def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
     for route in (
