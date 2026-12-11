@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1082](https://github.com/bijux/bijux-pollenomics/pull/1082) — unrounded optimized LOVE results
+
+Offer an opt-in profile retaining unrounded optimized LOVE cover fractions and predicted pollen percentages through host publication, while preserving the historical backend-specific output default. This preserves computational precision rather than establishing empirical accuracy.
+
 ### [#1072](https://github.com/bijux/bijux-pollenomics/pull/1072) — atomic reconstruction bundle publication
 
 Stage and verify ordinary REVEALS, LOVE, paired LRA and series bundles before no-replace publication. Existing destinations are preserved and failed stages remain for inspection; the separate multisite writer is outside this scope.
