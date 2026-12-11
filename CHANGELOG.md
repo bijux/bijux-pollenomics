@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#998](https://github.com/bijux/bijux-pollenomics/pull/998) — formal consumer dependency routing
+
+Run formal consumer checks when their LRA filesystem dependencies change.
+
 ### [#996](https://github.com/bijux/bijux-pollenomics/pull/996) — strict Lean warnings
 
 Enforce strict warnings for authored Lean sources and audits in the shared verification gate.

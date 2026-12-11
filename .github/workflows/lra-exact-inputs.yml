@@ -21,6 +21,8 @@ on:
       - 'data/method-certification/source-locked-linux-r/reference-bundle/oracle/C0024.csv'
       - 'reports/science/analytical-love-ring-sensitivity/source-trace-cells.csv'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/**'
