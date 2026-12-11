@@ -1094,6 +1094,11 @@ unrounded policy is selected, and the saved result contract records the policy.
 
 ## Conditioned LOVE draw covariance
 
+LOVE sample standard deviations also use a scaled-difference calculation when
+their preliminary binary64 variance may be subnormal. This reduces loss from
+squaring tiny differences; unrepresentable nonzero results remain missing.
+It does not certify the source draws or establish a confidence interval.
+
 For retained analytical LOVE draws, the covariance table describes complete,
 valid, clipped-and-closed draws per ring in squared fraction units. When the
 ordinary rational work budget cannot cover a ring with at least 100 draws, an
