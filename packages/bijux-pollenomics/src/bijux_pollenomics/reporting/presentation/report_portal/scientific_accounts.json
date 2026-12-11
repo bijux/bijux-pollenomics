@@ -857,18 +857,18 @@
           "report_path": "reports/science/solsoe-lra-input.md"
         }
       ],
-      "scope_reason": "Solsø two-core native counts/ages, source lineage and unresolved historical79 versus current92 selection.",
+      "scope_reason": "Solsø native counts and ages, source lineage and unresolved historical selection.",
       "qualification": {
         "fields": {
           "supported_claim": "This stable research pointer links the governed Solsø source decision and its machine account; it adds zero observations, fits or independent scientific checks.",
-          "unsupported_claim": "The link does not identify the 79 published LandClim II source samples, authenticate author chronology or convert static site area/radius into sample-age basin geometry.",
+          "unsupported_claim": "The link does not identify the published LandClim II source samples, authenticate author chronology or convert static site area/radius into sample-age basin geometry.",
           "actual_verification_performed": "The maintained owner was run against the current source receipts; its source-bound output matches the current machine report. The earlier machine report remains pinned for historical citations and differs in its recorded input-manifest identity. A separate retained closed central-point source replay and independent observer returned native zero; this pointer does not rerun that source operation.",
           "remaining_input_or_review": "The linked account still needs exact author sample/core selection, source-owned chronology, dated basin geometry and qualified taxonomy/count/rights decisions.",
           "cause_category": "Citation routing to incomplete historical input lineage.",
-          "consequence": "The 91 selected Neotoma samples support observed-pollen development only; the website citation is not a second experiment or LRA admission.",
-          "precise_next_acceptance_route": "Inspect the source-owned report and primary joins, then obtain the 79-row historical selection and age-specific basin packet before declaring executable Danish LRA input.",
-          "negative_or_refused_result": "The 79-vs 92 sample mismatch and zero LRA admission remain explicit; static 2.5 ha/89 m fields do not resolve them.",
-          "matched_denominator": "Own experiment population 0. Linked LandClim II79 samples/25 windows versus Neotoma 92 samples from two cores,91 selected observed-pollen candidates; LRA-admitted 0."
+          "consequence": "The selected Neotoma samples support observed-pollen development only; the website citation is not a second experiment or LRA admission.",
+          "precise_next_acceptance_route": "Inspect the source-owned report and primary joins, then obtain the historical selection and age-specific basin packet before declaring executable Danish LRA input.",
+          "negative_or_refused_result": "The source sample mismatch and zero LRA admission remain explicit; static area and radius fields do not resolve them.",
+          "matched_denominator": "The linked source counts and time windows are reported above; no samples are admitted for LRA."
         },
         "evidence_pins": [
           {

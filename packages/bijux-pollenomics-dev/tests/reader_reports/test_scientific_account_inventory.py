@@ -96,3 +96,39 @@ def test_current_source_lock_covers_all_report_pages() -> None:
         path.relative_to(ROOT).as_posix() for path in (ROOT / "reports").rglob("*.md")
     )
     assert lock["reports"] == actual
+
+
+def test_verifier_refuses_tampered_solsoe_source_claims(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_accounts,
+    )
+
+    reader = "docs/report/countries/denmark/solsoe-source-lineage/README.md"
+    route = scientific_accounts.load_routes()[reader]
+    assert route.qualification is not None
+    files = {
+        reader,
+        *(record.path for record in route.qualification.evidence),
+        *(account.report_path for account in route.accounts),
+    }
+    for relative in files:
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, target)
+    monkeypatch.setattr(scientific_accounts, "load_routes", lambda: {reader: route})
+    verifier().verify_scientific_accounts(tmp_path)
+    page = tmp_path / reader
+    old = page.read_bytes()
+    changed = old.replace(
+        b"91 selected Neotoma samples", b"90 selected Neotoma samples"
+    )
+    assert changed != old
+    page.write_bytes(changed)
+
+    with pytest.raises(ValueError, match="Scientific route is absent or unqualified"):
+        verifier().verify_scientific_accounts(tmp_path)
+    assert page.read_bytes() == changed

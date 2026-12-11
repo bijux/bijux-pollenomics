@@ -15,6 +15,8 @@ from .scientific_qualifications import (
     parse_qualification,
     validate_evidence,
 )
+from .solsoe_claims import READER as SOLSOE_READER
+from .solsoe_claims import render_source_claims
 
 BEGIN = "\n\n<!-- scientific-account-route:begin -->\n"
 END = "<!-- scientific-account-route:end -->\n"
@@ -217,6 +219,22 @@ def render_route(raw: bytes, route: Route) -> bytes:
     return base + (BEGIN + "\n".join(lines) + "\n" + END).encode("utf-8")
 
 
+def render_publication_route(
+    root: Path, raw: bytes, route: Route, *, portal: bool
+) -> bytes:
+    """Render a route after validating its pinned evidence and managed claims."""
+    if route.qualification is not None:
+        validate_evidence(root, route.qualification, portal=portal)
+    if route.reader_path == SOLSOE_READER:
+        if route.qualification is None:
+            raise ValueError("Solsø source claims require qualification")
+        report_root = root if portal else root / "docs/report"
+        raw = render_source_claims(
+            report_root, authored_reader(raw), route.qualification
+        )
+    return render_route(raw, route)
+
+
 def publish_scientific_routes(output_root: Path) -> int:
     """Apply reviewed routes to present wrappers before portal content is indexed."""
     root = Path(output_root)
@@ -231,9 +249,12 @@ def publish_scientific_routes(output_root: Path) -> int:
             or not path.resolve().is_relative_to(root.resolve())
         ):
             raise ValueError("Scientific reader is not a regular in-scope file")
-        if route.qualification is not None:
-            validate_evidence(root, route.qualification, portal=True)
-        prepared.append((path, render_route(path.read_bytes(), route)))
+        prepared.append(
+            (
+                path,
+                render_publication_route(root, path.read_bytes(), route, portal=True),
+            )
+        )
     for path, rendered in prepared:
         path.write_bytes(rendered)
     return len(prepared)
