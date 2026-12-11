@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1004](https://github.com/bijux/bijux-pollenomics/pull/1004) — Sweden custody regression tests
+
+Bind historical custody tests to their reviewed sources and retain current-source refusal.
+
 ### [#1002](https://github.com/bijux/bijux-pollenomics/pull/1002) — Lean proof import boundary
 
 Reject direct imports of command entry points from authored proof modules.

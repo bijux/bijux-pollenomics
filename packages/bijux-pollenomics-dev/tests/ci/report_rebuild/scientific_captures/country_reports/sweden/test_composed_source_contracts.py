@@ -19,8 +19,9 @@ import bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles.
 
 from .test_recorded_source_contracts import _contracts
 
-ROOT = next(parent for parent in Path(__file__).parents if (parent / ".git").is_dir())
+ROOT = next(parent for parent in Path(__file__).parents if (parent / ".git").exists())
 ORIGINAL_STORAGE = "d029760ddf2f6853d07e9ac14091df8f041ecbb4"
+REVIEWED_EXTENSION = "dfbf5f6d22bf3e211a5ccef6abed68cac89c7e4b"
 SERVICE = "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/service.py"
 RENDER = (
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/render.py"
@@ -49,6 +50,55 @@ ORIGINALS = {
     RENDER: (2007, "5d4e6e72c8794e40d6a741d40a74d7c0e3dbe6de9791e0c555f3043da5bf0def"),
     PAYLOAD: (8502, "e131724adacd5471cdc1b236079b5d091b33ed618ed5e1e1c8afab49363a0e57"),
 }
+REVIEWED = {
+    SERVICE: (
+        12651,
+        "517cec00f4e25836f91732a745d083601e8a9c8f8ddec0cd4e1792f19d5f69a4",
+    ),
+    RENDER: (14509, "2902d1160cc5553a8e04ac3215613f1f1ada8c25a62a97a34291882516b3e387"),
+    PAYLOAD: (9089, "7148efe83f86235d58e91b87a8d9c9448adfcaa16f3c48858d909446a040af9b"),
+}
+
+
+def test_source_root_is_the_active_git_worktree() -> None:
+    active = subprocess.check_output(
+        ["git", "-C", str(Path(__file__).parent), "rev-parse", "--show-toplevel"],
+        text=True,
+    ).strip()
+    assert Path(active) == ROOT
+
+
+@pytest.mark.parametrize(
+    "name,size,digest",
+    [
+        (
+            SERVICE,
+            19954,
+            "39553304d9c6018f1819687450b9c6d3bc27634a7a34fe485aa9ddf242cd6960",
+        ),
+        (
+            RENDER,
+            17529,
+            "a73a7289b22d7a063995d4841f45575265a1e9bbb901a04418caeb4f55d593fe",
+        ),
+    ],
+)
+def test_later_unreviewed_postimage_is_not_given_a_source_role(
+    name: str, size: int, digest: str
+) -> None:
+    captured, _ = _real_buffers(name)
+    later = subprocess.check_output(
+        [
+            "git",
+            "--no-replace-objects",
+            "-C",
+            str(ROOT),
+            "show",
+            f"9c2c750660597d31a93b84f9b23fc825a8f16c36:{name}",
+        ]
+    )
+    assert len(later) == size and hashlib.sha256(later).hexdigest() == digest
+    assert subject._composed_atlas_source_role(name, captured, later) is None
 
 
 def _real_buffers(name: str) -> tuple[bytes, bytes]:
@@ -67,9 +117,21 @@ def _real_buffers(name: str) -> tuple[bytes, bytes]:
     ).stdout
     size, digest = ORIGINALS[name]
     assert len(captured) == size and hashlib.sha256(captured).hexdigest() == digest
-    path = ROOT / name
-    assert path.resolve(strict=True) == path and path.stat().st_nlink == 1
-    current = path.read_bytes()
+    current = subprocess.run(
+        [
+            "git",
+            "--no-replace-objects",
+            "-C",
+            str(ROOT),
+            "show",
+            f"{REVIEWED_EXTENSION}:{name}",
+        ],
+        capture_output=True,
+        check=True,
+        timeout=10,
+    ).stdout
+    size, digest = REVIEWED[name]
+    assert len(current) == size and hashlib.sha256(current).hexdigest() == digest
     return captured, current
 
 
@@ -88,14 +150,13 @@ def _partial_current(name: str, current: bytes) -> bytes:
 
 @pytest.mark.parametrize("name,classification,predicate", CASES)
 @pytest.mark.parametrize("damage", [None, "unknown_path", "old", "current", "partial"])
-def test_real_old_git_and_current_source_laws_refuse_unreviewed_changes(
+def test_reviewed_source_laws_refuse_unreviewed_changes(
     name: str, classification: str, predicate: str, damage: str | None
 ) -> None:
     captured, current = _real_buffers(name)
     assert (
         subject._composed_atlas_source_role(name, captured, current) == classification
     )
-    original_current = current
     if damage == "unknown_path":
         name = "packages/own/unknown_source.py"
     elif damage == "old":
@@ -106,9 +167,6 @@ def test_real_old_git_and_current_source_laws_refuse_unreviewed_changes(
         current = _partial_current(name, current)
     role = subject._composed_atlas_source_role(name, captured, current)
     assert role == (classification if damage is None else None)
-    assert (
-        ROOT / next(path for path, _, item in CASES if item == predicate)
-    ).read_bytes() == original_current
 
 
 def _own_case(
