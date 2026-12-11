@@ -264,6 +264,20 @@ def read_multisite_regional_draw_source(
                     "Published BP bounds differ from source-bound identity"
                 )
             bounds = all_bounds[position]
+            parameter_identity = manifest["parameters"].get(
+                "regional_parameter_identity"
+            )
+            if parameter_identity is None:
+                parameter_digest = None
+            elif (
+                not isinstance(parameter_identity, dict)
+                or set(parameter_identity) != {"version", "sha256"}
+                or parameter_identity["version"] != "nominal-taxon-ppe-fall-speed-v1"
+                or not isinstance(parameter_identity["sha256"], str)
+            ):
+                raise ValueError("Unsupported regional parameter identity")
+            else:
+                parameter_digest = parameter_identity["sha256"]
             source = binding.api.RegionalCoverDrawSource.from_verified_member(
                 values=np.asarray(values, dtype=np.float64),
                 taxon_ids=taxa,
@@ -275,6 +289,7 @@ def read_multisite_regional_draw_source(
                 eligible_site_ids=eligible,
                 parent_manifest_sha256=parent_sha256,
                 draw_member_sha256=member_sha256,
+                regional_parameter_sha256=parameter_digest,
             )
             _inventory(inputs, inventory, expected_checksums_sha256)
             return source

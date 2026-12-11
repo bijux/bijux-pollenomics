@@ -168,3 +168,50 @@ def test_source_change_during_result_serialization_refuses_publication(
         )
     assert raised.value.reason_code == "invalid_multisite_regional_draw_source"
     assert not destination.exists()
+
+
+@pytest.mark.parametrize("column", ["ppe", "fallspeed_m_s"])
+def test_draw_only_love_refuses_changed_nominal_regional_parameters(
+    tmp_path: Path, column: str
+) -> None:
+    bundle, _ = _bundle(tmp_path)
+    payload = regional_draw_love_fixture(
+        tmp_path, bundle=bundle, checksums_sha256=_pin(bundle)
+    )
+    payload["parameters"][1][column] *= 1.1
+    destination = tmp_path / "mismatched-product"
+    binding = _binding()
+    with (
+        patch.object(regional_draw_love, "load_engine", return_value=binding),
+        patch.object(publication_draws, "load_engine", return_value=binding),
+        pytest.raises(LRARefusal) as raised,
+    ):
+        regional_draw_love.run_regional_draw_love_request(
+            payload, input_root=tmp_path, destination=destination
+        )
+    assert raised.value.reason_code == "regional_parameter_identity_mismatch"
+    assert not destination.exists()
+
+
+def test_legacy_draw_source_without_parameter_identity_is_explicitly_refused(
+    tmp_path: Path,
+) -> None:
+    from ..test_publication_draws import _repin_member
+
+    bundle, _ = _bundle(tmp_path)
+    manifest = bundle / "run-manifest.json"
+    contents = json.loads(manifest.read_text())
+    del contents["parameters"]["regional_parameter_identity"]
+    manifest.write_text(json.dumps(contents, indent=2) + "\n")
+    pin = _repin_member(bundle, "run-manifest.json")
+    payload = regional_draw_love_fixture(tmp_path, bundle=bundle, checksums_sha256=pin)
+    binding = _binding()
+    with (
+        patch.object(regional_draw_love, "load_engine", return_value=binding),
+        patch.object(publication_draws, "load_engine", return_value=binding),
+        pytest.raises(LRARefusal) as raised,
+    ):
+        regional_draw_love.run_regional_draw_love_request(
+            payload, input_root=tmp_path, destination=tmp_path / "legacy-product"
+        )
+    assert raised.value.reason_code == "regional_parameter_identity_missing"

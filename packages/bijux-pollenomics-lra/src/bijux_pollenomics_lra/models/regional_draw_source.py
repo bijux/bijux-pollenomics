@@ -13,6 +13,36 @@ from bijux_pollenomics_lra.models.publication import _array
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
+REGIONAL_PARAMETER_IDENTITY_VERSION = "nominal-taxon-ppe-fall-speed-v1"
+
+
+def regional_parameter_sha256(
+    taxon_ids: tuple[str, ...], ppe: object, fall_speed_m_s: object
+) -> str:
+    """Identify ordered nominal PPE and fall speed in metres per second."""
+    count = len(taxon_ids)
+    productivity = _array(ppe, "PPE", (count,))
+    speeds = _array(fall_speed_m_s, "fall speed", (count,))
+    if (
+        not count
+        or any(not isinstance(name, str) or not name.strip() for name in taxon_ids)
+        or len(set(taxon_ids)) != count
+        or not np.isfinite(productivity).all()
+        or not np.isfinite(speeds).all()
+        or np.any(productivity <= 0)
+        or np.any(speeds <= 0)
+    ):
+        raise ValidationError(
+            "Regional parameter identity requires positive finite values and ordered taxa"
+        )
+    return sha256_object(
+        {
+            "version": REGIONAL_PARAMETER_IDENTITY_VERSION,
+            "taxon_ids": taxon_ids,
+            "ppe": productivity,
+            "fall_speed_m_s": speeds,
+        }
+    )
 
 
 def publication_bin_bounds_sha256(
@@ -55,6 +85,7 @@ class RegionalCoverDrawSource:
     draw_member_sha256: str
     selected_tensor_sha256: str
     diagnostic_prefix: bool = False
+    regional_parameter_sha256: str | None = None
 
     @classmethod
     def from_verified_member(
@@ -70,6 +101,7 @@ class RegionalCoverDrawSource:
         eligible_site_ids: tuple[str, ...],
         parent_manifest_sha256: str,
         draw_member_sha256: str,
+        regional_parameter_sha256: str | None = None,
     ) -> RegionalCoverDrawSource:
         """Build from host-authenticated file bytes using the engine's identity."""
         original = np.asarray(values)
@@ -88,6 +120,7 @@ class RegionalCoverDrawSource:
             parent_manifest_sha256=parent_manifest_sha256,
             draw_member_sha256=draw_member_sha256,
             selected_tensor_sha256=sha256_object(canonical),
+            regional_parameter_sha256=regional_parameter_sha256,
         )
 
     def __post_init__(self) -> None:
@@ -138,6 +171,13 @@ class RegionalCoverDrawSource:
             )
         ):
             raise ValidationError("Regional draw source requires SHA-256 digests")
+        if self.regional_parameter_sha256 is not None and (
+            type(self.regional_parameter_sha256) is not str
+            or not _DIGEST.fullmatch(self.regional_parameter_sha256)
+        ):
+            raise ValidationError(
+                "Regional parameter identity requires a SHA-256 digest"
+            )
         original = np.asarray(self.values)
         if original.dtype.kind not in "iuf" or original.ndim != 2:
             raise ValidationError("Regional draws must be a numeric [draw,taxon] array")
@@ -187,6 +227,11 @@ class RegionalCoverDrawSource:
             "selected_tensor_sha256": self.selected_tensor_sha256,
             "diagnostic_prefix": self.diagnostic_prefix,
         }
+        if self.regional_parameter_sha256 is not None:
+            source["regional_parameter_identity"] = {
+                "version": REGIONAL_PARAMETER_IDENTITY_VERSION,
+                "sha256": self.regional_parameter_sha256,
+            }
         source["selected_source_sha256"] = sha256_object(
             {"axes_and_custody": source, "values": self.values}
         )

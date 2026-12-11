@@ -781,3 +781,47 @@ def test_existing_multisite_bundle_is_preserved_when_support_changes(
         == []
     )
     assert not (new_destination / "regional-cover-draws" / "bin-0.csv").exists()
+
+
+def test_parameter_identity_cannot_be_relabelled_before_publication(
+    publication_inputs: MultisiteRevealsInput, tmp_path: Path
+) -> None:
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    with pytest.raises(AttributeError, match="cannot be replaced"):
+        result.regional_parameter_sha256 = "0" * 64
+    with pytest.raises(AttributeError, match="cannot be deleted"):
+        del result.regional_parameter_sha256
+    result.manifest.parameters["regional_parameter_identity"]["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="Regional parameter identity differs"):
+        result.write(tmp_path / "relabelled")
+    assert not (tmp_path / "relabelled").exists()
+
+
+def test_parameter_identity_mutated_during_staged_write_is_refused(
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.outputs import publication
+
+    result = run_reveals_multisite(
+        publication_inputs,
+        PublicationRevealsConfig("synthetic-bp-v1"),
+        bootstrap_indices=draws(),
+    )
+    original = publication._write_multisite_files
+
+    def mutate(source: MultisiteRevealsResult, *args: Any) -> None:
+        source.manifest.parameters["regional_parameter_identity"]["sha256"] = "0" * 64
+        original(source, *args)
+
+    monkeypatch.setattr(publication, "_write_multisite_files", mutate)
+    with pytest.raises(
+        ValueError, match="Published regional parameter identity differs"
+    ):
+        result.write(tmp_path / "relabelled-during-write")
+    assert not (tmp_path / "relabelled-during-write").exists()

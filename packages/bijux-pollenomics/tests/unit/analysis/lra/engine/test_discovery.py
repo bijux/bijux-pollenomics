@@ -184,11 +184,16 @@ def test_multisite_capability_requires_actual_callable_and_typed_facade() -> Non
 def test_draw_capability_requires_typed_source_and_bounds_identity() -> None:
     distribution, api = _installed()
     api.extension_descriptor()["capabilities"] = [MULTISITE_DRAW_LOVE_CAPABILITY]
-    api.__dict__["RegionalCoverDrawSource"] = type(
-        "RegionalCoverDrawSource",
-        (),
-        {"from_verified_member": classmethod(lambda cls, **kwargs: cls())},
-    )
+
+    @dataclass
+    class Source:
+        regional_parameter_sha256: str | None = None
+
+        @classmethod
+        def from_verified_member(cls, **kwargs: object) -> Source:
+            return cls()
+
+    api.__dict__["RegionalCoverDrawSource"] = Source
     api.__dict__["RegionalDrawLoveConfig"] = _DrawLoveConfig
     api.__dict__["run_love_from_regional_draws"] = lambda *args: None
     api.__dict__["publication_bin_bounds_sha256"] = lambda bounds: "0" * 64

@@ -23,7 +23,7 @@ LANDCLIM_ANALYTICAL_LOVE_CAPABILITY = (
     "lra.love.analytical.fall-speed-profile.landclimii-2016-gpm-neutral-analytical-v1"
 )
 MULTISITE_DRAW_LOVE_CAPABILITY = (
-    "lra.love.analytical.multisite-cover-draws.landclimii-2016-v1"
+    "lra.love.analytical.multisite-cover-draws.parameter-identity-v1"
 )
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
@@ -112,6 +112,9 @@ def _require_optional_capability(
         config_type = getattr(api, "RegionalDrawLoveConfig", None)
         complete = (
             isinstance(source_type, type)
+            and is_dataclass(source_type)
+            and "regional_parameter_sha256"
+            in {field.name for field in fields(source_type)}
             and callable(getattr(source_type, "from_verified_member", None))
             and isinstance(config_type, type)
             and is_dataclass(config_type)

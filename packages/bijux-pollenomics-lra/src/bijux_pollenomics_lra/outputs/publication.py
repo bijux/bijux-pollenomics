@@ -10,6 +10,9 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
+from bijux_pollenomics_lra.models.regional_draw_source import (
+    REGIONAL_PARAMETER_IDENTITY_VERSION,
+)
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
@@ -21,6 +24,16 @@ MAX_REGIONAL_DRAW_VALUES = 1_000_000
 
 def _validated_result_axes(result: MultisiteRevealsResult) -> None:
     """Refuse relabelled result tables before any numerical file is written."""
+    identity = result.manifest.parameters.get("regional_parameter_identity")
+    if (identity is not None or result.regional_parameter_sha256 is not None) and (
+        result.regional_parameter_sha256 is None
+        or identity
+        != {
+            "version": REGIONAL_PARAMETER_IDENTITY_VERSION,
+            "sha256": result.regional_parameter_sha256,
+        }
+    ):
+        raise ValueError("Regional parameter identity differs from the computed result")
     bins, taxa = result.bin_ids, result.taxon_ids
     source_axes = {
         "site_ids": list(result.site_ids),
@@ -252,9 +265,32 @@ def _write_multisite_files(
     (destination / "diagnostics.json").write_text(
         json.dumps(result.diagnostics, indent=2) + "\n", encoding="utf-8"
     )
-    result.manifest.write(destination / "run-manifest.json")
+    manifest_path = destination / "run-manifest.json"
+    result.manifest.write(manifest_path)
+    written_manifest = json.loads(manifest_path.read_bytes())
+    expected_identity = (
+        None
+        if result.regional_parameter_sha256 is None
+        else {
+            "version": REGIONAL_PARAMETER_IDENTITY_VERSION,
+            "sha256": result.regional_parameter_sha256,
+        }
+    )
+    if (
+        written_manifest["parameters"].get("regional_parameter_identity")
+        != expected_identity
+    ):
+        raise ValueError(
+            "Published regional parameter identity differs from the computed result"
+        )
+    manifest_digest = sha256_file(manifest_path)
     _write_checksum_manifest(destination)
     checksums = json.loads((destination / "checksums.json").read_bytes())
+    if (
+        checksums.get("run-manifest.json", {}).get("sha256") != manifest_digest
+        or sha256_file(manifest_path) != manifest_digest
+    ):
+        raise ValueError("Validated scientific manifest changed before checksums")
     if any(
         checksums.get(name, {}).get("sha256") != digest
         for name, digest in validated_draws.items()

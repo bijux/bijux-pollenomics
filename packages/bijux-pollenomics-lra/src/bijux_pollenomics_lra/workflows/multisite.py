@@ -18,6 +18,10 @@ from bijux_pollenomics_lra.models.publication import (
     MultisiteRevealsInput,
     PublicationRevealsConfig,
 )
+from bijux_pollenomics_lra.models.regional_draw_source import (
+    REGIONAL_PARAMETER_IDENTITY_VERSION,
+    regional_parameter_sha256,
+)
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.provenance.manifest import build_manifest
@@ -169,6 +173,9 @@ def run_reveals_multisite(
         "bin_ids": inputs.bin_ids,
         "taxon_ids": inputs.taxon_ids,
     }
+    parameter_digest = regional_parameter_sha256(
+        inputs.taxon_ids, inputs.ppe, inputs.fall_speed_m_s
+    )
     manifest = replace(
         build_manifest(
             "REVEALS-multisite-publication-source",
@@ -191,6 +198,10 @@ def run_reveals_multisite(
                 "regional_cover_draw_index_base": 0,
                 "time_bins": "explicit_calendar_years_bp_1950CE_younger_older",
                 "source_axes": source_axes,
+                "regional_parameter_identity": {
+                    "version": REGIONAL_PARAMETER_IDENTITY_VERSION,
+                    "sha256": parameter_digest,
+                },
                 "bin_bounds_bp": inputs.bin_bounds_bp.tolist(),
             },
             {
@@ -240,4 +251,5 @@ def run_reveals_multisite(
         taxon_ids=inputs.taxon_ids,
         diagnostics=diagnostics,
         manifest=manifest,
+        regional_parameter_sha256=parameter_digest,
     )

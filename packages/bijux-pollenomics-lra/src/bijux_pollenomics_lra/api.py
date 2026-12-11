@@ -115,6 +115,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.love.analytical.fall-speed-profile."
             + LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
             "lra.love.analytical.multisite-cover-draws.landclimii-2016-v1",
+            "lra.love.analytical.multisite-cover-draws.parameter-identity-v1",
             "lra.love.optimized",
             "lra.love.optimized." + OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
             "lra.series.exact-coordinate",
