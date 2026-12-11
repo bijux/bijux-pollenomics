@@ -481,6 +481,65 @@ def validate_build_sources(formal: Path, build: Path) -> None:
         raise ValueError("Formal build source differs from current source")
 
 
+def validate_module_reachability(build: Path) -> None:
+    """Require each authored library module to belong to a default build root."""
+    lake = tomllib.loads((build / "lakefile.toml").read_text())
+    defaults = lake["defaultTargets"]
+    if "Pollenomics" not in defaults:
+        raise ValueError("Formal library must be a default build target")
+    executables = lake["lean_exe"]
+    if any(item["name"] not in defaults for item in executables):
+        raise ValueError("Formal checker must be a default build target")
+    expected = {Path("Pollenomics.lean")}
+    expected.update(
+        path.relative_to(build) for path in (build / "Pollenomics").rglob("*.lean")
+    )
+    pending = [Path("Pollenomics.lean")]
+    pending.extend(
+        Path(item["root"].replace(".", "/") + ".lean") for item in executables
+    )
+    reached: set[Path] = set()
+    lib = (build / ".lake/build/lib/lean").resolve()
+    while pending:
+        source = pending.pop()
+        if source in reached:
+            continue
+        if source not in expected:
+            raise ValueError(f"Formal build root has no owned source: {source}")
+        if not (lib / source.with_suffix(".olean")).is_file():
+            raise ValueError(f"Formal module object is missing: {source}")
+        reached.add(source)
+        result = subprocess.run(
+            ["lake", "env", "lean", "--deps", source.as_posix()],
+            cwd=build,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        for line in result.stdout.splitlines():
+            dependency = Path(line)
+            if not dependency.is_absolute():
+                raise ValueError("Invalid Lean dependency output")
+            dependency = dependency.resolve()
+            if dependency.is_relative_to(lib) and dependency.suffix == ".olean":
+                if not dependency.is_file():
+                    raise ValueError(
+                        f"Formal dependency object is missing: {dependency}"
+                    )
+                relative = dependency.relative_to(lib).with_suffix(".lean")
+                if relative.parts[0] == "Pollenomics" or relative == Path(
+                    "Pollenomics.lean"
+                ):
+                    if relative not in expected:
+                        raise ValueError(
+                            f"Formal import has no owned source: {relative}"
+                        )
+                    pending.append(relative)
+    if expected != reached:
+        missing = ", ".join(sorted(path.as_posix() for path in expected - reached))
+        raise ValueError(f"Formal modules are outside default build roots: {missing}")
+
+
 def _digest_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -751,6 +810,7 @@ def run_build(build: Path) -> None:
     if not version.stdout.startswith("Lean (version 4.28.0,"):
         raise ValueError("Lean executable does not match the pinned version")
     subprocess.run(["lake", "build"], cwd=build, check=True)
+    validate_module_reachability(build)
     subprocess.run(["lake", "env", "leanchecker"], cwd=build, check=True)
     record_build_receipt(ROOT / "formal", build)
 
