@@ -10,5 +10,3 @@ example : triangleEnvelopeCheck (-1) 0 0 1 true = false := by decide
 example : triangleEnvelopeCheck 3 2 1 (-1) false = false := by decide
 
 #print axioms Pollenomics.triangle_envelope_iff
-#print axioms Pollenomics.triangleEnvelopeCheck_disposition
-#print axioms Pollenomics.triangleEnvelopeCheck_sound

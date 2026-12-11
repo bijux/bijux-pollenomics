@@ -104,6 +104,16 @@ AUDITS = (
         "love-conditioning-idempotence-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/StandardErrorDispositionAudit.lean",
+        "Pollenomics.triangleEnvelopeCheck_disposition",
+        "se-triangle-disposition-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/StandardErrorSoundAudit.lean",
+        "Pollenomics.triangleEnvelopeCheck_sound",
+        "se-triangle-sound-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/StandardErrorTriangleAudit.lean",
         "Pollenomics.triangle_envelope_iff",
         "se-triangle-axioms.txt",
