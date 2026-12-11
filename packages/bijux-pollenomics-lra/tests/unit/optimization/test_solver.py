@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 import math
 
@@ -260,10 +261,15 @@ def test_public_supported_optimized_and_analytical_symmetry_and_refusal() -> Non
 
 
 class _SuppliedResultOptimizer:
-    def __init__(self, result: OptimizationResult) -> None:
+    def __init__(self, result: OptimizationResult, evaluations: int = 2) -> None:
         self.result = result
+        self.evaluations = evaluations
 
-    def solve(self, *args: object, **kwargs: object) -> OptimizationResult:
+    def solve(
+        self, objective: Callable[[np.ndarray], float], *args: object, **kwargs: object
+    ) -> OptimizationResult:
+        for _ in range(self.evaluations):
+            objective(np.array([0.5, 0.5]))
         return self.result
 
 
@@ -362,7 +368,7 @@ def test_love_custom_backend_certifies_forward_pollen_and_objective() -> None:
             stochastic=False,
             regional_cover_draws=np.array([[0.5, 0.5]]),
             return_samples=True,
-            optimizer=_SuppliedResultOptimizer(solution),
+            optimizer=_SuppliedResultOptimizer(solution, evaluations=1),
         )
 
     result = consume(supplied)
@@ -374,6 +380,8 @@ def test_love_custom_backend_certifies_forward_pollen_and_objective() -> None:
     assert result["optimizers"][0].success
     with pytest.raises(ValidationError, match="disagrees"):
         consume(replace(supplied, fun=0.0))
+    with pytest.raises(ValidationError, match="observed search calls"):
+        consume(replace(supplied, nfev=99))
 
 
 def test_budgeted_custom_solver_refuses_unobserved_search_count() -> None:
@@ -383,7 +391,10 @@ def test_budgeted_custom_solver_refuses_unobserved_search_count() -> None:
             np.zeros(2),
             np.ones(2),
             optimizer=_SuppliedResultOptimizer(
-                OptimizationResult(np.array([0.5, 0.5]), 0.5, 1, 99, True, "", "custom")
+                OptimizationResult(
+                    np.array([0.5, 0.5]), 0.5, 1, 99, True, "", "custom"
+                ),
+                evaluations=1,
             ),
             max_evaluations=1,
         )

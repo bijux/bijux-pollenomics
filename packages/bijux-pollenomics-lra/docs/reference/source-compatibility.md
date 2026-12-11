@@ -68,8 +68,10 @@ for this boundary and does not replace the declared R oracle tolerances.
 
 The independent certification evaluation is reported as `certification_nfev=1`,
 separate from the search evaluation count (`nfev`); replay keeps its candidate
-count. Native SciPy results use `certification_nfev=0`, since their recorded best
-objective comes from the bounded search itself. Certification
+count. A custom backend's reported search count must match the objective calls
+observed by the adapter, whether or not a budget is set. A backend that performs
+no search calls is not accepted. Native SciPy results use `certification_nfev=0`,
+since their recorded best objective comes from the bounded search itself. Certification
 preserves a backend's failure status and does not establish global optimality or
 convergence parity. `tests/unit/optimization/test_solver.py` checks invalid
 solutions, immutable original bounds, retained failure diagnostics and a complete
