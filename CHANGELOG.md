@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1131](https://github.com/bijux/bijux-pollenomics/pull/1131) — LandClim singleton taxon evidence
+
+Retain source-bound singleton candidate values and availability across LandClim editions while refusing unqualified cross-edition differences. Taxon and denominator correspondence remain unresolved.
+
 ### [#1130](https://github.com/bijux/bijux-pollenomics/pull/1130) — strict likelihood convergence guard
 
 Guard precision-sensitive homogeneous likelihood convergence with a bounded exact represented-simplex check or explicit refusal. Default floating diagnostics remain non-certifying.
