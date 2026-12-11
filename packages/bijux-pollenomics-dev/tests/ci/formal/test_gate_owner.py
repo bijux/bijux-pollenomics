@@ -167,6 +167,7 @@ def test_strict_lint_elaborates_all_sources_and_rejects_warning(
         ignore=shutil.ignore_patterns(".lake"),
     )
     monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_proof_imports", lambda *args: None)
     commands: list[list[str]] = []
 
     def fake_run(
@@ -197,6 +198,55 @@ def test_strict_lint_elaborates_all_sources_and_rejects_warning(
         if not command[-1].endswith("unused-variable.lean")
     }
     assert executed == governed - {item.path for item in gate.AUDITS}
+
+
+@pytest.mark.skipif(shutil.which("lake") is None, reason="Lean toolchain unavailable")
+def test_proof_import_boundary_uses_lean_dependency_parser(tmp_path: Path) -> None:
+    shutil.copy(ROOT / "formal/lakefile.toml", tmp_path)
+    shutil.copy(ROOT / "formal/lean-toolchain", tmp_path)
+    shutil.copy(ROOT / "formal/lake-manifest.json", tmp_path)
+    modules = tmp_path / ".lake/build/lib/lean/Pollenomics"
+    (modules / "Data").mkdir(parents=True)
+    (modules / "Commands/Data").mkdir(parents=True)
+    (modules / "Data/Count.olean").touch()
+    (modules / "Commands/Data/Pairing.olean").touch()
+    source = tmp_path / "Pollenomics/Proof.lean"
+    source.parent.mkdir()
+    source.write_text("def zero : Nat := 0\n")
+    gate.validate_proof_imports(tmp_path, (source,))
+    source.write_text("import Pollenomics.Data.Count\n")
+    gate.validate_proof_imports(tmp_path, (source,))
+    source.write_text(
+        "/- Command dependencies are not allowed in proofs. -/\n"
+        "import Pollenomics.Data.Count -- ordinary proof import\n"
+        "\nimport Pollenomics.Commands.Data.Pairing\n"
+    )
+    with pytest.raises(ValueError, match="imports a command module"):
+        gate.validate_proof_imports(tmp_path, (source,))
+    commands = tmp_path / "Pollenomics/Commands/Example.lean"
+    commands.parent.mkdir()
+    commands.write_text(source.read_text())
+    tests = tmp_path / "Tests/Example.lean"
+    tests.parent.mkdir()
+    tests.write_text(source.read_text())
+    gate.validate_proof_imports(tmp_path, (commands, tests))
+    source.write_text("import Missing.Unknown\n")
+    with pytest.raises(subprocess.CalledProcessError):
+        gate.validate_proof_imports(tmp_path, (source,))
+
+
+def test_proof_import_boundary_rejects_invalid_dependency_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "Pollenomics.lean"
+    source.touch()
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(args, 0, "invalid\n", ""),
+    )
+    with pytest.raises(ValueError, match="Invalid Lean dependency output"):
+        gate.validate_proof_imports(tmp_path, (source,))
 
 
 def test_strict_lint_rejects_trailing_whitespace(tmp_path: Path) -> None:

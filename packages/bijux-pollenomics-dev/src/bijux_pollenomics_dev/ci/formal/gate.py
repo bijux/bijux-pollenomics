@@ -595,6 +595,34 @@ def validate_lean_style(sources: tuple[Path, ...]) -> None:
             raise ValueError(f"Lean source whitespace is invalid: {source}")
 
 
+def validate_proof_imports(build: Path, sources: tuple[Path, ...]) -> None:
+    """Reject direct imports of command entry points by proof library sources."""
+    command_root = (build / ".lake/build/lib/lean/Pollenomics/Commands").resolve()
+    for source in sources:
+        relative = source.relative_to(build)
+        if relative.parts[0] == "Tests" or relative.parts[:2] == (
+            "Pollenomics",
+            "Commands",
+        ):
+            continue
+        result = subprocess.run(
+            ["lake", "env", "lean", "--deps", relative.as_posix()],
+            cwd=build,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        dependencies = result.stdout.splitlines()
+        if not dependencies or any(
+            not Path(item).is_absolute() for item in dependencies
+        ):
+            raise ValueError(f"Invalid Lean dependency output: {relative}")
+        if any(
+            Path(item).resolve().is_relative_to(command_root) for item in dependencies
+        ):
+            raise ValueError(f"Proof source imports a command module: {relative}")
+
+
 def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
     """Strictly elaborate authored sources against the verified build."""
     validate_build_receipt(formal, build)
@@ -606,6 +634,7 @@ def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
         )
     )
     validate_lean_style(sources)
+    validate_proof_imports(build, sources)
     with tempfile.TemporaryDirectory(prefix="lean-lint-control-", dir=build) as name:
         fixture = Path(name) / "unused-variable.lean"
         fixture.write_text("def ignored (unused : Nat) : Nat := 0\n")
