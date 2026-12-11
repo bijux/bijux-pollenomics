@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1093](https://github.com/bijux/bijux-pollenomics/pull/1093) — custom optimizer evaluation accounting
+
+Require custom optimizers to report search evaluations consistent with observed objective calls even without a budget, keeping terminal certification separate from search.
+
 ### [#1092](https://github.com/bijux/bijux-pollenomics/pull/1092) — LOVE reconstruction ring identities
 
 Offer an opt-in profile that retains distinct ring IDs and geometry through LOVE summaries, diagnostics, covariance and host publication, while preserving the existing radius-based profile.

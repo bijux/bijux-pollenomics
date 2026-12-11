@@ -7,6 +7,7 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
+from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.optimization.solver import OptimizationResult, optimize_box
 
 
@@ -85,3 +86,57 @@ def test_legacy_custom_solver_signature_and_search_counts_remain_supported() -> 
     assert result.success
     assert result.nfev == 1
     assert result.as_dict()["certification_nfev"] == 1
+
+
+@pytest.mark.parametrize("observed,reported", [(1, 99), (1, 2), (0, 1), (0, 0)])
+def test_unbudgeted_backend_refuses_inconsistent_or_absent_search(
+    observed: int, reported: int
+) -> None:
+    class CustomOptimizer:
+        def solve(
+            self,
+            objective: Callable[[np.ndarray], float],
+            *args: object,
+            **kwargs: object,
+        ) -> OptimizationResult:
+            candidate = np.array([0.5, 0.5])
+            for _ in range(observed):
+                objective(candidate)
+            return OptimizationResult(candidate, 0.5, 1, reported, True, "", "custom")
+
+    with pytest.raises(ValidationError, match="nfev"):
+        optimize_box(
+            lambda x: float(np.dot(x, x)),
+            np.zeros(2),
+            np.ones(2),
+            optimizer=CustomOptimizer(),
+        )
+
+
+def test_unbudgeted_backend_keeps_terminal_result_separate_from_search_best() -> None:
+    evaluations: list[float] = []
+
+    def objective(candidate: np.ndarray) -> float:
+        value = float(np.dot(candidate, candidate))
+        evaluations.append(value)
+        return value
+
+    class CustomOptimizer:
+        def solve(
+            self,
+            objective: Callable[[np.ndarray], float],
+            *args: object,
+            **kwargs: object,
+        ) -> OptimizationResult:
+            objective(np.array([0.1, 0.1]))
+            terminal = np.array([0.5, 0.5])
+            value = objective(terminal)
+            return OptimizationResult(terminal, value, 2, 2, False, "stopped", "custom")
+
+    result = optimize_box(
+        objective, np.zeros(2), np.ones(2), optimizer=CustomOptimizer()
+    )
+    np.testing.assert_array_equal(result.x, [0.5, 0.5])
+    assert result.fun == 0.5 and not result.success
+    assert (result.nfev, result.certification_nfev) == (2, 1)
+    assert evaluations == pytest.approx([0.02, 0.5, 0.5])

@@ -297,7 +297,7 @@ def optimize_box(
             )
         nit = integer(custom_result.nit, "optimizer result nit", minimum=0)
         nfev = integer(custom_result.nfev, "optimizer result nfev")
-        if max_evaluations is not None and nfev != search_evaluations:
+        if nfev != search_evaluations:
             raise ValidationError(
                 "Optimizer result nfev disagrees with observed search calls"
             )
