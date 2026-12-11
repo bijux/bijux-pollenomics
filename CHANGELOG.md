@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1134](https://github.com/bijux/bijux-pollenomics/pull/1134) — shared-PPE REVEALS direction
+
+Prove a conditional two-taxon shared-PPE direction relation and connect its premises to a retained ABB witness and Python consumer checks. This does not prove floating-point refinement or ecological validity.
+
 ### [#1133](https://github.com/bijux/bijux-pollenomics/pull/1133) — ROOTSI workbook census correspondence
 
 Verify the retained workbook census against a source-bound replay of the maintained parser, including row anomalies and aggregate counts. This does not establish biological admission or redistribution rights.
