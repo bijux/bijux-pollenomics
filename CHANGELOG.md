@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1008](https://github.com/bijux/bijux-pollenomics/pull/1008) — formal consumer fixture routing
+
+Run formal checks when the shared Bökesjön consumer fixture changes.
+
 ### [#1006](https://github.com/bijux/bijux-pollenomics/pull/1006) — Neotoma live chronology admission
 
 Validate chronology populations before projecting live Neotoma fetches.
