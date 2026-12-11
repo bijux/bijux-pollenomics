@@ -265,7 +265,13 @@ excludes explicitly named sample, depth and age columns; remaining named columns
 are unreviewed candidate features, without an authenticated pollen or count unit.
 An independent classification using the same xlrd parser checks all 472,460
 feature cells, every anomaly row and the EKE controls. This is not an independent
-decoder comparison.
+decoder comparison. A [replay correspondence check](../../packages/bijux-pollenomics-dev/tests/essd_reproduction/test_rootsi_census_correspondence.py)
+separately compares all 79 retained workbook records and row-level anomaly
+identities with a fresh read of the authenticated private roster. This repeat
+uses the maintained census and pinned parser; it does not replace the independent
+classification or establish the original selection, integer grain counts,
+biological identity or release rights. The private-source test runs only when a
+local authorized workbook store is explicitly selected.
 
 | Mechanical row disposition | Rows |
 | --- | ---: |
