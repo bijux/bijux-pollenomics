@@ -36,7 +36,10 @@ audit with warnings treated as errors, checks basic source whitespace, and
 verifies that an unused-variable control is rejected. `lean-test` runs the same
 strict examples and named axiom audits as `lean-audits`. Four declaration-local
 constructor-name exceptions preserve the existing `zero` named argument in
-LOVE draw accounting; other warnings remain enabled. This route does not
+LOVE draw accounting; other warnings remain enabled. Lean's dependency parser
+also checks that the public root and proof modules do not directly import
+command modules. This check does not establish transitive dependency closure,
+unused imports or module reachability. This route does not
 certify the scientific pipeline as a whole.
 
 Local build receipts fingerprint the resolved `lean`, `lake` and

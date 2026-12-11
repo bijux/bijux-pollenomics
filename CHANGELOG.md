@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1002](https://github.com/bijux/bijux-pollenomics/pull/1002) — Lean proof import boundary
+
+Reject direct imports of command entry points from authored proof modules.
+
 ### [#1000](https://github.com/bijux/bijux-pollenomics/pull/1000) — Solsø source-bound claims
 
 Derive and verify the managed Solsø reader counts from the pinned source account.
