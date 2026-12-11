@@ -288,13 +288,27 @@ def _summary_frames(
             standard_deviation = np.nanstd(values, axis=0, ddof=1)
             low = np.nanmin(values, axis=0)
             high = np.nanmax(values, axis=0)
+            # Equal finite stored observations have exactly zero sample spread.
+            # Keep singleton and nonfinite populations under nanstd semantics.
+            constant = (
+                np.isfinite(low)
+                & np.isfinite(high)
+                & (low == high)
+                & (np.sum(~np.isnan(values), axis=0) >= 2)
+            )
+            standard_deviation[constant] = 0
             with np.errstate(over="ignore", under="ignore", invalid="ignore"):
                 spread = high - low
                 scale = np.maximum(np.abs(low), np.abs(high))
                 # Recenter when mean rounding can dominate a small spread;
                 # this threshold selects a fallback, not an error certificate.
                 near_equal = spread <= np.sqrt(np.finfo(float).eps) * scale
-            vulnerable = (spread > 0) & ((standard_deviation == 0) | near_equal)
+            vulnerable = (
+                np.isfinite(low)
+                & np.isfinite(high)
+                & (spread > 0)
+                & ((standard_deviation == 0) | near_equal)
+            )
             for ring, taxon in np.argwhere(vulnerable):
                 observations = values[:, ring, taxon]
                 observations = observations[np.isfinite(observations)]

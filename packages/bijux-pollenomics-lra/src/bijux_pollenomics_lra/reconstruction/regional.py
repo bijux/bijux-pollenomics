@@ -249,11 +249,17 @@ def REVEALS(
         deposition_values,
     )
 
+    if n > 1:
+        standard_deviation = samples.std(axis=0, ddof=1)
+        # Repeated identical stored values have no sample spread even when
+        # floating-point mean rounding would create a spurious residual.
+        standard_deviation[np.all(samples == samples[0], axis=0)] = 0
+    else:
+        standard_deviation = np.full(len(counts), np.nan)
+
     result: dict[str, np.ndarray] = {
         "meansim": samples.mean(axis=0),
-        "sdsim": (
-            samples.std(axis=0, ddof=1) if n > 1 else np.full(len(counts), np.nan)
-        ),
+        "sdsim": standard_deviation,
         "mediansim": np.median(samples, axis=0),
         "q90sim": np.quantile(samples, 0.9, axis=0, method="linear"),
         "q10sim": np.quantile(samples, 0.1, axis=0, method="linear"),
