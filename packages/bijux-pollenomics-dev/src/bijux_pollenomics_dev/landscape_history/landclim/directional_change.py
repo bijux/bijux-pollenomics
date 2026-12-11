@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from math import fsum
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
 
@@ -26,6 +26,7 @@ def summarize_directions(
             row["groups"] = None
             continue
         weights = [cell_area_km2(lookup[g, first].latitude) for g in grids]
+        exact_weights = [Fraction(w) for w in weights]
         vectors = [
             (
                 classify_means(lookup[g, first].estimates),
@@ -36,19 +37,43 @@ def summarize_directions(
         groups = {}
         for group in GROUPS:
             changes = [
-                cast(float, after[group]) - cast(float, before[group])
+                Fraction(cast(float, after[group]))
+                - Fraction(cast(float, before[group]))
                 for before, after in vectors
             ]
-            positive = fsum(
-                w * max(d, 0.0) for w, d in zip(weights, changes, strict=True)
-            ) / fsum(weights)
-            negative = fsum(
-                w * max(-d, 0.0) for w, d in zip(weights, changes, strict=True)
-            ) / fsum(weights)
+            zero = Fraction(0)
+            total = sum(exact_weights, zero)
+            positive_exact = (
+                sum(
+                    (
+                        w * max(d, zero)
+                        for w, d in zip(exact_weights, changes, strict=True)
+                    ),
+                    zero,
+                )
+                / total
+            )
+            negative_exact = (
+                sum(
+                    (
+                        w * max(-d, zero)
+                        for w, d in zip(exact_weights, changes, strict=True)
+                    ),
+                    zero,
+                )
+                / total
+            )
+
+            def represented(value: Fraction) -> float:
+                result = float(value)
+                if value and result == 0:
+                    raise ValueError("Directional change is not representable")
+                return result
+
             groups[group] = {
-                "positive_pp": positive,
-                "negative_pp": negative,
-                "signed_pp": positive - negative,
+                "positive_pp": represented(positive_exact),
+                "negative_pp": represented(negative_exact),
+                "signed_pp": represented(positive_exact - negative_exact),
             }
         row["groups"] = groups
     return rows

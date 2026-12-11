@@ -1,6 +1,7 @@
 """Directional modeled-cover changes on matched source cells."""
 
 import csv
+from fractions import Fraction
 import io
 import math
 from pathlib import Path
@@ -44,6 +45,42 @@ def test_equal_opposite_changes_are_visible_and_reverse() -> None:
         assert forward[group]["negative_pp"] == pytest.approx(50)
         assert forward[group]["signed_pp"] == pytest.approx(0)
         assert forward[group]["positive_pp"] == reverse[group]["negative_pp"]
+
+
+def test_signed_residual_survives_rounded_directional_cancellation() -> None:
+    cells = tuple(
+        cell(grid, 59.5, window, *(old if window != WINDOWS[0] else new))
+        for grid, old, new in [
+            ("a", (0.0, 100.0), (1.0, 99.0)),
+            ("b", (1.0, 99.0), (0.0, 100.0)),
+            ("c", (0.0, 100.0), (1e-20, 100.0)),
+        ]
+        for window in WINDOWS[:8]
+    )
+    forward = summarize_directions(cells, WINDOWS[1], WINDOWS[0])[1]["groups"][
+        "conifers"
+    ]
+    reverse = summarize_directions(cells, WINDOWS[0], WINDOWS[1])[1]["groups"][
+        "conifers"
+    ]
+    assert forward["positive_pp"] == forward["negative_pp"]
+    assert forward["signed_pp"] == float(Fraction(1e-20) / 3)
+    assert reverse["signed_pp"] == -forward["signed_pp"]
+
+
+def test_unrepresentable_nonzero_direction_refuses() -> None:
+    cells = tuple(
+        cell(grid, 59.5, window, *(old if window != WINDOWS[0] else new))
+        for grid, old, new in [
+            ("a", (0.0, 100.0), (5e-324, 100.0)),
+            ("b", (5e-324, 100.0), (0.0, 100.0)),
+            ("c", (0.0, 100.0), (0.0, 100.0)),
+            ("d", (0.0, 100.0), (0.0, 100.0)),
+        ]
+        for window in WINDOWS[:8]
+    )
+    with pytest.raises(ValueError, match="Directional change is not representable"):
+        summarize_directions(cells, WINDOWS[1], WINDOWS[0])
 
 
 def test_seven_transitions_match_raw_source_and_turnover() -> None:

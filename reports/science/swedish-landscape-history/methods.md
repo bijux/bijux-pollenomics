@@ -853,6 +853,12 @@ python -m bijux_pollenomics_dev.landscape_history.landclim.cereal_share .
 
 Each pair gives the area-weighted positive change and magnitude of negative change in percentage points of modeled total cover. Their difference is the signed band change. All seven consecutive transitions use the same eight-window cohort and full grid-cell areas at both dates. The empty 64–67°N band has no common cohort. Within each transition, summing the smaller magnitude across groups recovers cancellation between within-cell and band-mean turnover.
 
+Directional outputs are computed from represented group covers and areas with
+exact rational accumulation before binary64 rounding. Subtracting the separately
+rounded positive and negative magnitudes can lose a small signed residual; an
+unrepresentable nonzero change is refused. This does not bound source-cover or
+geometric-area error.
+
 The values derive from Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0; this license does not establish rights to the underlying pollen records. These are modeled cover changes, not observed conversions between specific groups.
 
 | Band | Group | 100–350 → 0–100 BP | 350–700 → 100–350 BP | 700–1200 → 350–700 BP | 1200–1700 → 700–1200 BP | 1700–2200 → 1200–1700 BP | 2200–2700 → 1700–2200 BP | 2700–3200 → 2200–2700 BP |
