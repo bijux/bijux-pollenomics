@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#991](https://github.com/bijux/bijux-pollenomics/pull/991) — mypy version compatibility
+
+Keep preflight type checks compatible with supported mypy releases.
+
 ### [#990](https://github.com/bijux/bijux-pollenomics/pull/990) — paired regional handoff integrity
 
 Verify retained regional draws against the local stage before writing coupled LRA results.
