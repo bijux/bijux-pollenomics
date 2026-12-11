@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal, localcontext
 from typing import Any, NoReturn
 
@@ -381,6 +382,135 @@ def test_source_profile_retains_oversized_terrestrial_ratio() -> None:
             replay_candidates=np.array([[0.2, 0.5, 0.3]]),
         )
     assert result.auxiliary["terrestrial_fraction"].iloc[1] == pytest.approx(1.1)
+
+
+def _gpm_boundary_inputs(
+    outer: float, land: float
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    local, regional, params, rings = _inputs([land, 0.7, 0.9, 0.6])
+    rings.loc[0, "outer"] = outer
+    rings.loc[0, "mean"] = (10 + outer) / 2
+    rings.loc[0, "ring"] = np.pi * (outer**2 - 10**2)
+    rings.loc[0, "terrestrial"] = np.pi * (outer**2 - 10**2) * land
+    return local, regional, params, rings
+
+
+@pytest.mark.parametrize("outer", [15.0, 20.0])
+def test_scientific_optimized_refuses_negative_or_zero_supported_kernels(
+    outer: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unexpected_optimizer(*args: object, **kwargs: object) -> NoReturn:
+        raise AssertionError("Unsupported deposition reached optimizer")
+
+    monkeypatch.setattr(optimized, "optimize_box", unexpected_optimizer)
+    config = replace(
+        _config(1, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value),
+        distance_weighting="gpm neutral",
+    )
+    with pytest.raises(ValidationError) as raised:
+        run_love(
+            *_gpm_boundary_inputs(outer, 1.0),
+            config,
+            regional_cover_draws=[[0.3, 0.3, 0.4]],
+        )
+    assert raised.value.reason_code == "unsupported_optimized_deposition_support"
+
+
+@pytest.mark.parametrize("invalid", [np.nan, np.inf, -1.0])
+def test_scientific_optimized_refuses_nonfinite_or_negative_kernel_even_if_inactive(
+    invalid: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def invalid_kernels(radii: pd.DataFrame, params: object) -> pd.DataFrame:
+        values = np.ones((len(radii), 3))
+        values[0, 0] = invalid
+        return pd.DataFrame(values)
+
+    monkeypatch.setattr(optimized, "calK", invalid_kernels)
+    config = _config(
+        2, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+    )
+    with pytest.raises(ValidationError) as raised:
+        run_love(
+            *_inputs([0.0, 0.7, 0.9, 0.6]),
+            config,
+            regional_cover_draws=[[0.3, 0.3, 0.4]],
+        )
+    assert raised.value.reason_code == "unsupported_optimized_deposition_support"
+
+
+def test_scientific_optimized_allows_zero_kernel_on_inactive_ring() -> None:
+    config = replace(
+        _config(2, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value),
+        distance_weighting="gpm neutral",
+    )
+    result = run_love(
+        *_gpm_boundary_inputs(20.0, 0.0),
+        config,
+        regional_cover_draws=[[0.3, 0.3, 0.4]],
+        replay_candidates=np.array([[0.2, 0.5, 0.3]]),
+    )
+    assert (result.auxiliary["K"].iloc[0] == 0).all()
+    np.testing.assert_allclose(result.cover["mean"].to_numpy()[-1], [0.2, 0.5, 0.3])
+
+
+def test_scientific_optimized_refuses_lost_kernel_area_support(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def tiny_kernel(radii: pd.DataFrame, params: object) -> pd.DataFrame:
+        values = np.ones((len(radii), 3))
+        values[0, 0] = 1e-300
+        return pd.DataFrame(values)
+
+    monkeypatch.setattr(optimized, "calK", tiny_kernel)
+    config = _config(
+        1, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+    )
+    with pytest.raises(
+        ValidationError, match="kernel and terrestrial support underflow"
+    ):
+        run_love(
+            *_inputs([1e-300, 0.7, 0.9, 0.6]),
+            config,
+            regional_cover_draws=[[0.3, 0.3, 0.4]],
+        )
+
+
+def test_scientific_optimized_refuses_lost_regional_deposition(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def tiny_kernel(radii: pd.DataFrame, params: object) -> pd.DataFrame:
+        values = np.ones((len(radii), 3))
+        values[1, 0] = 1e-300
+        return pd.DataFrame(values)
+
+    monkeypatch.setattr(optimized, "calK", tiny_kernel)
+    config = _config(
+        1, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+    )
+    with pytest.raises(ValidationError, match="inexact underflow"):
+        run_love(
+            *_inputs([1.0, 0.7, 0.9, 0.6]),
+            config,
+            regional_cover_draws=[[1e-300, 0.5, 0.5]],
+        )
+
+
+def test_source_optimized_keeps_negative_source_kernel() -> None:
+    local, regional, params, rings = _gpm_boundary_inputs(15.0, 0.0)
+    local = local[["coordinate", "Alnus"]]
+    regional = regional[["coordinate", "Alnus"]]
+    params = params.iloc[[0]]
+    config = replace(_config(2), distance_weighting="gpm neutral")
+    result = run_love(
+        local,
+        regional,
+        params,
+        rings,
+        config,
+        regional_cover_draws=[[1.0]],
+        replay_candidates=np.array([[1.0]]),
+    )
+    assert result.auxiliary["K"].iloc[0, 0] < 0
 
 
 @pytest.mark.parametrize(

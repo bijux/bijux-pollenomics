@@ -170,6 +170,13 @@ also refused.
 The DISQOVER source profile preserves its historical ratio and warning behavior
 for replay, including ratios above one.
 
+The ring-taxon-preserving optimized profile also refuses nonfinite or negative
+source-computed deposition factors and zero factors for rings with positive
+terrestrial support. Zero factors in rings with no terrestrial support remain
+admissible. DISQOVER source replay retains its existing kernel behavior. This
+guard identifies unsupported numerical inputs; it does not change the source
+kernel geometry or establish physical accuracy or scientific validation.
+
 Products retain source-file hashes, explicit omissions, numerical units, actual
 installed engine identity, code/resource inventories, diagnostic files and
 separate operational/scientific hashes. Source and code changes during a run

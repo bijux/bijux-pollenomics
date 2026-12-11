@@ -259,6 +259,10 @@ def LOVEoptim(
     annulus within 1e-8 relative error, and terrestrial area must lie within
     the supplied ring area. The DISQOVER source profile retains its historical
     ratio and warning behavior for source replay.
+
+    Ring-taxon-preserving runs refuse nonfinite or negative source kernel
+    factors and zero factors on rings with terrestrial support. This checks
+    numerical support; it does not validate the source kernel physically.
     """
     try:
         profile = OptimizedLoveProfile(optimized_profile)
@@ -336,6 +340,26 @@ def LOVEoptim(
     local_params = dict(lParams)
     local_params["fallspeed"] = pd.DataFrame({"Taxon": taxa, "fallspeed": fall_speeds})
     k_matrix = calK(radii, local_params).to_numpy(dtype=float)
+    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING and (
+        not np.isfinite(k_matrix).all()
+        or np.any(k_matrix < 0)
+        or np.any((terrestrial_fraction[:, None] > 0) & (k_matrix == 0))
+    ):
+        raise ValidationError(
+            "Optimized LOVE deposition factors must be finite and nonnegative, "
+            "and positive for rings with terrestrial support",
+            reason_code="unsupported_optimized_deposition_support",
+        )
+    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+        with np.errstate(under="ignore"):
+            supported_k = k_matrix * terrestrial_fraction[:, None]
+        if np.any(
+            (k_matrix > 0) & (terrestrial_fraction[:, None] > 0) & (supported_k == 0)
+        ):
+            raise ValidationError(
+                "Optimized LOVE kernel and terrestrial support underflow",
+                reason_code="unsupported_optimized_deposition_support",
+            )
     local_counts, _, _ = sample_counts(local, "pollenLoc")
     if local_count_draws is None:
         _local_draw_total(local_counts)
@@ -404,12 +428,26 @@ def LOVEoptim(
             if local_fraction.sum() <= 0:
                 continue
             regional_fraction = terrestrial_fraction[ring_index + 1 :]
-            regional_deposition = np.sum(
-                k_matrix[ring_index + 1 :]
-                * (regional_cover * nominal_ppe)[None, :]
-                * regional_fraction[:, None],
-                axis=0,
-            )
+            if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+                with np.errstate(over="ignore", invalid="ignore"):
+                    regional_deposition, _ = _deposition_components(
+                        regional_cover,
+                        np.zeros_like(regional_cover),
+                        k_matrix[ring_index + 1 :],
+                        regional_fraction,
+                        nominal_ppe,
+                    )
+                if not np.isfinite(regional_deposition).all():
+                    raise ValidationError(
+                        "Optimized LOVE regional deposition is not finite"
+                    )
+            else:
+                regional_deposition = np.sum(
+                    k_matrix[ring_index + 1 :]
+                    * (regional_cover * nominal_ppe)[None, :]
+                    * regional_fraction[:, None],
+                    axis=0,
+                )
             local_k = k_matrix[: ring_index + 1]
 
             objective = _prepare_objective(
