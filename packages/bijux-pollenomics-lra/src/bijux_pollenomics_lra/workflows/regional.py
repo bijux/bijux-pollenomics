@@ -15,6 +15,10 @@ from bijux_pollenomics_lra.models.randomness import stage_entropy
 from bijux_pollenomics_lra.models.results import (
     RevealsResult,
 )
+from bijux_pollenomics_lra.models.supplied_pollen import (
+    FIXED_TOTAL_POLLEN_COUNTS,
+    validate_fixed_total_pollen,
+)
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
@@ -35,6 +39,7 @@ def run_reveals(
     ppe_draws: object | None = None,
     pollen_draws: object | None = None,
     input_ownership: str = "borrowed",
+    supplied_pollen_contract: str | None = None,
     _defer_content_identity: bool = False,
 ) -> RevealsResult:
     """Run a Python regional REVEALS reconstruction.
@@ -49,11 +54,26 @@ def run_reveals(
         "snapshot",
     }:
         raise ValidationError("Unknown REVEALS input ownership")
+    if supplied_pollen_contract is not None and (
+        type(supplied_pollen_contract) is not str
+        or supplied_pollen_contract != FIXED_TOTAL_POLLEN_COUNTS
+        or input_ownership != "snapshot"
+        or pollen_draws is None
+    ):
+        raise ValidationError(
+            "Fixed-total pollen contract requires snapshot ownership and explicit draws"
+        )
     if isinstance(pollen, pd.DataFrame):
         _require_present_taxon_labels(pollen.columns[1:])
     if input_ownership == "snapshot":
         pollen, params, config, ppe_draws, pollen_draws = capture_reveals_inputs(
             pollen, params, config, ppe_draws, pollen_draws
+        )
+    if supplied_pollen_contract is not None:
+        validate_fixed_total_pollen(
+            pollen.iloc[:, 1:].to_numpy(dtype=object),
+            pollen_draws,
+            (len(pollen), config.iterations, pollen.shape[1] - 1),
         )
     effective_seed, entropy_receipt = stage_entropy(
         config.seed,
@@ -87,6 +107,11 @@ def run_reveals(
             **entropy_receipt(),
             "paired_ppe_draws": ppe_draws is not None,
             "paired_pollen_draws": pollen_draws is not None,
+            **(
+                {"supplied_pollen_contract": supplied_pollen_contract}
+                if supplied_pollen_contract is not None
+                else {}
+            ),
             "equation": "Sugita-2007-B1",
             **(
                 {"input_ownership": "snapshot"} if input_ownership == "snapshot" else {}

@@ -1,0 +1,72 @@
+"""Support admission for explicitly declared fixed-total pollen draws."""
+
+from typing import Any
+
+import numpy as np
+
+from bijux_pollenomics_lra.models.errors import ValidationError
+
+FIXED_TOTAL_POLLEN_COUNTS = "fixed-total-counts-v1"
+_MAX_EXACT_COUNT = 2**53 - 1
+
+
+def _count(value: Any) -> int:
+    """Admit exactly represented, nonnegative integer counts, excluding booleans."""
+    if isinstance(value, np.generic):
+        if (
+            type(value) is not value.dtype.type
+            or value.dtype.kind not in "iuf"
+            or value.dtype.itemsize > 8
+        ):
+            raise ValidationError(
+                "Fixed-total pollen counts require supported numeric scalars"
+            )
+    elif type(value) not in (int, float):
+        raise ValidationError(
+            "Fixed-total pollen counts require supported numeric scalars"
+        )
+    if value < 0 or value > _MAX_EXACT_COUNT or not np.isfinite(value):
+        raise ValidationError("Fixed-total pollen counts exceed supported finite range")
+    integer = int(value)
+    if value != integer:
+        raise ValidationError("Fixed-total pollen counts must be integral")
+    return integer
+
+
+def validate_fixed_total_pollen(
+    observed: object, draws: object, expected_shape: tuple[int, ...]
+) -> None:
+    """Check each positional draw against its observed sample's total and support.
+
+    The leading draw axis indexes observed samples. Other leading axes index
+    repeats or rings. Exact integer sums avoid binary64 summation loss.
+    """
+    source = np.asarray(observed, dtype=object)
+    values = np.asarray(draws, dtype=object)
+    if (
+        source.ndim != 2
+        or values.shape != expected_shape
+        or values.shape[0] != source.shape[0]
+        or values.shape[-1] != source.shape[1]
+    ):
+        raise ValidationError(
+            "Fixed-total pollen draw axes differ from observed samples"
+        )
+    for sample, sample_draws in zip(source, values, strict=True):
+        counts = [_count(value) for value in sample]
+        total = sum(counts)
+        if total <= 0 or total > _MAX_EXACT_COUNT:
+            raise ValidationError("Fixed-total observed pollen total is unsupported")
+        for row in sample_draws.reshape(-1, len(counts)):
+            sampled = [_count(value) for value in row]
+            if sum(sampled) != total:
+                raise ValidationError(
+                    "Fixed-total pollen draw total differs from observed total"
+                )
+            if any(
+                draw > 0 and count == 0
+                for count, draw in zip(counts, sampled, strict=True)
+            ):
+                raise ValidationError(
+                    "Fixed-total pollen draw creates unsupported taxon counts"
+                )

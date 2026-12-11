@@ -18,6 +18,10 @@ from bijux_pollenomics_lra.models.errors import ConvergenceError, ValidationErro
 from bijux_pollenomics_lra.models.randomness import love_stage_entropy
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
 from bijux_pollenomics_lra.models.results import LoveResult
+from bijux_pollenomics_lra.models.supplied_pollen import (
+    FIXED_TOTAL_POLLEN_COUNTS,
+    validate_fixed_total_pollen,
+)
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE as LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
@@ -75,6 +79,7 @@ def run_love(
     regional_cover_draws: object | None = None,
     local_ppe_draws: object | None = None,
     local_count_draws: object | None = None,
+    supplied_pollen_contract: str | None = None,
     input_ownership: str = "borrowed",
     _draw_source: RegionalCoverDrawSource | None = None,
     _local_site_id: str | None = None,
@@ -109,6 +114,15 @@ def run_love(
         "snapshot",
     }:
         raise ValidationError("Unknown LOVE input ownership")
+    if supplied_pollen_contract is not None and (
+        type(supplied_pollen_contract) is not str
+        or supplied_pollen_contract != FIXED_TOTAL_POLLEN_COUNTS
+        or input_ownership != "snapshot"
+        or local_count_draws is None
+    ):
+        raise ValidationError(
+            "Fixed-total pollen contract requires snapshot ownership and explicit draws"
+        )
     for pollen in (local_pollen, regional_pollen):
         if isinstance(pollen, pd.DataFrame):
             _require_present_taxon_labels(pollen.columns[1:])
@@ -145,6 +159,19 @@ def run_love(
         regional_pollen, config, _draw_source, frame
     )
     _, taxa, _ = sample_counts(local_table, "local_pollen")
+    if supplied_pollen_contract is not None:
+        supplied = np.asarray(local_count_draws, dtype=object)
+        shape = (
+            (config.repeats, len(taxa))
+            if config.method == "optimized"
+            or config.local_draw_profile == "shared-local-repeat-v1"
+            else (config.repeats, config.max_ring, len(taxa))
+        )
+        validate_fixed_total_pollen(
+            local_table.iloc[:, 1:].to_numpy(dtype=object),
+            supplied[np.newaxis, ...],
+            (1, *shape),
+        )
     if regional_table is not None:
         _, regional_taxa, _ = sample_counts(regional_table, "regional_pollen")
         if taxa != regional_taxa:
@@ -318,6 +345,11 @@ def run_love(
                         ),
                         "paired_local_ppe_draws": local_ppe_draws is not None,
                         "paired_local_count_draws": local_count_draws is not None,
+                        **(
+                            {"supplied_pollen_contract": supplied_pollen_contract}
+                            if supplied_pollen_contract is not None
+                            else {}
+                        ),
                         "equations": ["Sugita-2007-6", "Sugita-2007-7"],
                         "source_geometry": "disqover-0.9.14",
                         **(
@@ -507,6 +539,11 @@ def run_love(
                         else {}
                     ),
                     "paired_local_count_draws": local_count_draws is not None,
+                    **(
+                        {"supplied_pollen_contract": supplied_pollen_contract}
+                        if supplied_pollen_contract is not None
+                        else {}
+                    ),
                     "source_quirks": [
                         "calK_forces_peatland",
                         "sampled_PPE_vector_is_not_used_by_reference_objective",
@@ -556,6 +593,7 @@ def run_love_from_regional_draws(
     local_sample_id: str,
     local_ppe_draws: object | None = None,
     local_count_draws: object | None = None,
+    supplied_pollen_contract: str | None = None,
     input_ownership: str = "borrowed",
 ) -> LoveResult:
     """Run named analytical LOVE from authenticated regional cover draw claims.
@@ -585,6 +623,7 @@ def run_love_from_regional_draws(
         regional_cover_draws=draw_source.values,
         local_ppe_draws=local_ppe_draws,
         local_count_draws=local_count_draws,
+        supplied_pollen_contract=supplied_pollen_contract,
         input_ownership=input_ownership,
         _draw_source=draw_source,
         _local_site_id=local_site_id,
