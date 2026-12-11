@@ -1,4 +1,4 @@
-"""Support admission for explicitly declared fixed-total pollen draws."""
+"""Admission for explicitly declared supplied pollen draw representations."""
 
 from fractions import Fraction
 from typing import Any
