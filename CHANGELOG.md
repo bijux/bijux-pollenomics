@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1142](https://github.com/bijux/bijux-pollenomics/pull/1142) — repeated LandClim source cell identity
+
+Check the current reader against both pinned native workbook rows sharing a project identifier, preserving distinct physical-cell identities. The producer explanation remains unresolved.
+
 ### [#1141](https://github.com/bijux/bijux-pollenomics/pull/1141) — HYDE common-support contrasts
 
 Preserve representable modeled contrast residuals across common HYDE support and refuse nonzero differences lost to conversion. This does not establish an error in retained results.
