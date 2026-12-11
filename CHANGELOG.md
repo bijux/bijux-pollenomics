@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1045](https://github.com/bijux/bijux-pollenomics/pull/1045) — LOVE regional-cover admission
+
+Apply the rounded REVEALS closure contract consistently to supplied regional cover draws in public and direct LOVE entry points while preserving generated source replay behavior.
+
 ### [#1044](https://github.com/bijux/bijux-pollenomics/pull/1044) — multinomial pollen totals
 
 Preserve the validated multinomial trial count across binary64 summation boundaries and refuse counts that cannot be represented safely by the sampler or downstream consumers. The reproduced precision boundary is synthetic.
