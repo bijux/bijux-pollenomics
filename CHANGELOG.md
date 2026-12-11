@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1057](https://github.com/bijux/bijux-pollenomics/pull/1057) — shared local LOVE realizations
+
+Offer an opt-in analytical LOVE profile that shares each local pollen and PPE realization across eligible rings, with retained identities and host support. The historical per-ring profile remains the default; regional and local PPE uncertainty is not coupled by this change.
+
 ### [#1046](https://github.com/bijux/bijux-pollenomics/pull/1046) — coordinate-based series seeds
 
 Offer an opt-in coordinate-keyed seed derivation for LRA series through the Python and host APIs, retaining positional replay by default. Numeric pairing identity does not establish scientific coordinate compatibility.
