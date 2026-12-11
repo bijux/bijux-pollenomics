@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [Dags Mosse chronology evidence](https://github.com/bijux/bijux-pollenomics/issues/1128) — provisional issue link
+### [#1149](https://github.com/bijux/bijux-pollenomics/pull/1149) — Dags Mosse laboratory correspondence
 
 Compare three published laboratory assays with the retained Neotoma chronology controls without inferring a specimen match or depth transformation.
 
