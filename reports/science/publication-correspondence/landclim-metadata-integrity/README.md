@@ -50,6 +50,16 @@ different locations. The [published dataset description](https://doi.pangaea.de/
 identifies those IDs as internal project identifiers and the cell coordinates
 as the northwest corners of one-degree grid cells.
 
+A [current-reader check](../../../../packages/bijux-pollenomics/tests/unit/collection/sources/landclim/time_windows/test_landclim_i_native_duplicate_identity.py)
+authenticates both workbook bytes and verifies the two source owners across all
+20 result tabs. The reader retains seven cell/window results per workbook in
+the bounded Dutch/German test geometry: the northern cell has explicit `No
+data` in the three recent windows, while the southern cell has all five.
+Every retained mean and standard-error vector is matched to its source row;
+a swapped location label is refused. The boundary polygons in this check are
+synthetic and do not establish historical land cover, country attribution, or
+the source producer's reason for repeating the project ID.
+
 The largest stored mean-composition discrepancy in the
 [LandClim I PFT workbook](../../../../data/landclim/raw/landclim_i_plant_functional_types.xlsx)
 occurs in `2700-3200BPmeanLC`, row 106: `LCGRID_ = 912`,
