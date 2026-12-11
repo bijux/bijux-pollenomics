@@ -1070,3 +1070,28 @@ regional REVEALS precision or the nominal PPE assumptions of optimized LOVE.
 Unrounded binary64 output does not establish empirical accuracy or source-data
 quality. The host requires an engine advertising the new capability when the
 unrounded policy is selected, and the saved result contract records the policy.
+
+## Conditioned LOVE draw covariance
+
+For retained analytical LOVE draws, the covariance table describes complete,
+valid, clipped-and-closed draws per ring in squared fraction units. When the
+ordinary rational work budget cannot cover a ring with at least 100 draws, an
+additional bounded exact path represents each binary64 column with an integer
+numerator and a shared power-of-two denominator. It accumulates integer sums
+and products before rounding each sample covariance to binary64. Its work
+budget is 6,000,000 scalar operations per result, in ring order, with at most
+100,000 input cells per ring and 256 bits per aligned operand. The result
+contract records these limits. If a limit is exceeded, the existing conservative
+fallback reports uncertified entries as `numerically_unresolved`; an exact
+nonzero covariance that underflows binary64 is also unresolved. A constant
+column or an independently certified exact zero remains zero. These limits
+bound this calculation, not the statistical uncertainty in the underlying model.
+
+On the synthetic test `test_actual_love_reports_large_conditioned_covariance`
+with seed 42, 31 taxa, 1,000 draws and ten supported rings, the
+actual analytical LOVE workflow and its saved covariance table produced 9,610
+estimated cells. The focused test, including Python and pytest startup, LOVE
+calculation, exact rational reference checks and bundle serialization, took
+4.97 seconds wall time and 210,649,088 bytes peak resident memory on macOS
+27.2.1 arm64, Python 3.11.18 and NumPy 2.4.6. This single measurement is a
+reproducibility reference, not a performance guarantee or ecological validation.

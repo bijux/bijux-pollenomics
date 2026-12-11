@@ -37,6 +37,9 @@ from bijux_pollenomics_lra.provenance.paired_handoff import paired_handoff_diges
 from bijux_pollenomics_lra.reconstruction.composition import (
     COVARIANCE_EXACT_WORK_BUDGET,
     COVARIANCE_EXACT_ZERO_WORK_BUDGET,
+    COVARIANCE_INTEGER_MAX_CELLS,
+    COVARIANCE_INTEGER_MAX_OPERAND_BITS,
+    COVARIANCE_INTEGER_WORK_BUDGET,
     MAX_COVARIANCE_ENTRIES,
 )
 
@@ -258,8 +261,11 @@ def _build_love_result(
                                 "cover_draw_covariance_ddof": 1,
                                 "cover_draw_covariance_exact_work_budget": COVARIANCE_EXACT_WORK_BUDGET,
                                 "cover_draw_covariance_exact_zero_work_budget": COVARIANCE_EXACT_ZERO_WORK_BUDGET,
+                                "cover_draw_covariance_integer_work_budget": COVARIANCE_INTEGER_WORK_BUDGET,
+                                "cover_draw_covariance_integer_max_operand_bits": COVARIANCE_INTEGER_MAX_OPERAND_BITS,
+                                "cover_draw_covariance_integer_max_cells": COVARIANCE_INTEGER_MAX_CELLS,
                                 "cover_draw_covariance_max_entries": MAX_COVARIANCE_ENTRIES,
-                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; the exact work budget is shared in ring order. After exhaustion, constant-column zeros and separately certified zeros remain available; other values are missing. Floating-point zero screening is not bounded by the exact work budget.",
+                                "cover_draw_covariance_scope": "descriptive fraction-squared covariance of complete valid conditioned draws within each supported ring; exact rational and bounded integer work budgets are shared in ring order. When neither exact path applies, constant-column zeros and separately certified zeros remain available; other values are missing. Floating-point zero screening is not bounded by the exact work budget.",
                             }
                             if "cover_draw_covariance" in result.auxiliary
                             else {}

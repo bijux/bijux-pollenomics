@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1090](https://github.com/bijux/bijux-pollenomics/pull/1090) — conditioned LOVE covariance for larger panels
+
+Compute bounded exact covariance for represented conditioned draws in larger LOVE panels, retaining conservative unresolved results when numerical or resource limits prevent certification. The calculation describes supplied draws and does not validate the reconstruction.
+
 ### [#1084](https://github.com/bijux/bijux-pollenomics/pull/1084) — LandClim edition eligibility
 
 Require eligible records from both LandClim editions before producing a paired difference or including a cell in common support, retaining each edition’s unavailability reason. The retained paired numerical results are unchanged.
