@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1124](https://github.com/bijux/bijux-pollenomics/pull/1124) — optimized LOVE deposition support
+
+Validate numerical deposition support for the optimized ring-taxon-preserving profile before optimization, retaining source-compatible replay. This does not establish physical deposition validity.
+
 ### [#1120](https://github.com/bijux/bijux-pollenomics/pull/1120) — LandClim support-change residuals
 
 Preserve represented-input changes through support decomposition and regenerate its governed table. The correction concerns numerical precision, not ecological significance.
