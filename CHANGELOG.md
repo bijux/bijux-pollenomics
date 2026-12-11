@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#996](https://github.com/bijux/bijux-pollenomics/pull/996) — strict Lean warnings
+
+Enforce strict warnings for authored Lean sources and audits in the shared verification gate.
+
 ### [#994](https://github.com/bijux/bijux-pollenomics/pull/994) — Lean checker consumer coverage
 
 Account for declared checkers and observe their required consumer launch attempts.
