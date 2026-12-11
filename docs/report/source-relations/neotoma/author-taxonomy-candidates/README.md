@@ -80,6 +80,26 @@ accounts to Plants of the World Online, Royal Botanic Gardens, Kew, drawing on
 the 2026 IPNI/WCVP names and taxonomic backbone; its displayed licence is
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
+The indexed text of [Erdtman, Berglund and Praglowski's 1961 Scandinavian
+pollen flora, p. 31](https://doi.org/10.1080/00173136109428945), describes
+reference tetrads of both *Ledum palustre* and *Vaccinium myrtillus* as about
+40 µm across. For those particular descriptions it gives apocolpium diameters
+of about 15 and 6 µm and exine thicknesses of about 2 and 1.5 µm, respectively,
+with short, narrow colpi for the former and relatively wide colpi for the
+latter. These approximate reference observations are not universal thresholds:
+tetrad diameter alone does not distinguish the two examples. The authors'
+preface cautions that swelling can make size figures misleading. The indexed
+text, not the cited plates, was inspected here.
+
+The indexed [Park and Song (2010) abstract](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001492861)
+reports a comparative Korean study of 11 *Rhododendron* species and three
+forms using light and electron microscopy. It describes a Tomentosum pollen
+type with rugulate mesocolpial and apocolpial surfaces. The abstract, not its
+full figures or tables, was inspected; this is comparative reference evidence,
+not a determination of Swedish fossil grains. Neither source establishes the
+identification made for these particular native occurrences. No source image
+is copied, and reference access does not grant rights to redistribute images.
+
 The original author lookup at SHA-256
 `3a745f9b7606e5d0b59feaba2683b930c8d3990e4810f8217b69160a29a1b507`
 contains `Ledum palustre` → `Ericaceae`, but no exact `Rhododendron tomentosum`
@@ -90,14 +110,12 @@ account remains 88,004 native NISP = 86,691 author-assigned + 1,311 excluded +
 two unmapped. All 34 screened counts remain unmapped and no LRA sample is
 admitted by this review preparation.
 
-The unsent request `rhododendron-pollen-synonym` in the
-source register asks for
-the native determination and its source-specific pollen concept, lookup/use
+Source clarification is needed for the native determination and its
+source-specific pollen concept, lookup/use
 authority, and a qualified decision on the proposed Ericaceae aggregation.
-The matching review question asks whether that
-botanical synonym supports this native pollen concept on the stated population.
-Its decision is `not_received`; the reviewer is unassigned. An answer for the
-two Abborrtjärnen counts would not automatically approve the other Swedish or
+The botanical synonym alone does not decide whether this native pollen concept
+supports the proposed aggregation; no qualified decision is recorded. An answer
+for the two Abborrtjärnen counts would not automatically approve the other Swedish or
 Norwegian occurrences. A returned scoped decision must precede any change to
 the mapping, denominator or affected prediction.
 

@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1157](https://github.com/bijux/bijux-pollenomics/pull/1157) — Rhododendron pollen reference evidence
+
+Qualify Scandinavian and Korean reference morphology without changing native pollen determinations, mapping or reconstruction inputs.
+
 ### [#1156](https://github.com/bijux/bijux-pollenomics/pull/1156) — REVEALS rounding interval witness
 
 Check exact nearest-even percentage intervals against the retained Bökesjön represented-input and fresh pre-round witnesses. This does not certify floating-point execution or source accuracy.
