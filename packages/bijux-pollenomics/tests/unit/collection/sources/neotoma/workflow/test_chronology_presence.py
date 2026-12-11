@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,94 @@ from bijux_pollenomics.collection.sources.neotoma.site_inventory.source_projecti
 )
 
 from .native_products import collect
+
+
+@pytest.mark.parametrize("chronologies", [None, "missing", "invalid", [None]])
+def test_live_fetch_refuses_unavailable_chronology_population(
+    monkeypatch: pytest.MonkeyPatch, chronologies: object
+) -> None:
+    unit: dict[str, object] = {
+        "collectionunitid": 2,
+        "dataset": {"datasetid": 201, "samples": []},
+    }
+    if chronologies != "missing":
+        unit["chronologies"] = chronologies
+    download = {
+        "site": {"siteid": 1, "dataset": {"datasetid": 201}, "collectionunit": unit}
+    }
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda _: []
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **_: rows
+    )
+    monkeypatch.setattr(collection, "extract_neotoma_dataset_ids", lambda _: [201])
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda _: [download]
+    )
+    with pytest.raises(ValueError, match="chronology population"):
+        collection.fetch_neotoma_pollen_rows((4, 54, 35, 72), {})
+
+
+@pytest.mark.parametrize(
+    "chronologies,expected", [([], 0), ([{"chronology": {"chronologyid": 3}}], 1)]
+)
+def test_live_fetch_accepts_explicit_chronology_populations(
+    monkeypatch: pytest.MonkeyPatch, chronologies: list[object], expected: int
+) -> None:
+    download = {
+        "site": {
+            "siteid": 1,
+            "dataset": {"datasetid": 201},
+            "collectionunit": {
+                "collectionunitid": 2,
+                "dataset": {"datasetid": 201, "samples": []},
+                "chronologies": copy.deepcopy(chronologies),
+            },
+        }
+    }
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda _: []
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **_: rows
+    )
+    monkeypatch.setattr(collection, "extract_neotoma_dataset_ids", lambda _: [201])
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda _: [download]
+    )
+    result = collection.fetch_neotoma_pollen_rows((4, 54, 35, 72), {})
+    assert result[0]["chronology_count"] == expected
+
+
+@pytest.mark.parametrize("unit_chronologies,expected", [(None, 1), ([], 0)])
+def test_live_fetch_keeps_collection_unit_precedence(
+    monkeypatch: pytest.MonkeyPatch, unit_chronologies: object, expected: int
+) -> None:
+    download = {
+        "site": {
+            "siteid": 1,
+            "dataset": {"datasetid": 201},
+            "chronologies": [{"chronology": {"chronologyid": 3}}],
+            "collectionunit": {
+                "collectionunitid": 2,
+                "dataset": {"datasetid": 201, "samples": []},
+                "chronologies": unit_chronologies,
+            },
+        }
+    }
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda _: []
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **_: rows
+    )
+    monkeypatch.setattr(collection, "extract_neotoma_dataset_ids", lambda _: [201])
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda _: [download]
+    )
+    result = collection.fetch_neotoma_pollen_rows((4, 54, 35, 72), {})
+    assert result[0]["chronology_count"] == expected
 
 
 @pytest.mark.parametrize(

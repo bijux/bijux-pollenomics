@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1006](https://github.com/bijux/bijux-pollenomics/pull/1006) — Neotoma live chronology admission
+
+Validate chronology populations before projecting live Neotoma fetches.
+
 ### [#1004](https://github.com/bijux/bijux-pollenomics/pull/1004) — Sweden custody regression tests
 
 Bind historical custody tests to their reviewed sources and retain current-source refusal.
