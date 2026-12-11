@@ -287,6 +287,7 @@ def read_contributions(
     include_sampled_age_depth: bool = False,
     include_exact_shares: bool = False,
     include_panel_composition: bool = False,
+    point_age_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Use the native-window audit on the explicitly selected source parts."""
     if (
@@ -297,6 +298,8 @@ def read_contributions(
         raise ValueError("Select distinct known source sites")
     if include_sampled_age_depth and sites != ("BOKE",):
         raise ValueError("Sampled age/depth account requires the BOKE source only")
+    if point_age_checker is not None and sites != ("BOKE",):
+        raise ValueError("Point age checker requires the BOKE source only")
     protocol_raw = (repository / PROTOCOL).read_bytes()
     if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
         raise ValueError("BOKE/KRAG pilot protocol identity differs")
@@ -317,13 +320,22 @@ def read_contributions(
             raise ValueError("Pilot source identity differs")
         source = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads") / filename
         raw = _pinned_bytes(repository / source, size, digest)
+        decoded = json.loads(raw)
         native = audit_native_window(
-            json.loads(raw),
+            decoded,
             dataset_id=dataset,
             collection_unit_id=unit,
             chronology_id=chronology,
             window=WINDOW,
         )
+        if point_age_checker is not None:
+            from .point_membership import check_bokesjon_points
+
+            check_bokesjon_points(decoded, native, point_age_checker)
+            if _pinned_bytes(repository / source, size, digest) != raw:
+                raise ValueError("Bokesjon source changed during point check")
+            if (repository / PROTOCOL).read_bytes() != protocol_raw:
+                raise ValueError("Bokesjon protocol changed during point check")
         curve = None
         if include_sampled_age_depth:
             from .sampled_age_depth import summarize

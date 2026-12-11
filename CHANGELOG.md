@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#986](https://github.com/bijux/bijux-pollenomics/pull/986) — Bökesjön point-age checks
+
+Check retained Bökesjön point-age dispositions at the source reader when requested.
+
 ### [#985](https://github.com/bijux/bijux-pollenomics/pull/985) — GPM narrow interval mass
 
 Recover peatland dispersal mass lost to cancellation in narrow GPM intervals.

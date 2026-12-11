@@ -1,0 +1,276 @@
+"""Point-age checker is invoked at the retained BÖKE consumer boundary."""
+
+from collections.abc import Callable
+from copy import deepcopy
+from fractions import Fraction
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+from typing import Any, cast
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+    point_membership,
+    sample_weighting,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions import (
+    PROTOCOL,
+    SOURCES,
+    read_contributions,
+)
+
+
+def _checker_double(
+    calls: list[dict[str, object]],
+) -> Callable[..., subprocess.CompletedProcess[bytes]]:
+    def run(
+        args: Any, *, input: bytes, **_kwargs: Any
+    ) -> subprocess.CompletedProcess[bytes]:
+        request = json.loads(input)
+        calls.append(request)
+        point = Fraction(request["numerator"], request["denominator"])
+        accepted = (request["lower"] <= point < request["upper"]) == request["selected"]
+        return subprocess.CompletedProcess(
+            args,
+            0 if accepted else 1,
+            b"accepted\n" if accepted else b"rejected\n",
+            b"",
+        )
+
+    return run
+
+
+def test_retained_source_reader_checks_all_owners_and_preserves_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path.cwd()
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(subprocess, "run", _checker_double(calls))
+    before = read_contributions(root, sites=("BOKE",))
+    checked = read_contributions(
+        root, sites=("BOKE",), point_age_checker=Path("checker")
+    )
+    assert checked == before
+    assert len(calls) == 52
+    assert sum(request["selected"] is True for request in calls) == 3
+    assert all(
+        (request["lower"], request["upper"]) == (2700, 3200) for request in calls
+    )
+
+
+def test_checker_refusal_precedes_product_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda args, **_kwargs: subprocess.CompletedProcess(
+            args, 1, b"rejected\n", b""
+        ),
+    )
+    output = tmp_path / "products"
+    with pytest.raises(ValueError, match="point.*check"):
+        sample_weighting.run(Path.cwd(), output, point_age_checker=Path("checker"))
+    assert not output.exists()
+
+
+def _synthetic_account() -> tuple[dict[str, Any], dict[str, Any]]:
+    samples: list[dict[str, Any]] = [
+        {
+            "sampleid": index,
+            "ages": [
+                {
+                    "chronologyid": 38422,
+                    "agetype": "Calibrated radiocarbon years BP",
+                    "age": 2700 if index <= 3 else 3200,
+                }
+            ],
+        }
+        for index in range(1, 53)
+    ]
+    raw: dict[str, Any] = {
+        "rows": [
+            {
+                "site": {
+                    "dataset": {"datasetid": 54001},
+                    "collectionunit": {
+                        "collectionunitid": 39241,
+                        "dataset": {"datasetid": 54001, "samples": samples},
+                    },
+                }
+            }
+        ]
+    }
+    account = {
+        "window": [2700, 3200],
+        "chronology_id": 38422,
+        "selected_sample_ids": [1, 2, 3],
+        "unassignable_age_sample_ids": [],
+        "age_accounting": [
+            {
+                "sample_id": row["sampleid"],
+                "selected_age_matches": deepcopy(row["ages"]),
+                "disposition": "in_window"
+                if row["sampleid"] <= 3
+                else "outside_window",
+            }
+            for row in samples
+        ],
+    }
+    return raw, account
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "missing",
+        "duplicate",
+        "swapped_owner",
+        "swapped_age",
+        "window",
+        "unknown",
+        "selected",
+    ],
+)
+def test_point_check_refuses_unbound_accounting(
+    monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    raw, account = _synthetic_account()
+    rows = account["age_accounting"]
+    assert isinstance(rows, list)
+    if damage == "missing":
+        rows.pop()
+    elif damage == "duplicate":
+        rows[-1]["sample_id"] = rows[0]["sample_id"]
+    elif damage == "swapped_owner":
+        rows[3]["sample_id"], rows[4]["sample_id"] = (
+            rows[4]["sample_id"],
+            rows[3]["sample_id"],
+        )
+    elif damage == "swapped_age":
+        rows[0]["selected_age_matches"] = rows[-1]["selected_age_matches"]
+    elif damage == "window":
+        account["window"] = [2701, 3200]
+    elif damage == "unknown":
+        rows[0]["disposition"] = "unassignable_selected_age"
+    else:
+        account["selected_sample_ids"] = [2, 3, 4]
+    monkeypatch.setattr(subprocess, "run", _checker_double([]))
+    with pytest.raises(ValueError, match="point check"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+
+
+def test_half_open_boundaries_and_callback_mutation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, account = _synthetic_account()
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(subprocess, "run", _checker_double(calls))
+    point_membership.check_bokesjon_points(raw, account, Path("checker"))
+    assert calls[0]["numerator"] == 2700 and calls[0]["selected"] is True
+    assert calls[-1]["numerator"] == 3200 and calls[-1]["selected"] is False
+    ordinary = _checker_double([])
+
+    def changed(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        account["injected"] = True
+        return ordinary(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", changed)
+    with pytest.raises(ValueError, match="changed"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+
+
+@pytest.mark.parametrize(
+    "response", [(0, b"accepted"), (1, b"accepted\n"), (0, b"rejected\n")]
+)
+def test_checker_protocol_fails_closed(
+    monkeypatch: pytest.MonkeyPatch, response: tuple[int, bytes]
+) -> None:
+    raw, account = _synthetic_account()
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda args, **_kwargs: subprocess.CompletedProcess(
+            args, response[0], response[1], b""
+        ),
+    )
+    with pytest.raises(ValueError, match="point check"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+
+
+@pytest.mark.parametrize("changed", ["source", "protocol", "request"])
+def test_changed_checker_inputs_refuse_before_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+) -> None:
+    original = Path.cwd()
+    root = tmp_path / "repository"
+    source = (
+        Path("data/neotoma/raw/neotoma_pollen_dataset_downloads") / SOURCES["BOKE"][0]
+    )
+    for path in (source, PROTOCOL, sample_weighting.REQUEST):
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original / path, target)
+    victim = (
+        root
+        / {"source": source, "protocol": PROTOCOL, "request": sample_weighting.REQUEST}[
+            changed
+        ]
+    )
+    ordinary = _checker_double([])
+    first = True
+
+    def mutate(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        nonlocal first
+        if first:
+            victim.write_bytes(b"changed")
+            first = False
+        return ordinary(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", mutate)
+    output = root / "artifacts" / "products"
+    output.parent.mkdir()
+    with pytest.raises(ValueError):
+        sample_weighting.run(root, output, point_age_checker=Path("checker"))
+    assert not output.exists()
+
+
+def test_compiled_checker_runs_through_actual_product_consumer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    selected = os.environ.get("BIJUX_LRA_AGE_CHECKER")
+    repository = os.environ.get("BIJUX_BOKESJON_REPOSITORY")
+    if selected is None or repository is None:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            pytest.fail(
+                "Same-job Bokesjon source and compiled point checker are required"
+            )
+        pytest.skip(
+            "Compiled point checker and public source checkout were not selected"
+        )
+    original = cast(Callable[..., subprocess.CompletedProcess[bytes]], subprocess.run)
+    times: list[float] = []
+
+    def measured(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        start = time.monotonic()
+        result = original(args, **kwargs)
+        if isinstance(args, list) and args and args[0] == selected:
+            times.append(time.monotonic() - start)
+        return result
+
+    monkeypatch.setattr(subprocess, "run", measured)
+    result = sample_weighting.run(
+        Path(repository),
+        tmp_path / "checked-products",
+        point_age_checker=Path(selected),
+    )
+    assert len(times) == 52
+    assert result["source_sample_ids"] == [552419, 552422, 552421]
+    assert result["pooled_betula_percent"] == pytest.approx(51.9470573)
+    assert len(result["products"]) == 4
+    with capsys.disabled():
+        print(f"Bokesjon point checker: 52 subprocess calls, {sum(times):.3f} seconds")
