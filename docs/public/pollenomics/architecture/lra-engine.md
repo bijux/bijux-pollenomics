@@ -1145,3 +1145,26 @@ calculation, exact rational reference checks and bundle serialization, took
 4.97 seconds wall time and 210,649,088 bytes peak resident memory on macOS
 27.2.1 arm64, Python 3.11.18 and NumPy 2.4.6. This single measurement is a
 reproducibility reference, not a performance guarantee or ecological validation.
+
+## Supplied fixed-total pollen counts
+
+The direct Python `run_reveals` and `run_love` APIs accept the optional
+`supplied_pollen_contract="fixed-total-counts-v1"` for explicitly supplied
+positional count draws. This opt-in requires `input_ownership="snapshot"` and
+explicit draws in ordinary numeric arrays or supported immutable nested lists;
+labelled draw tables and object-dtype arrays are outside this snapshot profile.
+Every observed count and draw count must be a nonnegative
+integer exactly supported in binary64, the observed total must be positive
+and no larger than 2^53−1, and each draw must preserve that sample's exact
+total. A draw also cannot create a count for a taxon whose observed count is
+zero. REVEALS checks each sample and repeat; LOVE checks every supplied repeat
+and ring, including its shared-local and optimized positional draw forms. The
+scientific manifest records the selected contract. Capturing inputs is sequential,
+not an atomic snapshot against concurrent mutation.
+
+These checks establish that the supplied vectors satisfy count support for the
+declared fixed-total model; they do not establish that the draws actually follow
+a multinomial distribution, are independent, or are scientifically appropriate.
+This opt-in covers explicit arrays in the direct Python workflows, not callback
+samplers, percentage-valued draws, or a host request. Omitted contracts preserve
+the existing supplied-draw behavior for source replay and counterfactuals.

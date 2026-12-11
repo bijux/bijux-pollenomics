@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1129](https://github.com/bijux/bijux-pollenomics/pull/1129) — supplied fixed-total pollen draws
+
+Offer a direct-workflow declaration that validates fixed-total count support for supplied REVEALS and LOVE pollen draws. This does not establish a calibrated sampling law.
+
 ### [#1127](https://github.com/bijux/bijux-pollenomics/pull/1127) — operational LandClim taxon partition
 
 Check operational taxon membership and emitted aggregates against the separately declared source roster, and bind the check into report calculation provenance. This does not establish botanical validity.
