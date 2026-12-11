@@ -24,6 +24,8 @@ PIN = "leanprover/lean4:v4.28.0"
 
 @dataclass(frozen=True)
 class Audit:
+    """Identify a named theorem audit and its output log."""
+
     path: str
     theorem: str
     log: str
@@ -403,6 +405,7 @@ def _receipt_path(build: Path, name: str) -> Path:
 
 
 def invalidate_audit_receipt(build: Path) -> None:
+    """Mark the audit as incomplete before executing it."""
     _receipt_path(build, ".formal-gate-audits.json").write_text(
         '{"status":"running"}', encoding="utf-8"
     )
@@ -430,6 +433,7 @@ def record_build_receipt(formal: Path, build: Path) -> None:
 
 
 def validate_build_receipt(formal: Path, build: Path) -> None:
+    """Require the current proof build to match its verified receipt."""
     receipt = _receipt_path(build, ".formal-gate-build.json")
     try:
         previous = json.loads(receipt.read_text())
@@ -440,6 +444,7 @@ def validate_build_receipt(formal: Path, build: Path) -> None:
 
 
 def validate_audit_receipt(formal: Path, build: Path) -> None:
+    """Require successful audits for the current verified build."""
     validate_build_receipt(formal, build)
     receipt = _receipt_path(build, ".formal-gate-audits.json")
     try:
@@ -663,6 +668,7 @@ def run_consumers(build: Path) -> None:
 
 
 def main() -> None:
+    """Run the requested formal verification stage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "stage", choices=("prepare", "build", "audits", "consumers", "check")
