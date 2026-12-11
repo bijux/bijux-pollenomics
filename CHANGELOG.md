@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1102](https://github.com/bijux/bijux-pollenomics/pull/1102) — setup-node verification action source proposal
+### [#1147](https://github.com/bijux/bijux-pollenomics/pull/1147) — setup-node verification action
 
 Prepare the setup-node 7.2.0 upgrade for the atlas and scientific-reading verification workflows, including the scientific-reading action allowlist.
 
