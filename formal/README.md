@@ -407,3 +407,13 @@ trust the checker executable. The theorem does not authenticate source parsing,
 prove host floating-point error bounds or establish probability, chronology,
 basin validity or ecological interpretation. Marginal extrema for different
 axes need not be jointly attainable.
+
+The `marginal-window-checker` checks a closed rational interval against a
+half-open integer window after an exact common-denominator scaling. Its
+`marginalWindowCheck_sound` theorem binds accepted Boolean overlap dispositions
+to the stated inequalities, assuming a positive denominator, ordered bounds
+and an ordered window. The KRAG chronology 13366 shadow test matches all 96
+pinned source owners to the existing numerical consumer: 12 overlap, 84 lie
+outside, and four have selected point ages in the window. The source bounds,
+calendar and corpus identity remain assumptions; the check does not establish
+a probability, joint age realization, valid age-depth model or source truth.

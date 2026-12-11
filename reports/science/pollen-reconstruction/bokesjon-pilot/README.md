@@ -438,3 +438,10 @@ Retained evidence: [reports/science/pollen-reconstruction/bokesjon-pilot/result.
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
+
+The formal marginal-window shadow check compares the current reader's 96 KRAG
+chronology 13366 owner dispositions with exact common-denominator interval
+inequalities: 12 overlap and 84 fall outside the 2700–3200 BP window. Four
+owners are point-selected by the separate point rule. The check concerns the
+reported bounds and represented input values; it does not establish joint
+membership, an age-depth model or biological interpretation.
