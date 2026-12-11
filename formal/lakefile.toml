@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "weighted-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-regional-correction-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "normalization-checker", "age-window-checker", "marginal-window-checker", "weighted-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-regional-correction-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -15,6 +15,10 @@ root = "Pollenomics.Commands.Data.Count"
 [[lean_exe]]
 name = "normalization-checker"
 root = "Pollenomics.Commands.Methods.REVEALS.Normalization"
+
+[[lean_exe]]
+name = "marginal-window-checker"
+root = "Pollenomics.Commands.Time.MarginalWindow"
 
 [[lean_exe]]
 name = "age-window-checker"

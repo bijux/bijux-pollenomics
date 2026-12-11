@@ -104,6 +104,11 @@ AUDITS = (
         "love-conditioning-idempotence-axioms.txt",
     ),
     Audit(
+        "Tests/Time/MarginalWindowAudit.lean",
+        "Pollenomics.marginalWindowCheck_sound",
+        "marginal-window-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeWindowAudit.lean",
         "Pollenomics.pointCheck_sound",
         "age-window-axioms.txt",
@@ -189,6 +194,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_decimal_residual.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_point_membership_consumer.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_sampled_age_depth.py",
@@ -214,6 +220,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "marginal-window-checker",
+        "Pollenomics.Commands.Time.MarginalWindow",
+        "BIJUX_LRA_MARGINAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_marginal_membership",
+                "test_krag_native_marginal_membership_shadow",
+            ),
+        ),
+    ),
     Checker(
         "age-window-checker",
         "Pollenomics.Commands.Time.AgeWindow",
