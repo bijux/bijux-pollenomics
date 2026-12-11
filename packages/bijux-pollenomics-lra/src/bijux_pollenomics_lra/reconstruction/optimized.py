@@ -45,6 +45,10 @@ from bijux_pollenomics_lra.reconstruction.inputs import (
     _regional_cover_draws,
     _summary_frames,
 )
+from bijux_pollenomics_lra.reconstruction.ring_geometry import (
+    _validate_circular_areas,
+    _validate_source_areas,
+)
 
 
 class OptimizedOutput(TypedDict):
@@ -246,6 +250,12 @@ def LOVEoptim(
     The source draws a PPE vector on each repeat but then uses nominal PPEs in
     both the target and final pollen calculation.  The unused draw is preserved
     for source-compatible random-consumption semantics.
+
+    The ring-taxon-preserving profile requires radii in metres and circular
+    ring and terrestrial areas in square metres. Ring area must match its
+    annulus within 1e-8 relative error, and terrestrial area must lie within
+    the supplied ring area. The DISQOVER source profile retains its historical
+    ratio and warning behavior for source replay.
     """
     try:
         profile = OptimizedLoveProfile(optimized_profile)
@@ -271,9 +281,18 @@ def LOVEoptim(
     )
     if not {"ring", "terrestrial"} <= set(radii.columns):
         raise ValidationError("LOVEoptim requires ring and terrestrial columns")
+    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+        _validate_source_areas(radii)
     ring_area = vector(radii["ring"], "ring", positive=True)
     terrestrial_area = vector(radii["terrestrial"], "terrestrial", nonnegative=True)
-    if np.any(terrestrial_area > ring_area * (1 + 1e-8)):
+    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+        _validate_circular_areas(
+            radii["inner"].to_numpy(dtype=float),
+            radii["outer"].to_numpy(dtype=float),
+            ring_area,
+            terrestrial_area,
+        )
+    elif np.any(terrestrial_area > ring_area * (1 + 1e-8)):
         warnings.warn(
             "Terrestrial area exceeds geometric ring area; the source ratio is "
             "retained rather than clipped",
@@ -281,7 +300,17 @@ def LOVEoptim(
             stacklevel=2,
         )
 
-    terrestrial_fraction = terrestrial_area / ring_area
+    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+        with np.errstate(under="ignore"):
+            terrestrial_fraction = terrestrial_area / ring_area
+    else:
+        terrestrial_fraction = terrestrial_area / ring_area
+    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING and np.any(
+        (terrestrial_area > 0) & (terrestrial_fraction == 0)
+    ):
+        raise ValidationError(
+            "terrestrial fraction cannot retain positive area support"
+        )
     if (
         profile == OptimizedLoveProfile.DISQOVER_SOURCE
         and len(taxa) > 1

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, localcontext
 from typing import Any, NoReturn
 
 import numpy as np
@@ -256,6 +257,130 @@ def _config(
         stochastic=False,
         optimized_profile=optimized_profile,
     )
+
+
+@pytest.mark.parametrize("fraction", [0.0, 0.5, 1.0])
+def test_scientific_optimized_profile_accepts_bounded_terrestrial_area(
+    fraction: float,
+) -> None:
+    result = run_love(
+        *_inputs([1.0, fraction, 0.9, 0.6]),
+        _config(1, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value),
+        regional_cover_draws=np.array([[0.89448, 0.04771, 0.05781]]),
+        replay_candidates=np.array([[0.2, 0.5, 0.3]]),
+    )
+    assert result.auxiliary["terrestrial_fraction"].iloc[1] == pytest.approx(fraction)
+
+
+@pytest.mark.parametrize("problem", ["land", "geometry", "tiny_geometry", "lost_land"])
+def test_scientific_optimized_profile_rejects_inconsistent_area_before_optimization(
+    problem: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    local, regional, params, rings = _inputs([1.0, 0.7, 0.9, 0.6])
+    ring_values = rings["ring"].to_numpy(dtype=float).copy()
+    if problem == "land":
+        rings.loc[0, "terrestrial"] = np.nextafter(ring_values[0], np.inf)
+    elif problem == "geometry":
+        ring_values[0] *= 1.01
+        rings["ring"] = ring_values
+    elif problem == "tiny_geometry":
+        rings.loc[0, ["inner", "outer", "mean"]] = [0.0, 1e-10, 5e-11]
+        rings.loc[0, ["ring", "terrestrial"]] = [1e-9, 0.0]
+    else:
+        rings.loc[0, "terrestrial"] = np.nextafter(0.0, 1.0)
+
+    def unexpected_optimizer(*args: object, **kwargs: object) -> NoReturn:
+        raise AssertionError("Invalid geometry reached the optimizer")
+
+    monkeypatch.setattr(optimized, "optimize_box", unexpected_optimizer)
+    with pytest.raises(
+        ValidationError,
+        match="(terrestrial area|circular annulus|terrestrial fraction)",
+    ):
+        run_love(
+            local,
+            regional,
+            params,
+            rings,
+            _config(
+                1, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+            ),
+        )
+
+
+@pytest.mark.parametrize("relative_offset,accepted", [(5e-9, True), (2e-8, False)])
+def test_scientific_annulus_area_relative_tolerance(
+    relative_offset: float, accepted: bool
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.ring_geometry import (
+        _validate_circular_areas,
+    )
+
+    inner, outer = np.array([1.0]), np.array([2.0])
+    area = np.array([3 * np.pi * (1 + relative_offset)])
+    if accepted:
+        _validate_circular_areas(inner, outer, area, np.array([0.0]))
+    else:
+        with pytest.raises(ValidationError, match="circular annulus"):
+            _validate_circular_areas(inner, outer, area, np.array([0.0]))
+
+
+def test_scientific_annulus_area_handles_thin_and_unrepresentable_rings() -> None:
+    from bijux_pollenomics_lra.reconstruction.ring_geometry import (
+        _validate_circular_areas,
+    )
+
+    inner = np.array([1e8])
+    outer = np.nextafter(inner, np.inf)
+    area = np.pi * (outer - inner) * (outer + inner)
+    _validate_circular_areas(inner, outer, area, np.array([0.0]))
+    with (
+        np.errstate(all="raise"),
+        pytest.raises(ValidationError, match="circular annulus"),
+    ):
+        _validate_circular_areas(
+            np.array([1e200]), np.array([2e200]), np.array([1e300]), np.array([0.0])
+        )
+    with pytest.raises(ValidationError, match="circular annulus"):
+        _validate_circular_areas(
+            np.array([0.0]), np.array([1e-200]), np.array([5e-324]), np.array([0.0])
+        )
+
+
+@pytest.mark.parametrize("kind", ["negative", "positive", "over_ring"])
+def test_scientific_area_validation_preserves_source_precision(kind: str) -> None:
+    local, regional, params, rings = _inputs([1.0, 0.7, 0.9, 0.6])
+    land = rings["terrestrial"].to_numpy(dtype=object)
+    with localcontext() as context:
+        context.prec = 120
+        area = Decimal.from_float(rings["ring"].to_numpy(dtype=float)[0])
+        land[0] = {
+            "negative": Decimal("-1e-400"),
+            "positive": Decimal("1e-400"),
+            "over_ring": area + Decimal("1e-80"),
+        }[kind]
+    rings["terrestrial"] = land
+    with pytest.raises(ValidationError, match="terrestrial area"):
+        run_love(
+            local,
+            regional,
+            params,
+            rings,
+            _config(
+                1, optimized_profile=OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+            ),
+        )
+
+
+def test_source_profile_retains_oversized_terrestrial_ratio() -> None:
+    with pytest.warns(UserWarning, match="Terrestrial area exceeds"):
+        result = run_love(
+            *_inputs([0.0, 1.1, 0.9, 0.6]),
+            _config(2),
+            regional_cover_draws=np.array([[0.89448, 0.04771, 0.05781]]),
+            replay_candidates=np.array([[0.2, 0.5, 0.3]]),
+        )
+    assert result.auxiliary["terrestrial_fraction"].iloc[1] == pytest.approx(1.1)
 
 
 @pytest.mark.parametrize(

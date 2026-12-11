@@ -340,7 +340,10 @@ def test_unseeded_optimized_love_captures_rng_with_deterministic_pollen() -> Non
     from bijux_pollenomics_lra.workflows.local import run_love
 
     local, regional, inputs, rings = load_love_example()
-    rings.loc[rings.index[0], "terrestrial"] = 1.0
+    land = rings["terrestrial"] > 0
+    land.iloc[0] = True
+    rings["ring"] = np.pi * (rings["outer"] ** 2 - rings["inner"] ** 2)
+    rings["terrestrial"] = rings["ring"] * land
     configuration = LoveConfig(
         "optimized",
         "lake",
@@ -354,15 +357,13 @@ def test_unseeded_optimized_love_captures_rng_with_deterministic_pollen() -> Non
         optimizer_max_evaluations=5000,
         optimizer_tolerance=1.0,
     )
-    with pytest.warns(UserWarning, match="Terrestrial"):
-        first = run_love(local, regional, inputs["ppes"], rings, configuration)
+    first = run_love(local, regional, inputs["ppes"], rings, configuration)
     entropy = first.manifest.parameters["effective_rng_entropy"]
     assert first.manifest.seed is None and type(entropy) is int
     assert first.manifest.stochastic is False
-    with pytest.warns(UserWarning, match="Terrestrial"):
-        replay = run_love(
-            local, regional, inputs["ppes"], rings, replace(configuration, seed=entropy)
-        )
+    replay = run_love(
+        local, regional, inputs["ppes"], rings, replace(configuration, seed=entropy)
+    )
     np.testing.assert_array_equal(
         first.cover["mean"].to_numpy(), replay.cover["mean"].to_numpy()
     )

@@ -76,7 +76,15 @@ def run_love(
     _local_site_id: str | None = None,
     _local_sample_id: str | None = None,
 ) -> LoveResult:
-    """Run analytical or optimized Python LOVE for one paired sample."""
+    """Run analytical or optimized Python LOVE for one paired sample.
+
+    Ring-taxon-preserving optimized LOVE requires radii in metres and circular
+    annulus and terrestrial areas in square metres. Annulus areas must agree
+    with the radii within a relative tolerance of 1e-8; terrestrial area must
+    lie between zero and the supplied annulus area. Unrepresentable positive
+    area support is refused. The DISQOVER source profile instead preserves its
+    historical area-ratio and warning behavior for replay.
+    """
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
         "snapshot",
