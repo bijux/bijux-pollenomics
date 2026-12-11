@@ -417,3 +417,13 @@ pinned source owners to the existing numerical consumer: 12 overlap, 84 lie
 outside, and four have selected point ages in the window. The source bounds,
 calendar and corpus identity remain assumptions; the check does not establish
 a probability, joint age realization, valid age-depth model or source truth.
+
+The `se-triangle-checker` checks exact nonnegative ET/ST/OL standard-error
+literals and a hypothetical common absolute ±epsilon. The theorem
+`triangle_envelope_iff` proves the three `deficit ≤ 3ε` conditions equivalent
+to the existence of nonnegative triangle-compatible lengths on a grid with
+one-third the input scale. The retained Swedish consumer supplies exact
+representations and preserves all 650 eligible and refused records. This is
+an arithmetic witness for the stated triangle constraint, not a derivation of
+that constraint from centered vectors, a joint covariance reconstruction, an
+inference of source rounding, or a proof of ecological validity.

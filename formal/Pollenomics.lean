@@ -17,3 +17,5 @@ import Pollenomics.Methods.LOVE.RegionalCorrection
 
 import Pollenomics.Methods.REVEALS.ThreeTaxonNormalization
 import Pollenomics.Methods.REVEALS.PPEBox
+
+import Pollenomics.Statistics.StandardErrorTriangle

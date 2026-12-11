@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.StandardErrorTriangle
+
+#print axioms Pollenomics.triangleEnvelopeCheck_sound

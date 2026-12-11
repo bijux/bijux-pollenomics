@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1143](https://github.com/bijux/bijux-pollenomics/pull/1143) — LandClim standard-error triangle envelope
+
+Prove a conditional exact scaled-length triangle-envelope relation and check the retained Swedish diagnostic with a compiled Lean checker. This does not establish a covariance model or ecological validity.
+
 ### [#1142](https://github.com/bijux/bijux-pollenomics/pull/1142) — repeated LandClim source cell identity
 
 Check the current reader against both pinned native workbook rows sharing a project identifier, preserving distinct physical-cell identities. The producer explanation remains unresolved.
