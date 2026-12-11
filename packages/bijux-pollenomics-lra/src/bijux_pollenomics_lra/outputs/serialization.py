@@ -226,6 +226,15 @@ def _build_love_result(
                 ),
                 "method": result.method,
                 "primary_artifact": "cover_mean.csv",
+                **(
+                    {
+                        "optimized_output_policy": result.manifest.parameters.get(
+                            "optimized_output_policy", "source-compatible-v1"
+                        )
+                    }
+                    if result.method == "optimized"
+                    else {}
+                ),
                 "units": {
                     "cover": "fraction",
                     "pollen_percentages": "percent",

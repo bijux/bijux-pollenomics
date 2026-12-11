@@ -8,6 +8,7 @@ from ..engine.discovery import (
     JOINT_PPE_CAPABILITY,
     SERIES_COORDINATE_SEED_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
+    UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY,
     EngineBinding,
     require_binding_capability,
 )
@@ -20,6 +21,8 @@ def _configuration(
 ) -> tuple[Any, Any, Any]:
     supplied = payload["configuration"]
     operation = payload["operation"]
+    if supplied.get("love", {}).get("optimized_output_policy") == "unrounded-v1":
+        require_binding_capability(binding, UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY)
     if supplied.get("series_seed_profile") == "coordinate-rational-sha256-v1":
         require_binding_capability(binding, SERIES_COORDINATE_SEED_CAPABILITY)
     if "joint_ppe_draws" in supplied:
@@ -73,6 +76,8 @@ def _configuration(
             continue
         for key, value in supplied.get(name, {}).items():
             if key == "local_draw_profile" and value == "source-per-ring-v1":
+                continue
+            if key == "optimized_output_policy" and value == "source-compatible-v1":
                 continue
             if key in values and values[key] != value:
                 raise LRARefusal(
