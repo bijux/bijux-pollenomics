@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1137](https://github.com/bijux/bijux-pollenomics/pull/1137) — joint chronology path evaluation
+
+Evaluate declared propagation paths under shared finite chronology assignments, retaining refusals and scenario identity. The result is conditional and does not establish an observed route.
+
 ### [#1136](https://github.com/bijux/bijux-pollenomics/pull/1136) — pooled owner contribution audit
 
 Check a hypothetical owner-exclusion contrast for the retained BOKE/BUS pooled baseline and preserve the separate KRAG single-anchor fold identity. This is not a held-out validation score.
