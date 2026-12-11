@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) — supplied pollen percentage composition
+### [#1159](https://github.com/bijux/bijux-pollenomics/pull/1159) — supplied pollen percentage composition
 
 Declare and validate snapshot-owned counterfactual percentage-point pollen vectors in direct REVEALS and LOVE workflows.
 
