@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1127](https://github.com/bijux/bijux-pollenomics/pull/1127) — operational LandClim taxon partition
+
+Check operational taxon membership and emitted aggregates against the separately declared source roster, and bind the check into report calculation provenance. This does not establish botanical validity.
+
 ### [#1124](https://github.com/bijux/bijux-pollenomics/pull/1124) — optimized LOVE deposition support
 
 Validate numerical deposition support for the optimized ring-taxon-preserving profile before optimization, retaining source-compatible replay. This does not establish physical deposition validity.
