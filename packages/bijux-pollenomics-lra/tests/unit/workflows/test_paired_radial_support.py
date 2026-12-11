@@ -242,3 +242,25 @@ def test_each_optimized_output_records_its_own_local_regional_partition() -> Non
         },
     ]
     assert len(result.local.cover["mean"]) == 2
+
+
+def test_declared_support_aligns_with_ordered_ring_identity(tmp_path: Path) -> None:
+    pollen, params, rings, config = _inputs()
+    love = replace(config.love, max_ring=2, ring_identity_profile="ordered-ring-id-v1")
+    result = _run(pollen, params, rings, replace(config, love=love))
+    support = result.manifest.parameters["effective_regional_extent"][
+        "declared_radial_support"
+    ]
+    geometry = result.local.auxiliary["ring_geometry"]
+    assert result.local.cover["mean"].index.tolist() == ["ring_1", "ring_2"]
+    assert geometry.index.tolist() == ["ring_1", "ring_2", "ring_3"]
+    assert geometry["inner_m"].tolist() == [
+        ring["inner_m"] for ring in support["rings"]
+    ]
+    assert [p["output_ring_index"] for p in support["per_output_partitions"]] == [1, 2]
+    output = result.write(tmp_path / "paired-ring-support")
+    saved = json.loads((output / "run_manifest.json").read_text())
+    assert (
+        saved["parameters"]["effective_regional_extent"]["declared_radial_support"]
+        == support
+    )
