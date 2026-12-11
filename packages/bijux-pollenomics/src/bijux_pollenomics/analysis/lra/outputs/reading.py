@@ -70,6 +70,7 @@ def read_lra_product(
     normalization_checker: Path | None = None,
     weighted_normalization_checker: Path | None = None,
     decimal_residual_checker: Path | None = None,
+    three_taxon_normalization_checker: Path | None = None,
 ) -> VerifiedLRAProduct:
     """Verify all product bytes and identities without importing the optional engine.
 
@@ -79,7 +80,10 @@ def read_lra_product(
     reusing a calculation. Symlinks and unlisted files are refused. An optional
     normalization witness requires a caller-retained product digest, source
     root and checker; checker identity and execution remain caller trust. The
-    returned product has no additional scientific or proof-verified status.
+    optional three-taxon checker instead derives its input directly from the
+    source and reopened product and also requires the retained digest and source
+    root. The returned product has no additional scientific or proof-verified
+    status.
     """
     directory = directory.absolute()
     try:
@@ -138,15 +142,20 @@ def read_lra_product(
             raise ValueError("Product entries changed during verification")
         if (directory / "manifest.json").read_bytes() != encoded:
             raise ValueError("Manifest changed during verification")
-        if any(
+        two_taxon_requested = any(
             value is not None
             for value in (
                 normalization_certificate,
-                normalization_source_root,
                 normalization_checker,
                 weighted_normalization_checker,
                 decimal_residual_checker,
             )
+        )
+        if two_taxon_requested and three_taxon_normalization_checker is not None:
+            raise ValueError("Choose one normalization checker")
+        if two_taxon_requested or (
+            normalization_source_root is not None
+            and three_taxon_normalization_checker is None
         ):
             if (
                 expected_manifest_sha256 is None
@@ -185,6 +194,24 @@ def read_lra_product(
                 raise ValueError(
                     "Product or normalization witness changed during verification"
                 )
+        if three_taxon_normalization_checker is not None:
+            if expected_manifest_sha256 is None or normalization_source_root is None:
+                raise ValueError(
+                    "Three-taxon checking requires product identity and source"
+                )
+            from .three_taxon_normalization import verify_three_taxon_product
+
+            verify_three_taxon_product(
+                directory,
+                request,
+                normalization_source_root,
+                three_taxon_normalization_checker,
+            )
+            if (
+                _inventory(directory) != inventory
+                or (directory / "manifest.json").read_bytes() != encoded
+            ):
+                raise ValueError("Product changed during three-taxon verification")
         return VerifiedLRAProduct(
             LRAProduct(directory, digest, manifest["scientific_content_sha256"]),
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),

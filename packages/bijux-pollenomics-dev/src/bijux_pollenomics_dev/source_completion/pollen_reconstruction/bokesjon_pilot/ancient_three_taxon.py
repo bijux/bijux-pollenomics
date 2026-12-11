@@ -182,7 +182,12 @@ def compute(
     total = sum(weights, Fraction())
     exact = [100 * weight / total for weight in weights]
     if checker is not None:
-        check_exact_panel(counts, ppe, factors, exact, checker)
+        read_lra_product(
+            product.directory,
+            expected_manifest_sha256=product.manifest_sha256,
+            normalization_source_root=repository,
+            three_taxon_normalization_checker=checker,
+        )
     reported = [float(reconstruction[0][f"{taxon}.mean"]) for taxon in TAXA]
     if any(
         abs(Fraction.from_float(value) - expected)

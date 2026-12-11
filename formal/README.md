@@ -108,6 +108,17 @@ assign a proof-verified product status. The example is a conditional two-taxon
 point-age panel, not full vegetation, scientific acceptance or a grant of
 private-workbook rights.
 
+The optional three-taxon reader check instead derives the three ordered count,
+PPE and deposition inputs directly from the reopened product and revalidated
+native source. It sends their exact represented rational weights and shares to
+the caller's trusted three-taxon checker. It also compares each actual CSV
+decimal with its corresponding exact share in Python, using an absolute
+tolerance of 0.0005 + 0.0000000001, and rechecks source and product after the
+checker returns. The theorem concerns exact rational normalization; it does not
+prove the decimal tolerance, floating-point implementation, source truth,
+deposition physics or scientific applicability. It does not authenticate the
+supplied binary or confer a verified scientific status.
+
 ## Bökesjön point-age membership
 
 The point checker compares a supplied exact rational age with integer window
