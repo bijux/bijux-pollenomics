@@ -1,14 +1,158 @@
 """The formal gate must execute, not merely enumerate, each named audit."""
 
+from dataclasses import replace
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+from xml.etree import ElementTree
 
 import pytest
 
 from bijux_pollenomics_dev.ci.formal import gate
 
 ROOT = Path(__file__).resolve().parents[5]
+
+
+def test_checker_launch_observer_distinguishes_mock_from_real_process() -> None:
+    script = """
+import subprocess, sys
+from unittest.mock import patch
+from bijux_pollenomics_dev.ci.formal.checker_observation import CheckerLaunchObserver
+observer = CheckerLaunchObserver({"example.py::test_real": sys.executable})
+sys.addaudithook(observer.audit)
+observer.start("example.py::test_real")
+with patch("subprocess.run"):
+    subprocess.run([sys.executable, "-c", "pass"])
+try:
+    observer.finish("example.py::test_real")
+except ValueError:
+    pass
+else:
+    raise AssertionError("mock was accepted as an actual launch")
+observer.start("example.py::test_real")
+subprocess.run([sys.executable, "-c", "pass"], check=True)
+observer.finish("example.py::test_real")
+"""
+    subprocess.run([sys.executable, "-c", script], check=True)
+
+
+def test_checker_launch_observer_records_pytest_call_outcomes(tmp_path: Path) -> None:
+    (tmp_path / "test_launch.py").write_text(
+        "import subprocess, sys\n"
+        "from unittest.mock import patch\n"
+        "def test_real():\n"
+        "    subprocess.run([sys.executable, '-c', 'pass'], check=True)\n"
+        "def test_mock():\n"
+        "    with patch('subprocess.run'):\n"
+        "        subprocess.run([sys.executable, '-c', 'pass'])\n"
+        "def test_failure():\n"
+        "    raise RuntimeError('original failure')\n"
+    )
+    script = """
+import sys, pytest
+from bijux_pollenomics_dev.ci.formal.checker_observation import CheckerLaunchObserver
+root = sys.argv[1]
+observer = CheckerLaunchObserver({
+    f"test_launch.py::{name}": sys.executable
+    for name in ("test_real", "test_mock", "test_failure")
+})
+sys.addaudithook(observer.audit)
+code = pytest.main(["--rootdir", root, "-q", "-p", "no:cacheprovider",
+                    f"--junitxml={root}/junit.xml", f"{root}/test_launch.py"],
+                   plugins=[observer])
+assert code == 1
+"""
+    subprocess.run([sys.executable, "-c", script, str(tmp_path)], check=True)
+    cases = {
+        item.attrib["name"]: item
+        for item in ElementTree.parse(tmp_path / "junit.xml").iter("testcase")
+    }
+    assert cases["test_real"].find("failure") is None
+    mock_failure = cases["test_mock"].find("failure")
+    assert mock_failure is not None
+    assert "Required checker was not launched" in (mock_failure.text or "")
+    original_failure = cases["test_failure"].find("failure")
+    assert original_failure is not None
+    assert "original failure" in (original_failure.text or "")
+
+
+def test_checker_launch_observer_refuses_unvisited_test(tmp_path: Path) -> None:
+    (tmp_path / "test_unrelated.py").write_text("def test_unrelated():\n    pass\n")
+    script = """
+import sys, pytest
+from bijux_pollenomics_dev.ci.formal.checker_observation import CheckerLaunchObserver
+root = sys.argv[1]
+observer = CheckerLaunchObserver({"missing.py::test_required": sys.executable})
+sys.addaudithook(observer.audit)
+code = pytest.main(["--rootdir", root, "-q", "-p", "no:cacheprovider",
+                    f"{root}/test_unrelated.py"], plugins=[observer])
+assert code == 1
+"""
+    subprocess.run([sys.executable, "-c", script, str(tmp_path)], check=True)
+
+
+def test_checker_ownership_covers_lake_and_selected_consumers(tmp_path: Path) -> None:
+    gate.validate_checker_ownership(ROOT, gate.CHECKERS, gate.CONSUMER_ARGS)
+    with pytest.raises(ValueError, match="checker"):
+        gate.validate_checker_ownership(ROOT, gate.CHECKERS[:-1], gate.CONSUMER_ARGS)
+    with pytest.raises(ValueError, match="checker"):
+        gate.validate_checker_ownership(
+            ROOT, (*gate.CHECKERS, gate.CHECKERS[0]), gate.CONSUMER_ARGS
+        )
+    with pytest.raises(ValueError, match="checker"):
+        gate.validate_checker_ownership(
+            ROOT,
+            (
+                replace(gate.CHECKERS[0], binary=gate.CHECKERS[1].binary),
+                replace(gate.CHECKERS[1], binary=gate.CHECKERS[0].binary),
+                *gate.CHECKERS[2:],
+            ),
+            gate.CONSUMER_ARGS,
+        )
+    with pytest.raises(ValueError, match="consumer"):
+        gate.validate_checker_ownership(
+            ROOT,
+            (
+                replace(gate.CHECKERS[0], tests=(("missing.module", "missing"),)),
+                *gate.CHECKERS[1:],
+            ),
+            gate.CONSUMER_ARGS,
+        )
+    with pytest.raises(ValueError, match="consumer"):
+        gate.validate_checker_ownership(ROOT, gate.CHECKERS, ())
+    three_taxon = next(
+        item
+        for item in gate.CHECKERS
+        if item.binary == "three-taxon-normalization-checker"
+    )
+    mock_test = (three_taxon.tests[0][0], "test_checker_receives_exact_shares")
+    wrong = tuple(
+        replace(item, tests=(mock_test, *item.tests[1:]))
+        if item == three_taxon
+        else item
+        for item in gate.CHECKERS
+    )
+    with pytest.raises(ValueError, match="consumer"):
+        gate.validate_checker_ownership(ROOT, wrong, gate.CONSUMER_ARGS)
+    with pytest.raises(ValueError, match="consumer"):
+        gate.validate_checker_ownership(
+            ROOT,
+            (
+                replace(gate.CHECKERS[0], env="BIJUX_LRA_UNKNOWN_CHECKER"),
+                *gate.CHECKERS[1:],
+            ),
+            gate.CONSUMER_ARGS,
+        )
+    formal = tmp_path / "formal"
+    formal.mkdir()
+    lake = (ROOT / "formal/lakefile.toml").read_text()
+    (formal / "lakefile.toml").write_text(
+        lake
+        + '\n[[lean_exe]]\nname = "orphan-checker"\nroot = "Pollenomics.Commands.Orphan"\n'
+    )
+    with pytest.raises(ValueError, match="checker"):
+        gate.validate_checker_ownership(tmp_path, gate.CHECKERS, gate.CONSUMER_ARGS)
 
 
 def test_audit_registry_covers_every_authored_audit() -> None:
