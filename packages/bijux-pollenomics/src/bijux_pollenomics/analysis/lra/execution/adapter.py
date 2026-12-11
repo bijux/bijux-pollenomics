@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..engine.discovery import EngineBinding
+from ..engine.discovery import (
+    SERIES_COORDINATE_SEED_CAPABILITY,
+    EngineBinding,
+    require_binding_capability,
+)
 from ..engine.errors import LRARefusal
 from ..inputs.validation import ValidatedRequest
 
@@ -14,6 +18,8 @@ def _configuration(
 ) -> tuple[Any, Any, Any]:
     supplied = payload["configuration"]
     operation = payload["operation"]
+    if supplied.get("series_seed_profile") == "coordinate-rational-sha256-v1":
+        require_binding_capability(binding, SERIES_COORDINATE_SEED_CAPABILITY)
     if "seed" not in supplied:
         raise LRARefusal(
             "missing_random_seed",
@@ -182,6 +188,19 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
             if payload["operation"] == "series"
             else binding.api.run_lra
         )
+        series_profile = payload["configuration"].get("series_seed_profile")
+        if (
+            payload["operation"] == "series"
+            and series_profile == "coordinate-rational-sha256-v1"
+        ):
+            return operation(
+                tables["local"],
+                tables["regional"],
+                parameters,
+                rings,
+                paired,
+                series_seed_profile=series_profile,
+            )
         return operation(tables["local"], tables["regional"], parameters, rings, paired)
     except binding.api.LRAError as exc:
         raise LRARefusal(
