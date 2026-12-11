@@ -6,6 +6,7 @@ from typing import Any
 
 from ..engine.discovery import (
     JOINT_PPE_CAPABILITY,
+    PAIRED_POLLEN_CAPABILITY,
     RADIAL_SUPPORT_CAPABILITY,
     RING_IDENTITY_CAPABILITY,
     SERIES_COORDINATE_SEED_CAPABILITY,
@@ -43,6 +44,28 @@ def _configuration(
                 "Joint PPE draws require a paired LRA request",
             )
         require_binding_capability(binding, JOINT_PPE_CAPABILITY)
+    pollen_keys = {
+        "regional_pollen_draws",
+        "regional_pollen_contract",
+        "local_pollen_draws",
+        "local_pollen_contract",
+    }
+    if pollen_keys.intersection(supplied):
+        if operation != "lra":
+            raise LRARefusal(
+                "unsupported_paired_pollen_operation",
+                "Declared pollen draws require a paired LRA request",
+            )
+        if any(
+            (f"{stage}_pollen_draws" in supplied)
+            != (f"{stage}_pollen_contract" in supplied)
+            for stage in ("regional", "local")
+        ):
+            raise LRARefusal(
+                "invalid_paired_pollen_declaration",
+                "Each supplied pollen draw tensor requires its own contract",
+            )
+        require_binding_capability(binding, PAIRED_POLLEN_CAPABILITY)
     if supplied.get("love", {}).get("local_draw_profile") == "shared-local-repeat-v1":
         require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     if "seed" not in supplied:
@@ -227,6 +250,19 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
             else binding.api.run_lra
         )
         extra: dict[str, Any] = {}
+        if any(
+            key in payload["configuration"]
+            for key in ("regional_pollen_draws", "local_pollen_draws")
+        ):
+            extra["input_ownership"] = "snapshot"
+            for key in (
+                "regional_pollen_draws",
+                "regional_pollen_contract",
+                "local_pollen_draws",
+                "local_pollen_contract",
+            ):
+                if key in payload["configuration"]:
+                    extra[key] = payload["configuration"][key]
         if "radial_support_contract" in payload["configuration"]:
             extra["input_ownership"] = "snapshot"
         series_profile = payload["configuration"].get("series_seed_profile")

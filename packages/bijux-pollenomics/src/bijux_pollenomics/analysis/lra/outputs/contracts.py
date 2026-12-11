@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -69,6 +70,16 @@ def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
         "excluded_record_count": len(payload["exclusions"]),
         "units": {
             **regional_units,
+            **{
+                f"{stage}_pollen_draws": (
+                    "percentage points"
+                    if payload["configuration"][f"{stage}_pollen_contract"]
+                    == "percentage-composition-v1"
+                    else "count"
+                )
+                for stage in ("regional", "local")
+                if f"{stage}_pollen_draws" in payload.get("configuration", {})
+            },
             "local_cover": "fraction",
             "distance": "metre",
             "age_support": (
@@ -408,6 +419,77 @@ def _declared_radial_support(root: Path, payload: dict[str, Any]) -> None:
         raise ValueError("Saved radial support differs from request")
 
 
+def _declared_paired_pollen(root: Path, payload: dict[str, Any]) -> None:
+    """Bind saved stage declarations and draw identities to the host request."""
+    configuration = payload["configuration"]
+    if not any(
+        f"{stage}_pollen_draws" in configuration for stage in ("regional", "local")
+    ):
+        return
+    parent = _json(root / "run_manifest.json")
+    parent_identity = {
+        key: value for key, value in parent.items() if key != "generated_at_utc"
+    }
+    if not _equal_json_values(
+        parent_identity, _json(root.parent / "scientific_manifest.json")
+    ):
+        raise ValueError("Saved paired pollen parent differs from product identity")
+    parameters = parent["parameters"]
+    if parameters.get("input_ownership") != "snapshot":
+        raise ValueError("Saved paired pollen custody differs from request")
+    for stage, directory, child_key in (
+        ("regional", "regional_reveals", "pollen_draws"),
+        ("local", "local_love", "local_count_draws"),
+    ):
+        draws_key, contract_key = f"{stage}_pollen_draws", f"{stage}_pollen_contract"
+        child = _json(root / directory / "run_manifest.json")
+        child_identity = {
+            key: value for key, value in child.items() if key != "generated_at_utc"
+        }
+        child_hash = hashlib.sha256(
+            json.dumps(
+                child_identity,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        if (
+            child["parameters"].get("input_ownership") != "parent-snapshot"
+            or parameters.get(f"{stage}_child_manifest_sha256") != child_hash
+        ):
+            raise ValueError("Saved paired pollen child custody differs from request")
+        if draws_key not in configuration:
+            if (
+                contract_key in configuration
+                or contract_key in parameters
+                or draws_key in parent["inputs"]
+                or "supplied_pollen_contract" in child["parameters"]
+                or child_key in child["inputs"]
+            ):
+                raise ValueError("Saved paired pollen stage differs from request")
+            continue
+        encoded = json.dumps(
+            configuration[draws_key],
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+        expected = hashlib.sha256(encoded).hexdigest()
+        if (
+            parameters.get(contract_key) != configuration[contract_key]
+            or parent["inputs"].get(draws_key) != expected
+            or child["parameters"].get("supplied_pollen_contract")
+            != configuration[contract_key]
+            or child["inputs"].get(child_key) != expected
+        ):
+            raise ValueError(
+                "Saved paired pollen declaration or draw identity differs from request"
+            )
+
+
 def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
     """Check primary table axes/types while preserving source-declared missingness.
 
@@ -425,6 +507,7 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
         stages = [(numerical, "love", [])]
     elif operation == "lra":
         _declared_radial_support(numerical, payload)
+        _declared_paired_pollen(numerical, payload)
         coordinates = [
             sample["coordinate"] for sample in payload["regional"]["samples"]
         ]

@@ -1180,8 +1180,8 @@ not an atomic snapshot against concurrent mutation.
 These checks establish that the supplied vectors satisfy count support for the
 declared fixed-total model; they do not establish that the draws actually follow
 a multinomial distribution, are independent, or are scientifically appropriate.
-The fixed-total opt-in covers explicit arrays in the direct Python workflows, not callback
-samplers, percentage-valued draws, or a host request. Omitted contracts preserve
+The fixed-total opt-in covers explicit arrays, not callback samplers or
+percentage-valued draws. Omitted contracts preserve
 the existing supplied-draw behavior for source replay and counterfactuals.
 
 For explicit counterfactual pollen compositions, direct `run_reveals` and
@@ -1195,8 +1195,24 @@ sample; it asserts a representation, not a multinomial or empirical sampling
 law. Admission does not rescale the supplied values; the existing REVEALS and
 LOVE equations subsequently use relative weights as usual. The manifest records
 the declaration. Snapshot capture is sequential, not atomic against concurrent
-mutation. Callback samplers, paired/host request propagation and an explicit
-historical replay declaration remain outside this profile.
+mutation. Callback samplers and an explicit historical replay declaration
+remain outside this profile.
+
+Coupled `run_lra` can additionally take `regional_pollen_draws` and
+`local_pollen_draws`, each with its own `regional_pollen_contract` or
+`local_pollen_contract` set to one of the fixed-count or percentage profiles.
+Each supplied stage requires a declaration and snapshot ownership. The parent
+captures both arrays before either stage and records their identities; the
+regional stage still passes its own REVEALS cover realizations into LOVE.
+The exploratory host's `lra` request accepts the same four configuration
+fields, requires an engine advertising the paired capability, and records the
+declared draw units. Product publication and reopening compare the request's
+draw identity with parent and child manifests. This correspondence check does
+not prove that a deliberately falsifying engine used those values internally.
+The host does not expose these fields for series, standalone REVEALS or LOVE;
+callback samplers and an explicit historical-replay declaration remain outside
+this paired profile. These contracts assert admissible representations, not
+the sampling law, ecological validity or scientific acceptance of a run.
 
 The finite conditioned-variance witness checks a supplied complete-case draw
 axis through its exact centered sum of squares and sample denominator. A

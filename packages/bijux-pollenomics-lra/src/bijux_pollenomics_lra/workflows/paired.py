@@ -36,6 +36,7 @@ from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_
 from bijux_pollenomics_lra.workflows.radial_support import analyze_radial_support
 from bijux_pollenomics_lra.workflows.regional import run_reveals
 from bijux_pollenomics_lra.workflows.reveals_input_capture import (
+    _copy_value,
     _frame,
     reject_capture_metadata,
 )
@@ -63,12 +64,18 @@ def run_lra(
     replay_candidates: object | None = None,
     input_ownership: str = "borrowed",
     joint_ppe_draws: pd.DataFrame | None = None,
+    regional_pollen_draws: object | None = None,
+    regional_pollen_contract: str | None = None,
+    local_pollen_draws: object | None = None,
+    local_pollen_contract: str | None = None,
 ) -> LRAResult:
     """Run the complete regional REVEALS then local LOVE workflow.
 
     An optional radial support contract compares scalar interval bounds before
     either stage; its caller declarations do not establish geographic overlap.
     The contract applies only to coupled optimized LOVE.
+    Each supplied pollen draw tensor requires its own representation contract,
+    coupled regional draws and snapshot ownership. Capture is sequential.
     """
     if type(input_ownership) is not str or input_ownership not in {
         "borrowed",
@@ -77,6 +84,28 @@ def run_lra(
         raise ValidationError("Unknown LRA input ownership")
     if config.radial_support_contract is not None and input_ownership != "snapshot":
         raise ValidationError("Declared radial support requires snapshot ownership")
+    if (regional_pollen_draws is None) != (regional_pollen_contract is None) or (
+        (local_pollen_draws is None) != (local_pollen_contract is None)
+    ):
+        raise ValidationError(
+            "Paired pollen draws require a declaration for each supplied stage"
+        )
+    if (
+        regional_pollen_draws is not None or local_pollen_draws is not None
+    ) and input_ownership != "snapshot":
+        raise ValidationError(
+            "Paired pollen draw declarations require snapshot ownership"
+        )
+    if (
+        regional_pollen_draws is not None or local_pollen_draws is not None
+    ) and not config.couple_regional_draws:
+        raise ValidationError(
+            "Paired pollen draw declarations require coupled regional draws"
+        )
+    if regional_pollen_draws is not None or local_pollen_draws is not None:
+        reject_capture_metadata((), (regional_pollen_draws, local_pollen_draws))
+        regional_pollen_draws = _copy_value(regional_pollen_draws)
+        local_pollen_draws = _copy_value(local_pollen_draws)
     if input_ownership == "snapshot":
         local_pollen, regional_pollen, params, rings, config, replay_candidates = (
             capture_paired_inputs(
@@ -148,21 +177,23 @@ def run_lra(
         if config.couple_regional_draws and not reveals_config.retain_samples
         else reveals_config
     )
-    regional_result = (
-        run_reveals(
-            regional_pollen,
-            params,
-            internal_reveals_config,
-            _defer_content_identity=True,
+    regional_kwargs: dict[str, Any] = (
+        {"ppe_draws": joint_values[np.newaxis, :, :]}
+        if joint_values is not None
+        else {}
+    )
+    if regional_pollen_draws is not None:
+        regional_kwargs.update(
+            pollen_draws=regional_pollen_draws,
+            supplied_pollen_contract=regional_pollen_contract,
+            input_ownership="snapshot",
         )
-        if joint_values is None
-        else run_reveals(
-            regional_pollen,
-            params,
-            internal_reveals_config,
-            ppe_draws=joint_values[np.newaxis, :, :],
-            _defer_content_identity=True,
-        )
+    regional_result = run_reveals(
+        regional_pollen,
+        params,
+        internal_reveals_config,
+        _defer_content_identity=True,
+        **regional_kwargs,
     )
     if input_ownership == "snapshot":
         regional_result.manifest = replace(
@@ -195,6 +226,12 @@ def run_lra(
     joint_kwargs: dict[str, Any] = (
         {"local_ppe_draws": joint_values} if joint_values is not None else {}
     )
+    if local_pollen_draws is not None:
+        joint_kwargs.update(
+            local_count_draws=local_pollen_draws,
+            supplied_pollen_contract=local_pollen_contract,
+            input_ownership="snapshot",
+        )
     local_result = run_love(
         local_pollen,
         regional_pollen,
@@ -263,6 +300,16 @@ def run_lra(
                     else {}
                 ),
                 **(
+                    {"regional_pollen_contract": regional_pollen_contract}
+                    if regional_pollen_draws is not None
+                    else {}
+                ),
+                **(
+                    {"local_pollen_contract": local_pollen_contract}
+                    if local_pollen_draws is not None
+                    else {}
+                ),
+                **(
                     {"input_ownership": "snapshot"}
                     if input_ownership == "snapshot"
                     else {}
@@ -283,6 +330,16 @@ def run_lra(
                 **(
                     {"joint_ppe_draws": joint_values}
                     if joint_values is not None
+                    else {}
+                ),
+                **(
+                    {"regional_pollen_draws": regional_pollen_draws}
+                    if regional_pollen_draws is not None
+                    else {}
+                ),
+                **(
+                    {"local_pollen_draws": local_pollen_draws}
+                    if local_pollen_draws is not None
                     else {}
                 ),
                 **(

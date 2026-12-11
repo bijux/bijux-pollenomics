@@ -19,6 +19,9 @@ def _object(
 IDENTITY = {"type": "string", "minLength": 1, "pattern": r"^\S(?:.*\S)?$"}
 NUMBER = {"type": "number"}
 NONNEGATIVE = {"type": "number", "minimum": 0}
+POLLEN_VECTOR = {"type": "array", "minItems": 1, "items": NONNEGATIVE}
+POLLEN_DRAW_ROWS = {"type": "array", "minItems": 1, "items": POLLEN_VECTOR}
+POLLEN_DRAW_TENSOR = {"type": "array", "minItems": 1, "items": POLLEN_DRAW_ROWS}
 DIGEST = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
 INTERVAL = {"type": "array", "items": NUMBER, "minItems": 2, "maxItems": 2}
 SAMPLE = _object(
@@ -168,6 +171,16 @@ REQUEST_SCHEMA = {
                         "type": "array",
                         "minItems": 1,
                         "items": {"type": "array", "minItems": 1, "items": NUMBER},
+                    },
+                    "regional_pollen_draws": POLLEN_DRAW_TENSOR,
+                    "regional_pollen_contract": {
+                        "enum": ["fixed-total-counts-v1", "percentage-composition-v1"]
+                    },
+                    "local_pollen_draws": {
+                        "oneOf": [POLLEN_DRAW_ROWS, POLLEN_DRAW_TENSOR]
+                    },
+                    "local_pollen_contract": {
+                        "enum": ["fixed-total-counts-v1", "percentage-composition-v1"]
                     },
                 },
                 (),
