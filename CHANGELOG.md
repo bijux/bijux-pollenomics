@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1145](https://github.com/bijux/bijux-pollenomics/issues/1145) — Garryidae source concept comparison
+
+Distinguish the published 2007 and 2015 Garryidae concepts while preserving the captured Neotoma status and unresolved provider interpretation.
+
 ### [#1152](https://github.com/bijux/bijux-pollenomics/pull/1152) — shared dependency baselines
 
 Adopt the accepted shared action and Redocly baselines and update repository-owned uv verification workflows, addressing the proposals [#1099](https://github.com/bijux/bijux-pollenomics/pull/1099), [#1100](https://github.com/bijux/bijux-pollenomics/pull/1100), [#1101](https://github.com/bijux/bijux-pollenomics/pull/1101) and [#1103](https://github.com/bijux/bijux-pollenomics/pull/1103). The setup-node proposal [#1102](https://github.com/bijux/bijux-pollenomics/pull/1102) was handled separately in [#1147](https://github.com/bijux/bijux-pollenomics/pull/1147).
