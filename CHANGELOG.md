@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#994](https://github.com/bijux/bijux-pollenomics/pull/994) — Lean checker consumer coverage
+
+Account for declared checkers and observe their required consumer launch attempts.
+
 ### [#992](https://github.com/bijux/bijux-pollenomics/pull/992) — shared Lean verification gate
 
 Run the pinned Lean build, audits and checker consumers through one local and hosted owner.
