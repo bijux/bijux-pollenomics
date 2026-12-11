@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..engine.discovery import (
+    JOINT_PPE_CAPABILITY,
     SERIES_COORDINATE_SEED_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
     EngineBinding,
@@ -21,6 +22,13 @@ def _configuration(
     operation = payload["operation"]
     if supplied.get("series_seed_profile") == "coordinate-rational-sha256-v1":
         require_binding_capability(binding, SERIES_COORDINATE_SEED_CAPABILITY)
+    if "joint_ppe_draws" in supplied:
+        if operation != "lra":
+            raise LRARefusal(
+                "unsupported_joint_ppe_operation",
+                "Joint PPE draws require a paired LRA request",
+            )
+        require_binding_capability(binding, JOINT_PPE_CAPABILITY)
     if supplied.get("love", {}).get("local_draw_profile") == "shared-local-repeat-v1":
         require_binding_capability(binding, SHARED_LOCAL_DRAW_CAPABILITY)
     if "seed" not in supplied:
@@ -205,6 +213,22 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
                 rings,
                 paired,
                 series_seed_profile=series_profile,
+            )
+        if "joint_ppe_draws" in payload["configuration"]:
+            rows = payload["configuration"]["joint_ppe_draws"]
+            if any(len(row) != len(payload["taxa"]) for row in rows):
+                raise LRARefusal(
+                    "invalid_joint_ppe_shape",
+                    "Joint PPE rows must match the taxon count",
+                )
+            joint = pd.DataFrame(rows, columns=payload["taxa"])
+            return operation(
+                tables["local"],
+                tables["regional"],
+                parameters,
+                rings,
+                paired,
+                joint_ppe_draws=joint,
             )
         return operation(tables["local"], tables["regional"], parameters, rings, paired)
     except binding.api.LRAError as exc:

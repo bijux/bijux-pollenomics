@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    SHARED_LOCAL_DRAW_PROFILE,
     LoveMethod,
     LRAConfig,
     RevealsDrawPrecision,
@@ -16,11 +18,21 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.results import (
     LRAResult,
 )
+from bijux_pollenomics_lra.models.validation import (
+    _float_array,
+    _refuse_inexact_integer_counts,
+    _taxon_labels,
+    _validate_draw_taxa,
+)
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
 from bijux_pollenomics_lra.workflows.local import love_compatibility_mode, run_love
 from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
 from bijux_pollenomics_lra.workflows.regional import run_reveals
+from bijux_pollenomics_lra.workflows.reveals_input_capture import (
+    _frame,
+    reject_capture_metadata,
+)
 
 
 def _seed_from_sequence(sequence: np.random.SeedSequence) -> int:
@@ -44,6 +56,7 @@ def run_lra(
     *,
     replay_candidates: object | None = None,
     input_ownership: str = "borrowed",
+    joint_ppe_draws: pd.DataFrame | None = None,
 ) -> LRAResult:
     """Run the complete regional REVEALS then local LOVE workflow."""
     if type(input_ownership) is not str or input_ownership not in {
@@ -59,6 +72,42 @@ def run_lra(
         )
     reveals_config = config.reveals
     love_config = config.love
+    joint_values = None
+    if joint_ppe_draws is not None:
+        if (
+            not config.couple_regional_draws
+            or love_config.method != LoveMethod.ANALYTICAL.value
+            or love_config.local_draw_profile != SHARED_LOCAL_DRAW_PROFILE
+            or reveals_config.iterations != love_config.repeats
+            or len(regional_pollen) != 1
+        ):
+            raise ValidationError(
+                "Joint PPE requires coupled analytical LOVE with shared local draws, "
+                "one regional sample and equal iteration and repeat counts"
+            )
+        reject_capture_metadata((joint_ppe_draws,), ())
+        captured_draws = _frame(joint_ppe_draws)
+        regional_taxa = _taxon_labels(regional_pollen.columns[1:])
+        local_taxa = _taxon_labels(local_pollen.columns[1:])
+        if regional_taxa != local_taxa:
+            raise ValidationError("Joint PPE taxa must match regional and local order")
+        _validate_draw_taxa(captured_draws, regional_taxa, "Joint PPE")
+        try:
+            _refuse_inexact_integer_counts(
+                captured_draws.to_numpy(dtype=object).flat, "joint_ppe_draws"
+            )
+        except ValidationError as exc:
+            raise ValidationError(
+                "joint_ppe_draws integer PPE value cannot be represented exactly"
+            ) from exc
+        joint_values = _float_array(captured_draws, "joint_ppe_draws").copy()
+        if joint_values.shape != (
+            reveals_config.iterations,
+            len(captured_draws.columns),
+        ):
+            raise ValidationError("Joint PPE draws must have shape (iterations, taxa)")
+        if not np.isfinite(joint_values).all() or np.any(joint_values <= 0):
+            raise ValidationError("Joint PPE values must be finite and positive")
     if config.seed is not None:
         regional_sequence, local_sequence = np.random.SeedSequence(config.seed).spawn(2)
         reveals_config = replace(
@@ -75,7 +124,16 @@ def run_lra(
         if config.couple_regional_draws and not reveals_config.retain_samples
         else reveals_config
     )
-    regional_result = run_reveals(regional_pollen, params, internal_reveals_config)
+    regional_result = (
+        run_reveals(regional_pollen, params, internal_reveals_config)
+        if joint_values is None
+        else run_reveals(
+            regional_pollen,
+            params,
+            internal_reveals_config,
+            ppe_draws=joint_values[np.newaxis, :, :],
+        )
+    )
     if input_ownership == "snapshot":
         regional_result.manifest = replace(
             regional_result.manifest,
@@ -104,6 +162,9 @@ def run_lra(
                 "Unrounded regional cover loses positive support in fraction conversion"
             )
 
+    joint_kwargs: dict[str, Any] = (
+        {"local_ppe_draws": joint_values} if joint_values is not None else {}
+    )
     local_result = run_love(
         local_pollen,
         regional_pollen,
@@ -112,6 +173,7 @@ def run_lra(
         love_config,
         replay_candidates=replay_candidates,
         regional_cover_draws=regional_draws,
+        **joint_kwargs,
     )
     extent = {
         "reveals_cutoff_m": reveals_config.region_cutoff_m,
@@ -158,6 +220,11 @@ def run_lra(
                 "stage_order": ["REVEALS", f"LOVE-{love_config.method}"],
                 "regional_draw_handoff": config.couple_regional_draws,
                 **(
+                    {"joint_ppe_profile": "caller-shared-repeat-v1"}
+                    if joint_values is not None
+                    else {}
+                ),
+                **(
                     {"input_ownership": "snapshot"}
                     if input_ownership == "snapshot"
                     else {}
@@ -175,6 +242,11 @@ def run_lra(
                 "regional_pollen": regional_pollen,
                 "params": params,
                 "rings": rings,
+                **(
+                    {"joint_ppe_draws": joint_values}
+                    if joint_values is not None
+                    else {}
+                ),
                 **(
                     {"replay_candidates": replay_candidates}
                     if input_ownership == "snapshot" and replay_candidates is not None

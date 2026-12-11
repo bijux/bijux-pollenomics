@@ -143,6 +143,11 @@ REQUEST_SCHEMA = {
                     "series_seed_profile": {
                         "enum": ["position-v1", "coordinate-rational-sha256-v1"]
                     },
+                    "joint_ppe_draws": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {"type": "array", "minItems": 1, "items": NUMBER},
+                    },
                 },
                 (),
             ),
