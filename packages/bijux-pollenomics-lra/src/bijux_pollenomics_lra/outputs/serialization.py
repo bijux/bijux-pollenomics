@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+from dataclasses import replace
 import json
 from pathlib import Path
 import re
@@ -17,6 +19,8 @@ from bijux_pollenomics_lra.models.results import (
     RevealsResult,
 )
 from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
+from bijux_pollenomics_lra.provenance.identity import sha256_object
+from bijux_pollenomics_lra.provenance.paired_handoff import paired_handoff_digests
 from bijux_pollenomics_lra.reconstruction.composition import (
     COVARIANCE_EXACT_WORK_BUDGET,
     COVARIANCE_EXACT_ZERO_WORK_BUDGET,
@@ -213,8 +217,89 @@ def write_love_result(result: LoveResult, directory: str | Path) -> Path:
     return destination
 
 
+def _snapshot_paired_result(result: LRAResult) -> LRAResult:
+    """Bind retained handoff to copied manifests and copied written samples.
+
+    This checks retained regional draws, not mutable result tables or source
+    authentication. Unretained handoffs cannot be rechecked at write time.
+    """
+    parent = deepcopy(result.manifest)
+    regional_manifest = deepcopy(result.regional.manifest)
+    local_manifest = deepcopy(result.local.manifest)
+    parameters = parent.parameters
+    handoff = parameters.get("regional_draw_handoff")
+    if handoff is None:
+        if any(
+            key in parameters
+            for key in ("regional_child_manifest_sha256", "local_child_manifest_sha256")
+        ):
+            raise ValueError("Paired regional handoff declaration is missing")
+        return result
+    if type(handoff) is not bool:
+        raise ValueError("Paired regional handoff declaration is invalid")
+    if handoff is not None:
+        for name, manifest in (
+            ("regional", regional_manifest),
+            ("local", local_manifest),
+        ):
+            expected = parameters.get(f"{name}_child_manifest_sha256")
+            if expected != sha256_object(manifest.scientific_identity()):
+                raise ValueError(f"Paired {name} child manifest differs")
+    if (
+        parameters.get("couple_regional_draws") is not handoff
+        or local_manifest.parameters.get("paired_regional_cover_draws") is not handoff
+        or ("regional_cover_draws" in local_manifest.inputs) != handoff
+    ):
+        raise ValueError("Paired regional handoff declaration contradicts local input")
+    samples = result.regional.samples
+    copied = samples
+    if handoff:
+        if samples is not None:
+            if type(samples) is not np.ndarray or samples.dtype.kind != "f":
+                raise ValueError("Retained regional samples have unsupported type")
+            copied = np.array(samples, copy=True, order="K")
+        reveals = parameters.get("reveals")
+        love = parameters.get("love")
+        if not isinstance(reveals, dict) or not isinstance(love, dict):
+            raise ValueError("Paired regional handoff configuration is missing")
+        retained = reveals.get("retain_samples")
+        repeats = love.get("repeats")
+        if type(retained) is not bool or type(repeats) is not int or repeats < 1:
+            raise ValueError("Paired regional handoff configuration is invalid")
+        if retained and copied is None:
+            raise ValueError("Declared retained regional samples are missing")
+        if copied is not None:
+            if copied.ndim != 3 or copied.shape[0] != 1 or copied.shape[1] < repeats:
+                raise ValueError("Retained regional handoff sample axes differ")
+            draws = copied[0, :repeats, :] / 100
+            expected = local_manifest.inputs.get("regional_cover_draws")
+            typed = local_manifest.parameters.get("typed_input_identity", {})
+            digests = typed.get("digests", {}) if isinstance(typed, dict) else {}
+            canonical, typed_digest = paired_handoff_digests(draws)
+            if (
+                expected != canonical
+                or not isinstance(digests, dict)
+                or digests.get("regional_cover_draws") != typed_digest
+            ):
+                raise ValueError("Retained regional handoff differs from local input")
+    return replace(
+        result,
+        manifest=parent,
+        regional=replace(result.regional, manifest=regional_manifest, samples=copied),
+        local=replace(result.local, manifest=local_manifest),
+    )
+
+
 def write_lra_result(result: LRAResult, directory: str | Path) -> Path:
-    """Write one complete two-stage LRA result tree."""
+    """Write a paired result, checking retained regional handoff identity.
+
+    Current coupled results snapshot the retained regional draws and compare
+    their handoff to both recorded local input identities before writing. A
+    legacy manifest without handoff metadata and an unretained handoff cannot
+    establish that comparison. This is an internal consistency check, not
+    source authentication or protection for unrelated mutable tables or files.
+    """
+    result = _snapshot_paired_result(result)
     destination = _prepare_result_directory(directory)
     write_reveals_result(result.regional, destination / "regional_reveals")
     write_love_result(result.local, destination / "local_love")

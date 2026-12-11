@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#990](https://github.com/bijux/bijux-pollenomics/pull/990) — paired regional handoff integrity
+
+Verify retained regional draws against the local stage before writing coupled LRA results.
+
 ### [#988](https://github.com/bijux/bijux-pollenomics/pull/988) — Bökesjön three-taxon reader
 
 Recheck reopened three-taxon products against their retained source when requested.
