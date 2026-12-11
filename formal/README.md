@@ -105,6 +105,24 @@ checker or acquire a verified status from it.
 
 ## Two-taxon REVEALS normalization
 
+The `sharedPPEDirection` theorem is an inequality equivalence over natural
+cross-products. For rational deposition-adjusted weights on one ordered axis,
+a common positive denominator scales all four weights to naturals without
+changing the sign. The retained-source test constructs and checks this scaling;
+shared strictly positive rational PPE factors can likewise be represented by
+a common positive scaling of their numerators. Positive totals for both samples and fixed
+deposition factors are required when interpreting this as normalized cover;
+the algebraic inequality itself does not establish those premises. Applying it
+in both directions also distinguishes ties. The Python tests exercise the
+actual unrounded `reveals_cover` consumer with synthetic increasing,
+decreasing, tied and zero-component cases and changed-parameter controls.
+They are numerical checks, not a proof that binary64 evaluation refines the
+theorem or a normalized rational implementation. A separate source-bound numerical control reads the retained ABB
+two-taxon, fixed-geometry panel for 0–100 and 100–350 BP and checks the sign
+using its represented factors and the actual Python consumer. It keeps the
+source's point-age and panel assumptions; no chronology accuracy, deposition
+physics, parameter applicability or ecological validity is established.
+
 The two-taxon checker treats the input weights as natural numerators over a
 shared positive denominator. Its statement proves that each represented share
 is between zero and one, the share numerators sum to their positive denominator,
