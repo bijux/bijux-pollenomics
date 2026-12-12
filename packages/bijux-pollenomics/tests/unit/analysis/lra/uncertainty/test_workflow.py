@@ -296,3 +296,65 @@ def test_signal_after_child_publication_retains_completed_child(
         "not_run_draw_bins": 3,
     }
     assert m["summaries"]["target"]["mean"] is None
+
+
+@pytest.mark.parametrize(
+    ("changed_role", "regional_expected", "local_expected"),
+    [
+        ("regional", [0.75, 0.50], [0.0, 0.0]),
+        ("local", [0.25, 0.10], [1.0, 1.0]),
+    ],
+)
+@requires_engine
+def test_asymmetric_modeled_counts_remain_specific_to_each_stage(
+    tmp_path: Path,
+    changed_role: str,
+    regional_expected: list[float],
+    local_expected: list[float],
+) -> None:
+    source = tmp_path / "source"
+    _, plan = fixture(source)
+    plan["realizations"] = [
+        draw for draw in plan["realizations"] if draw["draw_id"] in {"d1-1", "d1-3"}
+    ]
+    for draw in plan["realizations"]:
+        draw["mass"] = {"numerator": 1, "denominator": 2}
+        draw["counts_by_sample_id"][changed_role + "1"] = [3, 1]
+    result = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan),
+        input_root=source,
+        destination=tmp_path / "product",
+    )
+    rows = result.manifest()["rows"]
+    assert [row["draw_id"] for row in rows] == ["d1-1", "d1-3"]
+    assert [row["status"] for row in rows] == ["success", "success"]
+    assert [row["values"][0] for row in rows] == pytest.approx(regional_expected)
+    assert [row["values"][2] for row in rows] == pytest.approx(local_expected)
+    for row, draw in zip(rows, plan["realizations"], strict=True):
+        child = json.loads(
+            (result.directory / row["child"] / "request.json").read_text()
+        )
+        assert child["taxa"] == ["Alnus", "Betula"]
+        assert [(axis["role"], axis["taxon"]) for axis in row["coordinates"]] == [
+            ("regional", "Alnus"),
+            ("regional", "Betula"),
+            ("local", "Alnus"),
+            ("local", "Betula"),
+        ]
+        assert [parameter["ppe"] for parameter in child["parameters"]] == [
+            draw["ppe_by_taxon"][taxon] for taxon in child["taxa"]
+        ]
+        for role in ("regional", "local"):
+            sample = child[role]["samples"][0]
+            assert sample["sample_id"] == role + "1"
+            assert sample["counts"] == draw["counts_by_sample_id"][role + "1"]
+            evidence = next(
+                item
+                for item in child["evidence"]
+                if item["evidence_id"] == sample["raw_evidence_id"]
+            )
+            modeled = json.loads(
+                (result.directory / "source" / evidence["path"]).read_text()
+            )
+            assert modeled["draw"]["draw_id"] == row["draw_id"]
+            assert modeled["detail"]["realized_counts"] == sample["counts"]
