@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import re
+
 from bijux_pollenomics.adna.sources.archive import AdnaArchiveProject
 from bijux_pollenomics.adna.species.definitions import AdnaSpeciesDefinition
 
 from ..identity import (
     _cell_value,
     _format_horse_age_text,
+    _is_missing_source_value,
     _normalize_sample_label,
     _parse_gps_coordinate_pair,
 )
@@ -20,6 +23,38 @@ _NEW_SEQUENCING_PUBLICATIONS = frozenset(
         "this study + gaunitz et al. (2018)",
     }
 )
+
+
+def _source_chronology_posture(
+    row: tuple[str, ...], header_map: dict[str, int]
+) -> tuple[str, str]:
+    """Qualify the selected BP estimate using this sample's own source fields."""
+
+    def value(field: str) -> str:
+        index = header_map.get(field)
+        return "" if index is None else _cell_value(row, index)
+
+    estimate = value("AgeEstimate (BP)")
+    context = value("Context")
+    death = re.search(r"date of death\s*=\s*([\d,]+)\s*CE\b", context, re.IGNORECASE)
+    if (
+        death
+        and estimate.isdigit()
+        and 1950 - int(death.group(1).replace(",", "")) == int(estimate)
+    ):
+        return "historical_or_recent_date", "sample_precise_point"
+    source_fields = [
+        value(field) for field in ("UCIAMS", "14C (uncal BP)", "±", "From", "To")
+    ]
+    if (
+        all(not _is_missing_source_value(item) for item in source_fields)
+        and re.fullmatch(r"\d+", source_fields[0])
+        and all(re.fullmatch(r"-?\d+(?:\.\d+)?", item) for item in source_fields[1:])
+    ):
+        return "direct_radiocarbon_date", "sample_approximate_or_modeled"
+    if re.search(r"\b\d+(?:st|nd|rd|th)\s+century\b", context, re.IGNORECASE):
+        return "archaeological_context_date", "contextual_interval"
+    return "unresolved", "unresolved"
 
 
 def _build_horse_nature_rows(
@@ -62,6 +97,7 @@ def _build_horse_nature_rows(
         )
         stable_anchor = sample_accession or sample_label
         excerpt = " | ".join(value for value in row if value)[:300]
+        evidence_class, precision = _source_chronology_posture(row, header_map)
         built_rows.append(
             AdnaProjectSampleMasterRow(
                 species_latin_name=species.latin_name,
@@ -90,6 +126,8 @@ def _build_horse_nature_rows(
                 chronology_text=""
                 if age_index is None
                 else _format_horse_age_text(_cell_value(row, age_index)),
+                chronology_evidence_class=evidence_class,
+                chronology_precision_posture=precision,
             )
         )
     return tuple(built_rows)
