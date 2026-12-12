@@ -2,6 +2,7 @@ import Pollenomics.Data.Pairing
 import Pollenomics.Data.Count
 import Pollenomics.Methods.REVEALS.Normalization
 import Pollenomics.Time.AgeWindow
+import Pollenomics.Time.LinearBracket
 import Pollenomics.Time.MarginalWindow
 import Pollenomics.Methods.REVEALS.WeightedNormalization
 import Pollenomics.Methods.REVEALS.FinitePanelNormalization
