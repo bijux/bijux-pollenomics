@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1256](https://github.com/bijux/bijux-pollenomics/pull/1256) — analytical LOVE cancellation signs
+
+Enclose represented-input component signs and use exact rational recomputation at uncertain cancellation boundaries. This numerical result assumes the documented binary64 arithmetic and does not establish physical feasibility.
+
 ### [#1255](https://github.com/bijux/bijux-pollenomics/pull/1255) — landclim cell identity and constant means
 
 Reject duplicate represented cell/window footprints and preserve constant direct metric values in future aggregation. The retained historical trajectory and its independent receipt remain unchanged; a refreshed candidate has 125 rounding-scale singleton differences that are not claimed as historically reverified.
