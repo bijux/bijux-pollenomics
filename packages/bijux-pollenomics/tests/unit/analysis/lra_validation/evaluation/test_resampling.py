@@ -52,6 +52,7 @@ def test_fixed_external_cohort_keeps_shared_deterministic_draws() -> None:
     first = resample_independent_units(
         result,
         scope=scope,
+        policy=policy_fixture(scope),
         cell_id="vegetation_cover",
         unit="site",
         resamples=100,
@@ -61,6 +62,7 @@ def test_fixed_external_cohort_keeps_shared_deterministic_draws() -> None:
     assert first == resample_independent_units(
         result,
         scope=scope,
+        policy=policy_fixture(scope),
         cell_id="vegetation_cover",
         unit="site",
         resamples=100,
@@ -83,6 +85,7 @@ def test_generic_v3_result_resamples_without_fitted_baseline_aliases() -> None:
     receipt = resample_independent_units(
         result,
         scope=scope,
+        policy=policy_fixture(scope),
         cell_id="vegetation_cover",
         unit="site",
         resamples=10,
@@ -108,6 +111,18 @@ def test_record_specific_local_source_is_not_a_fixed_model_cohort() -> None:
     for row in payload["paired_evidence"]:
         if row["cell_id"] == "vegetation_cover":
             row["model_source"]["kind"] = "local_pollen_assimilation"
+    from bijux_pollenomics.analysis.lra_validation.evaluation.policy import (
+        validate_evaluation_policy,
+    )
+
+    from .support import ACCESS, policy_payload
+
+    declaration = policy_payload(scope)
+    declaration["cells"][0]["experiment"] = "local_pollen_available"
+    local_policy = validate_evaluation_policy(
+        declaration, scope=scope, first_test_access_at=ACCESS
+    )
+    payload["policy_sha256"] = local_policy.policy_sha256
     local = replace(
         generic,
         canonical_result_json=canonical_json(payload),
@@ -117,6 +132,7 @@ def test_record_specific_local_source_is_not_a_fixed_model_cohort() -> None:
         resample_independent_units(
             local,
             scope=scope,
+            policy=local_policy,
             cell_id="vegetation_cover",
             unit="site",
             resamples=10,
@@ -152,6 +168,7 @@ def test_generic_v3_source_identity_mutations_refuse(mutation: str) -> None:
         resample_independent_units(
             changed,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="vegetation_cover",
             unit="site",
             resamples=10,
@@ -168,6 +185,7 @@ def test_taxa_and_repeated_samples_do_not_inflate_units() -> None:
     receipt = resample_independent_units(
         result,
         scope=scope,
+        policy=policy_fixture(scope),
         cell_id="vegetation_cover",
         unit="block",
         resamples=10,
@@ -188,6 +206,7 @@ def test_noncommon_fitted_models_refuse_even_with_six_test_sites() -> None:
         resample_independent_units(
             result,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="vegetation_cover",
             unit="site",
             resamples=10,
@@ -205,6 +224,7 @@ def test_unknown_or_ineligible_cell_and_bad_draw_declarations_refuse() -> None:
         resample_independent_units(
             result,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="absent",
             unit="site",
             resamples=10,
@@ -215,6 +235,7 @@ def test_unknown_or_ineligible_cell_and_bad_draw_declarations_refuse() -> None:
         resample_independent_units(
             result,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="vegetation_cover",
             unit="site",
             resamples=True,
@@ -235,6 +256,7 @@ def test_bootstrap_cannot_accept_a_changed_scored_receipt() -> None:
         resample_independent_units(
             changed,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="vegetation_cover",
             unit="site",
             resamples=10,
@@ -262,6 +284,7 @@ def test_unequal_blocks_preserve_the_equal_site_group_estimand() -> None:
     receipt = resample_independent_units(
         result,
         scope=scope,
+        policy=policy_fixture(scope),
         cell_id="vegetation_cover",
         unit="block",
         resamples=100,
@@ -312,6 +335,7 @@ def test_valid_overlapping_fold_scores_do_not_become_independent_bootstrap() -> 
         resample_independent_units(
             result,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="vegetation_cover",
             unit="site",
             resamples=10,
@@ -354,6 +378,7 @@ def test_rehashed_malformed_retained_ledger_refuses(mutation: str) -> None:
         resample_independent_units(
             altered,
             scope=scope,
+            policy=policy_fixture(scope),
             cell_id="vegetation_cover",
             unit="site",
             resamples=10,
@@ -394,6 +419,7 @@ def test_fixed_cohort_preserves_explicit_training_pollen_channel_admission() -> 
     receipt = resample_independent_units(
         result,
         scope=scope,
+        policy=policy_fixture(scope),
         cell_id="vegetation_cover",
         unit="site",
         resamples=10,
@@ -401,3 +427,154 @@ def test_fixed_cohort_preserves_explicit_training_pollen_channel_admission() -> 
         confidence_level=0.8,
     )
     assert receipt["independent_unit_count"] == 6
+
+
+def _rehash(result: EvaluationResult, payload: dict) -> EvaluationResult:
+    return replace(
+        result,
+        canonical_result_json=canonical_json(payload),
+        result_sha256=manifest_sha256(payload),
+    )
+
+
+def _bootstrap(result: EvaluationResult, scope: object, policy: object) -> dict:
+    return resample_independent_units(
+        result,
+        scope=scope,
+        policy=policy,
+        cell_id="vegetation_cover",
+        unit="site",
+        resamples=10,
+        seed=3,
+        confidence_level=0.8,
+    )
+
+
+@pytest.mark.parametrize("generic", [False, True])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "training_swap",
+        "omission",
+        "duplicate",
+        "wrong_fold",
+        "malformed_fold",
+        "wrong_group",
+        "wrong_block",
+        "gain",
+        "baseline_loss",
+    ],
+)
+def test_rehashed_roster_and_paired_loss_mutations_refuse(
+    generic: bool, mutation: str
+) -> None:
+    scope = scope_fixture()
+    policy = policy_fixture(scope)
+    result = evaluate_final(policy, scope=scope, rows=rows_fixture(scope))
+    if generic:
+        result = _generic_result(result)
+    payload = json.loads(result.canonical_result_json)
+    rows = [r for r in payload["paired_evidence"] if r["cell_id"] == "vegetation_cover"]
+    row = rows[0]
+    if mutation == "training_swap":
+        row.update(record_id="p0", group_id="g0", block_id="b0")
+    elif mutation == "omission":
+        payload["paired_evidence"].remove(row)
+        next(c for c in payload["cells"] if c["cell_id"] == "vegetation_cover")[
+            "requested_records"
+        ] -= 1
+    elif mutation == "duplicate":
+        row.update(
+            record_id=rows[1]["record_id"],
+            group_id=rows[1]["group_id"],
+            block_id=rows[1]["block_id"],
+        )
+    elif mutation == "wrong_fold":
+        row["fold_id"] = "other"
+    elif mutation == "malformed_fold":
+        row["fold_id"] = []
+    elif mutation == "wrong_group":
+        row["group_id"] = "g0"
+    elif mutation == "wrong_block":
+        row["block_id"] = "b0"
+    elif mutation == "gain":
+        row["improvement_pp"] = -70.0
+    else:
+        row["baseline_mae_pp"] = 101.0
+    with pytest.raises(ValidationRefusal):
+        _bootstrap(_rehash(result, payload), scope, policy)
+
+
+def test_original_policy_is_required_and_cannot_be_substituted() -> None:
+    scope = scope_fixture()
+    policy = policy_fixture(scope)
+    result = evaluate_final(policy, scope=scope, rows=rows_fixture(scope))
+    with pytest.raises(ValidationRefusal, match="original validated"):
+        _bootstrap(result, scope, None)
+    forged = replace(policy, cells=())
+    with pytest.raises(ValidationRefusal, match="canonical"):
+        _bootstrap(result, scope, forged)
+    payload = json.loads(result.canonical_result_json)
+    payload["policy_sha256"] = "b" * 64
+    with pytest.raises(ValidationRefusal, match="identity"):
+        _bootstrap(_rehash(result, payload), scope, policy)
+
+
+def test_valid_subgroup_roster_is_derived_from_policy_and_scope() -> None:
+    from bijux_pollenomics.analysis.lra_validation.evaluation.policy import (
+        validate_evaluation_policy,
+    )
+
+    from .support import ACCESS, policy_payload
+
+    scope = scope_fixture()
+    scope = replace(
+        scope,
+        sites=tuple(
+            replace(
+                site,
+                strata=("north",)
+                if site.record_id in {"p2", "p3", "p4"}
+                else ("south",),
+            )
+            for site in scope.sites
+        ),
+    )
+    declaration = policy_payload(scope)
+    declaration["cells"] = [declaration["cells"][0]]
+    declaration["cells"][0]["subgroup"] = "north"
+    policy = validate_evaluation_policy(
+        declaration, scope=scope, first_test_access_at=ACCESS
+    )
+    rows = tuple(
+        row
+        for row in rows_fixture(scope)
+        if row.target == "vegetation_cover" and row.record_id in {"p2", "p3", "p4"}
+    )
+    result = evaluate_final(policy, scope=scope, rows=rows)
+    assert _bootstrap(result, scope, policy)["independent_unit_count"] == 3
+    payload = json.loads(result.canonical_result_json)
+    payload["paired_evidence"][0].update(record_id="p5", group_id="g5", block_id="b5")
+    with pytest.raises(ValidationRefusal, match="complete unique scored cohort"):
+        _bootstrap(_rehash(result, payload), scope, policy)
+
+
+def test_gain_allows_producer_rounding_and_is_derived_from_losses() -> None:
+    scope = scope_fixture()
+    policy = policy_fixture(scope)
+    result = evaluate_final(policy, scope=scope, rows=rows_fixture(scope))
+    payload = json.loads(result.canonical_result_json)
+    row = next(
+        r for r in payload["paired_evidence"] if r["cell_id"] == "vegetation_cover"
+    )
+    model, base = 0.1, 0.3
+    row["model_mae_pp"] = model * 100
+    row["baseline_mae_pp"] = base * 100
+    row["improvement_pp"] = (base - model) * 100
+    receipt = _bootstrap(_rehash(result, payload), scope, policy)
+    assert receipt["policy_sha256"] == policy.policy_sha256
+    assert receipt["schema_version"] == "pollenomics-conditional-unit-bootstrap.v2"
+    assert (
+        receipt["unit_group_sums"][row["group_id"]]["improvement_pp"]
+        == row["baseline_mae_pp"] - row["model_mae_pp"]
+    )
