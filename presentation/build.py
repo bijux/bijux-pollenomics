@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import csv
+from fractions import Fraction
+import io
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import signal
 import subprocess
@@ -29,6 +33,104 @@ FLAGS = (
     "-halt-on-error",
     "-file-line-error",
 )
+
+# This receipt binds one displayed claim to retained derived data, not to a
+# historical PDF or independent validation of the source transcription.
+SOUTHERN_CLAIM = {
+    "labels_sha256": "e7e6f04e4711690421ca4c84af9e1237cbdb3b95554d63a6d81e2a61ff2a3f54",
+    "result_sha256": "7205071dc7bd4b7bdf99c77788583bfbb1ab8699546c9f5acd3e6566da4e7e57",
+    "checker_sha256": "466c9a9dc4c080935c913110bb6fea60245f630f3549e60fbccfda0642898d8f",
+    "unit": "percentage points",
+    "denominator": 9,
+    "scope": "rounded printed region/taxon labels",
+    "rounding": "nearest hundredth, ties to even",
+}
+
+
+def check_southern_claim() -> dict[str, str]:
+    """Bind the selected source result to the report and authored deck frame."""
+    if (
+        SOUTHERN_CLAIM["unit"],
+        SOUTHERN_CLAIM["scope"],
+        SOUTHERN_CLAIM["rounding"],
+    ) != (
+        "percentage points",
+        "rounded printed region/taxon labels",
+        "nearest hundredth, ties to even",
+    ):
+        raise ValueError("Southern comparison unit, scope or rounding differs")
+    directory = ROOT / "reports/science/vegetation-reference/southern-sweden-figure"
+    paths = {
+        "labels": directory / "printed-labels.csv",
+        "result": directory / "report.json",
+        "checker": ROOT
+        / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py",
+        "report": ROOT / "reports/science/southern-sweden-validation-paper.md",
+        "deck": HERE / "scientific-evidence.tex",
+    }
+    for path in paths.values():
+        _physical(path)
+    raw = {key: path.read_bytes() for key, path in paths.items()}
+    for key in ("labels", "result", "checker"):
+        if hashlib.sha256(raw[key]).hexdigest() != SOUTHERN_CLAIM[f"{key}_sha256"]:
+            raise ValueError(f"Southern comparison {key} identity differs")
+    rows = list(csv.DictReader(io.StringIO(raw["labels"].decode("utf-8"))))
+    result = runpy.run_path(str(paths["checker"]))["check"](
+        rows, json.loads(raw["result"])
+    )
+    means = result["means"]
+    if len(rows) != SOUTHERN_CLAIM["denominator"] or means != {
+        "reveals": Fraction(46, 9),
+        "pollen": Fraction(52, 3),
+    }:
+        raise ValueError("Southern comparison result differs")
+
+    def nearest_hundredth(value: Fraction) -> str:
+        scaled, remainder = divmod(value.numerator * 100, value.denominator)
+        if remainder * 2 > value.denominator or (
+            remainder * 2 == value.denominator and scaled % 2
+        ):
+            scaled += 1
+        return f"{scaled // 100}.{scaled % 100:02d}"
+
+    reveals, pollen = (nearest_hundredth(means[name]) for name in ("reveals", "pollen"))
+    report_claim = (
+        f"Our source-bound calculation finds **{reveals} percentage points** mean absolute "
+        f"disagreement for the published REVEALS values versus **{pollen} points** for raw "
+        "pollen, on nine rounded region/taxon labels visible in all three figure panels. "
+        "This is an interpretable reading of an already published figure. It is not "
+        "reproduction of the underlying 26-taxon analysis, nine independent landscapes "
+        "or accuracy of any repository prediction. "
+        "[Retained calculation](vegetation-reference/southern-sweden-figure/report.json); "
+        "[nine exact label rows](vegetation-reference/southern-sweden-figure/printed-labels.csv)."
+    )
+    frame_claim = (
+        f"\\item A southern Swedish published figure yields {reveals} versus {pollen} "
+        "percentage-point mean absolute differences on \\emph{nine rounded printed labels}; "
+        "it does not reproduce the original 26-taxon study or score this repository."
+    )
+    report = raw["report"].decode("utf-8")
+    deck = raw["deck"].decode("utf-8")
+    frame = re.findall(
+        r"\\begin\{frame\}\{Independent Nordic vegetation validation is still empty\}"
+        r"(.*?)\\end\{frame\}",
+        deck,
+        re.DOTALL,
+    )
+    frame_body = (
+        "\n\\small\n\\begin{itemize}\n"
+        "\\item EMPD2--NFI screen: 16 nearby leads, zero admitted matched measured-vegetation pairs.\n"
+        "\\item Three Sm\\aa land bogs have published historical maps and pollen anchors, but our retained packet lacks the full distance-weighted map-class fractions needed to score our prediction.\n"
+        + frame_claim
+        + "\n"
+        "\\item LandClim archived modeled cover cannot serve as independent measured truth for a related input lake.\n"
+        "\\end{itemize}\n"
+        "\\scope{A validation pair needs one physical site, matched time, taxa, measured cover and spatial support.}\n"
+        "\\evidence{reports/science/vegetation-reference.md}\n"
+    )
+    if report.split("\n\n").count(report_claim) != 1 or frame != [frame_body]:
+        raise ValueError("Southern comparison displayed claim or scope differs")
+    return {key: hashlib.sha256(value).hexdigest() for key, value in raw.items()}
 
 
 def _git(*arguments: str) -> bytes:
@@ -106,6 +208,7 @@ def main() -> int:
         return 2
     try:
         revision, epoch = source_identity()
+        claim_inputs = check_southern_claim()
         _physical(MANIFEST)
         manifest_raw = MANIFEST.read_bytes()
         manifest = json.loads(manifest_raw)
@@ -193,6 +296,8 @@ def main() -> int:
     try:
         if source_identity(revision) != (revision, epoch):
             raise ValueError("Compiled deck inputs changed during build")
+        if check_southern_claim() != claim_inputs:
+            raise ValueError("Southern comparison inputs changed during build")
         for name in DECKS:
             _physical(HERE / f"{name}.pdf")
         _physical(MANIFEST)
@@ -217,11 +322,23 @@ def main() -> int:
     ):
         manifest["inputs"].pop(name, None)
     manifest["deck_build"] = {
-        "schema_version": "git-compiled-deck-inputs.v1",
+        "schema_version": "git-compiled-deck-inputs.v2",
         "source_revision": revision,
         "source_date_epoch": epoch,
         "inputs": list(COMPILED_INPUTS),
         "compilers": compilers,
+        "claim_checks": {
+            "schema_version": "southern-sweden-claim.v1",
+            "source_revision": revision,
+            "scientific_pdf_sha256": hashlib.sha256(
+                (HERE / "scientific-evidence.pdf").read_bytes()
+            ).hexdigest(),
+            "unit": SOUTHERN_CLAIM["unit"],
+            "denominator": SOUTHERN_CLAIM["denominator"],
+            "scope": SOUTHERN_CLAIM["scope"],
+            "rounding": SOUTHERN_CLAIM["rounding"],
+            "input_sha256": claim_inputs,
+        },
     }
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return 0
