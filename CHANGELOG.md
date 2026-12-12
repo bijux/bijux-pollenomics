@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) — paired supplied pollen contracts
+### [#1161](https://github.com/bijux/bijux-pollenomics/pull/1161) — paired supplied pollen contracts
 
 Bind separately declared regional and local pollen draws through coupled LRA and its exploratory host product.
 
