@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1181](https://github.com/bijux/bijux-pollenomics/pull/1181) — conditional Betula scenario bounds
+
+Verify shared and independently varying classification bounds against exact source-cohort vertices.
+
 ### [#1182](https://github.com/bijux/bijux-pollenomics/pull/1182) — changing support identity witness
 
 Check exact represented-input weighted support terms against every retained adjacent-window decomposition.
