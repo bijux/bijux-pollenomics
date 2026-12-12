@@ -103,6 +103,16 @@ particular, the natural-number sum is not a guarantee about NumPy floating-point
 summation or LOVE's numerical results. Production LOVE does not run this shadow
 checker or acquire a verified status from it.
 
+## Directional cancellation
+
+`directionalCancellationCheck_sound` proves the signed, triangle and
+cancellation relationships for nonnegative integer magnitudes. The source
+shadow check scales exact rational positive and negative means from represented
+LandClim group values and area weights to a common integer denominator, then
+checks all retained nonempty band/group/transitions. The proof does not verify
+the Python conversion, source closure, binary64 consumer, areas, taxonomy or
+ecological interpretation; production does not run the checker.
+
 ## Two-taxon REVEALS normalization
 
 `selectedShare_decreases_with_omitted_weight` proves a natural-number
