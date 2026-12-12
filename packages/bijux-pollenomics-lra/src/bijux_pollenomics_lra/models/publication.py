@@ -11,7 +11,10 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.labeled_axes import align_taxon_parameter
+from bijux_pollenomics_lra.models.labeled_axes import (
+    align_site_bin_matrix,
+    align_taxon_parameter,
+)
 from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
 from bijux_pollenomics_lra.models.validation import (
     _reject_masked_values,
@@ -150,6 +153,8 @@ class MultisiteRevealsInput:
     are dimensionless ratios. Bin bounds are [younger, older] calendar years BP
     (1950 CE). Unavailable site/bin cells must contain NaN counts and radius plus
     None basin type; they cannot silently become zero-count observations.
+    Labeled site/bin matrices are aligned by both identities; positional arrays
+    retain their supplied axis order. This does not authenticate source geometry.
     """
 
     site_ids: tuple[str, ...]
@@ -186,15 +191,28 @@ class MultisiteRevealsInput:
             ("fall_speed_m_s", (taxa,)),
         ):
             source = getattr(self, name)
+            if name == "basin_radius_m":
+                source = align_site_bin_matrix(
+                    source, name=name, sites=self.site_ids, bins=self.bin_ids
+                )
             if name in {"ppe", "ppe_covariance", "fall_speed_m_s"}:
                 source = align_taxon_parameter(source, name=name, taxa=self.taxon_ids)
             object.__setattr__(self, name, _array(source, name, shape))
-        _reject_masked_values(self.availability, "availability")
-        _reject_masked_values(self.basin_type, "basin_type")
-        available = np.array(self.availability, copy=True)
+        availability = align_site_bin_matrix(
+            self.availability,
+            name="availability",
+            sites=self.site_ids,
+            bins=self.bin_ids,
+        )
+        basin_type = align_site_bin_matrix(
+            self.basin_type, name="basin_type", sites=self.site_ids, bins=self.bin_ids
+        )
+        _reject_masked_values(availability, "availability")
+        _reject_masked_values(basin_type, "basin_type")
+        available = np.array(availability, copy=True)
         if available.dtype != bool or available.shape != (sites, bins):
             raise ValidationError("availability must be a boolean [sites,bins] matrix")
-        types = np.array(self.basin_type, dtype=object, copy=True)
+        types = np.array(basin_type, dtype=object, copy=True)
         if types.shape != (sites, bins):
             raise ValidationError("basin_type must have shape [sites,bins]")
         if any(value not in ("lake", "peatland") for value in types[available]):
