@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1068](https://github.com/bijux/bijux-pollenomics/issues/1068) — conditional Betula scenario bounds
+
+Verify shared and independently varying classification bounds against exact source-cohort vertices.
+
 ### [#1175](https://github.com/bijux/bijux-pollenomics/pull/1175) — conditional site-bootstrap law
 
 Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
