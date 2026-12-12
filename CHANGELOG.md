@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1353](https://github.com/bijux/bijux-pollenomics/pull/1353) — Neotoma site age coverage
+
+- Derive projected site ranges from same-unit child extrema and disclose conflicting or missing age endpoints.
+- Part of [#1201](https://github.com/bijux/bijux-pollenomics/issues/1201); retained maps and receipts remain unchanged.
+
 ### [#1352](https://github.com/bijux/bijux-pollenomics/pull/1352) — AADR contextual chronology
 
 - Preserve source dating methods and distinguish reviewed contextual intervals from direct dates; unsupported methods remain unresolved.
