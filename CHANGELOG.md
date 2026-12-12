@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1064](https://github.com/bijux/bijux-pollenomics/issues/1064) — hypothetical LOVE summary completion
+### [#1184](https://github.com/bijux/bijux-pollenomics/pull/1184) — hypothetical LOVE summary completion
 
 Check sharp mean and linear-quantile bounds for declared hypothetical completions of retained bounded LOVE draws.
 
