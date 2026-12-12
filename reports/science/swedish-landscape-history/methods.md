@@ -853,6 +853,27 @@ The calculation accumulates ratios over the represented inputs exactly before
 rounding the percentages to binary64. It refuses a positive result or total area
 that cannot be represented. This does not bound source or geometric-area error.
 
+For each included cell let `a > 0` be its full-cell area, `o > 0` its
+modeled OL, and `c` its modeled AL. Set `r = c/o`, `A = Σa` and
+`O = Σ(a × o)`. The first fraction before multiplication by 100 is
+`Σ(a × c)/O = Σ((a × o)/O × r)`: the individual ratios are weighted
+by area **and** modeled open land. The second uses weights `a/A`. Both
+weight sets are positive and sum to one. With the admission premise
+`0 ≤ c ≤ o`, both fractions therefore lie between zero and one; those
+bounds do not establish that the source model is accurate.
+
+The difference has the exact identity
+`first − second = Covₐ(o, r) / Eₐ(o)`, where both the covariance and the
+expectation use normalized area weights. This follows by expanding
+`Covₐ(o, r) = Eₐ(o × r) − Eₐ(o)Eₐ(r)` and using `o × r = c`.
+For the eight retained 55–58°N cells, the covariance is positive in
+100–350 BP and negative in 0–100 BP, consistent with the ordering in
+the table. These are associations among modeled values on the fixed cohort,
+not causal or agricultural productivity claims. Relative change expressed as
+a percent is distinct from the difference in percentage points between rows.
+The [exact-rational source check](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cereal_share_identity.py)
+uses the represented inputs and does not bound source or geometric-area error.
+
 The values derive from the published Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075) deposit, CC BY 4.0, after reconciling the source grid, estimates and quality with the retained study inputs. This license does not establish rights to underlying pollen records. These are modeled values, not measured vegetation, land conversions, or an independent validation.
 
 | Latitude | Window BP | Fixed cells with OL > 0 | Ratio of weighted covers (%) | Area-weighted cell fractions (%) | Excluded area (km²) | Zero-OL area (km²) |
