@@ -26,10 +26,21 @@ The Lean library groups proofs by their mathematical ownership:
 
 - `Pollenomics/Data`: decoded input pairing and count relations.
 - `Pollenomics/Time`: age-window membership and interval relations.
+- `Pollenomics/Propagation`: finite shared-support chronology consistency.
 - `Pollenomics/Methods/REVEALS` and `Pollenomics/Methods/LOVE`: method-specific relations.
 - `Pollenomics/Statistics`: resampling and variance witnesses.
 - `Pollenomics/Commands`: JSON checker entry points, organized by the same domains.
 - `Tests`: statement examples and axiom audits, organized by domain.
+
+The shared-age checker verifies equal integer ages for repeated observation and
+chronology-claim keys under a caller-supplied positive common scale. Its ordering
+theorem excludes a strict middle point between equal endpoints. A CI-only shadow
+test encodes supported Python integers and finite floats exactly and compares the
+checker with the joint path consumer. The proof is conditional on the supplied
+identity mapping and encoding; it does not authenticate source identity, date a
+confirmation observation, prove continuous chronology coverage or validate
+geodesic calculations. Multi-observation support remains conservative: an event
+may list confirmation observations without identifying which one owns its age.
 
 `Pollenomics.lean` imports the proof library. `lakefile.toml` declares the
 checker executables and `lean-toolchain` pins Lean. CI builds a copy under
