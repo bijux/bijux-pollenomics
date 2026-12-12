@@ -428,6 +428,13 @@ def modeled_manifest() -> dict[str, object]:
             "time_end_bp": older,
             "feature_count": 75,
             "no_pollen_data_count": 12,
+            "country_counts": {"Denmark": 6, "Finland": 19, "Norway": 24, "Sweden": 26},
+            "country_quality_class_counts": {
+                "Denmark": {"high": 5, "low": 0, "no_pollen_data": 1},
+                "Finland": {"high": 16, "low": 0, "no_pollen_data": 3},
+                "Norway": {"high": 20, "low": 0, "no_pollen_data": 4},
+                "Sweden": {"high": 22, "low": 0, "no_pollen_data": 4},
+            },
         }
         for label, younger, older in reversed(PANGAEA_WINDOWS_PRESENT_TO_OLDEST)
     ]

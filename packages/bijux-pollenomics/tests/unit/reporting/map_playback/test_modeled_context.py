@@ -55,6 +55,43 @@ def test_every_modeled_metric_keeps_all_exact_source_windows() -> None:
     assert frames[0]["countries"] == list(NORDIC_COUNTRIES)
 
 
+def test_selected_country_counts_follow_the_source_inventory() -> None:
+    manifest = modeled_manifest()
+    windows = manifest["windows_oldest_to_present"]
+    assert isinstance(windows, list)
+    for window in windows:
+        window["no_pollen_data_count"] = 48
+        for country, no_data in (
+            ("Denmark", 5),
+            ("Finland", 11),
+            ("Norway", 17),
+            ("Sweden", 15),
+        ):
+            count = window["country_counts"][country]
+            window["country_quality_class_counts"][country] = {
+                "high": count - no_data,
+                "low": 0,
+                "no_pollen_data": no_data,
+            }
+    sweden = build_modeled_context_storyboards(manifest, countries=("Sweden",))[0]
+    nordic = build_modeled_context_storyboards(manifest, countries=NORDIC_COUNTRIES)[0]
+    assert (sweden.frames[0].feature_count, sweden.frames[0].no_pollen_data_count) == (
+        26,
+        15,
+    )
+    assert (nordic.frames[0].feature_count, nordic.frames[0].no_pollen_data_count) == (
+        75,
+        48,
+    )
+    with pytest.raises(PlaybackContractError):
+        build_modeled_context_storyboards(manifest, countries=())
+    with pytest.raises(PlaybackContractError):
+        build_modeled_context_storyboards(manifest, countries=("Iceland",))
+    del windows[0]["country_quality_class_counts"]["Sweden"]
+    with pytest.raises(PlaybackContractError):
+        build_modeled_context_storyboards(manifest, countries=("Sweden",))
+
+
 def test_pft_story_titles_preserve_authoritative_definitions_and_codes() -> None:
     stories = build_modeled_context_storyboards(
         modeled_manifest(), countries=NORDIC_COUNTRIES

@@ -7671,11 +7671,22 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
         return value;
       }
       function captureFrameCountries(value) {
-        if (value === undefined) return [...activeCountries].sort();
+        if (value === undefined) value = [...activeCountries];
         if (!Array.isArray(value) || value.length === 0) throw new Error('capture countries must be a non-empty array');
         const countries = [...new Set(value.map((country) => String(country)))].sort();
         if (countries.some((country) => !COUNTRIES.includes(country))) throw new Error('capture countries contain an unsupported country');
         return countries;
+      }
+      function modeledContextSelectedCounts(sourceWindow, countries) {
+        if (!countries.length || !sourceWindow?.country_counts || !sourceWindow?.country_quality_class_counts) throw new Error('capture modeled-context country inventory is unavailable');
+        return countries.reduce((total, country) => {
+          const count = sourceWindow.country_counts[country];
+          const noData = sourceWindow.country_quality_class_counts[country]?.no_pollen_data;
+          if (!Number.isInteger(count) || count < 0 || !Number.isInteger(noData) || noData < 0 || noData > count) throw new Error('capture modeled-context country inventory is unavailable');
+          total.feature_count += count;
+          total.no_pollen_data_count += noData;
+          return total;
+        }, {feature_count: 0, no_pollen_data_count: 0});
       }
       function captureFrameWindow(frameSpec) {
         const youngerBp = captureFrameNumber(frameSpec.time_start_bp, 'capture time_start_bp');
@@ -7741,7 +7752,8 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
         const sourceWindowIndex = MODELED_CONTEXT_WINDOWS.findIndex((sourceWindow) => sourceWindow.label === sourceWindowLabel);
         if (sourceWindowIndex < 0) throw new Error('capture modeled-context source window is unavailable');
         const sourceWindow = MODELED_CONTEXT_WINDOWS[sourceWindowIndex];
-        if (!Number.isInteger(frameSpec.no_pollen_data_count) || frameSpec.no_pollen_data_count < 0 || frameSpec.no_pollen_data_count > sourceWindow.feature_count || frameSpec.no_pollen_data_count !== sourceWindow.no_pollen_data_count) {
+        const selectedCounts = modeledContextSelectedCounts(sourceWindow, common.countries);
+        if (frameSpec.feature_count !== selectedCounts.feature_count || frameSpec.no_pollen_data_count !== selectedCounts.no_pollen_data_count) {
           throw new Error('capture modeled-context no-pollen denominator differs');
         }
         const family = modeledContextFamilyByKey(String(frameSpec.metric_family_key || modeledContextFamilyKey));
@@ -7855,8 +7867,8 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
           modeled_context: sourceWindow ? {
             window_index: modeledContextWindowIndex,
             window_label: sourceWindow.label,
-            feature_count: sourceWindow.feature_count,
-            no_pollen_data_count: sourceWindow.no_pollen_data_count,
+            feature_count: activeCountries.size ? modeledContextSelectedCounts(sourceWindow, [...activeCountries]).feature_count : null,
+            no_pollen_data_count: activeCountries.size ? modeledContextSelectedCounts(sourceWindow, [...activeCountries]).no_pollen_data_count : null,
             metric_family_key: modeledContextFamilyKey,
             metric_key: modeledContextMetricKey,
             evidence_role: 'context_only',
