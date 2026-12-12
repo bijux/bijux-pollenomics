@@ -328,3 +328,105 @@ def test_invalid_taxon_identifier_status_refuses_explicit_classification_event()
     result = _derive(observations=[observation])
     assert not result.events
     assert result.refusals[0].reason_code == "invalid_source_taxon_identifier"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"value": 0, "units": "NISP"},
+        {"value": None, "units": "NISP"},
+        {"value": 3, "units": "grains/ml"},
+        {"units": "NISP"},
+    ],
+)
+def test_embedded_source_must_support_projected_positive_event(
+    payload: dict[str, object],
+) -> None:
+    observation = _observation("observation:1")
+    observation.update(source_unit="NISP", source_payload=payload)
+    result = _derive(observations=[observation])
+    assert not result.events
+    assert result.refusals[0].reason_code == "inconsistent_source_projection"
+
+
+def test_matching_embedded_positive_source_and_legacy_missing_payload() -> None:
+    observation = _observation("observation:1")
+    observation.update(source_unit="NISP", source_payload={"value": 3, "units": "NISP"})
+    assert len(_derive(observations=[observation]).events) == 5
+    del observation["source_payload"]
+    assert len(_derive(observations=[observation]).events) == 5
+
+
+@pytest.mark.parametrize("field", ["subject_id", "sample_id"])
+def test_selected_chronology_cannot_name_another_sample(field: str) -> None:
+    chronology = _chronology()
+    chronology[field] = "neotoma:sample:2"
+    result = _derive(chronologies=[chronology])
+    assert not result.events
+    assert result.refusals[0].reason_code == "source_relation_mismatch"
+
+
+@pytest.mark.parametrize("field", ["dataset_id", "collection_unit_id"])
+def test_selected_chronology_owner_aliases_must_match(field: str) -> None:
+    observation = _observation("observation:1")
+    chronology = _chronology()
+    observation[field] = "owner:1"
+    chronology[field] = "owner:2"
+    result = _derive(observations=[observation], chronologies=[chronology])
+    assert not result.events
+    assert result.refusals[0].reason_code == "source_relation_mismatch"
+    chronology[field] = "owner:1"
+    assert (
+        len(_derive(observations=[observation], chronologies=[chronology]).events) == 5
+    )
+
+
+@pytest.mark.parametrize("field", ["dataset_id", "collection_unit_id"])
+@pytest.mark.parametrize("owner", ["observation", "chronology"])
+def test_one_sided_legacy_owner_alias_remains_admissible(
+    field: str, owner: str
+) -> None:
+    observation = _observation("observation:1")
+    chronology = _chronology()
+    target = observation if owner == "observation" else chronology
+    target[field] = "owner:1"
+    assert (
+        len(_derive(observations=[observation], chronologies=[chronology]).events) == 5
+    )
+    target[field] = ""
+    result = _derive(observations=[observation], chronologies=[chronology])
+    assert not result.events
+    assert result.refusals[0].reason_code == "source_relation_mismatch"
+
+
+def test_selected_claim_without_identity_cannot_hide_another_selected_claim() -> None:
+    identified = _chronology()
+    missing_id = {**_chronology(younger_bp=3000, older_bp=3000)}
+    del missing_id["chronology_claim_id"]
+    for claims in ([identified, missing_id], [missing_id, identified]):
+        result = _derive(chronologies=claims)
+        assert not result.events
+        assert result.refusals[0].reason_code == "ambiguous_selected_chronology"
+    result = _derive(chronologies=[missing_id])
+    assert not result.events
+    assert result.refusals[0].reason_code == "invalid_source_chronology_reference"
+
+
+def test_second_sample_at_same_site_retains_its_own_chronology() -> None:
+    second = _observation("observation:2", sample_id="neotoma:sample:2")
+    second_claim = {
+        **_chronology(younger_bp=3000, older_bp=3000),
+        "source_record_id": "neotoma:sample:2",
+        "subject_id": "neotoma:sample:2",
+        "chronology_claim_id": "neotoma:age-claim:2",
+    }
+    result = _derive(
+        memberships=[
+            _membership("observation:1", "concept:1"),
+            _membership("observation:2", "concept:1"),
+        ],
+        observations=[_observation("observation:1"), second],
+        chronologies=[_chronology(), second_claim],
+    )
+    assert len(result.events) == 10
+    assert not result.refusals

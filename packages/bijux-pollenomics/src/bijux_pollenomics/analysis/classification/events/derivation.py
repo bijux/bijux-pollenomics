@@ -204,10 +204,22 @@ def derive_classification_events(
             "hierarchy union failed to reconcile admitted observations"
         )
     refusal_counts = Counter(row.reason_code for row in refusals_tuple)
+    country_relations: dict[str, str] = {}
+    conflicting_relations: dict[str, set[str]] = {}
+    for membership in observation_memberships:
+        identity = _required_text(membership.get("observation_id"))
+        relation = (
+            f"{_optional_text(membership.get('source_country_code')) or 'INVALID'}->"
+            f"{_optional_text(membership.get('governed_country_code')) or 'INVALID'}"
+        )
+        previous = country_relations.setdefault(identity, relation)
+        if previous != relation:
+            conflicting_relations.setdefault(identity, {previous}).add(relation)
     country_relation_counts = Counter(
-        f"{_optional_text(membership.get('source_country_code')) or 'INVALID'}->"
-        f"{_optional_text(membership.get('governed_country_code')) or 'INVALID'}"
-        for membership in membership_rows.values()
+        f"CONFLICT[{'|'.join(sorted(conflicting_relations[identity]))}]"
+        if identity in conflicting_relations
+        else relation
+        for identity, relation in country_relations.items()
     )
     reconciliation = ClassificationEventReconciliation(
         input_membership_count=len(observation_memberships),

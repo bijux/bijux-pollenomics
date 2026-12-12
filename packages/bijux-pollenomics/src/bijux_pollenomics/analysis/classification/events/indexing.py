@@ -10,6 +10,7 @@ def _deduplicate_memberships(
     rows: Sequence[Mapping[str, object]],
 ) -> tuple[dict[str, Mapping[str, object]], int, int, int, dict[str, str]]:
     result: dict[str, Mapping[str, object]] = {}
+    seen_variants: dict[str, set[str]] = {}
     conflicts: dict[str, str] = {}
     duplicate_count = 0
     identical_duplicate_count = 0
@@ -21,13 +22,19 @@ def _deduplicate_memberships(
         existing = result.get(observation_id)
         if existing is None:
             result[observation_id] = row
-        elif _canonical(existing) == _canonical(row):
-            duplicate_count += 1
+            continue
+        duplicate_count += 1
+        previous = _canonical(existing)
+        encoded = _canonical(row)
+        variants = seen_variants.setdefault(observation_id, {previous})
+        if encoded in variants:
             identical_duplicate_count += 1
         else:
-            conflicts[observation_id] = "ambiguous_classification_membership"
-            duplicate_count += 1
+            variants.add(encoded)
             conflicting_duplicate_count += 1
+            conflicts[observation_id] = "ambiguous_classification_membership"
+        if encoded < previous:
+            result[observation_id] = row
     return (
         result,
         duplicate_count,
@@ -64,6 +71,7 @@ def _source_observation_index(
     int,
 ]:
     result: dict[str, Mapping[str, object]] = {}
+    seen_variants: dict[str, set[str]] = {}
     conflicts: set[str] = set()
     identical_duplicates: set[str] = set()
     duplicate_count = 0
@@ -75,13 +83,19 @@ def _source_observation_index(
         existing = result.get(observation_id)
         if existing is None:
             result[observation_id] = row
-        elif _canonical(existing) == _canonical(row):
-            identical_duplicates.add(observation_id)
-            duplicate_count += 1
+            continue
+        duplicate_count += 1
+        previous = _canonical(existing)
+        encoded = _canonical(row)
+        variants = seen_variants.setdefault(observation_id, {previous})
+        if encoded in variants:
             identical_duplicate_count += 1
+            identical_duplicates.add(observation_id)
         else:
+            variants.add(encoded)
             conflicts.add(observation_id)
-            duplicate_count += 1
+        if encoded < previous:
+            result[observation_id] = row
     return (
         result,
         conflicts,
@@ -104,7 +118,10 @@ def _selected_chronologies(
             continue
         source_record_id = _source_record_id(row)
         claim_id = _optional_text(row.get("chronology_claim_id"))
-        if source_record_id is None or claim_id is None:
+        if source_record_id is None:
+            continue
+        if claim_id is None:
+            selected[source_record_id].append(row)
             continue
         key = (source_record_id, claim_id)
         encoded = _canonical(row)
@@ -115,6 +132,5 @@ def _selected_chronologies(
         elif existing != encoded:
             selected[source_record_id].append(row)
     return {
-        key: tuple(sorted(values, key=lambda row: str(row["chronology_claim_id"])))
-        for key, values in selected.items()
+        key: tuple(sorted(values, key=_canonical)) for key, values in selected.items()
     }

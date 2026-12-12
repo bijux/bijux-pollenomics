@@ -14,6 +14,9 @@ from bijux_pollenomics.evidence.classification.review import (
 from bijux_pollenomics.evidence.sources.neotoma.chronology import (
     invalid_chronology_reference,
 )
+from bijux_pollenomics.evidence.sources.neotoma.projection import (
+    source_payload_is_consistent,
+)
 from bijux_pollenomics.evidence.sources.neotoma.taxon_identity import (
     invalid_source_taxon_identifier,
 )
@@ -268,11 +271,17 @@ def _source_refusal_reason(
     chronology: Mapping[str, object],
     context: ClassificationEventContext,
 ) -> str | None:
+    if context.source_family == "neotoma" and not source_payload_is_consistent(
+        observation, require_specimen=False
+    ):
+        return "inconsistent_source_projection"
     if context.source_family == "neotoma" and invalid_source_taxon_identifier(
         observation
     ):
         return "invalid_source_taxon_identifier"
     if context.source_family == "neotoma" and invalid_chronology_reference(chronology):
+        return "invalid_source_chronology_reference"
+    if _optional_text(chronology.get("chronology_claim_id")) is None:
         return "invalid_source_chronology_reference"
     identity_reason = _source_identity_refusal_reason(mapping, observation)
     if identity_reason is not None:
@@ -288,6 +297,25 @@ def _source_refusal_reason(
     ):
         return "non_positive_observation"
     source_record_id = _source_record_id(observation)
+    if source_record_id is None or any(
+        field in row and _optional_text(row.get(field)) != source_record_id
+        for row in (observation, chronology)
+        for field in ("source_record_id", "sample_id", "subject_id")
+    ):
+        return "source_relation_mismatch"
+    if any(
+        "subject_type" in row and row.get("subject_type") != "sample"
+        for row in (observation, chronology)
+    ):
+        return "source_relation_mismatch"
+    for field in ("dataset_id", "collection_unit_id"):
+        supplied = [
+            _optional_text(row.get(field))
+            for row in (observation, chronology)
+            if field in row
+        ]
+        if any(value is None for value in supplied) or len(set(supplied)) > 1:
+            return "source_relation_mismatch"
     site_id = _optional_text(observation.get("site_id"))
     if (
         source_record_id != _source_record_id(chronology)
