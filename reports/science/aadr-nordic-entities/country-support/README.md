@@ -8,6 +8,51 @@ The source is McColl et al., *Steppe Ancestry in Western Eurasia and the Spread 
 
 The paper title page identifies a preprint, not certified peer review, under CC BY-NC-ND 4.0. No blanket attachment redistribution grant is inferred. Original PDFs and workbook are not copied into product content. This account retains scoped factual source metadata, conflicts and citations, without genotype results or an inferred open-data licence for the attachments.
 
+## Published articles and retained preprint cohorts
+
+The distinct studies now have versions of record: McColl et al.,
+[*Tracing the spread of Germanic languages using ancient genomics*](https://doi.org/10.1038/s41586-025-09064-1)
+(2026) and [*Tracing the spread of Celtic languages using ancient genomics*](https://doi.org/10.1038/s41586-026-11198-9)
+(2026). The Celtic article describes its analysis as building on the Germanic
+companion; these are not automatically two independent analytical cohorts.
+The preprint and accepted-record retrievals below are historical observations,
+not statements that either article remains unpublished.
+
+The two retained **preprint** metadata tables are Germanic v2
+`S5.1. Clustered Ancient Samples` and Celtic v3 `S1.1. Sample metadata`.
+Their workbook SHA-256 values are respectively
+`b94c214e2b018c0446d718bab910505df3b4fb7ce4cd128c7f021edea2e75bf3`
+and `ea882decc159f2d6d268548f2b1f94a3b08411b145293c7c20e73b302965140b`.
+An exact literal `sampleId` join found 4,587 unique IDs in each, all shared;
+each table labels 578 rows `thisPublication` and the remaining 4,009 with
+other source labels. Across 32 shared named fields, 574 IDs differ in at least
+one of `hgYMajor`, `ISOGG_minimum` or `hgYMinor` (62, 505 and 568 differing
+cells respectively). Five other IDs have numerical differences below 1e-12 in
+`dpAvg_all`, `gpAvg_all` or `gpAvg_target`; site, country, coordinates, date,
+sex, mitochondrial labels and four IBD cluster labels agree. `archGroup` is
+present only in the Germanic table. These are metadata comparisons, not proof
+that genomic files, biological classifications or final supplements match.
+
+The Germanic article's main text gives 578 new plus 4,009 previously published
+individuals, covering 690,211 SNPs. Its Methods > Imputation instead states
+4,517 individuals and 697,179 SNPs; Methods > IBD-based analyses also says
+4,517. The [Celtic article](https://pmc.ncbi.nlm.nih.gov/articles/PMC13808874/)
+describes 4,587 individuals and 690,211 sites in its analysis. The reason for
+the Germanic discrepancy is unverified: neither a preferred total nor a filter
+or typographical cause is inferred. The earlier count of 712 sequenced genomes
+is a different processing population.
+
+The [aggregate comparison test](../../../../packages/bijux-pollenomics-dev/tests/source_completion/adna/test_mccoll_preprint_cohorts.py)
+can be rerun using `openpyxl` 3.1.5 with `BIJUX_MCCOLL_GERMANIC_V2` and
+`BIJUX_MCCOLL_CELTIC_V3` pointing to the respective retained workbook files.
+It hashes the workbook bytes before and after reading,
+refuses duplicate or missing literal IDs, and reports aggregate assertions;
+the test does not copy source workbooks or publish individual records. The
+final journal supplements and the historical AADR annotation were not inspected
+for this comparison. This does not identify the AADR preprint version or change
+the Fauskland merger/date conflict, Aunvollen identity limits, source rights,
+geographic admission or scientific acceptance documented below.
+
 ## Cited study and supplied companion
 
 The retained AADR annotation cites the **unversioned Celtic study**,

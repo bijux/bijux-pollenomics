@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1167](https://github.com/bijux/bijux-pollenomics/pull/1167) — McColl cohort provenance
+
+Distinguish published cohort totals from retained preprint metadata and verify their aggregate overlap without publishing workbook records.
+
 ### [#1165](https://github.com/bijux/bijux-pollenomics/pull/1165) — conditional LOVE density bounds
 
 Bound feasible relative density and local cover under the declared homogeneous model using exact synthetic evidence.
