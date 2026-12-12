@@ -282,6 +282,46 @@ def test_fixed_log_step_record_reconstructs_the_reported_coefficients() -> None:
     )
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_step_bounds_refuse_lost_positive_angular_support(reverse: bool) -> None:
+    # On radii 1..2 the first weight has a positive floor of at least
+    # 1 / ((1e10 + 2)**2 + 4), although binary64 rounds its mean to zero.
+    anchors = ((1e10, 0), (0, 0))
+    first, second = anchors[::-1] if reverse else anchors
+    with pytest.raises(ValidationError, match="endpoint weight support"):
+        two_anchor_annulus_step_bounds(
+            first_anchor_xy_m=first,
+            second_anchor_xy_m=second,
+            receiver_radius_m=0,
+            inner_radius_m=1,
+            outer_radius_m=2,
+            **PHYSICAL,
+        )
+
+
+def test_step_bounds_refuse_weighted_mass_underflow(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.dispersal import two_anchor_bounds
+
+    monkeypatch.setattr(
+        two_anchor_bounds,
+        "circular_receiver_annulus",
+        lambda **kwargs: SimpleNamespace(
+            factor=math.ulp(0.0), estimated_absolute_error=0.0
+        ),
+    )
+    with pytest.raises(ValidationError, match="weighted ring support"):
+        two_anchor_annulus_step_bounds(
+            first_anchor_xy_m=(30, 20),
+            second_anchor_xy_m=(-200, 80),
+            receiver_radius_m=0,
+            inner_radius_m=1,
+            outer_radius_m=2,
+            **PHYSICAL,
+        )
+
+
 def test_broad_land_annulus_partitions_without_losing_small_anchor_weight() -> None:
     result = _response(80, 80, 100000)
     assert min(result.anchor_factors) > 0

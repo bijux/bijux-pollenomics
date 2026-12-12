@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1355](https://github.com/bijux/bijux-pollenomics/pull/1355) — forward deposition support
+
+- Refuse lost positive terrestrial and angular support; positive-land rings require positive represented kernels for every taxon.
+- Part of [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034); continuous-kernel accuracy and physical qualification remain unresolved.
+
 ### [#1354](https://github.com/bijux/bijux-pollenomics/pull/1354) — LandClim sequence window evidence
 
 - Bind selected exported sequence IDs to unique workbook rows while preserving reported totals, exported counts, window flags and source identities.

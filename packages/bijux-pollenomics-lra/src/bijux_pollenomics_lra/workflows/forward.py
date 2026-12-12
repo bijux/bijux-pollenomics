@@ -21,6 +21,7 @@ from bijux_pollenomics_lra.reconstruction.forward import _deposition_components
 from bijux_pollenomics_lra.reconstruction.optimized import calK
 from bijux_pollenomics_lra.reconstruction.ring_geometry import (
     _capture_source_radii,
+    _validate_source_areas,
     _validate_source_radii,
 )
 
@@ -57,7 +58,8 @@ def _geometry(
 
     Ring boundaries begin at the declared basin shore and end within 100 km.
     Areas are square metres; at least one regional ring and positive local
-    terrestrial support are required by this forward profile.
+    terrestrial support are required by this forward profile. Positive source
+    area must remain positive after conversion to a terrestrial fraction.
     """
     table = frame(rings, "rings")
     required = ["inner", "outer", "mean", "ring", "terrestrial"]
@@ -67,6 +69,7 @@ def _geometry(
         )
     table = _capture_source_radii(table)
     _validate_source_radii(table, contiguous_shore=config.local_basin_diameter_m / 2)
+    _validate_source_areas(table)
     values = _numeric(table[required].to_numpy(), "rings")
     inner, outer, mean, area, land = values.T
     count = config.local_ring_count
@@ -87,7 +90,10 @@ def _geometry(
         raise ValidationError("ring must be circular annulus area in square metres")
     if np.any(land < 0) or np.any(land > area):
         raise ValidationError("terrestrial area must lie between zero and ring area")
-    fractions = land / area
+    with np.errstate(under="ignore"):
+        fractions = land / area
+    if np.any((land > 0) & (fractions == 0)):
+        raise ValidationError("terrestrial fraction lost positive support")
     if not np.any(fractions[:count] > 0):
         raise ValidationError("Local rings require positive terrestrial support")
     return table, fractions
@@ -106,6 +112,9 @@ def prepare_forward_inputs(
     in config. No target pollen, total count, random draws or optimization enters
     this calculation. This corrected-matrix profile keeps the taxon axis when
     either side has one ring; it does not reproduce legacy R scalar recycling.
+    Supplied land support requires a finite positive represented kernel for each
+    taxon; zero-land rings may have zero kernels. This is a numerical admission
+    rule, not a physical-kernel error bound.
     """
     if not isinstance(config, ForwardConfig):
         raise ValidationError("config must be ForwardConfig")
@@ -149,6 +158,11 @@ def prepare_forward_inputs(
     if not np.isfinite(kernels).all() or np.any(kernels < 0):
         raise ValidationError(
             "Source kernels must be finite and nonnegative for forward deposition",
+            reason_code="unsupported_forward_kernel_geometry",
+        )
+    if np.any((kernels == 0) & (fractions[:, None] > 0)):
+        raise ValidationError(
+            "Active terrestrial support requires positive deposition kernels",
             reason_code="unsupported_forward_kernel_geometry",
         )
     count = config.local_ring_count

@@ -68,6 +68,9 @@ def two_anchor_annulus_step_bounds(
     Adaptive quadrature error estimates do not turn them into guaranteed
     true-integral or directed floating-point intervals. The fixed logarithmic
     partition is never refined to meet a target score or desired bound width.
+    Endpoint weights rounded to zero or one, or positive weighted ring masses
+    lost to underflow, are refused because they cannot retain both anchors'
+    positive support. A numerically zero homogeneous ring mass remains zero.
     """
     receiver = finite_number(receiver_radius_m, "receiver_radius_m", minimum=0)
     inner = finite_number(
@@ -101,6 +104,10 @@ def two_anchor_annulus_step_bounds(
         two_anchor_inverse_square_angular_mean(r, first_anchor_xy_m, second_anchor_xy_m)
         for r in edges
     ]
+    if any(not 0 < mean < 1 for mean in means):
+        raise ValidationError(
+            "Two-anchor endpoint weight support is numerically unresolved"
+        )
     rows = []
     for a, b, left, right in zip(
         edges[:-1], edges[1:], means[:-1], means[1:], strict=True
@@ -117,6 +124,12 @@ def two_anchor_annulus_step_bounds(
             relative_tolerance=rel_tol,
             quadrature_limit=quadrature_limit,
         )
+        if mass.factor > 0 and any(
+            weight * mass.factor == 0 for weight in (left, right, 1 - left, 1 - right)
+        ):
+            raise ValidationError(
+                "Two-anchor weighted ring support is numerically unresolved"
+            )
         rows.append(
             AnnulusStep(
                 a,
