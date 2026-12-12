@@ -318,6 +318,34 @@ actual candidates triggered those guards. The fitted mean minimizes vegetation
 Hellinger loss, while scale selection scores physically forwarded pollen.
 These are distinct objectives.
 
+An independent [rational enclosure check](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/author_lra_spatial/verification/hellinger_enclosure.py)
+read the retained, SHA-256-bound input and candidate objects without rerunning
+the study. Their SHA-256 identities are
+`46c94a3b55725f905ca1662af7559b3185928882659b04ea90ca8e2729da0152` and
+`35316256f24e70cdce366d9799df8d0f1411aab47a100b8c4ebb2b250850d8b1`,
+respectively, as bound by the retained prediction freeze. It enclosed the
+weighted square-root formula for all 450 saved
+vegetation vectors across 225 contexts using outward 128-bit binary-lattice
+square-root bounds. Each saved component lay within the enclosure plus the
+protocol's 1e-12 absolute comparison tolerance; exact shared zeros and
+provably positive support were retained. The 5,430 checked predictor rows
+include the same 2,715 context rows at each of two scales. None of those rows,
+nor any of the 450 saved output vectors, sums to exactly one as represented
+binary64 rationals; 22 saved weight vectors do. Their floating-point admission
+within 1e-9 is therefore distinct from exact simplex closure. No input row was
+renormalized by this check.
+
+For exactly closed nonnegative inputs and nonnegative weights with positive
+total, normalizing the weights makes `a` nonzero. The weighted squared
+Hellinger loss is minimized uniquely when `sqrt(q)` is the nonnegative unit
+vector parallel to `a`; Cauchy–Schwarz gives the stated squared-normalized
+formula, including disjoint and shared-zero supports. All-zero or negative
+weights are invalid. The retained near-closed rows do not by themselves meet
+the exact-composition premise, so the enclosure is a numerical correspondence
+check, not a certificate that those raw rows define exact Hellinger distances.
+It does not verify Gaussian distance construction, the separate forwarded-pollen
+selection objective, source rights or ecological accuracy.
+
 The [prospective protocol](author-love-hellinger-spatial/protocol.json) binds
 39 admitted numerical request selections, both local LOVE rings and 2,715
 logical ancestry rows. The selected local ring remains index 1. The 225

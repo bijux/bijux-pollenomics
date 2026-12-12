@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1095](https://github.com/bijux/bijux-pollenomics/issues/1095) — Hellinger predictor enclosure
+
+Independently enclose retained square-root spatial predictions and distinguish near-closed represented inputs from the exact simplex loss theorem.
+
 ### [#1161](https://github.com/bijux/bijux-pollenomics/pull/1161) — paired supplied pollen contracts
 
 Bind separately declared regional and local pollen draws through coupled LRA and its exploratory host product.
