@@ -120,16 +120,19 @@ def reconcile_site_age_ranges(
             numeric_age_value(summary.get("ageold")),
         )
         child_endpoints = (nested["ageyoung"], nested["ageold"])
+        incomplete = any(value is None for value in child_endpoints)
         if summary_endpoints != child_endpoints:
             previous = format_neotoma_age_range(summary) or "unavailable"
-            notes.append(
-                (
-                    units,
-                    f"Retained child range; site summary differs ({previous}). Child capture may be incomplete.",
-                )
-            )
+            note = f"Retained child range; site summary differs ({previous}). Child capture may be incomplete."
+            if incomplete:
+                note += " A child endpoint is unavailable."
+            notes.append((units, note))
+        elif incomplete:
+            notes.append((units, "A retained child endpoint is unavailable."))
     for units in sorted(child):
         result.append(dict(child[units]))
+        if child[units]["ageyoung"] is None or child[units]["ageold"] is None:
+            notes.append((units, "A retained child endpoint is unavailable."))
     return result, notes
 
 

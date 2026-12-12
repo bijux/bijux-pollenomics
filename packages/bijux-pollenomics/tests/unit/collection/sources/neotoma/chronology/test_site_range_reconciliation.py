@@ -63,6 +63,7 @@ def test_incomplete_child_endpoints_are_not_filled_by_stored_summary() -> None:
     assert ranges[0]["ageyoung"] is None
     assert format_neotoma_age_range(ranges[0]) == "100"
     assert "40 to 100" in notes[0][1]
+    assert "endpoint is unavailable" in notes[0][1]
 
 
 def test_missing_or_unrecognized_child_endpoint_never_invents_zero() -> None:
@@ -91,3 +92,18 @@ def test_duplicate_stored_unit_is_not_misrepresented_as_summary_only() -> None:
     ]
     with pytest.raises(ValueError, match="Duplicate.*units"):
         reconcile_site_age_ranges(stored, [])
+
+
+def test_child_only_partial_range_marks_missing_endpoint() -> None:
+    ranges, notes = reconcile_site_age_ranges(
+        None,
+        [
+            {
+                "agerange": [
+                    {"units": "Calendar years BP", "ageyoung": None, "ageold": 20}
+                ]
+            }
+        ],
+    )
+    assert ranges[0]["ageyoung"] is None
+    assert notes == [("Calendar years BP", "A retained child endpoint is unavailable.")]
