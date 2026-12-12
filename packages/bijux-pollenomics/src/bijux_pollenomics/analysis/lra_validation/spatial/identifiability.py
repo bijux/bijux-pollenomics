@@ -17,11 +17,15 @@ def spatial_identifiability(
     coordinate: SiteCoordinate,
     support_id: str,
 ) -> dict[str, object]:
-    """Report raw centred-feature rank and target row-span support only.
+    """Report numerical centred-feature rank and target affine support only.
 
-    Positive ridge makes the augmented solve unique without making its original
-    columns independently identifiable. No ecological or inverse-LRA rank claim
-    follows from this linear diagnostic or from nearby coordinates.
+    An orthonormal contrast basis enforces the exact n - 1 dimension bound for
+    mathematically centred represented features, rather than interpreting
+    roundoff in the fitted mean as an additional independent observation. The
+    fitted model still uses its recorded floating-point feature mean. The SVD
+    tolerances are numerical heuristics, not certified error bounds. Positive
+    ridge makes the augmented solve unique without making its original columns
+    identifiable; no physical or ecological rank claim follows.
     """
     prediction = model.predict(
         target_group_id=target_group_id, coordinate=coordinate, support_id=support_id
@@ -38,26 +42,38 @@ def spatial_identifiability(
         ],
         dtype=np.float64,
     )
-    design = features - np.asarray(model.feature_mean)
-    target = np.asarray(
+    target_features = np.asarray(
         [
             _basis(distance_km(coordinate, point), model.config.length_scale_km)
             for point in model.centres
         ]
-    ) - np.asarray(model.feature_mean)
+    )
+    # Helmert contrasts span the centred rows using only n - 1 rows. Building
+    # them from pairwise differences avoids a rounded mean creating false rank.
+    differences = features[1:] - features[0]
+    counts = np.arange(1, len(features), dtype=np.float64)[:, None]
+    previous_sums = np.vstack(
+        (np.zeros((1, features.shape[1])), np.cumsum(differences[:-1], axis=0))
+    )
+    design = (previous_sums - counts * differences) / np.sqrt(counts * (counts + 1))
+    target = target_features - features[0] - differences.sum(axis=0) / len(features)
     try:
         _, singular, right = np.linalg.svd(design, full_matrices=False)
     except np.linalg.LinAlgError as exc:
         raise ValidationRefusal("spatial_identifiability_unresolved", str(exc)) from exc
     tolerance = float(
-        np.finfo(float).eps * max(design.shape) * (singular[0] if len(singular) else 0)
+        np.finfo(float).eps
+        * max(features.shape)
+        * max(
+            float(np.max(np.abs(features))), float(singular[0]) if len(singular) else 0
+        )
     )
     rank = int(np.sum(singular > tolerance))
     projected = right[:rank].T @ (right[:rank] @ target)
     residual = float(np.linalg.norm(target - projected))
     threshold = float(
         np.finfo(float).eps
-        * max(design.shape)
+        * max(features.shape)
         * max(1.0, float(np.linalg.norm(target)))
     )
     if not all(isfinite(x) for x in (*singular, residual, threshold)):
@@ -66,7 +82,8 @@ def spatial_identifiability(
         )
     fitted = json.loads(model.fit_manifest_json)
     payload: dict[str, object] = {
-        "schema_version": "lra-spatial-linear-identifiability.v1",
+        "schema_version": "lra-spatial-linear-identifiability.v2",
+        "centering_contract": "represented-feature-helmert-contrasts-v1",
         "model_sha256": model.model_sha256,
         "prediction_sha256": prediction.prediction_sha256,
         "unpenalized_feature_count": len(model.groups),
@@ -79,6 +96,6 @@ def spatial_identifiability(
         "target_row_span_tolerance": threshold,
         "target_linear_function_in_training_row_span": residual <= threshold,
         "nearest_training_distance_km": prediction.nearest_training_distance_km,
-        "scope": "Numerical linear feature support under fixed declared CLR/ridge model only; no physical inverse identifiability, residual-process uncertainty, calibrated coverage or ecological validation.",
+        "scope": "Numerical affine support of represented feature rows using Helmert contrasts and heuristic floating-point tolerances. The fitted model uses its recorded rounded mean; this diagnostic is not an interval certificate, physical inverse identifiability, residual-process uncertainty, calibrated coverage or ecological validation.",
     }
     return {**payload, "diagnostic_sha256": manifest_sha256(payload)}
