@@ -689,3 +689,24 @@ def test_constant_reveals_draws_have_zero_sd_in_result_and_csv(tmp_path: Path) -
         result.write(tmp_path / "constant-reveals") / "reconstruction.csv"
     )
     np.testing.assert_array_equal(saved[columns].to_numpy(), 0)
+
+
+def test_parameter_metadata_order_does_not_change_labelled_reconstruction() -> None:
+    pollen = pd.DataFrame({"age": [1000], "A": [20], "B": [20]})
+    params = pd.DataFrame(
+        {
+            "note": ["B", "A"],
+            "fallspeed": [0.03, 0.03],
+            "ppe": [1.0, 4.0],
+            "ppe.error": [0.0, 0.0],
+        },
+        index=pd.Index(["A", "B"], name="taxon"),
+    )
+    config = RevealsConfig("lake", 100, stochastic=False, iterations=2)
+    original = run_reveals(pollen, params, config).table
+    reordered = run_reveals(
+        pollen, params[["fallspeed", "note", "ppe", "ppe.error"]], config
+    ).table
+    pd.testing.assert_frame_equal(original, reordered)
+    assert original["A.mean"].iloc[0] == pytest.approx(80.0)
+    assert original["B.mean"].iloc[0] == pytest.approx(20.0)

@@ -353,8 +353,11 @@ def normalise_parameters(
 ) -> pd.DataFrame:
     """Normalise a DISQOVER-style taxon parameter table.
 
-    Accepted layouts are either an explicit first taxon-name column (for
-    example ``species`` or ``Taxon``) or an already taxon-indexed frame.
+    Accepted layouts use an explicit ``species`` or ``taxon`` column or
+    an already taxon-indexed frame. If both axes are supplied, they must
+    identify the same taxa in the same row order. An unnamed permutation
+    of zero-based integer positions, including decimal-string positions, is
+    treated as a row index when an explicit taxon column is present.
     Returned columns are lower-case and rows are aligned to ``taxa`` when
     supplied.
     """
@@ -363,10 +366,27 @@ def normalise_parameters(
     if table.columns.has_duplicates:
         raise ValidationError("params contains duplicate normalized column names")
     required = {"fallspeed", "ppe", "ppe.error"}
-    first = table.columns[0]
-    non_taxon_columns = required | {"lower", "upper", "weights"}
-    if first not in non_taxon_columns:
-        table = table.set_index(first)
+    taxon_columns = [column for column in ("species", "taxon") if column in table]
+    if len(taxon_columns) > 1:
+        raise ValidationError("params contains multiple taxon identity columns")
+    if taxon_columns:
+        column = taxon_columns[0]
+        index_values = table.index.tolist()
+        default_index = table.index.name is None and (
+            (
+                all(type(value) is int for value in index_values)
+                and set(index_values) == set(range(len(table)))
+            )
+            or (
+                all(type(value) is str for value in index_values)
+                and set(index_values) == {str(i) for i in range(len(table))}
+            )
+        )
+        if not default_index and _taxon_labels(table.index) != _taxon_labels(
+            table[column]
+        ):
+            raise ValidationError("params taxon column conflicts with its index")
+        table = table.set_index(column)
     _require_present_taxon_labels(table.index)
     table.index = table.index.map(str)
     _require_present_taxon_labels(table.index)

@@ -288,3 +288,48 @@ def test_exact_duplicates_remain_invalid_but_whitespace_is_not_rewritten() -> No
     separate = pd.DataFrame([[225, 1, 2]], columns=["age", "oak", " oak"])
     assert sample_counts(separate)[1] == ["oak", " oak"]
     assert ensure_same_taxa(separate) == ["oak", " oak"]
+
+
+def test_parameter_taxon_index_is_independent_of_ancillary_column_order() -> None:
+    import pandas as pd
+
+    params = pd.DataFrame(
+        {
+            "note": ["B", "A"],
+            "fallspeed": [0.03, 0.03],
+            "ppe": [1.0, 4.0],
+            "ppe.error": [0.0, 0.0],
+        },
+        index=pd.Index(["A", "B"], name="taxon"),
+    )
+    first = normalise_parameters(params, ["A", "B"])
+    reordered = normalise_parameters(
+        params[["fallspeed", "note", "ppe", "ppe.error"]], ["A", "B"]
+    )
+    assert first["ppe"].tolist() == reordered["ppe"].tolist() == [1.0, 4.0]
+
+
+def test_parameter_declared_taxon_column_and_existing_index_are_consistent() -> None:
+    import pandas as pd
+
+    base = pd.DataFrame(
+        {
+            "ppe": [1.0, 4.0],
+            "Taxon": ["A", "B"],
+            "fallspeed": [0.03, 0.03],
+            "ppe.error": [0.0, 0.0],
+        }
+    )
+    assert normalise_parameters(base, ["B", "A"])["ppe"].tolist() == [4.0, 1.0]
+    positional = base.set_axis(pd.Index(["1", "0"]))
+    assert normalise_parameters(positional)["ppe"].tolist() == [1.0, 4.0]
+    named_numeric = base.set_axis(pd.Index(["0", "1"], name="taxon"))
+    with pytest.raises(ValidationError, match="conflicts"):
+        normalise_parameters(named_numeric)
+    matching = base.set_axis(pd.Index(["A", "B"], name="owner"))
+    assert normalise_parameters(matching)["ppe"].tolist() == [1.0, 4.0]
+    conflicting = base.set_axis(pd.Index(["B", "A"], name="owner"))
+    with pytest.raises(ValidationError, match="conflicts"):
+        normalise_parameters(conflicting)
+    with pytest.raises(ValidationError, match="multiple taxon"):
+        normalise_parameters(base.assign(species=["A", "B"]))
