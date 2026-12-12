@@ -91,6 +91,24 @@ def test_pinned_native_curve_against_brackets(tmp_path: Path) -> None:
         bracket_energy = 3.5 * math.log(4 + 0.5 * float(ratio))
         different += abs(float(row["energy"]) - bracket_energy) > 1e-10
     assert different == 1919
+    witness = [
+        next(row for row in rows if row["age"] == age) for age in ("8817.5", "8822.5")
+    ]
+
+    def exact_native_ratio(row: dict[str, str]) -> Fraction:
+        mean, sigma = Fraction(row["mean"]), Fraction(row["sigma"])
+        return (Fraction(8000) - mean) ** 2 / (Fraction(35) ** 2 + sigma**2)
+
+    native_ratios = [exact_native_ratio(row) for row in witness]
+    bracket_ratios = [
+        curve.interpolate(Fraction(row["age"])).student_t_residual_ratio(
+            Fraction(8000), Fraction(35)
+        )
+        for row in witness
+    ]
+    assert native_ratios == [Fraction(1, 1625), Fraction(1, 1666)]
+    assert bracket_ratios == [Fraction(9, 1666), Fraction(25, 1666)]
+    assert native_ratios[0] > native_ratios[1] and bracket_ratios[0] < bracket_ratios[1]
     for row in rows[4001:]:
         mean, sigma = _native_boundary_reference(float(row["age"]), curve.rows)
         assert float(row["mean"]) == pytest.approx(mean, abs=1e-9)
