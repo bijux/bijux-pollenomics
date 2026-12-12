@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1292](https://github.com/bijux/bijux-pollenomics/pull/1292) — documentation standards source alignment
+
+- Align the documentation source pin and generated projection with the accepted shared standards revision, restoring the guarded documentation check.
+- Address [#1290](https://github.com/bijux/bijux-pollenomics/issues/1290) without hand-editing managed shared content.
+
 ### [#1291](https://github.com/bijux/bijux-pollenomics/pull/1291) — modeled cell geometry admission
 
 - Validate PANGAEA 937075 modeled cells as non-wrapping rectangles before emitting an available manifest; preserve other dataset handling.
