@@ -143,3 +143,13 @@ def test_labeled_sources_are_detached_after_capture() -> None:
     assert captured.basin_radius_m[0, 0] == 100
     assert captured.basin_type[0, 0] == "lake"
     assert captured.availability[0, 0]
+
+
+@pytest.mark.parametrize("field", [0, 1, 2])
+@pytest.mark.parametrize("axis", [0, 1])
+def test_masked_labels_raise_validation_error(field: int, axis: int) -> None:
+    frames = list(matrices())
+    first = "s1" if axis == 0 else "b1"
+    frames[field] = frames[field].set_axis([first, np.ma.masked], axis=axis)
+    with pytest.raises(ValidationError, match="labels"):
+        inputs(*frames)

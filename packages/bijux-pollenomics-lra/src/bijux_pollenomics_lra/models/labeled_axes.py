@@ -10,7 +10,13 @@ from .errors import ValidationError
 
 
 def axis_keys(axis: pd.Index[Any], *, name: str) -> tuple[tuple[type, object], ...]:
-    if isinstance(axis, pd.MultiIndex) or not axis.is_unique:
+    if isinstance(axis, pd.MultiIndex):
+        raise ValidationError(f"{name} labels must be unique and one-dimensional")
+    try:
+        unique = axis.is_unique
+    except (TypeError, ValueError) as error:
+        raise ValidationError(f"{name} labels must be nonmissing scalars") from error
+    if not unique:
         raise ValidationError(f"{name} labels must be unique and one-dimensional")
     result: list[tuple[type, object]] = []
     for label in axis.tolist():

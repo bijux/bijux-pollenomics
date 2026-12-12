@@ -95,3 +95,9 @@ def test_labeled_parameter_inputs_are_not_mutated() -> None:
     _input(ppe, covariance)
     pd.testing.assert_series_equal(ppe, before_ppe)
     pd.testing.assert_frame_equal(covariance, before_covariance)
+
+
+def test_masked_taxon_label_raises_validation_error() -> None:
+    ppe = pd.Series([1.0, 9.0], index=["A", np.ma.masked])
+    with pytest.raises(ValidationError, match="labels"):
+        _input(ppe, np.eye(2))
