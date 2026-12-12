@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1357](https://github.com/bijux/bijux-pollenomics/pull/1357) — ordered joint ring summaries
+
+- Bind ordered ring summaries to IDs and geometry while preserving v1/v2 replay and distinct missing, nonfinite and structural outcomes.
+- Close [#1265](https://github.com/bijux/bijux-pollenomics/issues/1265); distinct admitted means remain distinct when their displayed values coincide.
+
 ### [#1356](https://github.com/bijux/bijux-pollenomics/pull/1356) — Krageholm denominator sensitivity
 
 - Check the retained source roster, panel relabellings and represented-rational response scenarios with governed formal checkers.
