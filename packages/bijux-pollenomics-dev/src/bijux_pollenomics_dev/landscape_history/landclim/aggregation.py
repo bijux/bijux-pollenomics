@@ -56,12 +56,19 @@ def _row(
         finite_values = [v[key] for v in values if v[key] is not None]
         numbers = [float(v) for v in finite_values if v is not None]
         contributions = [(v[key], w) for v, w in zip(values, weights, strict=True)]
-        mean = (
-            fsum(value * weight for value, weight in contributions if value is not None)
-            / denominator
-            if denominator
-            else None
-        )
+        if not denominator:
+            mean = None
+        elif numbers and len(numbers) == len(selected) and min(numbers) == max(numbers):
+            mean = numbers[0]
+        else:
+            mean = (
+                fsum(
+                    value * weight
+                    for value, weight in contributions
+                    if value is not None
+                )
+                / denominator
+            )
         metrics[key] = {"mean": mean, **_ranges(numbers)}
     non_tree, cereals = metrics["non_tree"]["mean"], metrics["cereals"]["mean"]
     metrics["cereal_share_non_tree"]["mean"] = (
@@ -141,14 +148,24 @@ def aggregate(cells: tuple[CellWindow, ...]) -> list[dict[str, Any]]:
     recent = set(WINDOWS[:8])
     support: dict[str, set[tuple[int, int]]] = {}
     centers: dict[str, tuple[float, float]] = {}
+    footprints: set[tuple[float, float, int, int]] = set()
     for c in cells:
-        if band_index(c.latitude, 5) is None or c.status not in (
-            "eligible",
-            "invalid",
-            "no_data",
+        if (
+            not isfinite(c.longitude)
+            or band_index(c.latitude, 5) is None
+            or c.status
+            not in (
+                "eligible",
+                "invalid",
+                "no_data",
+            )
         ):
-            raise ValueError("Invalid cell latitude or disposition")
+            raise ValueError("Invalid cell longitude, latitude or disposition")
         center = (c.longitude, c.latitude)
+        footprint = (*center, c.younger_bp, c.older_bp)
+        if footprint in footprints:
+            raise ValueError("duplicate physical cell/window")
+        footprints.add(footprint)
         if c.grid_id in centers and centers[c.grid_id] != center:
             raise ValueError("Grid center changes between windows")
         centers[c.grid_id] = center
