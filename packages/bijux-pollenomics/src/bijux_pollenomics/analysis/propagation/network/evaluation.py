@@ -12,7 +12,7 @@ from bijux_pollenomics.core.geospatial.distance import (
     wgs84_inverse_geodesic,
 )
 
-from .codec import _event_manifest_digest
+from .codec import _event_manifest_digest, require_same_event_build
 from .identity import _stable_digest, _stable_id
 from .models import (
     PROPAGATION_CONTRACT_VERSION,
@@ -31,6 +31,7 @@ def evaluate_propagation_pair(
     event_manifest_digest: str | None = None,
 ) -> PropagationCandidate | PropagationPairRefusal:
     """Evaluate one oriented pair under the governed predicates."""
+    require_same_event_build((source, target))
     refusal_reason = _pair_refusal_reason(source, target)
     if refusal_reason is not None:
         return _build_refusal(source, target, scenario, refusal_reason)

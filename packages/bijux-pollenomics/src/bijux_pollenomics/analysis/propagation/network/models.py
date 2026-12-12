@@ -257,7 +257,11 @@ class PhenomenonEvent:
 
 @dataclass(frozen=True)
 class PropagationCandidate:
-    """One evaluated oriented pair conforming to the candidate edge schema."""
+    """One evaluated oriented pair conforming to the candidate edge schema.
+
+    ``shared_location`` means exact reported numeric coordinate identity and
+    zero geodesic distance; it does not assert physical location or site identity.
+    """
 
     edge_id: str
     source_event_id: str

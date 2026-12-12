@@ -118,3 +118,23 @@ def test_possible_and_closed_thresholds() -> None:
         evaluate_joint_path(
             [path[0], path[0]], [{x: 1200}], scenario=scenario, complete=True
         )
+
+
+def test_joint_path_refuses_mixed_builds_before_assignments() -> None:
+    from bijux_pollenomics.analysis.propagation.network import EventValidationError
+
+    first = _event(("first", "first", "NO", 0, 1200, 1200, "first"))
+    second = _event(("second", "second", "SE", 25, 1100, 1100, "second"))
+    scenario = CandidatePropagationScenario("synthetic", 100, 100)
+    assignments = [{first.event_id: 1200, second.event_id: 1100}]
+    assert (
+        evaluate_joint_path(
+            [first, second], assignments, scenario=scenario, complete=True
+        )["status"]
+        == "robust"
+    )
+    mixed = [first, replace(second, build_id="other-build")]
+    for rows, complete in ((assignments, True), ([], False), ([], True)):
+        with pytest.raises(EventValidationError, match="one build_id") as error:
+            evaluate_joint_path(mixed, rows, scenario=scenario, complete=complete)
+        assert error.value.reason_code == "invalid_event_schema"

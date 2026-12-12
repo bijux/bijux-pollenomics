@@ -10,6 +10,14 @@ from .errors import EventValidationError
 from .models import PhenomenonEvent
 
 
+def require_same_event_build(events: Sequence[PhenomenonEvent]) -> None:
+    """Refuse unqualified cross-build event combinations before evaluation."""
+    if len({event.build_id for event in events}) > 1:
+        raise EventValidationError(
+            "invalid_event_schema", "all events in one evaluation require one build_id"
+        )
+
+
 def _deduplicate_events(
     events: Sequence[PhenomenonEvent],
 ) -> tuple[tuple[PhenomenonEvent, ...], int]:

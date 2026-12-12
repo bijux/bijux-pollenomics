@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1351](https://github.com/bijux/bijux-pollenomics/pull/1351) — propagation build compatibility
+
+- Require a shared event build across network, pair and joint propagation, including empty assignments.
+- Close [#1196](https://github.com/bijux/bijux-pollenomics/issues/1196); shared location denotes reported-coordinate identity, not physical coincidence.
+
 ### [#1344](https://github.com/bijux/bijux-pollenomics/pull/1344) — multisite publication custody
 
 - Bind emitted multisite tables and manifest to producer-sealed computation content; refuse changed or unsealed results and publish a checksummed identity artifact.
