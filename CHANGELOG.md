@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1354](https://github.com/bijux/bijux-pollenomics/pull/1354) — LandClim sequence window evidence
+
+- Bind selected exported sequence IDs to unique workbook rows while preserving reported totals, exported counts, window flags and source identities.
+- Part of [#1345](https://github.com/bijux/bijux-pollenomics/issues/1345); supplied exports are not authenticated or proven complete, and discrepancies remain unresolved.
+
 ### [#1353](https://github.com/bijux/bijux-pollenomics/pull/1353) — Neotoma site age coverage
 
 - Derive projected site ranges from same-unit child extrema and disclose conflicting or missing age endpoints.
