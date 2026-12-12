@@ -8,13 +8,13 @@ from typing import Any
 
 import pytest
 
-from bijux_pollenomics_lra.dispersal import two_anchor_bounds
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     geometry,
     producer,
     scoring,
     sources,
 )
+from bijux_pollenomics_lra.dispersal import two_anchor_bounds
 
 from .test_predictions import controlled_geometry
 from .test_sources import controlled_inputs
