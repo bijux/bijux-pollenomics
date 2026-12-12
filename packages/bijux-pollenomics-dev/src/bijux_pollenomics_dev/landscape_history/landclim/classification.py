@@ -5,23 +5,16 @@ from __future__ import annotations
 from collections.abc import Mapping
 from math import fsum, isfinite
 
+from bijux_pollenomics.analysis.fieldwork.land_use.vegetation import (
+    BROADLEAVED_TREE_TAXA,
+    CONIFER_TAXA,
+)
+
 from .partition_check import check_classification, check_partition
 
 GROUPS = {
-    "conifers": ("Abies.alba", "Picea", "Pinus"),
-    "broadleaved_trees": (
-        "Alnus.glutinosa",
-        "Betula",
-        "Carpinus.betulus",
-        "Carpinus.orientalis",
-        "Castanea",
-        "Fagus.sylvatica",
-        "Fraxinus",
-        "Quercus.deciduous",
-        "Quercus.evergreen",
-        "Tilia",
-        "Ulmus",
-    ),
+    "conifers": CONIFER_TAXA,
+    "broadleaved_trees": BROADLEAVED_TREE_TAXA,
     "shrubs_heath": (
         "Buxus.sempervirens",
         "Calluna.vulgaris",
