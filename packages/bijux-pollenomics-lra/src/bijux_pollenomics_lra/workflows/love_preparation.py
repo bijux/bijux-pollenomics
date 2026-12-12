@@ -82,13 +82,12 @@ def _validate_draw_only_inputs(
             reason_code="invalid_draw_only_love",
         )
     ordered_params = frame_fn(params, "draw_only_params")
-    first = str(ordered_params.columns[0]).strip().lower()
-    names = (
-        ordered_params.index
-        if first in {"fallspeed", "ppe", "ppe.error"}
-        else ordered_params.iloc[:, 0]
+    normalized = normalise_parameters(
+        ordered_params,
+        fall_speed_profile=config.fall_speed_profile,
+        distance_weighting=config.distance_weighting,
     )
-    if tuple(map(str, names)) != draw_source.taxon_ids:
+    if tuple(normalized.index) != draw_source.taxon_ids:
         raise ValidationError(
             "Draw-only PPE rows must match source taxon order exactly",
             reason_code="draw_only_ppe_axis_mismatch",
@@ -98,12 +97,6 @@ def _validate_draw_only_inputs(
             "Regional source does not declare a nominal parameter identity",
             reason_code="regional_parameter_identity_missing",
         )
-    normalized = normalise_parameters(
-        ordered_params,
-        taxa,
-        fall_speed_profile=config.fall_speed_profile,
-        distance_weighting=config.distance_weighting,
-    )
     actual = regional_parameter_sha256(
         tuple(taxa),
         vector(normalized["ppe"], "ppe", positive=True),
