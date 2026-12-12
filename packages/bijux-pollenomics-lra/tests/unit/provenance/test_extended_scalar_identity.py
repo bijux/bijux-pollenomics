@@ -78,7 +78,9 @@ def test_neighbouring_extended_values_have_distinct_lossless_identities() -> Non
     assert sha256_object(np.array([first])) != sha256_object(np.array([second]))
 
 
-def test_hosted_linux_wide_longdouble_identity(capsys: pytest.CaptureFixture[str]) -> None:
+def test_hosted_linux_wide_longdouble_identity(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """Require the hosted consumer gate to exercise genuinely wider values."""
     if os.environ.get("BIJUX_LRA_REQUIRE_HOSTED_WIDE") != "1":
         return
