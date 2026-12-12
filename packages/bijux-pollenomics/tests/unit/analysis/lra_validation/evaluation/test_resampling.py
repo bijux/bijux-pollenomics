@@ -23,9 +23,9 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
 from .support import bind_prediction, policy_fixture, rows_fixture, scope_fixture
 
 
-def _generic_result(result: EvaluationResult) -> EvaluationResult:
+def _generic_result(result: EvaluationResult, version: str = "v3") -> EvaluationResult:
     payload = json.loads(result.canonical_result_json)
-    payload["schema_version"] = "pollenomics-final-evaluation-result.v3"
+    payload["schema_version"] = f"pollenomics-final-evaluation-result.{version}"
     for row in payload["paired_evidence"]:
         row["model_source"] = {
             "kind": "fitted_spatial",
@@ -76,12 +76,13 @@ def test_fixed_external_cohort_keeps_shared_deterministic_draws() -> None:
     assert len(first["draws"]) == 100
 
 
-def test_generic_v3_result_resamples_without_fitted_baseline_aliases() -> None:
+@pytest.mark.parametrize("version", ["v3", "v5"])
+def test_generic_result_resamples_without_fitted_baseline_aliases(version: str) -> None:
     scope = scope_fixture()
     legacy = evaluate_final(
         policy_fixture(scope), scope=scope, rows=rows_fixture(scope)
     )
-    result = _generic_result(legacy)
+    result = _generic_result(legacy, version)
     receipt = resample_independent_units(
         result,
         scope=scope,

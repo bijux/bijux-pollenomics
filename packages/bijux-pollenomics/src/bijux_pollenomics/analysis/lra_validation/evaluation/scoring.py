@@ -199,12 +199,27 @@ def _interval(
     ), mean(hi - lo for lo, hi in limits.values())
 
 
+def _prediction_status(
+    value: object, scope: EvaluationScope
+) -> tuple[dict[str, Any], str | None]:
+    predicted = _composition(value)
+    if set(predicted) != set(scope.taxa):
+        return predicted, "prediction_failed_taxon_denominator"
+    try:
+        closed_composition(predicted)
+    except ValidationRefusal:
+        return predicted, "prediction_failed_invalid_output"
+    return predicted, None
+
+
 def _score_row(
     row: EvaluationRow,
     site: EvaluationSite,
     scope: EvaluationScope,
     fold: Fold,
     policy: EvaluationPolicy,
+    *,
+    legacy: bool = False,
 ) -> tuple[CompositionScore | None, str, str | None]:
     if row.status not in {"predicted", "prediction_failed", "excluded"}:
         refuse("Unknown prediction status")
@@ -246,15 +261,10 @@ def _score_row(
     ):
         refuse("Typed source-model scoring requires a v2 prediction envelope")
     closure = _fit_closure(row, site, scope, fold)
-    predicted = _composition(row.prediction)
+    predicted: dict[str, Any] | None = None
     prediction_failure = None
-    if set(predicted) != set(scope.taxa):
-        prediction_failure = "prediction_failed_taxon_denominator"
-    else:
-        try:
-            closed_composition(predicted)
-        except ValidationRefusal:
-            prediction_failure = "prediction_failed_invalid_output"
+    if not legacy:
+        predicted, prediction_failure = _prediction_status(row.prediction, scope)
     if row.observation is None:
         return None, "missing_observation", prediction_failure
     if not _support_matches(site.support, row.observation_support):
@@ -309,9 +319,12 @@ def _score_row(
         refuse(
             "Modeled or published reconstruction comparisons are not independent observed targets"
         )
+    if legacy:
+        predicted, prediction_failure = _prediction_status(row.prediction, scope)
     observed = _composition(row.observation)
     if prediction_failure is not None:
         return None, prediction_failure, prediction_failure
+    assert predicted is not None
     if set(observed) != set(scope.taxa):
         return None, "refused_observation_taxon_denominator", None
     try:
@@ -339,11 +352,15 @@ def evaluate_final(
 
 
 def _evaluate_authenticated_final(
-    policy: EvaluationPolicy, *, scope: EvaluationScope, rows: tuple[EvaluationRow, ...]
+    policy: EvaluationPolicy,
+    *,
+    scope: EvaluationScope,
+    rows: tuple[EvaluationRow, ...],
+    legacy: bool = False,
 ) -> EvaluationResult:
     assert_final_inputs(policy, scope, rows)
     return _evaluate_final_ledger(
-        policy, scope=scope, rows=rows, authenticated_failures=True
+        policy, scope=scope, rows=rows, authenticated_failures=True, legacy=legacy
     )
 
 
@@ -353,6 +370,7 @@ def _evaluate_final_ledger(
     scope: EvaluationScope,
     rows: tuple[EvaluationRow, ...],
     authenticated_failures: bool = False,
+    legacy: bool = False,
 ) -> EvaluationResult:
     sites = {site.record_id: site for site in scope.sites}
     folds = {fold.fold_id: fold for fold in scope.folds}
@@ -381,7 +399,9 @@ def _evaluate_final_ledger(
         refuse("A result cannot mix legacy and typed source-model predictions")
     assert_shared_observations(scope, rows)
     scored = {
-        key: _score_row(row, sites[row.record_id], scope, folds[row.fold_id], policy)
+        key: _score_row(
+            row, sites[row.record_id], scope, folds[row.fold_id], policy, legacy=legacy
+        )
         for key, row in ledger.items()
     }
     cells: list[dict[str, Any]] = []
@@ -531,9 +551,17 @@ def _evaluate_final_ledger(
     )
     result = {
         "schema_version": (
-            "pollenomics-final-evaluation-result.v3"
-            if generic
-            else "pollenomics-final-evaluation-result.v2"
+            (
+                "pollenomics-final-evaluation-result.v3"
+                if generic
+                else "pollenomics-final-evaluation-result.v2"
+            )
+            if legacy
+            else (
+                "pollenomics-final-evaluation-result.v5"
+                if generic
+                else "pollenomics-final-evaluation-result.v4"
+            )
         ),
         "status": status,
         "policy_sha256": policy.policy_sha256,

@@ -326,7 +326,7 @@ def test_typed_local_model_alone_admits_target_pollen() -> None:
     result = json.loads(
         evaluate_final(policy, scope=scope, rows=tuple(rows)).canonical_result_json
     )
-    assert result["schema_version"] == "pollenomics-final-evaluation-result.v3"
+    assert result["schema_version"] == "pollenomics-final-evaluation-result.v5"
     assert all(
         item["model_source"]["kind"] == "local_pollen_assimilation"
         and item["baseline_source"]["kind"] == "admitted_reconstruction_training_mean"

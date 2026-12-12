@@ -273,16 +273,16 @@ def test_separate_target_success_keeps_independent_denominators() -> None:
     }
     assert all(cell["paired_scored_groups"] == 6 for cell in payload["cells"])
     assert payload["scientific_approval_granted"] is False
-    assert payload["schema_version"] == "pollenomics-final-evaluation-result.v2"
+    assert payload["schema_version"] == "pollenomics-final-evaluation-result.v4"
     assert all("model_fit_sha256" in row for row in payload["paired_evidence"])
 
 
-def test_typed_sources_emit_v3_without_fitted_baseline_aliases() -> None:
+def test_typed_sources_emit_v5_without_fitted_baseline_aliases() -> None:
     scope = scope_fixture()
     policy, rows = typed_policy_fixture(scope), typed_rows_fixture(scope)
     result = evaluate_final(policy, scope=scope, rows=rows)
     payload = json.loads(result.canonical_result_json)
-    assert payload["schema_version"] == "pollenomics-final-evaluation-result.v3"
+    assert payload["schema_version"] == "pollenomics-final-evaluation-result.v5"
     for row in payload["paired_evidence"]:
         assert row["model_source"]["kind"] == "fitted_spatial"
         assert row["baseline_source"]["kind"] == (
@@ -803,4 +803,47 @@ def test_evaluator_uses_shared_geographic_support_arithmetic() -> None:
     assert (
         _distance(target, training)
         == support_separation(target, training).lower_bound_m
+    )
+
+
+@pytest.mark.parametrize("typed", [False, True])
+def test_legacy_replay_keeps_historical_missing_outcome_precedence(typed: bool) -> None:
+    scope = scope_fixture()
+    policy = typed_policy_fixture(scope) if typed else policy_fixture(scope)
+    rows = typed_rows_fixture(scope) if typed else rows_fixture(scope)
+    changed = []
+    for row in rows:
+        if row.record_id == "p2" and row.target == "vegetation_cover":
+            row = replace(row, observation=None)
+            if row.model_id == policy.cells[0].model_id:
+                row = _with_fit_inputs(
+                    replace(row, prediction=((scope.taxa[0], 1.0),)), row.fit_input_ids
+                )
+        changed.append(row)
+    prior = scoring._evaluate_final_ledger(
+        policy, scope=scope, rows=tuple(changed), legacy=True
+    )
+    current = evaluate_final(policy, scope=scope, rows=tuple(changed))
+    old = json.loads(prior.canonical_result_json)
+    new = json.loads(current.canonical_result_json)
+    assert (
+        old["schema_version"]
+        == f"pollenomics-final-evaluation-result.v{3 if typed else 2}"
+    )
+    assert (
+        new["schema_version"]
+        == f"pollenomics-final-evaluation-result.v{5 if typed else 4}"
+    )
+    previous_cell = next(
+        cell for cell in old["cells"] if cell["target"] == "vegetation_cover"
+    )
+    current_cell = next(
+        cell for cell in new["cells"] if cell["target"] == "vegetation_cover"
+    )
+    assert previous_cell["failed_prediction_groups"] == 0
+    assert current_cell["failed_prediction_groups"] == 1
+    assert (
+        previous_cell["excluded_or_unpaired_groups"]
+        == current_cell["excluded_or_unpaired_groups"]
+        == 1
     )

@@ -26,6 +26,7 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product im
     reopen_observed_six_cell_evaluation_result,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product.scoring import (
+    _evaluate_product,
     _retain_source_terminals,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
@@ -292,3 +293,29 @@ def test_release_result_retains_unavailable_source_for_failed_prediction(
         observed_product=product,
     )
     assert reopened.canonical_result_json == result.canonical_result_json
+
+
+def test_legacy_observed_result_reopens_without_new_terminal_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product = _scorable_joined(
+        tmp_path,
+        monkeypatch,
+        failed_model_ids=frozenset({LOCAL_METHOD, FITTED_METHOD, TRAINING_MEAN_METHOD}),
+    )
+    payload, _ = _evaluate_product(product, legacy=True)
+    assert (
+        payload["schema_version"]
+        == "pollenomics-observed-six-cell-evaluation-result.v1"
+    )
+    encoded = canonical_json(payload)
+    reopened = reopen_observed_six_cell_evaluation_result(
+        encoded, manifest_sha256(payload), observed_product=product
+    )
+    assert reopened.canonical_result_json == encoded
+    current = evaluate_observed_six_cell_product(product)
+    assert (
+        json.loads(current.canonical_result_json)["schema_version"]
+        == "pollenomics-observed-six-cell-evaluation-result.v2"
+    )
+    assert current.canonical_result_json != encoded

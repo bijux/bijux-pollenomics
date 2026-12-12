@@ -14,7 +14,10 @@ from .join import (
     reopen_observed_six_cell_product,
 )
 
-OBSERVED_SIX_CELL_RESULT_PROFILE = "pollenomics-observed-six-cell-evaluation-result.v1"
+LEGACY_OBSERVED_SIX_CELL_RESULT_PROFILE = (
+    "pollenomics-observed-six-cell-evaluation-result.v1"
+)
+OBSERVED_SIX_CELL_RESULT_PROFILE = "pollenomics-observed-six-cell-evaluation-result.v2"
 ResultStatus = Literal["passed", "failed", "ineligible"]
 _RESULT_FACTORY_TOKEN = object()
 
@@ -33,7 +36,7 @@ def _key(value: object) -> tuple[str, str, str, str, str]:
 
 
 def _retain_source_terminals(
-    generic: EvaluationResult, attachments: tuple[object, ...]
+    generic: EvaluationResult, attachments: tuple[object, ...], *, legacy: bool = False
 ) -> EvaluationResult:
     """Refine only unavailable-source labels; generic scoring arithmetic stays exact."""
     try:
@@ -68,12 +71,13 @@ def _retain_source_terminals(
         if attachment.row.status == "prediction_failed":
             if by_key[_key(attachment)].get("status") != "prediction_failed":
                 refuse("Prediction failure lost precedence over source status")
-            by_key[_key(attachment)]["observation_source_status"] = (
-                attachment.observation_status
-            )
-            by_key[_key(attachment)]["observation_source_reason"] = (
-                attachment.observation_reason
-            )
+            if not legacy:
+                by_key[_key(attachment)]["observation_source_status"] = (
+                    attachment.observation_status
+                )
+                by_key[_key(attachment)]["observation_source_reason"] = (
+                    attachment.observation_reason
+                )
             continue
         if by_key[_key(attachment)].get("status") != "missing_observation":
             refuse("Unavailable source differs from generic missing-observation status")
@@ -84,6 +88,8 @@ def _retain_source_terminals(
 
 def _evaluate_product(
     product: ObservedSixCellEvaluationProduct,
+    *,
+    legacy: bool = False,
 ) -> tuple[dict[str, object], tuple[ProtocolEvaluation, ...]]:
     reopened = reopen_observed_six_cell_product(
         product.canonical_product_json,
@@ -108,12 +114,13 @@ def _evaluate_product(
             access_bound_policy,
             scope=protocol.scope,
             rows=tuple(value.row for value in attachments),
+            legacy=legacy,
         )
         protocol_results.append(
             ProtocolEvaluation(
                 protocol.protocol_id,
                 _retain_source_terminals(
-                    generic, cast(tuple[object, ...], attachments)
+                    generic, cast(tuple[object, ...], attachments), legacy=legacy
                 ),
             )
         )
@@ -129,7 +136,9 @@ def _evaluate_product(
     completion = observations.completion_receipt
     start = completion.start_receipt
     payload: dict[str, object] = {
-        "schema_version": OBSERVED_SIX_CELL_RESULT_PROFILE,
+        "schema_version": LEGACY_OBSERVED_SIX_CELL_RESULT_PROFILE
+        if legacy
+        else OBSERVED_SIX_CELL_RESULT_PROFILE,
         "status": status,
         "observed_six_cell_product_sha256": reopened.product_sha256,
         "prediction_product_sha256": reopened.prediction_product.product_sha256,
@@ -180,14 +189,21 @@ class ObservedSixCellEvaluationResult:
     ) -> None:
         if _factory_token is not _RESULT_FACTORY_TOKEN:
             refuse("Observed six-cell results require the governed scorer")
-        expected, protocol_results = _evaluate_product(observed_product)
         try:
             loaded = json.loads(canonical_result_json)
         except (json.JSONDecodeError, TypeError) as exc:
             refuse(f"Malformed observed six-cell result: {exc}")
+        if not isinstance(loaded, dict) or loaded.get("schema_version") not in {
+            LEGACY_OBSERVED_SIX_CELL_RESULT_PROFILE,
+            OBSERVED_SIX_CELL_RESULT_PROFILE,
+        }:
+            refuse("Unsupported observed six-cell result version")
+        expected, protocol_results = _evaluate_product(
+            observed_product,
+            legacy=loaded["schema_version"] == LEGACY_OBSERVED_SIX_CELL_RESULT_PROFILE,
+        )
         if (
-            not isinstance(loaded, dict)
-            or canonical_json(loaded) != canonical_result_json
+            canonical_json(loaded) != canonical_result_json
             or manifest_sha256(loaded) != digest(result_sha256)
             or canonical_json(loaded) != canonical_json(expected)
         ):

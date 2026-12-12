@@ -688,6 +688,14 @@ its result alone is not release-product evidence. Neither entry point verifies
 reviewer authenticity, grants scientific approval or supplies missing reviewed
 thresholds and real admitted observations.
 
+Corrected evaluation results use v4 for the legacy fitted-model representation
+and v5 for typed source models. They record prediction defects independently of
+observation availability and apply the two budgets separately. The release
+result uses observed-product v2 and preserves missing or refused source status
+alongside an explicit prediction failure. Its reader also replays observed v1
+using the original scoring rules; those historical bytes retain their original
+accounting and are not upgraded to the corrected result.
+
 `bijux_pollenomics_lra.sample_pollen_observations` supplies a separate conditional
 observation model. It accepts predicted pollen fractions, declared counting
 effort, seed, nominal coverage and the host's prediction/effort evidence hashes.
