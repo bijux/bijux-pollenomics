@@ -1,6 +1,7 @@
 """Source admission precedes numerical or outcome access."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -67,3 +68,64 @@ def test_point_age_product_cannot_enter_joint_uncertainty(tmp_path: Path) -> Non
     update_base(tmp_path, base, plan)
     with pytest.raises(LRARefusal, match="paired/series"):
         admit(JointLRAPlan.from_dict(plan), tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("override", "value"),
+    [
+        ({"joint_ppe_draws": [[8, 1]]}, "joint_ppe_draws"),
+        (
+            {"regional_pollen_contract": "fixed-total-counts-v1"},
+            "regional_pollen_contract",
+        ),
+        ({"local_pollen_contract": "fixed-total-counts-v1"}, "local_pollen_contract"),
+        (
+            {
+                "regional_pollen_draws": [[[3, 1]]],
+                "regional_pollen_contract": "fixed-total-counts-v1",
+            },
+            "regional_pollen_draws",
+        ),
+        (
+            {
+                "local_pollen_draws": [[3, 1]],
+                "local_pollen_contract": "fixed-total-counts-v1",
+            },
+            "local_pollen_draws",
+        ),
+    ],
+)
+def test_joint_realization_refuses_inherited_draws_before_execution(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    override: dict[str, Any],
+    value: str,
+) -> None:
+    from bijux_pollenomics.analysis.lra.uncertainty import workflow
+
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    base["operation"] = "lra"
+    for role in ("regional", "local"):
+        base[role]["samples"] = base[role]["samples"][:1]
+    for draw in plan["realizations"]:
+        for field in ("ages_by_sample_id", "counts_by_sample_id"):
+            draw[field] = {
+                key: value for key, value in draw[field].items() if key.endswith("1")
+            }
+    base["configuration"].update(override)
+    update_base(source, base, plan)
+
+    def no_engine(*args: object, **kwargs: object) -> None:
+        pytest.fail("The conflicting request reached engine selection")
+
+    monkeypatch.setattr(workflow, "_selected_engine", no_engine)
+    destination = tmp_path / "product"
+    with pytest.raises(LRARefusal) as caught:
+        workflow.run_joint_lra_ensemble(
+            JointLRAPlan.from_dict(plan), input_root=source, destination=destination
+        )
+    assert caught.value.reason_code == "joint_conflicting_supplied_draws"
+    assert value in str(caught.value)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".product.joint-*"))
