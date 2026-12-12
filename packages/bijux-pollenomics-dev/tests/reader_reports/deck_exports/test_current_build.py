@@ -211,6 +211,79 @@ def test_compiled_input_set_matches_builder_and_maintained_ownership() -> None:
     assert set(BUILD["COMPILED_INPUTS"]) == set(MAINTAINED_PRESENTATION_INPUTS)
 
 
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "none",
+        "unit",
+        "scope",
+        "rounding",
+        "denominator",
+        "revision",
+        "pdf",
+        "receipt_hash",
+        "source",
+        "downgrade",
+    ],
+)
+def test_claim_receipt_is_separate_and_checked(
+    current_fixture: SimpleNamespace, mutation: str
+) -> None:
+    fixture = current_fixture
+    inputs = {}
+    for key, name in BUILD["CLAIM_INPUTS"].items():
+        path = fixture.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            path.write_bytes(f"synthetic {key}".encode())
+        inputs[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+    build = fixture.manifest["deck_build"]
+    build["schema_version"] = "git-compiled-deck-inputs.v2"
+    pdf = next(
+        row
+        for row in fixture.manifest["files"]
+        if row["path"] == "presentation/scientific-evidence.pdf"
+    )
+    receipt = {
+        "schema_version": "southern-sweden-claim.v1",
+        "source_revision": REVISION,
+        "scientific_pdf_sha256": pdf["sha256"],
+        "unit": "percentage points",
+        "denominator": 9,
+        "scope": "rounded printed region/taxon labels",
+        "rounding": "nearest hundredth, ties to even",
+        "input_sha256": inputs,
+    }
+    build["claim_checks"] = receipt
+    if mutation in {"unit", "scope", "rounding", "denominator"}:
+        receipt[mutation] = "changed"
+    elif mutation == "revision":
+        receipt["source_revision"] = "b" * 40
+    elif mutation == "pdf":
+        receipt["scientific_pdf_sha256"] = "0" * 64
+    elif mutation == "receipt_hash":
+        inputs["checker"] = "0" * 64
+    elif mutation == "source":
+        (fixture.root / BUILD["CLAIM_INPUTS"]["labels"]).write_bytes(b"changed")
+    elif mutation == "downgrade":
+        build["schema_version"] = "git-compiled-deck-inputs.v1"
+        del build["claim_checks"]
+        path = "presentation/build.py"
+        raw = b"SOUTHERN_CLAIM = {}"
+        (fixture.root / path).write_bytes(raw)
+        fixture.compiled[path] = raw
+        fixture.current[path] = raw
+    fixture.save()
+    if mutation == "none":
+        assert (
+            HOOK.retained_deck_sources(fixture.root)["context"]["claim_checks"]
+            == receipt
+        )
+    else:
+        with pytest.raises(ValueError, match="claim|Claim"):
+            HOOK.retained_deck_sources(fixture.root)
+
+
 def test_unrelated_head_movement_during_validation_is_allowed(
     current_fixture: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:

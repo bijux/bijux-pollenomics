@@ -9,8 +9,8 @@ reader needs:
 | Implementers | [Developer](developer.tex) | [Developer PDF](developer.pdf) |
 | Researchers | [Scientific evidence](scientific-evidence.tex) | [Scientific evidence PDF](scientific-evidence.pdf) |
 
-The current PDFs were compiled from Git revision `7408e286203ac3b147a084d5b2edff86176cb69c`
-on 9 November 2026: 14 big-picture, 13 developer and 43 scientific pages.
+The current PDFs were compiled from Git revision `2060acdb46604d34f1e43b2bf24e70693c14f85e`
+on 12 December 2026: 14 big-picture, 13 developer and 43 scientific pages.
 All three compiler commands completed successfully from the five committed
 inputs using the existing native PGFPlots path.
 
@@ -21,12 +21,11 @@ and positive lower bound passes in that captured-A law; historical A and
 field accuracy remain unqualified. The [exact coefficient result](../reports/science/pollen-reconstruction/spatial-field-forward/continuous-receiver/receiver-angle-moments-result.json)
 owns the plotted values. The page 23 training-error comparison is unchanged.
 
-All 70 pages pass embedded-font and text-bound checks. The first 42 scientific
-page texts and all 14 big-picture and 13 developer page texts are preserved
-after frame-number normalization. The last scientific frame displays the
-retained synthetic coverage and transport-mismatch diagnostics. All twelve
-paper/deck download bytes pass their existing source checks. Full human
-reading, tagged accessibility and online availability remain unqualified.
+The earlier 9 November export passed embedded-font and text-bound checks;
+those checks have not been repeated for this rebuild. The last scientific
+frame displays the retained synthetic coverage and transport-mismatch
+diagnostics. Full human reading, tagged accessibility and online availability
+remain unqualified.
 Earlier exports retain their source and execution identities in Git history.
 
 Run `python3 presentation/build.py` from the repository root with `latexmk`
@@ -41,6 +40,15 @@ prose or unrelated code does not require refreshing an inventory of hashes.
 The compiler recorder refuses undeclared repository inputs. Historical
 `source-lock.json` and export contexts retain their original execution epochs;
 they are not rewritten to describe a new build.
+Before and after compilation, the builder also checks the authored southern
+Swedish nine-label claim against its retained source rows, result and checker,
+and against the corresponding report paragraph. The download manifest records
+the checked byte identities, claim scope and resulting scientific PDF identity
+separately from the five compiler inputs. These identities record the bytes
+seen by the gate; they do not claim that every evidence input was committed at
+the deck source revision or independently authenticate the receipt. This bounded check does not
+authenticate the manual transcription, validate repository predictions, or
+establish correspondence for previously built PDFs or other claims.
 Each compiler invocation has a 180-second timeout. A timeout preserves its
 log and refuses the build; inspect the affected source or TeX environment and
 rerun after correction.

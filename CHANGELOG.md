@@ -2,6 +2,22 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1231](https://github.com/bijux/bijux-pollenomics/pull/1231) — joint site count conservation
+
+Compare observed and supplied joint-site pollen totals as exact integers before reconstruction, preventing low-precision sums from hiding lost grains. The check preserves caller-owned sampling semantics and does not infer a multinomial support rule.
+
+### [#1230](https://github.com/bijux/bijux-pollenomics/pull/1230) — conditional love correction sensitivity
+
+Derive signed LOVE sensitivity bounds for supplied regional-correction perturbations and check them against the retained example consumer. The declared perturbations are hypothetical and do not establish a physical or numerical correction-error enclosure.
+
+### [#1229](https://github.com/bijux/bijux-pollenomics/pull/1229) — conditional uncertainty triangle derivation
+
+Derive the three-component standard-error triangle conditions under an explicitly closed joint model and check that altered source dispositions are refused. The result is conditional and does not recover a covariance law or establish ecological validity.
+
+### [#1228](https://github.com/bijux/bijux-pollenomics/pull/1228) — southern sweden presentation claim binding
+
+Bind the published nine-label comparison in the report and presentation to checked units, rounding, scope and observed evidence identities. Rebuild the decks and record a versioned claim receipt; the manual transcription and repository prediction accuracy are not independently established.
+
 ### [#1200](https://github.com/bijux/bijux-pollenomics/pull/1200) — signed LOVE summary mean stability
 
 Compute mixed-sign binary64 LOVE means from exact represented sums to avoid repeat-order cancellation, while retaining missing-value and infinity policies. Historical mixed-sign means may differ in their last bits; this numerical guarantee does not establish source or empirical accuracy.
