@@ -30,3 +30,4 @@ import Pollenomics.Methods.LOVE.FiniteDiagonal
 import Pollenomics.Data.ConditionalUnion
 
 import Pollenomics.Time.SampledOrder
+import Pollenomics.Data.Disposition
