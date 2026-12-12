@@ -38,6 +38,28 @@ CHRONOLOGY_CLAIM_SPECS = (
 )
 
 
+def validate_chronology_native_identities(rows: Iterable[dict[str, object]]) -> None:
+    """Refuse repeated native table identities before any chronology projection."""
+    seen: set[tuple[str, int]] = set()
+    for site in rows:
+        for row_key, _kind, id_key, source_table in CHRONOLOGY_CLAIM_SPECS:
+            source_rows = site.get(row_key, [])
+            if not isinstance(source_rows, list):
+                continue
+            for source_row in source_rows:
+                if not isinstance(source_row, dict):
+                    continue
+                native = optional_sead_identifier(source_row.get(id_key))
+                if native is None:
+                    continue
+                identity = (source_table, native)
+                if identity in seen:
+                    raise ValueError(
+                        f"SEAD chronology source identity is duplicated: {identity}"
+                    )
+                seen.add(identity)
+
+
 def normalize_sead_chronology_claims(
     rows: Iterable[dict[str, object]],
     *,
@@ -53,8 +75,9 @@ def normalize_sead_chronology_claims(
     if not build_id.strip():
         raise ValueError("SEAD chronology claims require a build ID")
 
+    rows = tuple(rows)
+    validate_chronology_native_identities(rows)
     claims: list[SeadChronologyClaim] = []
-    seen_native_records: set[tuple[str, int]] = set()
     seen_claim_ids: set[str] = set()
     for site_row in rows:
         optional_sead_identifier(site_row.get("site_id"))
@@ -103,13 +126,6 @@ def normalize_sead_chronology_claims(
 
                 claim_site_key = site_uuid or f"site-{site_id or 'missing'}"
                 claim_id = f"sead:{claim_site_key}:{kind}:{stable_source_record_id}"
-                if native_record_key is not None:
-                    native_identity = (source_table, native_record_key)
-                    if native_identity in seen_native_records:
-                        raise ValueError(
-                            f"SEAD chronology source identity is duplicated: {native_identity}"
-                        )
-                    seen_native_records.add(native_identity)
                 if claim_id in seen_claim_ids:
                     raise ValueError(
                         f"SEAD chronology claim identity is duplicated: {claim_id}"

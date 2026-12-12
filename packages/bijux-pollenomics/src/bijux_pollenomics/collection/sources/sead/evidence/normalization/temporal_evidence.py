@@ -19,6 +19,7 @@ from ......core.text import clean_optional_text
 from .....contracts.models import ContextPointRecord
 from .....spatial import classify_country
 from ...acquisition.fetch import parse_optional_int
+from .chronology_claims import validate_chronology_native_identities
 from .chronology_policy import sead_claim_age_policy
 from .models import TemporalRowGroup
 from .values import parse_optional_float
@@ -47,6 +48,8 @@ def normalize_sead_temporal_evidence(
     source_limits: bool = False,
 ) -> list[ContextPointRecord]:
     """Publish linked SEAD chronology as record-level time-filterable points."""
+    rows = tuple(rows)
+    validate_chronology_native_identities(rows)
     records: list[ContextPointRecord] = []
     for site_row in rows:
         optional_sead_identifier(site_row.get("site_id"))
@@ -184,6 +187,7 @@ def group_site_temporal_rows(
     site_row: Mapping[str, object], *, source_limits: bool = False
 ) -> list[TemporalRowGroup]:
     """Group equivalent comparable chronology rows without widening intervals."""
+    validate_chronology_native_identities((dict(site_row),))
     groups: dict[tuple[str, int, int, str, tuple[str, ...]], list[int]] = {}
     for row_key, kind, id_key in TEMPORAL_ROW_SPECS:
         values = site_row.get(row_key, [])
