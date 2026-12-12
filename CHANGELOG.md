@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Check sharp mean and linear-quantile bounds for declared hypothetical completions of retained bounded LOVE draws.
 
+### [#1183](https://github.com/bijux/bijux-pollenomics/pull/1183) — conditional contrast moment bounds
+
+Derive and check the source-keyed open-land contrast SD bounds under a centered-vector model.
+
 ### [#1181](https://github.com/bijux/bijux-pollenomics/pull/1181) — conditional Betula scenario bounds
 
 Verify shared and independently varying classification bounds against exact source-cohort vertices.
