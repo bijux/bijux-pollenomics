@@ -1,6 +1,9 @@
 """Analytical LOVE summaries retain finite values under aggregate overflow."""
 
+from fractions import Fraction
+from itertools import permutations
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -35,6 +38,29 @@ def test_finite_opposite_extremes_keep_ordered_linear_quantiles_and_sd() -> None
 def test_overflowed_sum_recovers_exact_cancellation_and_tiny_residual() -> None:
     s = _summary([1e308, 1e308, -1e308, -1e308, 1e-300])
     assert s["mean"].iat[0, 0] == pytest.approx(2e-301, rel=1e-15, abs=0)
+
+
+def test_finite_signed_means_keep_small_residual_in_every_order() -> None:
+    for values in permutations([1e16, 1.0, -1e16]):
+        assert _summary(list(values))["mean"].iat[0, 0] == float(Fraction(1, 3))
+        assert _summary([*values, np.nan])["mean"].iat[0, 0] == float(Fraction(1, 3))
+        assert _summary([*values, np.nan], remove_nan=False)["mean"].isna().iat[0, 0]
+    assert _summary([1e16, -1e16, np.inf])["mean"].iat[0, 0] == np.inf
+    smallest = np.nextafter(0.0, 1.0)
+    assert _summary([smallest, -smallest, smallest])["mean"].iat[0, 0] == 0
+    negative = cast(float, _summary([-smallest, smallest, -smallest])["mean"].iat[0, 0])
+    assert negative == 0 and np.signbit(negative)
+
+
+def test_large_signed_population_keeps_independent_finite_means() -> None:
+    values = np.empty((1001, 1, 500))
+    values[::2] = 3.0
+    values[1::2] = -1.0
+    values[:, 0, 0] = 2.0
+    result = _summary_frames(values, np.array([1.0]), [str(i) for i in range(500)])
+    means = result["mean"].to_numpy()[0]
+    assert means[0] == 2.0
+    np.testing.assert_array_equal(means[1:], float(Fraction(3 * 501 - 500, 1001)))
 
 
 def test_missing_and_infinite_inputs_keep_existing_semantics() -> None:
@@ -94,6 +120,22 @@ def test_public_love_constant_finite_mean_survives_result_and_csv(
     assert result.cover["mean"].iat[0, 1] == vals[0]
     saved = pd.read_csv(result.write(tmp_path / "mean") / "cover_mean.csv", index_col=0)
     assert saved.iat[0, 1] == pytest.approx(vals[0], rel=1e-15)
+
+
+def test_public_signed_love_mean_is_invariant_to_draw_order(tmp_path: Path) -> None:
+    first = np.array([1 / 300, 1 / 30, 0.1])
+    regional = np.stack([first, 1 - first], axis=1)
+    results = [_public_love(regional[list(order)]) for order in permutations(range(3))]
+    values = results[0].samples["cover"][:, 0, 0]
+    assert min(values) < 0 < max(values)
+    expected = float(
+        sum((Fraction.from_float(float(x)) for x in values), Fraction()) / 3
+    )
+    assert all(result.cover["mean"].iat[0, 0] == expected for result in results)
+    saved = pd.read_csv(
+        results[0].write(tmp_path / "signed-mean") / "cover_mean.csv", index_col=0
+    )
+    assert saved.iat[0, 0] == expected
 
 
 def test_large_adjacent_draws_keep_representable_sd() -> None:
@@ -163,12 +205,27 @@ def test_float32_overflow_also_refuses_binary64_reinterpretation() -> None:
     assert result["mean"].isna().iat[0, 0]
 
 
-def test_ordinary_finite_summaries_match_numpy_bit_for_bit() -> None:
+def test_ordinary_finite_summaries_preserve_declared_rounding() -> None:
     values = np.random.default_rng(1701).normal(size=(40, 2, 3))
     result = _summary_frames(
         values, np.array([1.0, 2.0]), ["a", "b", "c"], include_sd=True
     )
-    np.testing.assert_array_equal(result["mean"].to_numpy(), np.mean(values, axis=0))
+    expected = np.array(
+        [
+            [
+                float(
+                    sum(
+                        (Fraction.from_float(float(v)) for v in values[:, i, j]),
+                        Fraction(),
+                    )
+                    / len(values)
+                )
+                for j in range(3)
+            ]
+            for i in range(2)
+        ]
+    )
+    np.testing.assert_array_equal(result["mean"].to_numpy(), expected)
     np.testing.assert_array_equal(
         result["Q10"].to_numpy(), np.quantile(values, 0.1, axis=0, method="linear")
     )
