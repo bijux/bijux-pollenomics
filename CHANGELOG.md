@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1383](https://github.com/bijux/bijux-pollenomics/pull/1383) — analytical draw taxon labels
+
+- Refuse hidden labelled PPE and pollen tensors before analytical LOVE conversion while retaining positional tensors and shared-repeat frame joins.
+- Close [#1362](https://github.com/bijux/bijux-pollenomics/issues/1362); controlled examples do not establish historical impact.
+
 ### [#1382](https://github.com/bijux/bijux-pollenomics/pull/1382) — fixed source-case draw ownership
 
 - Refuse competing PPE and pollen draws and their contracts in fixed-support source cases, preserving declared parameters and pooled counts.
