@@ -54,6 +54,11 @@ def evaluate_joint_path(
     conclusion about continuous age intervals or the real chronology. Every
     path event receives one age per scenario, reused for both adjacent pairs.
     Pair refusals remain visible and prevent a candidate path.
+
+    Overlapping support IDs under the same chronology claim must use the same
+    assigned event age. This is a conservative consistency check: an event may
+    list confirmation observations without identifying which one owns its age.
+    It does not assign dates to those supporting observations.
     """
     if type(complete) is not bool:
         raise ValueError("complete must be a boolean")
