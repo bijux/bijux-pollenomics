@@ -9,25 +9,28 @@ from .identity import _canonical, _optional_text, _source_record_id
 def _deduplicate_memberships(
     rows: Sequence[Mapping[str, object]],
 ) -> tuple[dict[str, Mapping[str, object]], int, int, int, dict[str, str]]:
+    grouped: dict[str, dict[str, list[Mapping[str, object]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for row in rows:
+        observation_id = _optional_text(row.get("observation_id"))
+        if observation_id is None:
+            raise ValueError("observation membership requires observation_id")
+        grouped[observation_id][_canonical(row)].append(row)
     result: dict[str, Mapping[str, object]] = {}
     conflicts: dict[str, str] = {}
     duplicate_count = 0
     identical_duplicate_count = 0
     conflicting_duplicate_count = 0
-    for row in rows:
-        observation_id = _optional_text(row.get("observation_id"))
-        if observation_id is None:
-            raise ValueError("observation membership requires observation_id")
-        existing = result.get(observation_id)
-        if existing is None:
-            result[observation_id] = row
-        elif _canonical(existing) == _canonical(row):
-            duplicate_count += 1
-            identical_duplicate_count += 1
-        else:
+    for observation_id, variants in sorted(grouped.items()):
+        result[observation_id] = variants[min(variants)][0]
+        identical = sum(len(repeats) - 1 for repeats in variants.values())
+        conflicting = len(variants) - 1
+        identical_duplicate_count += identical
+        conflicting_duplicate_count += conflicting
+        duplicate_count += identical + conflicting
+        if conflicting:
             conflicts[observation_id] = "ambiguous_classification_membership"
-            duplicate_count += 1
-            conflicting_duplicate_count += 1
     return (
         result,
         duplicate_count,
@@ -63,25 +66,28 @@ def _source_observation_index(
     int,
     int,
 ]:
+    grouped: dict[str, dict[str, list[Mapping[str, object]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for row in rows:
+        observation_id = _optional_text(row.get("observation_id"))
+        if observation_id is None:
+            raise ValueError("source observation requires observation_id")
+        grouped[observation_id][_canonical(row)].append(row)
     result: dict[str, Mapping[str, object]] = {}
     conflicts: set[str] = set()
     identical_duplicates: set[str] = set()
     duplicate_count = 0
     identical_duplicate_count = 0
-    for row in rows:
-        observation_id = _optional_text(row.get("observation_id"))
-        if observation_id is None:
-            raise ValueError("source observation requires observation_id")
-        existing = result.get(observation_id)
-        if existing is None:
-            result[observation_id] = row
-        elif _canonical(existing) == _canonical(row):
+    for observation_id, variants in sorted(grouped.items()):
+        result[observation_id] = variants[min(variants)][0]
+        identical = sum(len(repeats) - 1 for repeats in variants.values())
+        duplicate_count += identical + len(variants) - 1
+        identical_duplicate_count += identical
+        if identical:
             identical_duplicates.add(observation_id)
-            duplicate_count += 1
-            identical_duplicate_count += 1
-        else:
+        if len(variants) > 1:
             conflicts.add(observation_id)
-            duplicate_count += 1
     return (
         result,
         conflicts,

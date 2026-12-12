@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 
 from .admission import (
@@ -204,10 +204,18 @@ def derive_classification_events(
             "hierarchy union failed to reconcile admitted observations"
         )
     refusal_counts = Counter(row.reason_code for row in refusals_tuple)
+    country_relations: dict[str, set[str]] = defaultdict(set)
+    for membership in observation_memberships:
+        identity = _required_text(membership.get("observation_id"))
+        country_relations[identity].add(
+            f"{_optional_text(membership.get('source_country_code')) or 'INVALID'}->"
+            f"{_optional_text(membership.get('governed_country_code')) or 'INVALID'}"
+        )
     country_relation_counts = Counter(
-        f"{_optional_text(membership.get('source_country_code')) or 'INVALID'}->"
-        f"{_optional_text(membership.get('governed_country_code')) or 'INVALID'}"
-        for membership in membership_rows.values()
+        next(iter(relations))
+        if len(relations) == 1
+        else f"CONFLICT[{'|'.join(sorted(relations))}]"
+        for relations in country_relations.values()
     )
     reconciliation = ClassificationEventReconciliation(
         input_membership_count=len(observation_memberships),

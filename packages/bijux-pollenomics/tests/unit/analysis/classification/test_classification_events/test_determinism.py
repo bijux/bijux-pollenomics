@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from itertools import permutations
 import random
 
 from hypothesis import given
@@ -72,3 +73,28 @@ def test_input_order_does_not_change_events_reconciliation_or_digest(seed: int) 
     )
 
     assert actual == expected
+
+
+def test_conflicting_membership_multiplicities_are_order_independent() -> None:
+    a = _membership("observation:1", "concept:1")
+    b = {**a, "source_country_code": "DK"}
+    results = [_derive(memberships=list(rows)) for rows in permutations((a, a, b))]
+    assert all(result == results[0] for result in results)
+    reconciliation = results[0].reconciliation
+    assert reconciliation.duplicate_membership_count == 2
+    assert reconciliation.identical_duplicate_membership_count == 1
+    assert reconciliation.conflicting_duplicate_membership_count == 1
+    assert dict(reconciliation.source_governed_country_relation_counts) == {
+        "CONFLICT[DK->SE|SE->SE]": 1
+    }
+    assert results[0].refusals[0].reason_code == "ambiguous_classification_membership"
+
+
+def test_conflicting_source_observation_multiplicities_are_order_independent() -> None:
+    a = _observation("observation:1")
+    b = {**a, "source_value": 4}
+    results = [_derive(observations=list(rows)) for rows in permutations((a, a, b))]
+    assert all(result == results[0] for result in results)
+    assert results[0].reconciliation.duplicate_source_observation_count == 2
+    assert results[0].reconciliation.identical_duplicate_source_observation_count == 1
+    assert results[0].refusals[0].reason_code == "conflicting_source_observation"
