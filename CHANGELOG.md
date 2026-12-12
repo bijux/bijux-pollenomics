@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1229](https://github.com/bijux/bijux-pollenomics/pull/1229) — conditional uncertainty triangle derivation
+
+Derive the three-component standard-error triangle conditions under an explicitly closed joint model and check that altered source dispositions are refused. The result is conditional and does not recover a covariance law or establish ecological validity.
+
 ### [#1228](https://github.com/bijux/bijux-pollenomics/pull/1228) — southern sweden presentation claim binding
 
 Bind the published nine-label comparison in the report and presentation to checked units, rounding, scope and observed evidence identities. Rebuild the decks and record a versioned claim receipt; the manual transcription and repository prediction accuracy are not independently established.
