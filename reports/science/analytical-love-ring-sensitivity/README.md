@@ -75,6 +75,41 @@ check exercises equality, a second minimizer, worse candidates and invalid
 inputs. This simplified result is not transferred to taxon-weighted physical
 LOVE and does not establish a likelihood or least-squares optimum.
 
+## Hypothetical regional-correction sensitivity
+
+For the signed analytical equation, hold its normalized local weights fixed:
+`qᵢ ≥ 0` and `Σqᵢ = 1`. For regional correction `r`, the signed result is
+`sᵢ = qᵢ(1 + Σrⱼ) − rᵢ`. If a supplied correction perturbation is `δ`, direct
+subtraction gives `Δsᵢ = qᵢ Σδⱼ − δᵢ`. This remains a signed result; it is not
+the result of clipping or conditioning a vegetation composition.
+
+Suppose each declared limit `eᵢ ≥ 0` satisfies `|δᵢ| ≤ eᵢ`. Rearranging
+the identity gives `Δsᵢ = −(1−qᵢ)δᵢ + qᵢ Σⱼ≠ᵢ δⱼ`. Since `0 ≤ qᵢ ≤ 1`,
+the triangle inequality gives `|Δsᵢ| ≤ (1−qᵢ)eᵢ + qᵢ Σⱼ≠ᵢ eⱼ`. Summing
+over components proves `||Δs||₁ ≤ 2 Σᵢ (1−qᵢ)eᵢ ≤ 2 Σᵢ eᵢ`. A component
+whose baseline magnitude is strictly larger than its component bound cannot
+change sign; equality does not establish a nonzero sign. These are sufficient
+conditions for the specified perturbation box, not estimates of error.
+
+The [regression witness](../../../packages/bijux-pollenomics-lra/tests/regression/workflows/test_love_correction_perturbations.py)
+captures the actual unconditioned signed consumer's counts, PPE and correction
+for the ten named taxa on each of the three admitted C0023 example rings. It
+checks their axes and compares the captured corrections with the corresponding
+regional cover and local and regional kernel terms. It then changes alternating
+corrections by approximately ±1/1024, treats the resulting represented
+binary64 differences as exact rational perturbations, and declares 1/512 per
+component as a deliberately chosen scenario limit. The resulting 18/512 L1
+bound is in cover-fraction units and applies only to that assumed box with
+fixed local weights. The test separately compares the actual floating-point
+consumer with the exact represented-input expression at an absolute `1e-10`
+test tolerance; this comparison is not a certified floating-point bound.
+
+No physical or numerical error enclosure for the actual regional corrections
+is supplied by this example, so no bound on their true error or on the output's
+true error is reported. The calculation does not cover changed local weights,
+conditioned cover, uncertainty in the kernel, or measured vegetation. The
+source-factor construction and general signed closure remain separate work.
+
 ## Original-source failure trace
 
 A separate [source trace](source-trace.R) executed the authenticated DISQOVER
