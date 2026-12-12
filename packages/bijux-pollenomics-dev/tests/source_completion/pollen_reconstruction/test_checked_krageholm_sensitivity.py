@@ -11,7 +11,6 @@ import subprocess
 
 import pytest
 
-from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
     PROTOCOL,
     SOURCE,
@@ -19,13 +18,14 @@ from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_supp
 )
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity import (
+    PROFILE,
     assess,
     assess_with_response,
     comparison_table,
-    PROFILE,
     requests,
     response_summary,
 )
+from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 ROOT = Path(__file__).resolve().parents[5]
 
@@ -187,17 +187,25 @@ def test_working_response_ratio_box_matches_reveals_consumer() -> None:
         younger = [counts["youngerFocal"], counts["youngerOther"]]
         older = [counts["olderFocal"], counts["olderOther"]]
 
-        def diff(young_scale: float, old_scale: float) -> float:
+        def diff(
+            young_scale: float,
+            old_scale: float,
+            young_counts: list[int],
+            old_counts: list[int],
+        ) -> float:
             young = reveals_cover(
-                younger, [ppe[0] * young_scale, ppe[1]], deposition, round_digits=None
+                young_counts,
+                [ppe[0] * young_scale, ppe[1]],
+                deposition,
+                round_digits=None,
             )[0]
             old = reveals_cover(
-                older, [ppe[0] * old_scale, ppe[1]], deposition, round_digits=None
+                old_counts, [ppe[0] * old_scale, ppe[1]], deposition, round_digits=None
             )[0]
             return float(young - old)
 
-        lower, upper = diff(1.1, 0.9), diff(0.9, 1.1)
-        shared = diff(1.0, 1.0)
+        lower, upper = diff(1.1, 0.9, younger, older), diff(0.9, 1.1, younger, older)
+        shared = diff(1.0, 1.0, younger, older)
         raw_difference = Fraction(pair["panel_difference"])
         assert (shared > 0) - (shared < 0) == (raw_difference > 0) - (
             raw_difference < 0

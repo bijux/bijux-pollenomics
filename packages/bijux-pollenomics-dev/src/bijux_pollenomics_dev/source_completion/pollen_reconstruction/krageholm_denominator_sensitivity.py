@@ -10,13 +10,12 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
-from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
-
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
     SOURCE,
     project,
 )
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
+from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
 
 PROFILE = Path(
     "reports/science/pollen-reconstruction/krageholm-regional-coupled/protocol.json"
