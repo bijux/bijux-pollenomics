@@ -6,6 +6,18 @@ Repository changes are recorded by pull request, newest merge first.
 
 Check sharp mean and linear-quantile bounds for declared hypothetical completions of retained bounded LOVE draws.
 
+### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
+### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
+
+Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.
+
+### [#1178](https://github.com/bijux/bijux-pollenomics/pull/1178) — author preparation cell correspondence
+
+Check retained author-example source cell dispositions and all prepared taxon/window values.
+
 ### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
 
 Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
