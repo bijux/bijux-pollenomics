@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from random import Random
 from statistics import mean
 from typing import Any, Literal
@@ -10,7 +11,14 @@ from typing import Any, Literal
 from ..channels import assert_channel_inputs
 from ..contracts import canonical_json, finite_number, identity_values, manifest_sha256
 from ..splits import assert_allowed_inputs
-from .contracts import EvaluationResult, EvaluationScope, digest, refuse
+from .contracts import (
+    EvaluationPolicy,
+    EvaluationResult,
+    EvaluationScope,
+    digest,
+    refuse,
+)
+from .policy import validate_evaluation_policy
 
 
 def _quantile(values: list[float], probability: float) -> float:
@@ -96,7 +104,7 @@ def _scored_payload(result: EvaluationResult, scope: EvaluationScope) -> dict[st
             refuse("Paired scored record fields differ from the exact schema")
         if any(
             not isinstance(row[key], str)
-            for key in ("cell_id", "record_id", "group_id", "block_id")
+            for key in ("cell_id", "record_id", "fold_id", "group_id", "block_id")
         ):
             refuse("Malformed paired scored identity")
         if row["cell_id"] not in cell_ids or row["record_id"] not in sites:
@@ -147,6 +155,7 @@ def _scored_payload(result: EvaluationResult, scope: EvaluationScope) -> dict[st
                 refuse("Paired scored training identities cannot be empty or duplicate")
         if (
             not 0 <= finite_number(row["model_mae_pp"]) <= 100
+            or not 0 <= finite_number(row["baseline_mae_pp"]) <= 100
             or not -100 <= finite_number(row["improvement_pp"]) <= 100
         ):
             refuse("Paired scored percentage-point metric is outside its domain")
@@ -157,6 +166,7 @@ def resample_independent_units(
     result: EvaluationResult,
     *,
     scope: EvaluationScope,
+    policy: EvaluationPolicy | None = None,
     cell_id: str,
     unit: Literal["site", "block"],
     resamples: int,
@@ -165,8 +175,10 @@ def resample_independent_units(
 ) -> dict[str, object]:
     """Persist shared unit draws for conditional error/improvement summaries.
 
-    A single external holdout fold, complete scored cohort, and common fitted
-    model/inputs are required. Overlapping cross-validation fits are refused.
+    A validated original policy, single external holdout fold, complete scored
+    cohort, and common fitted model/inputs are required. Older v2/v3 scored
+    receipts require their original policy; hashes do not authenticate outcomes.
+    Overlapping cross-validation fits are refused.
     The percentile summary does not propagate fitting/PPE/chronology uncertainty
     or establish coverage for a population; these are not predictive intervals.
     """
@@ -174,6 +186,19 @@ def resample_independent_units(
         scope, EvaluationScope
     ):
         refuse("Resampling requires typed scored evidence and scope")
+    if not isinstance(policy, EvaluationPolicy):
+        refuse("Resampling requires the original validated evaluation policy")
+    try:
+        policy_payload = json.loads(policy.canonical_policy_json)
+    except (TypeError, ValueError):
+        refuse("Malformed retained evaluation policy")
+    if not isinstance(policy_payload, dict):
+        refuse("Retained evaluation policy must be an object")
+    checked = validate_evaluation_policy(
+        policy_payload, scope=scope, first_test_access_at=policy.first_test_access_at
+    )
+    if checked != policy:
+        refuse("Policy differs from its canonical immutable declaration")
     payload = _scored_payload(result, scope)
     if (
         result.canonical_result_json != canonical_json(payload)
@@ -186,6 +211,9 @@ def resample_independent_units(
         or manifest_sha256(payload) != result.result_sha256
         or payload.get("scope_sha256") != scope.scope_sha256
         or payload.get("split_sha256") != scope.split_sha256
+        or payload.get("policy_sha256") != policy.policy_sha256
+        or payload.get("first_test_access_at")
+        != policy.first_test_access_at.isoformat()
     ):
         refuse("Resampling evidence identity or scope differs")
     if len(scope.folds) != 1:
@@ -204,10 +232,28 @@ def resample_independent_units(
     cells = [x for x in payload["cells"] if x["cell_id"] == cell_id]
     if len(cells) != 1 or cells[0]["status"] == "ineligible":
         refuse("A unique eligible cell is required for conditional resampling")
+    declared = [cell for cell in policy.cells if cell.cell_id == cell_id]
+    if len(declared) != 1:
+        refuse("Selected cell is absent from the frozen policy")
+    selected = declared[0]
+    if (
+        cells[0].get("target") != selected.target
+        or cells[0].get("experiment") != selected.experiment
+    ):
+        refuse("Selected cell differs from the frozen policy")
+    fold = scope.folds[0]
+    sites = {site.record_id: site for site in scope.sites}
+    expected = {
+        (fold.fold_id, record_id)
+        for record_id in fold.test_record_ids
+        if selected.subgroup == "all" or selected.subgroup in sites[record_id].strata
+    }
     records = [x for x in payload["paired_evidence"] if x["cell_id"] == cell_id]
     if (
         len(records) != len({x["record_id"] for x in records})
         or len(records) != cells[0]["requested_records"]
+        or len(records) != len(expected)
+        or {(row["fold_id"], row["record_id"]) for row in records} != expected
     ):
         refuse("Conditional resampling requires the complete unique scored cohort")
     generic = payload["schema_version"] == "pollenomics-final-evaluation-result.v3"
@@ -232,7 +278,6 @@ def resample_independent_units(
     for field in input_fields:
         if len({tuple(x[field]) for x in records}) != 1:
             refuse("All cohort predictions must use the same frozen training inputs")
-    fold = scope.folds[0]
     observed_ids = {
         key
         for site in scope.sites
@@ -264,11 +309,19 @@ def resample_independent_units(
         if row["group_id"] != site.group_id or row["block_id"] != site.block_id:
             refuse("Scored unit membership differs from frozen scope")
         key = site.group_id if unit == "site" else site.block_id
+        model_loss = finite_number(row["model_mae_pp"])
+        baseline_loss = finite_number(row["baseline_mae_pp"])
+        recorded_gain = finite_number(row["improvement_pp"])
+        gain = baseline_loss - model_loss
+        # The producer subtracts fractions before multiplying by 100. Its
+        # rounded wire losses are multiplied separately, so allow a few ULPs.
+        tolerance = 8 * max(
+            map(math.ulp, (model_loss, baseline_loss, gain, recorded_gain))
+        )
+        if abs(recorded_gain - gain) > tolerance:
+            refuse("Recorded improvement differs from paired losses")
         independent.setdefault(key, {}).setdefault(site.group_id, []).append(
-            {
-                metric: finite_number(row[metric])
-                for metric in ("model_mae_pp", "improvement_pp")
-            }
+            {"model_mae_pp": model_loss, "improvement_pp": gain}
         )
     if len(independent) < 2 or resamples * len(independent) > 5_000_000:
         refuse("Insufficient independent units or excessive draw storage requested")
@@ -301,9 +354,10 @@ def resample_independent_units(
     }
     alpha = (1 - level) / 2
     receipt: dict[str, object] = {
-        "schema_version": "pollenomics-conditional-unit-bootstrap.v1",
+        "schema_version": "pollenomics-conditional-unit-bootstrap.v2",
         "profile": "fixed-model-external-cohort-paired-percentile-v1",
         "result_sha256": result.result_sha256,
+        "policy_sha256": policy.policy_sha256,
         "cell_id": cell_id,
         "unit": unit,
         "independent_unit_count": len(units),
