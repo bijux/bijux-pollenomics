@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 import math
 
 from ...core.geospatial.geojson import as_mapping, feature_list
@@ -260,7 +261,12 @@ def model_properties(
 def _finite_number(value: object, *, locator: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ModeledContextContractError(f"{locator} must be a finite number")
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError as error:
+        raise ModeledContextContractError(
+            f"{locator} must be a finite number"
+        ) from error
     if not math.isfinite(number):
         raise ModeledContextContractError(f"{locator} must be a finite number")
     return number
@@ -332,37 +338,52 @@ def _geometry_identity(
         raw_rings, (str, bytes, bytearray)
     ):
         raise ModeledContextContractError(f"{record_id} has invalid geometry")
-    rings: list[tuple[tuple[float, float], ...]] = []
-    for raw_ring in raw_rings:
-        if not isinstance(raw_ring, Sequence) or isinstance(
-            raw_ring, (str, bytes, bytearray)
+    # The retained source derives a single rectangular cell from each grid
+    # center. A bounded non-wrapping coordinate-space rectangle is the supported
+    # contract; topology is checked without a floating-point area tolerance.
+    if len(raw_rings) != 1:
+        raise ModeledContextContractError(f"{record_id} has unsupported geometry rings")
+    raw_ring = raw_rings[0]
+    if (
+        not isinstance(raw_ring, Sequence)
+        or isinstance(raw_ring, (str, bytes, bytearray))
+        or len(raw_ring) != 5
+    ):
+        raise ModeledContextContractError(f"{record_id} has invalid geometry ring")
+    ring: list[tuple[float, float]] = []
+    for raw_position in raw_ring:
+        if (
+            not isinstance(raw_position, Sequence)
+            or isinstance(raw_position, (str, bytes, bytearray))
+            or len(raw_position) != 2
         ):
             raise ModeledContextContractError(f"{record_id} has invalid geometry")
-        ring: list[tuple[float, float]] = []
-        for raw_position in raw_ring:
-            if (
-                not isinstance(raw_position, Sequence)
-                or isinstance(raw_position, (str, bytes, bytearray))
-                or len(raw_position) != 2
-            ):
-                raise ModeledContextContractError(f"{record_id} has invalid geometry")
-            longitude = _finite_number(
-                raw_position[0], locator=f"{record_id} geometry longitude"
-            )
-            latitude = _finite_number(
-                raw_position[1], locator=f"{record_id} geometry latitude"
-            )
-            if not -180 <= longitude <= 180 or not -90 <= latitude <= 90:
-                raise ModeledContextContractError(
-                    f"{record_id} has out-of-range geometry"
-                )
-            ring.append((longitude, latitude))
-        if len(ring) < 4 or ring[0] != ring[-1]:
-            raise ModeledContextContractError(f"{record_id} has invalid geometry")
-        rings.append(tuple(ring))
-    if not rings:
-        raise ModeledContextContractError(f"{record_id} has invalid geometry")
-    return tuple(rings)
+        longitude = _finite_number(
+            raw_position[0], locator=f"{record_id} geometry longitude"
+        )
+        latitude = _finite_number(
+            raw_position[1], locator=f"{record_id} geometry latitude"
+        )
+        if not -180 <= longitude <= 180 or not -90 < latitude < 90:
+            raise ModeledContextContractError(f"{record_id} has out-of-range geometry")
+        ring.append((longitude, latitude))
+    xs = {point[0] for point in ring[:-1]}
+    ys = {point[1] for point in ring[:-1]}
+    if (
+        ring[0] != ring[-1]
+        or len(xs) != 2
+        or len(ys) != 2
+        or len(set(ring[:-1])) != 4
+        or Fraction(max(xs)) - Fraction(min(xs)) >= 180
+        or any(
+            (a[0] == b[0]) == (a[1] == b[1])
+            for a, b in zip(ring, ring[1:], strict=False)
+        )
+    ):
+        raise ModeledContextContractError(
+            f"{record_id} has invalid non-wrapping rectangular geometry"
+        )
+    return (tuple(ring),)
 
 
 def validate_model_row(

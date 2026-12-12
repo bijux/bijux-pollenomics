@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 import json
 from typing import cast
 
@@ -21,6 +22,7 @@ from bijux_pollenomics.reporting.modeled_context.metric_families import (
     PANGAEA_METRIC_KEYS,
 )
 from bijux_pollenomics.reporting.modeled_context.validation import (
+    _geometry_identity,
     expected_quality_inventory,
 )
 from tests.support.repository import REPOSITORY_ROOT
@@ -203,6 +205,10 @@ def test_landclim_i_rows_are_not_mistaken_for_pangaea_937075() -> None:
         0,
         {
             "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[[0, 0], [1, 1], [0, 1], [1, 0], [0, 0]]],
+            },
             "properties": {
                 "record_id": "897303:first-row",
                 "dataset_id": "897303",
@@ -303,8 +309,8 @@ def test_parent_geometry_must_remain_invariant_across_windows() -> None:
     )
     geometry = cast(dict[str, object], later_feature["geometry"])
     rings = cast(list[list[list[float]]], geometry["coordinates"])
-    rings[0][0][0] += 0.01
-    rings[0][-1][0] += 0.01
+    for point in rings[0]:
+        point[0] += 0.01
 
     with pytest.raises(
         ModeledContextContractError,
@@ -412,7 +418,12 @@ def test_repository_pangaea_surface_matches_presentation_contract() -> None:
         REPOSITORY_ROOT
         / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
     )
-    geojson = json.loads(source_path.read_text(encoding="utf-8"))
+    source_bytes = source_path.read_bytes()
+    assert (
+        hashlib.sha256(source_bytes).hexdigest()
+        == "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e"
+    )
+    geojson = json.loads(source_bytes)
     layer = build_external_polygon_layer(geojson, source_path=source_path)
 
     manifest = build_modeled_context_manifest([layer])
@@ -428,3 +439,60 @@ def test_repository_pangaea_surface_matches_presentation_contract() -> None:
         "no_pollen_data": 307,
     }
     assert len(cast(list[object], manifest["windows_oldest_to_present"])) == 25
+
+
+@pytest.mark.parametrize(
+    "rings",
+    [
+        [[[0, 0], [1, 1], [0, 1], [1, 0], [0, 0]]],
+        [[[0, 0], [1, 0], [2, 0], [0, 0]]],
+        [[[0, 0], [1, 0], [1, 0], [0, 1], [0, 0]]],
+        [
+            [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]],
+            [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8], [0.2, 0.2]],
+        ],
+        [[[-179, 1], [179, 1], [179, 2], [-179, 2], [-179, 1]]],
+        [[[0, 89], [1, 89], [1, 90], [0, 90], [0, 89]]],
+        [[[0, -90], [1, -90], [1, -89], [0, -89], [0, -90]]],
+        [[[0, 1], [180, 1], [180, 2], [0, 2], [0, 1]]],
+        [[[180, 1], [181, 1], [181, 2], [180, 2], [180, 1]]],
+    ],
+)
+def test_parent_geometry_rejects_consistently_invalid_cell_in_every_window(
+    rings: list[object],
+) -> None:
+    layer = _complete_layer()
+    features = _features(layer)
+    parent = _properties(features[0])["parent_grid_record_id"]
+    affected = [
+        f for f in features if _properties(f)["parent_grid_record_id"] == parent
+    ]
+    assert len(affected) == 25
+    for feature in affected:
+        feature["geometry"] = {"type": "Polygon", "coordinates": deepcopy(rings)}
+    with pytest.raises(ModeledContextContractError, match="geometry"):
+        build_modeled_context_manifest([layer])
+
+
+@pytest.mark.parametrize(
+    "ring",
+    [
+        [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]],
+        [[1, 1], [1, 0], [0, 0], [0, 1], [1, 1]],
+        [[-180, -89], [-179, -89], [-179, -88], [-180, -88], [-180, -89]],
+        [[179, 88], [180, 88], [180, 89], [179, 89], [179, 88]],
+        [[-180, 1], [-(2**-48), 1], [-(2**-48), 2], [-180, 2], [-180, 1]],
+    ],
+)
+def test_cell_rectangle_allows_both_windings_and_declared_boundaries(
+    ring: list[list[float]],
+) -> None:
+    assert _geometry_identity(
+        {"type": "Polygon", "coordinates": [ring]}, record_id="test"
+    )
+
+
+def test_coordinate_integer_overflow_is_a_contract_error() -> None:
+    ring = [[0, 0], [10**1000, 0], [10**1000, 1], [0, 1], [0, 0]]
+    with pytest.raises(ModeledContextContractError, match="finite number"):
+        _geometry_identity({"type": "Polygon", "coordinates": [ring]}, record_id="test")
