@@ -48,7 +48,8 @@ def test_parser_keeps_zero_bp_and_normalizes_source_whitespace(tmp_path: Path) -
         [
             " S1 \t M1 \tG1\t Upp  sala \t Sweden \t0\t0\t Paper  A \t2022\t\t0\tAG\tF\t\tDirect: IntCal20",
         ],
-        header=AADR_HEADER + "\tDate standard deviation in BP\tMethod for Determining Date",
+        header=AADR_HEADER
+        + "\tDate standard deviation in BP\tMethod for Determining Date",
     )
 
     [sample] = _parse(path)
@@ -71,7 +72,8 @@ def test_parser_refuses_negative_interval_but_preserves_source_dating_values(
         [
             "CGG_2_105338.SG\tM1\tG1\tAssistens Kirkegård\tDenmark\t55.69\t12.55\tPaper\t2022\thistorical\t146\tHO\tU\t89\tDirect: IntCal20"
         ],
-        header=AADR_HEADER + "\tDate standard deviation in BP\tMethod for Determining Date",
+        header=AADR_HEADER
+        + "\tDate standard deviation in BP\tMethod for Determining Date",
     )
 
     [sample] = _parse(path)
@@ -141,8 +143,11 @@ def test_existing_missing_zero_and_positive_deviation_behaviour(
     path = tmp_path / "ho" / "test.anno"
     write_anno_file(
         path,
-        [f"S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t1000\tAG\tU\t{stddev}\tDirect: IntCal20"],
-        header=AADR_HEADER + "\tDate standard deviation in BP\tMethod for Determining Date",
+        [
+            f"S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t1000\tAG\tU\t{stddev}\tDirect: IntCal20"
+        ],
+        header=AADR_HEADER
+        + "\tDate standard deviation in BP\tMethod for Determining Date",
     )
     [sample] = _parse(path)
     assert (sample.time_start_bp, sample.time_end_bp) == expected
