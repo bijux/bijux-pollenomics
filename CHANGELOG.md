@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
+
+Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
+
 ### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
 
 Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
