@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import sys
 import warnings
 
 from scipy.integrate import IntegrationWarning, quad
@@ -52,7 +53,9 @@ def circular_receiver_annulus(
 
     This independently declared geometry interprets source GPM survival as a
     stationary isotropic radial displacement law. It does not reproduce the
-    historical lake algorithm or establish a physical receiving radius.
+    historical lake algorithm or establish a physical receiving radius. For a
+    point receiver, the zero quadrature estimate is not a floating-point error
+    bound. Unresolved point calculations are refused.
     """
     receiver = finite_number(receiver_radius_m, "receiver_radius_m", minimum=0)
     inner = finite_number(inner_radius_m, "inner_radius_m", minimum=0)
@@ -100,17 +103,25 @@ def circular_receiver_annulus(
 
     if receiver == 0.0:
         inner_survival = float(gpm_values(inner, fall, diffusion, turbulence, wind))
-        factor = inner_survival - float(
-            gpm_values(outer, fall, diffusion, turbulence, wind)
-        )
-        if factor == 0.0 and inner_survival > 0.0:
-            # Recover equal rounded survivals from the point GPM parameter law,
-            # rather than the finite-disk coefficient inferred from exp rounding.
-            # Nonzero ordinary subtraction and the disk quadrature stay unchanged.
+        outer_survival = float(gpm_values(outer, fall, diffusion, turbulence, wind))
+        try:
+            # Use one evaluation law across all point widths; switching on a
+            # rounded subtraction can itself make nested annuli non-monotone.
             factor = _gpm_point_interval_difference(
                 inner, outer, fall, diffusion, turbulence, wind
             )
-        return AnnulusResponse(max(0.0, factor), 0.0)
+        except (OverflowError, ZeroDivisionError):
+            if outer_survival == 0.0 and inner_survival >= sys.float_info.min:
+                # Preserve the resolved wide-ring value when the evaluated tail
+                # underflows and the inner survival remains normal.
+                factor = inner_survival
+            else:
+                raise ValidationError(
+                    "GPM point annulus is numerically unresolved"
+                ) from None
+        if not math.isfinite(factor) or not 0.0 < factor <= 1.0:
+            raise ValidationError("GPM point annulus is numerically unresolved")
+        return AnnulusResponse(factor, 0.0)
 
     largest_inner_error = 0.0
 

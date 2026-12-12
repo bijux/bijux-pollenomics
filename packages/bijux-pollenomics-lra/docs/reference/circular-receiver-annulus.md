@@ -20,6 +20,13 @@ exactly to `S(a) - S(b)`. Disjoint adjacent annuli add to the response of their
 union. Tests independently integrate emitting and receiving area using
 Gauss-Legendre quadrature and check this additivity.
 
+Point responses use a stable parameter-law difference at all widths. Ordinary
+results can therefore round differently from subtracting two separately
+evaluated survivals. A positive-width point response that evaluates to zero,
+nonfinite or out-of-range is refused as unresolved. Its zero quadrature estimate
+does not bound floating-point error. These checks do not establish global
+monotonicity or a physical accuracy bound.
+
 The returned `AnnulusResponse` contains `factor` and
 `estimated_absolute_error`. The latter combines adaptive quadrature estimates;
 it is not a rigorous error bound. Integration warnings, unresolved survival,

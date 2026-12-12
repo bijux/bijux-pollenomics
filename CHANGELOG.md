@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1358](https://github.com/bijux/bijux-pollenomics/pull/1358) — point receiver annulus precision
+
+- Evaluate point-annulus differences with a stable parameter law and refuse unresolved results; ordinary rounding can change.
+- Close [#1269](https://github.com/bijux/bijux-pollenomics/issues/1269); the point quadrature estimate is not a global numerical or physical bound.
+
 ### [#1357](https://github.com/bijux/bijux-pollenomics/pull/1357) — ordered joint ring summaries
 
 - Bind ordered ring summaries to IDs and geometry while preserving v1/v2 replay and distinct missing, nonfinite and structural outcomes.
