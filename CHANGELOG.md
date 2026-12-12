@@ -18,6 +18,10 @@ Expose exact nested cereal/open-land support and reject duplicate physical cells
 
 Record the published Storasjö dataset identifier and audit paired win, loss and missing-replicate counts for the retained KRAG profiles.
 
+### [#1075](https://github.com/bijux/bijux-pollenomics/issues/1075) — paired author basin sensitivity
+
+Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
+
 ### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
 
 Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
