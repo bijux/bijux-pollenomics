@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1112](https://github.com/bijux/bijux-pollenomics/issues/1112) — European RPP contributor witness
+### [#1169](https://github.com/bijux/bijux-pollenomics/pull/1169) — European RPP contributor witness
 
 Compare source-labelled Betula estimates with the deposited European synthesis under its conditional zero-covariance expression.
 
