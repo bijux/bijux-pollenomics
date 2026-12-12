@@ -44,7 +44,20 @@ def _canonical(value: Any) -> Any:
             "data": [_canonical(item) for item in value.ravel(order="C").tolist()],
         }
     if isinstance(value, np.generic):
-        return _canonical(value.item())
+        item = value.item()
+        if isinstance(item, np.generic):
+            # NumPy cannot narrow longdouble to a Python float without loss.
+            # The round-trippable decimal is a numeric identity, not source bytes.
+            if not np.issubdtype(value.dtype, np.floating):
+                raise TypeError(
+                    f"Unsupported recursive NumPy scalar dtype: {value.dtype}"
+                )
+            return {
+                "__type__": "numpy-extended-float",
+                "dtype": value.dtype.str,
+                "value": np.format_float_scientific(value, unique=True, trim="k"),
+            }
+        return _canonical(item)
     if isinstance(value, Path):
         return str(value)
     if isinstance(value, Mapping):
