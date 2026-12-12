@@ -163,6 +163,39 @@ def test_join_refuses_missing_windows_and_inconsistent_repeated_targets(
         _join(inconsistent, source)
 
 
+def test_public_comparison_matches_the_joined_source_and_retained_values(
+    retained: tuple[list[dict[str, Any]], dict[str, dict[str, Any]]],
+) -> None:
+    rows, source = retained
+    joined = _join(rows, source)
+    old = joined[("779", 10200, 10700)]
+    new = joined[("779", 9700, 10200)]
+    displayed = {}
+    for row in rows:
+        if row["landclim_grid_record_id"] == "779":
+            displayed[row["time_start_bp"]] = row["forest_cover"]
+    source_change = displayed[9700] - displayed[10200]
+    tree_change = new[1] - old[1]
+    page = (
+        REPOSITORY_ROOT / "docs/public/nordic-atlas/southern-sweden-land-use/index.md"
+    ).read_text(encoding="utf-8")
+    assert f"increase by {source_change:.6f} percentage points" in page
+    assert f"by approximately {abs(tree_change):.6f} points" in page
+    assert "57 opposite target transitions" in page
+    assert "must not be treated as 57 independent grid transitions" in page
+    recent = [
+        row
+        for row in rows
+        if row["target_name"] == "Finjasjön" and row["time_start_bp"] in (0, 100)
+    ]
+    assert len(recent) == 2
+    for row in recent:
+        value = joined[
+            (row["landclim_grid_record_id"], row["time_start_bp"], row["time_end_bp"])
+        ][1]
+        assert f"{value:.3f}" in page
+
+
 def test_sign_tie_and_absence_remain_distinct_from_display_rounding() -> None:
     assert _sign(0.0000004) == "positive"
     assert _sign(round(0.0000004, 6)) == "tie"
