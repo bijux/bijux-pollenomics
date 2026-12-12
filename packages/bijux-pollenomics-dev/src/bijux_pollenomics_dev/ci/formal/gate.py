@@ -380,7 +380,7 @@ CHECKERS = (
     Checker(
         "sampled-order-checker",
         "Pollenomics.Commands.Time.SampledOrder",
-        "BIJUX_BOKE_SAMPLED_ORDER_CHECKER",
+        "BIJUX_LRA_BOKE_SAMPLED_ORDER_CHECKER",
         (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_sampled_age_depth",

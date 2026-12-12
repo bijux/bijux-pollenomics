@@ -168,7 +168,7 @@ def test_compiled_sampled_order_consumer() -> None:
         check_sampled_order,
     )
 
-    selected = os.environ.get("BIJUX_BOKE_SAMPLED_ORDER_CHECKER")
+    selected = os.environ.get("BIJUX_LRA_BOKE_SAMPLED_ORDER_CHECKER")
     if selected is None:
         pytest.skip("Compiled sampled order checker was not selected")
     checker = Path(selected)
