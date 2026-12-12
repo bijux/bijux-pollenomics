@@ -328,3 +328,30 @@ def test_invalid_taxon_identifier_status_refuses_explicit_classification_event()
     result = _derive(observations=[observation])
     assert not result.events
     assert result.refusals[0].reason_code == "invalid_source_taxon_identifier"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"value": 0, "units": "NISP"},
+        {"value": None, "units": "NISP"},
+        {"value": 3, "units": "grains/ml"},
+        {"units": "NISP"},
+    ],
+)
+def test_embedded_source_must_support_projected_positive_event(
+    payload: dict[str, object],
+) -> None:
+    observation = _observation("observation:1")
+    observation.update(source_unit="NISP", source_payload=payload)
+    result = _derive(observations=[observation])
+    assert not result.events
+    assert result.refusals[0].reason_code == "inconsistent_source_projection"
+
+
+def test_matching_embedded_positive_source_and_legacy_missing_payload() -> None:
+    observation = _observation("observation:1")
+    observation.update(source_unit="NISP", source_payload={"value": 3, "units": "NISP"})
+    assert len(_derive(observations=[observation]).events) == 5
+    del observation["source_payload"]
+    assert len(_derive(observations=[observation]).events) == 5

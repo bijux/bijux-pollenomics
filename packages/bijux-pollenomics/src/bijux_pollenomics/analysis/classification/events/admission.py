@@ -14,6 +14,9 @@ from bijux_pollenomics.evidence.classification.review import (
 from bijux_pollenomics.evidence.sources.neotoma.chronology import (
     invalid_chronology_reference,
 )
+from bijux_pollenomics.evidence.sources.neotoma.projection import (
+    source_payload_is_consistent,
+)
 from bijux_pollenomics.evidence.sources.neotoma.taxon_identity import (
     invalid_source_taxon_identifier,
 )
@@ -268,6 +271,10 @@ def _source_refusal_reason(
     chronology: Mapping[str, object],
     context: ClassificationEventContext,
 ) -> str | None:
+    if context.source_family == "neotoma" and not source_payload_is_consistent(
+        observation, require_specimen=False
+    ):
+        return "inconsistent_source_projection"
     if context.source_family == "neotoma" and invalid_source_taxon_identifier(
         observation
     ):
