@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1258](https://github.com/bijux/bijux-pollenomics/pull/1258) — author cell disposition conservation
+
+Check first-failure category mass and ordered cell correspondence against synthetic controls and a selected retained author preparation. The host supplies source identities and classifications; broader source and consumer contracts remain open.
+
 ### [#1257](https://github.com/bijux/bijux-pollenomics/pull/1257) — finite REVEALS panel normalization
 
 Check exact finite-panel weights, shares and conditional forward correspondence against retained REVEALS consumers. The common-denominator and source-bound assumptions remain explicit; the checker does not validate physical kernels or historical production.
