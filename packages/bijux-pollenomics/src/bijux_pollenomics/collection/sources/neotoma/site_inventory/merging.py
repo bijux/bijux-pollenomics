@@ -4,9 +4,9 @@ from collections.abc import Iterable
 import copy
 import json
 
-from ..client import positive_native_id
-
 from bijux_pollenomics.core.text import clean_optional_text
+
+from ..client import positive_native_id
 
 
 def merge_neotoma_site_rows(
