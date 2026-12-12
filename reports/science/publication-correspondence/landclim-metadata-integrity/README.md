@@ -72,7 +72,13 @@ are IBE `0.212494`, IBS `0.279624`, TSD `0.163969`, LSE `0.0262794` and GL
 `0.312077`. Evergreen and summergreen arithmetic agrees at that precision;
 openland exceeds the displayed LSE-plus-GL contribution by `0.0055566`.
 This localizes the discrepancy in the stored values without identifying a
-missing taxon or an authorized correction.
+missing taxon or an authorized correction. A [source-bound reader regression](../../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_landclim_i_native_mean_correspondence.py)
+checks both pinned workbook rows and the current physical-cell reader. The exact
+stored decimal PFT and LCT sums are respectively `0.994443399999999961` and
+`1.00000000000000003`; these are source numeric spellings, not claims of that
+measurement precision. Altered binary64 conversion and replacement of the PFT
+values by a normalized vector fail the source-correspondence check. The test
+uses synthetic selection geometry and does not infer the source producer's cause.
 
 The published description expects reconstructed mean proportions to sum to one.
 The workbook metadata, headers, non-grid annotations and stored comments, and

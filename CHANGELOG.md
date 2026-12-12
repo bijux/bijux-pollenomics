@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1170](https://github.com/bijux/bijux-pollenomics/pull/1170) — LandClim I native mean correspondence
+
+Check stored PFT and land-cover means against the current physical-cell reader without renormalizing source values.
+
 ### [#1169](https://github.com/bijux/bijux-pollenomics/pull/1169) — European RPP contributor witness
 
 Compare source-labelled Betula estimates with the deposited European synthesis under its conditional zero-covariance expression.
