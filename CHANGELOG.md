@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1079](https://github.com/bijux/bijux-pollenomics/issues/1079) — directional cancellation witness
+### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
 
 Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
 
