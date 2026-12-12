@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 import copy
+import json
 
 from bijux_pollenomics.core.text import clean_optional_text
+
+from ..client import positive_native_id
 
 
 def merge_neotoma_site_rows(
@@ -24,10 +27,39 @@ def merge_neotoma_site_rows(
             continue
         merge_neotoma_site_row(existing, row)
 
+    for site in merged_rows.values():
+        normalize_unambiguous_sample_order(site)
+
     return sorted(
         merged_rows.values(),
         key=lambda item: parse_int_or_default(item.get("siteid")),
     )
+
+
+def normalize_unambiguous_sample_order(site: dict[str, object]) -> None:
+    """Canonicalize complete native sample lists without inventing identities."""
+    units = site.get("collectionunits")
+    if not isinstance(units, list):
+        return
+    for unit in units:
+        if not isinstance(unit, dict) or not isinstance(unit.get("datasets"), list):
+            continue
+        for dataset in unit["datasets"]:
+            if not isinstance(dataset, dict) or not isinstance(
+                dataset.get("samples"), list
+            ):
+                continue
+            samples = dataset["samples"]
+            try:
+                for sample in samples:
+                    if not isinstance(sample, dict):
+                        raise ValueError("malformed sample")
+                    positive_native_id(sample.get("sampleid"))
+            except ValueError:
+                # A standalone incomplete population remains unavailable to
+                # summaries; combining it with another population refuses.
+                continue
+            reconcile_dataset_samples(dataset, dataset)
 
 
 def merge_neotoma_site_row(
@@ -76,8 +108,10 @@ def merge_collection_units(
             "handle",
             "collectionunittype",
         ):
-            if not clean_optional_text(existing_unit.get(field)):
-                existing_unit[field] = copy.deepcopy(incoming_unit.get(field))
+            if field in incoming_unit and not clean_optional_text(
+                existing_unit.get(field)
+            ):
+                existing_unit[field] = copy.deepcopy(incoming_unit[field])
 
         merged_datasets = normalize_datasets(existing_unit.get("datasets"))
         dataset_positions = {
@@ -87,7 +121,10 @@ def merge_collection_units(
             key = dataset_key(incoming_dataset)
             if key in dataset_positions:
                 existing_dataset = merged_datasets[dataset_positions[key]]
+                reconcile_dataset_samples(existing_dataset, incoming_dataset)
                 for field, value in incoming_dataset.items():
+                    if field == "samples":
+                        continue
                     if field not in existing_dataset or existing_dataset[field] in (
                         "",
                         None,
@@ -103,6 +140,40 @@ def merge_collection_units(
     for unit in merged_units:
         unit["datasets"] = sort_datasets(normalize_datasets(unit.get("datasets")))
     return sorted(merged_units, key=collection_unit_sort_key)
+
+
+def reconcile_dataset_samples(
+    existing: dict[str, object], incoming: dict[str, object]
+) -> None:
+    """Reconcile samples only when both matched datasets expose their population.
+
+    Unknown populations cannot be treated as empty or replaced by a partial
+    known population. Sample payload disagreements require source resolution.
+    """
+    left, right = existing.get("samples"), incoming.get("samples")
+    context = f"Neotoma dataset {existing.get('datasetid')!r} samples"
+    if left is None and right is None:
+        if "samples" in existing or "samples" in incoming:
+            existing["samples"] = None
+        return
+    if not isinstance(left, list) or not isinstance(right, list):
+        raise ValueError(f"{context}: unavailable or malformed population conflict")
+
+    by_id: dict[int, dict[str, object]] = {}
+    representations: dict[int, str] = {}
+    for sample in [*left, *right]:
+        if not isinstance(sample, dict):
+            raise ValueError(f"{context}: malformed sample")
+        try:
+            sample_id = positive_native_id(sample.get("sampleid"))
+        except ValueError as error:
+            raise ValueError(f"{context}: invalid or missing sample ID") from error
+        representation = json.dumps(sample, sort_keys=True, ensure_ascii=False)
+        if sample_id in by_id and representations[sample_id] != representation:
+            raise ValueError(f"{context}: conflicting sample ID {sample_id}")
+        by_id[sample_id] = copy.deepcopy(sample)
+        representations[sample_id] = representation
+    existing["samples"] = [by_id[sample_id] for sample_id in sorted(by_id)]
 
 
 def normalize_datasets(value: object) -> list[dict[str, object]]:
