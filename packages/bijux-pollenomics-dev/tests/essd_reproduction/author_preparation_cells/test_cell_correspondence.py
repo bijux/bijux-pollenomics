@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 from pathlib import Path
 from typing import NamedTuple
 
@@ -29,6 +30,7 @@ def project(
     lookup: list[tuple[str, str]],
     crosswalk: dict[str, str],
     bins: list[Decimal],
+    ledger: list[tuple[tuple[str, int, int], Decimal | None, int]] | None = None,
 ) -> tuple[dict[tuple[str, str, int], Decimal], dict[str, Decimal], int]:
     """Apply first-match native mappings to uniquely identified source cells."""
     first: dict[str, str] = {}
@@ -57,6 +59,8 @@ def project(
             raise ValueError("duplicate source observation")
         seen.add(row.identity)
         if row.amount is None:
+            if ledger is not None:
+                ledger.append((row.identity, None, 0))
             missing += 1
             continue
         if row.amount < 0 or row.amount != row.amount.to_integral_value():
@@ -76,6 +80,20 @@ def project(
             category = "retained"
             key = (row.identity[0], crosswalk[target], window)
             cells[key] = cells.get(key, Decimal(0)) + row.amount
+        if ledger is not None:
+            ledger.append(
+                (
+                    row.identity,
+                    row.amount,
+                    {
+                        "outside_window": 1,
+                        "excluded_zz": 2,
+                        "unmapped": 3,
+                        "excluded_not_ppe": 4,
+                        "retained": 5,
+                    }[category],
+                )
+            )
         totals[category] += row.amount
     if totals["raw"] != sum(totals[key] for key in totals if key != "raw"):
         raise ValueError("source dispositions do not conserve counts")
@@ -89,6 +107,91 @@ def verify_cells(
     """Require exact cell identity and value, including prepared zeros."""
     if expected != observed:
         raise ValueError("prepared cell correspondence differs")
+
+
+def verify_dispositions(
+    observations: list[Observation],
+    ledger: list[tuple[tuple[str, int, int], Decimal | None, int]],
+    lookup: list[tuple[str, str]],
+    crosswalk: dict[str, str],
+    bins: list[Decimal],
+) -> None:
+    """Shadow host classification with a bounded Lean-checked ledger per batch."""
+    checker = os.environ["BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER"]
+    assert len({row.identity for row in observations}) == len(observations)
+    ids = {row.identity: index for index, row in enumerate(observations)}
+    first: dict[str, str] = {}
+    for native, target in lookup:
+        first.setdefault(native, target)
+    assert len(ledger) == len(observations)
+    for offset in range(0, len(observations), 200):
+        rows = observations[offset : offset + 200]
+        entries = ledger[offset : offset + 200]
+        source = []
+        expected = []
+        claimed = [0] * 6
+        for row, (identity, amount, disposition) in zip(rows, entries, strict=True):
+            target = first.get(row.native.rstrip())
+            window = bisect_right(bins, row.age) - 1
+            source.append(
+                {
+                    "id": ids[row.identity],
+                    "amount": None if row.amount is None else int(row.amount),
+                    "outside": not 0 <= window < 25,
+                    "excluded": target == "zz.do not use",
+                    "unmapped": target is None,
+                    "unparameterized": target not in crosswalk,
+                }
+            )
+            expected.append(
+                {
+                    "id": ids[identity],
+                    "amount": None if amount is None else int(amount),
+                    "category": disposition,
+                }
+            )
+            claimed[disposition] += 0 if amount is None else int(amount)
+        result = subprocess.run(
+            [checker],
+            input=json.dumps(
+                {"source": source, "observed": expected, "claimed": claimed}
+            ),
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise ValueError("disposition checker rejected the source ledger")
+
+
+def test_checked_disposition_ledger_adversaries() -> None:
+    if not os.environ.get("BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER"):
+        pytest.skip("disposition checker not selected")
+    bins = [Decimal(i) for i in range(26)]
+    rows = [
+        Observation(("site", 1, 1), "a", Decimal(0), Decimal(4)),
+        Observation(("site", 1, 2), "a", Decimal(0), Decimal(0)),
+        Observation(("site", 1, 3), "a", Decimal(0), None),
+        Observation(("site", 2, 1), "a", Decimal(25), Decimal(4)),
+    ]
+    lookup = [("a", "A")]
+    crosswalk = {"A": "a"}
+    ledger: list[tuple[tuple[str, int, int], Decimal | None, int]] = []
+    project(rows, lookup, crosswalk, bins, ledger)
+    verify_dispositions(rows, ledger, lookup, crosswalk, bins)
+    with pytest.raises((ValueError, AssertionError)):
+        verify_dispositions(rows, ledger[:-1], lookup, crosswalk, bins)
+    with pytest.raises((ValueError, AssertionError)):
+        verify_dispositions(rows, ledger[:-1] + ledger[:1], lookup, crosswalk, bins)
+    reassigned = ledger.copy()
+    reassigned[0] = (*ledger[0][:2], 1)
+    reassigned[3] = (*ledger[3][:2], 5)
+    with pytest.raises(ValueError, match="checker rejected"):
+        verify_dispositions(rows, reassigned, lookup, crosswalk, bins)
+    changed_missing = ledger.copy()
+    changed_missing[2] = (ledger[2][0], Decimal(0), 0)
+    with pytest.raises(ValueError, match="checker rejected"):
+        verify_dispositions(rows, changed_missing, lookup, crosswalk, bins)
 
 
 def test_first_match_and_source_identity_adversaries() -> None:
@@ -196,7 +299,10 @@ def test_retained_author_preparation_cells() -> None:
                 key = (site, row[0], window)
                 assert key not in prepared
                 prepared[key] = Decimal(value)
-    projected, totals, missing = project(observations, lookup, crosswalk, bins)
+    ledger: list[tuple[tuple[str, int, int], Decimal | None, int]] = []
+    projected, totals, missing = project(observations, lookup, crosswalk, bins, ledger)
+    if os.environ.get("BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER"):
+        verify_dispositions(observations, ledger, lookup, crosswalk, bins)
     # Unrepresented projected cells have numerical zero; missing source cells
     # remain counted separately and are not claimed as observed zeros.
     complete = {key: projected.get(key, Decimal(0)) for key in prepared}
