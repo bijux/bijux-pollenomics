@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1386](https://github.com/bijux/bijux-pollenomics/pull/1386) — classification source ownership
+
+- Validate positive Neotoma projections and selected chronology owners; reconcile duplicate memberships and refuse conflicting country ownership.
+- Close [#1365](https://github.com/bijux/bijux-pollenomics/issues/1365); controlled checks do not establish historical impact or source authentication.
+
 ### [#1385](https://github.com/bijux/bijux-pollenomics/pull/1385) — shared propagation chronology
 
 - Refuse contradictory ages for shared observation and chronology-claim keys and check finite assignments with a governed checker.
