@@ -6,7 +6,9 @@ from collections.abc import Callable
 from dataclasses import asdict
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import pytest
@@ -323,6 +325,64 @@ def test_reopen_refuses_legacy_duplicate_native_rows(
             start_receipt=start,
             expected_receipt_sha256=receipt.receipt_sha256,
         )
+
+
+def test_checked_native_row_ownership_at_public_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    selected = os.environ.get("BIJUX_LRA_PAIRING_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled pairing checker was not selected")
+
+    def check(path: Path, accepted: bool) -> None:
+        rows = json.loads(path.read_text())["units"]
+        samples = sorted({row["source_sample_id"] for row in rows})
+        native_rows = sorted({row["source_row_id"] for row in rows})
+        keys = [
+            {
+                "numerator": samples.index(row["source_sample_id"]),
+                "denominator": native_rows.index(row["source_row_id"]) + 1,
+            }
+            for row in rows
+        ]
+        request = {
+            "localKeys": keys,
+            "regionalKeys": keys,
+            "mapping": list(range(len(keys))),
+        }
+        result = subprocess.run(
+            [selected],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=15,
+        )
+        assert (result.returncode, result.stdout) == (
+            (0, b"accepted\n") if accepted else (1, b"rejected\n")
+        )
+
+    valid, vegetation, pollen = _started(tmp_path / "valid", monkeypatch)
+    check(vegetation, True)
+    check(pollen, True)
+    assert (
+        read_observation_source_products(
+            valid, completion_destination=tmp_path / "valid" / "completion.json"
+        ).products
+        is not None
+    )
+
+    for kind in ("vegetation", "pollen"):
+
+        def duplicate(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+            units = (vegetation if kind == "vegetation" else pollen)["units"]
+            units[4]["source_sample_id"] = units[3]["source_sample_id"]
+            units[4]["source_row_id"] = units[3]["source_row_id"]
+
+        start, vegetation, pollen = _started(tmp_path / kind, monkeypatch, duplicate)
+        check(vegetation if kind == "vegetation" else pollen, False)
+        with pytest.raises(ValidationRefusal, match="native source row"):
+            read_observation_source_products(
+                start, completion_destination=tmp_path / kind / "failed.json"
+            )
 
 
 @pytest.mark.parametrize(

@@ -481,6 +481,10 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     # These are curated imports and pinned inputs used by selected consumers;
     # the list does not claim to model every transitive dependency.
     dependencies = {
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/observation_sources/reading.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/observation_sources/product_validation.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/prediction_product/test_product.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/test_release.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_propagation.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/propagation_challenge.py",
         "packages/bijux-pollenomics-dev/tests/lra_validation/test_joint_propagation.py",

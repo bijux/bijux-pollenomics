@@ -9,6 +9,12 @@ caller supplies the correct system, literal endpoints and exact scale; Python
 decoding, source identity, chronology admission and open-endpoint meaning are
 not established by Lean. Production does not invoke the checker.
 
+The pairing checker also shadows the observation-source reader's native row
+uniqueness check using an injective test encoding of declared sample and row
+identifiers. Its finite theorem applies to the encoded keys supplied by the
+test; it does not authenticate identifiers, prove the Python encoding, or
+establish the scientific independence of source observations.
+
 The two-taxon relabel library checks finite integer panel counts and net
 within-panel transfers. Its soundness theorem checks a strict original
 cross-product direction, feasible net counts, an exact net-distance witness,
