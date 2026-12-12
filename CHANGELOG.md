@@ -10,7 +10,7 @@ Bound feasible relative density and local cover under the declared homogeneous m
 
 Show how a fixed selected pollen panel can yield different hypothetical whole-panel shares under distinct omitted-category responses.
 
-### [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) — coordinate-bound series pollen draws
+### [#1166](https://github.com/bijux/bijux-pollenomics/pull/1166) — coordinate-bound series pollen draws
 
 Accept snapshot-owned declared pollen draws matched to each direct LRA series coordinate.
 
