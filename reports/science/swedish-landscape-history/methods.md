@@ -192,6 +192,45 @@ the exact source total within half an ulp per rounded component. This check does
 the source estimates, the botanical grouping, or a historical land-cover model;
 it is not a Lean proof or a cross-edition comparison.
 
+For a matched cell, let `Δₜ` be the younger-minus-older change for taxon `t`
+and let each taxon occur in exactly one declared group. The triangle inequality
+gives `Σg |Σt∈g Δₜ| ≤ Σt |Δₜ|`. More precisely, write `P_g` for the sum of
+positive taxon changes in group `g` and `N_g` for the magnitude of its negative
+changes. Then the difference of the two L1 sums is `2 Σg min(P_g,N_g)`.
+Equality holds exactly when no group contains both positive and negative taxon
+changes; zero changes do not affect that condition. This is cancellation among
+taxa within a group, distinct from the cancellation among cells described below.
+
+The [represented-input check](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py)
+reconciles the 650-record source cohort and the native taxon tokens before
+comparing resolutions. For eligible grid 779 from 100–350 to 0–100 BP, the
+L1 sums over the 31 binary64 taxon values and five exact grouped changes are
+64.321682 and 47.485629 percentage points; within-group cancellation is
+8.418027 percentage points. These are rounded summaries of exact rational
+arithmetic on represented binary64 inputs. Their signed taxon-change sum is
+approximately `4.48 × 10⁻¹³` percentage points and is not normalized away.
+The actual classifier emits separately rounded group values; the check bounds
+their difference from the exact grouped changes by the corresponding half-ulp
+rounding terms. The existing compiled Lean directional checker verifies the
+integer-scaled positive/negative identities for each group; it does not prove
+source identity, the partition, binary64 rounding or physical vegetation change.
+
+For a separate hypothetical closure question, suppose each component has a
+declared exact interval `[lᵢ,uᵢ]` and the components must sum to `T`. With
+closed endpoints, joint feasibility requires and is implied by
+`Σlᵢ ≤ T ≤ Σuᵢ`. For any group `G`, its sharp lower and upper sums are
+`max(ΣG lᵢ, T − Σoutside G uᵢ)` and `min(ΣG uᵢ, T − Σoutside G lᵢ)`.
+The [conditional interval calculation](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/simplex_intervals.py)
+also tracks whether open endpoints attain those bounds, including equality at
+the total. A synthetic nearest-even example assigns an exact half-unit tie to
+the even bin and excludes it from the adjacent odd bin; it does not assert
+that the source used that rule. These intervals and endpoint conventions are
+caller assumptions: the source's actual rounding precision and tie rule are
+not authenticated, so
+no source rounding envelope or closure feasibility is inferred from displayed
+digits. Missing axes remain missing, and interval feasibility does not validate
+the source grouping or a historical landscape.
+
 ## Uncertainty and scientific limits
 
 Marginal source standard errors remain attached to their original cell and
@@ -655,6 +694,21 @@ The full calculation produced 2,250 layout/window/policy/weighting summaries,
 including explicit empty-policy rows. [All derived means, ranges, identities,
 coverage and denominators](trajectories.csv) are retained. Installed editable
 version labels predate the study; exact committed module bytes identify the run.
+
+For the selected dataset, the current aggregator refuses two grid IDs with the
+same represented one-degree center in one window, while retaining the same cell
+across different windows. This is an exact center check, not cross-edition or
+fuzzy geometry matching. For directly aggregated metrics it also preserves a
+constant represented cell value exactly instead of re-rounding it through
+weighted multiplication and division; cereal share remains a ratio computed
+from aggregated components. A source-selected
+comparison with the retained trajectory finds 125 changed singleton mean
+fields among 2,250 rows, each now equal to its saved minimum and maximum; the
+largest absolute change is `2e-14` percentage points. All other trajectory
+fields match. This is a rounding correction, not a new vegetation result.
+The linked trajectory and independent check remain the historical artifacts
+of their recorded execution, not a claim that their bytes were regenerated
+or that the earlier independent check verified the new producer.
 
 An [independent original-archive check](independent-check.json) parses the native
 ZIP CSVs and quality-workbook XML, uses separately stated taxonomy, Decimal
