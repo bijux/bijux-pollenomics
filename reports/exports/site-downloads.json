@@ -73,24 +73,24 @@
       "source_sha256": "641b67750b7871a3eea965ebcb19cfa9ebeab2db824863a615058569bde863bd"
     },
     {
-      "bytes": 179307,
+      "bytes": 179156,
       "canonical_source": "presentation/big-picture.tex",
       "path": "presentation/big-picture.pdf",
-      "sha256": "71392a6f2b7f171cb1513e7500af8e9c8c68999e1420ebbfaf1f22cf788b60a0",
+      "sha256": "25222980b8ed9d31e4e439948365ec44b0a1b58681a261d266a444ba80eab003",
       "site_uri": "assets/science/presentations/big-picture.pdf"
     },
     {
-      "bytes": 162155,
+      "bytes": 161943,
       "canonical_source": "presentation/developer.tex",
       "path": "presentation/developer.pdf",
-      "sha256": "82ff207917718c74217eec63a7f374dd85785fdf80666ab4e9b51d1f8160b7bc",
+      "sha256": "350e791a73dc92bf3dc5f40051f653cbaccf1d6e93324d8031f9c0b092298603",
       "site_uri": "assets/science/presentations/developer.pdf"
     },
     {
-      "bytes": 325776,
+      "bytes": 325256,
       "canonical_source": "presentation/scientific-evidence.tex",
       "path": "presentation/scientific-evidence.pdf",
-      "sha256": "de4e888ab5a0ef74c3267214df2ff0178d440bcd2740b228db0671e846a0a746",
+      "sha256": "8d44a7f910e1c672586415df8de3503e51baa7b80375e71042d86a85fda3e23c",
       "site_uri": "assets/science/presentations/scientific-evidence.pdf"
     }
   ],
@@ -103,8 +103,8 @@
   "scope": "Nine canonical paper PDFs and three reviewed audience decks; local site delivery, no publication or independent human endorsement.",
   "deck_build": {
     "schema_version": "git-compiled-deck-inputs.v1",
-    "source_revision": "7408e286203ac3b147a084d5b2edff86176cb69c",
-    "source_date_epoch": 1794249564,
+    "source_revision": "b5fbbf5ffd3e832674489ad28e7b6a860eafd298",
+    "source_date_epoch": 1797075543,
     "inputs": [
       "presentation/big-picture.tex",
       "presentation/developer.tex",
