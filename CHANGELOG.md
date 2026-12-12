@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1327](https://github.com/bijux/bijux-pollenomics/pull/1327) — frozen scoring taxon axis
+
+- Require packet and observation taxon axes to match the ordered scoring roster; replay now refuses missing or mismatched axes.
+- Close [#1187](https://github.com/bijux/bijux-pollenomics/issues/1187); the check does not authenticate source labels.
+
 ### [#1326](https://github.com/bijux/bijux-pollenomics/pull/1326) — held-out bootstrap roster
 
 - Require the original validated policy to reconstruct the held-out roster and derive paired gains from admitted losses; v2 bootstrap output records the policy identity.
