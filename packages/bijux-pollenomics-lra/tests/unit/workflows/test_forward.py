@@ -283,3 +283,62 @@ def test_false_regional_cover_mask_preserves_complete_preparation(
                 observed.setflags(write=True)
         else:
             assert observed == baseline
+
+
+@pytest.mark.parametrize("land", [Fraction(1, 10**400), np.nextafter(0.0, 1.0)])
+def test_forward_refuses_positive_terrestrial_support_lost_to_zero(
+    land: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    params, rings = _inputs()
+    rings["terrestrial"] = rings["terrestrial"].astype(object)
+    rings.loc[2, "terrestrial"] = land
+
+    def unexpected_kernel(*args: object, **kwargs: object) -> None:
+        raise AssertionError("Lost support reached the deposition kernel")
+
+    monkeypatch.setattr(
+        "bijux_pollenomics_lra.workflows.forward.calK", unexpected_kernel
+    )
+    with pytest.raises(ValidationError, match="positive.*support"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+
+
+def test_forward_refuses_active_zero_gpm_ring_but_accepts_inactive_zero() -> None:
+    params, _ = _inputs()
+    edges = np.array([10.0, 20.0, 100.0, 500.0])
+    area = np.pi * np.diff(edges**2)
+    rings = pd.DataFrame(
+        {
+            "inner": edges[:-1],
+            "outer": edges[1:],
+            "mean": (edges[:-1] + edges[1:]) / 2,
+            "ring": area,
+            "terrestrial": area.copy(),
+        }
+    )
+    config = ForwardConfig(2, 20, distance_weighting="gpm neutral")
+    with pytest.raises(ValidationError, match="positive.*kernel"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], config)
+    rings.loc[0, "terrestrial"] = 0
+    prepared = prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], config)
+    assert prepared.full_terrestrial_fraction[0] == 0
+    np.testing.assert_array_equal(prepared.full_k[0], np.zeros(3))
+
+
+def test_forward_zero_regional_kernel_depends_on_its_land_support(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    params, rings = _inputs()
+    kernels = pd.DataFrame(np.ones((len(rings), 3)))
+    kernels.iloc[2, 1] = 0
+    monkeypatch.setattr(
+        "bijux_pollenomics_lra.workflows.forward.calK", lambda *_: kernels
+    )
+    with pytest.raises(ValidationError, match="positive.*kernel"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    rings.loc[2, "terrestrial"] = 0
+    prepared = prepare_forward_inputs(
+        params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20)
+    )
+    assert prepared.full_terrestrial_fraction[2] == 0
+    assert prepared.full_k[2, 1] == 0
