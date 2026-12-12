@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1293](https://github.com/bijux/bijux-pollenomics/pull/1293) — modeled playback country counts
+
+- Reconcile playback totals and no-data counts with the selected countries across rendered and captured frames, preserving measured zeroes.
+- Address [#1284](https://github.com/bijux/bijux-pollenomics/issues/1284). The controlled selection does not establish that an existing public page used it.
+
 ### [#1292](https://github.com/bijux/bijux-pollenomics/pull/1292) — documentation standards source alignment
 
 - Align the documentation source pin and generated projection with the accepted shared standards revision, restoring the guarded documentation check.
