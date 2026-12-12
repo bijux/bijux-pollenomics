@@ -6,6 +6,26 @@ Repository changes are recorded by pull request, newest merge first.
 
 Verify shared and independently varying classification bounds against exact source-cohort vertices.
 
+### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
+### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
+
+Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.
+
+### [#1178](https://github.com/bijux/bijux-pollenomics/pull/1178) — author preparation cell correspondence
+
+Check retained author-example source cell dispositions and all prepared taxon/window values.
+
+### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
+
+Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
+
+### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
+
+Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
+
 ### [#1175](https://github.com/bijux/bijux-pollenomics/pull/1175) — conditional site-bootstrap law
 
 Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.

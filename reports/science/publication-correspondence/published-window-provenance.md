@@ -52,6 +52,32 @@ inputs. This mismatch identifies a difference to investigate, not the
 basin settings or site membership used in the historical production run,
 and does not establish the cause of the numerical gap above.
 
+### Conditional paired basin sensitivity
+
+For the six filename-matched grid 512 sites, we held the retained TW2 count
+vectors, radii, taxon order, PPE, fall speeds, wind speed, regional extent and
+all 1,000 saved site-index draws fixed. The publication-profile Python
+consumer was then evaluated twice, changing only its deposition model from
+lake to peatland. The lake results match all 31 retained author-R means and
+standard errors at the existing replay tolerances. The input receipt and
+metadata ledger were checked before and after the comparison; this is a
+paired intervention on the retained example, not another historical replay.
+
+Across the 31 mean-cover values, the sum of absolute lake-to-peatland changes
+is 12.154866 percentage points; the largest absolute change is 4.896417
+percentage points for Calluna vulgaris. The sum of absolute changes in the
+reported standard errors is 3.482801 percentage points. Every retained draw
+has at least one changed closed-cover component. The reported mean remains
+the source's Qa-ratio mean and the standard errors retain its 999-denominator
+calculation. These numbers compare modeled results under two declared basin
+assumptions; they neither identify the historical production setting nor
+attribute any part of the archive difference to basin type. Matching recorded
+window bounds and filenames does not establish identical sample membership.
+
+The [source-bound check](../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/author_basin/test_tw2_intervention.py)
+requires separately held author inputs and does not redistribute them. The
+metadata source's CC BY 4.0 status does not grant rights to those inputs.
+
 ## What this changes
 
 We retain a source-version question rather than diagnosing a Python-only

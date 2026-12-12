@@ -835,6 +835,27 @@ The calculation accumulates ratios over the represented inputs exactly before
 rounding the percentages to binary64. It refuses a positive result or total area
 that cannot be represented. This does not bound source or geometric-area error.
 
+For each included cell let `a > 0` be its full-cell area, `o > 0` its
+modeled OL, and `c` its modeled AL. Set `r = c/o`, `A = Σa` and
+`O = Σ(a × o)`. The first fraction before multiplication by 100 is
+`Σ(a × c)/O = Σ((a × o)/O × r)`: the individual ratios are weighted
+by area **and** modeled open land. The second uses weights `a/A`. Both
+weight sets are positive and sum to one. With the admission premise
+`0 ≤ c ≤ o`, both fractions therefore lie between zero and one; those
+bounds do not establish that the source model is accurate.
+
+The difference has the exact identity
+`first − second = Covₐ(o, r) / Eₐ(o)`, where both the covariance and the
+expectation use normalized area weights. This follows by expanding
+`Covₐ(o, r) = Eₐ(o × r) − Eₐ(o)Eₐ(r)` and using `o × r = c`.
+For the eight retained 55–58°N cells, the covariance is positive in
+100–350 BP and negative in 0–100 BP, consistent with the ordering in
+the table. These are associations among modeled values on the fixed cohort,
+not causal or agricultural productivity claims. Relative change expressed as
+a percent is distinct from the difference in percentage points between rows.
+The [exact-rational source check](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cereal_share_identity.py)
+uses the represented inputs and does not bound source or geometric-area error.
+
 The values derive from the published Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075) deposit, CC BY 4.0, after reconciling the source grid, estimates and quality with the retained study inputs. This license does not establish rights to underlying pollen records. These are modeled values, not measured vegetation, land conversions, or an independent validation.
 
 | Latitude | Window BP | Fixed cells with OL > 0 | Ratio of weighted covers (%) | Area-weighted cell fractions (%) | Excluded area (km²) | Zero-OL area (km²) |
@@ -889,6 +910,23 @@ python -m bijux_pollenomics_dev.landscape_history.landclim.cereal_share .
 ## Opposing changes within latitude bands
 
 Each pair gives the area-weighted positive change and magnitude of negative change in percentage points of modeled total cover. Their difference is the signed band change. All seven consecutive transitions use the same eight-window cohort and full grid-cell areas at both dates. The empty 64–67°N band has no common cohort. Within each transition, summing the smaller magnitude across groups recovers cancellation between within-cell and band-mean turnover.
+
+For a group on one matched cohort, let `P` be the weighted mean of positive
+cell changes and `N` the weighted mean of their negative magnitudes. Splitting
+each change by sign gives signed change `P − N` and mean absolute change
+`P + N`. Because `P,N ≥ 0`, `|P − N| ≤ P + N` and
+`(P + N − |P − N|)/2 = min(P,N)`. Summing the last identity across the five
+declared groups gives the difference between within-cell and band-mean turnover.
+The [exact represented-input witness](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/directional_witness.py)
+checks the same cell identities, group values and binary64 area weights across
+all seven transitions and nonempty bands; the
+[source-bound tests](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py)
+compare those exact terms with the maintained consumer. The Lean checker
+separately verifies the integer-scaled magnitude and cancellation identity;
+Python scaling and the numerical consumer are not proved by that theorem.
+The represented group changes retain nonzero closure residuals where present;
+this identity does not silently normalize the source compositions or establish
+that their changes sum exactly to zero.
 
 Directional outputs are computed from represented group covers and areas with
 exact rational accumulation before binary64 rounding. Subtracting the separately
