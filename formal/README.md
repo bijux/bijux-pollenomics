@@ -105,6 +105,14 @@ checker or acquire a verified status from it.
 
 ## Two-taxon REVEALS normalization
 
+`selectedShare_decreases_with_omitted_weight` proves a natural-number
+cross-product ordering for a fixed positive selected weight and two ordered
+omitted weights. The Bökesjön consumer test scales exact represented-input
+rational weights to that domain and separately exercises the unrounded
+Python implementation with a hypothetical added disjoint class. This does not
+prove the binary64 computation, identify native omitted taxa, establish
+landscape completeness or validate the model's physical assumptions.
+
 The `sharedPPEDirection` theorem is an inequality equivalence over natural
 cross-products. For rational deposition-adjusted weights on one ordered axis,
 a common positive denominator scales all four weights to naturals without

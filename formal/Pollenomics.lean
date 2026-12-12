@@ -9,6 +9,7 @@ import Pollenomics.Methods.REVEALS.FiniteDirection
 import Pollenomics.Statistics.OwnerResampling
 import Pollenomics.Methods.REVEALS.DecimalResidual
 import Pollenomics.Methods.REVEALS.NearestEven
+import Pollenomics.Methods.REVEALS.PanelCompletion
 import Pollenomics.Methods.LOVE.RingGate
 import Pollenomics.Methods.LOVE.Equation
 import Pollenomics.Methods.LOVE.Conditioning
