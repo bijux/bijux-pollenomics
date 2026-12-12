@@ -214,6 +214,24 @@ class RegionalCoverDrawSource:
         object.__setattr__(self, "values", sealed)
         object.__setattr__(self, "draw_ids", ids)
 
+    def _validated_capture(self, values: np.ndarray) -> RegionalCoverDrawSource:
+        """Revalidate and seal one source snapshot without authenticating its files."""
+        return RegionalCoverDrawSource(
+            values=values,
+            taxon_ids=self.taxon_ids,
+            bin_id=self.bin_id,
+            younger_bp=self.younger_bp,
+            older_bp=self.older_bp,
+            draw_ids=self.draw_ids,
+            regional_site_ids=self.regional_site_ids,
+            eligible_site_ids=self.eligible_site_ids,
+            parent_manifest_sha256=self.parent_manifest_sha256,
+            draw_member_sha256=self.draw_member_sha256,
+            selected_tensor_sha256=self.selected_tensor_sha256,
+            diagnostic_prefix=self.diagnostic_prefix,
+            regional_parameter_sha256=self.regional_parameter_sha256,
+        )
+
     def as_provenance(self) -> dict[str, object]:
         """Expose literal source hashes and ordered axes for a run manifest."""
         source = {

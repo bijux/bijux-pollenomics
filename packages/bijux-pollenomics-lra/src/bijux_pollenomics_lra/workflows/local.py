@@ -135,6 +135,30 @@ def run_love(
             and supplied_pollen_contract == POLLEN_PERCENTAGE_COMPOSITION
             else "Fixed-total pollen contract requires snapshot ownership and explicit draws"
         )
+    if _draw_source is not None:
+        if (
+            not isinstance(_draw_source, RegionalCoverDrawSource)
+            or regional_cover_draws is not _draw_source.values
+        ):
+            if input_ownership == "snapshot":
+                raise ValidationError(
+                    "LOVE snapshot requires the exact authenticated draw source"
+                )
+            raise ValidationError(
+                "Draw-only LOVE requires the named analytical profile and exact taxon axis",
+                reason_code="invalid_draw_only_love",
+            )
+        if (
+            input_ownership == "snapshot"
+            and type(_draw_source) is not RegionalCoverDrawSource
+        ):
+            raise ValidationError(
+                "LOVE snapshot requires the exact authenticated draw source"
+            )
+        _draw_source = RegionalCoverDrawSource._validated_capture(
+            _draw_source, cast(np.ndarray, regional_cover_draws)
+        )
+        regional_cover_draws = _draw_source.values
     for pollen in (local_pollen, regional_pollen):
         if isinstance(pollen, pd.DataFrame):
             _require_present_taxon_labels(pollen.columns[1:])
@@ -615,8 +639,11 @@ def run_love_from_regional_draws(
     """Run named analytical LOVE from authenticated regional cover draw claims.
 
     The host authenticates source-file digests before constructing draw_source.
-    A regional-cohort overlap is recorded as a method control, never a held-out
-    result. No regional pollen row is invented for numerical or manifest input.
+    For either ownership mode, one source capture is revalidated against its
+    selected tensor digest and axes and sealed before LOVE consumes it. This
+    does not authenticate the parent files. A regional-cohort overlap is recorded
+    as a method control, never a held-out result. No regional pollen row is
+    invented for numerical or manifest input.
     """
     if not isinstance(draw_source, RegionalCoverDrawSource):
         raise ValidationError("A typed regional draw source is required")
