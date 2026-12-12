@@ -28,6 +28,46 @@ from .test_contracts import fixture, requires_engine, update_base
 
 
 @requires_engine
+def test_ordered_joint_keeps_rings_with_equal_three_decimal_display(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    base["configuration"]["love"].update(
+        ring_identity_profile="ordered-ring-id-v1", max_ring=2
+    )
+    first = base["rings"][0]
+    first.update(outer_m=100.00015, mean_m=100.0001)
+    first["ring_area_m2"] = math.pi * (first["outer_m"] ** 2 - first["inner_m"] ** 2)
+    first["terrestrial_area_m2"] = first["ring_area_m2"]
+    second = {
+        **first,
+        "inner_m": first["outer_m"],
+        "outer_m": 200,
+        "mean_m": 100.0002,
+    }
+    second["ring_area_m2"] = math.pi * (second["outer_m"] ** 2 - second["inner_m"] ** 2)
+    second["terrestrial_area_m2"] = second["ring_area_m2"]
+    base["rings"].append(second)
+    update_base(source, base, plan)
+    product = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan), input_root=source, destination=tmp_path / "joint"
+    )
+    manifest = read_joint_lra_ensemble(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    local = [
+        row
+        for row in manifest["summaries"]["target"]["coordinates"]
+        if row["role"] == "local"
+    ]
+    assert [row["ring_id"] for row in local] == ["ring_1", "ring_1", "ring_2", "ring_2"]
+    assert local[0]["ring_mean_m"] != local[2]["ring_mean_m"]
+    # A three-decimal presentation collides; retained means stay distinct.
+    assert f"{local[0]['ring_mean_m']:.3f}" == f"{local[2]['ring_mean_m']:.3f}"
+
+
+@requires_engine
 def test_ordered_missing_cover_retains_and_reopens_real_child(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
