@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from fractions import Fraction
 import hashlib
 import itertools
 import json
 import math
 import os
-from collections import Counter
-from fractions import Fraction
 from pathlib import Path
 from typing import cast
 
@@ -84,14 +84,16 @@ def test_class_weights_match_explicit_words(size: int) -> None:
 
 
 def test_consumer_refuses_zero_denominator() -> None:
-    with np.errstate(divide="ignore", invalid="ignore"):
-        with pytest.raises(ValidationError, match="nonfinite"):
-            bootstrap_cover_variance_with_draws(
-                np.zeros((2, 2)),
-                np.ones((2, 2)),
-                np.ones(2),
-                np.zeros((1000, 2), dtype=int),
-            )
+    with (
+        np.errstate(divide="ignore", invalid="ignore"),
+        pytest.raises(ValidationError, match="nonfinite"),
+    ):
+        bootstrap_cover_variance_with_draws(
+            np.zeros((2, 2)),
+            np.ones((2, 2)),
+            np.ones(2),
+            np.zeros((1000, 2), dtype=int),
+        )
 
 
 def test_retained_six_owner_consumer() -> None:
