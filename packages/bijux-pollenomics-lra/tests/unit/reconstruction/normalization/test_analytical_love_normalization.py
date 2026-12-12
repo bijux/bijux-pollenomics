@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal, localcontext
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -128,6 +129,52 @@ def test_ordinary_equation_keeps_original_arithmetic_and_raw_outliers() -> None:
     )
     np.testing.assert_array_equal(result, source_equation)
     assert result[0] < 0 and result[1] > 1
+
+
+@pytest.mark.parametrize(
+    "correction", [np.nextafter(1.0, 0.0), 1.0, np.nextafter(1.0, 2.0)]
+)
+def test_public_love_resolves_sign_at_cancellation_boundary(correction: float) -> None:
+    counts = [1.0, 48.0]
+    background = [correction, 47.0]
+    expected = Fraction(1, 49) * (
+        1 + Fraction.from_float(correction) + 47
+    ) - Fraction.from_float(correction)
+    result = lov(sample(counts), background, parameters(2), stochastic=False)
+    assert result[0] == float(expected)
+    assert np.sign(result[0]) == np.sign(float(expected))
+    assert result[1] == float(1 - expected)
+
+
+def test_public_love_signs_agree_with_exact_unequal_ppe_boundaries() -> None:
+    for first_count, second_count, first_ppe, second_ppe in [
+        (1, 7, 0.5, 3.0),
+        (13, 29, 1.25, 0.75),
+        (3, 5, 7.0, 0.125),
+        (31, 2, 0.75, 4.0),
+    ]:
+        weights = [
+            Fraction(first_count) / Fraction(first_ppe),
+            Fraction(second_count) / Fraction(second_ppe),
+        ]
+        relative = weights[0] / sum(weights)
+        boundary = float(relative * 3 / (1 - relative))
+        for correction in (
+            np.nextafter(boundary, 0),
+            boundary,
+            np.nextafter(boundary, np.inf),
+        ):
+            expected = relative * (
+                3 + Fraction.from_float(correction)
+            ) - Fraction.from_float(correction)
+            actual = lov(
+                sample([float(first_count), float(second_count)]),
+                [correction, 2.0],
+                parameters(2),
+                alpha=[first_ppe, second_ppe],
+                stochastic=False,
+            )
+            assert actual[0] == float(expected)
 
 
 def test_actual_zero_ppe_draw_refuses_an_undefined_equation() -> None:
