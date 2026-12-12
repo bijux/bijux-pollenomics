@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1282](https://github.com/bijux/bijux-pollenomics/pull/1282) — regional draw source custody
+
+- Revalidate and seal regional draws before LOVE consumes them, binding computation and provenance to the same captured tensor.
+- Close [#1260](https://github.com/bijux/bijux-pollenomics/issues/1260): borrowed sources are now captured; parent-file custody and atomic concurrent capture remain outside this check.
+
 ### [#1280](https://github.com/bijux/bijux-pollenomics/pull/1280) — exact-input workflow routing
 
 - Route changes to selected formal consumers and identified source inputs to the exact-input workflow.
