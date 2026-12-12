@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products. Exercise multisite workflow admission for omitted draws, unavailable indices, duplicate owner identities and missing or zero-total observations, while preserving valid resampling with replacement.
 
+### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
 ### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
 
 Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.
