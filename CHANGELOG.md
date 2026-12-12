@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1073](https://github.com/bijux/bijux-pollenomics/issues/1073) — conditional joint covariance witness
+
+Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.
+
 ### [#1178](https://github.com/bijux/bijux-pollenomics/pull/1178) — author preparation cell correspondence
 
 Check retained author-example source cell dispositions and all prepared taxon/window values.
