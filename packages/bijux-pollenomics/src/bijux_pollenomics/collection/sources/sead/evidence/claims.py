@@ -79,10 +79,16 @@ def build_sead_chronology_claim_bundle_from_snapshot(
     chronology_policy: str = "existing-v1",
 ) -> dict[str, object]:
     """Build claims exclusively from bytes retained by admission validation."""
-    if chronology_policy not in {"existing-v1", "bounded-v2", "source-limits-v3"}:
+    if chronology_policy not in {
+        "existing-v1",
+        "bounded-v2",
+        "source-limits-v3",
+        "native-orientation-v4",
+    }:
         raise ValueError("SEAD chronology policy is unsupported")
     bounded = chronology_policy != "existing-v1"
-    source_limits = chronology_policy == "source-limits-v3"
+    source_limits = chronology_policy in {"source-limits-v3", "native-orientation-v4"}
+    native_orientation = chronology_policy == "native-orientation-v4"
     admission = snapshot.admission
     copied = snapshot.copied_files
     if admission.get("schema_version") != "sead-acquisition-admission.v1":
@@ -150,11 +156,14 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         build_id=build_id,
         bounded=bounded,
         source_limits=source_limits,
+        native_orientation=native_orientation,
     )
     for claim in claims:
         claim_row = cast(dict[str, object], claim)
         claim_row["schema_version"] = (
-            "sead-chronology-claim.v3"
+            "sead-chronology-claim.v4"
+            if native_orientation
+            else "sead-chronology-claim.v3"
             if source_limits
             else "sead-chronology-claim.v2"
             if bounded
@@ -181,7 +190,9 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         and declared_scope.get("join_count") == 86
     )
     return {
-        "schema_version": "sead-chronology-claim-bundle.v3"
+        "schema_version": "sead-chronology-claim-bundle.v4"
+        if native_orientation
+        else "sead-chronology-claim-bundle.v3"
         if source_limits
         else "sead-chronology-claim-bundle.v2"
         if bounded

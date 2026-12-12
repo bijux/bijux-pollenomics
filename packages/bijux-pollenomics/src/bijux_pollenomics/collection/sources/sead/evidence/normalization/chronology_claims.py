@@ -10,7 +10,11 @@ from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
 
 from ......core.text import clean_optional_text
 from ...catalog.site_inventory.temporal import require_source_limit_epoch
-from .chronology_policy import sead_claim_age_policy, source_interval_orientation
+from .chronology_policy import (
+    native_interval_orientation,
+    sead_claim_age_policy,
+    source_interval_orientation,
+)
 from .models import SeadChronologyClaim, SeadRelationStep
 from .values import parse_optional_float
 
@@ -67,9 +71,16 @@ def normalize_sead_chronology_claims(
     build_id: str,
     bounded: bool = False,
     source_limits: bool = False,
+    native_orientation: bool = False,
 ) -> list[SeadChronologyClaim]:
     """Build one typed, source-owned claim for every captured SEAD chronology row."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
+    if type(native_orientation) is not bool or (
+        native_orientation and not source_limits
+    ):
+        raise ValueError(
+            "native orientation requires the source-limit chronology policy"
+        )
     if not provenance_record_id.strip():
         raise ValueError("SEAD chronology claims require a provenance record ID")
     if not build_id.strip():
@@ -189,8 +200,10 @@ def normalize_sead_chronology_claims(
                         ),
                         "reason_codes": sorted(set(reason_codes)),
                         "transformation_id": age_policy["transformation_id"],
-                        "original_interval_orientation": source_interval_orientation(
-                            source_row
+                        "original_interval_orientation": (
+                            native_interval_orientation(kind, source_row)
+                            if native_orientation
+                            else source_interval_orientation(source_row)
                         ),
                         "selection_status": "retained_unselected",
                         "selection_rule_version": (

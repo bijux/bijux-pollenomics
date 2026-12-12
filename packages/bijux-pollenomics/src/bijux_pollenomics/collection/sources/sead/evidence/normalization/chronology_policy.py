@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 
 from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
@@ -269,3 +270,58 @@ def source_interval_orientation(source_row: Mapping[str, object]) -> str:
     if start > end:
         return "older_to_younger"
     return "point"
+
+
+def native_interval_orientation(kind: str, source_row: Mapping[str, object]) -> str:
+    """Describe the native endpoint pair before conversion or BP sorting.
+
+    A missing endpoint, ungoverned age system or invalid calendar year has no
+    admitted native direction. This is source metadata, not date validation.
+    """
+    fields = (
+        ("low_value", "high_value")
+        if kind == "dating_range"
+        else ("age_younger", "age_older")
+        if kind == "dendrochronology"
+        else None
+    )
+    if fields is None:
+        return "unavailable"
+    values = [source_row.get(field) for field in fields]
+    if any(isinstance(value, bool) for value in values):
+        return "unavailable"
+    if all(value is None for value in values):
+        return "unavailable"
+    if any(value is None for value in values):
+        label = clean_optional_text(source_row.get("uncertainty_label")).casefold()
+        if label in {"from", "from ca.", "to", ">"} or any(
+            clean_optional_text(source_row.get(field))
+            for field in ("low_qualifier", "high_qualifier")
+        ):
+            return "unavailable"
+        point = next(value for value in values if value is not None)
+        values = [point, point]
+    try:
+        start, end = (Decimal(str(value).strip()) for value in values)
+    except (InvalidOperation, ValueError):
+        return "unavailable"
+    if not start.is_finite() or not end.is_finite():
+        return "unavailable"
+    age_type = " ".join(
+        clean_optional_text(source_row.get("age_type")).casefold().split()
+    )
+    if age_type in CALENDAR_CE_AGE_TYPES | CALENDAR_BCE_AGE_TYPES:
+        if start <= 0 or end <= 0:
+            return "unavailable"
+    elif age_type in CALIBRATED_BP_AGE_TYPES:
+        if start < 0 or end < 0:
+            return "unavailable"
+    else:
+        return "unavailable"
+    if start == end:
+        return "point"
+    increasing_means_older = (
+        age_type in CALENDAR_BCE_AGE_TYPES | CALIBRATED_BP_AGE_TYPES
+    )
+    older_first = (start > end) if increasing_means_older else (start < end)
+    return "older_to_younger" if older_first else "younger_to_older"
