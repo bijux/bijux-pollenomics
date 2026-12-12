@@ -93,7 +93,7 @@ def _parse_curve(body: bytes, digest: str) -> _IntCalCurve:
     except (UnicodeError, ValueError, ZeroDivisionError) as error:
         raise ValueError("invalid calibration table") from error
     if any(row.uncertainty < 0 for row in rows) or any(
-        left.age >= right.age for left, right in zip(rows, rows[1:])
+        left.age >= right.age for left, right in zip(rows, rows[1:], strict=False)
     ):
         raise ValueError("curve ages must increase and uncertainty must be nonnegative")
     return _IntCalCurve(digest, rows)

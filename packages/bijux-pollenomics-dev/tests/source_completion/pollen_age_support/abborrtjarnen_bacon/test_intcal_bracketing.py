@@ -75,7 +75,7 @@ def test_pinned_source_observer_when_supplied() -> None:
     for row in relevant:
         actual = curve.interpolate(row.age)
         assert (actual.mean, actual.uncertainty) == (row.mean, row.uncertainty)
-    for left, right in zip(relevant, relevant[1:]):
+    for left, right in zip(relevant, relevant[1:], strict=False):
         actual = curve.interpolate((left.age + right.age) / 2)
         assert (actual.lower, actual.upper) == (left, right)
         assert actual.mean == (left.mean + right.mean) / 2
