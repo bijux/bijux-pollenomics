@@ -473,6 +473,16 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     # These are curated imports and pinned inputs used by selected consumers;
     # the list does not claim to model every transitive dependency.
     dependencies = {
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/artifact_paths.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/nordic_coupled/regional_source_support.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/nordic_coupled/native_panel_source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/nordic_coupled/native_panel_rows.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/nordic_coupled/native_panels.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/physical_forward/inputs.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/krageholm_denominator_sensitivity.py",
+        "reports/science/pollen-reconstruction/krageholm-regional-source-support/README.md",
+        "reports/science/pollen-reconstruction/krageholm-regional-source-support/protocol.json",
+        "reports/science/pollen-reconstruction/krageholm-regional-coupled/protocol.json",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/rounding_sensitivity.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/aggregation.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py",
