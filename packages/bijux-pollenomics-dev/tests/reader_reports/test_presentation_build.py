@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -98,6 +99,9 @@ def _builder(
         "scope",
         "report",
         "during",
+        "unit_contract",
+        "scope_contract",
+        "rounding_contract",
     ],
 )
 def test_southern_claim_is_checked_before_compilation(
@@ -147,6 +151,8 @@ def test_southern_claim_is_checked_before_compilation(
                 "**5.11 percentage points**", "**5.12 percentage points**", 1
             )
         )
+    elif mutation.endswith("_contract"):
+        builder.SOUTHERN_CLAIM[mutation.removesuffix("_contract")] = "changed"
     monkeypatch.setattr(builder, "source_identity", lambda *args: (REVISION, 123))
     calls = compiler(
         builder, monkeypatch, "claim_changed" if mutation == "during" else "success"
@@ -154,6 +160,26 @@ def test_southern_claim_is_checked_before_compilation(
     if mutation == "none":
         assert builder.main() == 0
         assert len(calls) == 3
+        build = json.loads(builder.MANIFEST.read_bytes())["deck_build"]
+        receipt = build["claim_checks"]
+        assert build["schema_version"] == "git-compiled-deck-inputs.v2"
+        assert receipt["source_revision"] == REVISION
+        assert (
+            receipt["scientific_pdf_sha256"]
+            == hashlib.sha256(
+                (builder.HERE / "scientific-evidence.pdf").read_bytes()
+            ).hexdigest()
+        )
+        assert receipt["unit"] == "percentage points"
+        assert receipt["denominator"] == 9
+        assert receipt["rounding"] == "nearest hundredth, ties to even"
+        assert set(receipt["input_sha256"]) == {
+            "labels",
+            "result",
+            "checker",
+            "report",
+            "deck",
+        }
     else:
         assert builder.main() == 1
         assert len(calls) == (3 if mutation == "during" else 0)

@@ -43,12 +43,22 @@ SOUTHERN_CLAIM = {
     "unit": "percentage points",
     "denominator": 9,
     "scope": "rounded printed region/taxon labels",
-    "rounding": "nearest hundredth",
+    "rounding": "nearest hundredth, ties to even",
 }
 
 
 def check_southern_claim() -> dict[str, str]:
     """Bind the selected source result to the report and authored deck frame."""
+    if (
+        SOUTHERN_CLAIM["unit"],
+        SOUTHERN_CLAIM["scope"],
+        SOUTHERN_CLAIM["rounding"],
+    ) != (
+        "percentage points",
+        "rounded printed region/taxon labels",
+        "nearest hundredth, ties to even",
+    ):
+        raise ValueError("Southern comparison unit, scope or rounding differs")
     directory = ROOT / "reports/science/vegetation-reference/southern-sweden-figure"
     paths = {
         "labels": directory / "printed-labels.csv",
@@ -74,7 +84,16 @@ def check_southern_claim() -> dict[str, str]:
         "pollen": Fraction(52, 3),
     }:
         raise ValueError("Southern comparison result differs")
-    reveals, pollen = (f"{float(means[name]):.2f}" for name in ("reveals", "pollen"))
+
+    def nearest_hundredth(value: Fraction) -> str:
+        scaled, remainder = divmod(value.numerator * 100, value.denominator)
+        if remainder * 2 > value.denominator or (
+            remainder * 2 == value.denominator and scaled % 2
+        ):
+            scaled += 1
+        return f"{scaled // 100}.{scaled % 100:02d}"
+
+    reveals, pollen = (nearest_hundredth(means[name]) for name in ("reveals", "pollen"))
     report_claim = (
         f"Our source-bound calculation finds **{reveals} percentage points** mean absolute "
         f"disagreement for the published REVEALS values versus **{pollen} points** for raw "
@@ -303,11 +322,23 @@ def main() -> int:
     ):
         manifest["inputs"].pop(name, None)
     manifest["deck_build"] = {
-        "schema_version": "git-compiled-deck-inputs.v1",
+        "schema_version": "git-compiled-deck-inputs.v2",
         "source_revision": revision,
         "source_date_epoch": epoch,
         "inputs": list(COMPILED_INPUTS),
         "compilers": compilers,
+        "claim_checks": {
+            "schema_version": "southern-sweden-claim.v1",
+            "source_revision": revision,
+            "scientific_pdf_sha256": hashlib.sha256(
+                (HERE / "scientific-evidence.pdf").read_bytes()
+            ).hexdigest(),
+            "unit": SOUTHERN_CLAIM["unit"],
+            "denominator": SOUTHERN_CLAIM["denominator"],
+            "scope": SOUTHERN_CLAIM["scope"],
+            "rounding": SOUTHERN_CLAIM["rounding"],
+            "input_sha256": claim_inputs,
+        },
     }
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return 0

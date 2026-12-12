@@ -42,7 +42,11 @@ The compiler recorder refuses undeclared repository inputs. Historical
 they are not rewritten to describe a new build.
 Before and after compilation, the builder also checks the authored southern
 Swedish nine-label claim against its retained source rows, result and checker,
-and against the corresponding report paragraph. This bounded check does not
+and against the corresponding report paragraph. The download manifest records
+the checked byte identities, claim scope and resulting scientific PDF identity
+separately from the five compiler inputs. These identities record the bytes
+seen by the gate; they do not claim that every evidence input was committed at
+the deck source revision or independently authenticate the receipt. This bounded check does not
 authenticate the manual transcription, validate repository predictions, or
 establish correspondence for previously built PDFs or other claims.
 Each compiler invocation has a 180-second timeout. A timeout preserves its
