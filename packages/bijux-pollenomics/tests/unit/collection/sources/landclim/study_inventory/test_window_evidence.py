@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 import os
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.collection.sources.landclim.study_inventory import (
     LandClimStudyInventoryRefusal,
     read_landclim_study_inventory,
