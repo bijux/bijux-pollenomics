@@ -161,6 +161,39 @@ def content_sha256(value: object) -> str:
     return digest.hexdigest()
 
 
+def multisite_content_sha256(result: Any) -> str:
+    """Bind every emitted multisite result field and its complete manifest."""
+    return content_sha256(
+        {
+            "kind": "multisite-reveals",
+            "manifest": result.manifest.as_dict(),
+            "cover": result.cover,
+            "standard_error": result.standard_error,
+            "site_cover": result.site_cover,
+            "site_standard_error": result.site_standard_error,
+            "site_count": result.site_count,
+            "availability": result.availability,
+            "deposition": result.deposition,
+            "bootstrap_indices": result.bootstrap_indices,
+            "regional_cover_draws": result.regional_cover_draws,
+            "site_ids": result.site_ids,
+            "bin_ids": result.bin_ids,
+            "bin_bounds_bp": result.bin_bounds_bp,
+            "taxon_ids": result.taxon_ids,
+            "diagnostics": result.diagnostics,
+            "regional_parameter_sha256": result.regional_parameter_sha256,
+        }
+    )
+
+
+def seal_multisite_result(result: Any) -> Any:
+    """Record the producer's content identity before exposing mutable tables."""
+    if result._content_identity is not None:
+        raise ValueError("Multisite computation content was already sealed")
+    result._content_identity = multisite_content_sha256(result)
+    return result
+
+
 def reveals_content_sha256(result: Any) -> str:
     """Bind the entire standalone REVEALS output to its scientific manifest."""
     return content_sha256(

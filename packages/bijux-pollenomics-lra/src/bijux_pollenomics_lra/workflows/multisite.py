@@ -25,6 +25,7 @@ from bijux_pollenomics_lra.models.regional_draw_source import (
 )
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
+from bijux_pollenomics_lra.provenance.content_identity import seal_multisite_result
 from bijux_pollenomics_lra.provenance.manifest import build_manifest
 from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     fixed_site_cover_covariance,
@@ -278,7 +279,7 @@ def run_reveals_multisite(
         """Label a bin-by-taxon result matrix with declared identities."""
         return pd.DataFrame(values, index=inputs.bin_ids, columns=inputs.taxon_ids)
 
-    return MultisiteRevealsResult(
+    result = MultisiteRevealsResult(
         cover=table(regional_cover),
         standard_error=table(regional_se),
         site_cover={
@@ -308,3 +309,5 @@ def run_reveals_multisite(
         manifest=manifest,
         regional_parameter_sha256=parameter_digest,
     )
+    seal_multisite_result(result)
+    return result
