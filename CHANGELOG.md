@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1174](https://github.com/bijux/bijux-pollenomics/pull/1174) — joint quality-support bounds
+
+Expose exact nested cereal/open-land support and reject duplicate physical cells in each quality window.
+
 ### [#1173](https://github.com/bijux/bijux-pollenomics/pull/1173) — Nordic holdout source and paired gains
 
 Record the published Storasjö dataset identifier and audit paired win, loss and missing-replicate counts for the retained KRAG profiles.

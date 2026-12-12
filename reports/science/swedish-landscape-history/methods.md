@@ -1020,6 +1020,17 @@ calculation bounds source-cover or geometric-area uncertainty.
 | 64–67°N | 0 / 2 | 5127 | unavailable; 25.263; 0.000–100.000 | unavailable; 0.506; 0.000–100.000 |
 | 67–70°N | 1 / 4 | 0 | 31.576; 42.840; 7.723–83.263 | 0.000; 0.000; 0.000–75.540 |
 
+The JSON consumer also retains the **joint** AL/OL feasible triangle, with
+vertices encoded as exact rational strings in percentage-cover units. For
+fixed known high-quality contributions `(a, o)` and low-quality eligible-area
+span `u`, its vertices are `(a,o)`, `(a,o+u)` and `(a+u,o+u)`. Every point
+inside corresponds to an admissible common low-quality nested cover; a point
+inside both marginal intervals can still fall outside this triangle. Revealing
+a low-quality cell's values shrinks this support while preserving the same
+eligible-area denominator. Duplicate grid identities or physical centers within a source window
+are refused; no-data and invalid cells stay outside that denominator. These
+bounds neither supply missing full-target area nor compare incompatible windows.
+
 These are modeled-cover identification bounds for the eligible source cells;
 they do not estimate quality error, unobserved geography, or observed vegetation.
 The calculation retains grid IDs, normalized weights and areas for all 25 release
