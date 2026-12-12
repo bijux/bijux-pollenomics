@@ -425,6 +425,27 @@ can rerun against an existing content-addressed object store selected with
 `BIJUX_POLLENOMICS_OBJECT_STORE`; it reads hash-pinned members without copying
 them. Without that store, only the synthetic accounting and refusal controls run.
 
+A separate [synthetic completion check](../../../../packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_completion_bounds.py)
+examines a different question about bounded conditioned cover, not the paired
+score populations above. If three valid two-taxon draws have A shares 0%, 50%
+and 100%, and if two undefined attempts are hypothetically replaced by any
+valid two-taxon compositions, the five-draw mean ranges from 30% to 70%.
+Under linear type-7 interpolation, Q10 ranges from 0% to 20%, the median from
+0% to 100%, and Q90 from 80% to 100%. The check uses the actual conditioner
+and summary owner for the synthetic retained and endpoint populations. The
+median is an independently specified statistic, not an emitted LOVE summary.
+
+For a fixed retained set and declared number of hypothetical replacements,
+each order statistic is nondecreasing in every replacement. The type-7
+quantile is a nonnegative combination of adjacent order statistics, so setting
+all replacements to zero or one attains its respective marginal endpoint;
+the same is immediate for the mean. These componentwise endpoints need not be
+jointly attainable across taxa. Zero retained draws are considered separately
+from no attempted draws. Unsupported rings are not attempted, and resource or
+numerical refusals are not missing draw values. This counterfactual does not
+impute failed draws, establish their feasibility, explain a real failed run,
+or yield confidence intervals or empirical validation.
+
 The maintained producer ran once at
 `d8886b48eb550282aa339c8a46d965bb12cac579`:
 

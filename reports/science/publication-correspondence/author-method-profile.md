@@ -41,6 +41,31 @@ governed machine report had retained an older hash for
 current custody file. The profile's parameter and scientific decisions did
 not change.
 
+For a finite collection of positive-mass unclosed vectors `u_r`, let
+`m_r = Σ_j u_rj` and `q_rj = u_rj/m_r`. Then
+`m_r q_rj = u_rj`; summing this equality and dividing by the positive total
+gives `(Σ_r u_rj)/(Σ_r m_r) = (Σ_r m_r q_rj)/(Σ_r m_r)` exactly. Thus the
+publication bootstrap's ratio of accumulated unclosed weights is a
+corrected-mass-weighted mean of its individually closed draws, not generally
+their equally weighted mean. The [shared source-bound check](../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/test_weighted_pooling_identity.py)
+reopens the pinned grid-512 author-example capsule, its ordered taxon axes,
+six selected owners and 1,000 retained bootstrap index rows. It checks this
+identity on the represented binary64 unclosed draws as exact rationals and
+compares their resulting ratio with the actual publication consumer. It also
+compares that consumer's variance of individually closed draws against an
+exact rational sample variance with denominator 999. These comparisons use
+stated numerical tolerances, not a binary64 error proof. The conditional lake
+calculation is the existing author-example replay, despite the separately
+recorded bog labels; it does not establish the historical 2021 production
+execution, a site bootstrap law, chronology uncertainty or ecological accuracy.
+The private input capsule is read in place and is not redistributed.
+Separate [synthetic admission controls](../../../packages/bijux-pollenomics-lra/tests/unit/workflows/test_weighted_pooling_admission.py)
+exercise the multisite workflow: repeated sites in a resample are valid, while
+an omitted bootstrap row or unavailable site index is refused. The input
+model also refuses duplicated owner identities and missing or zero-total
+available pollen observations. These controls do not authenticate the source
+capsule or prove general floating-point behavior.
+
 ## What remains unresolved
 
 We did not reconcile the paper's 12-PFT statement, PANGAEA's 11-PFT
