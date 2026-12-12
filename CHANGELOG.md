@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
 ### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
 
 Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.
