@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1064](https://github.com/bijux/bijux-pollenomics/issues/1064) — hypothetical LOVE summary completion
+
+Check sharp mean and linear-quantile bounds for declared hypothetical completions of retained bounded LOVE draws.
+
 ### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
 
 Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
