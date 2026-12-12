@@ -12,6 +12,7 @@ from bijux_pollenomics.analysis.lra.uncertainty.reading import _row_fields
 from bijux_pollenomics.analysis.lra.uncertainty.ordered_statistics import child_values
 from bijux_pollenomics.analysis.lra.uncertainty.statistics import (
     ChildStructureError,
+    MissingChildCover,
     NonfiniteChildCover,
     SourceSupportLoss,
     child_values as dispatch_child_values,
@@ -110,6 +111,8 @@ def test_structural_errors_are_not_nonfinite_cover(
 @pytest.mark.parametrize(
     ("token", "error"),
     [
+        ("", MissingChildCover),
+        (" ", ChildStructureError),
         ("nan", NonfiniteChildCover),
         ("sNaN", NonfiniteChildCover),
         ("inf", NonfiniteChildCover),
@@ -144,6 +147,8 @@ def test_v2_unrepresentable_refusal_keeps_child_fields() -> None:
 @pytest.mark.parametrize(
     "token,expected",
     [
+        ("", "missing_child_cover"),
+        (" ", "structural"),
         ("nan", "nonfinite_child_cover"),
         ("1e-400", "unrepresentable_child_cover"),
         ("1e400", "unrepresentable_child_cover"),

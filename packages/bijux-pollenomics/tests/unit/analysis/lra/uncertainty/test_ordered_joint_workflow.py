@@ -7,11 +7,15 @@ import json
 from pathlib import Path
 import shutil
 
+import numpy as np
+import pytest
+
 from bijux_pollenomics.analysis.lra.uncertainty.api import (
     JointLRAPlan,
     read_joint_lra_ensemble,
     run_joint_lra_ensemble,
 )
+from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.uncertainty.contracts import canonical, digest
 from bijux_pollenomics.analysis.lra.uncertainty.reading import (
     denominators,
@@ -21,6 +25,60 @@ from bijux_pollenomics.analysis.lra.uncertainty.statistics import summaries
 from bijux_pollenomics.reporting.lra_products.joint.api import render_joint_lra_report
 
 from .test_contracts import fixture, requires_engine, update_base
+
+
+@requires_engine
+def test_ordered_missing_cover_retains_and_reopens_real_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import analytical
+
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    base["configuration"]["love"].update(
+        ring_identity_profile="ordered-ring-id-v1",
+        analytical_cover_policy="source-raw",
+    )
+    update_base(source, base, plan)
+    # Simulate a nonfinite engine draw, then use the real child writer and reader.
+    monkeypatch.setattr(
+        analytical, "_lov_arrays", lambda *_args, **_kwargs: np.array([np.nan, np.nan])
+    )
+    product = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan), input_root=source, destination=tmp_path / "joint"
+    )
+    manifest = read_joint_lra_ensemble(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert manifest["schema_version"] == "lra-joint-product.v3"
+    assert manifest["status"] == "incomplete"
+    assert all(row["reason_code"] == "missing_child_cover" for row in manifest["rows"])
+    for row in manifest["rows"]:
+        cover = product.directory / row["child"] / "numerical/local_love/cover_mean.csv"
+        with cover.open(encoding="utf-8", newline="") as stream:
+            assert list(csv.reader(stream))[1][1:] == ["", ""]
+    legacy = deepcopy(manifest)
+    legacy["schema_version"] = "lra-joint-product.v2"
+    legacy["scientific_content_sha256"] = digest(canonical(scientific_identity(legacy)))
+    encoded = canonical(legacy)
+    (product.directory / "manifest.json").write_bytes(encoded)
+    with pytest.raises(
+        LRARefusal, match="Legacy product has an unknown refusal reason"
+    ):
+        read_joint_lra_ensemble(
+            product.directory, expected_manifest_sha256=digest(encoded)
+        )
+    altered = deepcopy(manifest)
+    altered["rows"][0]["reason_code"] = "nonfinite_child_cover"
+    altered["scientific_content_sha256"] = digest(
+        canonical(scientific_identity(altered))
+    )
+    encoded = canonical(altered)
+    (product.directory / "manifest.json").write_bytes(encoded)
+    with pytest.raises(LRARefusal, match="missing-cover refusal reason differs"):
+        read_joint_lra_ensemble(
+            product.directory, expected_manifest_sha256=digest(encoded)
+        )
 
 
 @requires_engine

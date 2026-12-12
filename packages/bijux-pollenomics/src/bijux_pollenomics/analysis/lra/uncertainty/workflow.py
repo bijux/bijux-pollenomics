@@ -38,7 +38,13 @@ from .reading import (
     scientific_identity,
 )
 from .ordered_statistics import child_values as ordered_child_values
-from .statistics import NonfiniteChildCover, SourceSupportLoss, child_values, summaries
+from .statistics import (
+    MissingChildCover,
+    NonfiniteChildCover,
+    SourceSupportLoss,
+    child_values,
+    summaries,
+)
 
 PRODUCT_SCHEMA = "lra-joint-product.v2"
 ORDERED_PRODUCT_SCHEMA = "lra-joint-product.v3"
@@ -94,13 +100,17 @@ def _completed(
             child, request
         )
     except (ValueError, KeyError) as exc:
-        if ordered and not isinstance(exc, (SourceSupportLoss, NonfiniteChildCover)):
+        if ordered and not isinstance(
+            exc, (MissingChildCover, SourceSupportLoss, NonfiniteChildCover)
+        ):
             raise LRARefusal("invalid_joint_child_structure", str(exc)) from exc
         row.update(
             status="refused",
             reason_code=(
                 "unrepresentable_child_cover"
                 if isinstance(exc, SourceSupportLoss)
+                else "missing_child_cover"
+                if isinstance(exc, MissingChildCover)
                 else "nonfinite_child_cover"
             ),
             detail=str(exc),

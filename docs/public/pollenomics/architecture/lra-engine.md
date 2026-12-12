@@ -1012,7 +1012,10 @@ Joint products declaring `ordered-ring-id-v1` use `lra-joint-product.v3`,
 whose local coordinates include the ring ID and its retained inner, outer and
 mean radii. Its reader checks the child's ordered IDs and geometry against the
 request; malformed structure is not classified as nonfinite cover. V3 retains
-the v2 finite-law moment arithmetic and support-loss handling. Its report uses
+empty child cover cells as `missing_child_cover` refusals without inferring
+whether the missing value was NaN or another absence. Explicit nonfinite
+values and unrepresentable finite support retain their separate reasons. V3
+retains the v2 finite-law moment arithmetic and support-loss handling. Its report uses
 `lra-joint-summary-download.v3` and includes ring identity and bounds in the
 ordered means and covariance downloads. The host request contract still requires
 strictly interior means in ordered, nonoverlapping rings.

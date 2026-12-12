@@ -24,6 +24,7 @@ from .legacy_statistics import summaries as legacy_summaries
 from .ordered_statistics import child_values as ordered_child_values
 from .projection import projections
 from .statistics import (
+    MissingChildCover,
     NonfiniteChildCover,
     SourceSupportLoss,
     legacy_v2_child_values,
@@ -126,6 +127,7 @@ def _row_fields(actual: dict[str, Any], selection: dict[str, Any]) -> None:
             "values",
         }
     elif status == "refused" and actual["reason_code"] in {
+        "missing_child_cover",
         "nonfinite_child_cover",
         "unrepresentable_child_cover",
     }:
@@ -326,6 +328,7 @@ def read_joint_lra_ensemble(
                 ):
                     raise ValueError("Not-run accounting lacks parent interruption")
             elif actual.get("reason_code") in {
+                "missing_child_cover",
                 "nonfinite_child_cover",
                 "unrepresentable_child_cover",
             }:
@@ -334,14 +337,22 @@ def read_joint_lra_ensemble(
                     raise ValueError("Child cover refusal lacks its completed child")
                 if legacy and reason == "unrepresentable_child_cover":
                     raise ValueError("Legacy product has an unknown refusal reason")
+                if not ordered and reason == "missing_child_cover":
+                    raise ValueError("Legacy product has an unknown refusal reason")
                 try:
                     read_values(directory / child, request)
                 except (ValueError, KeyError) as exc:
                     if ordered and not isinstance(
-                        exc, (SourceSupportLoss, NonfiniteChildCover)
+                        exc, (MissingChildCover, SourceSupportLoss, NonfiniteChildCover)
                     ):
                         raise ValueError(
                             "Child structure cannot be relabeled as nonfinite cover"
+                        ) from exc
+                    if ordered and isinstance(exc, MissingChildCover) != (
+                        reason == "missing_child_cover"
+                    ):
+                        raise ValueError(
+                            "Child missing-cover refusal reason differs"
                         ) from exc
                     if not legacy and isinstance(exc, SourceSupportLoss) != (
                         reason == "unrepresentable_child_cover"

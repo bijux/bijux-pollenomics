@@ -23,6 +23,10 @@ class NonfiniteChildCover(ValueError):
     """A child reported a nonfinite cover value."""
 
 
+class MissingChildCover(ValueError):
+    """A child reported an absent cover value without a specific numeric cause."""
+
+
 class ChildStructureError(ValueError):
     """A child table does not represent the requested ordered ring geometry."""
 

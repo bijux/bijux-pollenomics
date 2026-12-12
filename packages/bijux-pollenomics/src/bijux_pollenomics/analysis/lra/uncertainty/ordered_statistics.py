@@ -10,6 +10,7 @@ from typing import Any
 
 from .statistics import (
     ChildStructureError,
+    MissingChildCover,
     NonfiniteChildCover,
     SourceSupportLoss,
     finite_source_value,
@@ -18,6 +19,8 @@ from .statistics import (
 
 def _cover_value(token: str, *, percent: bool = False) -> float:
     """Keep finite values outside binary64 distinct from nonfinite tokens."""
+    if token == "":
+        raise MissingChildCover("Child cover value is missing")
     if len(token) > 256:
         raise ChildStructureError("Child numeric token exceeds support limit")
     try:
