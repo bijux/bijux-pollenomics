@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1254](https://github.com/bijux/bijux-pollenomics/pull/1254) — taxon aggregation and conditional closure
+
+Check source-bound taxon-to-group L1 contraction and within-group cancellation, and project declared simplex intervals with complementary-group and endpoint constraints. Source rounding precision remains unauthenticated; interval examples are hypothetical.
+
 ### [#1231](https://github.com/bijux/bijux-pollenomics/pull/1231) — joint site count conservation
 
 Compare observed and supplied joint-site pollen totals as exact integers before reconstruction, preventing low-precision sums from hiding lost grains. The check preserves caller-owned sampling semantics and does not infer a multinomial support rule.
