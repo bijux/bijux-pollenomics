@@ -1,0 +1,158 @@
+"""Bind a finite Gram certificate to represented conditioned LOVE draws."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from fractions import Fraction
+from itertools import product
+import json
+import os
+from pathlib import Path
+import subprocess
+from typing import Any
+
+import numpy as np
+import pytest
+
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.reconstruction.composition import (
+    condition_love_cover,
+    conditioned_draw_covariance,
+)
+
+
+def request(values: np.ndarray, *, sample: bool) -> dict[str, Any]:
+    """Encode represented finite values at a common exact power-of-two scale."""
+    fractions = [[Fraction.from_float(float(value)) for value in row] for row in values]
+    scale = max(value.denominator for row in fractions for value in row)
+    draws = [[int(value * scale) for value in row] for row in fractions]
+    n, width = values.shape
+    sums = [sum(row[i] for row in draws) for i in range(width)]
+    centered = [[n * row[i] - sums[i] for i in range(width)] for row in draws]
+    matrix = [
+        [sum(row[i] * row[j] for row in centered) for j in range(width)]
+        for i in range(width)
+    ]
+    return {
+        "draws": draws,
+        "width": width,
+        "scale": scale,
+        "sample": sample,
+        "matrix": matrix,
+        "denominator": n * n * (n - 1 if sample else n) * scale * scale,
+    }
+
+
+def checked(executable: Path, payload: dict[str, Any]) -> bool:
+    result = subprocess.run(
+        [str(executable)],
+        input=json.dumps(payload).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    assert (result.returncode, result.stdout) in (
+        (0, b"accepted\n"),
+        (1, b"rejected\n"),
+    )
+    return result.returncode == 0
+
+
+def test_actual_conditioned_finite_covariance_witness() -> None:
+    configured = os.environ.get("BIJUX_LRA_FINITE_COVARIANCE_CHECKER")
+    if configured is None:
+        pytest.skip("compiled finite covariance checker not supplied")
+    executable = Path(configured)
+    raw = np.array(
+        [
+            [[1.0, 1.0, 2.0]],
+            [[3.0, 1.0, 0.0]],
+            [[0.0, 0.0, 0.0]],
+            [[1.0, 3.0, 4.0]],
+            [[2.0, 1.0, 1.0]],
+        ]
+    )
+    cover, status = condition_love_cover(raw, np.array([True]))
+    assert status[:, 0].tolist() == [
+        "valid",
+        "valid",
+        "zero_positive_mass",
+        "valid",
+        "valid",
+    ]
+    selected = cover[status[:, 0] == "valid", 0, :]
+    for count in (2, 3, 4):
+        values = selected[:count]
+        sample = request(values, sample=True)
+        population = request(values, sample=False)
+        assert checked(executable, sample)
+        assert checked(executable, population)
+        assert sample["matrix"] == population["matrix"]
+        assert population["denominator"] * (count - 1) == sample["denominator"] * count
+        observed = conditioned_draw_covariance(
+            values[:, None, :], np.full((count, 1), "valid"), ["a", "b", "c"]
+        )
+        assert (observed.covariance_status == "estimated").all()
+        matrix = observed.covariance.to_numpy().reshape(3, 3)
+        for i in range(3):
+            for j in range(3):
+                assert matrix[i, j] == float(
+                    Fraction(sample["matrix"][i][j], sample["denominator"])
+                )
+        assert np.array_equal(matrix, matrix.T)
+        assert np.diag(matrix).min() >= 0
+        damaged = deepcopy(sample)
+        damaged["matrix"][0][1] += 1
+        assert not checked(executable, damaged)
+        damaged = deepcopy(sample)
+        damaged["denominator"] = population["denominator"]
+        assert not checked(executable, damaged)
+        damaged = deepcopy(sample)
+        damaged["draws"][0].pop()
+        assert not checked(executable, damaged)
+    singleton = request(selected[:1], sample=True)
+    assert not checked(executable, singleton)
+    assert checked(executable, request(selected[:1], sample=False))
+    singleton_status = conditioned_draw_covariance(
+        selected[:1, None, :], np.full((1, 1), "valid"), ["a", "b", "c"]
+    )
+    assert (singleton_status.covariance_status == "insufficient_draws").all()
+    assert singleton_status.covariance.isna().all()
+    invalid = selected.copy()
+    invalid[0, 0] = np.nan
+    with pytest.raises(ValidationError, match="must be finite"):
+        conditioned_draw_covariance(
+            invalid[:, None, :], np.full((4, 1), "valid"), ["a", "b", "c"]
+        )
+    constant = np.array([[0.25, 0.5, 0.25], [0.5, 0.5, 0.0]])
+    constant_witness = request(constant, sample=True)
+    assert checked(executable, constant_witness)
+    assert constant_witness["matrix"][1] == [0, 0, 0]
+
+
+def test_larger_taxon_axis_uses_one_retained_population() -> None:
+    configured = os.environ.get("BIJUX_LRA_FINITE_COVARIANCE_CHECKER")
+    if configured is None:
+        pytest.skip("compiled finite covariance checker not supplied")
+    rng = np.random.default_rng(41)
+    raw = rng.uniform(0.1, 1.0, size=(5, 1, 31))
+    raw[2] = 0
+    cover, status = condition_love_cover(raw, np.array([True]))
+    selected = cover[status[:, 0] == "valid", 0, :]
+    assert selected.shape == (4, 31)
+    witness = request(selected, sample=True)
+    assert checked(Path(configured), witness)
+    taxa = [f"taxon_{i}" for i in range(31)]
+    observed = conditioned_draw_covariance(cover, status, taxa)
+    assert (observed.covariance_status == "estimated").all()
+    assert (observed.valid_draws == 4).all()
+    assert list(zip(observed.taxon_i, observed.taxon_j, strict=True)) == list(
+        product(taxa, repeat=2)
+    )
+    matrix = observed.covariance.to_numpy().reshape(31, 31)
+    for i, j in ((0, 0), (0, 1), (7, 9), (30, 30)):
+        assert matrix[i, j] == float(
+            Fraction(witness["matrix"][i][j], witness["denominator"])
+        )
+    with pytest.raises(ValidationError, match="taxon axes differ"):
+        conditioned_draw_covariance(cover, status, taxa[:-1] + taxa[:1])
