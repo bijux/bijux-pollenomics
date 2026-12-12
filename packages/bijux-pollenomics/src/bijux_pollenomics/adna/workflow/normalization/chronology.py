@@ -328,8 +328,6 @@ def _fallback_chronology_evidence_class(
         for token in ("bayesian", "modeled", "modelled", "calibrated", "2σ", "1σ")
     ):
         return "modeled_sample_date"
-    if chronology.time_start_bp is not None:
-        return "direct_radiocarbon_date"
     return "unresolved"
 
 

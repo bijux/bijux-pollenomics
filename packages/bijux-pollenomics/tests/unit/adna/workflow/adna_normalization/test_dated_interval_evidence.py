@@ -48,3 +48,26 @@ def test_undated_direct_method_does_not_reclassify_contextual_interval() -> None
     assert (result.time_start_bp, result.time_end_bp) == (100, 200)
     assert result.evidence_class == "archaeological_context_date"
     assert result.precision_posture == "contextual_interval"
+
+
+def test_numeric_interval_with_unknown_method_stays_unresolved() -> None:
+    sample = cast(
+        tuple[AdnaCuratedSampleRow, ...], (SimpleNamespace(stable_sample_id="one"),)
+    )
+    row = SimpleNamespace(
+        chronology_text="100-200 BP",
+        time_start_bp=100,
+        time_end_bp=200,
+        chronology_evidence_class="unresolved",
+        chronology_precision_posture="unresolved",
+    )
+    result = _aggregate_locality_chronology(
+        sample_rows=sample,
+        chronology_lookup=cast(dict[str, AdnaProjectSampleChronologyRow], {"one": row}),
+        fallback_text="",
+        fallback_start_bp=None,
+        fallback_end_bp=None,
+        dating_basis="mixed_radiocarbon_and_archaeological_context",
+    )
+    assert (result.time_start_bp, result.time_end_bp) == (100, 200)
+    assert result.evidence_class == "unresolved"

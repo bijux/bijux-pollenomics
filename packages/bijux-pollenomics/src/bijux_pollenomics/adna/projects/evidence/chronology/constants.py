@@ -21,7 +21,7 @@ ADNA_CHRONOLOGY_NORMALIZATION_STATUSES = (
 
 _BROAD_PERIOD_TEXT_RE = re.compile(
     r"\b("
-    r"bronze|iron|neolithic|mesolithic|palaeolithic|paleolithic|chalcolithic|eneolithic|"
+    r"bronze|iron|neolithic|mesolithic|epipalaeolithic|epipaleolithic|palaeolithic|paleolithic|chalcolithic|eneolithic|"
     r"roman|medieval|viking|migration|hellenistic|dynasty|period|epoch|century|millennium|"
     r"late antiquity|prehistoric|historic|holocene"
     r")\b",
