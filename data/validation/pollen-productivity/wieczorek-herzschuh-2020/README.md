@@ -65,3 +65,46 @@ The publisher's rounded Table 3 XLSX places 0.032 under the European Ulmus SE
 column despite n = 0 and absent RPP. Both deposited workbooks put 0.032 in the
 fall-speed column and leave Ulmus RPP/SE absent. The derived reference follows
 the deposited cells and preserves the discrepancy in provenance.
+
+## Conditional reconstruction of the European Betula v2 summary
+
+The [source-bound check](../../../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_parameters/test_european_synthesis.py)
+reads the deposited A1 and v2 workbooks under their recorded SHA-256 identities.
+Set `BIJUX_RPP_SOURCE_ROOT` to the directory containing those originals and run
+the linked pytest with `openpyxl`; without that setting the source replay is
+explicitly skipped. The files are read in place and are not copied into the
+repository.
+
+Among the 27 European `Betula`, `Betula_shrub` and `Betula_tree` A1 cells
+written as an explicit decimal `value ± uncertainty`, exactly one six-cell
+subset matches the deposited v2 Betula mean and falls in the half-open band
+[0.442966635, 0.442966645) around its eight-decimal SE under the paper's
+zero-covariance equation:
+
+| A1 cell | Source study | Value ± reported quantity | A1 uncertainty label |
+| --- | --- | ---: | --- |
+| AR39 | Bunting et al. 2005 | 6.18 ± 0.35 | `0`; paper describes using Mazier et al.'s standard error |
+| AU41 | Räsänen et al. 2007 | 4.60 ± 0.70 | SE, given by Mazier et al. 2012 |
+| AY39 | Matthias et al. 2012 | 12.38 ± 2.48 | SD |
+| BL41 | von Stedingk et al. 2008 | 2.24 ± 0.20 | SD |
+| BO39 | Soepboer et al. 2007 | 2.42 ± 0.39 | SD; SE according to Mazier et al. 2012 |
+| BT40 | Niemeyer et al. 2015 | 1.82 ± 0.33 | SD |
+
+The six displayed values average exactly 4.94. Treating the six displayed
+uncertainties as the inputs to the paper's stated zero-covariance expression
+produces approximately 0.442966640329, consistent with the deposited
+0.44296664. The check uses exact rational sums and squared rounding bounds;
+it does not round intermediate values to binary64. Its search includes only
+those 27 explicitly formatted cells, not every possible original study, model,
+transformation or hidden author calculation. The unique arithmetic match is
+therefore a supported candidate reconstruction, not an authenticated
+contributor-selection record. Six distinct study labels do not establish
+independent errors; the differing SD/SE labels are not harmonized or silently
+converted. This neither validates the zero-covariance assumption nor makes the
+continental mean a Swedish site-specific parameter.
+
+The retained CSV and both workbook editions independently preserve European
+Ulmus as missing RPP and SE with zero estimates; their fall-speed field is
+separate. The publisher's Table 3 discrepancy described above remains a source
+conflict, not an imputed Ulmus uncertainty. No historical input or scientific
+admission is inferred from this conditional match.
