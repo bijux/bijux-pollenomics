@@ -22,6 +22,10 @@ Check the exact represented-input turnover decomposition against retained LandCl
 
 Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
 
+### [#1069](https://github.com/bijux/bijux-pollenomics/issues/1069) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
 ### [#1174](https://github.com/bijux/bijux-pollenomics/pull/1174) — joint quality-support bounds
 
 Expose exact nested cereal/open-land support and reject duplicate physical cells in each quality window.
