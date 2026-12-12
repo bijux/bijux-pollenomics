@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1275](https://github.com/bijux/bijux-pollenomics/pull/1275) — finite LOVE covariance gram matrices
+
+Check exact finite-population covariance symmetry, integer-weight positive semidefiniteness and conditional closure against synthetic LOVE consumer panels. The real-weight extension remains a mathematical argument and the rounded output matrix is not certified.
+
 ### [#1274](https://github.com/bijux/bijux-pollenomics/pull/1274) — sampled chronology ordering
 
 Check the retained Bökesjön sampled point-age ordering with an exact pairwise checker. The result is conditional on host-supplied source identities and does not establish chronology uncertainty or interval semantics.
