@@ -10,6 +10,8 @@ on:
       - 'packages/*/pyproject.toml'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/formal/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/abborrtjarnen_bacon/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/**'
       - 'packages/bijux-pollenomics-lra/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/paired_uncertainty/**'
       - 'packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py'

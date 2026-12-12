@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1342](https://github.com/bijux/bijux-pollenomics/pull/1342) — IntCal bracketing contract
+
+- Specify source-bound table bracketing separately from native rbacon interpolation and check decoded integer interpolation witnesses; the proof does not establish native equivalence or posterior validity.
+- Close [#1309](https://github.com/bijux/bijux-pollenomics/issues/1309).
+
 ### [#1327](https://github.com/bijux/bijux-pollenomics/pull/1327) — frozen scoring taxon axis
 
 - Require packet and observation taxon axes to match the ordered scoring roster; replay now refuses missing or mismatched axes.

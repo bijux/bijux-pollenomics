@@ -299,6 +299,11 @@ AUDITS = (
         "reveals-nearest-even-axioms.txt",
     ),
     Audit(
+        "Tests/Time/LinearBracketAudit.lean",
+        "Pollenomics.linearBracketCheck_sound",
+        "linear-bracket-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/DecimalResidualAudit.lean",
         "Pollenomics.decimalResidualCheck_sound",
         "decimal-residual-axioms.txt",
@@ -306,6 +311,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
     "configs/pytest.ini",
@@ -382,6 +388,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "linear-bracket-checker",
+        "Pollenomics.Commands.Time.LinearBracket",
+        "BIJUX_LRA_INTCAL_LINEAR_BRACKET_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_age_support.abborrtjarnen_bacon.test_checked_intcal_bracket",
+                "test_observer_output_matches_exact_linear_bracket",
+            ),
+        ),
+    ),
     Checker(
         "love-finite-covariance-checker",
         "Pollenomics.Commands.Methods.LOVE.FiniteCovariance",

@@ -631,3 +631,22 @@ supplied ordered numeric identities, amounts, categories and bucket masses; it
 does not authenticate source files, mappings, identity encoding or the actual
 production consumer. The replay verifies its pinned source assets separately.
 This does not establish a missing-count bound or certify other source cohorts.
+
+## Exact calibration-curve brackets
+
+The linear bracket checker accepts already-decoded integers on a common positive
+scale. Acceptance establishes ordered enclosing endpoints and the exact
+cross-multiplied linear interpolation equations for both curve mean and curve
+uncertainty. Its CI shadow test calls the separately named bracketing observer,
+converts each returned rational witness to a common scale, and challenges both
+columns and the interval. When the pinned IntCal20 source is supplied, the same
+consumer check includes actual source rows; otherwise CI exercises synthetic
+rows. Ordinary observation calls do not invoke the checker.
+
+This statement does not authenticate curve bytes, prove that the selected rows
+are adjacent in the input table, establish the Python fraction encoding, prove
+the native rbacon operator or logarithm, or validate any age posterior or field
+interpretation. The Python loader separately binds its one captured table to the
+pinned SHA-256 and checks ordered rows. Sequential capture is not an atomic
+filesystem transaction. Source identity, compiled checker execution and
+scientific interpretation remain distinct claims.
