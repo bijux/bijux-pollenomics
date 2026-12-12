@@ -94,6 +94,114 @@ def test_changed_site_total_and_bad_site_index_are_refused() -> None:
         )
 
 
+@pytest.mark.parametrize("dtype,large", [(np.float16, 2048), (np.float32, 16777216)])
+@pytest.mark.parametrize("draw_dtype", [None, np.float64])
+def test_public_joint_counts_reject_lost_grain_before_dtype_summation(
+    dtype: Any, large: int, draw_dtype: Any
+) -> None:
+    from bijux_pollenomics_lra import joint_site_cover_draws as public_joint
+
+    counts = np.array([[large, 1], [1, 1]], dtype=dtype)
+    draws = np.broadcast_to(
+        np.array([[large, 0], [1, 1]], dtype=draw_dtype or dtype), (2, 2, 2)
+    ).copy()
+    with pytest.raises(ValidationError, match="count totals"):
+        public_joint(
+            counts,
+            np.ones((2, 2)),
+            np.array([[0, 1], [0, 1]]),
+            draws,
+            np.ones((2, 2)),
+            taxon_measured=np.ones((2, 2), dtype=bool),
+        )
+    draws[:, 0, 1] = 1
+    result = public_joint(
+        counts,
+        np.ones((2, 2)),
+        np.array([[0, 1], [0, 1]]),
+        draws,
+        np.ones((2, 2)),
+        taxon_measured=np.ones((2, 2), dtype=bool),
+    )
+    expected = np.array([large + 1, 2], dtype=float) / (large + 3)
+    np.testing.assert_allclose(
+        result.cover_draws, np.tile(expected, (2, 1)), rtol=0, atol=1e-15
+    )
+
+
+@pytest.mark.parametrize("source", [np.uint64, np.float64])
+def test_public_joint_count_totals_preserve_exact_supported_boundary(
+    source: Any,
+) -> None:
+    from bijux_pollenomics_lra import joint_site_cover_draws as public_joint
+
+    counts = np.array([[2**53 - 2, 1], [1, 1]], dtype=source)
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.broadcast_to(counts, (2, 2, 2)).copy()
+    args = (counts, np.ones((2, 2)), indices, draws, np.ones((2, 2)))
+    result = public_joint(*args, taxon_measured=np.ones((2, 2), dtype=bool))
+    assert np.isfinite(result.cover_draws).all()
+    invalid = counts.copy()
+    invalid[0, 1] = 2
+    with pytest.raises(ValidationError, match="count totals"):
+        public_joint(invalid, *args[1:], taxon_measured=np.ones((2, 2), dtype=bool))
+
+
+def test_joint_count_total_check_does_not_infer_structural_zero_support() -> None:
+    counts = np.array([[5, 0], [0, 4]])
+    draws = np.broadcast_to([[4, 1], [0, 4]], (2, 2, 2)).copy()
+    result = joint_site_cover_draws(
+        counts,
+        np.ones((2, 2)),
+        np.array([[0, 1], [0, 1]]),
+        draws,
+        np.ones((2, 2)),
+        taxon_measured=np.ones((2, 2), dtype=bool),
+    )
+    np.testing.assert_allclose(result.cover_draws, [[4 / 9, 5 / 9]] * 2)
+
+
+@pytest.mark.parametrize("field", ["source", "draw"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -1.0, 0.5, float(2**53)])
+def test_joint_count_validation_refuses_invalid_native_values(
+    field: str, value: float
+) -> None:
+    counts, deposition, indices, count_draws, ppe = _inputs()
+    counts, count_draws = counts.astype(float), count_draws.astype(float)
+    if field == "source":
+        counts[0, 0] = value
+    else:
+        count_draws[0, 0, 0] = value
+    with pytest.raises(ValidationError, match="count totals"):
+        joint_site_cover_draws(
+            counts,
+            deposition,
+            indices,
+            count_draws,
+            ppe,
+            taxon_measured=np.ones((2, 2), dtype=bool),
+        )
+
+
+@pytest.mark.parametrize("field", ["source", "draw"])
+def test_joint_counts_refuse_unsigned_totals_without_integer_wrap(field: str) -> None:
+    counts, deposition, indices, count_draws, ppe = _inputs()
+    counts, count_draws = counts.astype(np.uint64), count_draws.astype(np.uint64)
+    if field == "source":
+        counts[0, 0] = np.iinfo(np.uint64).max
+    else:
+        count_draws[0, 0, 0] = np.iinfo(np.uint64).max
+    with pytest.raises(ValidationError, match="count totals"):
+        joint_site_cover_draws(
+            counts,
+            deposition,
+            indices,
+            count_draws,
+            ppe,
+            taxon_measured=np.ones((2, 2), dtype=bool),
+        )
+
+
 def test_unmeasured_taxon_is_refused_before_joint_resampling() -> None:
     counts, deposition, indices, count_draws, ppe_draws = _inputs()
     measured = np.ones_like(counts, dtype=bool)
