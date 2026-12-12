@@ -1131,6 +1131,24 @@ Unrounded binary64 output does not establish empirical accuracy or source-data
 quality. The host requires an engine advertising the new capability when the
 unrounded policy is selected, and the saved result contract records the policy.
 
+## Signed LOVE summary means
+
+For each eligible binary64 LOVE summary population containing both positive
+and negative finite draws and no infinities, the mean is rounded from their
+exact represented sum divided by the retained count. The existing policy still
+decides whether missing draws may be omitted. This avoids repeat-order
+cancellation in signed analytical cover, but can change the last bits of
+historical NumPy means.
+Other summary populations retain their existing calculation and missing-value
+policy. A per-cell integer accumulator uses work linear in the number of
+draws; it has no shared cross-cell refusal budget. A nonzero exact mean too
+small for binary64 rounds to signed zero. These guarantees concern represented
+draws, not source truth, uncertainty calibration or empirical accuracy.
+One macOS arm64 run with Python 3.11.18 and NumPy 2.4.6 summarized a
+synthetic 1,000-draw, ten-ring, 31-taxon mixed-sign array, including quantiles
+and standard deviations, in 0.095 seconds. This is an observation for that
+input and environment, not a performance guarantee.
+
 ## Conditioned LOVE draw covariance
 
 LOVE sample standard deviations also use a scaled-difference calculation when

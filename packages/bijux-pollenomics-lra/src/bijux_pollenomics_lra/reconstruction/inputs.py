@@ -396,6 +396,30 @@ def _recover_overflowed_summaries(
             summaries[name][ring, taxon] = _finite_rational(exact)
 
 
+def _recover_signed_means(
+    values: np.ndarray, mean: np.ndarray, mean_na_rm: bool
+) -> None:
+    """Round mixed-sign binary64 means from exact represented observations."""
+    if values.dtype != np.dtype(float):
+        return
+    eligible = (
+        np.any(values > 0, axis=0)
+        & np.any(values < 0, axis=0)
+        & ~np.any(np.isinf(values), axis=0)
+    )
+    if not mean_na_rm:
+        eligible &= ~np.any(np.isnan(values), axis=0)
+    for ring, taxon in np.argwhere(eligible):
+        observations = values[:, ring, taxon]
+        observations = observations[np.isfinite(observations)]
+        # Every finite binary64 is an integer multiple of 2**-1074.
+        total = 0
+        for value in observations:
+            numerator, denominator = float(value).as_integer_ratio()
+            total += numerator << (1074 - (denominator.bit_length() - 1))
+        mean[ring, taxon] = float(Fraction(total, len(observations) << 1074))
+
+
 def _summary_frames(
     values: np.ndarray,
     radii: np.ndarray,
@@ -414,6 +438,10 @@ def _summary_frames(
     remain missing. The budget counts affected observations for each summary
     and does not depend on ring/taxon order. This
     fallback does not certify upstream floating-point calculations.
+    For binary64 populations containing both signs, the mean is instead
+    rounded from the exact represented values; this can differ from the
+    historical NumPy accumulation. The integer accumulator works per cell and
+    rounds only once, including a signed zero when a nonzero mean underflows.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -465,6 +493,7 @@ def _summary_frames(
                 )
             summaries["SD"] = standard_deviation
         _recover_overflowed_summaries(values, summaries, mean_na_rm)
+        _recover_signed_means(values, summaries["mean"], mean_na_rm)
     return {
         name: pd.DataFrame(array, index=radii, columns=taxa)
         for name, array in summaries.items()
