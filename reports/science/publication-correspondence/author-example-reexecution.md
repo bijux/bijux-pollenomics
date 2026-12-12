@@ -112,6 +112,32 @@ questions remain in our [publication account](../publication-correspondence.md)
 and research-needs register.
 
 
+### Source-cell preparation correspondence
+
+A separate source-bound check follows each retained example's raw site, row
+and taxon-column identity through the author's first exact native-label lookup
+(after the same right trim) and its recorded BP bin edges. It compares each
+resulting prepared taxon/window cell, including numerical zero cells, with the
+retained prepared files. All 13,175 cells across 17 sites, 31 taxa and 25
+windows agree. The 501,713 reported raw count is partitioned into 299,660
+retained, 200,247 excluded by the `zz` rule, 418 unmapped and 1,388 outside
+the recorded windows; the retained example has no `excluded_not_ppe` counts.
+
+The check separately records 37,071 explicit zero-valued raw cells and 782
+blank or `NA` source cells. A numerical zero in a prepared cell is not evidence
+that every absent source constituent was observed to be zero. Synthetic adverse
+controls refuse repeated source-cell identities, changed first-match precedence
+and offsetting changes to two prepared cells even when their total is unchanged.
+The precedence control is synthetic; it does not assert that this retained LUT
+has conflicting targets. The snapshot manifest and its 193 files are checked
+before and after the comparison; the source capsule remains separately held.
+
+This verifies the declared preparation and the retained examples only. It does
+not authenticate the historical production cohort, accept a taxonomic mapping,
+or establish ecological absence, source rights or independent sample ages.
+The [source-bound check](../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py)
+requires lawful access to the author-reference capsule.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

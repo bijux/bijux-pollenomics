@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1178](https://github.com/bijux/bijux-pollenomics/pull/1178) — author preparation cell correspondence
+
+Check retained author-example source cell dispositions and all prepared taxon/window values.
+
 ### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
 
 Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
