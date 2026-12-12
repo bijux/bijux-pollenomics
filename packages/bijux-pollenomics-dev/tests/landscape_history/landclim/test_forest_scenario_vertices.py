@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 import hashlib
@@ -29,12 +30,6 @@ from bijux_pollenomics_dev.landscape_history.landclim.source_correspondence impo
 )
 
 Row = tuple[str, Fraction, Fraction, Fraction, Fraction, Fraction]
-
-
-def require_source_rows(source: list[Row], supplied: list[Row]) -> None:
-    """Bind each ordered witness component to the selected source cohort."""
-    if supplied != source:
-        raise ValueError("witness source components differ")
 
 
 def scenario(
@@ -107,8 +102,6 @@ def test_scenario_refuses_invalid_constraints_and_changed_source() -> None:
         Fraction(5),
         Fraction(6),
     )
-    with pytest.raises(ValueError, match="source components"):
-        require_source_rows(rows, changed)
     assert endpoints(changed) != (shared, independent)
 
 
@@ -131,6 +124,20 @@ def test_retained_cohort_vertices_and_conditional_sign() -> None:
     prior = pins()
     cells = load_cells(root)
     reconcile_published_cells(root, cells)
+    target = next(
+        cell
+        for cell in cells
+        if cell.grid_id == "1082" and (cell.younger_bp, cell.older_bp) == WINDOWS[1]
+    )
+    altered = replace(
+        target,
+        estimates={**target.estimates, "Betula": target.estimates["Betula"] + 0.001},
+    )
+    changed_cells = tuple(altered if cell is target else cell for cell in cells)
+    with pytest.raises(
+        ValueError, match="published source values differ: .*1082.*Betula"
+    ):
+        reconcile_published_cells(root, changed_cells)
     summaries = summarize_bounds(cells, WINDOWS[1], WINDOWS[0])
     row = next(
         value
@@ -165,12 +172,6 @@ def test_retained_cohort_vertices_and_conditional_sign() -> None:
         float_inputs.append(values)
         w, b, a, bb, ba = (exact(value) for value in values)
         rows.append((name, w, b, a, bb, ba))
-    require_source_rows(rows, list(rows))
-    changed = list(rows)
-    name, w, b, a, bb, ba = changed[0]
-    changed[0] = (name, w, b, a, bb + Fraction(1, 1000), ba)
-    with pytest.raises(ValueError, match="source components"):
-        require_source_rows(rows, changed)
     shared, independent = endpoints(rows)
     assert independent[0] <= shared[0] <= shared[1] <= independent[1]
     assert shared[0] > 0 and independent[0] < 0 < independent[1]
