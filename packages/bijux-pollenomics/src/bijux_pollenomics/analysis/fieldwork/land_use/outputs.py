@@ -19,14 +19,16 @@ def _markdown_number(value: object) -> str:
     return f"{value:.3f}"
 
 
-def _value_posture(value: object) -> str:
+def _value_posture(row: Mapping[str, object]) -> str:
+    if "landclim_value_posture" not in row:
+        return "not recorded"
+    value = row["landclim_value_posture"]
     labels = {
         "available": "available",
         "unavailable_source_placeholders_replaced_with_null": "no pollen data",
         "invalid_zero_mass_replaced_with_null": "zero taxon mass",
-        None: "not recorded",
     }
-    if value is not None and not isinstance(value, str):
+    if not isinstance(value, str):
         raise ValueError(f"Unknown LandClim value posture: {value!r}")
     if value not in labels:
         raise ValueError(f"Unknown LandClim value posture: {value!r}")
@@ -66,7 +68,7 @@ def render_markdown(payload: dict[str, object]) -> str:
     recent_rows = sorted(most_recent_rows.values(), key=lambda row: row["target_name"])
     synthesis_rows = "\n".join(
         f"| {row['target_name']} | {row['time_label']} | {row['quality_class']} | "
-        f"{_value_posture(row.get('landclim_value_posture'))} | "
+        f"{_value_posture(row)} | "
         f"{_markdown_number(row['forest_cover'])} | "
         f"{_markdown_number(row['open_land_cover'])} | "
         f"{_markdown_number(row['agricultural_land_cover'])} | "

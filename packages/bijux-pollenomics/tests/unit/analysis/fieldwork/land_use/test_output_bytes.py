@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+import pytest
+
 from bijux_pollenomics.analysis.fieldwork.land_use import (
     render_sweden_land_use_synthesis_markdown,
     write_sweden_land_use_synthesis_csv,
@@ -69,3 +71,12 @@ def test_latest_slot_does_not_replace_missing_with_an_older_estimate() -> None:
     assert "even when its" in markdown and "does not substitute an older" in markdown
     assert "| Finjasjön | 0-1000 BP | no_pollen_data | no pollen data | N/A" in markdown
     assert "| Finjasjön | 1000-2000 BP |" not in markdown
+
+
+def test_markdown_rejects_explicit_null_availability() -> None:
+    payload = representative_payload()
+    rows = payload["rows"]
+    assert isinstance(rows, list)
+    rows[1]["landclim_value_posture"] = None
+    with pytest.raises(ValueError, match="Unknown LandClim value posture"):
+        render_sweden_land_use_synthesis_markdown(payload)
