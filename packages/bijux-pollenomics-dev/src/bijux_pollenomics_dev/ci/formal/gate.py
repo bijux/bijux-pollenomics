@@ -194,14 +194,34 @@ AUDITS = (
         "finite-panel-check-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/FinitePanelClosureAudit.lean",
+        "Pollenomics.FinitePanelNormalization.common_denominator_closure",
+        "finite-panel-closure-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelScalingAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panelCheck_scaled",
+        "finite-panel-scaling-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/FinitePanelPermutationAudit.lean",
         "Pollenomics.FinitePanelNormalization.panelCheck_permuted",
         "finite-panel-permutation-axioms.txt",
     ),
     Audit(
         "Tests/Methods/REVEALS/FinitePanelForwardAudit.lean",
-        "Pollenomics.FinitePanelNormalization.inverse_forward",
+        "Pollenomics.FinitePanelNormalization.panel_inverse_forward",
         "finite-panel-forward-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelCountPositiveAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panel_count_total_positive",
+        "finite-panel-count-positive-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelForwardPositiveAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panel_forward_total_positive",
+        "finite-panel-forward-positive-axioms.txt",
     ),
     Audit(
         "Tests/Methods/REVEALS/FinitePanelUniquenessAudit.lean",

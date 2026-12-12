@@ -114,12 +114,21 @@ limit returns `resource_limit`, separately from a mathematically rejected
 request. These are checker limits, not scientific exclusions.
 
 The Lean development proves general member bounds, uniqueness of rational
-shares by cross multiplication, permutation preservation of a positive panel,
-and common-scale identities. A separate finite-sum theorem shows that if each
-forward contribution is a common positive multiple of its input count, closing
-the forward contributions recovers the input proportions. The executable
-checks supplied exact values; the source capture, binary64 conversion, ordered
-taxon names and chosen response factors remain the bridge's responsibility.
+shares by cross multiplication, permutation preservation of an admitted panel,
+and preservation of its shares under common positive integer count scaling.
+It also proves exact closure when all supplied share denominators equal the
+panel total, as in the consumer bridge; arbitrary equivalent denominator
+representations are accepted by the checker but not covered by that closure
+theorem. The scaling theorem is about the mathematical predicate: a scaled
+request may exceed the executable's integer or byte limit. From the checked
+factor equations, a
+finite-sum theorem shows that closing exact forward contributions recovers the
+input proportions, provided the forward values are supplied in a common
+positive integer-denominator encoding. The proof does not construct that
+encoding; the checked positive weights imply positive input count total.
+The executable checks supplied exact values; source capture, binary64
+conversion, ordered taxon names and chosen response factors remain the
+bridge's responsibility.
 No binary64 error bound or physical kernel validation follows.
 
 The consumer bridge checks represented counts and factors against the actual

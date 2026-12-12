@@ -19,6 +19,9 @@ import pandas as pd
 import pytest
 
 from bijux_pollenomics_lra.dispersal.publication import publication_deposition
+from bijux_pollenomics_lra.reconstruction.checked_two_taxon_forward import (
+    checked_two_taxon_forward,
+)
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 
@@ -105,6 +108,11 @@ def test_exact_panel_controls_and_bounded_refusal() -> None:
     oversized = deepcopy(base)
     oversized["entries"][0]["id"] = "x" * 262145
     assert check(oversized) == "resource_limit"
+    synthetic_names = [f"taxon_{i}" for i in range(31)]
+    assert (
+        check(request(synthetic_names, list(range(31)), [1.0] * 31, [2.0] * 31))
+        == "accepted"
+    )
     with pytest.raises(ValueError, match="Positive total"):
         request(names, [0, 0, 0], ppe, dep)
 
@@ -122,8 +130,22 @@ def test_inverse_forward_and_multiplicative_bound() -> None:
     with_background = [base[0] + Fraction(1, 10), base[1], base[2]]
     assert [x / sum(with_background) for x in with_background] != base
 
+    counts, ppe, deposition = [8, 2], [2.0, 1.0], [1.0, 2.0]
+    cover = (reveals_cover(counts, ppe, deposition, round_digits=None) / 100).tolist()
+    direct = np.array(counts) / sum(counts)
+    common = checked_two_taxon_forward(cover, [0.0, 0.0], [deposition], [1.0], ppe)
+    changed = checked_two_taxon_forward(
+        cover, [0.0, 0.0], [deposition], [1.0], [1.0, 2.0]
+    )
+    background = checked_two_taxon_forward(cover, [0.1, 0.0], [deposition], [1.0], ppe)
+    np.testing.assert_allclose(common.pollen_fraction, direct, rtol=0, atol=1e-15)
+    assert not np.allclose(changed.pollen_fraction, direct)
+    assert not np.allclose(background.pollen_fraction, direct)
+
 
 def test_retained_abborrtjarnen_two_taxon_inverse_forward() -> None:
+    if not os.environ.get("BIJUX_LRA_FINITE_PANEL_CHECKER"):
+        pytest.skip("Compiled finite-panel checker was not selected")
     root = Path(__file__).resolve().parents[4]
     replay_path = (
         root
@@ -222,6 +244,15 @@ def test_author_example_31_taxon_one_owner() -> None:
         atol=1e-15,
     )
     assert (root / "reference/receipt.json").read_bytes() == receipt_bytes
+    for section, directory in (
+        ("input_files", "author"),
+        ("output_files", "reference"),
+    ):
+        for name, digest in receipt[section].items():
+            assert (
+                hashlib.sha256((root / directory / name).read_bytes()).hexdigest()
+                == digest
+            )
 
 
 def test_bokesjon_three_taxon_source_consumer(tmp_path: Path) -> None:
