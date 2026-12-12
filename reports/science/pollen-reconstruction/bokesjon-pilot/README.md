@@ -229,6 +229,16 @@ normalization of the supplied binary64 inputs, within 0.0000000001 percentage
 points, and checks that both rounded host-product axes match those values.
 This is a tested comparison for these inputs, not a proof of all floating-point
 executions or of the scientific assumptions.
+The [shared exact weighting witness](../../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/test_weighted_pooling_identity.py)
+also checks the three identified owners against their common represented
+deposition and PPE factors: closing their pooled counts equals the
+corrected-mass-weighted mean of their individually closed compositions.
+Common positive taxon-specific factors make correcting each owner's counts
+before pooling algebraically equivalent to correcting pooled raw counts.
+Unequal sample masses generally make an equally weighted owner mean different;
+sample-specific factors need not commute with raw-count pooling. The check
+reuses the existing two-taxon normalization checkers when explicitly supplied.
+It does not establish historical representativeness or independent sites.
 This comparison uses the 2,553 reported pollen counts and 675 selected panel
 counts from the pinned BOKE edition. Point-age selection and unreported age
 bounds do not establish historical membership or a complete terrestrial
