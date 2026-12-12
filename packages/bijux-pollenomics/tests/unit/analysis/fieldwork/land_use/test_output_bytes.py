@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+import pytest
+
 from bijux_pollenomics.analysis.fieldwork.land_use import (
     render_sweden_land_use_synthesis_markdown,
     write_sweden_land_use_synthesis_csv,
@@ -23,7 +25,7 @@ def test_cereal_column_labels_name_reconstructed_cover() -> None:
     assert "Cerealia-type pollen | Rye pollen" not in markdown
 
 
-def test_serialized_output_bytes_match_the_monolith_contract(tmp_path: Path) -> None:
+def test_serialized_output_bytes_match_the_documented_contract(tmp_path: Path) -> None:
     payload = representative_payload()
     json_path = tmp_path / "representative.json"
     csv_path = tmp_path / "representative.csv"
@@ -37,7 +39,7 @@ def test_serialized_output_bytes_match_the_monolith_contract(tmp_path: Path) -> 
 
     markdown = markdown_path.read_text(encoding="utf-8")
     assert (
-        "| Finjasjön | 0-1000 BP | no_pollen_data | N/A | N/A | N/A | N/A | N/A |"
+        "| Finjasjön | 0-1000 BP | no_pollen_data | not recorded | N/A | N/A | N/A | N/A | N/A |"
         in markdown
     )
     assert "None" not in markdown
@@ -51,6 +53,30 @@ def test_serialized_output_bytes_match_the_monolith_contract(tmp_path: Path) -> 
         428,
     )
     assert (_digest(markdown_path), len(markdown_path.read_bytes())) == (
-        "fd934e2fbef6ad717e6265710ed63908ddf2fb5e9a3f6686acc1a9377e45aa6a",
-        1947,
+        "e46e102bf56446d0c1422d83ef46a88956d988d6536438a712a626b7e70154f4",
+        2167,
     )
+
+
+def test_latest_slot_does_not_replace_missing_with_an_older_estimate() -> None:
+    payload = representative_payload()
+    rows = payload["rows"]
+    assert isinstance(rows, list)
+    rows[0]["landclim_value_posture"] = "available"
+    rows[1]["landclim_value_posture"] = (
+        "unavailable_source_placeholders_replaced_with_null"
+    )
+    markdown = render_sweden_land_use_synthesis_markdown(payload)
+    assert "## Most Recent LandClim Time Slot" in markdown
+    assert "even when its" in markdown and "does not substitute an older" in markdown
+    assert "| Finjasjön | 0-1000 BP | no_pollen_data | no pollen data | N/A" in markdown
+    assert "| Finjasjön | 1000-2000 BP |" not in markdown
+
+
+def test_markdown_rejects_explicit_null_availability() -> None:
+    payload = representative_payload()
+    rows = payload["rows"]
+    assert isinstance(rows, list)
+    rows[1]["landclim_value_posture"] = None
+    with pytest.raises(ValueError, match="Unknown LandClim value posture"):
+        render_sweden_land_use_synthesis_markdown(payload)

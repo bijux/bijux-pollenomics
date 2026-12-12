@@ -19,6 +19,22 @@ def _markdown_number(value: object) -> str:
     return f"{value:.3f}"
 
 
+def _value_posture(row: Mapping[str, object]) -> str:
+    if "landclim_value_posture" not in row:
+        return "not recorded"
+    value = row["landclim_value_posture"]
+    labels = {
+        "available": "available",
+        "unavailable_source_placeholders_replaced_with_null": "no pollen data",
+        "invalid_zero_mass_replaced_with_null": "zero taxon mass",
+    }
+    if not isinstance(value, str):
+        raise ValueError(f"Unknown LandClim value posture: {value!r}")
+    if value not in labels:
+        raise ValueError(f"Unknown LandClim value posture: {value!r}")
+    return labels[value]
+
+
 def write_json(path: Path, payload: dict[str, object], *, json_module: Any) -> None:
     path.write_text(json_module.dumps(payload, indent=2), encoding="utf-8")
 
@@ -52,6 +68,7 @@ def render_markdown(payload: dict[str, object]) -> str:
     recent_rows = sorted(most_recent_rows.values(), key=lambda row: row["target_name"])
     synthesis_rows = "\n".join(
         f"| {row['target_name']} | {row['time_label']} | {row['quality_class']} | "
+        f"{_value_posture(row)} | "
         f"{_markdown_number(row['forest_cover'])} | "
         f"{_markdown_number(row['open_land_cover'])} | "
         f"{_markdown_number(row['agricultural_land_cover'])} | "
@@ -91,13 +108,15 @@ context. They are excluded only from the lake-sampling ranking.
 - {methodology["target_coverage_rule"]}
 - {methodology["interpretation_rule"]}
 
-## Most Recent Modeled Window
+## Most Recent LandClim Time Slot
 
-| Target | Window | Quality | Forest | Open land | Agricultural land | Cerealia-type vegetation cover (%) | Rye vegetation cover (%) | SEAD sites | Human aDNA localities | Animal aDNA localities | Posture |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Target | Window | Quality | Availability | Forest | Open land | Agricultural land | Cerealia-type vegetation cover (%) | Rye vegetation cover (%) | SEAD sites | Human aDNA localities | Animal aDNA localities | Posture |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 {synthesis_rows}
 
-This compact table shows one recent modeled window per covered target. The
-machine-readable JSON and CSV retain all **{payload["time_row_count"]}** published
+This table shows the latest source time slot per covered target, even when its
+modeled values are unavailable. It does not substitute an older available estimate.
+For historical payloads without an availability posture, the table says "not recorded".
+The machine-readable JSON and CSV retain all **{payload["time_row_count"]}** published
 target-window rows for time navigation and analysis.
 """

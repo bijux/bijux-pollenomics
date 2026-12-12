@@ -7,12 +7,16 @@ import pytest
 
 from bijux_pollenomics.analysis.fieldwork.land_use.models import _Target
 from bijux_pollenomics.analysis.fieldwork.land_use.synthesis import build_synthesis
+from bijux_pollenomics.reporting.modeled_context.metric_families import (
+    PANGAEA_METRIC_KEYS,
+)
 from tests.unit.analysis.fieldwork.payload_views import require_mapping, require_rows
 
 
 def _feature(*, quality_class: str, time_start_bp: int) -> dict[str, object]:
     return {
         "properties": {
+            "dataset_id": "937075",
             "record_id": f"cell:{time_start_bp}",
             "parent_grid_record_id": "cell",
             "time_start_bp": time_start_bp,
@@ -21,14 +25,11 @@ def _feature(*, quality_class: str, time_start_bp: int) -> dict[str, object]:
             "time_label": f"{time_start_bp}-{time_start_bp + 100} BP",
             "quality_class": quality_class,
             "reconstruction_values": {
-                "ET": 0.0,
-                "ST": 0.0,
-                "OL": 0.0,
-                "AL": 0.0,
-                "GL": 0.0,
-                "Cerealia.t": 0.0,
-                "Secale": 0.0,
+                **dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
+                "Pinus": 100.0,
+                "ET": 100.0,
             },
+            "standard_errors": dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
         }
     }
 
@@ -81,6 +82,10 @@ def test_no_pollen_quality_retains_chronology_and_nulls_every_modeled_value() ->
     assert row["quality_class"] == "no_pollen_data"
     assert row["time_start_bp"] == 100
     assert row["time_end_bp"] == 200
+    assert (
+        row["landclim_value_posture"]
+        == "unavailable_source_placeholders_replaced_with_null"
+    )
     assert all(
         row[key] is None
         for key in (
@@ -100,30 +105,104 @@ def test_no_pollen_quality_retains_chronology_and_nulls_every_modeled_value() ->
 @pytest.mark.parametrize("quality_class", ("high", "low"))
 def test_available_quality_preserves_legitimate_zeroes(quality_class: str) -> None:
     payload = _build([_feature(quality_class=quality_class, time_start_bp=0)])
-
-    row = payload["rows"][0]  # type: ignore[index]
+    row = require_rows(payload["rows"])[0]
     assert row["quality_class"] == quality_class
-    assert all(
-        row[key] == 0.0
-        for key in (
-            "forest_cover",
-            "evergreen_tree_cover",
-            "summergreen_tree_cover",
-            "open_land_cover",
-            "agricultural_land_cover",
-            "grassland_cover",
-            "cereal_type_pollen_cover",
-            "rye_pollen_cover",
-        )
-    )
+    assert row["landclim_value_posture"] == "available"
+    assert row["forest_cover"] == 100.0
+    assert row["open_land_cover"] == 0.0
+    assert row["cereal_type_pollen_cover"] == 0.0
     assert row["cross_proxy_posture"] == "pollen_archaeology_human_animal_context"
+
+
+def test_zero_taxon_mass_is_not_available_even_with_low_quality() -> None:
+    feature = _feature(quality_class="low", time_start_bp=350)
+    properties = require_mapping(feature["properties"])
+    properties["record_id"] = "937075:1336:350-700-bp"
+    properties["time_end_bp"] = 700
+    properties["reconstruction_values"] = dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0)
+    row = require_rows(_build([feature])["rows"])[0]
+    assert row["landclim_record_id"] == "937075:1336:350-700-bp"
+    assert (row["time_start_bp"], row["time_end_bp"], row["quality_class"]) == (
+        350,
+        700,
+        "low",
+    )
+    assert row["landclim_value_posture"] == "invalid_zero_mass_replaced_with_null"
+    assert all(
+        row[key] is None
+        for key in ("forest_cover", "open_land_cover", "agricultural_land_cover")
+    )
+    assert row["cross_proxy_posture"] == "archaeology_human_animal_context"
+    assert "zero" in row["cereal_interpretation_posture"].lower()
+
+
+def test_public_synthesis_refuses_non_native_zero_taxa(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import numpy as np
+
+    from bijux_pollenomics.analysis.fieldwork import land_use
+
+    feature = _feature(quality_class="low", time_start_bp=350)
+    properties = require_mapping(feature["properties"])
+    properties["reconstruction_values"] = dict.fromkeys(
+        PANGAEA_METRIC_KEYS, np.float64(0)
+    )
+    target = _Target(
+        requested_name="Lake",
+        registry_name="Lake",
+        latitude=56.0,
+        longitude=13.0,
+        target_class="registered_lake",
+        lake_decision="include_lake_review",
+        decision_reason="Governed.",
+        coordinate_source="Registry.",
+    )
+    monkeypatch.setattr(
+        land_use,
+        "_load_features",
+        lambda path: [feature] if "landclim" in str(path) else [],
+    )
+    monkeypatch.setattr(land_use, "_synthesis_targets", lambda report: (target,))
+    monkeypatch.setattr(
+        land_use, "_target_landclim_features", lambda target, rows: rows
+    )
+    monkeypatch.setattr(land_use, "_target_row", lambda *args, **kwargs: {})
+    monkeypatch.setattr(land_use, "named_registry_details", lambda path: None)
+    with pytest.raises(ValueError, match="LandClim taxon"):
+        land_use.build_sweden_land_use_synthesis(
+            context_root=tmp_path,
+            lake_report=SimpleNamespace(assessments=()),
+            human_localities=(),
+            animal_localities=(),
+        )
+
+
+def test_zero_taxon_mass_with_nonzero_aggregate_is_refused() -> None:
+    feature = _feature(quality_class="low", time_start_bp=350)
+    properties = require_mapping(feature["properties"])
+    properties["reconstruction_values"] = {
+        **dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
+        "ET": 1.0,
+    }
+    with pytest.raises(ValueError, match="inconsistent aggregate"):
+        _build([feature])
+
+
+def test_missing_taxon_axis_is_not_treated_as_an_available_zero() -> None:
+    feature = _feature(quality_class="low", time_start_bp=350)
+    properties = require_mapping(feature["properties"])
+    values = require_mapping(properties["reconstruction_values"])
+    del values["Pinus"]
+    with pytest.raises(ValueError, match="taxon"):
+        _build([feature])
 
 
 def test_legacy_cereal_keys_mean_reconstructed_vegetation() -> None:
     feature = _feature(quality_class="high", time_start_bp=0)
     properties = require_mapping(feature["properties"])
     values = require_mapping(properties["reconstruction_values"])
-    values.update({"Cerealia.t": 3.25, "Secale": 1.5})
+    values.update({"Cerealia.t": 3.25, "Secale": 1.5, "Pinus": 95.25})
     payload = _build([feature])
     row = require_rows(payload["rows"])[0]
     assert payload["schema_version"] == "sweden-land-use-synthesis.v2"

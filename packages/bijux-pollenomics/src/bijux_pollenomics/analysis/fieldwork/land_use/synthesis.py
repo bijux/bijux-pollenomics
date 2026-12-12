@@ -4,8 +4,14 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
+from .interpretation import context_without_pollen
 from .models import _Target as Target
-from .quality import QUALITY_CLASSES, modeled_values
+from .quality import (
+    AVAILABLE_POSTURE,
+    QUALITY_CLASSES,
+    modeled_values,
+    unavailable_cereal_explanation,
+)
 from .targets import bind_named_registry_rows
 
 
@@ -67,8 +73,8 @@ def build_synthesis(
                 raise ValueError(
                     f"Unsupported LandClim quality_class: {quality_class!r}"
                 )
-            admitted_modeled_values = modeled_values(
-                properties.get("reconstruction_values"),
+            admitted_modeled_values, value_posture = modeled_values(
+                properties,
                 quality_class=quality_class,
                 number=number,
             )
@@ -97,25 +103,13 @@ def build_synthesis(
                 if evergreen is None or summergreen is None
                 else round(evergreen + summergreen, 6)
             )
-            if quality_class == "no_pollen_data":
-                context_kinds = [
-                    label
-                    for label, count in (
-                        ("archaeology", sead_context["record_count"]),
-                        ("human", human_context["locality_count"]),
-                        ("animal", animal_context["locality_count"]),
-                    )
-                    if count
-                ]
-                proxy_posture = (
-                    f"{'_'.join(context_kinds)}_context"
-                    if context_kinds
-                    else "no_cross_proxy_context"
+            if value_posture != AVAILABLE_POSTURE:
+                proxy_posture = context_without_pollen(
+                    sead_count=sead_context["record_count"],
+                    human_count=human_context["locality_count"],
+                    animal_count=animal_context["locality_count"],
                 )
-                cereal_posture = (
-                    "The source quality class reports no pollen data for this cell and "
-                    "window; reconstructed vegetation cover values are unavailable."
-                )
+                cereal_posture = unavailable_cereal_explanation(quality_class)
             else:
                 proxy_posture = cross_proxy_posture(
                     sead_count=sead_context["record_count"],
@@ -143,6 +137,7 @@ def build_synthesis(
                     "time_mean_bp": properties.get("time_mean_bp"),
                     "time_label": properties.get("time_label", ""),
                     "quality_class": quality_class,
+                    "landclim_value_posture": value_posture,
                     "forest_cover": forest_cover,
                     "evergreen_tree_cover": evergreen,
                     "summergreen_tree_cover": summergreen,
@@ -189,13 +184,14 @@ def build_synthesis(
         "methodology": {
             "land_cover_rule": (
                 "Forest is published ET plus ST cover; OL is open, GL is grassland, "
-                "and AL is agricultural percentage cover. no_pollen_data retains the "
-                "source window while all modeled cover values are unavailable."
+                "and AL is agricultural percentage cover. Source no-pollen and "
+                "zero-taxon-mass rows retain their windows and quality, while their "
+                "modeled cover values are unavailable."
             ),
             "cereal_rule": (
                 "High- and low-quality rows retain published Cerealia.t and Secale "
                 "pollen-based reconstructed vegetation cover in percent; "
-                "no_pollen_data retains nulls. Legacy v2 fields "
+                "No-pollen and zero-taxon-mass rows retain nulls. Legacy v2 fields "
                 "cereal_type_pollen_cover and rye_pollen_cover name these modeled "
                 "vegetation values, not pollen percentages. They are not observed "
                 "crop acreage or proof of cultivation at the target."
