@@ -46,6 +46,9 @@ def run_reveals(
 ) -> RevealsResult:
     """Run a Python regional REVEALS reconstruction.
 
+    Borrowed per-sample DataFrame draws must all carry the pollen taxon columns
+    in order; snapshot ownership accepts positional draw arrays, not DataFrames.
+
     Sample coordinates are numeric output labels, not inferred ages or source
     IDs. Distinct known source values that collapse to one binary64 label and
     integers not exactly representable in binary64 are refused. Repeated equal
