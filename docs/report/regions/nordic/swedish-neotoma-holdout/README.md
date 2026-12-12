@@ -14,6 +14,18 @@ would double its name-aggregated response. Both dataset and sample owners remain
 identified in the source audit. Matching by name and depth does not establish
 physical sample identity, complete native-variable correspondence or source rights.
 
+[Schild et al. (2025), Supplement S1](https://essd.copernicus.org/articles/17/2007/2025/essd-17-2007-2025-supplement.pdf)
+lists dataset **54004**, event **STORA**, with DOI
+[10.21233/39XJ-8455](https://doi.org/10.21233/39XJ-8455) among the Neotoma
+datasets included in LegacyVegetation. In the ordered inventory, 54003 is
+followed by 54004 and then 54016; 54005 is not listed between those entries.
+This documents the published inventory, not why 54005 is absent or whether
+either dataset succeeded the other. The STORA rows in the downstream data
+tables and fresh Neotoma chronology responses have not been checked here.
+The [LegacyVegetation deposit](https://doi.org/10.1594/PANGAEA.974798) contains
+derived pollen-based reconstructions; shared pollen inputs are not independent
+measured-vegetation validation and do not grant rights to other source records.
+
 The [input manifest](input-manifest.json) binds the exact Neotoma relational
 snapshot, author taxonomy lookup and previously retained 81-site DK/FI/NO
 training profiles. The 77 target samples have selected source-default calibrated
