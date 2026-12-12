@@ -7,6 +7,8 @@ from typing import TypedDict
 
 
 class ConditioningResult(TypedDict):
+    """Exact signed and positive-clamp quantities on one taxon axis."""
+
     signed_sum: Fraction
     negative_mass: Fraction
     positive_mass: Fraction
@@ -15,6 +17,8 @@ class ConditioningResult(TypedDict):
 
 
 class AdditiveResult(TypedDict):
+    """Conditional additive-forward residual and exact simplex bound."""
+
     signed_inverse: tuple[Fraction, ...]
     negative_mass: Fraction
     conditioned: tuple[Fraction, ...]
