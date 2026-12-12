@@ -45,6 +45,7 @@ class AdnaChronology:
     evidence_class: str = "unresolved"
     precision_posture: str = "unresolved"
     refusal_reason_code: str = ""
+    source_date_method: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -58,6 +59,7 @@ class AdnaChronology:
             "evidence_class": self.evidence_class,
             "precision_posture": self.precision_posture,
             "refusal_reason_code": self.refusal_reason_code,
+            "source_date_method": self.source_date_method,
         }
 
     def as_temporal_semantics(
@@ -143,6 +145,9 @@ class AdnaChronology:
                 label
                 for label in (
                     self.original_text,
+                    f"Source date method: {self.source_date_method}"
+                    if self.source_date_method
+                    else "",
                     f"Source mean BP: {self.source_mean_bp_text}"
                     if self.source_mean_bp_text
                     else "",

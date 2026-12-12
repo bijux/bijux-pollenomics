@@ -18,10 +18,7 @@ def build_aadr_point_layer(
             sample.time_start_bp, sample.time_end_bp
         )
         temporal_semantics = sample.chronology.as_temporal_semantics(
-            source_family="aadr",
-            comparison_note=(
-                "AADR exposes one sample-level numeric chronology surface here. Interpret it as direct evidence, not as a contextual period label."
-            ),
+            source_family="aadr"
         )
         features.append(
             {
@@ -54,6 +51,10 @@ def build_aadr_point_layer(
                         "value": sample.coordinate_confidence,
                     },
                     {"label": "Dating basis", "value": sample.dating_basis},
+                    {
+                        "label": "Source dating method",
+                        "value": sample.chronology.source_date_method,
+                    },
                     {"label": "Genetic ID", "value": sample.genetic_id},
                     {"label": "Locality", "value": sample.locality},
                     {"label": "Country", "value": sample.political_entity},

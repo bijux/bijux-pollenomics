@@ -62,6 +62,7 @@ class AdnaSampleChronologySupport:
                 time_mean_bp=endpoint("time_mean_bp"),
                 date_stddev_bp=text(chronology, "date_stddev_bp"),
                 source_mean_bp_text=text(chronology, "source_mean_bp_text"),
+                source_date_method=text(chronology, "source_date_method"),
                 dating_basis=text(chronology, "dating_basis", "unknown"),
                 evidence_class=text(chronology, "evidence_class", "unresolved"),
                 precision_posture=text(chronology, "precision_posture", "unresolved"),

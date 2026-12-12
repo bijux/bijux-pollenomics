@@ -9,21 +9,16 @@ from pathlib import Path
 
 from bijux_pollenomics.adna.domain.locality import build_locality_identity
 from bijux_pollenomics.adna.domain.models import (
-    AdnaChronology,
     AdnaCoordinate,
     AdnaSampleIdentity,
     AdnaSampleRecord,
 )
 from bijux_pollenomics.adna.species.homo_sapiens_schema import (
     resolve_homo_sapiens_schema,
-    sample_time_input_reason,
-    sample_time_interval,
-    sample_time_label,
-    sample_time_mean,
     schema_value,
 )
-from bijux_pollenomics.core.temporal_semantics import admit_bp_interval
 
+from .dating import dating_basis, sample_chronology
 from .text import clean_text
 
 
@@ -120,12 +115,6 @@ def _parse_sample_row(
         longitude = float(longitude_text)
     except ValueError:
         return None
-    source_time_interval = sample_time_interval(row, schema)
-    time_admission = admit_bp_interval(
-        source_time_interval[0] if source_time_interval is not None else None,
-        source_time_interval[1] if source_time_interval is not None else None,
-    )
-    time_interval = time_admission.as_tuple()
     locality = clean_text(schema_value(row, schema, "locality")) or (
         "Unspecified locality"
     )
@@ -173,50 +162,11 @@ def _parse_sample_row(
             schema_value(row, schema, "year_first_published")
         ),
         full_date=clean_text(schema_value(row, schema, "full_date")),
-        chronology=AdnaChronology(
-            original_text=sample_time_label(row, schema),
-            time_start_bp=time_interval[0] if time_interval is not None else None,
-            time_end_bp=time_interval[1] if time_interval is not None else None,
-            time_mean_bp=(
-                sample_time_mean(row, schema) if time_admission.admitted else None
-            ),
-            date_stddev_bp=clean_text(schema_value(row, schema, "date_stddev_bp")),
-            source_mean_bp_text=clean_text(schema_value(row, schema, "date_mean_bp")),
-            dating_basis=_dating_basis(row, schema, source_time_interval),
-            evidence_class=(
-                "direct_numeric_sample_date"
-                if source_time_interval is not None
-                else "unresolved"
-            ),
-            precision_posture=(
-                "sample_precise_interval"
-                if source_time_interval is not None
-                else "unresolved"
-            ),
-            refusal_reason_code=sample_time_input_reason(row, schema)
-            or time_admission.refusal_reason_code,
-        ),
+        chronology=sample_chronology(row, schema),
         data_type=clean_text(schema_value(row, schema, "data_type")),
         molecular_sex=clean_text(schema_value(row, schema, "molecular_sex")),
         datasets=(dataset_name,),
     )
-
-
-def dating_basis(
-    row: Mapping[str, str],
-    schema: Mapping[str, str | None],
-    time_interval: tuple[int, int] | None,
-) -> str:
-    """Classify chronology evidence without coercing absent time to zero."""
-    if time_interval is not None and clean_text(
-        schema_value(row, schema, "date_stddev_bp")
-    ):
-        return "bp_mean_and_stddev"
-    if time_interval is not None:
-        return "bp_window"
-    if clean_text(schema_value(row, schema, "full_date")):
-        return "archaeological_period"
-    return "unknown"
 
 
 _dating_basis = dating_basis

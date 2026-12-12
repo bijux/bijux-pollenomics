@@ -41,6 +41,7 @@ def resolve_homo_sapiens_schema(fieldnames: Sequence[str]) -> dict[str, str | No
             "Year first published",
         ),
         "full_date": find_column(fieldnames, "Full Date"),
+        "date_method": find_optional_column(fieldnames, "Method for Determining Date"),
         "date_mean_bp": find_column(fieldnames, "Date mean in BP"),
         "date_stddev_bp": find_optional_column(
             fieldnames, "Date standard deviation in BP"

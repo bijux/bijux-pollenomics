@@ -26,6 +26,8 @@ def merge_duplicate_samples(
         )
     ):
         raise ValueError("Cannot merge conflicting refused chronologies")
+    if existing.chronology.source_date_method != sample.chronology.source_date_method:
+        raise ValueError("Cannot merge chronologies with different source date methods")
     merged_datasets = tuple(sorted(set(existing.datasets) | set(sample.datasets)))
     refusal_reason = pick_value(
         existing.chronology.refusal_reason_code, sample.chronology.refusal_reason_code
@@ -128,6 +130,7 @@ def merge_duplicate_samples(
                 )
             ),
             refusal_reason_code=refusal_reason,
+            source_date_method=existing.chronology.source_date_method,
         ),
         data_type=pick_value(existing.data_type, sample.data_type),
         molecular_sex=pick_value(existing.molecular_sex, sample.molecular_sex),
