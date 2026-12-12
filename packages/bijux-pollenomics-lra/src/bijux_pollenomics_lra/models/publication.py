@@ -11,6 +11,7 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.labeled_axes import align_taxon_parameter
 from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
 from bijux_pollenomics_lra.models.validation import (
     _reject_masked_values,
@@ -184,7 +185,10 @@ class MultisiteRevealsInput:
             ("ppe_covariance", (taxa, taxa)),
             ("fall_speed_m_s", (taxa,)),
         ):
-            object.__setattr__(self, name, _array(getattr(self, name), name, shape))
+            source = getattr(self, name)
+            if name in {"ppe", "ppe_covariance", "fall_speed_m_s"}:
+                source = align_taxon_parameter(source, name=name, taxa=self.taxon_ids)
+            object.__setattr__(self, name, _array(source, name, shape))
         _reject_masked_values(self.availability, "availability")
         _reject_masked_values(self.basin_type, "basin_type")
         available = np.array(self.availability, copy=True)

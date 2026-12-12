@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1305](https://github.com/bijux/bijux-pollenomics/pull/1305) — multisite input identity and likelihood
+
+- Align named measurement axes, taxon parameters and both covariance axes; preserve positional controls and retain small likelihood normalization terms.
+- Close [#1232](https://github.com/bijux/bijux-pollenomics/issues/1232).
+
 ### [#1304](https://github.com/bijux/bijux-pollenomics/pull/1304) — parameter taxon identity
 
 - Bind parameter values to explicit taxon columns or named indices, including draw-only LOVE inputs; unnamed axes without a recognized taxon column now require explicit identification.

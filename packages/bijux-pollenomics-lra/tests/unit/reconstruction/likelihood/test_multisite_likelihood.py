@@ -499,3 +499,20 @@ def test_fractional_extended_float_count_refuses_before_binary64_rounding() -> N
     assert counts[0, 0] != np.floor(counts[0, 0]) and float(counts[0, 0]) == 1.0
     with pytest.raises(ValidationError):
         fit(counts, [[1.0, 2.0], [2.0, 1.0]])
+
+
+@pytest.mark.parametrize("tail", [1e-12, 1e-15, 1e-18])
+def test_small_likelihood_retains_dominant_probability_normalization(
+    tail: float,
+) -> None:
+    result = fit([[1, 0], [0, 1]], [[1, tail], [tail, 1]])
+    expected = float(np.log1p(tail))
+    assert result.mean_negative_log_likelihood == pytest.approx(
+        expected, rel=1e-14, abs=0
+    )
+    np.testing.assert_allclose(result.cover, [0.5, 0.5], rtol=0, atol=1e-15)
+
+
+def test_likelihood_normalization_preserves_equal_maxima() -> None:
+    result = fit([[1, 0, 0], [0, 1, 0], [0, 0, 1]], np.ones((3, 3)))
+    assert result.mean_negative_log_likelihood == pytest.approx(np.log(3), rel=1e-15)

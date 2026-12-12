@@ -15,6 +15,7 @@ from bijux_pollenomics_lra.reconstruction.likelihood.multisite_likelihood import
     _require_exact_count_tokens,
     _require_unmasked,
 )
+from bijux_pollenomics_lra.reconstruction.multisite_axes import align_multisite_inputs
 from bijux_pollenomics_lra.reconstruction.uncertainty.regional_counting import (
     _confidence,
 )
@@ -99,7 +100,13 @@ def multisite_two_taxon_counting_set(
     binary64 values themselves: a previously computed PPE*K product must not
     be silently replaced by an exact product of its unrounded factors.
     No point estimate, convergence claim or MLE-containment rule is supplied.
+    Three named DataFrames are aligned to the counts' unique site/taxon labels;
+    returned site indices and first-taxon bounds follow that counts order.
+    Mixed named and positional inputs refuse; all-positional arrays keep their order.
     """
+    counts, responses, taxon_measured = align_multisite_inputs(
+        counts, responses, taxon_measured
+    )
     _require_exact_count_tokens(counts)
     n = _input_matrix(counts, "counts", nonnegative=True)
     a = _input_matrix(responses, "responses")
