@@ -150,6 +150,8 @@ publication reproduction and Nordic LRA admission open until their own
 source evidence is available.
 
 
+A separate [conditional bootstrap population check](author-site-bootstrap-law.md) enumerates the six eligible sites in one retained window and distinguishes its population spread from the saved finite run.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

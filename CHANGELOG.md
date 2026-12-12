@@ -14,6 +14,10 @@ Record the published Storasjö dataset identifier and audit paired win, loss and
 
 Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
 
+### [#1076](https://github.com/bijux/bijux-pollenomics/issues/1076) — conditional site-bootstrap law
+
+Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
+
 ### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
 
 Check the retained LandClim edition cell intersection, exclusions and median differences against an independent order-statistic calculation.
