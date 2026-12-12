@@ -281,6 +281,8 @@ def _source_refusal_reason(
         return "invalid_source_taxon_identifier"
     if context.source_family == "neotoma" and invalid_chronology_reference(chronology):
         return "invalid_source_chronology_reference"
+    if _optional_text(chronology.get("chronology_claim_id")) is None:
+        return "invalid_source_chronology_reference"
     identity_reason = _source_identity_refusal_reason(mapping, observation)
     if identity_reason is not None:
         return identity_reason
@@ -295,6 +297,22 @@ def _source_refusal_reason(
     ):
         return "non_positive_observation"
     source_record_id = _source_record_id(observation)
+    if source_record_id is None or any(
+        field in row and _optional_text(row.get(field)) != source_record_id
+        for row in (observation, chronology)
+        for field in ("source_record_id", "sample_id", "subject_id")
+    ):
+        return "source_relation_mismatch"
+    if any(
+        "subject_type" in row and row.get("subject_type") != "sample"
+        for row in (observation, chronology)
+    ):
+        return "source_relation_mismatch"
+    for field in ("dataset_id", "collection_unit_id"):
+        if field in observation or field in chronology:
+            expected = _optional_text(observation.get(field))
+            if expected is None or expected != _optional_text(chronology.get(field)):
+                return "source_relation_mismatch"
     site_id = _optional_text(observation.get("site_id"))
     if (
         source_record_id != _source_record_id(chronology)

@@ -104,7 +104,10 @@ def _selected_chronologies(
             continue
         source_record_id = _source_record_id(row)
         claim_id = _optional_text(row.get("chronology_claim_id"))
-        if source_record_id is None or claim_id is None:
+        if source_record_id is None:
+            continue
+        if claim_id is None:
+            selected[source_record_id].append(row)
             continue
         key = (source_record_id, claim_id)
         encoded = _canonical(row)
@@ -115,6 +118,5 @@ def _selected_chronologies(
         elif existing != encoded:
             selected[source_record_id].append(row)
     return {
-        key: tuple(sorted(values, key=lambda row: str(row["chronology_claim_id"])))
-        for key, values in selected.items()
+        key: tuple(sorted(values, key=_canonical)) for key, values in selected.items()
     }
