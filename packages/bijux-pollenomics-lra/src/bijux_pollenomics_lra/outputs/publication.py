@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,7 +17,15 @@ from bijux_pollenomics_lra.models.regional_draw_source import (
 )
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
-from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
+from bijux_pollenomics_lra.outputs.checksums import (
+    _validate_checksum_tree,
+    _write_checksum_manifest,
+)
+from bijux_pollenomics_lra.provenance.content_identity import (
+    CONTENT_IDENTITY_VERSION,
+    UnsupportedContentIdentity,
+    multisite_content_sha256,
+)
 from bijux_pollenomics_lra.provenance.identity import sha256_file, sha256_object
 
 MAX_BOOTSTRAP_INDEX_ENTRIES = 1_000_000
@@ -202,6 +212,78 @@ def _validate_draw_csv(path: Path, taxa: tuple[str, ...]) -> str:
     return before
 
 
+def _expected_multisite_bytes(result: MultisiteRevealsResult) -> dict[str, bytes]:
+    """Render the owned snapshot independently of mutable staging buffers."""
+    expected = {
+        "regional-cover.csv": result.cover.to_csv(index_label="bin_id").encode(),
+        "regional-standard-error.csv": result.standard_error.to_csv(
+            index_label="bin_id"
+        ).encode(),
+        "site-count.csv": result.site_count.to_csv(index_label="bin_id").encode(),
+        "availability.csv": result.availability.to_csv(index_label="bin_id").encode(),
+        "bootstrap-indices.json": (
+            json.dumps(
+                {
+                    name: values.tolist()
+                    for name, values in result.bootstrap_indices.items()
+                },
+                indent=2,
+            )
+            + "\n"
+        ).encode(),
+        "diagnostics.json": (json.dumps(result.diagnostics, indent=2) + "\n").encode(),
+        "run-manifest.json": (
+            json.dumps(result.manifest.as_dict(), indent=2, ensure_ascii=False) + "\n"
+        ).encode(),
+        "computation-content-identity.json": (
+            json.dumps(
+                {
+                    "version": CONTENT_IDENTITY_VERSION,
+                    "sha256": result._content_identity,
+                },
+                indent=2,
+            )
+            + "\n"
+        ).encode(),
+    }
+    site_index = []
+    for position, (site_id, cover) in enumerate(result.site_cover.items()):
+        relative = f"site-{position}"
+        expected[f"{relative}/cover.csv"] = cover.to_csv(index_label="bin_id").encode()
+        expected[f"{relative}/standard-error.csv"] = (
+            result.site_standard_error[site_id].to_csv(index_label="bin_id").encode()
+        )
+        expected[f"{relative}/deposition.csv"] = (
+            result.deposition[site_id].to_csv(index_label="bin_id").encode()
+        )
+        site_index.append({"site_id": site_id, "path": relative})
+    expected["site-index.json"] = (json.dumps(site_index, indent=2) + "\n").encode()
+    draw_index = []
+    for bin_position, bin_id in enumerate(result.cover.index):
+        if bin_id not in result.regional_cover_draws:
+            continue
+        relative = f"bin-{bin_position}.csv"
+        values = result.regional_cover_draws[bin_id]
+        expected[f"regional-cover-draws/{relative}"] = (
+            pd.DataFrame(values, columns=result.cover.columns)
+            .to_csv(index_label="draw_index")
+            .encode()
+        )
+        draw_index.append(
+            {
+                "bin_id": bin_id,
+                "path": relative,
+                "draw_index_base": 0,
+                "draw_count": 1000,
+                "taxon_ids": list(result.cover.columns),
+            }
+        )
+    expected["regional-cover-draws/index.json"] = (
+        json.dumps(draw_index, indent=2) + "\n"
+    ).encode()
+    return expected
+
+
 def _write_multisite_files(
     result: MultisiteRevealsResult,
     destination: Path,
@@ -265,6 +347,14 @@ def _write_multisite_files(
     (destination / "diagnostics.json").write_text(
         json.dumps(result.diagnostics, indent=2) + "\n", encoding="utf-8"
     )
+    (destination / "computation-content-identity.json").write_text(
+        json.dumps(
+            {"version": CONTENT_IDENTITY_VERSION, "sha256": result._content_identity},
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     manifest_path = destination / "run-manifest.json"
     result.manifest.write(manifest_path)
     written_manifest = json.loads(manifest_path.read_bytes())
@@ -284,8 +374,18 @@ def _write_multisite_files(
             "Published regional parameter identity differs from the computed result"
         )
     manifest_digest = sha256_file(manifest_path)
+    expected_files = {
+        str(path.relative_to(destination)): {
+            "sha256": sha256_file(path),
+            "bytes": path.stat().st_size,
+        }
+        for path in destination.rglob("*")
+        if path.is_file()
+    }
     _write_checksum_manifest(destination)
     checksums = json.loads((destination / "checksums.json").read_bytes())
+    if checksums != expected_files:
+        raise ValueError("Staged multisite files changed before checksums")
     if (
         checksums.get("run-manifest.json", {}).get("sha256") != manifest_digest
         or sha256_file(manifest_path) != manifest_digest
@@ -305,6 +405,26 @@ def write_multisite_result(
     _validated_result_axes(result)
     bootstrap_indices = _bootstrap_snapshot(result)
     draw_bins = _validated_draw_bins(result, bootstrap_indices)
+    try:
+        snapshot = deepcopy(result)
+        if (
+            result._content_identity is None
+            or multisite_content_sha256(result) != result._content_identity
+            or multisite_content_sha256(snapshot) != result._content_identity
+        ):
+            raise ValueError("Multisite computation content is unverified or changed")
+    except UnsupportedContentIdentity as error:
+        raise ValueError("Multisite computation content is unsupported") from error
+    # Repeat admission on the owned snapshot; the caller can still mutate its
+    # original objects while a staged bundle is being written.
+    _validated_result_axes(snapshot)
+    bootstrap_indices = _bootstrap_snapshot(snapshot)
+    draw_bins = _validated_draw_bins(snapshot, bootstrap_indices)
+    expected_bytes = _expected_multisite_bytes(snapshot)
+    expected_checksums = {
+        name: {"sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body)}
+        for name, body in expected_bytes.items()
+    }
     destination = Path(directory)
     if destination.is_symlink() or (
         destination.exists()
@@ -317,7 +437,22 @@ def write_multisite_result(
     ) as staging:
         staged = Path(staging) / "bundle"
         staged.mkdir()
-        _write_multisite_files(result, staged, draw_bins, bootstrap_indices)
+        _write_multisite_files(snapshot, staged, draw_bins, bootstrap_indices)
+        _validate_checksum_tree(staged)
+        if json.loads((staged / "checksums.json").read_bytes()) != expected_checksums:
+            raise ValueError("Staged multisite files differ from computed content")
+        try:
+            if (
+                multisite_content_sha256(snapshot) != result._content_identity
+                or multisite_content_sha256(result) != result._content_identity
+            ):
+                raise ValueError(
+                    "Multisite computation content changed during publication"
+                )
+        except UnsupportedContentIdentity as error:
+            raise ValueError(
+                "Multisite computation content changed during publication"
+            ) from error
         if destination.exists():
             # A concurrent new file makes this fail without touching its contents.
             destination.rmdir()

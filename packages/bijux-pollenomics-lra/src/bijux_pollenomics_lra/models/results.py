@@ -163,21 +163,26 @@ class MultisiteRevealsResult:
     diagnostics: list[dict[str, object]]
     manifest: RunManifest
     regional_parameter_sha256: str | None = None
+    _content_identity: str | None = field(default=None, init=False, repr=False)
 
     def __setattr__(self, name: str, value: object) -> None:
         """Keep the producer's parameter identity fixed after construction."""
         if name == "regional_parameter_sha256" and hasattr(self, name):
             raise AttributeError("Regional parameter identity cannot be replaced")
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be replaced")
         object.__setattr__(self, name, value)
 
     def __delattr__(self, name: str) -> None:
         """Keep the producer's parameter identity present for publication."""
         if name == "regional_parameter_sha256":
             raise AttributeError("Regional parameter identity cannot be deleted")
+        if name == "_content_identity" and getattr(self, name, None) is not None:
+            raise AttributeError("Computation content identity cannot be deleted")
         object.__delattr__(self, name)
 
     def write(self, directory: str | Path) -> Path:
-        """Write estimates, masks, draws and explicit numerical provenance."""
+        """Write producer-sealed results; manual or replaced objects are unverified."""
         from bijux_pollenomics_lra.outputs.publication import write_multisite_result
 
         return write_multisite_result(self, directory)

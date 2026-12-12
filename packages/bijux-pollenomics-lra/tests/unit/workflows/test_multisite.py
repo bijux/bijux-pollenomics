@@ -6,7 +6,6 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any, cast
 
 import numpy as np
@@ -327,13 +326,6 @@ def test_bootstrap_serialization_uses_the_snapshot_checked_against_manifest(
         PublicationRevealsConfig("synthetic-bp-v1"),
         bootstrap_indices=draws(),
     )
-    expected = (
-        json.dumps(
-            {name: value.tolist() for name, value in result.bootstrap_indices.items()},
-            indent=2,
-        )
-        + "\n"
-    )
     original = publication._write_multisite_files
 
     def mutate(
@@ -348,8 +340,9 @@ def test_bootstrap_serialization_uses_the_snapshot_checked_against_manifest(
         original(source, destination, bins, captured)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)
-    output = result.write(tmp_path / "captured")
-    assert (output / "bootstrap-indices.json").read_text() == expected
+    with pytest.raises(ValueError, match="changed during publication"):
+        result.write(tmp_path / "captured")
+    assert not (tmp_path / "captured").exists()
 
 
 def test_bootstrap_snapshot_refuses_oversized_input_before_publication(
@@ -396,8 +389,6 @@ def test_published_reader_uses_draws_captured_before_external_mutation(
     monkeypatch: pytest.MonkeyPatch,
     change: str,
 ) -> None:
-    from bijux_pollenomics.analysis.lra import publication_draws
-    from bijux_pollenomics_lra import api as engine_api
     from bijux_pollenomics_lra.outputs import publication
 
     result = run_reveals_multisite(
@@ -406,7 +397,6 @@ def test_published_reader_uses_draws_captured_before_external_mutation(
         bootstrap_indices=draws(),
     )
     writable = result.regional_cover_draws["recent"].copy()
-    expected = writable.copy()
     result.regional_cover_draws = {"recent": writable}
     original = publication._write_multisite_files
 
@@ -420,15 +410,9 @@ def test_published_reader_uses_draws_captured_before_external_mutation(
         original(source, destination, bins, captured)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)
-    monkeypatch.setattr(
-        publication_draws, "load_engine", lambda **_: SimpleNamespace(api=engine_api)
-    )
-    output = result.write(tmp_path / "captured-draws")
-    pin = hashlib.sha256((output / "checksums.json").read_bytes()).hexdigest()
-    read = publication_draws.read_multisite_regional_draw_source(
-        output, bin_id="recent", expected_checksums_sha256=pin
-    )
-    np.testing.assert_allclose(read.values, expected, rtol=0, atol=2e-16)
+    with pytest.raises(ValueError, match="changed during publication"):
+        result.write(tmp_path / "captured-draws")
+    assert not (tmp_path / "captured-draws").exists()
 
 
 def test_draw_snapshot_refuses_mask_and_resource_excess(
@@ -487,11 +471,15 @@ def test_closed_numeric_draws_remain_supported(
     values = np.zeros((1000, 3), dtype=dtype)
     values[:, 0] = 1
     result.regional_cover_draws = {"recent": values}
-    output = result.write(tmp_path / "numeric")
-    saved = pd.read_csv(
-        output / "regional-cover-draws" / "bin-0.csv", index_col="draw_index"
+    from bijux_pollenomics_lra.outputs.publication import _validate_draw_csv
+
+    destination = tmp_path / "numeric.csv"
+    pd.DataFrame(values, columns=result.taxon_ids).to_csv(
+        destination, index_label="draw_index"
     )
-    np.testing.assert_array_equal(saved.to_numpy(), values)
+    assert _validate_draw_csv(destination, result.taxon_ids)
+    with pytest.raises(ValueError, match="content.*changed"):
+        result.write(tmp_path / "mutated")
 
 
 @pytest.mark.parametrize(
@@ -511,17 +499,19 @@ def test_float32_draw_closure_matches_serialized_reader_values(
     result.regional_cover_draws = {
         "recent": np.tile(np.array(row, dtype=np.float32), (1000, 1))
     }
-    destination = tmp_path / "float32"
+    from bijux_pollenomics_lra.outputs.publication import _validate_draw_csv
+
+    destination = tmp_path / "float32.csv"
+    pd.DataFrame(
+        result.regional_cover_draws["recent"], columns=result.taxon_ids
+    ).to_csv(destination, index_label="draw_index")
     if not valid:
         with pytest.raises(ValueError, match="closed finite"):
-            result.write(destination)
-        assert not destination.exists()
+            _validate_draw_csv(destination, result.taxon_ids)
     else:
-        result.write(destination)
-        saved = pd.read_csv(
-            destination / "regional-cover-draws" / "bin-0.csv", index_col="draw_index"
-        )
-        np.testing.assert_allclose(saved.to_numpy().sum(axis=1), 1, atol=1e-12, rtol=0)
+        assert _validate_draw_csv(destination, result.taxon_ids)
+    with pytest.raises(ValueError, match="content.*changed"):
+        result.write(tmp_path / "mutated")
 
 
 def test_staged_draw_change_before_checksums_is_refused(
@@ -548,7 +538,7 @@ def test_staged_draw_change_before_checksums_is_refused(
 
     monkeypatch.setattr(publication, "_write_checksum_manifest", mutate)
     destination = tmp_path / "changed-after-validation"
-    with pytest.raises(ValueError, match="[Vv]alidated.*draw"):
+    with pytest.raises(ValueError, match="[Vv]alidated.*draw|Staged multisite files"):
         result.write(destination)
     assert not destination.exists()
 

@@ -1104,8 +1104,14 @@ publication within the local process; it does not authenticate the author,
 prevent deliberate in-process tampering, verify the input source, or establish
 scientific accuracy. Reopening a host product verifies its recorded bytes and
 identity graph; it does not independently repeat the computation.
-The separate `run_reveals_multisite` result and its publication writer do not
-yet carry this computation-content identity.
+The separate `run_reveals_multisite` result also carries a producer-captured
+content identity. Its writer checks an owned snapshot and staged file bytes
+against that identity and includes a checksummed `computation-content-identity.json`.
+Changed, manually constructed or `dataclasses.replace` results without a valid
+producer seal are refused; this writer has no unverified-publication option.
+The check does not authenticate source data or prevent deliberate in-process
+tampering. Copying, hashing and serialization require resources proportional
+to the result size.
 
 ## Numerical bundle publication
 
@@ -1122,8 +1128,9 @@ destination created by another writer may still exist.
 
 The rename provides atomic visibility on the supported filesystem; it is not a
 claim that files have been flushed to durable storage or protection against a
-malicious actor able to replace paths at the same instant. The separate
-multisite publication writer retains its own publication behavior.
+malicious actor able to replace paths at the same instant. The multisite
+writer separately verifies its staged content and refuses an existing nonempty
+bundle; it does not claim atomic multi-object capture or adversarial isolation.
 
 ## Optimized LOVE output precision
 
