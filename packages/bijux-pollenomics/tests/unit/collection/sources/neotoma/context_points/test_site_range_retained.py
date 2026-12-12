@@ -66,7 +66,9 @@ def test_retained_zero_conflicts_and_unrelated_point_fields(
         record.time_start_bp is None and record.time_end_bp is None for record in actual
     )
 
-    def previous(stored: object, datasets: object) -> tuple[list[dict[str, object]], list[tuple[str, str]]]:
+    def previous(
+        stored: object, datasets: object
+    ) -> tuple[list[dict[str, object]], list[tuple[str, str]]]:
         assert isinstance(stored, list)
         return [entry for entry in stored if isinstance(entry, dict)], []
 
