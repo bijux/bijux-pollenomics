@@ -14,6 +14,10 @@ Compare grouping before and after response correction using exact arithmetic and
 
 Distinguish published cohort totals from retained preprint metadata and verify their aggregate overlap without publishing workbook records.
 
+### [#1087](https://github.com/bijux/bijux-pollenomics/issues/1087) — LandClim I native mean correspondence
+
+Check stored PFT and land-cover means against the current physical-cell reader without renormalizing source values.
+
 ### [#1165](https://github.com/bijux/bijux-pollenomics/pull/1165) — conditional LOVE density bounds
 
 Bound feasible relative density and local cover under the declared homogeneous model using exact synthetic evidence.
