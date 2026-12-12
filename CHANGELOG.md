@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#1185](https://github.com/bijux/bijux-pollenomics/pull/1185) — source-bound weighted normalization
 
-Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products.
+Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products. Exercise multisite workflow admission for omitted draws, unavailable indices, duplicate owner identities and missing or zero-total observations, while preserving valid resampling with replacement.
 
 ### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
 
