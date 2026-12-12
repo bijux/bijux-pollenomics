@@ -160,7 +160,7 @@ def aggregate(cells: tuple[CellWindow, ...]) -> list[dict[str, Any]]:
                 "no_data",
             )
         ):
-            raise ValueError("Invalid cell latitude or disposition")
+            raise ValueError("Invalid cell longitude, latitude or disposition")
         center = (c.longitude, c.latitude)
         footprint = (*center, c.younger_bp, c.older_bp)
         if footprint in footprints:

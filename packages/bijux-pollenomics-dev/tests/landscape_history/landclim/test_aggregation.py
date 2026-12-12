@@ -133,6 +133,8 @@ def test_distinct_ids_cannot_alias_a_physical_cell_in_one_window() -> None:
     assert aggregate((first, later))
     distinct = replace(alias, longitude=first.longitude + 1)
     assert aggregate((first, distinct))
+    with pytest.raises(ValueError, match="longitude"):
+        aggregate((replace(first, longitude=float("nan")),))
 
 
 def test_constant_source_values_are_preserved_on_each_weighting() -> None:
