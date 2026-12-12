@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1121](https://github.com/bijux/bijux-pollenomics/issues/1121) — grouped pollen response correction
+
+Compare grouping before and after response correction using exact arithmetic and a source-bound hypothetical Bökesjön example.
+
 ### [#1167](https://github.com/bijux/bijux-pollenomics/pull/1167) — McColl cohort provenance
 
 Distinguish published cohort totals from retained preprint metadata and verify their aggregate overlap without publishing workbook records.
