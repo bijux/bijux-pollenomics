@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1289](https://github.com/bijux/bijux-pollenomics/pull/1289) — landclim synthesis availability
+
+- Apply atlas availability rules to synthesis rows, preserving source quality and time slots while distinguishing unavailable values from valid zeroes.
+- Close [#1261](https://github.com/bijux/bijux-pollenomics/issues/1261); retained historical reports and their receipts remain unchanged.
+
 ### [#1283](https://github.com/bijux/bijux-pollenomics/pull/1283) — historical changelog consistency
 
 - Present historical PR outcomes as bullets while preserving their wording, order and qualifications.
