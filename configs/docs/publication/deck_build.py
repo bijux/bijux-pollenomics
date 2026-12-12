@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import hashlib
 from pathlib import Path
 import re
 from typing import Any
@@ -21,6 +22,13 @@ FLAGS = (
     "-halt-on-error",
     "-file-line-error",
 )
+CLAIM_INPUTS = {
+    "labels": "reports/science/vegetation-reference/southern-sweden-figure/printed-labels.csv",
+    "result": "reports/science/vegetation-reference/southern-sweden-figure/report.json",
+    "checker": "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py",
+    "report": "reports/science/southern-sweden-validation-paper.md",
+    "deck": "presentation/scientific-evidence.tex",
+}
 
 
 def admitted_sources(
@@ -38,17 +46,24 @@ def admitted_sources(
     rewritten or interpreted as the source of these newly compiled PDFs.
     """
     build = manifest["deck_build"]
+    required = {
+        "schema_version",
+        "source_revision",
+        "source_date_epoch",
+        "inputs",
+        "compilers",
+    }
     if (
         not isinstance(build, dict)
+        or build.get("schema_version")
+        not in {"git-compiled-deck-inputs.v1", "git-compiled-deck-inputs.v2"}
         or set(build)
-        != {
-            "schema_version",
-            "source_revision",
-            "source_date_epoch",
-            "inputs",
-            "compilers",
-        }
-        or build["schema_version"] != "git-compiled-deck-inputs.v1"
+        != required
+        | (
+            {"claim_checks"}
+            if build.get("schema_version") == "git-compiled-deck-inputs.v2"
+            else set()
+        )
         or not isinstance(build["source_revision"], str)
         or re.fullmatch("[0-9a-f]{40}", build["source_revision"]) is None
         or type(build["source_date_epoch"]) is not int
@@ -108,12 +123,65 @@ def admitted_sources(
     for path in paths:
         if original[path] != current[path] or current[path] != read(root, path):
             raise ValueError("Compiled deck input changed: " + path)
+    if build["schema_version"] == "git-compiled-deck-inputs.v1":
+        if b"SOUTHERN_CLAIM" in original["presentation/build.py"]:
+            raise ValueError("Claim-gated build requires its receipt")
+    else:
+        receipt = build["claim_checks"]
+        scientific = [
+            row
+            for row in decks
+            if row["path"] == "presentation/scientific-evidence.pdf"
+        ]
+        if (
+            not isinstance(receipt, dict)
+            or set(receipt)
+            != {
+                "schema_version",
+                "source_revision",
+                "scientific_pdf_sha256",
+                "unit",
+                "denominator",
+                "scope",
+                "rounding",
+                "input_sha256",
+            }
+            or receipt["schema_version"] != "southern-sweden-claim.v1"
+            or receipt["source_revision"] != revision
+            or len(scientific) != 1
+            or receipt["scientific_pdf_sha256"] != scientific[0].get("sha256")
+            or receipt["unit"] != "percentage points"
+            or type(receipt["denominator"]) is not int
+            or receipt["denominator"] != 9
+            or receipt["scope"] != "rounded printed region/taxon labels"
+            or receipt["rounding"] != "nearest hundredth, ties to even"
+            or not isinstance(receipt["input_sha256"], dict)
+            or set(receipt["input_sha256"]) != set(CLAIM_INPUTS)
+        ):
+            raise ValueError("Southern claim receipt differs")
+        for key, path in CLAIM_INPUTS.items():
+            digest = receipt["input_sha256"][key]
+            if (
+                not isinstance(digest, str)
+                or re.fullmatch("[0-9a-f]{64}", digest) is None
+                or hashlib.sha256(read(root, path)).hexdigest() != digest
+            ):
+                raise ValueError("Southern claim input identity differs: " + key)
     final_revision = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     final = committed(root, final_revision, paths)
     git(root, "merge-base", "--is-ancestor", revision, "HEAD")
     for path in paths:
         if final[path] != original[path] or read(root, path) != original[path]:
             raise ValueError("Compiled deck input changed during validation: " + path)
+    if build["schema_version"] == "git-compiled-deck-inputs.v2":
+        for key, path in CLAIM_INPUTS.items():
+            if (
+                hashlib.sha256(read(root, path)).hexdigest()
+                != receipt["input_sha256"][key]
+            ):
+                raise ValueError(
+                    "Southern claim input changed during validation: " + key
+                )
     return {
         "context": build,
         "current_inputs": [

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 from types import ModuleType, SimpleNamespace, TracebackType
@@ -17,7 +19,7 @@ REVISION = "a" * 40
 
 
 def _builder(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, claims: bool = False
 ) -> tuple[ModuleType, Path]:
     spec = importlib.util.spec_from_file_location(
         "briefing_builder", ROOT / "presentation/build.py"
@@ -80,7 +82,110 @@ def _builder(
     monkeypatch.setattr(builder, "MANIFEST", manifest)
     monkeypatch.setattr(builder, "_git", git)
     monkeypatch.setattr(builder, "sys", SimpleNamespace(argv=["build.py"], stderr=None))
+    if not claims:
+        monkeypatch.setattr(builder, "check_southern_claim", dict)
     return builder, source / "big-picture.tex"
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "none",
+        "labels",
+        "receipt",
+        "checker",
+        "unit",
+        "denominator",
+        "scope",
+        "report",
+        "during",
+        "unit_contract",
+        "scope_contract",
+        "rounding_contract",
+    ],
+)
+def test_southern_claim_is_checked_before_compilation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    builder, _ = _builder(tmp_path, monkeypatch, claims=True)
+    names = [
+        "presentation/scientific-evidence.tex",
+        "reports/science/southern-sweden-validation-paper.md",
+        "reports/science/vegetation-reference/southern-sweden-figure/printed-labels.csv",
+        "reports/science/vegetation-reference/southern-sweden-figure/report.json",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py",
+    ]
+    for name in names:
+        target = builder.ROOT / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+    deck = builder.ROOT / names[0]
+    report = builder.ROOT / names[1]
+    if mutation == "labels":
+        (builder.ROOT / names[2]).write_bytes(b"changed")
+    elif mutation == "receipt":
+        (builder.ROOT / names[3]).write_bytes(b"stale")
+    elif mutation == "checker":
+        (builder.ROOT / names[4]).write_bytes(b"changed")
+    elif mutation in {"unit", "denominator", "scope"}:
+        text = deck.read_text()
+        old, new = {
+            "unit": (
+                "percentage-point mean absolute differences",
+                "percent mean absolute differences",
+            ),
+            "denominator": (
+                "nine rounded printed labels",
+                "ten rounded printed labels",
+            ),
+            "scope": (
+                "it does not reproduce the original 26-taxon study",
+                "it reproduces the original 26-taxon study",
+            ),
+        }[mutation]
+        assert old in text
+        deck.write_text(text.replace(old, new, 1))
+    elif mutation == "report":
+        report.write_text(
+            report.read_text().replace(
+                "**5.11 percentage points**", "**5.12 percentage points**", 1
+            )
+        )
+    elif mutation.endswith("_contract"):
+        builder.SOUTHERN_CLAIM[mutation.removesuffix("_contract")] = "changed"
+    monkeypatch.setattr(builder, "source_identity", lambda *args: (REVISION, 123))
+    calls = compiler(
+        builder, monkeypatch, "claim_changed" if mutation == "during" else "success"
+    )
+    if mutation == "none":
+        assert builder.main() == 0
+        assert len(calls) == 3
+        build = json.loads(builder.MANIFEST.read_bytes())["deck_build"]
+        receipt = build["claim_checks"]
+        assert build["schema_version"] == "git-compiled-deck-inputs.v2"
+        assert receipt["source_revision"] == REVISION
+        assert (
+            receipt["scientific_pdf_sha256"]
+            == hashlib.sha256(
+                (builder.HERE / "scientific-evidence.pdf").read_bytes()
+            ).hexdigest()
+        )
+        assert receipt["unit"] == "percentage points"
+        assert receipt["denominator"] == 9
+        assert receipt["rounding"] == "nearest hundredth, ties to even"
+        assert set(receipt["input_sha256"]) == {
+            "labels",
+            "result",
+            "checker",
+            "report",
+            "deck",
+        }
+    else:
+        assert builder.main() == 1
+        assert len(calls) == (3 if mutation == "during" else 0)
+        assert (
+            builder.HERE / "scientific-evidence.pdf"
+        ).read_bytes() == b"old retained PDF"
 
 
 def compiler(
@@ -157,6 +262,11 @@ def compiler(
                 (builder.HERE / "shared.tex").write_text(
                     "changed during compiler execution"
                 )
+            if outcome == "claim_changed" and len(launches) == 3:
+                (
+                    builder.ROOT
+                    / "reports/science/vegetation-reference/southern-sweden-figure/report.json"
+                ).write_bytes(b"changed")
             return "retained compiler output", None
 
     monkeypatch.setattr(builder.subprocess, "Popen", Compiler)
