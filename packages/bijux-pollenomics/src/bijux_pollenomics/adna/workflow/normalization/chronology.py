@@ -68,7 +68,7 @@ def normalize_chronology_text(
             time_mean_bp=None,
             dating_basis=basis,
         )
-    if text.startswith("Age (years ago):"):
+    if text.startswith(("Age (years ago):", "Tip Age (years ago):")):
         return AdnaChronology(
             original_text=text,
             time_start_bp=None,

@@ -68,7 +68,7 @@ class AdnaProjectSampleSitesUnitTests(unittest.TestCase):
         self.assertEqual(
             botai.location_evidence_artifact_kind, "supplementary_spreadsheet_row"
         )
-        self.assertEqual(botai.chronology_text, "5500 BP")
+        self.assertEqual(botai.chronology_text, "Tip Age (years ago): 5500")
 
     def test_horse_nordic_project_sample_sites_keep_country_and_direct_coordinate_posture(
         self,
