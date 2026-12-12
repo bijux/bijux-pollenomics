@@ -29,6 +29,7 @@ SERIES_COORDINATE_SEED_CAPABILITY = "lra.series.coordinate-seed.rational-sha256-
 SHARED_LOCAL_DRAW_CAPABILITY = "lra.love.analytical.shared-local-repeat-v1"
 UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY = "lra.love.optimized.unrounded-output-v1"
 JOINT_PPE_CAPABILITY = "lra.paired.caller-shared-ppe-repeat-v1"
+PAIRED_POLLEN_CAPABILITY = "lra.paired.supplied-pollen-contracts-v1"
 RADIAL_SUPPORT_CAPABILITY = "lra.paired.declared-radial-support-v1"
 RING_IDENTITY_CAPABILITY = "lra.love.ordered-ring-id-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
@@ -45,6 +46,7 @@ _OPTIONAL_CAPABILITIES = frozenset(
         SHARED_LOCAL_DRAW_CAPABILITY,
         UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY,
         JOINT_PPE_CAPABILITY,
+        PAIRED_POLLEN_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
         RING_IDENTITY_CAPABILITY,
         RADIAL_SUPPORT_CAPABILITY,
@@ -322,6 +324,24 @@ def _require_optional_capability(
                 )
             except Exception:
                 complete = False
+    elif capability == PAIRED_POLLEN_CAPABILITY:
+        operation = getattr(api, "run_lra", None)
+        try:
+            parameters = signature(operation).parameters if callable(operation) else {}
+            complete = all(
+                (parameter := parameters.get(name)) is not None
+                and parameter.kind
+                in (Parameter.KEYWORD_ONLY, Parameter.POSITIONAL_OR_KEYWORD)
+                for name in (
+                    "input_ownership",
+                    "regional_pollen_draws",
+                    "regional_pollen_contract",
+                    "local_pollen_draws",
+                    "local_pollen_contract",
+                )
+            )
+        except (TypeError, ValueError):
+            complete = False
     elif capability == JOINT_PPE_CAPABILITY:
         operation = getattr(api, "run_lra", None)
         try:

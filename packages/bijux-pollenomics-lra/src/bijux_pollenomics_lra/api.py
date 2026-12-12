@@ -114,6 +114,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.reveals.regional",
             "lra.supplied-pollen.fixed-total-counts-v1",
             "lra.supplied-pollen.percentage-composition-v1",
+            "lra.paired.supplied-pollen-contracts-v1",
             "lra.reveals.regional.unrounded-v1",
             "lra.reveals.multisite.publication-source",
             "lra.reveals.single-site.delta-publication-v1",
