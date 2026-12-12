@@ -19,15 +19,30 @@ def test_exact_adjacent_interval_and_interpolated_columns() -> None:
     midpoint = curve.interpolate(F(5, 2))
     knot = curve.interpolate(5)
     final = curve.interpolate(15)
-    assert (start.index, start.weight, start.mean, start.uncertainty) == (0, 0, 100, 10)
+    assert (start.index, start.weight, start.mean, start.uncertainty) == (
+        0,
+        F(0),
+        F(100),
+        F(10),
+    )
     assert (midpoint.index, midpoint.weight, midpoint.mean, midpoint.uncertainty) == (
         0,
         F(1, 2),
-        110,
-        15,
+        F(110),
+        F(15),
     )
-    assert (knot.index, knot.weight, knot.mean, knot.uncertainty) == (1, 0, 120, 20)
-    assert (final.index, final.weight, final.mean, final.uncertainty) == (1, 1, 110, 30)
+    assert (knot.index, knot.weight, knot.mean, knot.uncertainty) == (
+        1,
+        F(0),
+        F(120),
+        F(20),
+    )
+    assert (final.index, final.weight, final.mean, final.uncertainty) == (
+        1,
+        F(1),
+        F(110),
+        F(30),
+    )
     assert midpoint.student_t_residual_ratio(F(100), F(5)) == F(2, 5)
     with pytest.raises(ValueError, match="positive"):
         midpoint.student_t_residual_ratio(F(100), F(0))

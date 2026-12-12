@@ -36,7 +36,7 @@ class BracketedValue:
     uncertainty: Fraction
 
     def student_t_residual_ratio(
-        self, measured_age: Fraction, error: Fraction
+        self, measured_age: int | Fraction, error: int | Fraction
     ) -> Fraction:
         """Exact squared residual over measurement plus curve variance.
 

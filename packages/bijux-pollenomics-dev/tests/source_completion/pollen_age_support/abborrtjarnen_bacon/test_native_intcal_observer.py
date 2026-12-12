@@ -15,6 +15,7 @@ import tarfile
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_age_support.abborrtjarnen_bacon.intcal_bracketing import (
+    CurveRow,
     load_pinned_intcal20,
 )
 
@@ -125,7 +126,9 @@ def test_pinned_native_curve_against_brackets(tmp_path: Path) -> None:
     assert abs(float(near["sigma"]) - float(expected.uncertainty)) > 0.99
 
 
-def _native_boundary_reference(age: float, rows: tuple) -> tuple[float, float]:
+def _native_boundary_reference(
+    age: float, rows: tuple[CurveRow, ...]
+) -> tuple[float, float]:
     """Independent observer of the source's row selection and branch tolerance."""
 
     def gt(value: float, boundary: float) -> bool:
