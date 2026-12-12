@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1200](https://github.com/bijux/bijux-pollenomics/pull/1200) — signed LOVE summary mean stability
+
+Compute mixed-sign binary64 LOVE means from exact represented sums to avoid repeat-order cancellation, while retaining missing-value and infinity policies. Historical mixed-sign means may differ in their last bits; this numerical guarantee does not establish source or empirical accuracy.
+
 ### [#1185](https://github.com/bijux/bijux-pollenomics/pull/1185) — source-bound weighted normalization
 
 Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products. Exercise multisite workflow admission for omitted draws, unavailable indices, duplicate owner identities and missing or zero-total observations, while preserving valid resampling with replacement.
