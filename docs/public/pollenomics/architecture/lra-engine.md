@@ -1020,6 +1020,11 @@ retains the v2 finite-law moment arithmetic and support-loss handling. Its repor
 ordered means and covariance downloads. The host request contract still requires
 strictly interior means in ordered, nonoverlapping rings.
 
+The fixed-support source-case profile refuses inherited joint PPE draws and
+regional or local pollen draws and their contracts in both the base snapshot and
+individual cases. This preserves each declared parameter comparison and the
+retained pooled counts; it does not qualify their scientific provenance.
+
 Readers retain support for v1 products using
 the original v1 arithmetic. V2 refuses child values whose nonzero source support
 would disappear during decimal or percent-to-fraction conversion. If a nonzero

@@ -92,3 +92,70 @@ def test_covariance_bound_covers_both_full_joint_estimands(tmp_path: Path, budge
     plan["limits"]["max_covariance_cells"] = budget
     with pytest.raises(LRARefusal), admit(root, plan, tmp_path / "private"):
         pass
+
+
+@pytest.mark.parametrize("target", ["base", "case"])
+@pytest.mark.parametrize(
+    ("override", "key"),
+    [
+        ({"joint_ppe_draws": [[8, 1]]}, "joint_ppe_draws"),
+        (
+            {
+                "regional_pollen_draws": [[[15, 85]]],
+                "regional_pollen_contract": "fixed-total-counts-v1",
+            },
+            "regional_pollen_draws",
+        ),
+        (
+            {
+                "local_pollen_draws": [[15, 85]],
+                "local_pollen_contract": "fixed-total-counts-v1",
+            },
+            "local_pollen_draws",
+        ),
+        (
+            {"regional_pollen_contract": "fixed-total-counts-v1"},
+            "regional_pollen_contract",
+        ),
+        ({"local_pollen_contract": "fixed-total-counts-v1"}, "local_pollen_contract"),
+    ],
+)
+def test_fixed_source_cases_refuse_inherited_draw_configuration(
+    tmp_path: Path, target: str, override: dict[str, object], key: str
+) -> None:
+    root = tmp_path / "inputs"
+    _, plan = fixture(root)
+    if target == "base":
+        base = json.loads((root / "base.json").read_bytes())
+        base["configuration"].update(override)
+        envelope = json.loads((root / "envelope.json").read_bytes())
+        envelope["base_request_ref"] = store(root, "base.json", base)
+        plan["envelope_ref"] = store(root, "envelope.json", envelope)
+    else:
+        case = plan["cases"][0]
+        request = json.loads((root / case["request_ref"]["path"]).read_bytes())
+        request["configuration"].update(override)
+        case["request_ref"] = store(root, case["request_ref"]["path"], request)
+    with (
+        pytest.raises(LRARefusal, match=key) as caught,
+        admit(root, plan, tmp_path / "private"),
+    ):
+        pytest.fail("fixed source case accepted competing draw configuration")
+    assert caught.value.reason_code == "invalid_source_cases"
+
+
+def test_case_missing_configuration_retains_fixed_support_refusal(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "inputs"
+    _, plan = fixture(root)
+    case = plan["cases"][0]
+    request = json.loads((root / case["request_ref"]["path"]).read_bytes())
+    del request["configuration"]
+    case["request_ref"] = store(root, case["request_ref"]["path"], request)
+    with (
+        pytest.raises(LRARefusal, match="fixed support and configuration") as caught,
+        admit(root, plan, tmp_path / "private"),
+    ):
+        pytest.fail("case without configuration was accepted")
+    assert caught.value.reason_code == "invalid_source_cases"
