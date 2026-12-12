@@ -354,13 +354,12 @@ def normalise_parameters(
     """Normalise a DISQOVER-style taxon parameter table.
 
     Accepted layouts use an explicit ``species`` or ``taxon`` column or
-    an already taxon-indexed frame. If both axes are supplied, they must
-    identify the same taxa in the same row order. An unnamed permutation
-    of zero-based integer positions, including decimal-string positions, is
-    treated as a row index when an explicit taxon column is present; without
-    one, this ambiguous positional index is refused. Name the index to use
-    numeric taxon identities. Returned columns are lower-case and rows are aligned to ``taxa`` when
-    supplied.
+    a named taxon index. If both axes are supplied, they must identify the
+    same taxa in the same row order. An unnamed permutation of zero-based
+    integer positions, including decimal-string positions, and an unnamed
+    RangeIndex are treated as row indexes when an explicit taxon column is
+    present. Returned columns
+    are lower-case and rows are aligned to ``taxa`` when supplied.
     """
     table = frame(params, "params")
     table.columns = [str(column).strip().lower() for column in table.columns]
@@ -372,7 +371,8 @@ def normalise_parameters(
         raise ValidationError("params contains multiple taxon identity columns")
     index_values = table.index.tolist()
     default_index = table.index.name is None and (
-        (
+        isinstance(table.index, pd.RangeIndex)
+        or (
             all(type(value) is int for value in index_values)
             and set(index_values) == set(range(len(table)))
         )
@@ -381,7 +381,7 @@ def normalise_parameters(
             and set(index_values) == {str(i) for i in range(len(table))}
         )
     )
-    if not taxon_columns and default_index:
+    if not taxon_columns and table.index.name is None:
         raise ValidationError(
             "params taxon identity is ambiguous: use a species or taxon column or a named index"
         )
