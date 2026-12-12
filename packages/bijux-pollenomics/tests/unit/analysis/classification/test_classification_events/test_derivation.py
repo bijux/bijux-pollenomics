@@ -381,6 +381,24 @@ def test_selected_chronology_owner_aliases_must_match(field: str) -> None:
     )
 
 
+@pytest.mark.parametrize("field", ["dataset_id", "collection_unit_id"])
+@pytest.mark.parametrize("owner", ["observation", "chronology"])
+def test_one_sided_legacy_owner_alias_remains_admissible(
+    field: str, owner: str
+) -> None:
+    observation = _observation("observation:1")
+    chronology = _chronology()
+    target = observation if owner == "observation" else chronology
+    target[field] = "owner:1"
+    assert (
+        len(_derive(observations=[observation], chronologies=[chronology]).events) == 5
+    )
+    target[field] = ""
+    result = _derive(observations=[observation], chronologies=[chronology])
+    assert not result.events
+    assert result.refusals[0].reason_code == "source_relation_mismatch"
+
+
 def test_selected_claim_without_identity_cannot_hide_another_selected_claim() -> None:
     identified = _chronology()
     missing_id = {**_chronology(younger_bp=3000, older_bp=3000)}

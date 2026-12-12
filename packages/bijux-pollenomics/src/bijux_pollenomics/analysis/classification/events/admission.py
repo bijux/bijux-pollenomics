@@ -309,10 +309,13 @@ def _source_refusal_reason(
     ):
         return "source_relation_mismatch"
     for field in ("dataset_id", "collection_unit_id"):
-        if field in observation or field in chronology:
-            expected = _optional_text(observation.get(field))
-            if expected is None or expected != _optional_text(chronology.get(field)):
-                return "source_relation_mismatch"
+        supplied = [
+            _optional_text(row.get(field))
+            for row in (observation, chronology)
+            if field in row
+        ]
+        if any(value is None for value in supplied) or len(set(supplied)) > 1:
+            return "source_relation_mismatch"
     site_id = _optional_text(observation.get("site_id"))
     if (
         source_record_id != _source_record_id(chronology)
