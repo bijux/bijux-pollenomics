@@ -43,15 +43,6 @@ def keyed_terms(cells: bytes) -> list[Term]:
     ]
 
 
-def require_terms(expected: list[Term], supplied: list[Term]) -> None:
-    """Refuse altered, repeated or omitted keyed coefficients and SE tokens."""
-    keys = [term[0] for term in supplied]
-    if len(keys) != len(set(keys)) or {key: (c, sd) for key, c, sd in supplied} != {
-        key: (c, sd) for key, c, sd in expected
-    }:
-        raise ValueError("keyed contrast terms differ")
-
-
 def centered(length: Fraction, orientation: int = 1) -> tuple[Fraction, ...]:
     """One centered Euclidean vector whose exact norm equals length."""
     half = length * orientation / 2
@@ -96,7 +87,9 @@ def test_centered_alignment_cancellation_and_invalid_sd() -> None:
     assert evidence._outward_six(Fraction(1), upper=True) == "1.000000"
 
 
-def test_source_keyed_coefficients_and_outward_bounds() -> None:
+def test_source_keyed_coefficients_and_outward_bounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     study = (
         Path(__file__).resolve().parents[4]
         / "reports/science/swedish-landscape-history"
@@ -109,10 +102,19 @@ def test_source_keyed_coefficients_and_outward_bounds() -> None:
     ]
     captured = [path.read_bytes() for path in files]
     assert hashlib.sha256(captured[0]).hexdigest() == evidence.SOURCE_SHA
+    terms = keyed_terms(captured[0])
+    expected = [(coefficient, sd) for _, coefficient, sd in terms]
+    observed: list[list[tuple[Fraction, str]]] = []
+    bounds = evidence.marginal_sd_bounds
+
+    def capture_terms(values: list[tuple[Fraction, str]]) -> tuple[Fraction, Fraction]:
+        observed.append(values.copy())
+        return bounds(values)
+
+    monkeypatch.setattr(evidence, "marginal_sd_bounds", capture_terms)
     result = evidence.verify_evidence(*captured)
     assert result["ol_contrast_sd_bounds_pp"] == ["0.000000", "28.418637"]
-    terms = keyed_terms(captured[0])
-    require_terms(terms, list(terms))
+    assert observed == [expected]
     assert (
         sum(
             (
@@ -135,9 +137,7 @@ def test_source_keyed_coefficients_and_outward_bounds() -> None:
         )
         == 1
     )
-    lower, upper = evidence.marginal_sd_bounds(
-        [(coefficient, sd) for _, coefficient, sd in terms]
-    )
+    lower, upper = bounds(expected)
     assert lower == 0
     assert Fraction(Decimal("28.418636")) < upper <= Fraction(Decimal("28.418637"))
     lengths = [abs(coefficient) * Fraction(sd) for _, coefficient, sd in terms]
@@ -146,13 +146,48 @@ def test_source_keyed_coefficients_and_outward_bounds() -> None:
     assert max(Fraction(0), *(2 * length - upper for length in lengths)) == lower
     assert squared_sum([centered(length) for length in lengths]) == upper**2
     assert all(Fraction(0) <= abs(length) <= upper for length in lengths)
-    altered = list(terms)
-    key, coefficient, sd = altered[0]
-    altered[0] = key, coefficient + Fraction(1, 10**12), sd
-    with pytest.raises(ValueError, match="keyed contrast"):
-        require_terms(terms, altered)
-    with pytest.raises(ValueError, match="keyed contrast"):
-        require_terms(terms, terms[:-1])
-    with pytest.raises(ValueError, match="keyed contrast"):
-        require_terms(terms, terms[:-1] + terms[:1])
     assert [path.read_bytes() for path in files] == captured
+
+
+def test_verifier_refuses_altered_source_membership_and_weight(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    study = (
+        Path(__file__).resolve().parents[4]
+        / "reports/science/swedish-landscape-history"
+    )
+    paths = [
+        study / "paired-source-cells.csv",
+        study / "trajectories.csv",
+        study / "figures/recent-trajectories.svg",
+        study / "agricultural-indicators/trajectories.csv",
+    ]
+    captured = [path.read_bytes() for path in paths]
+    reader = csv.DictReader(io.StringIO(captured[0].decode("utf-8")))
+    rows = list(reader)
+    assert reader.fieldnames is not None
+    fieldnames = reader.fieldnames
+
+    def serialize(changed: list[dict[str, str]]) -> bytes:
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(changed)
+        return output.getvalue().encode("utf-8")
+
+    altered = [row.copy() for row in rows]
+    altered[0]["weight_km2"] = str(Decimal(altered[0]["weight_km2"]) + 1)
+    cases = [
+        (serialize(altered), "matched weights differ"),
+        (serialize(rows[:-1]), "membership differs"),
+        (serialize(rows[:-1] + rows[:1]), "membership differs"),
+    ]
+    for source, structural_error in cases:
+        with monkeypatch.context() as scoped:
+            with pytest.raises(ValueError, match="input identity differs"):
+                evidence.verify_evidence(source, *captured[1:])
+            # Isolate structural checks after the separate byte-identity guard.
+            scoped.setattr(evidence, "SOURCE_SHA", hashlib.sha256(source).hexdigest())
+            with pytest.raises(ValueError, match=structural_error):
+                evidence.verify_evidence(source, *captured[1:])
+    assert [path.read_bytes() for path in paths] == captured
