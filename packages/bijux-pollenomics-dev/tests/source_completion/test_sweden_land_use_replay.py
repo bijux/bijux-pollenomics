@@ -86,6 +86,29 @@ def test_availability_is_a_classified_optional_historical_field() -> None:
     assert change["after"] == "invalid_zero_mass_replaced_with_null"
 
 
+def test_proxy_definitions_are_classified_with_historical_absence() -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    changed = deepcopy(published)
+    changed["rows"][0].update(
+        source_tree_shrub_cover=33.811908,
+        tree_assigned_cover=None,
+        tree_assigned_conifers="Abies.alba; Picea; Pinus",
+        tree_assigned_broadleaved_trees="Betula",
+    )
+    differences = semantic_diff(published, changed, renderings_equal=False)
+    scientific = differences["scientific_result"]
+    assert any("source_tree_shrub_cover" in _change_path(row) for row in scientific)
+    assigned = next(
+        row for row in scientific if "tree_assigned_cover" in _change_path(row)
+    )
+    assert assigned["before"] is None and assigned["after"] is None
+    assert assigned["before_present"] is False and assigned["after_present"] is True
+    assert any(
+        "tree_assigned_conifers" in _change_path(row)
+        for row in differences["presentation"]
+    )
+
+
 @pytest.mark.parametrize("posture", (None, "unknown"))
 def test_invalid_present_availability_does_not_masquerade_as_historical_absence(
     posture: object,

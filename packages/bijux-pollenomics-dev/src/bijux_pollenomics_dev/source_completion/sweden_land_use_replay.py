@@ -50,6 +50,8 @@ ROW_FIELDS = {
     "scientific_result": frozenset(
         {
             "forest_cover",
+            "source_tree_shrub_cover",
+            "tree_assigned_cover",
             "evergreen_tree_cover",
             "summergreen_tree_cover",
             "open_land_cover",
@@ -66,7 +68,14 @@ ROW_FIELDS = {
             "cross_proxy_posture",
         }
     ),
-    "presentation": frozenset({"time_label", "cereal_interpretation_posture"}),
+    "presentation": frozenset(
+        {
+            "time_label",
+            "cereal_interpretation_posture",
+            "tree_assigned_conifers",
+            "tree_assigned_broadleaved_trees",
+        }
+    ),
 }
 DECISION_FIELDS = {
     "normalized_identity_or_value": frozenset(
@@ -156,7 +165,17 @@ def semantic_diff(
         known = set(keys)
         for fields in groups.values():
             known.update(fields)
-        optional = {"landclim_value_posture"} if path.startswith("rows[") else set()
+        optional = (
+            {
+                "landclim_value_posture",
+                "source_tree_shrub_cover",
+                "tree_assigned_cover",
+                "tree_assigned_conifers",
+                "tree_assigned_broadleaved_trees",
+            }
+            if path.startswith("rows[")
+            else set()
+        )
         for row in (before, after):
             if "landclim_value_posture" in row and row[
                 "landclim_value_posture"
@@ -171,14 +190,19 @@ def semantic_diff(
             raise ValueError(f"Unclassified {path} schema field")
         for category, fields in groups.items():
             for field in sorted(fields):
-                if before.get(field) != after.get(field):
-                    changes[category].append(
-                        {
-                            "path": f"{path}.{field}",
-                            "before": before.get(field),
-                            "after": after.get(field),
-                        }
-                    )
+                if before.get(field) != after.get(field) or (field in before) != (
+                    field in after
+                ):
+                    change = {
+                        "path": f"{path}.{field}",
+                        "before": before.get(field),
+                        "after": after.get(field),
+                    }
+                    if before.get(field) == after.get(field):
+                        change.update(
+                            before_present=field in before, after_present=field in after
+                        )
+                    changes[category].append(change)
 
     compare_fields(
         baseline,
