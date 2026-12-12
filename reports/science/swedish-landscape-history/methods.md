@@ -634,6 +634,18 @@ including explicit empty-policy rows. [All derived means, ranges, identities,
 coverage and denominators](trajectories.csv) are retained. Installed editable
 version labels predate the study; exact committed module bytes identify the run.
 
+The current aggregator refuses two grid IDs claiming the same one-degree
+center in one window, while retaining the same cell across different windows.
+It also preserves a constant represented cell value exactly instead of
+re-rounding it through weighted multiplication and division. A source-selected
+comparison with the retained trajectory finds 125 changed singleton mean
+fields among 2,250 rows, each now equal to its saved minimum and maximum; the
+largest absolute change is `2e-14` percentage points. All other trajectory
+fields match. This is a rounding correction, not a new vegetation result.
+The linked trajectory and independent check remain the historical artifacts
+of their recorded execution, not a claim that their bytes were regenerated
+or that the earlier independent check verified the new producer.
+
 An [independent original-archive check](independent-check.json) parses the native
 ZIP CSVs and quality-workbook XML, uses separately stated taxonomy, Decimal
 sums and sine-boundary cell areas, and verifies all 650 native rows and all

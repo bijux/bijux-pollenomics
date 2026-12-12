@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import csv
 from dataclasses import replace
+from decimal import Decimal
 import math
+import os
+from pathlib import Path
 
 import pytest
 
@@ -87,7 +91,9 @@ def test_fixed_recent_requires_all_eight_windows_not_just_latest() -> None:
     cells = []
     for younger, older in WINDOWS[:8]:
         for grid in ("a", "b"):
-            x = cell(grid, 56, Pinus=100)
+            x = replace(
+                cell(grid, 56, Pinus=100), longitude=15.5 if grid == "a" else 16.5
+            )
             cells.append(
                 replace(
                     x,
@@ -114,6 +120,79 @@ def test_duplicate_grid_window_is_refused() -> None:
     x = cell("a", 56, Pinus=100)
     with pytest.raises(ValueError, match="duplicate"):
         aggregate((x, x))
+
+
+def test_distinct_ids_cannot_alias_a_physical_cell_in_one_window() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.aggregation import aggregate
+
+    first = cell("779", 56.5, Pinus=100)
+    alias = replace(first, grid_id="alias")
+    with pytest.raises(ValueError, match="duplicate physical cell/window"):
+        aggregate((first, alias))
+    later = replace(first, younger_bp=100, older_bp=350)
+    assert aggregate((first, later))
+    distinct = replace(alias, longitude=first.longitude + 1)
+    assert aggregate((first, distinct))
+
+
+def test_constant_source_values_are_preserved_on_each_weighting() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.aggregation import aggregate
+
+    value = 57.3692313667652
+    first = cell("a", 56.5, Pinus=100 - value, Poaceae=value)
+    second = cell("b", 57.5, Pinus=100 - value, Poaceae=value)
+    for population in ((first,), (first, second)):
+        rows = aggregate(population)
+        for row in rows:
+            metric = row["metrics"]["source_OL"]
+            if row["count"]:
+                assert metric == {"mean": value, "minimum": value, "maximum": value}
+            else:
+                assert metric == {"mean": None, "minimum": None, "maximum": None}
+
+
+def test_retained_trajectory_change_is_limited_to_singleton_rounding(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.aggregation import aggregate
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+        SOURCE_PATHS,
+        load_cells,
+    )
+    from bijux_pollenomics_dev.landscape_history.landclim.workflow import (
+        _write_trajectories,
+    )
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    if not all((root / name).is_file() for name in SOURCE_PATHS):
+        pytest.skip("retained LandClim source checkout required")
+    old_path = (
+        Path(__file__).resolve().parents[5]
+        / "reports/science/swedish-landscape-history/trajectories.csv"
+    )
+    with old_path.open(newline="", encoding="utf-8") as stream:
+        old = list(csv.DictReader(stream))
+    output = tmp_path / "trajectories.csv"
+    _write_trajectories(output, aggregate(load_cells(root)))
+    with output.open(newline="", encoding="utf-8") as stream:
+        new = list(csv.DictReader(stream))
+    assert len(old) == len(new) == 2250
+    changed = 0
+    for before, after in zip(old, new, strict=True):
+        assert before.keys() == after.keys()
+        for key, old_value in before.items():
+            value = after[key]
+            if value == old_value:
+                continue
+            changed += 1
+            assert before["count"] == "1" and key.endswith("_mean")
+            assert (
+                value == before[key[:-5] + "_minimum"] == before[key[:-5] + "_maximum"]
+            )
+            assert abs(Decimal(value) - Decimal(old_value)) <= Decimal("2e-14")
+    assert changed == 125
 
 
 def test_aggregate_rejects_inconsistent_grid_centers() -> None:
