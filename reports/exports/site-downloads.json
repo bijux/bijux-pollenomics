@@ -73,24 +73,24 @@
       "source_sha256": "641b67750b7871a3eea965ebcb19cfa9ebeab2db824863a615058569bde863bd"
     },
     {
-      "bytes": 179307,
+      "bytes": 179156,
       "canonical_source": "presentation/big-picture.tex",
       "path": "presentation/big-picture.pdf",
-      "sha256": "71392a6f2b7f171cb1513e7500af8e9c8c68999e1420ebbfaf1f22cf788b60a0",
+      "sha256": "b47662268ed0a81d145bdb28fe61d9d4be0dcff518b8a0a989cf86322c033fe2",
       "site_uri": "assets/science/presentations/big-picture.pdf"
     },
     {
-      "bytes": 162155,
+      "bytes": 161943,
       "canonical_source": "presentation/developer.tex",
       "path": "presentation/developer.pdf",
-      "sha256": "82ff207917718c74217eec63a7f374dd85785fdf80666ab4e9b51d1f8160b7bc",
+      "sha256": "8e599731ba8f5f6613d4e9698ec9f92f89bf30fee9a7f54919978c71eedd74ea",
       "site_uri": "assets/science/presentations/developer.pdf"
     },
     {
-      "bytes": 325776,
+      "bytes": 325256,
       "canonical_source": "presentation/scientific-evidence.tex",
       "path": "presentation/scientific-evidence.pdf",
-      "sha256": "de4e888ab5a0ef74c3267214df2ff0178d440bcd2740b228db0671e846a0a746",
+      "sha256": "1263a772d5f2e688dba5dde02ad155d0f82d749f71414c7cdc11bc6fbc98eaf9",
       "site_uri": "assets/science/presentations/scientific-evidence.pdf"
     }
   ],
@@ -102,9 +102,9 @@
   "schema_version": "scientific-reader-downloads.v1",
   "scope": "Nine canonical paper PDFs and three reviewed audience decks; local site delivery, no publication or independent human endorsement.",
   "deck_build": {
-    "schema_version": "git-compiled-deck-inputs.v1",
-    "source_revision": "7408e286203ac3b147a084d5b2edff86176cb69c",
-    "source_date_epoch": 1794249564,
+    "schema_version": "git-compiled-deck-inputs.v2",
+    "source_revision": "2060acdb46604d34f1e43b2bf24e70693c14f85e",
+    "source_date_epoch": 1797075879,
     "inputs": [
       "presentation/big-picture.tex",
       "presentation/developer.tex",
@@ -158,6 +158,22 @@
         ],
         "actual_exit": 0
       }
-    ]
+    ],
+    "claim_checks": {
+      "schema_version": "southern-sweden-claim.v1",
+      "source_revision": "2060acdb46604d34f1e43b2bf24e70693c14f85e",
+      "scientific_pdf_sha256": "1263a772d5f2e688dba5dde02ad155d0f82d749f71414c7cdc11bc6fbc98eaf9",
+      "unit": "percentage points",
+      "denominator": 9,
+      "scope": "rounded printed region/taxon labels",
+      "rounding": "nearest hundredth, ties to even",
+      "input_sha256": {
+        "labels": "e7e6f04e4711690421ca4c84af9e1237cbdb3b95554d63a6d81e2a61ff2a3f54",
+        "result": "7205071dc7bd4b7bdf99c77788583bfbb1ab8699546c9f5acd3e6566da4e7e57",
+        "checker": "466c9a9dc4c080935c913110bb6fea60245f630f3549e60fbccfda0642898d8f",
+        "report": "ba12fdb887f0fe231e33ca61bf5b4ef77b3d74462da684006b41efb392a087b1",
+        "deck": "d6d24dbe0bb462d57d12e3ddbf897aa2071a0151ab0f969a6bd833f88736c474"
+      }
+    }
   }
 }

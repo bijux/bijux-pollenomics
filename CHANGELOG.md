@@ -2,6 +2,58 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1255](https://github.com/bijux/bijux-pollenomics/pull/1255) — landclim cell identity and constant means
+
+Reject duplicate represented cell/window footprints and preserve constant direct metric values in future aggregation. The retained historical trajectory and its independent receipt remain unchanged; a refreshed candidate has 125 rounding-scale singleton differences that are not claimed as historically reverified.
+
+### [#1254](https://github.com/bijux/bijux-pollenomics/pull/1254) — taxon aggregation and conditional closure
+
+Check source-bound taxon-to-group L1 contraction and within-group cancellation, and project declared simplex intervals with complementary-group and endpoint constraints. Source rounding precision remains unauthenticated; interval examples are hypothetical.
+
+### [#1231](https://github.com/bijux/bijux-pollenomics/pull/1231) — joint site count conservation
+
+Compare observed and supplied joint-site pollen totals as exact integers before reconstruction, preventing low-precision sums from hiding lost grains. The check preserves caller-owned sampling semantics and does not infer a multinomial support rule.
+
+### [#1230](https://github.com/bijux/bijux-pollenomics/pull/1230) — conditional love correction sensitivity
+
+Derive signed LOVE sensitivity bounds for supplied regional-correction perturbations and check them against the retained example consumer. The declared perturbations are hypothetical and do not establish a physical or numerical correction-error enclosure.
+
+### [#1229](https://github.com/bijux/bijux-pollenomics/pull/1229) — conditional uncertainty triangle derivation
+
+Derive the three-component standard-error triangle conditions under an explicitly closed joint model and check that altered source dispositions are refused. The result is conditional and does not recover a covariance law or establish ecological validity.
+
+### [#1228](https://github.com/bijux/bijux-pollenomics/pull/1228) — southern sweden presentation claim binding
+
+Bind the published nine-label comparison in the report and presentation to checked units, rounding, scope and observed evidence identities. Rebuild the decks and record a versioned claim receipt; the manual transcription and repository prediction accuracy are not independently established.
+
+### [#1200](https://github.com/bijux/bijux-pollenomics/pull/1200) — signed LOVE summary mean stability
+
+Compute mixed-sign binary64 LOVE means from exact represented sums to avoid repeat-order cancellation, while retaining missing-value and infinity policies. Historical mixed-sign means may differ in their last bits; this numerical guarantee does not establish source or empirical accuracy.
+
+### [#1185](https://github.com/bijux/bijux-pollenomics/pull/1185) — source-bound weighted normalization
+
+Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products. Exercise multisite workflow admission for omitted draws, unavailable indices, duplicate owner identities and missing or zero-total observations, while preserving valid resampling with replacement.
+
+### [#1184](https://github.com/bijux/bijux-pollenomics/pull/1184) — hypothetical LOVE summary completion
+
+Check sharp mean and linear-quantile bounds for declared hypothetical completions of retained bounded LOVE draws.
+
+### [#1183](https://github.com/bijux/bijux-pollenomics/pull/1183) — conditional contrast moment bounds
+
+Derive and check the source-keyed open-land contrast SD bounds under a centered-vector model.
+
+### [#1181](https://github.com/bijux/bijux-pollenomics/pull/1181) — conditional Betula scenario bounds
+
+Verify shared and independently varying classification bounds against exact source-cohort vertices.
+
+### [#1182](https://github.com/bijux/bijux-pollenomics/pull/1182) — changing support identity witness
+
+Check exact represented-input weighted support terms against every retained adjacent-window decomposition.
+
+### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
 ### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
 
 Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.

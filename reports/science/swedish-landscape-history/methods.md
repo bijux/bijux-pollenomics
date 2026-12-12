@@ -192,6 +192,45 @@ the exact source total within half an ulp per rounded component. This check does
 the source estimates, the botanical grouping, or a historical land-cover model;
 it is not a Lean proof or a cross-edition comparison.
 
+For a matched cell, let `Δₜ` be the younger-minus-older change for taxon `t`
+and let each taxon occur in exactly one declared group. The triangle inequality
+gives `Σg |Σt∈g Δₜ| ≤ Σt |Δₜ|`. More precisely, write `P_g` for the sum of
+positive taxon changes in group `g` and `N_g` for the magnitude of its negative
+changes. Then the difference of the two L1 sums is `2 Σg min(P_g,N_g)`.
+Equality holds exactly when no group contains both positive and negative taxon
+changes; zero changes do not affect that condition. This is cancellation among
+taxa within a group, distinct from the cancellation among cells described below.
+
+The [represented-input check](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py)
+reconciles the 650-record source cohort and the native taxon tokens before
+comparing resolutions. For eligible grid 779 from 100–350 to 0–100 BP, the
+L1 sums over the 31 binary64 taxon values and five exact grouped changes are
+64.321682 and 47.485629 percentage points; within-group cancellation is
+8.418027 percentage points. These are rounded summaries of exact rational
+arithmetic on represented binary64 inputs. Their signed taxon-change sum is
+approximately `4.48 × 10⁻¹³` percentage points and is not normalized away.
+The actual classifier emits separately rounded group values; the check bounds
+their difference from the exact grouped changes by the corresponding half-ulp
+rounding terms. The existing compiled Lean directional checker verifies the
+integer-scaled positive/negative identities for each group; it does not prove
+source identity, the partition, binary64 rounding or physical vegetation change.
+
+For a separate hypothetical closure question, suppose each component has a
+declared exact interval `[lᵢ,uᵢ]` and the components must sum to `T`. With
+closed endpoints, joint feasibility requires and is implied by
+`Σlᵢ ≤ T ≤ Σuᵢ`. For any group `G`, its sharp lower and upper sums are
+`max(ΣG lᵢ, T − Σoutside G uᵢ)` and `min(ΣG uᵢ, T − Σoutside G lᵢ)`.
+The [conditional interval calculation](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/simplex_intervals.py)
+also tracks whether open endpoints attain those bounds, including equality at
+the total. A synthetic nearest-even example assigns an exact half-unit tie to
+the even bin and excludes it from the adjacent odd bin; it does not assert
+that the source used that rule. These intervals and endpoint conventions are
+caller assumptions: the source's actual rounding precision and tie rule are
+not authenticated, so
+no source rounding envelope or closure feasibility is inferred from displayed
+digits. Missing axes remain missing, and interval feasibility does not validate
+the source grouping or a historical landscape.
+
 ## Uncertainty and scientific limits
 
 Marginal source standard errors remain attached to their original cell and
@@ -202,6 +241,28 @@ assuming independence would not establish the uncertainty of these curves.
 A separate source check finds 341/567 usable Swedish rows incompatible with
 the necessary ET/ST/OL SE triangle condition for a jointly closed total.
 The independently checked mean identities do not resolve that SE issue.
+
+The condition follows under an explicit joint uncertainty model. Suppose the
+ET, ST and OL quantities have finite second moments on one common probability
+space and their sum is constant almost surely. Subtracting each expectation
+gives centered errors `U_ET + U_ST + U_OL = 0` almost surely. Their L² norms
+are the respective standard deviations, so `||U_ET||₂ = ||U_ST + U_OL||₂`
+and the triangle inequality gives `SD(ET) ≤ SD(ST) + SD(OL)`; the other two
+inequalities follow by exchanging components. This argument assumes that the
+reported SEs represent those common-model marginal standard deviations.
+Source mean closure alone does not establish draw-level closure or a common
+covariance law.
+
+The [exact source diagnostic](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/rounding_sensitivity.py)
+reconciles eligible cell and window identities with the retained dispositions,
+then reads each assessed ET/ST/OL SE as its native decimal token. Its
+[compiled Lean envelope check](../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py)
+checks the represented lengths and hypothetical epsilon decisions. Lean proves
+the finite arithmetic envelope; the centered-error argument above is a
+mathematical derivation, not a Lean proof of the L² triangle inequality.
+Failing a necessary inequality excludes the stated common-model premises for
+those exact lengths; passing it does not recover the source covariance or
+establish ecological validity.
 
 A separate sensitivity asks how that necessary condition changes under a
 predeclared hypothetical uniform ±epsilon on each recorded standard error,
@@ -634,6 +695,21 @@ including explicit empty-policy rows. [All derived means, ranges, identities,
 coverage and denominators](trajectories.csv) are retained. Installed editable
 version labels predate the study; exact committed module bytes identify the run.
 
+For the selected dataset, the current aggregator refuses two grid IDs with the
+same represented one-degree center in one window, while retaining the same cell
+across different windows. This is an exact center check, not cross-edition or
+fuzzy geometry matching. For directly aggregated metrics it also preserves a
+constant represented cell value exactly instead of re-rounding it through
+weighted multiplication and division; cereal share remains a ratio computed
+from aggregated components. A source-selected
+comparison with the retained trajectory finds 125 changed singleton mean
+fields among 2,250 rows, each now equal to its saved minimum and maximum; the
+largest absolute change is `2e-14` percentage points. All other trajectory
+fields match. This is a rounding correction, not a new vegetation result.
+The linked trajectory and independent check remain the historical artifacts
+of their recorded execution, not a claim that their bytes were regenerated
+or that the earlier independent check verified the new producer.
+
 An [independent original-archive check](independent-check.json) parses the native
 ZIP CSVs and quality-workbook XML, uses separately stated taxonomy, Decimal
 sums and sine-boundary cell areas, and verifies all 650 native rows and all
@@ -711,6 +787,24 @@ They are moment bounds, not a confidence interval, an independence assumption,
 an ecological joint law, or a correction to the published univariate SEs.
 The reviewer evidence packet provides the source-keyed verifier and retains
 the data attribution.
+
+The bound follows from a centered-vector model. For finite-second-moment
+variables `Xᵢ` and fixed contrast coefficients `cᵢ`, let
+`Yᵢ = cᵢ(Xᵢ − E[Xᵢ])` and `ℓᵢ = |cᵢ| SD(Xᵢ) = ||Yᵢ||₂`. The contrast SD
+is `||ΣYᵢ||₂`. The triangle inequality gives `||ΣYᵢ||₂ ≤ Σℓᵢ`.
+For each `j`, the reverse triangle inequality gives
+`||ΣYᵢ||₂ ≥ ℓⱼ − Σᵢ≠ⱼℓᵢ`; combining these and nonnegativity yields
+`max(0, 2 maxᵢ ℓᵢ − Σℓᵢ)`. A positive-semidefinite covariance admits a
+Gram-vector representation, so the same necessary inequalities apply to
+that model. The argument does not assert that every endpoint is attainable
+under a particular finite sample dimension or other unstated constraints.
+
+An [independent source-keyed check](../../../packages/bijux-pollenomics-dev/tests/reader_reports/test_landclim_contrast_vectors.py)
+reconstructs the sixteen signed area coefficients from the retained eight
+matched grid identities and exact weight tokens, verifies the reported outward
+six-decimal endpoints, and exercises aligned and cancelling centered vectors.
+This validates the conditional calculation, not the individual source SEs or
+an empirical covariance matrix.
 
 For the same eight source-matched cells, an unweighted median of the individual
 younger-minus-older cell changes gives a different summary from the whole-cell
@@ -834,6 +928,27 @@ These two descriptive fractions use the same fixed recent cohort, restricted to 
 The calculation accumulates ratios over the represented inputs exactly before
 rounding the percentages to binary64. It refuses a positive result or total area
 that cannot be represented. This does not bound source or geometric-area error.
+
+For each included cell let `a > 0` be its full-cell area, `o > 0` its
+modeled OL, and `c` its modeled AL. Set `r = c/o`, `A = Σa` and
+`O = Σ(a × o)`. The first fraction before multiplication by 100 is
+`Σ(a × c)/O = Σ((a × o)/O × r)`: the individual ratios are weighted
+by area **and** modeled open land. The second uses weights `a/A`. Both
+weight sets are positive and sum to one. With the admission premise
+`0 ≤ c ≤ o`, both fractions therefore lie between zero and one; those
+bounds do not establish that the source model is accurate.
+
+The difference has the exact identity
+`first − second = Covₐ(o, r) / Eₐ(o)`, where both the covariance and the
+expectation use normalized area weights. This follows by expanding
+`Covₐ(o, r) = Eₐ(o × r) − Eₐ(o)Eₐ(r)` and using `o × r = c`.
+For the eight retained 55–58°N cells, the covariance is positive in
+100–350 BP and negative in 0–100 BP, consistent with the ordering in
+the table. These are associations among modeled values on the fixed cohort,
+not causal or agricultural productivity claims. Relative change expressed as
+a percent is distinct from the difference in percentage points between rows.
+The [exact-rational source check](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cereal_share_identity.py)
+uses the represented inputs and does not bound source or geometric-area error.
 
 The values derive from the published Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075) deposit, CC BY 4.0, after reconciling the source grid, estimates and quality with the retained study inputs. This license does not establish rights to underlying pollen records. These are modeled values, not measured vegetation, land conversions, or an independent validation.
 
@@ -961,6 +1076,31 @@ area inputs using exact rational arithmetic and outward-rounded endpoints.
 This does not bound error in the source covers or the preceding geometric
 area calculation.
 
+For cell `i`, let `wᵢ > 0` be its fixed full-cell area, `Tᵢ₀,Tᵢ₁` the
+modeled tree-associated cover excluding Betula, and `Bᵢ₀,Bᵢ₁ ≥ 0` the
+modeled Betula covers. For fractions in `[0,1]`, the modeled change is
+`Σwᵢ[(Tᵢ₁ − Tᵢ₀) + fᵢ₁Bᵢ₁ − fᵢ₀Bᵢ₀] / Σwᵢ`. This expression is affine
+in each fraction, so its extrema on either closed box occur at vertices. In
+the shared scenario `fᵢ₀ = fᵢ₁`; in the independent scenario they may differ.
+Every shared assignment is also an independent assignment, so the shared
+interval is contained in the independent interval for the same represented
+inputs and cohort. This argument concerns the conditional modeled scenario,
+not whether either classification reflects the true vegetation.
+
+For 61–64°N, every shared-fraction assignment yields a positive modeled
+change within the stated bounds. The independent-fraction interval crosses
+zero, so that scenario alone does not determine the sign. An
+[exact represented-input witness](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_forest_scenario_vertices.py)
+checks the 16 shared and 256 independent vertices of the four retained cells
+against the consumer's outward-rounded bounds; it does not bound source or
+area error or establish biological classification.
+
+The table displays endpoints rounded to the nearest 0.001 percentage point;
+these displayed values are summaries, not guaranteed outward enclosures. For
+the shared 61–64°N scenario, an outward three-decimal enclosure is +2.848 to
++5.570 percentage points. The positive-sign conclusion uses the unrounded
+represented-input bounds, not the nearest-rounded table endpoints.
+
 | Latitude | Grid IDs | Shared fraction, pp | Independently varying fractions, pp |
 | --- | --- | --- | --- |
 | 61–64°N | 1082, 1128, 1178, 1180 | +2.849 to +5.569 | −10.258 to +18.676 |
@@ -986,6 +1126,17 @@ When I is empty, both available means are retained and all three terms are
 unavailable; an empty date also leaves the difference unavailable. The
 nonlinear cereal-to-non-tree ratio is excluded because it is not an additive
 area-weighted cell mean.
+
+The [source-bound exact witness](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py)
+reconstructs each older, younger and pairwise-intersection population for all
+24 transitions and five bands. For every additive metric it forms the four
+means as rational numbers from the represented binary64 cell covers and areas,
+and checks the three-term identity before comparing each rounded result with
+the maintained calculation. It checks grid identities and normalized weights,
+including altered identity and weight controls, and preserves missing results
+when an input population or intersection is empty. This verifies the identity
+for the supplied represented areas; it does not enclose trigonometric or
+spherical-geometry error and does not establish measured land areas.
 
 For example, 58–61°N from 100–350 to 0–100 BP has six older, five matched and
 five younger cells; its source OL terms are −1.4737, −2.2774 and 0.0000 pp,
