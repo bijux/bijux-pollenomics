@@ -56,6 +56,16 @@ AUDITS = (
         "shared-ppe-direction-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRelabelCheckAudit.lean",
+        "Pollenomics.TwoTaxonRelabel.minimumCheck_sound",
+        "two-taxon-relabel-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRelabelSequenceAudit.lean",
+        "Pollenomics.TwoTaxonRelabel.no_shorter_sequence",
+        "two-taxon-relabel-sequence-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PairingAudit.lean",
         "Pollenomics.pairingCheck_sound",
         "pairing-axioms.txt",

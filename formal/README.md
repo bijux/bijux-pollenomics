@@ -1,5 +1,15 @@
 # Formal proof workspace
 
+The two-taxon relabel library checks finite integer panel counts and net
+within-panel transfers. Its soundness theorem checks a strict original
+cross-product direction, feasible net counts, an exact net-distance witness,
+and all cheaper feasible net displacements. A separate theorem bounds the net
+distance of any sequence of single-grain edits by its length, so a shorter
+sequence ending in feasible counts preserves the strict direction. Ties count
+as a changed direction. This library does not establish that the witness can
+be allocated to individual source owners, authenticate count or taxon inputs,
+or establish an ecological interpretation. No production consumer invokes it.
+
 The Lean library groups proofs by their mathematical ownership:
 
 - `Pollenomics/Data`: decoded input pairing and count relations.
