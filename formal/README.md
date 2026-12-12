@@ -103,6 +103,35 @@ particular, the natural-number sum is not a guarantee about NumPy floating-point
 summation or LOVE's numerical results. Production LOVE does not run this shadow
 checker or acquire a verified status from it.
 
+## Finite REVEALS panels
+
+The finite-panel checker validates a nonempty ordered taxon axis, unique
+identities, nonnegative integer counts, positive exact PPE and deposition
+factors, and a positive shared weight total. Each exact weight and share must
+satisfy its cross-multiplied response and closure equation. The checker admits
+at most 64 taxa, 4,096-bit integer fields, and 262,144 input bytes; exceeding a
+limit returns `resource_limit`, separately from a mathematically rejected
+request. These are checker limits, not scientific exclusions.
+
+The Lean development proves general member bounds, uniqueness of rational
+shares by cross multiplication, permutation preservation of a positive panel,
+and common-scale identities. A separate finite-sum theorem shows that if each
+forward contribution is a common positive multiple of its input count, closing
+the forward contributions recovers the input proportions. The executable
+checks supplied exact values; the source capture, binary64 conversion, ordered
+taxon names and chosen response factors remain the bridge's responsibility.
+No binary64 error bound or physical kernel validation follows.
+
+The consumer bridge checks represented counts and factors against the actual
+unrounded REVEALS consumer for the retained two-taxon Abborrtjärnen training
+folds, with the separate singleton refusal preserved, and the three-taxon
+Bökesjön host product under its retained source panel. It also checks a single
+31-taxon author-example owner when the pinned private capsule is selected;
+the capsule is read in place and not redistributed. These are exposed numerical
+examples, not independent vegetation validation or authentication of historical
+production. The generalized multiplicative-response L1 inequality and
+exhaustive source-to-axis mismatch testing remain outside this checker delivery.
+
 ## Directional cancellation
 
 `directionalCancellationCheck_sound` proves the signed, triangle and
