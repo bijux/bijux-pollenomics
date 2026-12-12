@@ -36,6 +36,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/PanelCompletionAudit.lean",
+        "Pollenomics.selectedShare_decreases_with_omitted_weight",
+        "panel-completion-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/SharedPPEDirectionAudit.lean",
         "Pollenomics.sharedPPEDirection",
         "shared-ppe-direction-axioms.txt",
@@ -229,6 +234,7 @@ CONSUMER_ARGS = (
     "-p",
     "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",

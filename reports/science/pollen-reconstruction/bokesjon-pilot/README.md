@@ -76,6 +76,24 @@ not replace the 2700–3200 cal BP pilot: those three native samples contain
 2,553 reported pollen grains, and a complete forest/open/cereal profile
 remains unadmitted.
 
+For an explicitly hypothetical completion, keep this selected panel's
+represented counts, PPE and deposition factors fixed and add one disjoint
+category with 100 hypothetical pollen counts and PPE 1. Giving that category
+positive deposition factors 1 and 10 yields selected shares of approximately
+75.05% and 96.78% of the respective four-category modeled totals. The relative
+composition within the selected three-taxon panel remains the same. The
+[source-bound consumer check](../../../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py)
+uses exact represented-input fractions and runs the actual unrounded REVEALS
+consumer for both cases. The [Lean theorem](../../../../formal/Pollenomics/Methods/REVEALS/PanelCompletion.lean)
+checks the general cross-product ordering when a positive selected weight is
+held fixed and positive omitted weight increases; it does not prove binary64
+refinement or the source assumptions. The hypothetical omitted category,
+count and responses are not identified with the 695 reported outside-panel
+counts, a native disjoint class, or measured vegetation. They illustrate
+nonidentifiability under a complete disjoint model, not a reconstructed
+whole landscape. The existing Tibetanus sensitivity account separately states
+that its denominator is the mapped panel rather than vegetation area.
+
 The separate [Bussjösjön point-age case](../bussjosjon-point-reveals/README.md)
 uses its own chronology, two-taxon panel and source denominators.
 
