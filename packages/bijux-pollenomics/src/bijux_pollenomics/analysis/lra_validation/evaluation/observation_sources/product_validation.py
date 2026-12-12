@@ -63,6 +63,12 @@ _METADATA_KEYS = frozenset(
 _READ_KEYS = frozenset({"source_kind", "path", "source_sha256", "bytes"})
 
 
+def _validate_native_ownership(units: list[Any]) -> None:
+    keys = {(unit.source_sample_id, unit.source_row_id) for unit in units}
+    if len(keys) != len(units):
+        refuse("Observation native source row is assigned more than once")
+
+
 def _validate_metadata(
     metadata: object,
     *,
@@ -132,6 +138,7 @@ def validate_product(
     except (json.JSONDecodeError, TypeError) as exc:
         refuse(f"Malformed observation source product: {exc}")
     typed = [cast(Any, unit) for unit in units]
+    _validate_native_ownership(typed)
     if (
         not isinstance(loaded, dict)
         or canonical_json(loaded) != canonical
