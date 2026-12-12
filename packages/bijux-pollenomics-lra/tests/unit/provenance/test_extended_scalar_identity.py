@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import platform
+import sys
 from typing import Any
 
 import numpy as np
@@ -71,6 +74,30 @@ def test_neighbouring_extended_values_have_distinct_lossless_identities() -> Non
     assert first != second and float(first) == float(second)
     assert np.longdouble(json.loads(canonical_json(first))["value"]) == first
     assert np.longdouble(json.loads(canonical_json(second))["value"]) == second
+    assert sha256_object(first) != sha256_object(second)
+    assert sha256_object(np.array([first])) != sha256_object(np.array([second]))
+
+
+def test_hosted_linux_wide_longdouble_identity(capsys: pytest.CaptureFixture[str]) -> None:
+    """Require the hosted consumer gate to exercise genuinely wider values."""
+    if os.environ.get("BIJUX_LRA_REQUIRE_HOSTED_WIDE") != "1":
+        return
+    with capsys.disabled():
+        print(
+            f"extended identity platform={sys.platform} machine={platform.machine()} "
+            f"python={platform.python_version()} numpy={np.__version__} "
+            f"longdouble_nmant={np.finfo(np.longdouble).nmant} "
+            f"float64_nmant={np.finfo(np.float64).nmant}",
+            flush=True,
+        )
+    assert sys.platform == "linux" and platform.machine() == "x86_64"
+    assert np.finfo(np.longdouble).nmant > np.finfo(np.float64).nmant
+    first = np.longdouble(1)
+    second = np.nextafter(first, np.longdouble(2), dtype=np.longdouble)
+    assert first != second and float(first) == float(second)
+    assert isinstance(first.item(), np.generic)
+    for value in (first, second):
+        assert np.longdouble(json.loads(canonical_json(value))["value"]) == value
     assert sha256_object(first) != sha256_object(second)
     assert sha256_object(np.array([first])) != sha256_object(np.array([second]))
 

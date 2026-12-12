@@ -375,6 +375,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
+    "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_site_draws.py",
@@ -792,6 +793,13 @@ CHECKERS = (
 
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
+REQUIRED_CONSUMER_TESTS = (
+    *REQUIRED_CHECKER_TESTS,
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.provenance.test_extended_scalar_identity",
+        "test_hosted_linux_wide_longdouble_identity",
+    ),
+)
 
 
 def validate_checker_ownership(
@@ -1329,6 +1337,9 @@ def run_consumers(build: Path) -> None:
         key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")
     }
     env["BIJUX_BOKESJON_REPOSITORY"] = str(ROOT)
+    env["BIJUX_LRA_REQUIRE_HOSTED_WIDE"] = (
+        "1" if os.environ.get("GITHUB_ACTIONS") == "true" else "0"
+    )
     env["PYTHONPATH"] = str(ROOT / "packages/bijux-pollenomics-dev/src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     for key, binary in CHECKER_ENV.items():
@@ -1409,7 +1420,7 @@ def run_consumers(build: Path) -> None:
         env=env,
         check=True,
     )
-    validate_checker_results(report, REQUIRED_CHECKER_TESTS)
+    validate_checker_results(report, REQUIRED_CONSUMER_TESTS)
     validate_audit_receipt(ROOT / "formal", build)
 
 
