@@ -243,3 +243,52 @@ def test_result_is_factory_only_and_rehashed_parent_result_refuses(
             manifest_sha256(payload),
             observed_product=product,
         )
+
+
+def test_release_result_retains_unavailable_source_for_failed_prediction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product = _scorable_joined(
+        tmp_path,
+        monkeypatch,
+        failed_model_ids=frozenset({LOCAL_METHOD, FITTED_METHOD, TRAINING_MEAN_METHOD}),
+    )
+    result = evaluate_observed_six_cell_product(product)
+    payload = json.loads(result.canonical_result_json)
+    statuses = {
+        (protocol["protocol_id"], tuple(row["key"])): row
+        for protocol in payload["protocol_results"]
+        for row in json.loads(protocol["canonical_result_json"])["row_statuses"]
+    }
+    unavailable = [
+        value
+        for value in product.attachments
+        if value.row.status == "prediction_failed"
+        and value.observation_status in {"missing", "refused"}
+    ]
+    assert {item.observation_status for item in unavailable} == {"missing", "refused"}
+    for protocol in payload["protocol_results"]:
+        for cell in json.loads(protocol["canonical_result_json"])["cells"]:
+            assert (
+                cell["failed_prediction_groups"] == cell["requested_independent_groups"]
+            )
+            assert (
+                cell["excluded_or_unpaired_groups"]
+                == cell["requested_independent_groups"]
+            )
+    for item in unavailable:
+        row = item.row
+        key = (
+            item.protocol_id,
+            (row.fold_id, row.record_id, row.experiment, row.target, row.model_id),
+        )
+        result_row = statuses[key]
+        assert result_row["status"] == "prediction_failed"
+        assert result_row["observation_source_status"] == item.observation_status
+        assert result_row["observation_source_reason"] == item.observation_reason
+    reopened = reopen_observed_six_cell_evaluation_result(
+        result.canonical_result_json,
+        result.result_sha256,
+        observed_product=product,
+    )
+    assert reopened.canonical_result_json == result.canonical_result_json

@@ -68,6 +68,12 @@ def _retain_source_terminals(
         if attachment.row.status == "prediction_failed":
             if by_key[_key(attachment)].get("status") != "prediction_failed":
                 refuse("Prediction failure lost precedence over source status")
+            by_key[_key(attachment)]["observation_source_status"] = (
+                attachment.observation_status
+            )
+            by_key[_key(attachment)]["observation_source_reason"] = (
+                attachment.observation_reason
+            )
             continue
         if by_key[_key(attachment)].get("status") != "missing_observation":
             refuse("Unavailable source differs from generic missing-observation status")
