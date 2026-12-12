@@ -135,3 +135,23 @@ def test_density_bounds_depend_on_response_axis_and_include_degenerate_family() 
     limit, bounds = density_cover_bounds(pollen, (F(1), F(2)), pollen, F(100))
     assert limit is None
     assert bounds == ((F(2, 3), F(2, 3)), (F(1, 3), F(1, 3)))
+
+
+def test_zero_component_forces_zero_density_in_forward_model() -> None:
+    from bijux_pollenomics_dev.essd_reproduction.relative_density import (
+        density_cover_bounds,
+    )
+
+    pollen = (F(0), F(1))
+    response = (F(1), F(2))
+    regional = (F(1), F(0))
+    limit, bounds = density_cover_bounds(pollen, response, regional, F(0))
+    assert limit == 0
+    assert bounds == ((F(0), F(0)), (F(1), F(1)))
+    cover = compatible_cover(pollen, response, regional, F(0))
+    result = forward_deposition(
+        [float(x) for x in cover], [0.0, 0.0], [[1.0, 2.0]], [1.0], [1.0, 1.0]
+    )
+    np.testing.assert_array_equal(result.pollen_fraction, [0.0, 1.0])
+    with pytest.raises(ValueError, match="infeasible"):
+        density_cover_bounds(pollen, response, regional, F(1, 10**12))
