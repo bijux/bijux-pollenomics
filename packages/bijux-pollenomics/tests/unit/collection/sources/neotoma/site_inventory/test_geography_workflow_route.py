@@ -26,6 +26,12 @@ def test_native_identity_workflow_selects_site_merge_consumers() -> None:
     assert (
         "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/**" in paths
     )
+    for route in (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/**",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/geojson.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/text.py",
+    ):
+        assert route in paths
     steps = workflow["jobs"]["native-identity"]["steps"]
     commands = [step["run"] for step in steps if "run" in step]
     pytest_lines = [
