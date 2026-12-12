@@ -10,6 +10,7 @@ import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.publication import _array
+from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -104,6 +105,7 @@ class RegionalCoverDrawSource:
         regional_parameter_sha256: str | None = None,
     ) -> RegionalCoverDrawSource:
         """Build from host-authenticated file bytes using the engine's identity."""
+        _reject_masked_values(values, "Regional draws")
         original = np.asarray(values)
         if original.dtype.kind not in "iuf":
             raise ValidationError("Verified regional draws must be numeric")
@@ -178,6 +180,7 @@ class RegionalCoverDrawSource:
             raise ValidationError(
                 "Regional parameter identity requires a SHA-256 digest"
             )
+        _reject_masked_values(self.values, "Regional draws")
         original = np.asarray(self.values)
         if original.dtype.kind not in "iuf" or original.ndim != 2:
             raise ValidationError("Regional draws must be a numeric [draw,taxon] array")
