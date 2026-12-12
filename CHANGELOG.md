@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1276](https://github.com/bijux/bijux-pollenomics/pull/1276) — homogeneous forward deposition witness
+
+Check exact scaled local and regional deposition against retained fixed-candidate consumer calls. The checker uses trusted fixtures and does not authenticate source axes, floating-point refinement or physical kernels.
+
 ### [#1275](https://github.com/bijux/bijux-pollenomics/pull/1275) — finite LOVE covariance gram matrices
 
 Check exact finite-population covariance symmetry, integer-weight positive semidefiniteness and conditional closure against synthetic LOVE consumer panels. The real-weight extension remains a mathematical argument and the rounded output matrix is not certified.

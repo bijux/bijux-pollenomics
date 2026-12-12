@@ -84,6 +84,11 @@ AUDITS = (
         "love-regional-correction-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/LoveForwardMassAudit.lean",
+        "Pollenomics.forwardMassCheck_closure",
+        "love-forward-mass-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/LOVE/LoveRingGateAudit.lean",
         "Pollenomics.loveRingGateCheck_sound",
         "love-ring-gate-axioms.txt",
@@ -326,6 +331,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_handoff_integrity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_handoff_digests.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_underflow.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_forward_mass.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_candidate_overflow.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_multinomial_support.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py",
@@ -520,6 +526,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_love_regional_correction",
                 "test_retained_love_regional_corrections",
+            ),
+        ),
+    ),
+    Checker(
+        "love-forward-mass-checker",
+        "Pollenomics.Commands.Methods.LOVE.ForwardMass",
+        "BIJUX_LRA_FORWARD_MASS_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_forward_mass",
+                "test_c0024_forward_mass_and_axis_binding",
             ),
         ),
     ),
