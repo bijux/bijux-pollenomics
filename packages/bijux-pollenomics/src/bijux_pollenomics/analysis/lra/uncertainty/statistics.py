@@ -19,6 +19,14 @@ class SourceSupportLoss(ValueError):
     """A nonzero reported value is lost during numeric conversion."""
 
 
+class NonfiniteChildCover(ValueError):
+    """A child reported a nonfinite cover value."""
+
+
+class ChildStructureError(ValueError):
+    """A child table does not represent the requested ordered ring geometry."""
+
+
 def finite_source_value(text: str, *, percent: bool = False) -> float:
     """Refuse source tokens whose nonzero support is lost during conversion."""
     if len(text) > 256:
@@ -29,7 +37,7 @@ def finite_source_value(text: str, *, percent: bool = False) -> float:
     except (InvalidOperation, OverflowError) as exc:
         raise ValueError("Invalid source numeric support") from exc
     if not source.is_finite() or not isfinite(value):
-        raise ValueError("Nonfinite source numeric support")
+        raise NonfiniteChildCover("Nonfinite source numeric support")
     if source and value == 0:
         raise SourceSupportLoss("Nonzero source support is not representable")
     result = value / 100 if percent else value
