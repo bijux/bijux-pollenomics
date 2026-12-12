@@ -396,6 +396,35 @@ credible intervals or evidence of general method superiority.
 | Nearest site | 0.095547 | 0.102889 | −0.007342 | [−0.009359, −0.005318] |
 | Inverse squared distance | 0.081528 | 0.087655 | −0.006128 | [−0.007994, −0.004343] |
 
+A separate [post-freeze paired accounting check](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/paired_gain_audit.py)
+reopens the SHA-bound prediction, input, draw and summary products for this
+historical signed profile and the distinct conditioned all-window profile.
+It uses the saved positional replicate axis and corresponding target identities;
+this relies on the earlier qualified producer and freeze semantics, not on a
+hash alone or a shared seed. For each method it averages MAE
+equally over that profile's fixed target cases within each jointly defined
+replicate. A **win** means physical MAE is strictly lower than direct MAE;
+equal binary64 scores are ties and undefined joint replicates remain missing.
+The check also reproduces the saved paired-score quantiles using the declared
+linear convention.
+
+| Profile and support | Wins / losses / ties | Missing of 1,024 attempted | Possible attempted win fraction |
+| --- | ---: | ---: | ---: |
+| Historical signed, three targets; each method | 525 / 0 / 0 | 499 | [525/1,024, 1] |
+| Conditioned, 18 target-windows; each method | 1,024 / 0 / 0 | 0 | [1, 1] |
+
+The bounds assign none or all missing outcomes to wins; they do not impute
+those outcomes. These are separate finite, prior-exposed working-law populations,
+not probabilities of field superiority or independent places. An aggregate
+replicate win does not mean every target or window wins: the individual
+negative cases described above remain. The saved object identities and
+admission rules condition this check; no new data, simulation, rights or
+vegetation validation are implied.
+The [source-selected test](../../../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py)
+can rerun against an existing content-addressed object store selected with
+`BIJUX_POLLENOMICS_OBJECT_STORE`; it reads hash-pinned members without copying
+them. Without that store, only the synthetic accounting and refusal controls run.
+
 The maintained producer ran once at
 `d8886b48eb550282aa339c8a46d965bb12cac579`:
 
