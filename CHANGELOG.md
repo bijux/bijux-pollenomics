@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1278](https://github.com/bijux/bijux-pollenomics/pull/1278) — nested REVEALS draw taxon identity
+
+Validate per-sample labelled draw matrices before stacking, and refuse ambiguous mixed or nested labelled inputs. Positional draws remain supported; snapshot ownership still refuses nested DataFrames.
+
 ### [#1277](https://github.com/bijux/bijux-pollenomics/pull/1277) — regional draw mask admission
 
 Reject unresolved masks before regional cover draws are converted or hashed, while preserving all-false mask inputs. This guards missing-value identity; it does not establish an error in a retained reconstruction.
