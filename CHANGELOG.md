@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1257](https://github.com/bijux/bijux-pollenomics/pull/1257) — finite REVEALS panel normalization
+
+Check exact finite-panel weights, shares and conditional forward correspondence against retained REVEALS consumers. The common-denominator and source-bound assumptions remain explicit; the checker does not validate physical kernels or historical production.
+
 ### [#1256](https://github.com/bijux/bijux-pollenomics/pull/1256) — analytical LOVE cancellation signs
 
 Enclose represented-input component signs and use exact rational recomputation at uncertain cancellation boundaries. This numerical result assumes the documented binary64 arithmetic and does not establish physical feasibility.

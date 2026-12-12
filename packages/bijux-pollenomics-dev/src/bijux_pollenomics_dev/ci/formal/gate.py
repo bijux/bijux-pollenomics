@@ -194,6 +194,46 @@ AUDITS = (
         "weighted-normalization-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/FinitePanelNormalizationAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panelCheck_sound",
+        "finite-panel-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelClosureAudit.lean",
+        "Pollenomics.FinitePanelNormalization.common_denominator_closure",
+        "finite-panel-closure-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelScalingAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panelCheck_scaled",
+        "finite-panel-scaling-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelPermutationAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panelCheck_permuted",
+        "finite-panel-permutation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelForwardAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panel_inverse_forward",
+        "finite-panel-forward-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelCountPositiveAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panel_count_total_positive",
+        "finite-panel-count-positive-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelForwardPositiveAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panel_forward_total_positive",
+        "finite-panel-forward-positive-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelUniquenessAudit.lean",
+        "Pollenomics.FinitePanelNormalization.share_unique",
+        "finite-panel-uniqueness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/OwnerResamplingAudit.lean",
         "Pollenomics.resamplingCheck_sound",
         "owner-resampling-axioms.txt",
@@ -278,6 +318,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_normalization_evidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_finite_panel_normalization.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
@@ -463,6 +504,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
                 "test_exact_normalization_shadows_real_reveals",
+            ),
+        ),
+    ),
+    Checker(
+        "finite-panel-normalization-checker",
+        "Pollenomics.Commands.Methods.REVEALS.FinitePanelNormalization",
+        "BIJUX_LRA_FINITE_PANEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_finite_panel_normalization",
+                "test_retained_abborrtjarnen_two_taxon_inverse_forward",
             ),
         ),
     ),
