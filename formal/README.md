@@ -537,3 +537,17 @@ The checker accepts any unique positive owner IDs; the pinned Python reader and
 source test bind them to the four selected KRAG owners. These
 are conditional set-count claims: the check does not establish biological grain
 identity, shared counting universes, disjoint ownership or a pollen denominator.
+
+### Author-cell disposition ledger
+
+`disposition-checker` shadows a finite source roster with a priority-ordered
+missing, outside-window, excluded, unmapped, unparameterized and retained
+classification. Its conservation theorem sums exact nonnegative integer counts;
+missing values carry no assumed count and remain distinct from observed zero.
+The author-preparation replay binds records to source-cell identities in the
+host and supplies batches of at most 200 records to the checker. The executable
+does not itself impose an input-size or integer-size limit. The checker verifies the
+supplied ordered numeric identities, amounts, categories and bucket masses; it
+does not authenticate source files, mappings, identity encoding or the actual
+production consumer. The replay verifies its pinned source assets separately.
+This does not establish a missing-count bound or certify other source cohorts.
