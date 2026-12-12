@@ -9,7 +9,7 @@ reader needs:
 | Implementers | [Developer](developer.tex) | [Developer PDF](developer.pdf) |
 | Researchers | [Scientific evidence](scientific-evidence.tex) | [Scientific evidence PDF](scientific-evidence.pdf) |
 
-The current PDFs were compiled from Git revision `b5fbbf5ffd3e832674489ad28e7b6a860eafd298`
+The current PDFs were compiled from Git revision `2060acdb46604d34f1e43b2bf24e70693c14f85e`
 on 12 December 2026: 14 big-picture, 13 developer and 43 scientific pages.
 All three compiler commands completed successfully from the five committed
 inputs using the existing native PGFPlots path.
