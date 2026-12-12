@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1294](https://github.com/bijux/bijux-pollenomics/pull/1294) — LandClim I source token admission
+
+- Validate declared mean and uncertainty fields before pairing, retaining approved missing values and rejecting malformed or unrepresentable source tokens with their locations.
+- Address [#1267](https://github.com/bijux/bijux-pollenomics/issues/1267). The controlled cases do not establish an error in a retained scientific result.
+
 ### [#1293](https://github.com/bijux/bijux-pollenomics/pull/1293) — modeled playback country counts
 
 - Reconcile playback totals and no-data counts with the selected countries across rendered and captured frames, preserving measured zeroes.

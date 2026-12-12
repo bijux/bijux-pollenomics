@@ -334,3 +334,17 @@ def test_lineage_refuses_mismatched_cell_row_reference(tmp_path: Path) -> None:
             country_boundaries=BOUNDARIES,
             lineage=[],
         )
+
+
+def test_changed_numeric_validator_owner_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "landclim_i_source.py"
+    path.write_text("changed", encoding="utf-8")
+    monkeypatch.setattr(landclim_i_lineage.landclim_i_source, "__file__", str(path))
+    with pytest.raises(
+        ValueError, match=r"owner identity differs: landclim_i_source.py"
+    ):
+        landclim_i_lineage.inspect_cell(
+            ROOT, physical_cell=PHYSICAL, source_grid_id="1434", window="0-100 BP"
+        )

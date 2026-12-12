@@ -1,6 +1,6 @@
 """Inspect source-owned LandClim I value locators without writing products.
 
-Hashes identify the checked workbooks and two owner files. They do not bind
+Hashes identify the checked workbooks, parser owners, and numeric validator. They do not bind
 loaded code, other dependencies, or concurrent changes between file reads.
 The existing Nordic boundary classifier is used for selection; its assignment
 is not an authoritative statement about a source cell's country.
@@ -22,15 +22,16 @@ from bijux_pollenomics.collection.sources.boundaries.store import (
 )
 from bijux_pollenomics.config import NORDIC_BBOX
 
-from .. import landclim_i, landclim_i_cells
+from .. import landclim_i, landclim_i_cells, landclim_i_source
 
 WORKBOOK_PINS = {
     "landclim_i_land_cover_types.xlsx": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
     "landclim_i_plant_functional_types.xlsx": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
 }
 _OWNER_PINS = {
-    "landclim_i.py": "bfc9c143be4a6d100f1ed6652ba86ecf8c32bf47c552f2b9ecc545d90e455836",
-    "landclim_i_cells.py": "2b953af7ffd309fbf44cebc0cd46cb151cf01568f50c243647ec15af1303c68f",
+    "landclim_i_source.py": "eb748b6bb2a310b0480e494fb23470d5e68b08f7d5cb6b6bf9745f24d036f2bf",
+    "landclim_i.py": "fe9f5e9bd6f9d7c3e606ab030d331ad07282be1b2ff3b7edb2f29a5c65bb6d51",
+    "landclim_i_cells.py": "04086c8ece92cb83ecc80d254842c7571fb247ef710e7ac22e6bbaabfe52289e",
 }
 
 
@@ -56,7 +57,7 @@ def inspect_cell(
     for name, expected in WORKBOOK_PINS.items():
         if _digest(raw / name) != expected:
             raise ValueError(f"LandClim I workbook identity differs: {name}")
-    for module in (landclim_i, landclim_i_cells):
+    for module in (landclim_i, landclim_i_cells, landclim_i_source):
         if module.__file__ is None:
             raise ValueError("LandClim I owner file is unavailable")
         path = Path(module.__file__)
