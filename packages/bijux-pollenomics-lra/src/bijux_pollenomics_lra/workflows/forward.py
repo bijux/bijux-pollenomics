@@ -12,6 +12,8 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.results import PreparedForwardInputs
 from bijux_pollenomics_lra.models.validation import (
     _reject_masked_values,
+    _reject_nested_taxon_labels,
+    _validate_draw_taxa,
     frame,
     normalise_parameters,
 )
@@ -120,6 +122,8 @@ def prepare_forward_inputs(
     _numeric(parameters[required[1:]].to_numpy(), "params")
     parameters = normalise_parameters(parameters[required], taxa)
     geometry, fractions = _geometry(rings, config)
+    _validate_draw_taxa(regional_cover, list(taxa), "regional_cover")
+    _reject_nested_taxon_labels(regional_cover, "regional_cover", allow_top_level=True)
     cover = _numeric(regional_cover, "regional_cover")
     tolerance = (
         len(taxa) * 0.000005 + 1e-12

@@ -16,6 +16,7 @@ from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     _float_array,
     _refuse_lost_pollen_support,
+    _reject_nested_taxon_labels,
     _validate_draw_taxa,
     fall_speed_bounds,
     frame,
@@ -212,6 +213,7 @@ def _regional_cover_draws(
     if draws is None:
         return None
     _validate_draw_taxa(draws, taxa, "regional_cover_draws")
+    _reject_nested_taxon_labels(draws, "regional_cover_draws", allow_top_level=True)
     values = _float_array(draws, "regional_cover_draws")
     _validate_regional_source_bounds(draws, values)
     if values.ndim == 1 and repeats == 1 and allow_vector:

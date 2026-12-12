@@ -259,6 +259,30 @@ def _validate_draw_taxa(value: object, taxa: list[str] | None, name: str) -> Non
         raise ValidationError(f"{name} taxon labels must match pollen taxa in order")
 
 
+def _reject_nested_taxon_labels(
+    value: object, name: str, *, allow_top_level: bool = False
+) -> None:
+    """Refuse labels hidden in containers before NumPy can discard them."""
+    if allow_top_level and isinstance(value, (pd.Series, pd.DataFrame)):
+        pending = list(value.to_numpy(dtype=object, copy=False).flat)
+    else:
+        pending = [value]
+    visited: set[int] = set()
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (pd.Series, pd.DataFrame)):
+            raise ValidationError(
+                f"{name} nested or unbound taxon labels are unsupported"
+            )
+        if id(item) in visited:
+            continue
+        visited.add(id(item))
+        if isinstance(item, np.ndarray) and item.dtype.kind == "O":
+            pending.extend(item.flat)
+        elif isinstance(item, (list, tuple)):
+            pending.extend(item)
+
+
 def vector(
     value: Any,
     name: str,

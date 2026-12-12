@@ -28,7 +28,9 @@ from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE as LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
 from bijux_pollenomics_lra.models.validation import (
+    _reject_nested_taxon_labels,
     _require_present_taxon_labels,
+    _validate_draw_taxa,
     frame,
     sample_counts,
 )
@@ -107,9 +109,10 @@ def run_love(
     correction arithmetic. This does not qualify physical deposition support.
     The default retains the source-compatible behavior.
 
-    Labelled regional-cover and optimized local-count draw tables must have
-    the same taxon columns, in order, as the pollen input. Unlabelled arrays
-    and sequences use that order positionally. Analytical local PPE and count
+    Labelled regional-cover, replay-candidate and optimized local-count tables
+    must have the same taxon columns, in order, as the pollen input. Nested
+    labelled values are refused. Unlabelled arrays and sequences use that
+    order positionally. Analytical local PPE and count
     draws require three-dimensional positional tensors. Snapshot ownership
     currently refuses labelled draw tables.
 
@@ -479,6 +482,13 @@ def run_love(
         raise ValidationError(
             "Candidate replay cannot select another optimizer backend"
         )
+    if replay_candidates is not None:
+        _validate_draw_taxa(replay_candidates, taxa, "replay_candidates")
+        _reject_nested_taxon_labels(
+            replay_candidates, "replay_candidates", allow_top_level=True
+        )
+        if isinstance(replay_candidates, (pd.DataFrame, pd.Series)):
+            replay_candidates = replay_candidates.to_numpy(copy=True)
     optimizer = (
         ReplayOptimizer(cast(np.ndarray, replay_candidates))
         if replay_candidates is not None

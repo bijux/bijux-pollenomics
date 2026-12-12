@@ -14,6 +14,7 @@ from scipy.optimize import Bounds, LinearConstraint, differential_evolution, min
 from bijux_pollenomics_lra.models.errors import NativeOptimizerWarning, ValidationError
 from bijux_pollenomics_lra.models.validation import (
     _float_array,
+    _reject_nested_taxon_labels,
     finite_number,
     integer,
     rng_from,
@@ -55,12 +56,14 @@ class ReplayOptimizer:
     """Select the best result from an explicit candidate matrix.
 
     This backend is the preferred mechanism for R parity checks involving
-    LOVEoptim.  The same candidate matrix is injected into both runtimes.
+    LOVEoptim. The same candidate matrix is injected into both runtimes. This
+    low-level solver has no taxon roster and therefore requires positional values.
     """
 
     candidates: np.ndarray
 
     def __post_init__(self) -> None:
+        _reject_nested_taxon_labels(self.candidates, "replay_candidates")
         candidates = _float_array(self.candidates, "replay_candidates").copy()
         if candidates.ndim != 2 or 0 in candidates.shape:
             raise ValidationError("Replay candidates must be a non-empty matrix")
