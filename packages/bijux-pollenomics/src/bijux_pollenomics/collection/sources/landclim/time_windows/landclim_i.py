@@ -14,6 +14,7 @@ from bijux_pollenomics.collection.intake.workbooks import (
 )
 
 from .landclim_i_cells import merge_cell_group, physical_cell_key, read_error_cells
+from .landclim_i_source import validate_landclim_i_sheet
 
 
 def _require_native_row_numbers(path: Path, sheet: str) -> None:
@@ -69,6 +70,9 @@ def _merge_landclim_i_time_windows(
         rows = read_xlsx_sheet_rows(path, sheet_name)
         if len(rows) < 3:
             continue
+        mean_fields = validate_landclim_i_sheet(
+            rows, source=path, sheet=sheet_name, uncertainty=False
+        )
         header_index = _landclim_i_header_index(rows)
         time_window = normalize_landclim_time_window_label(
             sheet_name.removesuffix(_LANDCLIM_I_MEAN_SUFFIX)
@@ -80,6 +84,18 @@ def _merge_landclim_i_time_windows(
         if lineage is not None:
             _require_native_row_numbers(path, sheet_name)
             _require_native_row_numbers(path, standard_error_sheet)
+        try:
+            error_rows = read_xlsx_sheet_rows(path, standard_error_sheet)
+        except KeyError:
+            error_rows = []
+        if len(error_rows) >= 3:
+            error_fields = validate_landclim_i_sheet(
+                error_rows, source=path, sheet=standard_error_sheet, uncertainty=True
+            )
+            if set(mean_fields) != set(error_fields):
+                raise ValueError(
+                    f"LandClim I declared fields differ between sheets {sheet_name} and {standard_error_sheet}"
+                )
         error_cells = read_error_cells(path, standard_error_sheet)
         standard_errors = {
             cell.physical_key: cell

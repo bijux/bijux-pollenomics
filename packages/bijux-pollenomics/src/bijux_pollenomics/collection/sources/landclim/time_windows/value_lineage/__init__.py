@@ -29,8 +29,8 @@ WORKBOOK_PINS = {
     "landclim_i_plant_functional_types.xlsx": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
 }
 _OWNER_PINS = {
-    "landclim_i.py": "bfc9c143be4a6d100f1ed6652ba86ecf8c32bf47c552f2b9ecc545d90e455836",
-    "landclim_i_cells.py": "2b953af7ffd309fbf44cebc0cd46cb151cf01568f50c243647ec15af1303c68f",
+    "landclim_i.py": "34a345a9227016c121034c08c762f1b3f818e9d73e4c155eeb5ebb5fc6eba8a1",
+    "landclim_i_cells.py": "04086c8ece92cb83ecc80d254842c7571fb247ef710e7ac22e6bbaabfe52289e",
 }
 
 

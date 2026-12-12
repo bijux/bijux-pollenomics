@@ -105,6 +105,9 @@ def read_error_cells(path: Path, sheet_name: str) -> dict[str, ErrorCell]:
         return {}
     if len(rows) < 3:
         return {}
+    from .landclim_i_source import validate_landclim_i_sheet
+
+    validate_landclim_i_sheet(rows, source=path, sheet=sheet_name, uncertainty=True)
     header_index = _landclim_i_header_index(rows)
     headers = rows[header_index]
     result: dict[str, ErrorCell] = {}
