@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+import csv
+import json
 
 import pytest
 
 from bijux_pollenomics.analysis.fieldwork.land_use.models import _Target
+from bijux_pollenomics.analysis.fieldwork.land_use.outputs import write_csv
 from bijux_pollenomics.analysis.fieldwork.land_use.synthesis import build_synthesis
 from bijux_pollenomics.reporting.modeled_context.metric_families import (
     PANGAEA_METRIC_KEYS,
@@ -90,6 +93,8 @@ def test_no_pollen_quality_retains_chronology_and_nulls_every_modeled_value() ->
         row[key] is None
         for key in (
             "forest_cover",
+            "source_tree_shrub_cover",
+            "tree_assigned_cover",
             "evergreen_tree_cover",
             "summergreen_tree_cover",
             "open_land_cover",
@@ -109,6 +114,8 @@ def test_available_quality_preserves_legitimate_zeroes(quality_class: str) -> No
     assert row["quality_class"] == quality_class
     assert row["landclim_value_posture"] == "available"
     assert row["forest_cover"] == 100.0
+    assert row["source_tree_shrub_cover"] == 100.0
+    assert row["tree_assigned_cover"] == 100.0
     assert row["open_land_cover"] == 0.0
     assert row["cereal_type_pollen_cover"] == 0.0
     assert row["cross_proxy_posture"] == "pollen_archaeology_human_animal_context"
@@ -130,10 +137,46 @@ def test_zero_taxon_mass_is_not_available_even_with_low_quality() -> None:
     assert row["landclim_value_posture"] == "invalid_zero_mass_replaced_with_null"
     assert all(
         row[key] is None
-        for key in ("forest_cover", "open_land_cover", "agricultural_land_cover")
+        for key in (
+            "forest_cover",
+            "source_tree_shrub_cover",
+            "tree_assigned_cover",
+            "open_land_cover",
+            "agricultural_land_cover",
+        )
     )
     assert row["cross_proxy_posture"] == "archaeology_human_animal_context"
     assert "zero" in row["cereal_interpretation_posture"].lower()
+
+
+def test_synthesis_exports_separate_unrounded_vegetation_proxies(
+    tmp_path: Path,
+) -> None:
+    feature = _feature(quality_class="high", time_start_bp=0)
+    properties = require_mapping(feature["properties"])
+    values = require_mapping(properties["reconstruction_values"])
+    values.update(
+        {"ET": 50.0, "ST": 50.0, "Pinus": 49.9999996, "Corylus.avellana": 50.0000004}
+    )
+    payload = _build([feature])
+    row = require_rows(payload["rows"])[0]
+    assert row["forest_cover"] == 100.0
+    assert row["source_tree_shrub_cover"] == 100.0
+    assert row["tree_assigned_cover"] == 49.9999996
+    assert "Pinus" in row["tree_assigned_conifers"]
+    assert "Betula" in row["tree_assigned_broadleaved_trees"]
+    assert "Corylus" not in row["tree_assigned_broadleaved_trees"]
+    methodology = require_mapping(payload["methodology"])
+    assert "tall-shrub" in methodology["land_cover_rule"]
+    exported = tmp_path / "synthesis.csv"
+    write_csv(exported, payload)
+    with exported.open(newline="", encoding="utf-8") as handle:
+        [csv_row] = list(csv.DictReader(handle))
+    assert float(csv_row["tree_assigned_cover"]) == 49.9999996
+    assert "Pinus" in csv_row["tree_assigned_conifers"]
+    assert (
+        json.loads(json.dumps(payload))["rows"][0]["tree_assigned_cover"] == 49.9999996
+    )
 
 
 def test_public_synthesis_refuses_non_native_zero_taxa(

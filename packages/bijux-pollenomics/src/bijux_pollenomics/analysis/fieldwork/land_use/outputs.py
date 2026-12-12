@@ -6,6 +6,8 @@ import math
 from pathlib import Path
 from typing import Any, cast
 
+from .vegetation import BROADLEAVED_TREE_TAXA, CONIFER_TAXA
+
 
 def _markdown_number(value: object) -> str:
     if value is None:
@@ -70,6 +72,7 @@ def render_markdown(payload: dict[str, object]) -> str:
         f"| {row['target_name']} | {row['time_label']} | {row['quality_class']} | "
         f"{_value_posture(row)} | "
         f"{_markdown_number(row['forest_cover'])} | "
+        f"{_markdown_number(row.get('tree_assigned_cover'))} | "
         f"{_markdown_number(row['open_land_cover'])} | "
         f"{_markdown_number(row['agricultural_land_cover'])} | "
         f"{_markdown_number(row['cereal_type_pollen_cover'])} | "
@@ -108,10 +111,16 @@ context. They are excluded only from the lake-sampling ranking.
 - {methodology["target_coverage_rule"]}
 - {methodology["interpretation_rule"]}
 
+The source ET + ST tree-and-tall-shrub proxy and the operational tree-assigned
+sum are distinct definitions; neither is a direct local forest measurement.
+Tree-assigned conifers: {", ".join(CONIFER_TAXA)}. Broadleaved trees:
+{", ".join(BROADLEAVED_TREE_TAXA)}. The assignment is an analytical convention,
+not an authenticated source botanical classification.
+
 ## Most Recent LandClim Time Slot
 
-| Target | Window | Quality | Availability | Forest | Open land | Agricultural land | Cerealia-type vegetation cover (%) | Rye vegetation cover (%) | SEAD sites | Human aDNA localities | Animal aDNA localities | Posture |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Target | Window | Quality | Availability | Source ET + ST (%) | Tree-assigned (%) | Open land | Agricultural land | Cerealia-type vegetation cover (%) | Rye vegetation cover (%) | SEAD sites | Human aDNA localities | Animal aDNA localities | Posture |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 {synthesis_rows}
 
 This table shows the latest source time slot per covered target, even when its

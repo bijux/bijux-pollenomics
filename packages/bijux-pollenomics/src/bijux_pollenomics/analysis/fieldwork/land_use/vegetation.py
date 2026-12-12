@@ -20,6 +20,16 @@ BROADLEAVED_TREE_TAXA = (
     "Ulmus",
 )
 TREE_ASSIGNED_TAXA = CONIFER_TAXA + BROADLEAVED_TREE_TAXA
+LAND_COVER_RULE = (
+    "Legacy forest_cover is published ET plus ST, a source tree and "
+    "tall-shrub proxy. source_tree_shrub_cover retains its unrounded "
+    "sum. tree_assigned_cover sums the declared 3 conifer and 11 "
+    "broadleaved taxa; this operational grouping is not a source "
+    "botanical classification. Neither proxy measures local forest. "
+    "OL is open, GL is grassland, and AL is agricultural percentage cover. "
+    "Source no-pollen and zero-taxon-mass rows retain their windows and "
+    "quality, while their modeled cover values are unavailable."
+)
 
 
 def vegetation_proxy_values(
@@ -54,3 +64,16 @@ def vegetation_proxy_values(
             )
         ),
     )
+
+
+def vegetation_proxy_fields(
+    reconstruction: object, *, available: bool
+) -> dict[str, object]:
+    """Export both proxies and their operational group membership."""
+    source, assigned = vegetation_proxy_values(reconstruction, available=available)
+    return {
+        "source_tree_shrub_cover": source,
+        "tree_assigned_cover": assigned,
+        "tree_assigned_conifers": "; ".join(CONIFER_TAXA),
+        "tree_assigned_broadleaved_trees": "; ".join(BROADLEAVED_TREE_TAXA),
+    }
