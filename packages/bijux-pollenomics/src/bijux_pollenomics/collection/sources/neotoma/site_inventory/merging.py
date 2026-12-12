@@ -27,10 +27,39 @@ def merge_neotoma_site_rows(
             continue
         merge_neotoma_site_row(existing, row)
 
+    for site in merged_rows.values():
+        normalize_unambiguous_sample_order(site)
+
     return sorted(
         merged_rows.values(),
         key=lambda item: parse_int_or_default(item.get("siteid")),
     )
+
+
+def normalize_unambiguous_sample_order(site: dict[str, object]) -> None:
+    """Canonicalize complete native sample lists without inventing identities."""
+    units = site.get("collectionunits")
+    if not isinstance(units, list):
+        return
+    for unit in units:
+        if not isinstance(unit, dict) or not isinstance(unit.get("datasets"), list):
+            continue
+        for dataset in unit["datasets"]:
+            if not isinstance(dataset, dict) or not isinstance(
+                dataset.get("samples"), list
+            ):
+                continue
+            samples = dataset["samples"]
+            try:
+                for sample in samples:
+                    if not isinstance(sample, dict):
+                        raise ValueError("malformed sample")
+                    positive_native_id(sample.get("sampleid"))
+            except ValueError:
+                # A standalone incomplete population remains unavailable to
+                # summaries; combining it with another population refuses.
+                continue
+            reconcile_dataset_samples(dataset, dataset)
 
 
 def merge_neotoma_site_row(
@@ -79,8 +108,10 @@ def merge_collection_units(
             "handle",
             "collectionunittype",
         ):
-            if not clean_optional_text(existing_unit.get(field)):
-                existing_unit[field] = copy.deepcopy(incoming_unit.get(field))
+            if field in incoming_unit and not clean_optional_text(
+                existing_unit.get(field)
+            ):
+                existing_unit[field] = copy.deepcopy(incoming_unit[field])
 
         merged_datasets = normalize_datasets(existing_unit.get("datasets"))
         dataset_positions = {

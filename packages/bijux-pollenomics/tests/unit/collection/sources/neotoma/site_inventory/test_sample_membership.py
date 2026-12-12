@@ -90,3 +90,15 @@ def test_ambiguous_standalone_population_remains_available_to_summary_policy() -
 def test_malformed_sample_population_refuses() -> None:
     with pytest.raises(ValueError, match="malformed sample"):
         merge_neotoma_site_rows([site([sample(1)]), site(["bad"])])
+
+
+def test_standalone_sample_order_is_idempotent() -> None:
+    row = site([sample(2), sample(1)])
+    one = merge_neotoma_site_rows([row])
+    assert one == merge_neotoma_site_rows([row, row])
+    assert dataset(one[0])["samples"] == [sample(1), sample(2)]
+
+
+def test_standalone_duplicate_sample_conflict_is_refused() -> None:
+    with pytest.raises(ValueError, match="conflicting sample ID 1"):
+        merge_neotoma_site_rows([site([sample(1, 10), sample(1, 20)])])
