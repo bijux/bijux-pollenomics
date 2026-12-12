@@ -77,6 +77,27 @@ LOVE and does not establish a likelihood or least-squares optimum.
 
 ## Hypothetical regional-correction sensitivity
 
+Under IEEE binary64 round-to-nearest arithmetic and Python's `math.fsum`
+accuracy assumptions, the analytical consumer encloses the equation computed
+from the supplied binary64 counts, PPE and regional corrections. If
+the enclosure cannot certify the returned component signs, it reevaluates the
+whole row with exact represented-input rational arithmetic and rounds the final
+components to binary64. A nonzero exact value can still round to zero. This
+fallback can change the last bits of other components in the same row; ordinary
+rows with certified signs retain the existing arithmetic. The enclosure is a
+numerical statement about supplied floats, not an uncertainty interval for the
+source data or evidence of physically valid vegetation.
+
+In one macOS arm64 measurement (Python 3.11.18, NumPy 2.4.6), the bundled
+ten-taxon LOVE example ran 1,000 repeats over three valid rings. Across two
+alternating timing sets, median public `run_love` times were 0.689–0.701 s
+with the enclosure and 0.616–0.628 s with the enclosure check bypassed. The
+cover summary frames were identical, and a separate instrumented run observed
+no exact-fallback rows. A 31-taxon internal-call microbenchmark had medians
+0.160 s versus 0.084 s for 3,000 rows. These are observations on this host,
+not performance guarantees; workloads with ambiguous signs incur the additional
+cost of exact rational recomputation.
+
 For the signed analytical equation, hold its normalized local weights fixed:
 `qᵢ ≥ 0` and `Σqᵢ = 1`. For regional correction `r`, the signed result is
 `sᵢ = qᵢ(1 + Σrⱼ) − rᵢ`. If a supplied correction perturbation is `δ`, direct
