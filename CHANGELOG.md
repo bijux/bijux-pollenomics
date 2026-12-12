@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1062](https://github.com/bijux/bijux-pollenomics/issues/1062) — source-bound weighted normalization
+### [#1185](https://github.com/bijux/bijux-pollenomics/pull/1185) — source-bound weighted normalization
 
 Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products.
 
