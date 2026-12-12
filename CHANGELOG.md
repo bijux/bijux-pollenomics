@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1291](https://github.com/bijux/bijux-pollenomics/pull/1291) — modeled cell geometry admission
+
+- Validate PANGAEA 937075 modeled cells as non-wrapping rectangles before emitting an available manifest; preserve other dataset handling.
+- Address [#1285](https://github.com/bijux/bijux-pollenomics/issues/1285). The check does not authenticate source placement, CRS or geodesic footprint.
+
 ### [#1289](https://github.com/bijux/bijux-pollenomics/pull/1289) — landclim synthesis availability
 
 - Apply atlas availability rules to synthesis rows, preserving source quality and time slots while distinguishing unavailable values from valid zeroes.
