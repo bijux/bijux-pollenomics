@@ -23,14 +23,18 @@ from bijux_pollenomics.reporting.modeled_context.metric_families import (
 )
 from bijux_pollenomics.reporting.modeled_context.validation import (
     _geometry_identity,
+    _validate_family_closure,
+    _validate_metric_pairs,
     expected_quality_inventory,
 )
 from tests.support.repository import REPOSITORY_ROOT
 
 
 def _metric_values() -> dict[str, float]:
-    values = dict.fromkeys(PANGAEA_METRIC_KEYS, 1.0)
-    values.update({"ET": 6.0, "ST": 4.0, "OL": 3.0})
+    values = dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0)
+    values.update(
+        {"Pinus": 50.0, "Picea": 50.0, "TBE1": 50.0, "TBE2": 50.0, "ET": 100.0}
+    )
     return values
 
 
@@ -411,6 +415,79 @@ def test_land_cover_totals_must_reconcile_to_source_pft_codes() -> None:
         match="ST does not reconcile to source PFT codes",
     ):
         build_modeled_context_manifest([layer])
+
+
+@pytest.mark.parametrize(
+    ("metric", "family"), [("Pinus", "taxa"), ("TBE1", "PFT"), ("ET", "land cover")]
+)
+def test_each_exhaustive_family_requires_its_percentage_denominator(
+    metric: str, family: str
+) -> None:
+    values = _metric_values()
+    _validate_family_closure(values, record_id="test")
+    values[metric] -= 1.0
+    with pytest.raises(
+        ModeledContextContractError, match=rf"{family} percentage cover"
+    ):
+        _validate_family_closure(values, record_id="test")
+
+
+@pytest.mark.parametrize(
+    "offset,accepted",
+    [(0.9e-9, True), (-0.9e-9, True), (1.1e-9, False), (-1.1e-9, False)],
+)
+@pytest.mark.parametrize(
+    ("metric", "family"), [("Pinus", "taxa"), ("TBE1", "PFT"), ("ET", "land cover")]
+)
+def test_percentage_closure_uses_an_absolute_rounding_budget(
+    offset: float, accepted: bool, metric: str, family: str
+) -> None:
+    values = _metric_values()
+    values.update({"TBE1": 49.0, "ET": 99.0, "IBS": 1.0, "ST": 1.0})
+    values[metric] += offset
+    if accepted:
+        _validate_family_closure(values, record_id="test")
+    else:
+        with pytest.raises(
+            ModeledContextContractError, match=rf"{family} percentage cover"
+        ):
+            _validate_family_closure(values, record_id="test")
+
+
+def test_coordinated_pft_and_land_cover_increase_cannot_hide_extra_mass() -> None:
+    layer = _complete_layer()
+    row = _first_properties(layer)
+    values = cast(dict[str, float], row["reconstruction_values"])
+    values["TBE1"] -= 20.0
+    values["ET"] -= 20.0
+    values["GL"] = 20.0
+    values["OL"] = 20.0
+    # TSE and ET both grow by 10; each local source component still reconciles.
+    values["TSE"] += 10.0
+    values["ET"] += 10.0
+    with pytest.raises(ModeledContextContractError, match="PFT percentage cover"):
+        build_modeled_context_manifest([layer])
+
+
+def test_zero_mass_and_tiny_nonzero_mass_are_distinct() -> None:
+    zero = dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0)
+    row: dict[str, object] = {
+        "quality_class": "low",
+        "reconstruction_values": zero,
+        "standard_errors": dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
+    }
+    _validate_metric_pairs(row, record_id="zero-mass")
+    tiny = dict(zero)
+    tiny["Pinus"] = 5e-324
+    row["reconstruction_values"] = tiny
+    with pytest.raises(ModeledContextContractError, match="taxa percentage cover"):
+        _validate_metric_pairs(row, record_id="tiny-mass")
+    inconsistent = dict(zero)
+    inconsistent["TBE1"] = 1.0
+    inconsistent["ET"] = 1.0
+    row["reconstruction_values"] = inconsistent
+    with pytest.raises(ModeledContextContractError, match="zero-mass taxa"):
+        _validate_metric_pairs(row, record_id="inconsistent-zero")
 
 
 def test_repository_pangaea_surface_matches_presentation_contract() -> None:

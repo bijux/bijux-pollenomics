@@ -19,7 +19,13 @@ from .contracts import (
     PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE,
     PANGAEA_ZERO_MASS_PUBLICATION_POSTURE,
 )
-from .metric_families import LAND_COVER_COMPONENT_KEYS, PANGAEA_METRIC_KEYS
+from .metric_families import (
+    EXACT_TAXON_KEYS,
+    LAND_COVER_COMPONENT_KEYS,
+    LAND_COVER_TYPE_DEFINITIONS,
+    PANGAEA_METRIC_KEYS,
+    PFT_DEFINITIONS,
+)
 
 
 class ModeledContextContractError(ValueError):
@@ -325,6 +331,40 @@ def _validate_metric_pairs(row: Mapping[str, object], *, record_id: str) -> None
         ):
             raise ModeledContextContractError(
                 f"{record_id} {land_cover_key} does not reconcile to source PFT codes"
+            )
+    # Each source family represents percentage cover on the same denominator.
+    # The absolute budget matches existing source-PFT reconciliation and admits
+    # the observed rounding of retained cells without scaling with the total.
+    if row.get("quality_class") == "no_pollen_data":
+        return
+    taxa_total = math.fsum(numeric_estimates[key] for key in EXACT_TAXON_KEYS)
+    if taxa_total == 0.0:
+        if any(value != 0.0 for value in numeric_estimates.values()):
+            raise ModeledContextContractError(
+                f"{record_id} zero-mass taxa have inconsistent aggregate estimates"
+            )
+        return
+    _validate_family_closure(numeric_estimates, record_id=record_id)
+
+
+def _validate_family_closure(
+    numeric_estimates: Mapping[str, float], *, record_id: str
+) -> None:
+    """Check each source family against 100 within 1e-9 percentage points.
+
+    This is an absolute rounding budget, not evidence that the underlying
+    botanical classification or modeled estimates are independently valid.
+    """
+    families = (
+        ("taxa", EXACT_TAXON_KEYS),
+        ("PFT", tuple(key for key, _ in PFT_DEFINITIONS)),
+        ("land cover", tuple(key for key, _ in LAND_COVER_TYPE_DEFINITIONS)),
+    )
+    for label, keys in families:
+        total = math.fsum(numeric_estimates[key] for key in keys)
+        if not math.isclose(total, 100.0, rel_tol=0.0, abs_tol=1e-9):
+            raise ModeledContextContractError(
+                f"{record_id} {label} percentage cover does not close to 100"
             )
 
 

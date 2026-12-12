@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1303](https://github.com/bijux/bijux-pollenomics/pull/1303) — modeled composition closure
+
+- Check taxon, plant functional type and land-cover families independently against their percentage denominator, preserving unavailable and zero-mass dispositions.
+- Address [#1266](https://github.com/bijux/bijux-pollenomics/issues/1266). The absolute tolerance is an operational budget, not authenticated source rounding precision.
+
 ### [#1302](https://github.com/bijux/bijux-pollenomics/pull/1302) — LandClim legacy signature contract
 
 - Specify the 17 legacy signatures and verify original call shapes with the optional refusal and lineage outputs.
