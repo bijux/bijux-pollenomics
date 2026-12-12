@@ -74,6 +74,29 @@ def test_source_pin_drift_refuses_before_analysis(
         diagnostic(Path.cwd())
 
 
+def test_changed_disposition_is_refused_by_actual_reconciliation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Changing a parsed eligibility decision cannot enter the diagnostic."""
+    from bijux_pollenomics_dev.landscape_history.landclim import paired_sensitivity
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import CellWindow
+
+    root = Path(
+        os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path(__file__).resolve().parents[5])
+    )
+    original = paired_sensitivity._reconcile
+
+    def changed(cells: tuple[CellWindow, ...], rows: list[dict[str, str]]) -> None:
+        altered = [row.copy() for row in rows]
+        eligible = next(row for row in altered if row["status"] == "eligible")
+        eligible["status"] = "no_data"
+        original(cells, altered)
+
+    monkeypatch.setattr(paired_sensitivity, "_reconcile", changed)
+    with pytest.raises(ValueError, match="Disposition mask changed"):
+        diagnostic(root)
+
+
 def test_exact_threshold_includes_boundary() -> None:
     """Equality is distinct from a positive exact exceedance."""
     from bijux_pollenomics_dev.essd_reproduction.pft_covariance.rounding_sensitivity import (
