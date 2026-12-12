@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1324](https://github.com/bijux/bijux-pollenomics/pull/1324) — local LOVE repeat identity
+
+- Bind labeled local count and PPE draws by repeat identity; mixed labeled and positional or generated inputs now refuse. Regional pairing remains outside this local check.
+- Close [#1205](https://github.com/bijux/bijux-pollenomics/issues/1205).
+
 ### [#1323](https://github.com/bijux/bijux-pollenomics/pull/1323) — multisite basin geometry identities
 
 - Bind labeled basin radii, basin types and availability to site and time-bin identities; refuse malformed or mismatched axes while preserving positional arrays.
