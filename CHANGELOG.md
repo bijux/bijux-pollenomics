@@ -10,7 +10,7 @@ Show how a fixed selected pollen panel can yield different hypothetical whole-pa
 
 Independently enclose retained square-root spatial predictions and distinguish near-closed represented inputs from the exact simplex loss theorem.
 
-### [#1097](https://github.com/bijux/bijux-pollenomics/issues/1097) — ROOTSI row partition identities
+### [#1164](https://github.com/bijux/bijux-pollenomics/pull/1164) — ROOTSI row partition identities
 
 Check retained workbook row dispositions and flag identities, preserving refused-header rows as unclassified.
 
