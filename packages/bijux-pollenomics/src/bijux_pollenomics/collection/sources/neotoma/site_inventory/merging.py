@@ -2,11 +2,63 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 import copy
+from decimal import Decimal
 import json
 
 from bijux_pollenomics.core.text import clean_optional_text
 
-from ..client import positive_native_id
+from ..client import decode_neotoma_json_object, positive_native_id
+
+
+def _geography_identity(value: object) -> object:
+    """Compare native JSON without losing numeric precision or value types."""
+    if not isinstance(value, str):
+        raise ValueError("geography must be a JSON text")
+    decode_neotoma_json_object(value)
+    parsed = json.loads(value, parse_int=Decimal, parse_float=Decimal)
+
+    def typed(item: object) -> object:
+        if isinstance(item, dict):
+            return (
+                "object",
+                tuple(sorted((key, typed(val)) for key, val in item.items())),
+            )
+        if isinstance(item, list):
+            return ("array", tuple(typed(val) for val in item))
+        return (type(item).__name__, item)
+
+    return typed(parsed)
+
+
+def _reconcile_geography(
+    existing: dict[str, object], incoming: dict[str, object]
+) -> None:
+    left, right = existing.get("geography"), incoming.get("geography")
+    left_present = (
+        left is not None
+        and left != ""
+        and not (isinstance(left, str) and not left.strip())
+    )
+    right_present = (
+        right is not None
+        and right != ""
+        and not (isinstance(right, str) and not right.strip())
+    )
+    if not left_present or not right_present:
+        return
+    try:
+        compatible = _geography_identity(left) == _geography_identity(right)
+    except (ValueError, TypeError, ArithmeticError, RecursionError):
+        compatible = False
+    if not compatible:
+        claims = sorted((repr(left), repr(right)))
+        raise ValueError(
+            f"Neotoma site {existing.get('siteid')!r} has conflicting geography claims: "
+            + " versus ".join(claims)
+        )
+    # Preserve one actual source representation, independent of download order.
+    assert isinstance(left, str) and isinstance(right, str)
+    existing["geography"] = min(left, right)
 
 
 def merge_neotoma_site_rows(
@@ -66,6 +118,7 @@ def merge_neotoma_site_row(
     existing: dict[str, object], incoming: dict[str, object]
 ) -> None:
     """Merge one incoming Neotoma site row into an existing deduplicated site row."""
+    _reconcile_geography(existing, incoming)
     for key, value in incoming.items():
         if key == "collectionunits":
             continue
