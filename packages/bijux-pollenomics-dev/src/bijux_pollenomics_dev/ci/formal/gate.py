@@ -36,6 +36,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/DispositionMassAudit.lean",
+        "Pollenomics.Disposition.mass_conservation",
+        "disposition-mass-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/DispositionCheckAudit.lean",
+        "Pollenomics.Disposition.check_sound",
+        "disposition-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/PanelCompletionAudit.lean",
         "Pollenomics.selectedShare_decreases_with_omitted_weight",
         "panel-completion-axioms.txt",
@@ -286,6 +296,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
     "configs/pytest.ini",
     "-q",
@@ -368,6 +379,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_actual_conditioned_finite_covariance_witness",
+            ),
+        ),
+    ),
+    Checker(
+        "disposition-checker",
+        "Pollenomics.Commands.Data.Disposition",
+        "BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.author_preparation_cells.test_cell_correspondence",
+                "test_checked_disposition_ledger_adversaries",
             ),
         ),
     ),
