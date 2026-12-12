@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
+
+Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
+
 ### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
 
 Check the retained LandClim edition cell intersection, exclusions and median differences against an independent order-statistic calculation.

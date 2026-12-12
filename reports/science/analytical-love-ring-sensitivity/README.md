@@ -39,6 +39,42 @@ ring masking, finite valid-ring outputs and identical deterministic draws
 before writing the table.
 
 
+## Conditioning distortion and a separate additive example
+
+The [exact diagnostic](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/love/conditioning_distortion.py)
+checks a signed vector `s` without assuming that its numerical sum is exactly
+one. Let `N = sum(max(-s_i, 0))` and `P = sum(max(s_i, 0))`. If `P > 0`,
+positive-clamp closure gives `c_i = max(s_i, 0)/P`, preserves ratios between
+positive components, and has `L1(s,c) = N + |P-1|`. When `sum(s)=1` exactly,
+`P=1+N`, so the distance is `2N`. A vector with no positive mass is refused.
+This is not total variation between probability distributions: `s` can be
+negative and therefore need not be a probability distribution.
+
+The [source-bound test](../../../packages/bijux-pollenomics-dev/tests/source_completion/love/test_conditioning_distortion.py)
+uses the exact binary64 values obtained by reading the SHA-pinned retained CSV,
+then passes those same values through the current conditioning consumer. None
+of these three represented rows sums to exactly one; the general relation above,
+not the exactly closed specialization, applies. The results below are derived
+from the saved signed values; they are not a historical conditioned output or
+an empirical cover estimate.
+
+| Retained ring | Negative mass | Signed-to-conditioned L1 |
+| --- | ---: | ---: |
+| 8 | 11.251591 | 22.503181 |
+| 9 | 4.747925 | 9.495851 |
+| 10 | 2.277636 | 4.555272 |
+
+Separately, consider the deliberately simplified map `F(p)=(p+r)/(1+sum(r))`,
+with nonnegative `r` and exactly closed nonnegative target `q` and candidate
+`p`. Its signed inverse is `s=(1+sum(r))q-r`. For negative mass `N`, every
+simplex candidate has `L1(p,s) >= 2N`: the negative coordinates contribute
+at least `N`, and closure forces at least `N` additional change elsewhere.
+Positive-clamp closure attains the bound, so the minimum forward L1 residual
+is `2N/(1+sum(r))`. Minimizers need not be unique. The accompanying synthetic
+check exercises equality, a second minimizer, worse candidates and invalid
+inputs. This simplified result is not transferred to taxon-weighted physical
+LOVE and does not establish a likelihood or least-squares optimum.
+
 ## Original-source failure trace
 
 A separate [source trace](source-trace.R) executed the authenticated DISQOVER
