@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1352](https://github.com/bijux/bijux-pollenomics/pull/1352) — AADR contextual chronology
+
+- Preserve source dating methods and distinguish reviewed contextual intervals from direct dates; unsupported methods remain unresolved.
+- Close [#1203](https://github.com/bijux/bijux-pollenomics/issues/1203); historical country products remain unchanged and source dates are not independently authenticated.
+
 ### [#1351](https://github.com/bijux/bijux-pollenomics/pull/1351) — propagation build compatibility
 
 - Require a shared event build across network, pair and joint propagation, including empty assignments.
