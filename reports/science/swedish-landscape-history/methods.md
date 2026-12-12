@@ -634,10 +634,13 @@ including explicit empty-policy rows. [All derived means, ranges, identities,
 coverage and denominators](trajectories.csv) are retained. Installed editable
 version labels predate the study; exact committed module bytes identify the run.
 
-The current aggregator refuses two grid IDs claiming the same one-degree
-center in one window, while retaining the same cell across different windows.
-It also preserves a constant represented cell value exactly instead of
-re-rounding it through weighted multiplication and division. A source-selected
+For the selected dataset, the current aggregator refuses two grid IDs with the
+same represented one-degree center in one window, while retaining the same cell
+across different windows. This is an exact center check, not cross-edition or
+fuzzy geometry matching. For directly aggregated metrics it also preserves a
+constant represented cell value exactly instead of re-rounding it through
+weighted multiplication and division; cereal share remains a ratio computed
+from aggregated components. A source-selected
 comparison with the retained trajectory finds 125 changed singleton mean
 fields among 2,250 rows, each now equal to its saved minimum and maximum; the
 largest absolute change is `2e-14` percentage points. All other trajectory
