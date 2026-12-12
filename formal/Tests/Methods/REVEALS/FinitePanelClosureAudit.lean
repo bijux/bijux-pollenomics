@@ -1,0 +1,2 @@
+import Pollenomics.Methods.REVEALS.FinitePanelNormalization
+#print axioms Pollenomics.FinitePanelNormalization.common_denominator_closure

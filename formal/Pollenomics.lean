@@ -4,6 +4,7 @@ import Pollenomics.Methods.REVEALS.Normalization
 import Pollenomics.Time.AgeWindow
 import Pollenomics.Time.MarginalWindow
 import Pollenomics.Methods.REVEALS.WeightedNormalization
+import Pollenomics.Methods.REVEALS.FinitePanelNormalization
 import Pollenomics.Methods.REVEALS.SharedPPEDirection
 import Pollenomics.Methods.REVEALS.FiniteDirection
 import Pollenomics.Statistics.OwnerResampling
