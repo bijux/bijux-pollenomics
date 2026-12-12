@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Bound feasible relative density and local cover under the declared homogeneous model using exact synthetic evidence.
 
+### [#1125](https://github.com/bijux/bijux-pollenomics/issues/1125) — McColl cohort provenance
+
+Distinguish published cohort totals from retained preprint metadata and verify their aggregate overlap without publishing workbook records.
+
 ### [#1163](https://github.com/bijux/bijux-pollenomics/pull/1163) — conditional partial-panel completions
 
 Show how a fixed selected pollen panel can yield different hypothetical whole-panel shares under distinct omitted-category responses.
