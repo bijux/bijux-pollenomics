@@ -150,6 +150,8 @@ def apply_native_orientation_overlay(
     return {
         "schema_version": "sead-native-orientation-view.v1",
         "orientation_policy": "native-orientation-v4",
+        "scope": "orientation_only",
+        "chronology_admission_revalidated": False,
         "source_bundle_sha256": expected_sha256,
         "source_bundle_schema": bundle["schema_version"],
         "claim_count": len(rows),

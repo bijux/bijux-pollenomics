@@ -157,6 +157,7 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         bounded=bounded,
         source_limits=source_limits,
         native_orientation=native_orientation,
+        legacy_dendro_qualifiers=not native_orientation,
     )
     for claim in claims:
         claim_row = cast(dict[str, object], claim)

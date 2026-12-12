@@ -158,3 +158,39 @@ def test_orientation_overlay_refuses_malformed_rehashed_metadata(field: str) -> 
         build_native_orientation_overlay(
             source, expected_sha256=hashlib.sha256(source).hexdigest()
         )
+
+
+@pytest.mark.parametrize("label", ["From ca.", "To"])
+def test_old_policy_epochs_replay_legacy_dendro_while_v4_withholds(label: str) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.bounded_chronology import (
+        build_bounded_chronology_product,
+        build_source_limit_chronology_product,
+        validate_bounded_chronology_product,
+        validate_source_limit_chronology_product,
+    )
+
+    tables = _tables()
+    tables["tbl_dating_uncertainty"] = [
+        {"dating_uncertainty_id": 2, "uncertainty": label, "description": "source"}
+    ]
+    tables["tbl_dendro_dates"][0]["dating_uncertainty_id"] = 2
+    snapshot = _snapshot(tables)
+    v1 = build_sead_chronology_claim_bundle_from_snapshot(snapshot)
+    v2_manifest, v2 = build_bounded_chronology_product(snapshot)
+    v3_manifest, v3 = build_source_limit_chronology_product(snapshot)
+    v4_manifest, v4 = build_native_orientation_chronology_product(snapshot)
+    for version, bundle in (("v1", v1), ("v2", v2), ("v3", v3)):
+        claim = next(
+            row for row in _claims(bundle) if row["claim_type"] == "dendrochronology"
+        )
+        assert claim["schema_version"] == f"sead-chronology-claim.{version}"
+        assert claim["comparability_status"] == "comparable"
+        assert (claim["younger_bp"], claim["older_bp"]) == (105, 105)
+    validate_bounded_chronology_product(v2_manifest, v2)
+    validate_source_limit_chronology_product(v3_manifest, v3)
+    validate_native_orientation_chronology_product(v4_manifest, v4)
+    revised = next(
+        row for row in _claims(v4) if row["claim_type"] == "dendrochronology"
+    )
+    assert revised["comparability_status"] == "context_only"
+    assert revised["younger_bp"] is None and revised["older_bp"] is None

@@ -36,9 +36,12 @@ def sead_claim_age_policy(
     *,
     bounded: bool = False,
     source_limits: bool = False,
+    legacy_dendro_qualifiers: bool = False,
 ) -> SeadAgePolicy:
     """Classify a source chronology without silently combining age systems."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
+    if type(legacy_dendro_qualifiers) is not bool:
+        raise ValueError("SEAD legacy dendro qualifier policy must be boolean")
     source_age_type = clean_optional_text(source_row.get("age_type"))
     normalized_age_type = " ".join(source_age_type.casefold().split())
     interval = normalize_bp_interval(
@@ -131,9 +134,12 @@ def sead_claim_age_policy(
             transformation_id=transformation_id,
         )
 
-    if kind == "dendrochronology" and sead_dendro_is_open_ended(
-        source_row.get("uncertainty_label")
-    ):
+    dendro_open = (
+        clean_optional_text(source_row.get("uncertainty_label")).casefold() == "from"
+        if legacy_dendro_qualifiers
+        else sead_dendro_is_open_ended(source_row.get("uncertainty_label"))
+    )
+    if kind == "dendrochronology" and dendro_open:
         return non_comparable_age_policy(
             source_age_type=source_age_type,
             source_age_unit=source_age_unit,

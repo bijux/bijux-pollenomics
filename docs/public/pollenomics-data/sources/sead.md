@@ -22,6 +22,8 @@ The `sead-native-orientation-overlay.v1` migration is an opt-in view tied to
 the exact retained bundle digest. It recomputes and checks every change before
 applying it, and it leaves the retained bundle and its original policy epoch
 unchanged. The view does not authenticate source dates or publish new map data.
+It changes orientation only and does not revalidate a retained claim's earlier
+chronology-admission status; use the v4 source-limit product for that policy.
 
 ## Unresolved source context API
 

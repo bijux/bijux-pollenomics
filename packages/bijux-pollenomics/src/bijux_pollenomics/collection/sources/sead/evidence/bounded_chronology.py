@@ -225,6 +225,7 @@ def _validate_claims(
             bounded=True,
             source_limits=source_limits,
             native_orientation=native_orientation,
+            legacy_dendro_qualifiers=not native_orientation,
         )
         if len(rebuilt) != 1:
             raise ValueError("SEAD bounded chronology source row cannot be rebuilt")
