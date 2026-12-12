@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -428,6 +428,39 @@ def checkREVEALS(
     return True
 
 
+def _validate_sample_draw_taxa(value: object, taxa: list[str], name: str) -> None:
+    """Check labelled matrices before stacking removes their axes."""
+    if (
+        isinstance(value, (list, tuple))
+        and value
+        and all(isinstance(item, pd.DataFrame) for item in value)
+    ):
+        for item in value:
+            _validate_draw_taxa(item, taxa, name)
+        return
+    pending = [value]
+    visited: set[int] = set()
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (pd.DataFrame, pd.Series)):
+            raise ValidationError(
+                f"{name} nested taxon labels require one DataFrame per sample; "
+                "do not mix labelled and positional draws"
+            )
+        children: Iterable[object]
+        if isinstance(item, np.ndarray):
+            if item.dtype.kind != "O":
+                continue
+            children = item.flat
+        elif isinstance(item, (list, tuple)):
+            children = iter(item)
+        else:
+            continue
+        if id(item) not in visited:
+            visited.add(id(item))
+            pending.extend(children)
+
+
 def _reconstruct_frame(
     pollen: pd.DataFrame,
     params: pd.DataFrame,
@@ -452,6 +485,8 @@ def _reconstruct_frame(
 ) -> tuple[pd.DataFrame, pd.Series, np.ndarray | None]:
     pollen_table = frame(pollen, "pollen")
     taxa = list(map(str, pollen_table.columns[1:]))
+    _validate_sample_draw_taxa(ppe_draws, taxa, "ppe_draws")
+    _validate_sample_draw_taxa(pollen_draws, taxa, "pollen_draws")
     parameter_table = normalise_parameters(
         params,
         taxa,
