@@ -18,6 +18,10 @@ Compare source-labelled Betula estimates with the deposited European synthesis u
 
 Compare grouping before and after response correction using exact arithmetic and a source-bound hypothetical Bökesjön example.
 
+### [#1085](https://github.com/bijux/bijux-pollenomics/issues/1085) — LOVE conditioning distortion
+
+Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
+
 ### [#1167](https://github.com/bijux/bijux-pollenomics/pull/1167) — McColl cohort provenance
 
 Distinguish published cohort totals from retained preprint metadata and verify their aggregate overlap without publishing workbook records.
