@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1175](https://github.com/bijux/bijux-pollenomics/pull/1175) — conditional site-bootstrap law
+
+Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
+
 ### [#1174](https://github.com/bijux/bijux-pollenomics/pull/1174) — joint quality-support bounds
 
 Expose exact nested cereal/open-land support and reject duplicate physical cells in each quality window.
@@ -13,10 +17,6 @@ Record the published Storasjö dataset identifier and audit paired win, loss and
 ### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
 
 Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
-
-### [#1076](https://github.com/bijux/bijux-pollenomics/issues/1076) — conditional site-bootstrap law
-
-Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
 
 ### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
 
