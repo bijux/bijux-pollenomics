@@ -11,12 +11,11 @@ from bijux_pollenomics.core.temporal_semantics import build_temporal_semantics
 from bijux_pollenomics.core.text import clean_optional_text
 
 from ..chronology import (
-    AgeRangeAggregate,
     format_neotoma_age_range,
-    merge_age_ranges,
     neotoma_age_range_system,
     neotoma_time_interval,
     neotoma_time_label,
+    reconcile_site_age_ranges,
 )
 from ..country import (
     build_neotoma_context_country_decisions,
@@ -101,24 +100,9 @@ def normalize_neotoma_rows(
                     if clean_optional_text(dataset.get("database"))
                 }
             )
-        age_ranges = row.get("age_ranges")
-        if not isinstance(age_ranges, list):
-            age_ranges_by_units: dict[str, AgeRangeAggregate] = {}
-            for dataset in datasets:
-                merge_age_ranges(age_ranges_by_units, dataset.get("agerange"))
-                samples = dataset.get("samples", [])
-                if not isinstance(samples, list):
-                    continue
-                for sample in samples:
-                    if isinstance(sample, dict):
-                        merge_age_ranges(age_ranges_by_units, sample.get("ages"))
-            age_ranges = sorted(
-                age_ranges_by_units.values(),
-                key=lambda item: clean_optional_text(item.get("units")),
-            )
-        age_ranges = [
-            age_range for age_range in age_ranges if isinstance(age_range, dict)
-        ]
+        age_ranges, age_reconciliation = reconcile_site_age_ranges(
+            row.get("age_ranges"), datasets
+        )
         time_interval = neotoma_time_interval(age_ranges)
         time_label = neotoma_time_label(age_ranges, time_interval)
         temporal_semantics = _build_site_context_temporal_semantics(
@@ -163,6 +147,8 @@ def normalize_neotoma_rows(
             value = format_neotoma_age_range(age_range)
             if units and value:
                 popup_rows.append((f"Age coverage ({units})", value))
+        for units, note in age_reconciliation:
+            popup_rows.append((f"Age coverage reconciliation ({units})", note))
         comparability_posture = str(
             temporal_semantics.get("comparability_posture", "")
         ).strip()
