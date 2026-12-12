@@ -96,6 +96,11 @@ evidence does not establish field accuracy or independent scientific approval.
 State material negative results, refusals and deferred verification alongside
 the delivered capability.
 
+Write outcomes as concise bullets. When evidence confirms that a PR addresses an
+issue, include a separate linked bullet for each issue. Use neutral wording for
+partial or related work, and claim closure only when verified. Do not infer an
+issue association from a number or a PR title alone.
+
 Before merge, compare the entry with the complete final PR diff and revise it
 when scope changes. Fold follow-up commits into the same entry. Describe
 already-present changes, combined proposals and restored history explicitly;
