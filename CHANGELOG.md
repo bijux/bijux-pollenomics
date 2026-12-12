@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1066](https://github.com/bijux/bijux-pollenomics/issues/1066) — conditional contrast moment bounds
+### [#1183](https://github.com/bijux/bijux-pollenomics/pull/1183) — conditional contrast moment bounds
 
 Derive and check the source-keyed open-land contrast SD bounds under a centered-vector model.
 
