@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Show how a fixed selected pollen panel can yield different hypothetical whole-panel shares under distinct omitted-category responses.
 
+### [#1111](https://github.com/bijux/bijux-pollenomics/issues/1111) — conditional LOVE density bounds
+
+Bound feasible relative density and local cover under the declared homogeneous model using exact synthetic evidence.
+
 ### [#1162](https://github.com/bijux/bijux-pollenomics/pull/1162) — Hellinger predictor enclosure
 
 Independently enclose retained square-root spatial predictions and distinguish near-closed represented inputs from the exact simplex loss theorem.
