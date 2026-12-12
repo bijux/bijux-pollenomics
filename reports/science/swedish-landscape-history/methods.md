@@ -203,6 +203,28 @@ A separate source check finds 341/567 usable Swedish rows incompatible with
 the necessary ET/ST/OL SE triangle condition for a jointly closed total.
 The independently checked mean identities do not resolve that SE issue.
 
+The condition follows under an explicit joint uncertainty model. Suppose the
+ET, ST and OL quantities have finite second moments on one common probability
+space and their sum is constant almost surely. Subtracting each expectation
+gives centered errors `U_ET + U_ST + U_OL = 0` almost surely. Their L² norms
+are the respective standard deviations, so `||U_ET||₂ = ||U_ST + U_OL||₂`
+and the triangle inequality gives `SD(ET) ≤ SD(ST) + SD(OL)`; the other two
+inequalities follow by exchanging components. This argument assumes that the
+reported SEs represent those common-model marginal standard deviations.
+Source mean closure alone does not establish draw-level closure or a common
+covariance law.
+
+The [exact source diagnostic](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/rounding_sensitivity.py)
+reconciles eligible cell and window identities with the retained dispositions,
+then reads each assessed ET/ST/OL SE as its native decimal token. Its
+[compiled Lean envelope check](../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py)
+checks the represented lengths and hypothetical epsilon decisions. Lean proves
+the finite arithmetic envelope; the centered-error argument above is a
+mathematical derivation, not a Lean proof of the L² triangle inequality.
+Failing a necessary inequality excludes the stated common-model premises for
+those exact lengths; passing it does not recover the source covariance or
+establish ecological validity.
+
 A separate sensitivity asks how that necessary condition changes under a
 predeclared hypothetical uniform ±epsilon on each recorded standard error,
 expressed in percentage points. This is not an estimate of source rounding.
