@@ -3,6 +3,7 @@
 from fractions import Fraction
 from itertools import permutations
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -47,7 +48,7 @@ def test_finite_signed_means_keep_small_residual_in_every_order() -> None:
     assert _summary([1e16, -1e16, np.inf])["mean"].iat[0, 0] == np.inf
     smallest = np.nextafter(0.0, 1.0)
     assert _summary([smallest, -smallest, smallest])["mean"].iat[0, 0] == 0
-    negative = _summary([-smallest, smallest, -smallest])["mean"].iat[0, 0]
+    negative = cast(float, _summary([-smallest, smallest, -smallest])["mean"].iat[0, 0])
     assert negative == 0 and np.signbit(negative)
 
 
