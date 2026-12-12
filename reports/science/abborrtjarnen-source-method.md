@@ -601,6 +601,39 @@ python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/
 This comparison uses the same source helper for both curves. It is not a global interpolation error bound, a disk-geometry equivalence, a new unexposed case, or independent vegetation validation. The retained LandClim parameter attribution and the distinct source-use limits above still apply.
 
 <!-- scientific-verification-and-limits:begin -->
+## Synthetic multi-taxon shared-PPE direction
+
+For a focal taxon on one common ordered axis, write `a` and `b` for the two
+windows' nonnegative counts divided by the same positive deposition factors.
+With one strictly positive PPE vector shared by both windows, the sign of the
+focal share change follows the sum over taxa of
+`(b_focal * a_j - a_focal * b_j) / PPE_j`; the focal term is zero. Both
+windows must have positive totals. If all nonzero cross-products have one
+sign, every positive shared PPE vector has that direction; if all are zero,
+the focal shares tie. When positive and negative terms coexist, positive PPE
+vectors can be constructed for either sign if their domain is unrestricted.
+For a selected nonzero term `c_j`, set its reciprocal-PPE weight to
+`1 + sum_i(abs(c_i)) / abs(c_j)` and every other weight to one. The selected
+contribution then exceeds the absolute sum of all other contributions, so
+choosing a positive or negative term gives the corresponding strict sign.
+
+The [exact rational witness](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/shared_ppe_direction.py)
+classifies this sign pattern and constructs parameter choices for the mixed
+case. Count, deposition and returned PPE arrays use the caller-declared
+positional taxon order; the witness checks the two declared window axes, not
+the provenance of the supplied identities. Synthetic three-taxon tests run
+those choices through the actual
+unrounded REVEALS consumer, including zero components and nonuniform fixed
+deposition. The Lean finite-axis checker establishes the stated one-sided
+cross-product implications and equality under its exact integer premises; it
+does not prove the mixed-sign characterization or the Python conversion. The
+numerical tests do not prove binary64 refinement. The two-taxon ABB
+source witness described in the formal account is separate; no retained
+multi-taxon chronology/parameter comparison is qualified here. Unrestricted
+positive PPE is a mathematical domain, not a claim that the constructed
+values are ecologically plausible. A bounded source-justified PPE set may
+admit only one direction even when the unrestricted signs are mixed.
+
 ## Scientific verification and limits
 
 **Supported claim.** Published 2005 percentage method is distinguished from later ABBO/ABB exports; 107 depths and six radiocarbon controls correspond. Across 123,480 compatible joint age memberships for four frozen ABBO pollen-prediction bins, nearest-site retains the lowest equal-bin MAE. A separate original PANGAEA/current Neotoma five-taxon comparison establishes 107 unique exact depth pairs, agreement of all 527 reported counts and eight explicit original zero counterparts. A recent ABB panel supports separately declared fixed-total counting, literal-panel support and partial kernel comparisons.

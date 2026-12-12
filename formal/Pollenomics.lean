@@ -5,6 +5,7 @@ import Pollenomics.Time.AgeWindow
 import Pollenomics.Time.MarginalWindow
 import Pollenomics.Methods.REVEALS.WeightedNormalization
 import Pollenomics.Methods.REVEALS.SharedPPEDirection
+import Pollenomics.Methods.REVEALS.FiniteDirection
 import Pollenomics.Statistics.OwnerResampling
 import Pollenomics.Methods.REVEALS.DecimalResidual
 import Pollenomics.Methods.REVEALS.NearestEven

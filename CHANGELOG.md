@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1160](https://github.com/bijux/bijux-pollenomics/pull/1160) — shared-PPE direction witnesses
+
+Classify exact finite-panel direction, construct synthetic shared-PPE witnesses and check one-sided direction with Lean. This does not establish mixed-sign necessity, floating-point refinement or a qualified retained multi-taxon comparison.
+
 ### [#1159](https://github.com/bijux/bijux-pollenomics/pull/1159) — supplied pollen percentage composition
 
 Declare and validate snapshot-owned counterfactual percentage-point pollen vectors in direct REVEALS and LOVE workflows.
