@@ -72,6 +72,70 @@ def merge_age_ranges(
             target["ageyoung"] = age_young
 
 
+def reconcile_site_age_ranges(
+    stored: object, datasets: Sequence[Mapping[str, object]]
+) -> tuple[list[dict[str, object]], list[tuple[str, str]]]:
+    """Display retained same-unit child extrema and disclose conflicting summaries.
+
+    A missing child endpoint is never filled from a different source. Stored-only
+    summaries remain labeled as such; neither route establishes continuous time
+    support or complete source capture. Inputs are not mutated.
+    """
+    child: dict[str, AgeRangeAggregate] = {}
+    for dataset in datasets:
+        merge_age_ranges(child, dataset.get("agerange"))
+        samples = dataset.get("samples")
+        if isinstance(samples, list):
+            for sample in samples:
+                if isinstance(sample, dict):
+                    merge_age_ranges(child, sample.get("ages"))
+    original = (
+        [dict(value) for value in stored if isinstance(value, dict)]
+        if isinstance(stored, list)
+        else []
+    )
+    result: list[dict[str, object]] = []
+    notes: list[tuple[str, str]] = []
+    seen_units: set[str] = set()
+    for summary in original:
+        units = clean_optional_text(summary.get("units"))
+        if units and units in seen_units:
+            raise ValueError("Duplicate Neotoma site age-summary units")
+        if units:
+            seen_units.add(units)
+        nested = child.pop(units, None) if units else None
+        if nested is None or (nested["ageyoung"] is None and nested["ageold"] is None):
+            result.append(summary)
+            if units:
+                notes.append(
+                    (
+                        units,
+                        "Site summary only; retained child endpoints are unavailable.",
+                    )
+                )
+            continue
+        result.append(dict(nested))
+        summary_endpoints = (
+            numeric_age_value(summary.get("ageyoung")),
+            numeric_age_value(summary.get("ageold")),
+        )
+        child_endpoints = (nested["ageyoung"], nested["ageold"])
+        incomplete = any(value is None for value in child_endpoints)
+        if summary_endpoints != child_endpoints:
+            previous = format_neotoma_age_range(summary) or "unavailable"
+            note = f"Retained child range; site summary differs ({previous}). Child capture may be incomplete."
+            if incomplete:
+                note += " A child endpoint is unavailable."
+            notes.append((units, note))
+        elif incomplete:
+            notes.append((units, "A retained child endpoint is unavailable."))
+    for units in sorted(child):
+        result.append(dict(child[units]))
+        if child[units]["ageyoung"] is None or child[units]["ageold"] is None:
+            notes.append((units, "A retained child endpoint is unavailable."))
+    return result, notes
+
+
 def numeric_age_value(value: object) -> float | None:
     """Return a finite source age while preserving zero and negative BP values."""
     if isinstance(value, bool):
