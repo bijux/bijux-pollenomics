@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
+
+Check the retained LandClim edition cell intersection, exclusions and median differences against an independent order-statistic calculation.
+
 ### [#1170](https://github.com/bijux/bijux-pollenomics/pull/1170) — LandClim I native mean correspondence
 
 Check stored PFT and land-cover means against the current physical-cell reader without renormalizing source values.
