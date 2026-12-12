@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Check sharp mean and linear-quantile bounds for declared hypothetical completions of retained bounded LOVE draws.
 
+### [#1182](https://github.com/bijux/bijux-pollenomics/pull/1182) — changing support identity witness
+
+Check exact represented-input weighted support terms against every retained adjacent-window decomposition.
+
 ### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
 
 Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
