@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import replace
 import json
 import math
@@ -33,7 +34,7 @@ def _exact_ratio(value: object) -> tuple[int, int]:
 
 
 def _request(
-    path: list[PhenomenonEvent], assignment: dict[str, object]
+    path: list[PhenomenonEvent], assignment: Mapping[str, object]
 ) -> dict[str, Any]:
     if set(assignment) != {event.event_id for event in path}:
         raise ValueError("assignment must cover the exact event identities")
