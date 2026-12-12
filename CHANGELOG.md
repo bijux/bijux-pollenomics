@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1088](https://github.com/bijux/bijux-pollenomics/issues/1088) — cross-edition median cohorts
+### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
 
 Check the retained LandClim edition cell intersection, exclusions and median differences against an independent order-statistic calculation.
 
