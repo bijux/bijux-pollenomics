@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import numpy as np
 from numpy.polynomial.legendre import leggauss
@@ -155,28 +156,72 @@ def test_point_annulus_preserves_positive_survival_difference(
     outer = inner
     for _ in range(width_ulps):
         outer = math.nextafter(outer, math.inf)
-    previous = float(gpm_values(inner, 0.035, 0.12, 0.25, 3)) - float(
-        gpm_values(outer, 0.035, 0.12, 0.25, 3)
-    )
     actual = _factor(0.0, inner, outer, 0.035)
     expected = _decimal_point_response(inner, outer, 0.035)
     assert expected > 0.0
-    if previous == 0.0:
-        assert actual == pytest.approx(expected, rel=2e-14, abs=0.0)
-    else:
-        assert actual.hex() == previous.hex()
+    assert actual == pytest.approx(expected, rel=2e-14, abs=0.0)
 
 
 @pytest.mark.parametrize("fall", [0.003, 0.03, 0.12])
 @pytest.mark.parametrize("inner,outer", [(0.0, 81.0), (1.0, 500.0), (81.0, 500.0)])
-def test_ordinary_point_annulus_subtraction_is_byte_identical(
+def test_ordinary_point_annulus_agrees_with_source_law(
     fall: float, inner: float, outer: float
 ) -> None:
-    expected = float(gpm_values(inner, fall, 0.12, 0.25, 3)) - float(
-        gpm_values(outer, fall, 0.12, 0.25, 3)
-    )
+    expected = _decimal_point_response(inner, outer, fall)
     assert expected > 0.0
-    assert _factor(0.0, inner, outer, fall).hex() == expected.hex()
+    assert _factor(0.0, inner, outer, fall) == pytest.approx(expected, rel=3e-14, abs=0)
+
+
+def test_neighbouring_point_annuli_remain_ordered_across_rounded_subtraction() -> None:
+    inner = 200.0
+    outer = inner
+    responses = []
+    for _ in range(32):
+        outer = math.nextafter(outer, math.inf)
+        value = _factor(0.0, inner, outer, 0.02)
+        expected = _decimal_point_response(inner, outer, 0.02)
+        assert value == pytest.approx(expected, rel=3e-14, abs=0)
+        responses.append(value)
+    assert all(0 < left <= right for left, right in zip(responses, responses[1:]))
+    assert responses[11] == pytest.approx(7.838807616415467e-17, rel=3e-14)
+    assert responses[12] == pytest.approx(8.492041584450089e-17, rel=3e-14)
+
+
+def test_point_annulus_additivity_for_thin_and_wide_intervals() -> None:
+    inner = 200.0
+    middle = inner
+    for _ in range(13):
+        middle = math.nextafter(middle, math.inf)
+    outer = middle
+    for _ in range(17):
+        outer = math.nextafter(outer, math.inf)
+    for left, mid, right in ((inner, middle, outer), (0.0, 81.0, 500.0)):
+        full = _factor(0.0, left, right, 0.02)
+        parts = _factor(0.0, left, mid, 0.02) + _factor(0.0, mid, right, 0.02)
+        assert full == pytest.approx(parts, rel=3e-14, abs=0)
+
+
+def test_point_annulus_extreme_tail_is_bounded_or_refused() -> None:
+    arguments: dict[str, Any] = dict(
+        receiver_radius_m=0.0,
+        fall_speed_m_s=0.035,
+        diffusion_coefficient=0.12,
+        turbulence_parameter=200.0,
+        wind_speed_m_s=3.0,
+    )
+    with np.errstate(over="ignore"):
+        resolved = circular_receiver_annulus(
+            inner_radius_m=0.0, outer_radius_m=1e308, **arguments
+        )
+        assert resolved.factor == 1.0
+        with pytest.raises(ValidationError, match="numerically unresolved"):
+            circular_receiver_annulus(
+                inner_radius_m=1e308,
+                outer_radius_m=math.nextafter(1e308, math.inf),
+                **arguments,
+            )
+        with pytest.raises(ValidationError, match="numerically unresolved"):
+            _factor(0.0, 1e200, math.nextafter(1e200, math.inf), 0.02)
 
 
 @pytest.mark.parametrize("fall", [1e-8, 1e-14])
