@@ -333,3 +333,28 @@ def test_parameter_declared_taxon_column_and_existing_index_are_consistent() -> 
         normalise_parameters(conflicting)
     with pytest.raises(ValidationError, match="multiple taxon"):
         normalise_parameters(base.assign(species=["A", "B"]))
+
+
+def test_unnamed_positional_parameter_index_cannot_hide_legacy_taxon_column() -> None:
+    import pandas as pd
+
+    params = pd.DataFrame(
+        {
+            "name": ["1", "0"],
+            "fallspeed": [0.03, 0.03],
+            "ppe": [1.0, 4.0],
+            "ppe.error": [0.0, 0.0],
+        }
+    )
+    with pytest.raises(ValidationError, match="taxon identity is ambiguous"):
+        normalise_parameters(params, ["0", "1"])
+    with pytest.raises(ValidationError, match="taxon identity is ambiguous"):
+        normalise_parameters(params.assign(name=["A", "B"]), ["A", "B"])
+    with pytest.raises(ValidationError, match="taxon identity is ambiguous"):
+        normalise_parameters(params.drop(columns="name"), ["0", "1"])
+    declared = normalise_parameters(
+        params.rename(columns={"name": "species"}), ["0", "1"]
+    )
+    assert declared["ppe"].tolist() == [4.0, 1.0]
+    indexed = params.drop(columns="name").set_axis(pd.Index(["0", "1"], name="taxon"))
+    assert normalise_parameters(indexed, ["0", "1"])["ppe"].tolist() == [1.0, 4.0]

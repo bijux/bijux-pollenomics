@@ -357,8 +357,9 @@ def normalise_parameters(
     an already taxon-indexed frame. If both axes are supplied, they must
     identify the same taxa in the same row order. An unnamed permutation
     of zero-based integer positions, including decimal-string positions, is
-    treated as a row index when an explicit taxon column is present.
-    Returned columns are lower-case and rows are aligned to ``taxa`` when
+    treated as a row index when an explicit taxon column is present; without
+    one, this ambiguous positional index is refused. Name the index to use
+    numeric taxon identities. Returned columns are lower-case and rows are aligned to ``taxa`` when
     supplied.
     """
     table = frame(params, "params")
@@ -369,19 +370,23 @@ def normalise_parameters(
     taxon_columns = [column for column in ("species", "taxon") if column in table]
     if len(taxon_columns) > 1:
         raise ValidationError("params contains multiple taxon identity columns")
+    index_values = table.index.tolist()
+    default_index = table.index.name is None and (
+        (
+            all(type(value) is int for value in index_values)
+            and set(index_values) == set(range(len(table)))
+        )
+        or (
+            all(type(value) is str for value in index_values)
+            and set(index_values) == {str(i) for i in range(len(table))}
+        )
+    )
+    if not taxon_columns and default_index:
+        raise ValidationError(
+            "params taxon identity is ambiguous: use a species or taxon column or a named index"
+        )
     if taxon_columns:
         column = taxon_columns[0]
-        index_values = table.index.tolist()
-        default_index = table.index.name is None and (
-            (
-                all(type(value) is int for value in index_values)
-                and set(index_values) == set(range(len(table)))
-            )
-            or (
-                all(type(value) is str for value in index_values)
-                and set(index_values) == {str(i) for i in range(len(table))}
-            )
-        )
         if not default_index and _taxon_labels(table.index) != _taxon_labels(
             table[column]
         ):
