@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1385](https://github.com/bijux/bijux-pollenomics/pull/1385) — shared propagation chronology
+
+- Refuse contradictory ages for shared observation and chronology-claim keys and check finite assignments with a governed checker.
+- Close [#1364](https://github.com/bijux/bijux-pollenomics/issues/1364); overlapping supports are conservative, and the finite check does not qualify physical chronology.
+
 ### [#1384](https://github.com/bijux/bijux-pollenomics/pull/1384) — prediction and observation terminal accounting
 
 - Count prediction failures independently of unavailable observations in versioned results while preserving observed-v1 replay and earlier resampling formats.
