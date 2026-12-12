@@ -712,6 +712,24 @@ an ecological joint law, or a correction to the published univariate SEs.
 The reviewer evidence packet provides the source-keyed verifier and retains
 the data attribution.
 
+The bound follows from a centered-vector model. For finite-second-moment
+variables `Xᵢ` and fixed contrast coefficients `cᵢ`, let
+`Yᵢ = cᵢ(Xᵢ − E[Xᵢ])` and `ℓᵢ = |cᵢ| SD(Xᵢ) = ||Yᵢ||₂`. The contrast SD
+is `||ΣYᵢ||₂`. The triangle inequality gives `||ΣYᵢ||₂ ≤ Σℓᵢ`.
+For each `j`, the reverse triangle inequality gives
+`||ΣYᵢ||₂ ≥ ℓⱼ − Σᵢ≠ⱼℓᵢ`; combining these and nonnegativity yields
+`max(0, 2 maxᵢ ℓᵢ − Σℓᵢ)`. A positive-semidefinite covariance admits a
+Gram-vector representation, so the same necessary inequalities apply to
+that model. The argument does not assert that every endpoint is attainable
+under a particular finite sample dimension or other unstated constraints.
+
+An [independent source-keyed check](../../../packages/bijux-pollenomics-dev/tests/reader_reports/test_landclim_contrast_vectors.py)
+reconstructs the sixteen signed area coefficients from the retained eight
+matched grid identities and exact weight tokens, verifies the reported outward
+six-decimal endpoints, and exercises aligned and cancelling centered vectors.
+This validates the conditional calculation, not the individual source SEs or
+an empirical covariance matrix.
+
 For the same eight source-matched cells, an unweighted median of the individual
 younger-minus-older cell changes gives a different summary from the whole-cell
 area-weighted mean. With eight cells, the median is the midpoint of the fourth

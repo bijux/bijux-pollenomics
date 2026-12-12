@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1066](https://github.com/bijux/bijux-pollenomics/issues/1066) — conditional contrast moment bounds
+
+Derive and check the source-keyed open-land contrast SD bounds under a centered-vector model.
+
 ### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
 
 Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
