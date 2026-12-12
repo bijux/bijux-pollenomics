@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import importlib.util
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -83,7 +83,7 @@ def _builder(
     monkeypatch.setattr(builder, "_git", git)
     monkeypatch.setattr(builder, "sys", SimpleNamespace(argv=["build.py"], stderr=None))
     if not claims:
-        monkeypatch.setattr(builder, "check_southern_claim", lambda: {})
+        monkeypatch.setattr(builder, "check_southern_claim", dict)
     return builder, source / "big-picture.tex"
 
 
