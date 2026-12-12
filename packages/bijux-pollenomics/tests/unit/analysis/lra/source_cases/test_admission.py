@@ -142,3 +142,18 @@ def test_fixed_source_cases_refuse_inherited_draw_configuration(
     ):
         pytest.fail("fixed source case accepted competing draw configuration")
     assert caught.value.reason_code == "invalid_source_cases"
+
+
+def test_case_missing_configuration_retains_fixed_support_refusal(tmp_path: Path) -> None:
+    root = tmp_path / "inputs"
+    _, plan = fixture(root)
+    case = plan["cases"][0]
+    request = json.loads((root / case["request_ref"]["path"]).read_bytes())
+    del request["configuration"]
+    case["request_ref"] = store(root, case["request_ref"]["path"], request)
+    with (
+        pytest.raises(LRARefusal, match="fixed support and configuration") as caught,
+        admit(root, plan, tmp_path / "private"),
+    ):
+        pytest.fail("case without configuration was accepted")
+    assert caught.value.reason_code == "invalid_source_cases"

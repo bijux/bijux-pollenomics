@@ -55,13 +55,16 @@ def _fixed(request: dict[str, Any]) -> bytes:
 
 def _refuse_supplied_draws(request: dict[str, Any]) -> None:
     """Keep each case bound to its declared parameters and pooled counts."""
+    config = request.get("configuration")
+    if not isinstance(config, dict):
+        return
     supplied = {
         "joint_ppe_draws",
         "regional_pollen_draws",
         "regional_pollen_contract",
         "local_pollen_draws",
         "local_pollen_contract",
-    }.intersection(request["configuration"])
+    }.intersection(config)
     if supplied:
         refuse(
             "Fixed source cases cannot inherit draw configuration: "
