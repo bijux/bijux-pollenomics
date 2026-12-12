@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1307](https://github.com/bijux/bijux-pollenomics/pull/1307) — Neotoma sample membership
+
+- Reconcile matched dataset samples by native identity, preserve distinct samples and refuse incompatible or unavailable populations rather than silently discarding them.
+- Address [#1208](https://github.com/bijux/bijux-pollenomics/issues/1208); parent metadata matching is unchanged, and the synthetic case does not establish retained sample loss.
+
 ### [#1306](https://github.com/bijux/bijux-pollenomics/pull/1306) — spatial feature rank diagnostic
 
 - Report centered feature support with orthonormal contrasts in the v2 diagnostic; numerical rank and row-span tolerances remain heuristics, not certified error bounds.
