@@ -3,6 +3,7 @@
 from fractions import Fraction as F
 import hashlib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -30,7 +31,8 @@ def test_exact_adjacent_interval_and_interpolated_columns() -> None:
     assert midpoint.student_t_residual_ratio(F(100), F(5)) == F(2, 5)
     with pytest.raises(ValueError, match="positive"):
         midpoint.student_t_residual_ratio(F(100), F(0))
-    for invalid in (-1, 16, True, 2.5):
+    invalid_values: tuple[Any, ...] = (-1, 16, True, 2.5)
+    for invalid in invalid_values:
         with pytest.raises(ValueError):
             curve.interpolate(invalid)
 
