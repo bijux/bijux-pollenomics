@@ -22,6 +22,7 @@ from ...acquisition.fetch import parse_optional_int
 from .chronology_claims import validate_chronology_native_identities
 from .chronology_policy import sead_claim_age_policy
 from .models import TemporalRowGroup
+from .site_temporal_semantics import temporal_row_uncertainty_notes
 from .values import parse_optional_float
 
 TEMPORAL_ROW_SPECS = (
@@ -247,19 +248,3 @@ def temporal_row_label(kind: str, row: Mapping[str, object]) -> str:
     if kind == "dendrochronology":
         return clean_optional_text(row.get("age_type")) or "Dendrochronology"
     return clean_optional_text(row.get("age_type")) or "Dating range"
-
-
-def temporal_row_uncertainty_notes(row: Mapping[str, object]) -> list[str]:
-    """Collect one chronology row's qualifiers and uncertainty note."""
-    values = []
-    label = clean_optional_text(row.get("uncertainty_label"))
-    description = clean_optional_text(row.get("uncertainty_description"))
-    if label or description:
-        values.append(": ".join(value for value in (label, description) if value))
-    for key in ("low_qualifier", "high_qualifier"):
-        qualifier = clean_optional_text(row.get(key))
-        if qualifier and qualifier not in values:
-            values.append(qualifier)
-    if row.get("low_is_uncertain") or row.get("high_is_uncertain"):
-        values.append("Upstream range bound marked uncertain")
-    return values
