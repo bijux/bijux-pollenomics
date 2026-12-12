@@ -41,6 +41,11 @@ prose or unrelated code does not require refreshing an inventory of hashes.
 The compiler recorder refuses undeclared repository inputs. Historical
 `source-lock.json` and export contexts retain their original execution epochs;
 they are not rewritten to describe a new build.
+Before and after compilation, the builder also checks the authored southern
+Swedish nine-label claim against its retained source rows, result and checker,
+and against the corresponding report paragraph. This bounded check does not
+authenticate the manual transcription, validate repository predictions, or
+establish correspondence for previously built PDFs or other claims.
 Each compiler invocation has a 180-second timeout. A timeout preserves its
 log and refuses the build; inspect the affected source or TeX environment and
 rerun after correction.
