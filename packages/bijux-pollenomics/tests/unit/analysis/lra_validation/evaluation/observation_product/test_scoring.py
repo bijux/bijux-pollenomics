@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from dataclasses import replace
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -16,12 +17,16 @@ from bijux_pollenomics.analysis.lra_validation.contracts import (
     manifest_sha256,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
+    EvaluationResult,
     freeze_evaluation_prediction,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product import (
     ObservedSixCellEvaluationResult,
     evaluate_observed_six_cell_product,
     reopen_observed_six_cell_evaluation_result,
+)
+from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product.scoring import (
+    _retain_source_terminals,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     FITTED_METHOD,
@@ -160,6 +165,39 @@ def test_release_scorer_binds_both_protocols_and_source_terminals(
     assert payload["observed_six_cell_product_sha256"] == product.product_sha256
     assert payload["review_authenticity_verified"] is False
     assert payload["scientific_approval_granted"] is False
+
+
+@pytest.mark.parametrize("source_status", ["missing", "refused"])
+def test_source_terminal_preserves_simultaneous_prediction_failure(
+    source_status: str,
+) -> None:
+    key = ["fold", "record", "experiment", "target", "model"]
+    payload = {
+        "row_statuses": [
+            {
+                "key": key,
+                "status": "missing_observation",
+                "prediction_failure": "prediction_failed_taxon_denominator",
+            }
+        ]
+    }
+    generic = EvaluationResult(
+        canonical_json(payload), manifest_sha256(payload), "failed"
+    )
+    row = SimpleNamespace(
+        fold_id=key[0],
+        record_id=key[1],
+        experiment=key[2],
+        target=key[3],
+        model_id=key[4],
+        status="predicted",
+    )
+    result = _retain_source_terminals(
+        generic, (SimpleNamespace(row=row, observation_status=source_status),)
+    )
+    [status] = json.loads(result.canonical_result_json)["row_statuses"]
+    assert status["status"] == f"{source_status}_source"
+    assert status["prediction_failure"] == "prediction_failed_taxon_denominator"
 
 
 def test_release_scorer_rejects_raw_or_lazy_rows_before_iteration() -> None:

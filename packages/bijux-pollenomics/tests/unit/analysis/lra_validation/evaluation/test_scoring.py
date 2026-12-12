@@ -27,6 +27,10 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.api import (
 from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
     prediction_payload,
 )
+from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
+    FITTED_METHOD,
+    TRAINING_MEAN_METHOD,
+)
 
 from .support import (
     ACCESS,
@@ -479,6 +483,103 @@ def test_frozen_taxon_universe_prevents_dropping_a_dominant_taxon() -> None:
         for row in result["row_statuses"]
     )
     assert all(cell["failed_prediction_groups"] == 6 for cell in result["cells"])
+
+
+@pytest.mark.parametrize("typed", [False, True])
+@pytest.mark.parametrize("model_is_bad", [False, True])
+@pytest.mark.parametrize("defect", ["missing_taxon", "invalid_composition"])
+@pytest.mark.parametrize("failure_budget,exclusion_budget", [(0.0, 0.2), (0.2, 0.0)])
+def test_prediction_failure_and_missing_outcome_consume_separate_budgets(
+    typed: bool,
+    model_is_bad: bool,
+    defect: str,
+    failure_budget: float,
+    exclusion_budget: float,
+) -> None:
+    scope = scope_fixture()
+    policy = policy_payload(scope)
+    if typed:
+        for cell in policy["cells"]:
+            cell["model_id"] = FITTED_METHOD
+            cell["baseline_id"] = TRAINING_MEAN_METHOD
+    for cell in policy["cells"]:
+        cell["maximum_prediction_failure_fraction"] = failure_budget
+        cell["maximum_exclusion_fraction"] = exclusion_budget
+    checked = validate_evaluation_policy(
+        policy, scope=scope, first_test_access_at=ACCESS
+    )
+    rows = typed_rows_fixture(scope) if typed else rows_fixture(scope)
+    model = policy["cells"][0]["model_id"]
+    baseline = policy["cells"][0]["baseline_id"]
+    bad_model = model if model_is_bad else baseline
+    changed = []
+    for row in rows:
+        if row.record_id == "p2" and row.target == "vegetation_cover":
+            row = replace(row, observation=None)
+            if row.model_id == bad_model:
+                prediction = (
+                    (("a", 1.0),)
+                    if defect == "missing_taxon"
+                    else (("a", 0.8), ("b", 0.8))
+                )
+                row = _with_fit_inputs(
+                    replace(row, prediction=prediction), row.fit_input_ids
+                )
+        changed.append(row)
+    result = json.loads(
+        evaluate_final(checked, scope=scope, rows=tuple(changed)).canonical_result_json
+    )
+    cell = next(
+        cell for cell in result["cells"] if cell["target"] == "vegetation_cover"
+    )
+    assert cell["status"] == "failed"
+    assert cell["requested_independent_groups"] == 6
+    assert cell["failed_prediction_groups"] == 1
+    assert cell["excluded_or_unpaired_groups"] == 1
+    assert cell["criteria"]["maximum_prediction_failure_fraction"] == (
+        failure_budget > 0
+    )
+    assert cell["criteria"]["maximum_exclusion_fraction"] == (exclusion_budget > 0)
+    bad = next(
+        item
+        for item in result["row_statuses"]
+        if item["key"][1] == "p2"
+        and item["key"][3] == "vegetation_cover"
+        and item["key"][4] == bad_model
+    )
+    assert bad["status"] == "missing_observation"
+    assert bad["prediction_failure"] == (
+        "prediction_failed_taxon_denominator"
+        if defect == "missing_taxon"
+        else "prediction_failed_invalid_output"
+    )
+
+
+def test_valid_prediction_with_missing_outcome_uses_only_exclusion_budget() -> None:
+    scope = scope_fixture()
+    policy = policy_payload(scope)
+    for cell in policy["cells"]:
+        cell["maximum_exclusion_fraction"] = 0.2
+    checked = validate_evaluation_policy(
+        policy, scope=scope, first_test_access_at=ACCESS
+    )
+    rows = tuple(
+        replace(row, observation=None)
+        if row.record_id == "p2" and row.target == "vegetation_cover"
+        else row
+        for row in rows_fixture(scope)
+    )
+    result = json.loads(
+        evaluate_final(checked, scope=scope, rows=rows).canonical_result_json
+    )
+    cell = next(
+        cell for cell in result["cells"] if cell["target"] == "vegetation_cover"
+    )
+    assert cell["status"] == "passed"
+    assert cell["failed_prediction_groups"] == 0
+    assert cell["excluded_or_unpaired_groups"] == 1
+    assert cell["criteria"]["maximum_prediction_failure_fraction"]
+    assert cell["criteria"]["maximum_exclusion_fraction"]
 
 
 def test_freeze_adapter_refuses_outcomes_or_existing_bindings() -> None:
