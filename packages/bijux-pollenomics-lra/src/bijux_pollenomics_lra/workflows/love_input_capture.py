@@ -8,9 +8,9 @@ from dataclasses import fields
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    SHARED_LOCAL_DRAW_PROFILE,
     LoveConfig,
     RegionalDrawLoveConfig,
-    SHARED_LOCAL_DRAW_PROFILE,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
