@@ -182,7 +182,9 @@ def test_neighbouring_point_annuli_remain_ordered_across_rounded_subtraction() -
         expected = _decimal_point_response(inner, outer, 0.02)
         assert value == pytest.approx(expected, rel=3e-14, abs=0)
         responses.append(value)
-    assert all(0 < left <= right for left, right in zip(responses, responses[1:]))
+    assert all(
+        0 < left <= right for left, right in zip(responses, responses[1:], strict=False)
+    )
     assert responses[11] == pytest.approx(7.838807616415467e-17, rel=3e-14)
     assert responses[12] == pytest.approx(8.492041584450089e-17, rel=3e-14)
 
@@ -202,13 +204,13 @@ def test_point_annulus_additivity_for_thin_and_wide_intervals() -> None:
 
 
 def test_point_annulus_extreme_tail_is_bounded_or_refused() -> None:
-    arguments: dict[str, Any] = dict(
-        receiver_radius_m=0.0,
-        fall_speed_m_s=0.035,
-        diffusion_coefficient=0.12,
-        turbulence_parameter=200.0,
-        wind_speed_m_s=3.0,
-    )
+    arguments: dict[str, Any] = {
+        "receiver_radius_m": 0.0,
+        "fall_speed_m_s": 0.035,
+        "diffusion_coefficient": 0.12,
+        "turbulence_parameter": 200.0,
+        "wind_speed_m_s": 3.0,
+    }
     with np.errstate(over="ignore"):
         resolved = circular_receiver_annulus(
             inner_radius_m=0.0, outer_radius_m=1e308, **arguments
