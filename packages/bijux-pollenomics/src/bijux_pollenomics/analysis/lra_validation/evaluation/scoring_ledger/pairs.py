@@ -6,7 +6,6 @@ import json
 from typing import Any
 
 from ...contracts import required_identity
-
 from ..contracts import EvaluationPolicy, EvaluationRow, EvaluationScope, refuse
 from ..policy import validate_evaluation_policy
 
