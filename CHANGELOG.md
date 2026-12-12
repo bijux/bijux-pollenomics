@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products. Exercise multisite workflow admission for omitted draws, unavailable indices, duplicate owner identities and missing or zero-total observations, while preserving valid resampling with replacement.
 
+### [#1183](https://github.com/bijux/bijux-pollenomics/pull/1183) — conditional contrast moment bounds
+
+Derive and check the source-keyed open-land contrast SD bounds under a centered-vector model.
+
 ### [#1181](https://github.com/bijux/bijux-pollenomics/pull/1181) — conditional Betula scenario bounds
 
 Verify shared and independently varying classification bounds against exact source-cohort vertices.
