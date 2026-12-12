@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1121](https://github.com/bijux/bijux-pollenomics/issues/1121) — grouped pollen response correction
+### [#1168](https://github.com/bijux/bijux-pollenomics/pull/1168) — grouped pollen response correction
 
 Compare grouping before and after response correction using exact arithmetic and a source-bound hypothetical Bökesjön example.
 
