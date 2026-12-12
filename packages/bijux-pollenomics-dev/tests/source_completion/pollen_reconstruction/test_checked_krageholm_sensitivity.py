@@ -1,0 +1,246 @@
+"""Check retained Krageholm owner windows and constructive relabel controls."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from fractions import Fraction
+import json
+import os
+from pathlib import Path
+import subprocess
+from typing import Any
+
+import pytest
+
+from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
+    PROTOCOL,
+    SOURCE,
+    project,
+)
+from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity import (
+    PROFILE,
+    assess,
+    assess_with_response,
+    comparison_table,
+    requests,
+    response_summary,
+)
+from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
+
+ROOT = Path(__file__).resolve().parents[5]
+
+
+def inputs() -> tuple[bytes, dict[str, Any], Path, Path]:
+    panel = os.environ.get("BIJUX_LRA_KRAGEHOLM_PANEL_CHECKER")
+    relabel = os.environ.get("BIJUX_LRA_TWO_TAXON_RELABEL_CHECKER")
+    if not panel or not relabel:
+        pytest.skip("The compiled formal checkers were not supplied")
+    raw_path = Path(os.environ.get("BIJUX_KRAG_SOURCE", str(ROOT / SOURCE["path"])))
+    return (
+        raw_path.read_bytes(),
+        json.loads((ROOT / PROTOCOL).read_bytes()),
+        Path(panel),
+        Path(relabel),
+    )
+
+
+def accepted(binary: Path, payload: dict[str, Any]) -> bool:
+    result = subprocess.run(
+        [str(binary)],
+        input=json.dumps(payload),
+        text=True,
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.stdout.strip() in {"accepted", "rejected"}
+    return result.returncode == 0 and result.stdout.strip() == "accepted"
+
+
+def test_source_roster_and_displayed_count_direction() -> None:
+    raw, protocol, panel, relabel = inputs()
+    assert str(panel) == os.environ["BIJUX_LRA_KRAGEHOLM_PANEL_CHECKER"]
+    result = assess(raw, protocol, panel_checker=panel, relabel_checker=relabel)
+    roster = result["roster"]
+    assert len(roster["owners"]) == 96 and roster["outside"] == 77
+    assert roster["windows"][2]["ids"] == [233260, 233261, 233262]
+    assert roster["windows"][2]["focal"] == 204
+    assert roster["windows"][2]["other"] == 81
+    assert roster["windows"][2]["total"] == 2976
+    assert roster["windows"][3]["focal"] == 135
+    assert roster["windows"][3]["other"] == 35
+    assert roster["windows"][3]["total"] == 2097
+    assert result["comparisons"][2]["panel_difference"] == "-253/3230"
+    assert result["comparisons"][2]["full_difference"] == "241/57784"
+    report = (
+        ROOT
+        / "reports/science/pollen-reconstruction/krageholm-regional-source-support/README.md"
+    ).read_text()
+    displayed = report.split("<!-- krageholm-denominator-sensitivity:begin -->\n", 1)[1]
+    displayed = displayed.split("\n<!-- krageholm-denominator-sensitivity:end -->", 1)[
+        0
+    ]
+    assert displayed == comparison_table(result)
+
+    moved = deepcopy(roster)
+    next(row for row in moved["owners"] if row["id"] == 233262)["age"] = 4200
+    assert not accepted(panel, moved)
+    missing = deepcopy(roster)
+    next(row for row in missing["owners"] if row["id"] == 233262)["other"] = None
+    assert not accepted(panel, missing)
+    duplicate = deepcopy(roster)
+    duplicate["owners"].append(deepcopy(duplicate["owners"][0]))
+    assert not accepted(panel, duplicate)
+    with pytest.raises(ValueError, match="source bytes"):
+        assess(raw + b" ", protocol, panel_checker=panel, relabel_checker=relabel)
+
+
+def test_relabel_witnesses_are_allocated_to_source_owners() -> None:
+    raw, protocol, panel, relabel = inputs()
+    assert str(relabel) == os.environ["BIJUX_LRA_TWO_TAXON_RELABEL_CHECKER"]
+    result = assess(raw, protocol, panel_checker=panel, relabel_checker=relabel)
+    assert [pair["checker"]["budget"] for pair in result["comparisons"]] == [
+        37,
+        41,
+        14,
+        15,
+        3,
+    ]
+    owners = {row["id"]: row for row in result["roster"]["owners"]}
+    for pair in result["comparisons"]:
+        for side in ("younger", "older"):
+            entries = pair[f"{side}_witness"]
+            assert sum(abs(e["focal_change"]) for e in entries) == abs(
+                pair["checker"][f"{side}Shift"]
+            )
+            assert (
+                sum(e["focal_change"] for e in entries)
+                == pair["checker"][f"{side}Shift"]
+            )
+            lower, upper = pair[f"{side}_window"]
+            for entry in entries:
+                owner = owners[entry["sample_id"]]
+                assert lower <= owner["age"] < upper
+                change = entry["focal_change"]
+                assert owner["focal"] + change >= 0 and owner["other"] - change >= 0
+        assert accepted(relabel, pair["checker"])
+    control = deepcopy(result["comparisons"][-1]["checker"])
+    control.update(budget=2, youngerShift=1, olderShift=-1)
+    assert not accepted(relabel, control)
+
+
+def test_incomplete_in_window_source_panel_is_not_silently_filled() -> None:
+    raw, protocol, _, _ = inputs()
+    source = decode(raw)
+    site = next(
+        row["site"]
+        for row in source["rows"]
+        if row["site"]["dataset"]["datasetid"] == 23013
+    )
+    sample = next(
+        row
+        for row in site["collectionunit"]["dataset"]["samples"]
+        if row["sampleid"] == 233262
+    )
+    sample["datum"] = [
+        row for row in sample["datum"] if row.get("variablename") != "Ulmus"
+    ]
+    account = project(source, protocol)
+    with pytest.raises(ValueError, match="six-window support"):
+        requests(account)
+
+
+def test_working_response_ratio_box_matches_reveals_consumer() -> None:
+    ratio_checker = Path(os.environ["BIJUX_LRA_TWO_TAXON_RATIO_CHECKER"])
+    raw, protocol, panel, relabel = inputs()
+    profile_bytes = (ROOT / PROFILE).read_bytes()
+    checked = assess_with_response(
+        raw,
+        protocol,
+        profile_bytes,
+        panel_checker=panel,
+        relabel_checker=relabel,
+        ratio_checker=ratio_checker,
+    )
+    account, result = checked["account"], checked["response"]
+    assert [row["checker"]["classification"] for row in result["comparisons"]] == [
+        1,
+        1,
+        2,
+        1,
+        3,
+    ]
+    report = (
+        ROOT
+        / "reports/science/pollen-reconstruction/krageholm-regional-source-support/README.md"
+    ).read_text()
+    displayed = report.split("<!-- krageholm-response-sensitivity:begin -->\n", 1)[1]
+    displayed = displayed.split("\n<!-- krageholm-response-sensitivity:end -->", 1)[0]
+    assert displayed == response_summary(result)
+    profile = json.loads(profile_bytes)
+    ppe = [row["ppe"] for row in profile["parameters"]]
+    deposition = result["deposition"]
+    for pair, scenario in zip(
+        account["comparisons"], result["comparisons"], strict=True
+    ):
+        counts = pair["checker"]
+        younger = [counts["youngerFocal"], counts["youngerOther"]]
+        older = [counts["olderFocal"], counts["olderOther"]]
+
+        def diff(
+            young_scale: float,
+            old_scale: float,
+            young_counts: list[int],
+            old_counts: list[int],
+        ) -> float:
+            young = reveals_cover(
+                young_counts,
+                [ppe[0] * young_scale, ppe[1]],
+                deposition,
+                round_digits=None,
+            )[0]
+            old = reveals_cover(
+                old_counts, [ppe[0] * old_scale, ppe[1]], deposition, round_digits=None
+            )[0]
+            return float(young - old)
+
+        lower, upper = diff(1.1, 0.9, younger, older), diff(0.9, 1.1, younger, older)
+        shared = diff(1.0, 1.0, younger, older)
+        raw_difference = Fraction(pair["panel_difference"])
+        assert (shared > 0) - (shared < 0) == (raw_difference > 0) - (
+            raw_difference < 0
+        )
+        classification = scenario["checker"]["classification"]
+        if classification == 1:
+            assert 0 < lower <= shared <= upper
+        elif classification == 2:
+            assert lower <= shared <= upper < 0
+        else:
+            assert classification == 3 and lower < 0 < upper
+        assert accepted(ratio_checker, scenario["checker"])
+    wrong = deepcopy(result["comparisons"][-1]["checker"])
+    assert Fraction(160 * 87, 225 * 65) == Fraction(928, 975)
+    wrong["classification"] = 1
+    assert not accepted(ratio_checker, wrong)
+    boundary = {
+        "youngerFocal": 11,
+        "youngerOther": 9,
+        "olderFocal": 1,
+        "olderOther": 1,
+        "baselineNumerator": 1,
+        "baselineDenominator": 1,
+        "classification": 0,
+    }
+    assert accepted(ratio_checker, boundary)
+    boundary["classification"] = 3
+    assert not accepted(ratio_checker, boundary)
+    with pytest.raises(ValueError, match="profile differs"):
+        assess_with_response(
+            raw,
+            protocol,
+            profile_bytes + b" ",
+            panel_checker=panel,
+            relabel_checker=relabel,
+            ratio_checker=ratio_checker,
+        )

@@ -36,6 +36,46 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckedUpAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.checked_up",
+        "two-taxon-ratio-checked-up-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckedDownAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.checked_down",
+        "two-taxon-ratio-checked-down-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckedCrossingAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.checked_crossing",
+        "two-taxon-ratio-checked-crossing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.check_sound",
+        "two-taxon-ratio-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioBoxAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.robust_direction",
+        "two-taxon-ratio-box-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioReversalAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.reversible_endpoints",
+        "two-taxon-ratio-reversal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioShareAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.share_direction",
+        "two-taxon-ratio-share-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/KrageholmPanelAudit.lean",
+        "Pollenomics.KrageholmPanel.sound",
+        "krageholm-panel-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -54,6 +94,16 @@ AUDITS = (
         "Tests/Methods/REVEALS/SharedPPEDirectionAudit.lean",
         "Pollenomics.sharedPPEDirection",
         "shared-ppe-direction-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRelabelCheckAudit.lean",
+        "Pollenomics.TwoTaxonRelabel.minimumCheck_sound",
+        "two-taxon-relabel-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRelabelSequenceAudit.lean",
+        "Pollenomics.TwoTaxonRelabel.no_shorter_sequence",
+        "two-taxon-relabel-sequence-axioms.txt",
     ),
     Audit(
         "Tests/Data/PairingAudit.lean",
@@ -322,6 +372,7 @@ CONSUMER_ARGS = (
     "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
@@ -388,6 +439,39 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "two-taxon-ratio-checker",
+        "Pollenomics.Commands.Methods.REVEALS.TwoTaxonResponseRatio",
+        "BIJUX_LRA_TWO_TAXON_RATIO_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_working_response_ratio_box_matches_reveals_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "krageholm-panel-checker",
+        "Pollenomics.Commands.Data.KrageholmPanel",
+        "BIJUX_LRA_KRAGEHOLM_PANEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_source_roster_and_displayed_count_direction",
+            ),
+        ),
+    ),
+    Checker(
+        "two-taxon-relabel-checker",
+        "Pollenomics.Commands.Methods.REVEALS.TwoTaxonRelabel",
+        "BIJUX_LRA_TWO_TAXON_RELABEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_relabel_witnesses_are_allocated_to_source_owners",
+            ),
+        ),
+    ),
     Checker(
         "linear-bracket-checker",
         "Pollenomics.Commands.Time.LinearBracket",

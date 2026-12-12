@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1356](https://github.com/bijux/bijux-pollenomics/pull/1356) — Krageholm denominator sensitivity
+
+- Check the retained source roster, panel relabellings and represented-rational response scenarios with governed formal checkers.
+- Part of [#1247](https://github.com/bijux/bijux-pollenomics/issues/1247); all-real and numerical error bounds and physical qualification remain unresolved.
+
 ### [#1355](https://github.com/bijux/bijux-pollenomics/pull/1355) — forward deposition support
 
 - Refuse lost positive terrestrial and angular support; positive-land rings require positive represented kernels for every taxon.
