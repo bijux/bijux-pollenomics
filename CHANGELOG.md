@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
+
+Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
+
 ### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
 
 Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
@@ -17,10 +21,6 @@ Expose exact nested cereal/open-land support and reject duplicate physical cells
 ### [#1173](https://github.com/bijux/bijux-pollenomics/pull/1173) — Nordic holdout source and paired gains
 
 Record the published Storasjö dataset identifier and audit paired win, loss and missing-replicate counts for the retained KRAG profiles.
-
-### [#1075](https://github.com/bijux/bijux-pollenomics/issues/1075) — paired author basin sensitivity
-
-Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
 
 ### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
 
