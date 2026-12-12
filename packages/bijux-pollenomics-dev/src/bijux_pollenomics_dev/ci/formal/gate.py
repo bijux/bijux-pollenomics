@@ -244,6 +244,16 @@ AUDITS = (
         "age-window-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/SharedAgeAudit.lean",
+        "Pollenomics.sharedAgeCheck_sound",
+        "propagation-shared-age-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/SharedAgeOrderAudit.lean",
+        "Pollenomics.sharedAgeCheck_no_strict_cycle",
+        "propagation-shared-age-order-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SampledOrderAudit.lean",
         "Pollenomics.sampledOrderCheck_sound",
         "sampled-order-axioms.txt",
@@ -375,6 +385,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
@@ -573,6 +584,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_point_membership_consumer",
                 "test_compiled_checker_runs_through_actual_product_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "propagation-shared-age-checker",
+        "Pollenomics.Commands.Propagation.SharedAge",
+        "BIJUX_LRA_PROPAGATION_AGE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_checked_joint_propagation",
+                "test_compiled_shared_age_checker_matches_joint_path",
             ),
         ),
     ),
