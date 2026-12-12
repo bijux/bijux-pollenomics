@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1173](https://github.com/bijux/bijux-pollenomics/pull/1173) — Nordic holdout source and paired gains
+
+Record the published Storasjö dataset identifier and audit paired win, loss and missing-replicate counts for the retained KRAG profiles.
+
 ### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
 
 Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
