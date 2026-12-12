@@ -21,7 +21,7 @@ from bijux_pollenomics.analysis.lra.uncertainty.reading import (
     read_joint_lra_ensemble,
     scientific_identity,
 )
-from bijux_pollenomics.analysis.lra.uncertainty.statistics import (
+from bijux_pollenomics.analysis.lra.uncertainty.legacy_statistics import (
     child_values,
     summaries,
 )
