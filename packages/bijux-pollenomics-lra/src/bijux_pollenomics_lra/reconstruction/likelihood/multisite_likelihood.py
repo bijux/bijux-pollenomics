@@ -283,7 +283,11 @@ def fit_multisite_likelihood(
 
     def evaluate(point: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
         logits = offsets + np.append(point, 0.0)[None, :]
-        logp = logits - logsumexp(logits, axis=1, keepdims=True)
+        shifted = logits - np.max(logits, axis=1, keepdims=True)
+        tails = np.exp(shifted)
+        # Exclude one maximum before summing so log1p retains small tails.
+        tails[np.arange(len(tails)), np.argmax(shifted, axis=1)] = 0.0
+        logp = shifted - np.log1p(np.sum(tails, axis=1, keepdims=True))
         probabilities = np.exp(logp)
         objective = float(-np.sum(observed * logp[used]))
         score = weights @ probabilities[used] - observed_taxa
