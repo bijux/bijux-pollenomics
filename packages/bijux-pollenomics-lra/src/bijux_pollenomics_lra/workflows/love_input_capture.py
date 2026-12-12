@@ -10,6 +10,7 @@ import pandas as pd
 from bijux_pollenomics_lra.models.configuration import (
     LoveConfig,
     RegionalDrawLoveConfig,
+    SHARED_LOCAL_DRAW_PROFILE,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
@@ -78,9 +79,26 @@ def capture_love_inputs(
     ):
         raise ValidationError("LOVE snapshot requires immutable draw source bounds")
     reject_capture_metadata(
-        (local_pollen, regional_pollen, params, rings),
+        (
+            local_pollen,
+            regional_pollen,
+            params,
+            rings,
+            local_ppe_draws,
+            local_count_draws,
+        ),
         (replay_candidates, regional_cover_draws, local_ppe_draws, local_count_draws),
     )
+
+    def capture_local_draw(value: object) -> object:
+        if (
+            config.method == "analytical"
+            and config.local_draw_profile == SHARED_LOCAL_DRAW_PROFILE
+            and type(value) is pd.DataFrame
+        ):
+            return _frame(value)
+        return _copy_value(value)
+
     captured_config = deepcopy(config)
     object.__setattr__(captured_config, "seed", _copy_value(config.seed))
     return (
@@ -93,6 +111,6 @@ def capture_love_inputs(
         draw_source.values
         if draw_source is not None
         else _copy_value(regional_cover_draws),
-        _copy_value(local_ppe_draws),
-        _copy_value(local_count_draws),
+        capture_local_draw(local_ppe_draws),
+        capture_local_draw(local_count_draws),
     )

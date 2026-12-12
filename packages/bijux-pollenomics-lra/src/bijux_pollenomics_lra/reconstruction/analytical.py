@@ -47,6 +47,9 @@ from bijux_pollenomics_lra.reconstruction.inputs import (
     _regional_cover_draws,
     _summary_frames,
 )
+from bijux_pollenomics_lra.reconstruction.local_draw_axes import (
+    align_shared_local_draws,
+)
 from bijux_pollenomics_lra.reconstruction.preparation import (
     PreparedAnalyticalInputs,
     prepare_analytical_inputs,
@@ -347,7 +350,11 @@ def LOVEr(
     Labelled regional draws must name pollen taxa in order; unlabelled arrays
     are positional. Local three-dimensional tensors are positional. The shared
     profile uses two-dimensional repeat-by-taxon local inputs and shares each
-    generated or supplied realization across valid rings.
+    generated or supplied realization across valid rings. When both local
+    inputs are DataFrames, their unique repeat identities are joined in count
+    order. Two unlabelled arrays are positional; a labelled input cannot be
+    paired with a positional or generated input. Regional pairing remains
+    positional or governed by its separate draw source.
     Supplied regional fractions must close within the REVEALS percentage
     rounding bound; generated REVEALS values retain their source arithmetic.
     The opt-in ``finite-positive-v1`` checks evaluated-ring deposition factors
@@ -470,6 +477,10 @@ def LOVEr(
             )
 
     samples = np.full((repeat_count, maximum_ring, len(taxa)), np.nan, dtype=float)
+    if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE:
+        local_count_draws, local_ppe_draws = align_shared_local_draws(
+            local_count_draws, local_ppe_draws
+        )
     _validate_draw_taxa(local_ppe_draws, taxa, "local_ppe_draws")
     _validate_draw_taxa(local_count_draws, taxa, "local_count_draws")
     ppe_values = (
