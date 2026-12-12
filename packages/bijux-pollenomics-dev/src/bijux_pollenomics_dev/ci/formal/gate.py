@@ -174,6 +174,11 @@ AUDITS = (
         "age-window-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SampledOrderAudit.lean",
+        "Pollenomics.sampledOrderCheck_sound",
+        "sampled-order-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeOverlapAudit.lean",
         "Pollenomics.interval_overlap_iff",
         "age-overlap-axioms.txt",
@@ -432,6 +437,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_point_membership_consumer",
                 "test_compiled_checker_runs_through_actual_product_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "sampled-order-checker",
+        "Pollenomics.Commands.Time.SampledOrder",
+        "BIJUX_LRA_BOKE_SAMPLED_ORDER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_sampled_age_depth",
+                "test_compiled_sampled_order_consumer",
             ),
         ),
     ),
