@@ -114,6 +114,11 @@ AUDITS = (
         "se-triangle-disposition-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/DirectionalCancellationAudit.lean",
+        "Pollenomics.directionalCancellationCheck_sound",
+        "directional-cancellation-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/StandardErrorSoundAudit.lean",
         "Pollenomics.triangleEnvelopeCheck_sound",
         "se-triangle-sound-axioms.txt",
@@ -234,6 +239,7 @@ CONSUMER_ARGS = (
     "-p",
     "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
+    "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
@@ -326,6 +332,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_checked_se_triangle",
                 "test_retained_swedish_triangle_envelopes",
+            ),
+        ),
+    ),
+    Checker(
+        "directional-cancellation-checker",
+        "Pollenomics.Commands.Statistics.DirectionalCancellation",
+        "BIJUX_LRA_DIRECTIONAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_directional_witness",
+                "test_retained_directional_cancellation_checker",
             ),
         ),
     ),
