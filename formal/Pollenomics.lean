@@ -30,4 +30,5 @@ import Pollenomics.Methods.LOVE.FiniteCovariance
 
 import Pollenomics.Data.ConditionalUnion
 
+import Pollenomics.Time.SampledOrder
 import Pollenomics.Data.Disposition
