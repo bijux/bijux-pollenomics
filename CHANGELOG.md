@@ -22,6 +22,10 @@ Check stored PFT and land-cover means against the current physical-cell reader w
 
 Compare source-labelled Betula estimates with the deposited European synthesis under its conditional zero-covariance expression.
 
+### [#1080](https://github.com/bijux/bijux-pollenomics/issues/1080) — joint quality-support bounds
+
+Expose exact nested cereal/open-land support and reject duplicate physical cells in each quality window.
+
 ### [#1168](https://github.com/bijux/bijux-pollenomics/pull/1168) — grouped pollen response correction
 
 Compare grouping before and after response correction using exact arithmetic and a source-bound hypothetical Bökesjön example.

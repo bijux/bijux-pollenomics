@@ -17,10 +17,18 @@ class MetricBounds(TypedDict):
     all_mean: float
 
 
+class JointQualitySupport(TypedDict):
+    """Exact rational polygon vertices on the AL/OL percentage axis."""
+
+    unit: str
+    vertices: list[dict[str, str]]
+
+
 class QualityBounds(TypedDict):
     """Eligible-area fraction and marginal cover bounds."""
 
     high_area_fraction: float
+    joint_support: JointQualitySupport
     OL: MetricBounds
     AL: MetricBounds
 
@@ -94,8 +102,20 @@ def bound_quality(rows: Iterable[tuple[float, bool, float, float]]) -> QualityBo
     high_fraction = rounded(high_area / area)
     if low_area and high_fraction == 1:
         raise ValueError("Low-quality area fraction is not representable")
+    known_al = sum((w * al for w, high, _, al in exact if high), zero) / area
+    known_ol = sum((w * ol for w, high, ol, _ in exact if high), zero) / area
+    unknown_span = 100 * low_area / area
+    joint_support: JointQualitySupport = {
+        "unit": "percentage_cover",
+        "vertices": [
+            {"AL": str(known_al), "OL": str(known_ol)},
+            {"AL": str(known_al), "OL": str(known_ol + unknown_span)},
+            {"AL": str(known_al + unknown_span), "OL": str(known_ol + unknown_span)},
+        ],
+    }
     return {
         "high_area_fraction": high_fraction,
+        "joint_support": joint_support,
         "OL": metric(cereal=False),
         "AL": metric(cereal=True),
     }
@@ -107,14 +127,14 @@ def summarize_quality(
     """Report five bands, including excluded geography and empty populations."""
     from .aggregation import band_index, cell_area_km2
 
+    window_cells = [c for c in cells if (c.younger_bp, c.older_bp) == window]
+    if len({c.grid_id for c in window_cells}) != len(window_cells):
+        raise ValueError("Duplicate grid identity in quality window")
+    if len({(c.longitude, c.latitude) for c in window_cells}) != len(window_cells):
+        raise ValueError("Duplicate physical center in quality window")
     result: list[QualityBand] = []
     for band in range(5):
-        members = [
-            c
-            for c in cells
-            if (c.younger_bp, c.older_bp) == window
-            and band_index(c.latitude, 5) == band
-        ]
+        members = [c for c in window_cells if band_index(c.latitude, 5) == band]
         eligible = [c for c in members if c.status == "eligible"]
         if any(c.quality not in ("high", "low") for c in eligible):
             raise ValueError("Eligible cells require a known quality class")
