@@ -120,3 +120,25 @@ def test_external_pin_and_owned_manifest(product: Path) -> None:
     assert result.manifest()["status"] == "complete"
     with pytest.raises(LRARefusal):
         read_joint_lra_ensemble(product, expected_manifest_sha256="0" * 64)
+
+
+def test_rehashed_base_with_inherited_joint_draws_is_refused(
+    product: Path, tmp_path: Path
+) -> None:
+    path = tmp_path / "conflicting-product"
+    shutil.copytree(product, path)
+    plan_path = path / "plan.json"
+    plan = parse_json(plan_path.read_bytes())
+    base_path = path / "source" / plan["base_request_ref"]["path"]
+    base = parse_json(base_path.read_bytes())
+    base["configuration"]["joint_ppe_draws"] = [[8, 1]]
+    base_path.write_bytes(canonical(base))
+    plan["base_request_ref"]["sha256"] = digest(base_path.read_bytes())
+    plan_path.write_bytes(canonical(plan))
+    manifest = parse_json((path / "manifest.json").read_bytes())
+    manifest["plan_sha256"] = JointLRAPlan.from_dict(plan).sha256
+    manifest["base_request_sha256"] = digest(base_path.read_bytes())
+    checksum = rehash(path, manifest)
+    with pytest.raises(LRARefusal, match="joint_ppe_draws") as caught:
+        read_joint_lra_ensemble(path, expected_manifest_sha256=checksum)
+    assert caught.value.reason_code == "invalid_joint_product"

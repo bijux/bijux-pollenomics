@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1279](https://github.com/bijux/bijux-pollenomics/pull/1279) — joint LRA realization inputs
+
+Refuse inherited draw declarations that would replace modeled joint PPE or pollen realizations. Conflicting retained joint requests also fail closed when reopened; valid modeled child outcomes remain supported.
+
 ### [#1278](https://github.com/bijux/bijux-pollenomics/pull/1278) — nested REVEALS draw taxon identity
 
 Validate per-sample labelled draw matrices before stacking, and refuse ambiguous mixed or nested labelled inputs. Positional draws remain supported; snapshot ownership still refuses nested DataFrames.

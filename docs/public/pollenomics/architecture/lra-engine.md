@@ -975,6 +975,10 @@ one shared PPE vector, integer counts for every original sample with its origina
 total, and a complete calendar BP age realization. Atom masses must sum exactly
 to one. Component identities bind their values; the workflow never independently
 redraws components or creates their Cartesian product.
+Base requests for this joint profile must not supply independent joint PPE or
+regional/local pollen draw declarations or their contracts. Inherited draws can
+override the modeled realization, so these declarations are refused before execution.
+Reopening a retained joint product also refuses a conflicting base request.
 
 Explicit nonoverlapping bins allocate modeled points using
 `younger_bp <= age_bp < older_bp`. Each point must also lie in its original closed
