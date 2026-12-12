@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1326](https://github.com/bijux/bijux-pollenomics/pull/1326) — held-out bootstrap roster
+
+- Require the original validated policy to reconstruct the held-out roster and derive paired gains from admitted losses; v2 bootstrap output records the policy identity.
+- Close [#1210](https://github.com/bijux/bijux-pollenomics/issues/1210); hash consistency does not authenticate source or outcome truth.
+
 ### [#1325](https://github.com/bijux/bijux-pollenomics/pull/1325) — holdout alias resolution
 
 - Resolve unambiguous aliases to a fixpoint before checking collisions; unresolved unrelated identities continue to refuse.
