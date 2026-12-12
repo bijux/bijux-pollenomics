@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from fractions import Fraction
+import math
 from typing import NotRequired, TypedDict
 
 import numpy as np
@@ -202,7 +203,58 @@ def _lov_arrays(
         )
     if unresolved and np.isfinite(regional_term).all():
         return _finite_local_correction(count_values, alpha_values, regional_term)
+    if np.isfinite(regional_term).all() and _local_sign_uncertain(
+        weighted, regional_term, result
+    ):
+        return _finite_local_correction(count_values, alpha_values, regional_term)
     return result
+
+
+def _local_sign_uncertain(
+    weighted: np.ndarray, regional: np.ndarray, result: np.ndarray
+) -> bool:
+    """Enclose exact represented-input signs using outward binary64 rounding.
+
+    Division produced ``weighted`` from finite input operands. Adjacent floats
+    enclose each exact quotient. ``fsum`` may double-round on some platforms;
+    expanding its result by two adjacent floats encloses that error. Every
+    subsequent interval operation is expanded by one float. Infinities or a
+    denominator interval containing zero require the exact fallback.
+    """
+    down, up = -math.inf, math.inf
+    with np.errstate(over="ignore", under="ignore"):
+        lower = np.maximum(np.nextafter(weighted, down), 0.0)
+        upper = np.nextafter(weighted, up)
+    try:
+        total_low = math.nextafter(math.nextafter(math.fsum(lower), down), down)
+        total_high = math.nextafter(math.nextafter(math.fsum(upper), up), up)
+        background = math.fsum(regional)
+    except (OverflowError, ValueError):
+        return True
+    if total_low <= 0 or not math.isfinite(total_high):
+        return True
+    background_low = math.nextafter(math.nextafter(background, down), down)
+    background_high = math.nextafter(math.nextafter(background, up), up)
+    multiplier_low = math.nextafter(1.0 + background_low, down)
+    multiplier_high = math.nextafter(1.0 + background_high, up)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        relative_low = np.maximum(np.nextafter(lower / total_high, down), 0.0)
+        relative_high = np.nextafter(upper / total_low, up)
+        products = np.array(
+            [
+                relative_low * multiplier_low,
+                relative_low * multiplier_high,
+                relative_high * multiplier_low,
+                relative_high * multiplier_high,
+            ]
+        )
+        sign_low = np.nextafter(
+            np.nextafter(products.min(axis=0), down) - regional, down
+        )
+        sign_high = np.nextafter(np.nextafter(products.max(axis=0), up) - regional, up)
+    exact_zero = (weighted == 0) & (regional == 0)
+    certified = ((sign_low > 0) & (result > 0)) | ((sign_high < 0) & (result < 0))
+    return bool(np.any(~(certified | exact_zero)))
 
 
 def _finite_local_correction(

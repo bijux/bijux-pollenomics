@@ -77,6 +77,16 @@ LOVE and does not establish a likelihood or least-squares optimum.
 
 ## Hypothetical regional-correction sensitivity
 
+For numerical sign decisions, the analytical consumer encloses the equation
+computed from the supplied binary64 counts, PPE and regional corrections. If
+the enclosure cannot certify the returned component signs, it reevaluates the
+whole row with exact represented-input rational arithmetic and rounds the final
+components to binary64. A nonzero exact value can still round to zero. This
+fallback can change the last bits of other components in the same row; ordinary
+rows with certified signs retain the existing arithmetic. The enclosure is a
+numerical statement about supplied floats, not an uncertainty interval for the
+source data or evidence of physically valid vegetation.
+
 For the signed analytical equation, hold its normalized local weights fixed:
 `qᵢ ≥ 0` and `Σqᵢ = 1`. For regional correction `r`, the signed result is
 `sᵢ = qᵢ(1 + Σrⱼ) − rᵢ`. If a supplied correction perturbation is `δ`, direct
