@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics_lra.dispersal import two_anchor_bounds
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     geometry,
     producer,
@@ -17,6 +18,26 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field
 
 from .test_predictions import controlled_geometry
 from .test_sources import controlled_inputs
+
+
+def test_geometry_refuses_lost_step_weight_support(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Force the numerical loss at the endpoint without replacing the consumer
+    # or the step-bound function that must raise the resulting refusal.
+    monkeypatch.setattr(
+        two_anchor_bounds, "two_anchor_inverse_square_angular_mean", lambda *_: 0.0
+    )
+    loaded = controlled_inputs()
+    rows = geometry.geometry_inputs(loaded["protocol"], loaded["fall"])
+    assert len(rows) == 3
+    for row in rows:
+        assert row["status"] == "refused_geometry"
+        assert len(row["taxa"]) == 2
+        for taxon in row["taxa"]:
+            assert taxon["status"] == "refused_geometry"
+            assert "endpoint weight support" in taxon["reason"]
+            assert "primary" not in taxon and "step_bounds" not in taxon
 
 
 def publish_control(monkeypatch: pytest.MonkeyPatch, output: Path) -> dict[str, Any]:
