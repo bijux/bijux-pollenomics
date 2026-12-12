@@ -49,6 +49,24 @@ The split between sequence and model normalization is a scientific boundary,
 not a storage convenience. It prevents a modeled grid value from acquiring the
 identity or evidentiary meaning of a sampled pollen sequence.
 
+### Modeled-cell geometry admission
+
+The PANGAEA 937075 temporal-grid manifest admits a single, closed, axis-aligned
+rectangular ring with four distinct corners. Longitude endpoints may include
+−180° or 180°; their represented difference must be strictly less than 180°.
+Latitude must be strictly between −90° and 90°, excluding the poles. Either
+winding and any starting corner are accepted. Wrapped antimeridian cells, holes,
+nonrectangular polygons, repeated corners and zero-area rings are refused; this
+narrows the earlier general closed-polygon admission. The retained Nordic source
+uses 1° rectangles derived from its grid centers, but admission does not require
+a particular cell size. Other LandClim dataset identities do not use this
+PANGAEA-specific manifest rule.
+
+These are exact comparisons of represented longitude/latitude coordinates in a
+non-wrapping plane, without a minimum physical area. They do not authenticate a
+cell's source position, establish its CRS or geodesic footprint, validate
+cross-cell coverage, or decide shared-edge assignments.
+
 ### Multi-Artifact Preparation Receipt
 
 The captured LandClim family is assembled from unlike source artifacts:
