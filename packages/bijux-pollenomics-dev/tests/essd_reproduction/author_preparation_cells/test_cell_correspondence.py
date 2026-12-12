@@ -130,8 +130,8 @@ def verify_dispositions(
     assert len({row.identity for row in observations}) == len(observations)
     ids = {row.identity: index for index, row in enumerate(observations)}
     first: dict[str, str] = {}
-    for native, target in lookup:
-        first.setdefault(native, target)
+    for native, lookup_target in lookup:
+        first.setdefault(native, lookup_target)
     assert len(ledger) == len(observations)
     for offset in range(0, len(observations), 200):
         rows = observations[offset : offset + 200]
@@ -229,14 +229,18 @@ def test_disposition_checker_protocol_and_batching(
         assert kwargs["timeout"] == 30
         request = json.loads(str(kwargs["input"]))
         lengths.append(len(request["source"]))
-        return subprocess.CompletedProcess(args, 0, stdout="accepted\n", stderr="")
+        return subprocess.CompletedProcess(
+            "/checker", 0, stdout="accepted\n", stderr=""
+        )
 
     monkeypatch.setattr(subprocess, "run", reply)
     verify_dispositions(rows, ledger, [("a", "A")], {"A": "a"}, bins)
     assert lengths == [200, 1]
 
     def bad_reply(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
-        return subprocess.CompletedProcess(args, 0, stdout="unexpected\n", stderr="")
+        return subprocess.CompletedProcess(
+            "/checker", 0, stdout="unexpected\n", stderr=""
+        )
 
     monkeypatch.setattr(subprocess, "run", bad_reply)
     with pytest.raises(ValueError, match="checker rejected"):
