@@ -24,6 +24,8 @@ def _pointer(value: str) -> str:
 def _coordinate_label(value: dict[str, Any]) -> str:
     ring = value["ring_mean_m"]
     suffix = "ring=null" if ring is None else f"ring={ring} m"
+    if "ring_id" in value:
+        suffix = f"{value['ring_id']} [{value['ring_inner_m']}, {value['ring_outer_m']}] m; mean={ring} m"
     return f"{value['role']} / {value['taxon']} / {suffix}"
 
 
@@ -189,6 +191,11 @@ def project_joint_product(
         )
     return {
         "schema_version": "lra-joint-summary-download.v1",
+        **(
+            {"ring_identity_profile": "ordered-ring-id-v1"}
+            if manifest["schema_version"] == "lra-joint-product.v3"
+            else {}
+        ),
         "product_manifest_sha256": product_manifest_sha256,
         "scientific_content_sha256": manifest["scientific_content_sha256"],
         "plan_sha256": manifest["plan_sha256"],

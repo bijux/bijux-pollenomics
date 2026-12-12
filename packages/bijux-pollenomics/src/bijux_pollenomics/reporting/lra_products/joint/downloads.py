@@ -73,6 +73,7 @@ def write_joint_downloads(
         ):
             raise ValueError("Joint-product archive identity differs")
     (stage / "joint-summary.json").write_bytes(canonical(projection))
+    ordered = projection.get("ring_identity_profile") == "ordered-ring-id-v1"
     _write_csv(
         stage / "means.csv",
         (
@@ -82,6 +83,7 @@ def write_joint_downloads(
             "estimand",
             "taxon",
             "ring_mean_m",
+            *(("ring_id", "ring_inner_m", "ring_outer_m") if ordered else ()),
             "source_unit",
             "conversion",
             "unit",
@@ -95,6 +97,9 @@ def write_joint_downloads(
                 "role": row["coordinate"]["role"],
                 "taxon": row["coordinate"]["taxon"],
                 "ring_mean_m": row["coordinate"]["ring_mean_m"],
+                "ring_id": row["coordinate"].get("ring_id"),
+                "ring_inner_m": row["coordinate"].get("ring_inner_m"),
+                "ring_outer_m": row["coordinate"].get("ring_outer_m"),
                 "source_unit": row["coordinate"]["source_unit"],
                 "conversion": row["coordinate"]["conversion"],
             }
@@ -111,10 +116,20 @@ def write_joint_downloads(
             "row_estimand",
             "row_taxon",
             "row_ring_mean_m",
+            *(
+                ("row_ring_id", "row_ring_inner_m", "row_ring_outer_m")
+                if ordered
+                else ()
+            ),
             "column_role",
             "column_estimand",
             "column_taxon",
             "column_ring_mean_m",
+            *(
+                ("column_ring_id", "column_ring_inner_m", "column_ring_outer_m")
+                if ordered
+                else ()
+            ),
             "value",
             "unit",
             "source_pointer",
@@ -126,9 +141,15 @@ def write_joint_downloads(
                 "row_role": row["row_coordinate"]["role"],
                 "row_taxon": row["row_coordinate"]["taxon"],
                 "row_ring_mean_m": row["row_coordinate"]["ring_mean_m"],
+                "row_ring_id": row["row_coordinate"].get("ring_id"),
+                "row_ring_inner_m": row["row_coordinate"].get("ring_inner_m"),
+                "row_ring_outer_m": row["row_coordinate"].get("ring_outer_m"),
                 "column_role": row["column_coordinate"]["role"],
                 "column_taxon": row["column_coordinate"]["taxon"],
                 "column_ring_mean_m": row["column_coordinate"]["ring_mean_m"],
+                "column_ring_id": row["column_coordinate"].get("ring_id"),
+                "column_ring_inner_m": row["column_coordinate"].get("ring_inner_m"),
+                "column_ring_outer_m": row["column_coordinate"].get("ring_outer_m"),
             }
             for row in projection["covariance"]
         ],

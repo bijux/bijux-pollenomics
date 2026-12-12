@@ -19,6 +19,18 @@ class SourceSupportLoss(ValueError):
     """A nonzero reported value is lost during numeric conversion."""
 
 
+class NonfiniteChildCover(ValueError):
+    """A child reported a nonfinite cover value."""
+
+
+class MissingChildCover(ValueError):
+    """A child reported an absent cover value without a specific numeric cause."""
+
+
+class ChildStructureError(ValueError):
+    """A child table does not represent the requested ordered ring geometry."""
+
+
 def finite_source_value(text: str, *, percent: bool = False) -> float:
     """Refuse source tokens whose nonzero support is lost during conversion."""
     if len(text) > 256:
@@ -29,7 +41,7 @@ def finite_source_value(text: str, *, percent: bool = False) -> float:
     except (InvalidOperation, OverflowError) as exc:
         raise ValueError("Invalid source numeric support") from exc
     if not source.is_finite() or not isfinite(value):
-        raise ValueError("Nonfinite source numeric support")
+        raise NonfiniteChildCover("Nonfinite source numeric support")
     if source and value == 0:
         raise SourceSupportLoss("Nonzero source support is not representable")
     result = value / 100 if percent else value
@@ -38,7 +50,7 @@ def finite_source_value(text: str, *, percent: bool = False) -> float:
     return result
 
 
-def child_values(
+def legacy_v2_child_values(
     directory: Path, request: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[float]]:
     root = directory / "numerical"
@@ -84,6 +96,27 @@ def child_values(
             "Joint summaries require finite realized cover; no missing-to-zero conversion"
         )
     return coordinates, values
+
+
+def child_values(
+    directory: Path, request: dict[str, Any]
+) -> tuple[list[dict[str, Any]], list[float]]:
+    """Dispatch newly read child tables by their declared ring identity profile."""
+    try:
+        profile = (
+            request.get("configuration", {})
+            .get("love", {})
+            .get("ring_identity_profile", "legacy-radius-v1")
+        )
+    except AttributeError as error:
+        raise ChildStructureError("Child ring profile is malformed") from error
+    if profile == "ordered-ring-id-v1":
+        from .ordered_statistics import child_values as ordered_child_values
+
+        return ordered_child_values(directory, request)
+    if profile != "legacy-radius-v1":
+        raise ChildStructureError("Unknown child ring profile")
+    return legacy_v2_child_values(directory, request)
 
 
 def summaries(

@@ -56,4 +56,8 @@ def bind_estimands(
     for row in projection["covariance"]:
         row["row_estimand"] = name(row["row_coordinate"], row["bin_id"])
         row["column_estimand"] = name(row["column_coordinate"], row["bin_id"])
-    projection["schema_version"] = "lra-joint-summary-download.v2"
+    projection["schema_version"] = (
+        "lra-joint-summary-download.v3"
+        if projection.get("ring_identity_profile") == "ordered-ring-id-v1"
+        else "lra-joint-summary-download.v2"
+    )

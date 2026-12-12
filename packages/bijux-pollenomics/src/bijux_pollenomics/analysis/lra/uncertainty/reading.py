@@ -21,8 +21,15 @@ from .contracts import (
 )
 from .legacy_statistics import child_values as legacy_child_values
 from .legacy_statistics import summaries as legacy_summaries
+from .ordered_statistics import child_values as ordered_child_values
 from .projection import projections
-from .statistics import SourceSupportLoss, child_values, summaries
+from .statistics import (
+    MissingChildCover,
+    NonfiniteChildCover,
+    SourceSupportLoss,
+    legacy_v2_child_values,
+    summaries,
+)
 
 
 def inventory(directory: Path) -> dict[str, str]:
@@ -119,7 +126,11 @@ def _row_fields(actual: dict[str, Any], selection: dict[str, Any]) -> None:
             "coordinates",
             "values",
         }
-    elif status == "refused" and actual["reason_code"] == "nonfinite_child_cover":
+    elif status == "refused" and actual["reason_code"] in {
+        "missing_child_cover",
+        "nonfinite_child_cover",
+        "unrepresentable_child_cover",
+    }:
         extra = {
             "child",
             "child_manifest_sha256",
@@ -182,13 +193,24 @@ def read_joint_lra_ensemble(
         manifest = parse_json(encoded)
         if (
             manifest["schema_version"]
-            not in {"lra-joint-product.v1", "lra-joint-product.v2"}
+            not in {
+                "lra-joint-product.v1",
+                "lra-joint-product.v2",
+                "lra-joint-product.v3",
+            }
             or manifest["profile"] != PROFILE
             or manifest["scientific_acceptance"] != "not_evaluated"
         ):
             raise ValueError("Unsupported joint schema/profile/acceptance")
         legacy = manifest["schema_version"] == "lra-joint-product.v1"
-        read_values = legacy_child_values if legacy else child_values
+        ordered = manifest["schema_version"] == "lra-joint-product.v3"
+        read_values = (
+            legacy_child_values
+            if legacy
+            else ordered_child_values
+            if ordered
+            else legacy_v2_child_values
+        )
         calculate_summaries = legacy_summaries if legacy else summaries
         fields = {
             "schema_version",
@@ -221,6 +243,15 @@ def read_joint_lra_ensemble(
         ] != digest(admitted.base_json.encode("utf-8")):
             raise ValueError("Joint parent identities differ")
         expected = projections(admitted)
+        if (
+            ordered
+            and admitted.base()
+            .get("configuration", {})
+            .get("love", {})
+            .get("ring_identity_profile")
+            != "ordered-ring-id-v1"
+        ):
+            raise ValueError("Ordered joint schema requires the ordered ring profile")
         rows = manifest["rows"]
         if not isinstance(rows, list) or len(rows) != len(expected):
             raise ValueError("Requested draw/bin rows missing or duplicated")
@@ -297,6 +328,7 @@ def read_joint_lra_ensemble(
                 ):
                     raise ValueError("Not-run accounting lacks parent interruption")
             elif actual.get("reason_code") in {
+                "missing_child_cover",
                 "nonfinite_child_cover",
                 "unrepresentable_child_cover",
             }:
@@ -305,9 +337,23 @@ def read_joint_lra_ensemble(
                     raise ValueError("Child cover refusal lacks its completed child")
                 if legacy and reason == "unrepresentable_child_cover":
                     raise ValueError("Legacy product has an unknown refusal reason")
+                if not ordered and reason == "missing_child_cover":
+                    raise ValueError("Legacy product has an unknown refusal reason")
                 try:
                     read_values(directory / child, request)
                 except (ValueError, KeyError) as exc:
+                    if ordered and not isinstance(
+                        exc, (MissingChildCover, SourceSupportLoss, NonfiniteChildCover)
+                    ):
+                        raise ValueError(
+                            "Child structure cannot be relabeled as nonfinite cover"
+                        ) from exc
+                    if ordered and isinstance(exc, MissingChildCover) != (
+                        reason == "missing_child_cover"
+                    ):
+                        raise ValueError(
+                            "Child missing-cover refusal reason differs"
+                        ) from exc
                     if not legacy and isinstance(exc, SourceSupportLoss) != (
                         reason == "unrepresentable_child_cover"
                     ):

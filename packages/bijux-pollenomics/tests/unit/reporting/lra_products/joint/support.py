@@ -14,16 +14,16 @@ from bijux_pollenomics.analysis.lra.uncertainty.contracts import (
     canonical,
     digest,
 )
+from bijux_pollenomics.analysis.lra.uncertainty.legacy_statistics import (
+    child_values,
+    summaries,
+)
 from bijux_pollenomics.analysis.lra.uncertainty.projection import projections
 from bijux_pollenomics.analysis.lra.uncertainty.reading import (
     denominators,
     inventory,
     read_joint_lra_ensemble,
     scientific_identity,
-)
-from bijux_pollenomics.analysis.lra.uncertainty.statistics import (
-    child_values,
-    summaries,
 )
 from tests.unit.analysis.lra.support import request_fixture
 
