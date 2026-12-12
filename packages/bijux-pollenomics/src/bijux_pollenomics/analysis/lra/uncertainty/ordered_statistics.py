@@ -3,10 +3,36 @@
 from __future__ import annotations
 
 import csv
+from decimal import Decimal, InvalidOperation
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
-from .statistics import ChildStructureError, finite_source_value
+from .statistics import (
+    ChildStructureError,
+    NonfiniteChildCover,
+    SourceSupportLoss,
+    finite_source_value,
+)
+
+
+def _cover_value(token: str, *, percent: bool = False) -> float:
+    """Keep finite values outside binary64 distinct from nonfinite tokens."""
+    if len(token) > 256:
+        raise ChildStructureError("Child numeric token exceeds support limit")
+    try:
+        source = Decimal(token)
+    except InvalidOperation as error:
+        raise ChildStructureError("Invalid source numeric support") from error
+    if not source.is_finite():
+        raise NonfiniteChildCover("Nonfinite source numeric support")
+    try:
+        converted = float(source)
+    except OverflowError as error:
+        raise SourceSupportLoss("Finite source support exceeds binary64") from error
+    if not isfinite(converted):
+        raise SourceSupportLoss("Finite source support exceeds binary64")
+    return finite_source_value(token, percent=percent)
 
 
 def _table(path: Path, header: list[str]) -> list[dict[str, str]]:
@@ -98,7 +124,7 @@ def child_values(
                 "conversion": "divide_by_100",
             }
         )
-        values.append(finite_source_value(regional[0][taxon + ".mean"], percent=True))
+        values.append(_cover_value(regional[0][taxon + ".mean"], percent=True))
     for index, item in enumerate(cover):
         ring = rings[index]
         for taxon in taxa:
@@ -115,7 +141,7 @@ def child_values(
                     "conversion": "identity",
                 }
             )
-            values.append(finite_source_value(item[taxon]))
+            values.append(_cover_value(item[taxon]))
     if not values:
         raise ChildStructureError("Child output has no cover values")
     return coordinates_out, values

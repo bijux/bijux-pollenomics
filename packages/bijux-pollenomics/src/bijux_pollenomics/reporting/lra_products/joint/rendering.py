@@ -21,21 +21,28 @@ def _coordinate(value: dict[str, Any], policy: str | None) -> str:
     estimand = (
         "reveals:regional-cover" if value["role"] == "regional" else f"love:{policy}"
     )
-    return _text(
-        f"{estimand} / {value['taxon']} / "
-        + ("ring=null" if ring is None else f"ring={ring} m")
-    )
+    label = "ring=null" if ring is None else f"ring={ring} m"
+    if "ring_id" in value:
+        label = f"{value['ring_id']} [{value['ring_inner_m']}, {value['ring_outer_m']}] m; mean={ring} m"
+    return _text(f"{estimand} / {value['taxon']} / " + label)
 
 
 def _means(bin_id: str, rows: list[dict[str, Any]]) -> str:
     selected = [row for row in rows if row["bin_id"] == bin_id]
+    ordered = any("ring_id" in row["coordinate"] for row in selected)
+
+    def ring_label(coordinate: dict[str, Any]) -> object:
+        if "ring_id" not in coordinate:
+            return coordinate["ring_mean_m"]
+        return f"{coordinate['ring_id']} [{coordinate['ring_inner_m']}, {coordinate['ring_outer_m']}] m; mean={coordinate['ring_mean_m']} m"
+
     body = "".join(
         "<tr>"
         f"<td>{row['coordinate_index']}</td>"
         f"<td>{_text(row['coordinate']['role'])}</td>"
         f"<td>{_text(row.get('estimand'))}</td>"
         f"<td>{_text(row['coordinate']['taxon'])}</td>"
-        f"<td>{_text(row['coordinate']['ring_mean_m'])}</td>"
+        f"<td>{_text(ring_label(row['coordinate']))}</td>"
         f"<td>{_text(row['coordinate']['source_unit'])}</td>"
         f"<td>{_text(row['coordinate']['conversion'])}</td>"
         f"<td>{_text(row['value'])}</td>"
@@ -45,7 +52,8 @@ def _means(bin_id: str, rows: list[dict[str, Any]]) -> str:
     )
     return (
         '<div class="table-scroll"><table><caption>Finite-law population means</caption>'
-        "<thead><tr><th>Index</th><th>Role</th><th>Estimand</th><th>Taxon</th><th>Native ring mean</th>"
+        "<thead><tr><th>Index</th><th>Role</th><th>Estimand</th><th>Taxon</th>"
+        f"<th>{'Native ring identity and mean' if ordered else 'Native ring mean'}</th>"
         "<th>Source unit</th><th>Conversion</th><th>Mean</th><th>Unit</th></tr></thead>"
         f"<tbody>{body}</tbody></table></div>"
     )

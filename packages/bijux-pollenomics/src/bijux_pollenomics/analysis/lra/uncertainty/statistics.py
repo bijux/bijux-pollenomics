@@ -46,7 +46,7 @@ def finite_source_value(text: str, *, percent: bool = False) -> float:
     return result
 
 
-def child_values(
+def legacy_v2_child_values(
     directory: Path, request: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[float]]:
     root = directory / "numerical"
@@ -92,6 +92,27 @@ def child_values(
             "Joint summaries require finite realized cover; no missing-to-zero conversion"
         )
     return coordinates, values
+
+
+def child_values(
+    directory: Path, request: dict[str, Any]
+) -> tuple[list[dict[str, Any]], list[float]]:
+    """Dispatch newly read child tables by their declared ring identity profile."""
+    try:
+        profile = (
+            request.get("configuration", {})
+            .get("love", {})
+            .get("ring_identity_profile", "legacy-radius-v1")
+        )
+    except AttributeError as error:
+        raise ChildStructureError("Child ring profile is malformed") from error
+    if profile == "ordered-ring-id-v1":
+        from .ordered_statistics import child_values as ordered_child_values
+
+        return ordered_child_values(directory, request)
+    if profile != "legacy-radius-v1":
+        raise ChildStructureError("Unknown child ring profile")
+    return legacy_v2_child_values(directory, request)
 
 
 def summaries(

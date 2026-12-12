@@ -1,0 +1,114 @@
+"""Exercise ordered-ring summary publication and historical replay."""
+
+import math
+from copy import deepcopy
+import csv
+import json
+from pathlib import Path
+import shutil
+
+from bijux_pollenomics.analysis.lra.uncertainty.api import (
+    JointLRAPlan,
+    read_joint_lra_ensemble,
+    run_joint_lra_ensemble,
+)
+from bijux_pollenomics.analysis.lra.uncertainty.contracts import canonical, digest
+from bijux_pollenomics.analysis.lra.uncertainty.reading import (
+    denominators,
+    scientific_identity,
+)
+from bijux_pollenomics.analysis.lra.uncertainty.statistics import summaries
+from bijux_pollenomics.reporting.lra_products.joint.api import render_joint_lra_report
+
+from .test_contracts import fixture, requires_engine, update_base
+
+
+@requires_engine
+def test_joint_product_reopens_ordered_ring_geometry(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    base["configuration"]["love"].update(
+        ring_identity_profile="ordered-ring-id-v1", max_ring=2
+    )
+    first = base["rings"][0]
+    base["rings"].append(
+        {
+            **first,
+            "inner_m": 200,
+            "outer_m": 400,
+            "mean_m": 300,
+            "ring_area_m2": math.pi * (400**2 - 200**2),
+            "terrestrial_area_m2": math.pi * (400**2 - 200**2),
+        }
+    )
+    update_base(source, base, plan)
+    product = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan), input_root=source, destination=tmp_path / "joint"
+    )
+    manifest = read_joint_lra_ensemble(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert manifest["schema_version"] == "lra-joint-product.v3"
+    assert manifest["status"] == "complete"
+    coordinates = manifest["summaries"]["target"]["coordinates"]
+    local = [row for row in coordinates if row["role"] == "local"]
+    assert [row["ring_id"] for row in local] == ["ring_1", "ring_1", "ring_2", "ring_2"]
+    assert [row["ring_mean_m"] for row in local] == [100, 100, 300, 300]
+    assert [row["ring_inner_m"] for row in local] == [20, 20, 200, 200]
+
+    report = render_joint_lra_report(
+        product.directory,
+        expected_manifest_sha256=product.manifest_sha256,
+        destination=tmp_path / "report",
+    )
+    report_summary = json.loads((report.directory / "joint-summary.json").read_text())
+    assert report_summary["schema_version"] == "lra-joint-summary-download.v3"
+    with (report.directory / "means.csv").open(newline="", encoding="utf-8") as stream:
+        means = list(csv.DictReader(stream))
+    local_means = [row for row in means if row["role"] == "local"]
+    assert [row["ring_id"] for row in local_means] == [
+        "ring_1",
+        "ring_1",
+        "ring_2",
+        "ring_2",
+    ]
+    assert [float(row["ring_inner_m"]) for row in local_means] == [20, 20, 200, 200]
+    with (report.directory / "covariance.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
+        covariance = list(csv.DictReader(stream))
+    assert {row["row_ring_id"] for row in covariance} >= {"ring_1", "ring_2"}
+    assert {row["column_ring_id"] for row in covariance} >= {"ring_1", "ring_2"}
+    html = (report.directory / "index.html").read_text(encoding="utf-8")
+    assert "ring_1 [20" in html and "ring_2 [200" in html
+
+    # Reconstruct the historical v2 outcome: the old reader rejected finite
+    # ordered child tables at the absent legacy `index` field.
+    historic = deepcopy(manifest)
+    historic["schema_version"] = "lra-joint-product.v2"
+    for row in historic["rows"]:
+        if row["status"] == "success":
+            row.pop("coordinates")
+            row.pop("values")
+            row.update(
+                status="refused", reason_code="nonfinite_child_cover", detail="'index'"
+            )
+    historic["status"] = "incomplete"
+    historic["denominators"] = denominators(historic["rows"])
+    historic["summaries"] = summaries(historic["rows"], ["target"])
+    historic["scientific_content_sha256"] = digest(
+        canonical(scientific_identity(historic))
+    )
+    historic_path = tmp_path / "historical-v2"
+    shutil.copytree(product.directory, historic_path)
+    encoded = canonical(historic)
+    (historic_path / "manifest.json").write_bytes(encoded)
+    reopened = read_joint_lra_ensemble(
+        historic_path, expected_manifest_sha256=digest(encoded)
+    ).manifest()
+    assert reopened["schema_version"] == "lra-joint-product.v2"
+    assert all(
+        row["reason_code"] == "nonfinite_child_cover" for row in reopened["rows"]
+    )

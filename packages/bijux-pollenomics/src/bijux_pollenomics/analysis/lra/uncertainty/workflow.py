@@ -37,9 +37,11 @@ from .reading import (
     read_joint_lra_ensemble,
     scientific_identity,
 )
-from .statistics import SourceSupportLoss, child_values, summaries
+from .ordered_statistics import child_values as ordered_child_values
+from .statistics import NonfiniteChildCover, SourceSupportLoss, child_values, summaries
 
 PRODUCT_SCHEMA = "lra-joint-product.v2"
+ORDERED_PRODUCT_SCHEMA = "lra-joint-product.v3"
 
 
 def _disjoint(paths: list[Path]) -> None:
@@ -83,9 +85,17 @@ def _completed(
         child_manifest_sha256=checksum,
         child_scientific_content_sha256=verified.product.scientific_content_sha256,
     )
+    ordered = (
+        request.get("configuration", {}).get("love", {}).get("ring_identity_profile")
+        == "ordered-ring-id-v1"
+    )
     try:
-        coordinates, values = child_values(child, request)
+        coordinates, values = (ordered_child_values if ordered else child_values)(
+            child, request
+        )
     except (ValueError, KeyError) as exc:
+        if ordered and not isinstance(exc, (SourceSupportLoss, NonfiniteChildCover)):
+            raise LRARefusal("invalid_joint_child_structure", str(exc)) from exc
         row.update(
             status="refused",
             reason_code=(
@@ -205,7 +215,15 @@ def run_joint_lra_ensemble(
         verify_code_identity(binding, code)
     counts = denominators(rows)
     manifest = {
-        "schema_version": PRODUCT_SCHEMA,
+        "schema_version": (
+            ORDERED_PRODUCT_SCHEMA
+            if admitted.base()
+            .get("configuration", {})
+            .get("love", {})
+            .get("ring_identity_profile")
+            == "ordered-ring-id-v1"
+            else PRODUCT_SCHEMA
+        ),
         "profile": PROFILE,
         "scientific_acceptance": "not_evaluated",
         "status": "complete"
