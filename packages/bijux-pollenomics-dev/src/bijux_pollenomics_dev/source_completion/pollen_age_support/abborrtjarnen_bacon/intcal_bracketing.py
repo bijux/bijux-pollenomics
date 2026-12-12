@@ -18,6 +18,8 @@ from .inputs import CURVE_SHA256
 
 @dataclass(frozen=True)
 class CurveRow:
+    """One exact calibration-table age, mean and uncertainty row."""
+
     age: Fraction
     mean: Fraction
     uncertainty: Fraction
