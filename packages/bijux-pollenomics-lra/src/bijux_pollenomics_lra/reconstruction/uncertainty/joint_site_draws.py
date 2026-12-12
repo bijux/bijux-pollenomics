@@ -17,6 +17,14 @@ JOINT_COVARIANCE_EXACT_WORK_BUDGET = 500_000
 PROFILE = "reveals-joint-site-count-ppe-draws-v1"
 
 
+def _count_total(row: np.ndarray) -> int:
+    """Sum admitted native integer-valued counts without dtype rounding."""
+    total = sum(int(value) for value in row)
+    if total >= 2**53:
+        raise ValidationError("Joint REVEALS count totals are invalid")
+    return total
+
+
 @dataclass(frozen=True, slots=True)
 class JointSiteDrawResult:
     """Closed rows and sample covariance on fixed geometry and chronology.
@@ -98,6 +106,10 @@ def joint_site_cover_draws(
     Each row of ``site_indices`` samples original site positions with replacement.
     Count draws are indexed by original site so a duplicated site uses the same
     count draw twice. One PPE vector is shared across all sites in a replicate.
+    Nonnegative integral observed and supplied counts are summed as exact
+    integers before each site's fixed total is compared; totals of 2**53 or
+    more are refused. This checks totals, not zero-probability support or the
+    sampling law that generated a draw.
     The producer of draws owns their stochastic model and provenance; this
     calculation neither infers a random seed nor treats site rows as independent
     when the same site was selected twice. If any positive-count taxon closes
@@ -175,19 +187,11 @@ def joint_site_cover_draws(
         not np.isfinite(n).all()
         or np.any(n < 0)
         or np.any(n != np.floor(n))
-        or np.any(n > 2**53 - 1)
-        or np.any(np.sum(n, axis=1, dtype=float) >= 2**53)
-        or np.any(n.sum(axis=1) <= 0)
-        or not np.isfinite(k).all()
-        or np.any(k <= 0)
         or not np.isfinite(sampled).all()
         or np.any(sampled < 0)
         or np.any(sampled != np.floor(sampled))
-        or np.any(sampled > 2**53 - 1)
-        or np.any(np.sum(sampled, axis=2, dtype=float) >= 2**53)
-        or not np.array_equal(
-            sampled.sum(axis=2), np.broadcast_to(n.sum(axis=1), sampled.shape[:2])
-        )
+        or not np.isfinite(k).all()
+        or np.any(k <= 0)
         or not np.isfinite(ppe).all()
         or np.any(ppe <= 0)
         or np.any(indices < 0)
@@ -196,6 +200,13 @@ def joint_site_cover_draws(
         raise ValidationError(
             "Joint REVEALS count totals, PPE or site identities are invalid"
         )
+    observed_totals = [_count_total(row) for row in n]
+    if any(total == 0 for total in observed_totals) or any(
+        _count_total(row) != total
+        for replicate in sampled
+        for row, total in zip(replicate, observed_totals, strict=True)
+    ):
+        raise ValidationError("Joint REVEALS count totals are invalid")
     rows = np.arange(indices.shape[0])[:, None]
     closed = _closed_joint_draws(sampled[rows, indices], k[indices], ppe)
     mean = closed.mean(axis=0)
