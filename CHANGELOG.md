@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1175](https://github.com/bijux/bijux-pollenomics/pull/1175) — conditional site-bootstrap law
+
+Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
+
 ### [#1174](https://github.com/bijux/bijux-pollenomics/pull/1174) — joint quality-support bounds
 
 Expose exact nested cereal/open-land support and reject duplicate physical cells in each quality window.
