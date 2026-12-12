@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1344](https://github.com/bijux/bijux-pollenomics/pull/1344) — multisite publication custody
+
+- Bind emitted multisite tables and manifest to producer-sealed computation content; refuse changed or unsealed results and publish a checksummed identity artifact.
+- Close [#1188](https://github.com/bijux/bijux-pollenomics/issues/1188); local integrity does not authenticate source data or prevent deliberate in-process tampering.
+
 ### [#1343](https://github.com/bijux/bijux-pollenomics/pull/1343) — forward taxon identity
 
 - Validate labeled cover and replay taxa before conversion; reject unbound nested labels while retaining positional arrays and snapshot admission limits.
