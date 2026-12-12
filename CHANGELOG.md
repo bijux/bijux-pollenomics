@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
+
+Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
+
 ### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
 
 Check the retained LandClim edition cell intersection, exclusions and median differences against an independent order-statistic calculation.
@@ -17,10 +21,6 @@ Compare source-labelled Betula estimates with the deposited European synthesis u
 ### [#1168](https://github.com/bijux/bijux-pollenomics/pull/1168) — grouped pollen response correction
 
 Compare grouping before and after response correction using exact arithmetic and a source-bound hypothetical Bökesjön example.
-
-### [#1085](https://github.com/bijux/bijux-pollenomics/issues/1085) — LOVE conditioning distortion
-
-Quantify signed-to-conditioned L1 change and a separate simplified additive-background example.
 
 ### [#1167](https://github.com/bijux/bijux-pollenomics/pull/1167) — McColl cohort provenance
 
