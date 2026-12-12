@@ -344,8 +344,9 @@ const MODELED_CONTEXT = {
   quality_classes:['high','low','no_pollen_data'],
   quality_class_counts:{high:628,low:940,no_pollen_data:307},
 };
-const sourceWindow={label:'0-100 BP'};
-const family={key:'source_land_cover_types',label:'Land cover'};
+const sourceWindow={label:'0-100 BP',feature_count:3,no_pollen_data_count:1,
+ country_counts:{Sweden:2,Norway:1},country_quality_class_counts:{Sweden:{no_pollen_data:1},Norway:{no_pollen_data:0}}};
+const family={key:'source_land_cover_types',label:'Land cover',default_metric_key:'OL',metrics:[{key:'OL'}]};
 const metric={key:'OL',label:'Open land',source_label:'Open land (OL)',definition:'Open land'};
 const sourceFeatures=[
   {type:'Feature',geometry:{type:'Polygon',coordinates:[]},properties:{record_id:'high-zero',dataset_id:'937075',country:'Sweden',time_label:'0-100 BP',quality_class:'high',reconstruction_values:{OL:0,Picea:2},standard_errors:{OL:0,Picea:1}}},
@@ -359,6 +360,9 @@ function modeledContextFeatureVisible(layer, properties){return properties.time_
 function featureInTimeWindow(){return true}
 const activeCountries=new Set(['Sweden']);
 const modeledContextActive=true;
+const COUNTRIES=['Norway','Sweden'], BASEMAP_NAMES=['none'], MODELED_CONTEXT_WINDOWS=[sourceWindow];
+function modeledContextAvailable(){return true}
+function modeledContextFamilyByKey(){return family}
 function currentModeledContextWindow(){return sourceWindow}
 function currentModeledContextFamily(){return family}
 function currentModeledContextMetric(){return metric}
@@ -369,14 +373,24 @@ function isModeledContextFeature(layer,properties){return layer.key===MODELED_CO
             "function polygonFeatureVisible", "function geoJsonPositionIsAdmitted"
         )
         + frame_block
+        + template_block(
+            "function captureFrameNumber", "async function awaitAtlasCaptureReady"
+        )
         + """
 const frame=modeledContextFrameGeoJson();
+const selected=modeledContextSelectedCounts(sourceWindow,[...activeCountries]);
+const capture=normalizeAtlasCaptureFrame({story_kind:'modeled_context',countries:['Sweden'],source_window_label:sourceWindow.label,
+ metric_family_key:family.key,metric_key:'OL',...selected});
+let globalCountsRefused=false;
+try {normalizeAtlasCaptureFrame({story_kind:'modeled_context',countries:['Sweden'],source_window_label:sourceWindow.label,
+ metric_family_key:family.key,metric_key:'OL',feature_count:3,no_pollen_data_count:1})} catch {globalCountsRefused=true}
 console.log(JSON.stringify({
   schema:frame.schema_version,
   values:frame.features.map((feature)=>feature.properties.reconstruction_values),
   errors:frame.features.map((feature)=>feature.properties.standard_errors),
   qualityCounts:frame.modeled_context.quality_class_counts,
   denominator:frame.modeled_context.quality_class_count_denominator,
+  selected,captureCountries:capture.countries,globalCountsRefused,
   sourceValues:sourceFeatures.map((feature)=>feature.properties.reconstruction_values),
 }));
 """
@@ -388,6 +402,9 @@ console.log(JSON.stringify({
         "errors": [{"OL": 0, "Picea": 1}, {"OL": None, "Picea": None}],
         "qualityCounts": {"high": 1, "no_pollen_data": 1},
         "denominator": 2,
+        "selected": {"feature_count": 2, "no_pollen_data_count": 1},
+        "captureCountries": ["Sweden"],
+        "globalCountsRefused": True,
         "sourceValues": [
             {"OL": 0, "Picea": 2},
             {"OL": 27, "Picea": 2},

@@ -9,17 +9,44 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics.reporting.context.points import build_external_point_layer
+from bijux_pollenomics.reporting.context.polygons import build_external_polygon_layer
 from bijux_pollenomics.reporting.map_document.evidence_projection.neotoma import (
     _project_neotoma,
 )
 from bijux_pollenomics.reporting.map_playback import (
     build_exact_taxon_storyboard,
+    build_modeled_context_storyboards,
     build_source_chronology_storyboards,
+)
+from bijux_pollenomics.reporting.modeled_context.manifest import (
+    build_modeled_context_manifest,
 )
 from tests.unit.reporting.map_playback.support import NORDIC_COUNTRIES
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[6]
 pytestmark = pytest.mark.generated_artifacts
+
+
+def test_committed_modeled_source_reconciles_selected_playback_counts() -> None:
+    path = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    layer = build_external_polygon_layer(
+        json.loads(path.read_text(encoding="utf-8")), source_path=path
+    )
+    manifest = build_modeled_context_manifest([layer])
+    sweden = build_modeled_context_storyboards(manifest, countries=("Sweden",))[0]
+    nordic = build_modeled_context_storyboards(manifest, countries=NORDIC_COUNTRIES)[0]
+    assert sweden.frames[0].source_window_label == "11200-11700 BP"
+    assert (
+        sweden.frames[0].feature_count,
+        sweden.frames[0].no_pollen_data_count,
+    ) == (26, 15)
+    assert (
+        nordic.frames[0].feature_count,
+        nordic.frames[0].no_pollen_data_count,
+    ) == (75, 48)
 
 
 def test_committed_neotoma_projection_builds_complete_real_story_inventory() -> None:

@@ -8,7 +8,13 @@ from typing import cast
 
 from bijux_pollenomics.core.text import slugify
 
-from .contracts import PlaybackContractError, PlaybackFrame, PlaybackStory
+from .contracts import (
+    PLAYBACK_COUNTRY_VOCABULARY,
+    PlaybackContractError,
+    PlaybackFrame,
+    PlaybackStory,
+    validate_playback_countries,
+)
 
 _STORY_ID = re.compile(r"[a-z][a-z0-9-]*")
 
@@ -29,8 +35,11 @@ def build_modeled_context_storyboards(
         raise PlaybackContractError(
             "modeled context is unavailable or lacks its fail-closed posture"
         )
+    validate_playback_countries(countries)
     dataset_id = _required_text(modeled_manifest, "dataset_id")
-    frames = _exact_source_frames(modeled_manifest.get("windows_oldest_to_present"))
+    frames = _exact_source_frames(
+        modeled_manifest.get("windows_oldest_to_present"), countries=countries
+    )
     metrics = _source_metrics(modeled_manifest.get("metric_families"))
     if modeled_manifest.get("metric_count") != len(metrics):
         raise PlaybackContractError("modeled metric denominator does not reconcile")
@@ -65,7 +74,9 @@ def _modeled_story_id(dataset_id: str, metric_key: str) -> str:
     return story_id
 
 
-def _exact_source_frames(value: object) -> tuple[PlaybackFrame, ...]:
+def _exact_source_frames(
+    value: object, *, countries: tuple[str, ...]
+) -> tuple[PlaybackFrame, ...]:
     if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
         raise PlaybackContractError("modeled context windows must be a sequence")
     frames: list[PlaybackFrame] = []
@@ -80,8 +91,7 @@ def _exact_source_frames(value: object) -> tuple[PlaybackFrame, ...]:
         seen_labels.add(label)
         younger = row.get("time_start_bp")
         older = row.get("time_end_bp")
-        feature_count = row.get("feature_count")
-        no_pollen_data_count = row.get("no_pollen_data_count")
+        feature_count, no_pollen_data_count = _selected_counts(row, countries)
         frames.append(
             PlaybackFrame(
                 ordinal=ordinal,
@@ -89,8 +99,8 @@ def _exact_source_frames(value: object) -> tuple[PlaybackFrame, ...]:
                 older_bp=cast("float | int", older),
                 label=label,
                 source_window_label=label,
-                feature_count=cast("int | None", feature_count),
-                no_pollen_data_count=cast("int | None", no_pollen_data_count),
+                feature_count=feature_count,
+                no_pollen_data_count=no_pollen_data_count,
             )
         )
     if len(frames) != 25:
@@ -103,6 +113,45 @@ def _exact_source_frames(value: object) -> tuple[PlaybackFrame, ...]:
                 "modeled context windows must retain exact source adjacency"
             )
     return tuple(frames)
+
+
+def _selected_counts(
+    row: Mapping[str, object], countries: tuple[str, ...]
+) -> tuple[int, int]:
+    counts = row.get("country_counts")
+    qualities = row.get("country_quality_class_counts")
+    if not isinstance(counts, Mapping) or not isinstance(qualities, Mapping):
+        raise PlaybackContractError("modeled country inventories are unavailable")
+    if set(counts) != set(PLAYBACK_COUNTRY_VOCABULARY) or set(counts) != set(qualities):
+        raise PlaybackContractError("modeled country inventories differ")
+    total = no_data = selected_total = selected_no_data = 0
+    for country, count in counts.items():
+        quality = qualities[country]
+        if (
+            not isinstance(country, str)
+            or isinstance(count, bool)
+            or not isinstance(count, int)
+            or count < 0
+            or not isinstance(quality, Mapping)
+            or set(quality) != {"high", "low", "no_pollen_data"}
+            or any(
+                isinstance(v, bool) or not isinstance(v, int) or v < 0
+                for v in quality.values()
+            )
+            or sum(quality.values()) != count
+        ):
+            raise PlaybackContractError("modeled country inventory is invalid")
+        missing = quality["no_pollen_data"]
+        total += count
+        no_data += missing
+        if country in countries:
+            selected_total += count
+            selected_no_data += missing
+    if not set(countries) <= set(counts):
+        raise PlaybackContractError("selected modeled country inventory is unavailable")
+    if total != row.get("feature_count") or no_data != row.get("no_pollen_data_count"):
+        raise PlaybackContractError("modeled country inventories do not reconcile")
+    return selected_total, selected_no_data
 
 
 def _source_metrics(value: object) -> tuple[tuple[str, str, str], ...]:

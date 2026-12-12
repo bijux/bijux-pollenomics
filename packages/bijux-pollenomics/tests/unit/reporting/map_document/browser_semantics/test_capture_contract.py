@@ -34,7 +34,10 @@ def test_capture_contract_preserves_scientific_refusals_and_bp_semantics() -> No
     assert "candidate_succession_capture_not_releasable" in block
     assert "observation_chronology_is_propagation: false" in block
     assert "evidence_role: 'context_only'" in block
-    assert "feature_count: sourceWindow.feature_count" in block
+    assert (
+        "modeledContextSelectedCounts(sourceWindow, [...activeCountries]).feature_count"
+        in block
+    )
     assert "visible_source_chronology_point_count:" in block
     assert "source_preset_member_taxon_ids:" in block
     assert "source_preset_catalog_sha256:" in block
@@ -46,7 +49,10 @@ def test_capture_contract_preserves_scientific_refusals_and_bp_semantics() -> No
     assert "capture_layers:" in block
     assert "capture_presentation: atlasCapturePresentationSnapshot()" in block
     assert "visible_modeled_no_pollen_data_count:" in block
-    assert "no_pollen_data_count: sourceWindow.no_pollen_data_count" in block
+    assert (
+        "modeledContextSelectedCounts(sourceWindow, [...activeCountries]).no_pollen_data_count"
+        in block
+    )
     assert "capture_layout:" in block
     assert "view: {" in block
     assert "latitude: map.getCenter().lat" in block
@@ -80,7 +86,8 @@ def test_capture_contract_validates_source_facets_context_metrics_and_view() -> 
     assert "capture modeled-context source window is unavailable" in block
     assert "capture modeled-context no-pollen denominator differs" in block
     assert (
-        "frameSpec.no_pollen_data_count !== sourceWindow.no_pollen_data_count" in block
+        "frameSpec.no_pollen_data_count !== selectedCounts.no_pollen_data_count"
+        in block
     )
     assert "capture modeled-context metric family is unavailable" in block
     assert "capture modeled-context metric is unavailable" in block
@@ -103,6 +110,40 @@ def test_capture_contract_validates_source_facets_context_metrics_and_view() -> 
     assert "setLegendCollapsed(true, false)" in block
     assert "renderAtlasCaptureOverlay(atlasCaptureSnapshot())" in block
     assert "map.invalidateSize({ animate: false })" in block
+
+
+def test_capture_normalizes_counts_for_the_selected_countries() -> None:
+    helpers = template_block(
+        "function captureFrameNumber", "async function awaitAtlasCaptureReady"
+    )
+    observed = run_node_json(
+        """
+const COUNTRIES=['Denmark','Finland','Norway','Sweden'];
+const BASEMAP_NAMES=['none'];
+let activeCountries=new Set(COUNTRIES);
+const MODELED_CONTEXT_WINDOWS=[{label:'window',feature_count:75,no_pollen_data_count:48,
+ country_counts:{Denmark:6,Finland:19,Norway:24,Sweden:26},
+ country_quality_class_counts:{Denmark:{no_pollen_data:5},Finland:{no_pollen_data:11},Norway:{no_pollen_data:17},Sweden:{no_pollen_data:15}}}];
+function modeledContextAvailable(){return true}
+function modeledContextFamilyByKey(){return {key:'cover',default_metric_key:'OL',metrics:[{key:'OL'}]}}
+"""
+        + helpers
+        + """
+function attempt(countries,feature_count,no_pollen_data_count){
+ try { const result=normalizeAtlasCaptureFrame({story_kind:'modeled_context',source_window_label:'window',metric_family_key:'cover',countries,feature_count,no_pollen_data_count}); return result.countries; }
+ catch (error) {return error.message;}
+}
+console.log(JSON.stringify({sweden:attempt(['Sweden'],26,15),nordic:attempt(COUNTRIES,75,48),
+ mismatch:attempt(['Sweden'],75,48),empty:attempt([],0,0),unavailable:attempt(['Iceland'],0,0)}));
+"""
+    )
+    assert observed == {
+        "sweden": ["Sweden"],
+        "nordic": ["Denmark", "Finland", "Norway", "Sweden"],
+        "mismatch": "capture modeled-context no-pollen denominator differs",
+        "empty": "capture countries must be a non-empty array",
+        "unavailable": "capture countries contain an unsupported country",
+    }
 
 
 def test_capture_resets_prior_obscuring_ui_and_concentration_state() -> None:
@@ -235,7 +276,7 @@ def test_capture_overlay_keeps_map_clear_and_labels_evidence_in_every_frame() ->
     assert "governed source nodes in this interval" in block
     assert "contributing observations" in block
     assert "published cells visible" in block
-    assert "no pollen data · N/A, not 0" in block
+    assert "no pollen data or zero total source taxon mass · N/A, not 0" in block
     assert "site, node, and display-cluster counts are not abundance" in block
     assert "not an accepted classification or abundance" in block
     assert "no interpolation, flow, propagation, migration, or causation" in block
