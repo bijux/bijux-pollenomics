@@ -1000,6 +1000,31 @@ area inputs using exact rational arithmetic and outward-rounded endpoints.
 This does not bound error in the source covers or the preceding geometric
 area calculation.
 
+For cell `i`, let `wᵢ > 0` be its fixed full-cell area, `Tᵢ₀,Tᵢ₁` the
+modeled tree-associated cover excluding Betula, and `Bᵢ₀,Bᵢ₁ ≥ 0` the
+modeled Betula covers. For fractions in `[0,1]`, the modeled change is
+`Σwᵢ[(Tᵢ₁ − Tᵢ₀) + fᵢ₁Bᵢ₁ − fᵢ₀Bᵢ₀] / Σwᵢ`. This expression is affine
+in each fraction, so its extrema on either closed box occur at vertices. In
+the shared scenario `fᵢ₀ = fᵢ₁`; in the independent scenario they may differ.
+Every shared assignment is also an independent assignment, so the shared
+interval is contained in the independent interval for the same represented
+inputs and cohort. This argument concerns the conditional modeled scenario,
+not whether either classification reflects the true vegetation.
+
+For 61–64°N, every shared-fraction assignment yields a positive modeled
+change within the stated bounds. The independent-fraction interval crosses
+zero, so that scenario alone does not determine the sign. An
+[exact represented-input witness](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_forest_scenario_vertices.py)
+checks the 16 shared and 256 independent vertices of the four retained cells
+against the consumer's outward-rounded bounds; it does not bound source or
+area error or establish biological classification.
+
+The table displays endpoints rounded to the nearest 0.001 percentage point;
+these displayed values are summaries, not guaranteed outward enclosures. For
+the shared 61–64°N scenario, an outward three-decimal enclosure is +2.848 to
++5.570 percentage points. The positive-sign conclusion uses the unrounded
+represented-input bounds, not the nearest-rounded table endpoints.
+
 | Latitude | Grid IDs | Shared fraction, pp | Independently varying fractions, pp |
 | --- | --- | --- | --- |
 | 61–64°N | 1082, 1128, 1178, 1180 | +2.849 to +5.569 | −10.258 to +18.676 |
