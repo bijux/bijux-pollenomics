@@ -157,6 +157,15 @@ def semantic_diff(
         for fields in groups.values():
             known.update(fields)
         optional = {"landclim_value_posture"} if path.startswith("rows[") else set()
+        for row in (before, after):
+            if "landclim_value_posture" in row and row[
+                "landclim_value_posture"
+            ] not in (
+                "available",
+                "unavailable_source_placeholders_replaced_with_null",
+                "invalid_zero_mass_replaced_with_null",
+            ):
+                raise ValueError(f"Invalid LandClim value posture in {path}")
         required = known - optional
         if set(before) - optional != required or set(after) - optional != required:
             raise ValueError(f"Unclassified {path} schema field")

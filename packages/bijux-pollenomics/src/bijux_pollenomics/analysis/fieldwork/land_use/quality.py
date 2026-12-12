@@ -37,12 +37,7 @@ def modeled_values(
         raise ValueError("LandClim modeled values must be a mapping")
     for key in EXACT_TAXON_KEYS:
         value = reconstruction.get(key)
-        if (
-            isinstance(value, bool)
-            or not isinstance(value, (int, float))
-            or not math.isfinite(value)
-            or value < 0
-        ):
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
             raise ValueError(
                 f"LandClim taxon {key} must be a finite nonnegative number"
             )

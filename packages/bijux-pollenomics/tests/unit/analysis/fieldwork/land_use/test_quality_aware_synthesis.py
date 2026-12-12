@@ -136,6 +136,47 @@ def test_zero_taxon_mass_is_not_available_even_with_low_quality() -> None:
     assert "zero" in row["cereal_interpretation_posture"].lower()
 
 
+def test_public_synthesis_refuses_non_native_zero_taxa(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import numpy as np
+    from bijux_pollenomics.analysis.fieldwork import land_use
+
+    feature = _feature(quality_class="low", time_start_bp=350)
+    properties = require_mapping(feature["properties"])
+    properties["reconstruction_values"] = dict.fromkeys(
+        PANGAEA_METRIC_KEYS, np.float64(0)
+    )
+    target = _Target(
+        requested_name="Lake",
+        registry_name="Lake",
+        latitude=56.0,
+        longitude=13.0,
+        target_class="registered_lake",
+        lake_decision="include_lake_review",
+        decision_reason="Governed.",
+        coordinate_source="Registry.",
+    )
+    monkeypatch.setattr(
+        land_use,
+        "_load_features",
+        lambda path: [feature] if "landclim" in str(path) else [],
+    )
+    monkeypatch.setattr(land_use, "_synthesis_targets", lambda report: (target,))
+    monkeypatch.setattr(
+        land_use, "_target_landclim_features", lambda target, rows: rows
+    )
+    monkeypatch.setattr(land_use, "_target_row", lambda *args, **kwargs: {})
+    monkeypatch.setattr(land_use, "named_registry_details", lambda path: None)
+    with pytest.raises(ValueError, match="LandClim taxon"):
+        land_use.build_sweden_land_use_synthesis(
+            context_root=tmp_path,
+            lake_report=SimpleNamespace(assessments=()),
+            human_localities=(),
+            animal_localities=(),
+        )
+
+
 def test_zero_taxon_mass_with_nonzero_aggregate_is_refused() -> None:
     feature = _feature(quality_class="low", time_start_bp=350)
     properties = require_mapping(feature["properties"])
