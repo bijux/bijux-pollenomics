@@ -2,31 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import cast
 
 import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-
-
-def _axis_keys(axis: pd.Index[Any], *, name: str) -> tuple[tuple[type, object], ...]:
-    if isinstance(axis, pd.MultiIndex) or not axis.is_unique:
-        raise ValidationError(f"{name} labels must be unique and one-dimensional")
-    result: list[tuple[type, object]] = []
-    for label in axis.tolist():
-        try:
-            missing = pd.isna(label)
-            if not isinstance(missing, bool) or missing:
-                raise ValidationError(f"{name} labels must be nonmissing scalars")
-            hash(label)
-        except (TypeError, ValueError) as error:
-            if isinstance(error, ValidationError):
-                raise
-            raise ValidationError(
-                f"{name} labels must be nonmissing scalars"
-            ) from error
-        result.append((type(label), label))
-    return tuple(result)
+from bijux_pollenomics_lra.models.labeled_axes import axis_keys
 
 
 def align_multisite_inputs(
@@ -46,12 +27,12 @@ def align_multisite_inputs(
             "Named multisite inputs require three ordinary DataFrames"
         )
     frames = tuple(cast(pd.DataFrame, value).copy(deep=True) for value in inputs)
-    site_keys = _axis_keys(frames[0].index, name="site")
-    taxon_keys = _axis_keys(frames[0].columns, name="taxon")
+    site_keys = axis_keys(frames[0].index, name="site")
+    taxon_keys = axis_keys(frames[0].columns, name="taxon")
     aligned = [frames[0]]
     for name, frame in zip(("responses", "taxon_measured"), frames[1:], strict=True):
-        sites = _axis_keys(frame.index, name=f"{name} site")
-        taxa = _axis_keys(frame.columns, name=f"{name} taxon")
+        sites = axis_keys(frame.index, name=f"{name} site")
+        taxa = axis_keys(frame.columns, name=f"{name} taxon")
         if set(sites) != set(site_keys) or set(taxa) != set(taxon_keys):
             raise ValidationError(f"{name} labels differ from the counts roster")
         site_positions = {key: index for index, key in enumerate(sites)}
