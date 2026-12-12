@@ -97,6 +97,36 @@ that its denominator is the mapped panel rather than vegetation area.
 The separate [Bussjösjön point-age case](../bussjosjon-point-reveals/README.md)
 uses its own chronology, two-taxon panel and source denominators.
 
+### Grouping and response correction
+
+For a declared group with nonnegative counts `nᵢ` and positive response
+denominators `dᵢ = PPEᵢ × Kᵢ`, correcting before grouping gives the unclosed
+mass `Σ(nᵢ/dᵢ)`. Grouping first with a fixed positive denominator `D` instead
+gives `Σnᵢ/D`. These are equal for **every** nonnegative count vector exactly
+when each group member has `dᵢ = D`: sufficiency follows term by term, and
+necessity follows by choosing a count vector with one positive member at a time.
+Equality for one observed vector, including one with zero constituents, does
+not establish this condition. For a particular group with positive total
+count, `D_eff = Σnᵢ / Σ(nᵢ/dᵢ)` preserves its mass. This count-weighted harmonic
+mean depends on the composition; when every group count is zero, this effective
+denominator is undefined.
+
+As a counterfactual arithmetic example only, group the retained recent BOKE
+Betula and Fraxinus inputs while leaving Ulmus separate. Their represented
+counts are 355 and 9 and their retained PPE and deposition factors differ. The
+constituent-corrected group mass is approximately 264.08; using Betula's
+response for both gives 242.05, while this composition's effective denominator
+is approximately 1.37835. The actual unrounded REVEALS consumer gives a grouped
+share of approximately 87.79% when corrected constituent shares are combined,
+versus 86.82% with that fixed Betula response. The
+[exact witness and source-bound consumer test](../../../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grouped_response.py)
+check the retained request and deposition bytes, zero and heterogeneous
+responses, duplicate or unsupported membership and the effective correction.
+This invented grouping is not an admitted taxonomic mapping; the comparison
+does not establish ecological equivalence, physical accuracy or redistribution
+rights. The effective denominator is not a reusable parameter for a different
+composition.
+
 ## What the taxon check changes
 
 The selected samples contain **2,553 reported pollen counts at BOKE** and
