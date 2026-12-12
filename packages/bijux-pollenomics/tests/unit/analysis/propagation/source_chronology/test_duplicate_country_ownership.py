@@ -37,6 +37,20 @@ def test_same_country_duplicate_remains_a_deterministic_refusal() -> None:
     assert result == derive({**rows, "observations": [duplicate, original]})
 
 
+def test_missing_country_is_distinct_from_literal_missing_marker() -> None:
+    rows = source_rows()
+    original = {**rows["observations"][0], "country_code": None}
+    literal = {**original, "country_code": "<missing>"}
+    messages = []
+    for order in permutations((original, literal)):
+        with pytest.raises(
+            ValueError, match="conflicting source observation country"
+        ) as error:
+            derive({**rows, "observations": list(order)})
+        messages.append(str(error.value))
+    assert messages[0] == messages[1]
+
+
 def test_conflicting_values_in_same_country_keep_reconciliation_order_independent() -> (
     None
 ):

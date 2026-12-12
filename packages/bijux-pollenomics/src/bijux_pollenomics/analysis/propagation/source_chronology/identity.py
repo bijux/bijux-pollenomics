@@ -60,7 +60,7 @@ def observation_index(
     result: dict[str, Mapping[str, object]] = {}
     duplicates: set[str] = set()
     duplicate_row_count = 0
-    owners: dict[str, set[str]] = {}
+    owners: dict[str, set[str | None]] = {}
     for row in rows:
         observation_id = optional_text(row.get("observation_id"))
         if observation_id is None:
@@ -72,16 +72,21 @@ def observation_index(
         duplicates.add(observation_id)
         duplicate_row_count += 1
         countries = owners.setdefault(
-            observation_id, {optional_text(existing.get("country_code")) or "<missing>"}
+            observation_id, {optional_text(existing.get("country_code"))}
         )
-        countries.add(optional_text(row.get("country_code")) or "<missing>")
+        countries.add(optional_text(row.get("country_code")))
         if canonical(row) < canonical(existing):
             result[observation_id] = row
     for observation_id, countries in sorted(owners.items()):
         if len(countries) > 1:
             raise ValueError(
                 f"conflicting source observation country owners for {observation_id}: "
-                + ", ".join(sorted(countries))
+                + ", ".join(
+                    "<missing>" if country is None else repr(country)
+                    for country in sorted(
+                        countries, key=lambda value: (value is not None, value or "")
+                    )
+                )
             )
     return result, duplicates, duplicate_row_count
 
