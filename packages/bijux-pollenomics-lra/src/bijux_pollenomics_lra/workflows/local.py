@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    SHARED_LOCAL_DRAW_PROFILE,
     LoveConfig,
     LoveMethod,
     OptimizedLoveProfile,
     RegionalDrawLoveConfig,
-    SHARED_LOCAL_DRAW_PROFILE,
 )
 from bijux_pollenomics_lra.models.errors import ConvergenceError, ValidationError
 from bijux_pollenomics_lra.models.randomness import love_stage_entropy
