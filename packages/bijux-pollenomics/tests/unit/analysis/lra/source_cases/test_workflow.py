@@ -229,3 +229,72 @@ def test_public_facade_owns_source_cases_and_preserves_synthetic_api():
     assert public.run_source_lra_cases is api().run_source_lra_cases
     assert public.JointLRAPlan is JointLRAPlan
     assert public.run_joint_lra_ensemble is run_joint_lra_ensemble
+
+
+def test_each_fixed_case_matches_its_declared_direct_child(tmp_path: Path) -> None:
+    from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+    from bijux_pollenomics.analysis.lra.source_cases.results import child_vectors
+
+    root = tmp_path / "inputs"
+    _, plan = fixture(root)
+    expected = {}
+    for case in plan["cases"]:
+        request = json.loads((root / case["request_ref"]["path"]).read_bytes())
+        child = run_lra_request(
+            request,
+            input_root=root,
+            destination=tmp_path / ("direct-" + case["case_id"]),
+        )
+        expected[case["case_id"]] = child_vectors(
+            child.directory, request, max_bytes=64 * 1024 * 1024
+        )
+    result = api().run_source_lra_cases(
+        api().SourceCasePlan.from_dict(plan),
+        input_root=root,
+        destination=tmp_path / "cases",
+    )
+    for row in result.manifest()["cases"]:
+        assert row["status"] == "success"
+        assert {key: row[key] for key in expected[row["case_id"]]} == expected[
+            row["case_id"]
+        ]
+    assert expected["nominal"]["raw_values"] != expected["comparison"]["raw_values"]
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"joint_ppe_draws": [[8, 1]]},
+        {
+            "regional_pollen_draws": [[[15, 85]]],
+            "regional_pollen_contract": "fixed-total-counts-v1",
+        },
+        {
+            "local_pollen_draws": [[15, 85]],
+            "local_pollen_contract": "fixed-total-counts-v1",
+        },
+    ],
+)
+def test_inherited_draws_refuse_before_execution_and_keep_prior(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, override: dict[str, object]
+) -> None:
+    from .support import store
+
+    root = tmp_path / "inputs"
+    base, plan = fixture(root)
+    base["configuration"].update(override)
+    envelope = json.loads((root / "envelope.json").read_bytes())
+    envelope["base_request_ref"] = store(root, "base.json", base)
+    plan["envelope_ref"] = store(root, "envelope.json", envelope)
+    target = tmp_path / "prior"
+    target.mkdir()
+    (target / "retained").write_bytes(b"prior complete release")
+    workflow = import_module("bijux_pollenomics.analysis.lra.source_cases.workflow")
+    calls = []
+    monkeypatch.setattr(workflow, "run_lra_request", lambda *a, **k: calls.append(True))
+    with pytest.raises(LRARefusal, match="cannot inherit draw configuration") as caught:
+        api().run_source_lra_cases(
+            api().SourceCasePlan.from_dict(plan), input_root=root, destination=target
+        )
+    assert caught.value.reason_code == "invalid_source_cases"
+    assert not calls and (target / "retained").read_bytes() == b"prior complete release"

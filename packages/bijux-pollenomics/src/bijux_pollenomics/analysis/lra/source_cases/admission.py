@@ -53,6 +53,22 @@ def _fixed(request: dict[str, Any]) -> bytes:
     return canonical(fixed)
 
 
+def _refuse_supplied_draws(request: dict[str, Any]) -> None:
+    """Keep each case bound to its declared parameters and pooled counts."""
+    supplied = {
+        "joint_ppe_draws",
+        "regional_pollen_draws",
+        "regional_pollen_contract",
+        "local_pollen_draws",
+        "local_pollen_contract",
+    }.intersection(request["configuration"])
+    if supplied:
+        refuse(
+            "Fixed source cases cannot inherit draw configuration: "
+            + ", ".join(sorted(supplied))
+        )
+
+
 def _analytical(request: dict[str, Any]) -> None:
     if (
         request["data_kind"] != "source_observations"
@@ -60,6 +76,7 @@ def _analytical(request: dict[str, Any]) -> None:
         or request["purpose"] != "exploratory"
     ):
         refuse("Require an exploratory paired source request snapshot")
+    _refuse_supplied_draws(request)
     config = request["configuration"]
     for key, count in (("reveals", "iterations"), ("love", "repeats")):
         part = config.get(key, {})
@@ -275,6 +292,7 @@ def admit_source_cases(
                 refuse(
                     "Case parameter evidence must be its declared conditioning snapshot"
                 )
+            _refuse_supplied_draws(request)
             if _fixed(request) != _fixed(base):
                 refuse(
                     "Conditional cases must preserve complete fixed support and configuration"
