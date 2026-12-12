@@ -44,7 +44,20 @@ def _canonical(value: Any) -> Any:
             "data": [_canonical(item) for item in value.ravel(order="C").tolist()],
         }
     if isinstance(value, np.generic):
-        return _canonical(value.item())
+        item = value.item()
+        if isinstance(item, np.generic):
+            # Some NumPy scalars return another NumPy scalar from item().
+            # Preserve the numeric value without narrowing to a Python float.
+            if not isinstance(value, np.floating):
+                raise TypeError(
+                    f"Unsupported recursive NumPy scalar dtype: {value.dtype}"
+                )
+            return {
+                "__type__": "numpy-extended-float",
+                "dtype": value.dtype.str,
+                "value": np.format_float_scientific(value, unique=True, trim="k"),
+            }
+        return _canonical(item)
     if isinstance(value, Path):
         return str(value)
     if isinstance(value, Mapping):
@@ -65,7 +78,15 @@ def _canonical(value: Any) -> Any:
 
 
 def canonical_json(value: Any) -> str:
-    """Serialise to deterministic compact JSON."""
+    """Serialise to compact JSON for the legacy numeric identity.
+
+    NumPy floating scalars whose item() remains a NumPy scalar use a tagged,
+    round-trippable decimal representation. Equal-precision float64 and
+    longdouble scalar classes may therefore produce different identities.
+    This representation does not preserve source bytes or NaN payloads, and
+    identity across platforms is not guaranteed. Tags can also be imitated by
+    ordinary mappings, so this is not a collision-free typed serialization.
+    """
     return json.dumps(
         _canonical(value),
         sort_keys=True,

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1359](https://github.com/bijux/bijux-pollenomics/pull/1359) — extended scalar provenance
+
+- Preserve supported extended NumPy floating values in canonical identities and require wider-precision coverage in the hosted formal gate.
+- Close [#1268](https://github.com/bijux/bijux-pollenomics/issues/1268); identities do not preserve source bytes or NaN payloads or guarantee cross-platform equivalence.
+
 ### [#1358](https://github.com/bijux/bijux-pollenomics/pull/1358) — point receiver annulus precision
 
 - Evaluate point-annulus differences with a stable parameter law and refuse unresolved results; ordinary rounding can change.

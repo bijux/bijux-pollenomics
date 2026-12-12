@@ -8,12 +8,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from bijux_pollenomics_lra.models.configuration import RevealsConfig
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.reconstruction.regional import (
     REVEALS,
     REVEALSinR,
     reveals_cover,
 )
+from bijux_pollenomics_lra.resources.examples import load_love_example
+from bijux_pollenomics_lra.workflows.regional import run_reveals
 
 
 @pytest.mark.parametrize(
@@ -153,3 +157,20 @@ def test_opaque_row_with_true_zero_keeps_existing_behavior() -> None:
         pollen_draws=[OpaqueRow([1, 1]), [0, 1]],
     )
     np.testing.assert_array_equal(result["samples"], [[50, 50], [0, 100]])
+
+
+def test_extended_draw_precision_is_preserved_in_reveals_identity() -> None:
+    first = np.longdouble(10)
+    second = np.nextafter(first, np.longdouble(11), dtype=np.longdouble)
+    assert first != second
+    if np.finfo(np.longdouble).eps < np.finfo(np.float64).eps:
+        assert float(first) == float(second)
+    _, pollen, inputs, _ = load_love_example()
+    config = RevealsConfig("lake", 300, iterations=1, stochastic=False)
+    digests = []
+    for value in (first, second):
+        draws = np.full((1, 1, pollen.shape[1] - 1), value, dtype=np.longdouble)
+        result = run_reveals(pollen, inputs["ppes"], config, ppe_draws=draws)
+        assert result.manifest.inputs["ppe_draws"] == sha256_object(draws)
+        digests.append(result.manifest.inputs["ppe_draws"])
+    assert digests[0] != digests[1]

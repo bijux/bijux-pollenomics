@@ -465,6 +465,14 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     )
     assert set(workflow["on"]["pull_request"]) == {"paths"}
     paths = _workflow_paths()
+    assert (
+        "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py"
+        in gate.CONSUMER_ARGS
+    )
+    assert (
+        "packages.bijux-pollenomics-lra.tests.unit.provenance.test_extended_scalar_identity",
+        "test_hosted_linux_wide_longdouble_identity",
+    ) in gate.REQUIRED_CONSUMER_TESTS
     selected = {
         arg.split("::", 1)[0]
         for arg in gate.CONSUMER_ARGS
@@ -595,6 +603,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
     monkeypatch.setenv("UV_CACHE_DIR", "/foreign/cache")
     monkeypatch.setenv("PYTEST_ADDOPTS", "-k only_one_test")
     monkeypatch.setenv("PYTEST_PLUGINS", "foreign_plugin")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
     for name in gate.CHECKER_ENV.values():
         checker = tmp_path / ".lake/build/bin" / name
         checker.parent.mkdir(parents=True, exist_ok=True)
@@ -613,7 +622,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
                 report = Path(item.split("=", 1)[1])
                 cases = "".join(
                     f'<testcase classname="{module}" name="{name}"/>'
-                    for module, name in gate.REQUIRED_CHECKER_TESTS
+                    for module, name in gate.REQUIRED_CONSUMER_TESTS
                 )
                 report.write_text(
                     f"<testsuites><testsuite>{cases}</testsuite></testsuites>"
@@ -627,6 +636,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         env["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python") for env in seen
     )
     assert all(env["UV_CACHE_DIR"] == str(tmp_path / "uv-cache") for env in seen)
+    assert all(env["BIJUX_LRA_REQUIRE_HOSTED_WIDE"] == "1" for env in seen)
     assert all(
         "PYTEST_ADDOPTS" not in env and "PYTEST_PLUGINS" not in env for env in seen
     )
