@@ -13,6 +13,7 @@ from bijux_pollenomics_lra.models.configuration import (
     LoveMethod,
     OptimizedLoveProfile,
     RegionalDrawLoveConfig,
+    SHARED_LOCAL_DRAW_PROFILE,
 )
 from bijux_pollenomics_lra.models.errors import ConvergenceError, ValidationError
 from bijux_pollenomics_lra.models.randomness import love_stage_entropy
@@ -112,9 +113,9 @@ def run_love(
     Labelled regional-cover, replay-candidate and optimized local-count tables
     must have the same taxon columns, in order, as the pollen input. Nested
     labelled values are refused. Unlabelled arrays and sequences use that
-    order positionally. Analytical local PPE and count
-    draws require three-dimensional positional tensors. Snapshot ownership
-    currently refuses labelled draw tables.
+    order positionally. Source-profile analytical local PPE and count draws
+    require three-dimensional positional tensors. The shared-repeat profile
+    joins top-level labelled frames by their repeat and taxon identities.
 
     Supplied regional-cover draws must be fractions between zero and one whose
     sum is within ``taxa * 0.000005 + 1e-12`` of one, allowing the historical
@@ -125,6 +126,18 @@ def run_love(
         "snapshot",
     }:
         raise ValidationError("Unknown LOVE input ownership")
+    if config.method == "analytical":
+        for value, name in (
+            (local_ppe_draws, "local_ppe_draws"),
+            (local_count_draws, "local_count_draws"),
+        ):
+            if value is not None:
+                _reject_nested_taxon_labels(
+                    value,
+                    name,
+                    allow_top_level=config.local_draw_profile
+                    == SHARED_LOCAL_DRAW_PROFILE,
+                )
     if supplied_pollen_contract is not None and (
         type(supplied_pollen_contract) is not str
         or supplied_pollen_contract

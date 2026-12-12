@@ -23,6 +23,7 @@ from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
+    _reject_nested_taxon_labels,
     _refuse_lost_pollen_support,
     _validate_draw_taxa,
     fall_speed_bounds,
@@ -371,6 +372,16 @@ def LOVEr(
         SHARED_LOCAL_DRAW_PROFILE,
     }:
         raise ValidationError("Unknown analytical local draw profile")
+    for value, name in (
+        (local_ppe_draws, "local_ppe_draws"),
+        (local_count_draws, "local_count_draws"),
+    ):
+        if value is not None:
+            _reject_nested_taxon_labels(
+                value,
+                name,
+                allow_top_level=local_draw_profile == SHARED_LOCAL_DRAW_PROFILE,
+            )
     fall_speed_profile = str(
         parameter_value(lParams, "fall_speed_profile", DEFAULT_FALL_SPEED_PROFILE)
     )
