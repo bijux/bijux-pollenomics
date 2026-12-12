@@ -122,20 +122,26 @@ def capture_landclim_i_workbook(path: Path) -> CapturedWorkbook:
         )
         means = read_xlsx_sheet_rows(workbook, sheet)
         if len(means) < 3:
-            continue
+            raise ValueError(f"LandClim I mean sheet {sheet} is missing data rows")
         mean_fields = validate_landclim_i_sheet(
             means, source=workbook, sheet=sheet, uncertainty=False
         )
         if errors not in names:
-            continue
+            raise ValueError(
+                f"LandClim I standard-error sheet {errors} is missing for {sheet}"
+            )
         rows = read_xlsx_sheet_rows(workbook, errors)
         if len(rows) < 3:
-            continue
+            raise ValueError(
+                f"LandClim I standard-error sheet {errors} is missing data rows"
+            )
         error_fields = validate_landclim_i_sheet(
             rows, source=workbook, sheet=errors, uncertainty=True
         )
         if set(mean_fields) != set(error_fields):
             raise ValueError(
-                f"LandClim I declared fields differ between sheets {sheet} and {errors}"
+                f"LandClim I declared fields differ between sheets {sheet} and {errors}: "
+                f"missing={sorted(set(mean_fields) - set(error_fields))}, "
+                f"unexpected={sorted(set(error_fields) - set(mean_fields))}"
             )
     return workbook

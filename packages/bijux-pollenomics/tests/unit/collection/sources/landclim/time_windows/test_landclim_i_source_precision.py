@@ -324,3 +324,33 @@ def test_source_refuses_values_without_declared_column_on_both_sheets(
     )
     with pytest.raises(ValueError, match=r"undeclared value.*meanLC.*row 3.*column 5"):
         capture_landclim_i_workbook(path)
+
+
+@pytest.mark.parametrize("error_rows", [None, [["Errors"], HEADER]])
+def test_capture_refuses_missing_or_short_paired_error_sheet(
+    tmp_path: Path, error_rows: list[list[str]] | None
+) -> None:
+    path = tmp_path / "missing-pair.xlsx"
+    sheets = {"2700-3200BPmeanLC": [["Means"], HEADER, NORTH]}
+    if error_rows is not None:
+        sheets["2700-3200BPSE"] = error_rows
+    write_xlsx(path, sheets)
+    with pytest.raises(
+        ValueError, match=r"standard-error sheet 2700-3200BPSE.*(missing|data rows)"
+    ):
+        capture_landclim_i_workbook(path)
+
+
+def test_capture_refuses_short_mean_sheet(tmp_path: Path) -> None:
+    path = tmp_path / "short-mean.xlsx"
+    write_xlsx(
+        path,
+        {
+            "2700-3200BPmeanLC": [["Means"], HEADER],
+            "2700-3200BPSE": [["Errors"], HEADER, NORTH],
+        },
+    )
+    with pytest.raises(
+        ValueError, match=r"mean sheet 2700-3200BPmeanLC.*missing data rows"
+    ):
+        capture_landclim_i_workbook(path)

@@ -69,7 +69,7 @@ def _merge_landclim_i_time_windows(
             continue
         rows = read_xlsx_sheet_rows(path, sheet_name)
         if len(rows) < 3:
-            continue
+            raise ValueError(f"LandClim I mean sheet {sheet_name} is missing data rows")
         mean_fields = validate_landclim_i_sheet(
             rows, source=path, sheet=sheet_name, uncertainty=False
         )
@@ -88,14 +88,19 @@ def _merge_landclim_i_time_windows(
             error_rows = read_xlsx_sheet_rows(path, standard_error_sheet)
         except KeyError:
             error_rows = []
-        if len(error_rows) >= 3:
-            error_fields = validate_landclim_i_sheet(
-                error_rows, source=path, sheet=standard_error_sheet, uncertainty=True
+        if len(error_rows) < 3:
+            raise ValueError(
+                f"LandClim I standard-error sheet {standard_error_sheet} is missing or has no data rows"
             )
-            if set(mean_fields) != set(error_fields):
-                raise ValueError(
-                    f"LandClim I declared fields differ between sheets {sheet_name} and {standard_error_sheet}"
-                )
+        error_fields = validate_landclim_i_sheet(
+            error_rows, source=path, sheet=standard_error_sheet, uncertainty=True
+        )
+        if set(mean_fields) != set(error_fields):
+            raise ValueError(
+                f"LandClim I declared fields differ between sheets {sheet_name} and {standard_error_sheet}: "
+                f"missing={sorted(set(mean_fields) - set(error_fields))}, "
+                f"unexpected={sorted(set(error_fields) - set(mean_fields))}"
+            )
         error_cells = read_error_cells(path, standard_error_sheet)
         standard_errors = {
             cell.physical_key: cell
