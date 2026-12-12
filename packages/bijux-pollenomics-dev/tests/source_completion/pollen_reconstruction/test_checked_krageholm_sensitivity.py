@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -30,7 +31,7 @@ from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 ROOT = Path(__file__).resolve().parents[5]
 
 
-def inputs() -> tuple[bytes, dict, Path, Path]:
+def inputs() -> tuple[bytes, dict[str, Any], Path, Path]:
     panel = os.environ.get("BIJUX_LRA_KRAGEHOLM_PANEL_CHECKER")
     relabel = os.environ.get("BIJUX_LRA_TWO_TAXON_RELABEL_CHECKER")
     if not panel or not relabel:
@@ -44,7 +45,7 @@ def inputs() -> tuple[bytes, dict, Path, Path]:
     )
 
 
-def accepted(binary: Path, payload: dict) -> bool:
+def accepted(binary: Path, payload: dict[str, Any]) -> bool:
     result = subprocess.run(
         [str(binary)],
         input=json.dumps(payload),
