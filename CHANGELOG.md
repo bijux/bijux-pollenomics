@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1283](https://github.com/bijux/bijux-pollenomics/pull/1283) — historical changelog consistency
+
+- Present historical PR outcomes as bullets while preserving their wording, order and qualifications.
+- Link verified closed and related issues and document how future entries distinguish closure from partial work.
+
 ### [#1282](https://github.com/bijux/bijux-pollenomics/pull/1282) — regional draw source custody
 
 - Revalidate and seal regional draws before LOVE consumes them, binding computation and provenance to the same captured tensor.
