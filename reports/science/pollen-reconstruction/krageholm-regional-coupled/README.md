@@ -257,6 +257,19 @@ regional composition proportional to `p`; infeasible covers are refused.
 This example neither estimates a KRAG density nor says either synthetic state
 occurred. The retained KRAG comparison does not establish the density ratio.
 
+The same exact model gives a sharp conditional feasibility range. Let
+`q = (p/a) / Σ(p/a)` and, when `B = Σ(r/a) > 0`, let
+`h = (r/a)/B` and `t = ρ B`, on the same caller-declared taxon axis. Then
+`v(t) = q + t(q-h)`. For `t ≥ 0`, nonnegative cover is equivalent to
+`t ≤ min(qᵢ/(hᵢ-qᵢ))` over the indices with `hᵢ > qᵢ`. If that set is
+empty, there is no finite upper bound; if `B = 0`, density has no effect.
+On any caller-supplied feasible bounded interval, component extrema occur at
+its endpoints and are sharp. For the synthetic case above, `t ≤ 2`, so
+`ρ ≤ 8`; over `0 ≤ ρ ≤ 8`, the component ranges are `[0, 2/3]` and
+`[1/3, 1]`. The exact-rational witness and actual forward-consumer tests do
+not prove binary64 refinement or establish a supported historical density
+interval, measured KRAG cover, physical validity or source independence.
+
 Preparation closes and authenticates all six prediction products before any
 score API opens its outcome inventory. Shared native evidence carries fixed
 identities and assumptions; quantitative all-source projections stay in separate
