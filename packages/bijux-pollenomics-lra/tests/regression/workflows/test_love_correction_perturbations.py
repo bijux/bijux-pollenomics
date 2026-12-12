@@ -6,7 +6,7 @@ import csv
 from fractions import Fraction
 import hashlib
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 import warnings
 
 import numpy as np
@@ -93,17 +93,17 @@ def test_exact_bounds_signs_and_adverse_inputs() -> None:
         check_scenario(list(reversed(rows)), ["a", "b"])
     with pytest.raises(ValueError, match="taxon axis"):
         check_scenario(rows[:-1], ["a", "b"])
-    invalid = [
+    invalid: list[list[Row]] = [
         [],
         rows + rows[:1],
         [("a", F(-1), F(), F(), F())],
         [("a", F(1), F(), F(1), F(-1))],
         [("a", F(1), F(), F(2), F(1))],
-        [("a", F(1), F(), float("nan"), F(1))],
+        [("a", F(1), F(), cast(Fraction, float("nan")), F(1))],
     ]
     for bad in invalid:
         with pytest.raises(ValueError):
-            check_scenario(bad, [row[0] for row in bad])  # type: ignore[arg-type]
+            check_scenario(bad, [row[0] for row in bad])
 
 
 def test_retained_rings_exercise_signed_consumer(
