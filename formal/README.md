@@ -432,7 +432,9 @@ sum of the supplied numerators. Its audited theorem binds the numerator vector
 to that equation, preserves one numerator per taxon and makes their sum the
 positive common denominator. A zero terrestrial weight or zero kernel
 contributes zero local mass. Thus the exact rational numerators divided by that
-denominator are nonnegative and close to one.
+denominator are nonnegative and close to one. The executable imposes no input-size
+or integer-size bounds; use it for trusted local fixtures, not as an
+untrusted-input service.
 
 The CI shadow captures the actual homogeneous arithmetic used by the retained
 C0024 fixed-candidate run. It encodes each represented binary64 cover, PPE,
