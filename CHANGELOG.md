@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1067](https://github.com/bijux/bijux-pollenomics/issues/1067) — changing support identity witness
+
+Check exact represented-input weighted support terms against every retained adjacent-window decomposition.
+
 ### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
 
 Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
