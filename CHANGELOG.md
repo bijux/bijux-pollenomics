@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1068](https://github.com/bijux/bijux-pollenomics/issues/1068) — conditional Betula scenario bounds
+### [#1181](https://github.com/bijux/bijux-pollenomics/pull/1181) — conditional Betula scenario bounds
 
 Verify shared and independently varying classification bounds against exact source-cohort vertices.
 
