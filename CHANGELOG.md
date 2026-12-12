@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1325](https://github.com/bijux/bijux-pollenomics/pull/1325) — holdout alias resolution
+
+- Resolve unambiguous aliases to a fixpoint before checking collisions; unresolved unrelated identities continue to refuse.
+- Close [#1234](https://github.com/bijux/bijux-pollenomics/issues/1234).
+
 ### [#1324](https://github.com/bijux/bijux-pollenomics/pull/1324) — local LOVE repeat identity
 
 - Bind labeled local count and PPE draws by repeat identity; mixed labeled and positional or generated inputs now refuse. Regional pairing remains outside this local check.

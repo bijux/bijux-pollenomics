@@ -1,5 +1,6 @@
 """Counterexamples for duplicate identities and hidden regional-input leakage."""
 
+from itertools import permutations
 from typing import Any
 
 import pytest
@@ -73,6 +74,33 @@ def test_one_sided_identity_key_crossing_blocks_refuses() -> None:
     )
     with pytest.raises(ValidationRefusal, match="same known block"):
         grouped_block_holdouts(records)
+
+
+@pytest.mark.parametrize("alias", ["aaa", "zzz"])
+@pytest.mark.parametrize("reverse_keys", [False, True])
+def test_alias_spelling_and_order_do_not_change_holdout_groups(
+    alias: str, reverse_keys: bool
+) -> None:
+    keys = (alias, "independent")
+    if reverse_keys:
+        keys = tuple(reversed(keys))
+    records = (
+        SiteRecord("b", "m", keys, "east"),
+        SiteRecord("m", "y", (alias,), "east"),
+        SiteRecord("c", "z", ("m",), "east"),
+        SiteRecord("d", "d", (), "west"),
+    )
+    for order in permutations(records):
+        folds = grouped_leave_one_out(order)
+        assert {fold.test_record_ids for fold in folds} == {("b", "c", "m"), ("d",)}
+        fold = next(fold for fold in folds if "b" in fold.test_record_ids)
+        graph = {"b": (), "c": (), "m": (), "d": (), "regional": ("m",)}
+        with pytest.raises(ValidationRefusal) as error:
+            assert_allowed_inputs(
+                fold, ("d", "regional"), graph, admitted_external_ids=("regional",)
+            )
+        assert error.value.reason_code == "withheld_input_leakage"
+        assert len(grouped_block_holdouts(order)) == 2
 
 
 def test_identity_key_matching_unrelated_record_and_site_refuses() -> None:
