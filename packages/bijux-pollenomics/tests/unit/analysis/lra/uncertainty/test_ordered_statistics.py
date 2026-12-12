@@ -8,13 +8,15 @@ import pytest
 
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.uncertainty import workflow
-from bijux_pollenomics.analysis.lra.uncertainty.reading import _row_fields
 from bijux_pollenomics.analysis.lra.uncertainty.ordered_statistics import child_values
+from bijux_pollenomics.analysis.lra.uncertainty.reading import _row_fields
 from bijux_pollenomics.analysis.lra.uncertainty.statistics import (
     ChildStructureError,
     MissingChildCover,
     NonfiniteChildCover,
     SourceSupportLoss,
+)
+from bijux_pollenomics.analysis.lra.uncertainty.statistics import (
     child_values as dispatch_child_values,
 )
 

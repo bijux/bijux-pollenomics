@@ -29,6 +29,7 @@ from .contracts import (
     canonical,
     digest,
 )
+from .ordered_statistics import child_values as ordered_child_values
 from .projection import projections
 from .reading import (
     JointLRAProduct,
@@ -37,7 +38,6 @@ from .reading import (
     read_joint_lra_ensemble,
     scientific_identity,
 )
-from .ordered_statistics import child_values as ordered_child_values
 from .statistics import (
     MissingChildCover,
     NonfiniteChildCover,

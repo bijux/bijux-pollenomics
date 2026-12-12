@@ -1,21 +1,21 @@
 """Exercise ordered-ring summary publication and historical replay."""
 
-import math
 from copy import deepcopy
 import csv
 import json
+import math
 from pathlib import Path
 import shutil
 
 import numpy as np
 import pytest
 
+from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.uncertainty.api import (
     JointLRAPlan,
     read_joint_lra_ensemble,
     run_joint_lra_ensemble,
 )
-from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.uncertainty.contracts import canonical, digest
 from bijux_pollenomics.analysis.lra.uncertainty.reading import (
     denominators,
