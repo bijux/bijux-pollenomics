@@ -40,3 +40,55 @@ def compatible_cover(
     if any(x < 0 for x in cover):
         raise ValueError("Density is infeasible for the declared pollen and response")
     return cover
+
+
+def normalized_strength_limit(
+    local_baseline: Sequence[Fraction], background: Sequence[Fraction]
+) -> Fraction | None:
+    """Return the sharp nonnegative strength limit, or None when unbounded.
+
+    Both compositions share a caller-declared taxon axis. The local
+    composition at strength t is q + t(q - h). This is an exact conditional
+    calculation; it does not determine a physical strength.
+    """
+    if not local_baseline or len(local_baseline) != len(background):
+        raise ValueError("Compositions must have the same nonempty taxon axis")
+    if any(type(x) is not Fraction for x in (*local_baseline, *background)):
+        raise TypeError("Compositions must contain exact Fraction values")
+    if any(x < 0 for x in (*local_baseline, *background)) or (
+        sum(local_baseline) != 1 or sum(background) != 1
+    ):
+        raise ValueError("Compositions must be nonnegative and closed")
+    bounds = [
+        q / (h - q) for q, h in zip(local_baseline, background, strict=True) if h > q
+    ]
+    return min(bounds) if bounds else None
+
+
+def density_cover_bounds(
+    pollen: Sequence[Fraction],
+    local_response: Sequence[Fraction],
+    regional: Sequence[Fraction],
+    max_density: Fraction,
+) -> tuple[Fraction | None, tuple[tuple[Fraction, Fraction], ...]]:
+    """Give the feasible density limit and sharp cover bounds on [0, max_density].
+
+    The supplied interval must be feasible. The limit is None when the family
+    is unbounded, including zero regional deposition. Exact endpoints suffice
+    because each component is affine in density.
+    """
+    baseline = compatible_cover(pollen, local_response, regional, Fraction(0))
+    endpoint = compatible_cover(pollen, local_response, regional, max_density)
+    scaled_regional = tuple(
+        r / a for r, a in zip(regional, local_response, strict=True)
+    )
+    regional_mass = sum(scaled_regional, Fraction(0))
+    if regional_mass:
+        background = tuple(x / regional_mass for x in scaled_regional)
+        limit = normalized_strength_limit(baseline, background)
+        density_limit = None if limit is None else limit / regional_mass
+    else:
+        density_limit = None
+    return density_limit, tuple(
+        (min(a, b), max(a, b)) for a, b in zip(baseline, endpoint, strict=True)
+    )
