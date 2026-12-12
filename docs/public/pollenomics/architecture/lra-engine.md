@@ -453,6 +453,17 @@ with uncertainty, parameter selection and final evaluation left to separately
 governed experiment stages. The current baseline experiment runner does not
 silently substitute this fitted model for any named baseline.
 
+The `lra-spatial-linear-identifiability.v2` diagnostic reports numerical support
+of the represented training features using orthonormal Helmert contrasts. Its
+unpenalized rank has at most one fewer dimension than the number of training
+sites; the separately reported ridge-augmented rank describes the regularized
+solve. Singular values belong to the contrast matrix and omit the structurally
+zero centered direction. The diagnostic recomputes an affine center from the
+represented features, whereas the fitted predictor uses its recorded rounded
+feature mean. Its floating-point rank and row-span tolerances are heuristics,
+not certified error bounds, geographical validation or evidence of ecological
+identifiability.
+
 `TrainingAdmission` records an explicit whole-group subpartition of an original
 outer fold. It binds each physical group's complete record membership, admitted
 and excluded training records, and the declared selection criterion. Excluded

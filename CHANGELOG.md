@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1306](https://github.com/bijux/bijux-pollenomics/pull/1306) — spatial feature rank diagnostic
+
+- Report centered feature support with orthonormal contrasts in the v2 diagnostic; numerical rank and row-span tolerances remain heuristics, not certified error bounds.
+- Close [#1202](https://github.com/bijux/bijux-pollenomics/issues/1202).
+
 ### [#1305](https://github.com/bijux/bijux-pollenomics/pull/1305) — multisite input identity and likelihood
 
 - Align named measurement axes, taxon parameters and both covariance axes; preserve positional controls and retain small likelihood normalization terms.
