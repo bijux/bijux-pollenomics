@@ -403,6 +403,31 @@ is not a general statement about any number of draws. Stored floating-point
 compositions need not sum to exactly one, so no exact covariance row-sum or
 positive-semidefinite claim is made for the rounded output matrix.
 
+The separate finite-population Gram construction covers any finite ordered
+draw and taxon axes. For integer-encoded retained rows `x`, it centers each
+component as `n*x - sum(x)` and forms the full Gram numerator. The audited
+theorem proves symmetry, nonnegative diagonal and a nonnegative quadratic
+form for every integer weight vector. Exact common-scale per-draw closure
+implies zero row and column sums of this numerator. Sample and population
+covariance use different positive denominators: respectively
+`n²(n−1)scale²` and `n³scale²`; the sample form requires at least two rows.
+
+The compiled checker compares all supplied entries and the declared denominator
+with that exact construction. A synthetic bridge exercises the actual LOVE
+conditioner and covariance owner on two, three and four retained draws, plus
+a separate 31-taxon, four-draw panel. The existing larger-panel test exercises
+the 1,000-draw consumer; it is not itself a 1,000-draw invocation of this
+checker. The direct checker recomputes centered totals and is not qualified
+as an efficient large-panel service. Invalid or resource-refused draws are
+not treated as observations. These are represented-input statements; binary64
+rounding can break exact closure or PSD in emitted matrices, and numerical
+refusals remain unresolved. No sampling-law or ecological claim follows.
+The Lean theorem quantifies integer weights; rational weights can be scaled
+to integers by a positive common denominator, while arbitrary real weights
+are not directly formalized. The bridge checks the returned label order for
+its synthetic taxon axis and retained-draw selection; it does not authenticate
+source taxon identity, and Lean accepts unlabeled integer arrays.
+
 ## Fixed-candidate LOVE optimizer comparison
 
 The hosted job also runs the current `LOVEoptim` consumer with the retained

@@ -134,6 +134,21 @@ AUDITS = (
         "love-finite-diagonal-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceAudit.lean",
+        "Pollenomics.FiniteCovariance.finiteCovarianceCheck_sound",
+        "love-finite-covariance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceGramAudit.lean",
+        "Pollenomics.FiniteCovariance.finiteCovariance_psd",
+        "love-finite-covariance-gram-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceClosureAudit.lean",
+        "Pollenomics.FiniteCovariance.finiteCovariance_rows_zero",
+        "love-finite-covariance-closure-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/ConditionalUnionAudit.lean",
         "Pollenomics.conditionalUnion_bounds",
         "conditional-union-axioms.txt",
@@ -247,6 +262,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_site_draws.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/normalization/test_joint_site_normalization.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_conditioned_love_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_large_conditioned_love_covariance.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_summary_overflow.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_reveals.py::test_constant_reveals_draws_have_zero_sd_in_result_and_csv",
     "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_gpm_interval_precision.py",
@@ -273,6 +289,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_three_taxon_reader.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_checked_se_triangle.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
+    "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",
@@ -302,6 +319,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "love-finite-covariance-checker",
+        "Pollenomics.Commands.Methods.LOVE.FiniteCovariance",
+        "BIJUX_LRA_FINITE_COVARIANCE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
+                "test_actual_conditioned_finite_covariance_witness",
+            ),
+        ),
+    ),
     Checker(
         "love-finite-diagonal-checker",
         "Pollenomics.Commands.Methods.LOVE.FiniteDiagonal",
