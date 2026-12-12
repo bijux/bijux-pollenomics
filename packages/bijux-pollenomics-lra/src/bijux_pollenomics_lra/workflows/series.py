@@ -19,6 +19,10 @@ from bijux_pollenomics_lra.models.results import (
     LRASeriesResult,
 )
 from bijux_pollenomics_lra.models.series_coordinates import SeriesCoordinateContract
+from bijux_pollenomics_lra.models.supplied_pollen import (
+    FIXED_TOTAL_POLLEN_COUNTS,
+    POLLEN_PERCENTAGE_COMPOSITION,
+)
 from bijux_pollenomics_lra.models.validation import (
     _require_present_taxon_labels,
     _taxon_labels,
@@ -33,6 +37,10 @@ from bijux_pollenomics_lra.workflows.paired import (
     run_lra,
 )
 from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
+from bijux_pollenomics_lra.workflows.reveals_input_capture import (
+    _copy_value,
+    reject_capture_metadata,
+)
 
 
 def _pairing_coordinates(
@@ -144,6 +152,27 @@ def _coordinate_child_seeds(seed: Any, identities: list[tuple[int, int]]) -> lis
     return seeds
 
 
+def _capture_coordinate_draws(
+    draws: object, identities: list[tuple[int, int]], stage: str
+) -> dict[tuple[int, int], object]:
+    """Capture an exact, complete coordinate-to-draw relation before any run."""
+    if type(draws) not in (list, tuple) or not draws:
+        raise ValidationError(f"{stage} draws require nonempty coordinate pairs")
+    coordinates: list[object] = []
+    values: list[object] = []
+    for entry in cast(list[Any] | tuple[Any, ...], draws):
+        if type(entry) not in (list, tuple) or len(entry) != 2:
+            raise ValidationError(f"{stage} draws require coordinate pairs")
+        coordinates.append(entry[0])
+        values.append(entry[1])
+    _, keys = _pairing_coordinates(pd.Series(coordinates, dtype=object))
+    if set(keys) != set(identities):
+        raise ValidationError(f"{stage} draw coordinates must match the series")
+    reject_capture_metadata((), tuple(values))
+    captured = [_copy_value(value) for value in values]
+    return dict(zip(keys, captured, strict=True))
+
+
 def run_lra_series(
     local_pollen: pd.DataFrame,
     regional_pollen: pd.DataFrame,
@@ -155,6 +184,10 @@ def run_lra_series(
     input_ownership: str = "borrowed",
     series_seed_profile: str = _POSITIONAL_SEED_PROFILE,
     coordinate_contract: SeriesCoordinateContract | str | None = None,
+    regional_pollen_draws_by_coordinate: object | None = None,
+    regional_pollen_contract: str | None = None,
+    local_pollen_draws_by_coordinate: object | None = None,
+    local_pollen_contract: str | None = None,
 ) -> LRASeriesResult:
     """Run paired LRA reconstructions for all exactly matching coordinates.
 
@@ -167,6 +200,10 @@ def run_lra_series(
     semantics and a decision identity; it does not verify the assertion. The
     explicit "numeric-only-v1" contract preserves historical pairing behavior.
     Omitting the contract preserves historical pairing and manifest identity.
+    Supplied stage draws are coordinate/draw pairs with complete exact keys; each
+    supplied stage requires a representation contract and snapshot ownership.
+    Arrays use the common pollen-table taxon order and do not carry their own
+    labels. These declarations do not establish a sampling law.
     """
     if coordinate_contract is None:
         admitted_contract: dict[str, object] | None = None
@@ -206,6 +243,44 @@ def run_lra_series(
     local_coordinates, local_identities = _pairing_coordinates(local.iloc[:, 0])
     _, regional_identities = _pairing_coordinates(regional.iloc[:, 0])
     regional_positions = _pairing_positions(local_identities, regional_identities)
+    supplied = (
+        (regional_pollen_draws_by_coordinate, regional_pollen_contract, "regional"),
+        (local_pollen_draws_by_coordinate, local_pollen_contract, "local"),
+    )
+    for draws, contract, stage in supplied:
+        if (draws is None) != (contract is None):
+            raise ValidationError(
+                f"{stage} series draws require a representation contract"
+            )
+    for _, contract, stage in supplied:
+        if contract is not None and (
+            type(contract) is not str
+            or contract
+            not in (FIXED_TOTAL_POLLEN_COUNTS, POLLEN_PERCENTAGE_COMPOSITION)
+        ):
+            raise ValidationError(
+                f"Unknown {stage} series pollen representation contract"
+            )
+    if any(draws is not None for draws, _, _ in supplied) and (
+        input_ownership != "snapshot" or not config.couple_regional_draws
+    ):
+        raise ValidationError(
+            "Series pollen draws require snapshot ownership and coupled regional draws"
+        )
+    regional_draw_map = (
+        _capture_coordinate_draws(
+            regional_pollen_draws_by_coordinate, local_identities, "regional"
+        )
+        if regional_pollen_draws_by_coordinate is not None
+        else None
+    )
+    local_draw_map = (
+        _capture_coordinate_draws(
+            local_pollen_draws_by_coordinate, local_identities, "local"
+        )
+        if local_pollen_draws_by_coordinate is not None
+        else None
+    )
     if series_seed_profile == _COORDINATE_SEED_PROFILE:
         child_seeds: list[int | None] = list(
             _coordinate_child_seeds(config.seed, local_identities)
@@ -230,6 +305,16 @@ def run_lra_series(
         ownership_kwargs: dict[str, Any] = (
             {"input_ownership": "snapshot"} if input_ownership == "snapshot" else {}
         )
+        if regional_draw_map is not None:
+            ownership_kwargs.update(
+                regional_pollen_draws=regional_draw_map[local_identities[position]],
+                regional_pollen_contract=regional_pollen_contract,
+            )
+        if local_draw_map is not None:
+            ownership_kwargs.update(
+                local_pollen_draws=local_draw_map[local_identities[position]],
+                local_pollen_contract=local_pollen_contract,
+            )
         runs[key] = run_lra(
             local.iloc[[position]],
             regional.iloc[[regional_index]],
@@ -246,6 +331,16 @@ def run_lra_series(
             {
                 **config.as_dict(),
                 "coordinates": list(runs),
+                **(
+                    {"regional_pollen_contract": regional_pollen_contract}
+                    if regional_draw_map is not None
+                    else {}
+                ),
+                **(
+                    {"local_pollen_contract": local_pollen_contract}
+                    if local_draw_map is not None
+                    else {}
+                ),
                 **(
                     {"series_coordinate_contract": admitted_contract}
                     if admitted_contract is not None

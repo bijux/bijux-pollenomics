@@ -1209,6 +1209,15 @@ fields, requires an engine advertising the paired capability, and records the
 declared draw units. Product publication and reopening compare the request's
 draw identity with parent and child manifests. This correspondence check does
 not prove that a deliberately falsifying engine used those values internally.
+Direct Python `run_lra_series` also accepts `regional_pollen_draws_by_coordinate`
+and `local_pollen_draws_by_coordinate`, each a sequence of `(coordinate, draws)`
+pairs with a stage-specific contract. Each supplied stage must cover every
+exact series coordinate once; values are captured before any child runs, and
+child manifests bind each coordinate to its stage draw hashes and declarations.
+Arrays use the pollen-table taxon order and carry no independent taxon labels.
+Snapshot capture is sequential, not atomic; the count and percentage admissions
+retain the same limits and do not establish a sampling law.
+
 The host does not expose these fields for series, standalone REVEALS or LOVE;
 callback samplers and an explicit historical-replay declaration remain outside
 this paired profile. These contracts assert admissible representations, not

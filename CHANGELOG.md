@@ -10,6 +10,10 @@ Bound feasible relative density and local cover under the declared homogeneous m
 
 Show how a fixed selected pollen panel can yield different hypothetical whole-panel shares under distinct omitted-category responses.
 
+### [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) — coordinate-bound series pollen draws
+
+Accept snapshot-owned declared pollen draws matched to each direct LRA series coordinate.
+
 ### [#1162](https://github.com/bijux/bijux-pollenomics/pull/1162) — Hellinger predictor enclosure
 
 Independently enclose retained square-root spatial predictions and distinguish near-closed represented inputs from the exact simplex loss theorem.
