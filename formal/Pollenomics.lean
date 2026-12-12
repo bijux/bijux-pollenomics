@@ -4,6 +4,7 @@ import Pollenomics.Data.KrageholmPanel
 import Pollenomics.Methods.REVEALS.Normalization
 import Pollenomics.Time.AgeWindow
 import Pollenomics.Propagation.SharedAge
+import Pollenomics.Time.NativeCalendarOrder
 import Pollenomics.Time.LinearBracket
 import Pollenomics.Time.MarginalWindow
 import Pollenomics.Methods.REVEALS.WeightedNormalization
