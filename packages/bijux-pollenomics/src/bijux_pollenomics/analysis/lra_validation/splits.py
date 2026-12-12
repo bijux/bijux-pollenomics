@@ -40,16 +40,27 @@ def _groups(records: Iterable[SiteRecord]) -> tuple[tuple[SiteRecord, ...], ...]
         identity_values_by_text.setdefault(row.site_id, set()).add(index)
         for key in row.identity_keys:
             key_owners.setdefault(key, set()).add(index)
-    for key, declarers in sorted(key_owners.items()):
-        targets = identity_values_by_text.get(key, set())
-        if len({root(index) for index in targets}) > 1:
+    # An ambiguous textual collision may become unambiguous through another
+    # independently resolved alias. Never use the collision itself as proof.
+    pending = dict(sorted(key_owners.items()))
+    while pending:
+        resolved: list[str] = []
+        for key, declarers in pending.items():
+            targets = identity_values_by_text.get(key, set())
+            if len({root(index) for index in targets}) > 1:
+                continue
+            members = sorted(declarers | targets)
+            for index in members[1:]:
+                parents[root(index)] = root(members[0])
+            resolved.append(key)
+        if not resolved:
+            key = next(iter(pending))
             raise ValidationRefusal(
                 "ambiguous_identity_key",
                 f"Identity key names unrelated record and site groups: {key}",
             )
-        members = sorted(declarers | targets)
-        for index in members[1:]:
-            parents[root(index)] = root(members[0])
+        for key in resolved:
+            del pending[key]
     grouped: dict[int, list[SiteRecord]] = {}
     for index, row in enumerate(rows):
         grouped.setdefault(root(index), []).append(row)
