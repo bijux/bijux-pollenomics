@@ -99,8 +99,9 @@ def test_reveals_manifest_accepts_represented_longdouble_draws(
     _, pollen, inputs, _ = load_love_example()
     draws = np.full((1, 1, pollen.shape[1] - 1), 10, dtype=np.longdouble)
     config = RevealsConfig("lake", 300, iterations=1, stochastic=False)
+    draw_options: dict[str, Any] = {draw_kind: draws}
     result = run_reveals(
-        pollen, inputs["ppes"], config, input_ownership=ownership, **{draw_kind: draws}
+        pollen, inputs["ppes"], config, input_ownership=ownership, **draw_options
     )
     assert result.manifest.inputs[draw_kind] == sha256_object(draws)
     assert result.table.shape[0] == 1

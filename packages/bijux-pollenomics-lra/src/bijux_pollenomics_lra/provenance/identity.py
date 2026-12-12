@@ -48,7 +48,7 @@ def _canonical(value: Any) -> Any:
         if isinstance(item, np.generic):
             # NumPy cannot narrow longdouble to a Python float without loss.
             # The round-trippable decimal is a numeric identity, not source bytes.
-            if not np.issubdtype(value.dtype, np.floating):
+            if not isinstance(value, np.floating):
                 raise TypeError(
                     f"Unsupported recursive NumPy scalar dtype: {value.dtype}"
                 )
@@ -78,7 +78,15 @@ def _canonical(value: Any) -> Any:
 
 
 def canonical_json(value: Any) -> str:
-    """Serialise to deterministic compact JSON."""
+    """Serialise to compact JSON for the legacy numeric identity.
+
+    NumPy floating scalars that cannot become Python scalars use a tagged,
+    round-trippable decimal representation. Equal-precision float64 and
+    longdouble scalar classes may therefore produce different identities.
+    This representation does not preserve source bytes or NaN payloads, and
+    identity across platforms is not guaranteed. Tags can also be imitated by
+    ordinary mappings, so this is not a collision-free typed serialization.
+    """
     return json.dumps(
         _canonical(value),
         sort_keys=True,
