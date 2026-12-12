@@ -126,6 +126,44 @@ def test_draw_only_love_preserves_numerics_without_placeholder_pollen(
         local_site_id="site-a",
         local_sample_id="sample-a",
     )
+    indexed = params.set_index("Taxon")
+    indexed.insert(0, "note", list(reversed(indexed.index)))
+    reordered = indexed[["fallspeed", "note", "ppe", "ppe.error"]]
+    indexed_result = run_love_from_regional_draws(
+        local,
+        source,
+        indexed,
+        supported_rings,
+        draw_config,
+        local_site_id="site-a",
+        local_sample_id="sample-a",
+    )
+    reordered_result = run_love_from_regional_draws(
+        local,
+        source,
+        reordered,
+        supported_rings,
+        draw_config,
+        local_site_id="site-a",
+        local_sample_id="sample-a",
+    )
+    np.testing.assert_array_equal(
+        indexed_result.samples["cover"], draw_only.samples["cover"]
+    )
+    np.testing.assert_array_equal(
+        reordered_result.samples["cover"], draw_only.samples["cover"]
+    )
+    conflicting = indexed.assign(species=list(reversed(indexed.index)))
+    with pytest.raises(ValidationError, match="conflicts"):
+        run_love_from_regional_draws(
+            local,
+            source,
+            conflicting,
+            supported_rings,
+            draw_config,
+            local_site_id="site-a",
+            local_sample_id="sample-a",
+        )
     assert "draw_only_params" in frame_names
     np.testing.assert_array_equal(
         draw_only.samples["cover"], historical.samples["cover"]

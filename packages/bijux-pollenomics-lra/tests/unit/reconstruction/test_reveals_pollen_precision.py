@@ -71,7 +71,7 @@ def test_source_wrapper_refuses_lossy_pollen_before_model_execution() -> None:
     pollen = pd.DataFrame({"depth": [1], "first": ["-1e-400"], "second": [1]})
     params = pd.DataFrame(
         {"fallspeed": [0.05, 0.05], "ppe": [1, 1], "ppe.error": [0, 0]},
-        index=["first", "second"],
+        index=pd.Index(["first", "second"], name="taxon"),
     )
     with pytest.raises(ValidationError, match="nonzero.*rounded to zero"):
         REVEALSinR(pollen, params, "lake", 600, n=1, stochastic=False)
