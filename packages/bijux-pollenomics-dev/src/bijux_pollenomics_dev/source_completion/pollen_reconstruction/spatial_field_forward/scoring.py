@@ -7,7 +7,7 @@ import itertools
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from bijux_pollenomics.analysis.lra_validation.metrics import hellinger_distance
 
@@ -140,6 +140,18 @@ def score_frozen(
             and packet.get("forward_profile") == expected_forward_profile,
             "Checked forward profile binding differs",
         )
+    require(
+        type(packet.get("axis")) is list and packet["axis"] == list(AXIS),
+        "Frozen prediction taxon axis differs from scoring axis",
+    )
+    require(
+        all(
+            type(observation.get("projected_axis")) is list
+            and observation["projected_axis"] == list(AXIS)
+            for observation in observations
+        ),
+        "Observation projected taxon axis differs from scoring axis",
+    )
     identity = {
         "path": path.name,
         "bytes": len(body),
@@ -180,8 +192,13 @@ def score_frozen(
             observation["sample_ids"] == context["target"]["sample_ids"],
             "Frozen prediction/observation support differs",
         )
-        counts = observation["projected_counts"]
-        observed = [n / sum(counts) for n in counts]
+        counts = observation.get("projected_counts")
+        require(
+            type(counts) is list and len(counts) == len(AXIS),
+            "Projected count length differs from taxon axis",
+        )
+        projected_counts = cast(list[float], counts)
+        observed = [n / sum(projected_counts) for n in projected_counts]
         for family in FAMILIES:
             prediction = context["families"][family]
             row = {
