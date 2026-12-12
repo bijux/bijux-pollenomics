@@ -1,11 +1,13 @@
 """Elapsed horse tip ages retain their source scale rather than becoming BP."""
 
+from collections.abc import Iterator
 from hashlib import sha256
 import os
 from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
 from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
     _resolve_chronology_source,
 )
@@ -19,6 +21,12 @@ from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
 from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.species.definitions import resolve_species_definition
 from bijux_pollenomics.adna.workflow.normalization import normalize_chronology_text
+
+
+@pytest.fixture(autouse=True)
+def source_bound_epoch() -> Iterator[None]:
+    with source_bound_chronology_epoch():
+        yield
 
 
 def build(rows: tuple[tuple[str, ...], ...]) -> tuple[AdnaProjectSampleMasterRow, ...]:

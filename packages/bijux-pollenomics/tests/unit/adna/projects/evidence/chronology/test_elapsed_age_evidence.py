@@ -1,11 +1,21 @@
 """Elapsed age fields cannot inherit direct dating evidence from project metadata."""
 
+from collections.abc import Iterator
 from dataclasses import replace
 
+import pytest
+
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
 from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
     _resolve_chronology_source,
 )
 from bijux_pollenomics.adna.projects.sample_master import AdnaProjectSampleMasterRow
+
+
+@pytest.fixture(autouse=True)
+def source_bound_epoch() -> Iterator[None]:
+    with source_bound_chronology_epoch():
+        yield
 
 
 def _master(chronology_text: str) -> AdnaProjectSampleMasterRow:

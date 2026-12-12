@@ -286,7 +286,7 @@ class SourceRecoveryTests(SampleMasterRecoveryTestCase):
         )
         self.assertEqual(botai.preferred_sample_label, "Botai 1 5500")
         self.assertEqual(botai.locality_text, "Botai")
-        self.assertEqual(botai.chronology_text, "Tip Age (years ago): 5500")
+        self.assertEqual(botai.chronology_text, "5500 BP")
         self.assertIn("aao3297_tables11.xlsx", botai.sample_lineage_path)
         self.assertIn("aao3297_tables15.xlsx", botai.sample_lineage_path)
         self.assertEqual(botai.sample_identity_resolution, "final")

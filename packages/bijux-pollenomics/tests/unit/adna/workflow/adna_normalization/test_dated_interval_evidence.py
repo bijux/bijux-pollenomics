@@ -1,8 +1,12 @@
 """Undated methods cannot change the class of a numeric locality interval."""
 
+from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import cast
 
+import pytest
+
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
 from bijux_pollenomics.adna.projects.evidence.chronology.models import (
     AdnaProjectSampleChronologyRow,
 )
@@ -10,6 +14,12 @@ from bijux_pollenomics.adna.projects.registry.samples import AdnaCuratedSampleRo
 from bijux_pollenomics.adna.workflow.normalization.chronology import (
     _aggregate_locality_chronology,
 )
+
+
+@pytest.fixture(autouse=True)
+def source_bound_epoch() -> Iterator[None]:
+    with source_bound_chronology_epoch():
+        yield
 
 
 def test_undated_direct_method_does_not_reclassify_contextual_interval() -> None:

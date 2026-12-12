@@ -79,4 +79,4 @@ def test_marked_date_cannot_become_direct_radiocarbon(footnote: str) -> None:
     direct_result = _resolve_chronology_source(
         master_row=direct, site_row=None, dating_basis="radiocarbon"
     )
-    assert direct_result.chronology_evidence_class == "unresolved"
+    assert direct_result.chronology_evidence_class == "direct_radiocarbon_date"

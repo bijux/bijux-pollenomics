@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.sources.library import build_project_registry
 from bijux_pollenomics.adna.species.definitions import resolve_species_definition
@@ -145,6 +146,10 @@ def build_sample_identity_ambiguity_ledger(
 
 
 def materialize_sample_master_library(output_root: Path) -> None:
+    if source_bound_chronology():
+        raise ValueError(
+            "source-bound chronology cannot write legacy v1 sample masters"
+        )
     from ....core.files import write_json, write_text
     from ....core.tabular import render_csv_rows
 

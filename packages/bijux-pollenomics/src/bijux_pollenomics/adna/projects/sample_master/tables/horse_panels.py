@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.sources.archive import AdnaArchiveProject
 from bijux_pollenomics.adna.species.definitions import AdnaSpeciesDefinition
 
 from ..identity import (
     _cell_value,
     _derive_horse_locality_text,
+    _format_bp_point_text,
     _is_missing_source_value,
     _normalize_horse_panel_label,
 )
@@ -43,7 +45,9 @@ def _build_horse_panel_context_rows(
             continue
         age = "" if age_index is None else _cell_value(row, age_index)
         chronology_text = (
-            "" if _is_missing_source_value(age) else f"Tip Age (years ago): {age}"
+            ("" if _is_missing_source_value(age) else f"Tip Age (years ago): {age}")
+            if source_bound_chronology()
+            else _format_bp_point_text(age)
         )
         excerpt = " | ".join(value for value in row if value)[:300]
         built_rows.append(

@@ -297,7 +297,7 @@ class AdnaProjectSampleChronologyUnitTests(unittest.TestCase):
         )
         self.assertTrue(first.chronology_provenance_locator.startswith("Sheet1!row"))
 
-    def test_horse_project_sample_chronology_rows_preserve_unbound_tip_ages(
+    def test_horse_project_sample_chronology_rows_publish_sample_owned_bp_points(
         self,
     ) -> None:
         rows = build_project_sample_chronology_rows(self.data_root, "PRJEB22390")
@@ -305,12 +305,12 @@ class AdnaProjectSampleChronologyUnitTests(unittest.TestCase):
         botai = next(
             row for row in rows if row.preferred_sample_label == "Botai 1 5500"
         )
-        self.assertEqual(botai.chronology_strength, "sample_owned_text_only")
-        self.assertEqual(botai.chronology_evidence_class, "unresolved")
-        self.assertEqual(botai.chronology_precision_posture, "unresolved")
-        self.assertEqual(botai.chronology_normalization_status, "text_only_unparsed")
-        self.assertEqual(botai.chronology_text, "Tip Age (years ago): 5500")
-        self.assertEqual((botai.time_start_bp, botai.time_end_bp), (None, None))
+        self.assertEqual(botai.chronology_strength, "sample_owned_interval")
+        self.assertEqual(botai.chronology_evidence_class, "direct_radiocarbon_date")
+        self.assertEqual(botai.chronology_precision_posture, "sample_precise_point")
+        self.assertEqual(botai.chronology_normalization_status, "normalized_point")
+        self.assertEqual(botai.chronology_text, "5500 BP")
+        self.assertEqual((botai.time_start_bp, botai.time_end_bp), (5500, 5500))
         self.assertIn("aao3297_tables15.xlsx", botai.chronology_provenance_path)
 
     def test_horse_nordic_elapsed_age_retains_source_range_without_bp_promotion(

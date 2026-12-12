@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.sources.archive import AdnaArchiveProject
 from bijux_pollenomics.adna.species.definitions import AdnaSpeciesDefinition
 
@@ -97,7 +98,11 @@ def _build_horse_nature_rows(
         )
         stable_anchor = sample_accession or sample_label
         excerpt = " | ".join(value for value in row if value)[:300]
-        evidence_class, precision = _source_chronology_posture(row, header_map)
+        evidence_class, precision = (
+            _source_chronology_posture(row, header_map)
+            if source_bound_chronology()
+            else ("", "")
+        )
         built_rows.append(
             AdnaProjectSampleMasterRow(
                 species_latin_name=species.latin_name,

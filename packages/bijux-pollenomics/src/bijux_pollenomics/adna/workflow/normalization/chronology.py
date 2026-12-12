@@ -6,6 +6,7 @@ from collections.abc import Mapping
 import re
 from typing import cast
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.domain.models import (
     AdnaChronology,
 )
@@ -68,7 +69,9 @@ def normalize_chronology_text(
             time_mean_bp=None,
             dating_basis=basis,
         )
-    if text.startswith(("Age (years ago):", "Tip Age (years ago):")):
+    if text.startswith("Age (years ago):") or (
+        source_bound_chronology() and text.startswith("Tip Age (years ago):")
+    ):
         return AdnaChronology(
             original_text=text,
             time_start_bp=None,
@@ -243,10 +246,12 @@ def _aggregate_locality_chronology(
         return _apply_chronology_semantics(
             chronology,
             evidence_class=_aggregate_locality_evidence_class(
-                interval_rows, chronology
+                interval_rows if source_bound_chronology() else chronology_rows,
+                chronology,
             ),
             precision_posture=_aggregate_locality_precision_posture(
-                interval_rows, chronology
+                interval_rows if source_bound_chronology() else chronology_rows,
+                chronology,
             ),
         )
     if fallback_start_bp is not None and fallback_end_bp is not None:
@@ -328,6 +333,8 @@ def _fallback_chronology_evidence_class(
         for token in ("bayesian", "modeled", "modelled", "calibrated", "2σ", "1σ")
     ):
         return "modeled_sample_date"
+    if not source_bound_chronology() and chronology.time_start_bp is not None:
+        return "direct_radiocarbon_date"
     return "unresolved"
 
 
