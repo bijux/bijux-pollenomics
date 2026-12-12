@@ -282,6 +282,17 @@ local authorized workbook store is explicitly selected.
 | Feature classification refused because header roles are unresolved | 301 |
 | Total mechanical rows | 5,170 |
 
+The [row identity check](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/rootsi_row_partition.py)
+projects the SHA-pinned retained report into workbook, sheet and row identities.
+It checks that the saved exclusive anomaly rows are unique, in range and disjoint,
+that their complement matches each recorded positive count, and that orthogonal
+flags retain their own row identities. Comparing with the pinned report also
+refuses a reassignment that preserves every aggregate count. The 301 rows from
+three refused-header workbooks remain explicitly unclassified. This projection
+depends on the census parser’s contiguous populated-row rule and its recorded
+dispositions; it is not an independent interpretation of the workbooks or a
+validation of source selection, biological identity or use rights.
+
 The 32 incomplete rows comprise 31 rows with missing feature cells in `DJAK`
 and one row with a text-valued feature in `RASH`. `FLINK`, `GIL` and `SIGG`
 retain unresolved unlabelled header positions covering 109, 101 and 91 rows;
