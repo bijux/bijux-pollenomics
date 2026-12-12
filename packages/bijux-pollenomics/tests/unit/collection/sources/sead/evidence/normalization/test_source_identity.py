@@ -190,7 +190,9 @@ def test_one_native_record_cannot_have_two_site_owners() -> None:
         )
 
 
-def test_map_normalizer_checks_native_identity_across_all_sites_before_filtering() -> None:
+def test_map_normalizer_checks_native_identity_across_all_sites_before_filtering() -> (
+    None
+):
     from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
         normalize_sead_temporal_evidence,
     )
