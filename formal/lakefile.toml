@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "disposition-checker", "conditional-union-checker", "normalization-checker", "age-window-checker", "marginal-window-checker", "se-triangle-checker", "directional-cancellation-checker", "weighted-normalization-checker", "finite-panel-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "reveals-finite-direction-checker", "reveals-nearest-even-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-finite-diagonal-checker", "love-regional-correction-checker", "love-forward-mass-checker"]
+defaultTargets = ["Pollenomics", "pairing-checker", "count-checker", "disposition-checker", "conditional-union-checker", "normalization-checker", "age-window-checker", "sampled-order-checker", "marginal-window-checker", "se-triangle-checker", "directional-cancellation-checker", "weighted-normalization-checker", "finite-panel-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "reveals-finite-direction-checker", "reveals-nearest-even-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-finite-diagonal-checker", "love-regional-correction-checker", "love-forward-mass-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -99,6 +99,10 @@ root = "Pollenomics.Commands.Methods.REVEALS.FiniteDirection"
 [[lean_exe]]
 name = "love-forward-mass-checker"
 root = "Pollenomics.Commands.Methods.LOVE.ForwardMass"
+
+[[lean_exe]]
+name = "sampled-order-checker"
+root = "Pollenomics.Commands.Time.SampledOrder"
 
 [[lean_exe]]
 name = "disposition-checker"

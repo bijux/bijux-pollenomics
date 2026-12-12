@@ -371,6 +371,15 @@ Neotoma/European Pollen Database source carries the retained CC BY 4.0 notice
 and additional source notices; no KRAG or private workbook is used. This
 comparison is computed in Python and is not a Lean-certified chronology.
 
+The Python `read_contributions` API can also take a caller-trusted compiled
+`sampled-order-checker` with `include_sampled_age_depth=True`. It rechecks
+all complete source owners and exact adjacent depth and point-age comparisons
+against the Lean checker, and labels the check `verified` only when all pairs
+pass. Missing or duplicate support remains `unresolved`. This establishes
+relations for the supplied finite decimal values; source identity is checked
+by the Python consumer, and the checker does not establish source truth,
+depth orientation, interval closure, calibration or uncertainty.
+
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
   python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions \
