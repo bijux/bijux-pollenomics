@@ -15,14 +15,17 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1279](https://github.com/bijux/bijux-pollenomics/pull/1279) — joint LRA realization inputs
 
 - Refuse inherited draw declarations that would replace modeled joint PPE or pollen realizations. Conflicting retained joint requests also fail closed when reopened; valid modeled child outcomes remain supported.
+- Closed [#1259](https://github.com/bijux/bijux-pollenomics/issues/1259).
 
 ### [#1278](https://github.com/bijux/bijux-pollenomics/pull/1278) — nested REVEALS draw taxon identity
 
 - Validate per-sample labelled draw matrices before stacking, and refuse ambiguous mixed or nested labelled inputs. Positional draws remain supported; snapshot ownership still refuses nested DataFrames.
+- Closed [#1262](https://github.com/bijux/bijux-pollenomics/issues/1262).
 
 ### [#1277](https://github.com/bijux/bijux-pollenomics/pull/1277) — regional draw mask admission
 
 - Reject unresolved masks before regional cover draws are converted or hashed, while preserving all-false mask inputs. This guards missing-value identity; it does not establish an error in a retained reconstruction.
+- Closed [#1206](https://github.com/bijux/bijux-pollenomics/issues/1206).
 
 ### [#1276](https://github.com/bijux/bijux-pollenomics/pull/1276) — homogeneous forward deposition witness
 
@@ -55,6 +58,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1254](https://github.com/bijux/bijux-pollenomics/pull/1254) — taxon aggregation and conditional closure
 
 - Check source-bound taxon-to-group L1 contraction and within-group cancellation, and project declared simplex intervals with complementary-group and endpoint constraints. Source rounding precision remains unauthenticated; interval examples are hypothetical.
+- Closed [#1053](https://github.com/bijux/bijux-pollenomics/issues/1053).
 
 ### [#1231](https://github.com/bijux/bijux-pollenomics/pull/1231) — joint site count conservation
 
@@ -67,6 +71,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1229](https://github.com/bijux/bijux-pollenomics/pull/1229) — conditional uncertainty triangle derivation
 
 - Derive the three-component standard-error triangle conditions under an explicitly closed joint model and check that altered source dispositions are refused. The result is conditional and does not recover a covariance law or establish ecological validity.
+- Closed [#1055](https://github.com/bijux/bijux-pollenomics/issues/1055).
 
 ### [#1228](https://github.com/bijux/bijux-pollenomics/pull/1228) — southern sweden presentation claim binding
 
@@ -79,6 +84,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1185](https://github.com/bijux/bijux-pollenomics/pull/1185) — source-bound weighted normalization
 
 - Check the corrected-mass weighting identity against retained author bootstrap draws and Bökesjön owner products. Exercise multisite workflow admission for omitted draws, unavailable indices, duplicate owner identities and missing or zero-total observations, while preserving valid resampling with replacement.
+- Closed [#1062](https://github.com/bijux/bijux-pollenomics/issues/1062).
 
 ### [#1184](https://github.com/bijux/bijux-pollenomics/pull/1184) — hypothetical LOVE summary completion
 
@@ -87,6 +93,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1183](https://github.com/bijux/bijux-pollenomics/pull/1183) — conditional contrast moment bounds
 
 - Derive and check the source-keyed open-land contrast SD bounds under a centered-vector model.
+- Closed [#1066](https://github.com/bijux/bijux-pollenomics/issues/1066).
 
 ### [#1181](https://github.com/bijux/bijux-pollenomics/pull/1181) — conditional Betula scenario bounds
 
@@ -115,6 +122,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1176](https://github.com/bijux/bijux-pollenomics/pull/1176) — directional cancellation witness
 
 - Check the exact represented-input turnover decomposition against retained LandClim cohorts and a Lean integer identity.
+- Closed [#1079](https://github.com/bijux/bijux-pollenomics/issues/1079).
 
 ### [#1175](https://github.com/bijux/bijux-pollenomics/pull/1175) — conditional site-bootstrap law
 
@@ -135,6 +143,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1171](https://github.com/bijux/bijux-pollenomics/pull/1171) — cross-edition median cohorts
 
 - Check the retained LandClim edition cell intersection, exclusions and median differences against an independent order-statistic calculation.
+- Closed [#1088](https://github.com/bijux/bijux-pollenomics/issues/1088).
 
 ### [#1170](https://github.com/bijux/bijux-pollenomics/pull/1170) — LandClim I native mean correspondence
 
@@ -147,18 +156,22 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1168](https://github.com/bijux/bijux-pollenomics/pull/1168) — grouped pollen response correction
 
 - Compare grouping before and after response correction using exact arithmetic and a source-bound hypothetical Bökesjön example.
+- Closed [#1121](https://github.com/bijux/bijux-pollenomics/issues/1121).
 
 ### [#1167](https://github.com/bijux/bijux-pollenomics/pull/1167) — McColl cohort provenance
 
 - Distinguish published cohort totals from retained preprint metadata and verify their aggregate overlap without publishing workbook records.
+- Closed [#1125](https://github.com/bijux/bijux-pollenomics/issues/1125).
 
 ### [#1165](https://github.com/bijux/bijux-pollenomics/pull/1165) — conditional LOVE density bounds
 
 - Bound feasible relative density and local cover under the declared homogeneous model using exact synthetic evidence.
+- Closed [#1111](https://github.com/bijux/bijux-pollenomics/issues/1111).
 
 ### [#1163](https://github.com/bijux/bijux-pollenomics/pull/1163) — conditional partial-panel completions
 
 - Show how a fixed selected pollen panel can yield different hypothetical whole-panel shares under distinct omitted-category responses.
+- Closed [#1096](https://github.com/bijux/bijux-pollenomics/issues/1096).
 
 ### [#1166](https://github.com/bijux/bijux-pollenomics/pull/1166) — coordinate-bound series pollen draws
 
@@ -167,10 +180,12 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1162](https://github.com/bijux/bijux-pollenomics/pull/1162) — Hellinger predictor enclosure
 
 - Independently enclose retained square-root spatial predictions and distinguish near-closed represented inputs from the exact simplex loss theorem.
+- Closed [#1095](https://github.com/bijux/bijux-pollenomics/issues/1095).
 
 ### [#1164](https://github.com/bijux/bijux-pollenomics/pull/1164) — ROOTSI row partition identities
 
 - Check retained workbook row dispositions and flag identities, preserving refused-header rows as unclassified.
+- Closed [#1097](https://github.com/bijux/bijux-pollenomics/issues/1097).
 
 ### [#1161](https://github.com/bijux/bijux-pollenomics/pull/1161) — paired supplied pollen contracts
 
@@ -179,6 +194,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1160](https://github.com/bijux/bijux-pollenomics/pull/1160) — shared-PPE direction witnesses
 
 - Classify exact finite-panel direction, construct synthetic shared-PPE witnesses and check one-sided direction with Lean. This does not establish mixed-sign necessity, floating-point refinement or a qualified retained multi-taxon comparison.
+- Closed [#1118](https://github.com/bijux/bijux-pollenomics/issues/1118).
 
 ### [#1159](https://github.com/bijux/bijux-pollenomics/pull/1159) — supplied pollen percentage composition
 
@@ -187,14 +203,17 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1158](https://github.com/bijux/bijux-pollenomics/pull/1158) — host radial support declaration
 
 - Allow paired and series host products to declare and retain scalar radial support, with request-bound verification. These declarations do not establish geographic overlap or physical completeness.
+- Closed [#1036](https://github.com/bijux/bijux-pollenomics/issues/1036).
 
 ### [#1157](https://github.com/bijux/bijux-pollenomics/pull/1157) — Rhododendron pollen reference evidence
 
 - Qualify Scandinavian and Korean reference morphology without changing native pollen determinations, mapping or reconstruction inputs.
+- Closed [#1148](https://github.com/bijux/bijux-pollenomics/issues/1148).
 
 ### [#1156](https://github.com/bijux/bijux-pollenomics/pull/1156) — REVEALS rounding interval witness
 
 - Check exact nearest-even percentage intervals against the retained Bökesjön represented-input and fresh pre-round witnesses. This does not certify floating-point execution or source accuracy.
+- Closed [#1117](https://github.com/bijux/bijux-pollenomics/issues/1117).
 
 ### [#1155](https://github.com/bijux/bijux-pollenomics/pull/1155) — North American pollen and vegetation source screen
 
@@ -203,10 +222,12 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1154](https://github.com/bijux/bijux-pollenomics/pull/1154) — conditional cereal union bounds
 
 - Check omission-preserving cereal category union bounds under explicitly declared shared counting and disjoint owner assumptions.
+- Closed [#1065](https://github.com/bijux/bijux-pollenomics/issues/1065).
 
 ### [#1153](https://github.com/bijux/bijux-pollenomics/pull/1153) — Garryidae source concept comparison
 
 - Distinguish the published 2007 and 2015 Garryidae concepts while preserving the captured Neotoma status and unresolved provider interpretation.
+- Closed [#1145](https://github.com/bijux/bijux-pollenomics/issues/1145).
 
 ### [#1152](https://github.com/bijux/bijux-pollenomics/pull/1152) — shared dependency baselines
 
@@ -247,6 +268,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1141](https://github.com/bijux/bijux-pollenomics/pull/1141) — HYDE common-support contrasts
 
 - Preserve representable modeled contrast residuals across common HYDE support and refuse nonzero differences lost to conversion. This does not establish an error in retained results.
+- Closed [#1140](https://github.com/bijux/bijux-pollenomics/issues/1140).
 
 ### [#1139](https://github.com/bijux/bijux-pollenomics/pull/1139) — KRAG marginal chronology witness
 
@@ -327,10 +349,12 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1107](https://github.com/bijux/bijux-pollenomics/pull/1107) — Swedish LandClim source cohort membership
 
 - Derive and record source-grid dispositions using the documented country boundary policy before accepting the Swedish study cohort. Source rows without usable coordinates remain country-unknown.
+- Closed [#1026](https://github.com/bijux/bijux-pollenomics/issues/1026).
 
 ### [#1106](https://github.com/bijux/bijux-pollenomics/pull/1106) — lake deposition quadrature characterization
 
 - Compare source-compatible lake-deposition quadrature with an independent same-kernel numerical reference and document synthetic downstream sensitivity. The comparison does not validate ecological assumptions.
+- Closed [#1040](https://github.com/bijux/bijux-pollenomics/issues/1040).
 
 ### [#1105](https://github.com/bijux/bijux-pollenomics/pull/1105) — subnormal LOVE summary spread
 
@@ -339,82 +363,102 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1104](https://github.com/bijux/bijux-pollenomics/pull/1104) — HYDE model-calendar dates
 
 - Decode the retained whole-day 365-day model axis while preserving its raw offsets and declaration. Historical calendar correspondence and source rights remain unresolved.
+- Closed [#1017](https://github.com/bijux/bijux-pollenomics/issues/1017).
 
 ### [#1093](https://github.com/bijux/bijux-pollenomics/pull/1093) — custom optimizer evaluation accounting
 
 - Require custom optimizers to report search evaluations consistent with observed objective calls even without a budget, keeping terminal certification separate from search.
+- Closed [#1043](https://github.com/bijux/bijux-pollenomics/issues/1043).
 
 ### [#1092](https://github.com/bijux/bijux-pollenomics/pull/1092) — LOVE reconstruction ring identities
 
 - Offer an opt-in profile that retains distinct ring IDs and geometry through LOVE summaries, diagnostics, covariance and host publication, while preserving the existing radius-based profile.
+- Closed [#1025](https://github.com/bijux/bijux-pollenomics/issues/1025).
 
 ### [#1091](https://github.com/bijux/bijux-pollenomics/pull/1091) — REVEALS sample coordinate identity
 
 - Refuse distinct sample coordinates that collapse to the same binary64 label and integer coordinates that lose identity before standalone REVEALS output. This protects numeric labels without establishing their scientific meaning.
+- Closed [#1042](https://github.com/bijux/bijux-pollenomics/issues/1042).
 
 ### [#1090](https://github.com/bijux/bijux-pollenomics/pull/1090) — conditioned LOVE covariance for larger panels
 
 - Compute bounded exact covariance for represented conditioned draws in larger LOVE panels, retaining conservative unresolved results when numerical or resource limits prevent certification. The calculation describes supplied draws and does not validate the reconstruction.
+- Closed [#1020](https://github.com/bijux/bijux-pollenomics/issues/1020).
 
 ### [#1084](https://github.com/bijux/bijux-pollenomics/pull/1084) — LandClim edition eligibility
 
 - Require eligible records from both LandClim editions before producing a paired difference or including a cell in common support, retaining each edition’s unavailability reason. The retained paired numerical results are unchanged.
+- Closed [#1041](https://github.com/bijux/bijux-pollenomics/issues/1041).
 
 ### [#1083](https://github.com/bijux/bijux-pollenomics/pull/1083) — LandClim paired component correspondence
 
 - Reconcile published native means and standard errors before the source-bound paired cereal diagnostic, while preserving the explicitly unqualified caller-data analysis. This source check does not establish empirical accuracy or covariance.
+- Closed [#1027](https://github.com/bijux/bijux-pollenomics/issues/1027).
 
 ### [#1082](https://github.com/bijux/bijux-pollenomics/pull/1082) — unrounded optimized LOVE results
 
 - Offer an opt-in profile retaining unrounded optimized LOVE cover fractions and predicted pollen percentages through host publication, while preserving the historical backend-specific output default. This preserves computational precision rather than establishing empirical accuracy.
+- Closed [#1039](https://github.com/bijux/bijux-pollenomics/issues/1039).
 
 ### [#1072](https://github.com/bijux/bijux-pollenomics/pull/1072) — atomic reconstruction bundle publication
 
 - Stage and verify ordinary REVEALS, LOVE, paired LRA and series bundles before no-replace publication. Existing destinations are preserved and failed stages remain for inspection; the separate multisite writer is outside this scope.
+- Closed [#1019](https://github.com/bijux/bijux-pollenomics/issues/1019).
 
 ### [#1071](https://github.com/bijux/bijux-pollenomics/pull/1071) — series coordinate declarations
 
 - Allow LRA series callers to declare and record compatible coordinate meanings before pairing, while retaining numeric-only legacy replay. A declaration is not scientific validation of chronology.
+- Closed [#1011](https://github.com/bijux/bijux-pollenomics/issues/1011).
 
 ### [#1070](https://github.com/bijux/bijux-pollenomics/pull/1070) — reconstruction computation-content identity
 
 - Bind supported ordinary REVEALS, LOVE, paired LRA and series output snapshots to producer-captured content identities before publication. Unsupported or intentionally changed content requires explicitly labelled unverified publication; the separate multisite writer is outside this scope.
+- Closed [#1014](https://github.com/bijux/bijux-pollenomics/issues/1014).
 
 ### [#1060](https://github.com/bijux/bijux-pollenomics/pull/1060) — conditional single-site REVEALS uncertainty
 
 - Offer an opt-in single-site covariance profile with fixed-total multinomial counts and supplied full PPE covariance, retaining historical source replay by default. Its synthetic comparison and fixed-support assumptions do not establish empirical accuracy.
+- Closed [#1038](https://github.com/bijux/bijux-pollenomics/issues/1038).
 
 ### [#1059](https://github.com/bijux/bijux-pollenomics/pull/1059) — joint paired PPE realizations
 
 - Offer an opt-in caller-supplied PPE realization shared by paired REVEALS and analytical LOVE, with taxon identity and host support. Historical replay remains the default; the supplied realizations do not establish a joint calibration law.
+- Closed [#1012](https://github.com/bijux/bijux-pollenomics/issues/1012).
 
 ### [#1058](https://github.com/bijux/bijux-pollenomics/pull/1058) — unrounded regional draws
 
 - Offer an explicit full-precision REVEALS draw profile for paired LOVE through Python and host paths, retaining source-rounded replay by default. Preserving small computational components does not establish empirical accuracy.
+- Closed [#1013](https://github.com/bijux/bijux-pollenomics/issues/1013).
 
 ### [#1057](https://github.com/bijux/bijux-pollenomics/pull/1057) — shared local LOVE realizations
 
 - Offer an opt-in analytical LOVE profile that shares each local pollen and PPE realization across eligible rings, with retained identities and host support. The historical per-ring profile remains the default; regional and local PPE uncertainty is not coupled by this change.
+- Closed [#1035](https://github.com/bijux/bijux-pollenomics/issues/1035).
 
 ### [#1046](https://github.com/bijux/bijux-pollenomics/pull/1046) — coordinate-based series seeds
 
 - Offer an opt-in coordinate-keyed seed derivation for LRA series through the Python and host APIs, retaining positional replay by default. Numeric pairing identity does not establish scientific coordinate compatibility.
+- Closed [#1018](https://github.com/bijux/bijux-pollenomics/issues/1018).
 
 ### [#1045](https://github.com/bijux/bijux-pollenomics/pull/1045) — LOVE regional-cover admission
 
 - Apply the rounded REVEALS closure contract consistently to supplied regional cover draws in public and direct LOVE entry points while preserving generated source replay behavior.
+- Closed [#1024](https://github.com/bijux/bijux-pollenomics/issues/1024).
 
 ### [#1044](https://github.com/bijux/bijux-pollenomics/pull/1044) — multinomial pollen totals
 
 - Preserve the validated multinomial trial count across binary64 summation boundaries and refuse counts that cannot be represented safely by the sampler or downstream consumers. The reproduced precision boundary is synthetic.
+- Closed [#1029](https://github.com/bijux/bijux-pollenomics/issues/1029).
 
 ### [#1033](https://github.com/bijux/bijux-pollenomics/pull/1033) — draw-fed LOVE parameter correspondence
 
 - Bind draw-fed LOVE to the nominal taxon, PPE and fall-speed profile declared by its verified multisite source. Legacy bundles remain readable but require qualified parameter identity for this calculation; the binding does not establish source accuracy or joint stochastic PPE.
+- Closed [#1022](https://github.com/bijux/bijux-pollenomics/issues/1022).
 
 ### [#1032](https://github.com/bijux/bijux-pollenomics/pull/1032) — labelled reconstruction draw taxa
 
 - Validate supplied draw labels against pollen taxon order, and refuse labelled draws when a lower-level input has no reliable taxon axis. Positional arrays retain their existing contract.
+- Closed [#1021](https://github.com/bijux/bijux-pollenomics/issues/1021).
 
 ### [#1031](https://github.com/bijux/bijux-pollenomics/pull/1031) — effective Lean toolchain receipts
 
@@ -423,46 +467,57 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1030](https://github.com/bijux/bijux-pollenomics/pull/1030) — optimized LOVE ring areas
 
 - Validate circular ring and terrestrial areas before scientific optimized LOVE while preserving DISQOVER source replay behavior. The validation does not establish historical basin geometry.
+- Closed [#1023](https://github.com/bijux/bijux-pollenomics/issues/1023).
 
 ### [#1010](https://github.com/bijux/bijux-pollenomics/pull/1010) — formal module reachability
 
 - Require authored Lean modules to be reachable from the library or checker build roots.
+- Closed [#1009](https://github.com/bijux/bijux-pollenomics/issues/1009).
 
 ### [#1008](https://github.com/bijux/bijux-pollenomics/pull/1008) — formal consumer fixture routing
 
 - Run formal checks when the shared Bökesjön consumer fixture changes.
+- Closed [#1007](https://github.com/bijux/bijux-pollenomics/issues/1007).
 
 ### [#1006](https://github.com/bijux/bijux-pollenomics/pull/1006) — Neotoma live chronology admission
 
 - Validate chronology populations before projecting live Neotoma fetches.
+- Closed [#1005](https://github.com/bijux/bijux-pollenomics/issues/1005).
 
 ### [#1004](https://github.com/bijux/bijux-pollenomics/pull/1004) — Sweden custody regression tests
 
 - Bind historical custody tests to their reviewed sources and retain current-source refusal.
+- Closed [#1003](https://github.com/bijux/bijux-pollenomics/issues/1003).
 
 ### [#1002](https://github.com/bijux/bijux-pollenomics/pull/1002) — Lean proof import boundary
 
 - Reject direct imports of command entry points from authored proof modules.
+- Closed [#1001](https://github.com/bijux/bijux-pollenomics/issues/1001).
 
 ### [#1000](https://github.com/bijux/bijux-pollenomics/pull/1000) — Solsø source-bound claims
 
 - Derive and verify the managed Solsø reader counts from the pinned source account.
+- Closed [#999](https://github.com/bijux/bijux-pollenomics/issues/999).
 
 ### [#998](https://github.com/bijux/bijux-pollenomics/pull/998) — formal consumer dependency routing
 
 - Run formal consumer checks when their LRA filesystem dependencies change.
+- Closed [#997](https://github.com/bijux/bijux-pollenomics/issues/997).
 
 ### [#996](https://github.com/bijux/bijux-pollenomics/pull/996) — strict Lean warnings
 
 - Enforce strict warnings for authored Lean sources and audits in the shared verification gate.
+- Closed [#995](https://github.com/bijux/bijux-pollenomics/issues/995).
 
 ### [#994](https://github.com/bijux/bijux-pollenomics/pull/994) — Lean checker consumer coverage
 
 - Account for declared checkers and observe their required consumer launch attempts.
+- Closed [#993](https://github.com/bijux/bijux-pollenomics/issues/993).
 
 ### [#992](https://github.com/bijux/bijux-pollenomics/pull/992) — shared Lean verification gate
 
 - Run the pinned Lean build, audits and checker consumers through one local and hosted owner.
+- Closed [#989](https://github.com/bijux/bijux-pollenomics/issues/989).
 
 ### [#991](https://github.com/bijux/bijux-pollenomics/pull/991) — mypy version compatibility
 
