@@ -78,6 +78,35 @@ def test_legacy_support_imports_remain_reachable() -> None:
 
 def _frozen_schema(model_type: Any) -> dict[str, object]:
     schema = _schema(model_type)
+    if model_type is models.AdnaChronology:
+        current = cast(list[dict[str, object]], schema["fields"])
+        assert current[-1] == {
+            "name": "source_date_method",
+            "type": "str",
+            "default": "''",
+            "factory": "<MISSING>",
+            "init": True,
+            "repr": True,
+            "compare": True,
+            "hash": None,
+            "kw_only": False,
+        }
+        signature = inspect.signature(model_type)
+        assert tuple(signature.parameters)[-1] == "source_date_method"
+        schema["fields"] = current[:-1]
+        annotations = dict(model_type.__annotations__)
+        assert annotations.pop("source_date_method") == "str"
+        schema["annotations"] = annotations
+        schema["signature"] = str(
+            signature.replace(
+                parameters=[
+                    parameter
+                    for name, parameter in signature.parameters.items()
+                    if name != "source_date_method"
+                ]
+            )
+        )
+        return schema
     if model_type is not models.AdnaLocalitySummary:
         return schema
     current = cast(list[dict[str, object]], schema["fields"])
