@@ -10,7 +10,13 @@ from .errors import ValidationError
 
 
 def axis_keys(axis: pd.Index[Any], *, name: str) -> tuple[tuple[type, object], ...]:
-    if isinstance(axis, pd.MultiIndex) or not axis.is_unique:
+    if isinstance(axis, pd.MultiIndex):
+        raise ValidationError(f"{name} labels must be unique and one-dimensional")
+    try:
+        unique = axis.is_unique
+    except (TypeError, ValueError) as error:
+        raise ValidationError(f"{name} labels must be nonmissing scalars") from error
+    if not unique:
         raise ValidationError(f"{name} labels must be unique and one-dimensional")
     result: list[tuple[type, object]] = []
     for label in axis.tolist():
@@ -56,4 +62,29 @@ def align_taxon_parameter(value: object, *, name: str, taxa: tuple[str, ...]) ->
             [row_positions[key] for key in expected],
             [column_positions[key] for key in expected],
         ].copy(deep=True)
+    return value
+
+
+def align_site_bin_matrix(
+    value: object, *, name: str, sites: tuple[str, ...], bins: tuple[str, ...]
+) -> object:
+    """Align a labeled matrix to its explicit site and time-bin rosters."""
+    if isinstance(value, pd.DataFrame):
+        if type(value) is not pd.DataFrame:
+            raise ValidationError(f"{name} has unsupported labeled structure")
+        frame = value.copy(deep=True)
+        rows = axis_keys(frame.index, name=f"{name} site")
+        columns = axis_keys(frame.columns, name=f"{name} bin")
+        expected_rows = tuple((type(site), site) for site in sites)
+        expected_columns = tuple((type(bin_id), bin_id) for bin_id in bins)
+        if set(rows) != set(expected_rows) or set(columns) != set(expected_columns):
+            raise ValidationError(f"{name} labels differ from site_ids or bin_ids")
+        row_positions = {key: index for index, key in enumerate(rows)}
+        column_positions = {key: index for index, key in enumerate(columns)}
+        return frame.iloc[
+            [row_positions[key] for key in expected_rows],
+            [column_positions[key] for key in expected_columns],
+        ].copy(deep=True)
+    if isinstance(value, (pd.Series, pd.Index)):
+        raise ValidationError(f"{name} has unsupported labeled structure")
     return value
