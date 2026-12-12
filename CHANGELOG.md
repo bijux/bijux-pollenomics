@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1304](https://github.com/bijux/bijux-pollenomics/pull/1304) — parameter taxon identity
+
+- Bind parameter values to explicit taxon columns or named indices, including draw-only LOVE inputs; unnamed axes without a recognized taxon column now require explicit identification.
+- Close [#1209](https://github.com/bijux/bijux-pollenomics/issues/1209).
+
 ### [#1303](https://github.com/bijux/bijux-pollenomics/pull/1303) — modeled composition closure
 
 - Check taxon, plant functional type and land-cover families independently against their percentage denominator, preserving unavailable and zero-mass dispositions.
