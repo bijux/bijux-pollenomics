@@ -71,7 +71,9 @@ def test_observer_output_matches_exact_linear_bracket() -> None:
             "sigmaUpper",
             "sigmaOut",
         )
-        payload = {name: int(value * scale) for name, value in zip(names, values, strict=True)}
+        payload = {
+            name: int(value * scale) for name, value in zip(names, values, strict=True)
+        }
         assert check(payload)
         assert not check({**payload, "meanOut": payload["meanOut"] + 1})
         assert not check({**payload, "sigmaOut": payload["sigmaOut"] + 1})
