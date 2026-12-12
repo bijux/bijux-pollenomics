@@ -422,11 +422,24 @@ as an efficient large-panel service. Invalid or resource-refused draws are
 not treated as observations. These are represented-input statements; binary64
 rounding can break exact closure or PSD in emitted matrices, and numerical
 refusals remain unresolved. No sampling-law or ecological claim follows.
-The Lean theorem quantifies integer weights; rational weights can be scaled
-to integers by a positive common denominator, while arbitrary real weights
-are not directly formalized. The bridge checks the returned label order for
-its synthetic taxon axis and retained-draw selection; it does not authenticate
-source taxon identity, and Lean accepts unlabeled integer arrays.
+
+The following mathematical extension uses the integer-weight result proved by
+`Pollenomics.FiniteCovariance.finiteCovariance_psd`; it is not itself
+formalized in Lean. Let `G` be the finite exact integer Gram numerator and
+`q` a rational weight vector. Choose a positive common denominator `D` and an
+integer vector `z` with `q = z/D`. Then `qᵀGq = (zᵀGz)/D² ≥ 0` by the Lean
+integer result. For an arbitrary real weight vector `w`, choose a sequence of
+rational vectors converging componentwise to `w`. The quadratic form is a
+finite polynomial in those components and therefore continuous, so `wᵀGw`
+is the limit of nonnegative rational quadratic forms and is nonnegative.
+Dividing `G` by either declared positive covariance denominator preserves
+the inequality. This argument concerns the exact rational matrix; independently
+rounding its entries to binary64 can destroy positive semidefiniteness and
+needs a separate numerical qualification.
+
+The bridge checks the returned label order for its synthetic taxon axis and
+retained-draw selection; it does not authenticate source taxon identity, and
+Lean accepts unlabeled integer arrays.
 
 ## Fixed-candidate LOVE optimizer comparison
 
