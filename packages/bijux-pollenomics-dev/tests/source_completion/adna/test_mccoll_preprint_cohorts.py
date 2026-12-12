@@ -19,7 +19,11 @@ def _rows(sheet: Any) -> tuple[set[str], dict[str, dict[str, object]]]:
         raise ValueError("Missing or duplicate column identity")
     result: dict[str, dict[str, object]] = {}
     for row in values:
-        record = {name: value for name, value in zip(header, row) if name in names}
+        record = {
+            name: value
+            for name, value in zip(header, row, strict=True)
+            if name in names
+        }
         key = record["sampleId"]
         if key is None and all(value is None for value in record.values()):
             continue
@@ -48,7 +52,6 @@ def test_retained_preprint_tables_when_selected() -> None:
         openpyxl = importlib.import_module("openpyxl")
     except ImportError:
         pytest.fail("Selected workbook replay requires openpyxl 3.1.5")
-        return
     sources = (
         (
             Path(germanic),
