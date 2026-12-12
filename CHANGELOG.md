@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1308](https://github.com/bijux/bijux-pollenomics/pull/1308) — shared held-out observations
+
+- Bind declared held-out observations across competing comparisons by target and observation identity; replay now refuses conflicting cross-pair outcomes.
+- Close [#1207](https://github.com/bijux/bijux-pollenomics/issues/1207); source truth is not independently authenticated.
+
 ### [#1307](https://github.com/bijux/bijux-pollenomics/pull/1307) — Neotoma sample membership
 
 - Reconcile matched dataset samples by native identity, preserve distinct samples and refuse incompatible or unavailable populations rather than silently discarding them.
