@@ -243,10 +243,10 @@ def _aggregate_locality_chronology(
         return _apply_chronology_semantics(
             chronology,
             evidence_class=_aggregate_locality_evidence_class(
-                chronology_rows, chronology
+                interval_rows, chronology
             ),
             precision_posture=_aggregate_locality_precision_posture(
-                chronology_rows, chronology
+                interval_rows, chronology
             ),
         )
     if fallback_start_bp is not None and fallback_end_bp is not None:

@@ -1,0 +1,50 @@
+"""Undated methods cannot change the class of a numeric locality interval."""
+
+from types import SimpleNamespace
+from typing import cast
+
+from bijux_pollenomics.adna.projects.evidence.chronology.models import (
+    AdnaProjectSampleChronologyRow,
+)
+from bijux_pollenomics.adna.projects.registry.samples import AdnaCuratedSampleRow
+from bijux_pollenomics.adna.workflow.normalization.chronology import (
+    _aggregate_locality_chronology,
+)
+
+
+def test_undated_direct_method_does_not_reclassify_contextual_interval() -> None:
+    samples = cast(
+        tuple[AdnaCuratedSampleRow, ...],
+        (
+            SimpleNamespace(stable_sample_id="dated"),
+            SimpleNamespace(stable_sample_id="undated"),
+        ),
+    )
+    dated = SimpleNamespace(
+        chronology_text="archaeological 100-200 BP",
+        time_start_bp=100,
+        time_end_bp=200,
+        chronology_evidence_class="archaeological_context_date",
+        chronology_precision_posture="contextual_interval",
+    )
+    undated = SimpleNamespace(
+        chronology_text="direct method, date unavailable",
+        time_start_bp=None,
+        time_end_bp=None,
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+    )
+    lookup = cast(
+        dict[str, AdnaProjectSampleChronologyRow], {"dated": dated, "undated": undated}
+    )
+    result = _aggregate_locality_chronology(
+        sample_rows=samples,
+        chronology_lookup=lookup,
+        fallback_text="",
+        fallback_start_bp=None,
+        fallback_end_bp=None,
+        dating_basis="mixed_radiocarbon_and_archaeological_context",
+    )
+    assert (result.time_start_bp, result.time_end_bp) == (100, 200)
+    assert result.evidence_class == "archaeological_context_date"
+    assert result.precision_posture == "contextual_interval"
