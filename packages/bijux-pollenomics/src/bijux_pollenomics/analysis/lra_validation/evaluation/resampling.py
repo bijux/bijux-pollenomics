@@ -41,9 +41,14 @@ def _scored_payload(result: EvaluationResult, scope: EvaluationScope) -> dict[st
     if version not in {
         "pollenomics-final-evaluation-result.v2",
         "pollenomics-final-evaluation-result.v3",
+        "pollenomics-final-evaluation-result.v4",
+        "pollenomics-final-evaluation-result.v5",
     }:
         refuse("Unsupported retained final-evaluation result version")
-    generic = version == "pollenomics-final-evaluation-result.v3"
+    generic = version in {
+        "pollenomics-final-evaluation-result.v3",
+        "pollenomics-final-evaluation-result.v5",
+    }
     cells = payload.get("cells")
     records = payload.get("paired_evidence")
     if (
@@ -206,6 +211,8 @@ def resample_independent_units(
         not in {
             "pollenomics-final-evaluation-result.v2",
             "pollenomics-final-evaluation-result.v3",
+            "pollenomics-final-evaluation-result.v4",
+            "pollenomics-final-evaluation-result.v5",
         }
         or payload.get("status") != result.status
         or manifest_sha256(payload) != result.result_sha256
@@ -256,7 +263,10 @@ def resample_independent_units(
         or {(row["fold_id"], row["record_id"]) for row in records} != expected
     ):
         refuse("Conditional resampling requires the complete unique scored cohort")
-    generic = payload["schema_version"] == "pollenomics-final-evaluation-result.v3"
+    generic = payload["schema_version"] in {
+        "pollenomics-final-evaluation-result.v3",
+        "pollenomics-final-evaluation-result.v5",
+    }
     if generic and any(
         row["model_source"].get("kind") == "local_pollen_assimilation"
         for row in records

@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from dataclasses import replace
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -16,12 +17,17 @@ from bijux_pollenomics.analysis.lra_validation.contracts import (
     manifest_sha256,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
+    EvaluationResult,
     freeze_evaluation_prediction,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product import (
     ObservedSixCellEvaluationResult,
     evaluate_observed_six_cell_product,
     reopen_observed_six_cell_evaluation_result,
+)
+from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product.scoring import (
+    _evaluate_product,
+    _retain_source_terminals,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     FITTED_METHOD,
@@ -162,6 +168,39 @@ def test_release_scorer_binds_both_protocols_and_source_terminals(
     assert payload["scientific_approval_granted"] is False
 
 
+@pytest.mark.parametrize("source_status", ["missing", "refused"])
+def test_source_terminal_preserves_simultaneous_prediction_failure(
+    source_status: str,
+) -> None:
+    key = ["fold", "record", "experiment", "target", "model"]
+    payload = {
+        "row_statuses": [
+            {
+                "key": key,
+                "status": "missing_observation",
+                "prediction_failure": "prediction_failed_taxon_denominator",
+            }
+        ]
+    }
+    generic = EvaluationResult(
+        canonical_json(payload), manifest_sha256(payload), "failed"
+    )
+    row = SimpleNamespace(
+        fold_id=key[0],
+        record_id=key[1],
+        experiment=key[2],
+        target=key[3],
+        model_id=key[4],
+        status="predicted",
+    )
+    result = _retain_source_terminals(
+        generic, (SimpleNamespace(row=row, observation_status=source_status),)
+    )
+    [status] = json.loads(result.canonical_result_json)["row_statuses"]
+    assert status["status"] == f"{source_status}_source"
+    assert status["prediction_failure"] == "prediction_failed_taxon_denominator"
+
+
 def test_release_scorer_rejects_raw_or_lazy_rows_before_iteration() -> None:
     from bijux_pollenomics.analysis.lra_validation.evaluation.api import (
         evaluate_observed_six_cell_product as public_evaluate,
@@ -205,3 +244,78 @@ def test_result_is_factory_only_and_rehashed_parent_result_refuses(
             manifest_sha256(payload),
             observed_product=product,
         )
+
+
+def test_release_result_retains_unavailable_source_for_failed_prediction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product = _scorable_joined(
+        tmp_path,
+        monkeypatch,
+        failed_model_ids=frozenset({LOCAL_METHOD, FITTED_METHOD, TRAINING_MEAN_METHOD}),
+    )
+    result = evaluate_observed_six_cell_product(product)
+    payload = json.loads(result.canonical_result_json)
+    statuses = {
+        (protocol["protocol_id"], tuple(row["key"])): row
+        for protocol in payload["protocol_results"]
+        for row in json.loads(protocol["canonical_result_json"])["row_statuses"]
+    }
+    unavailable = [
+        value
+        for value in product.attachments
+        if value.row.status == "prediction_failed"
+        and value.observation_status in {"missing", "refused"}
+    ]
+    assert {item.observation_status for item in unavailable} == {"missing", "refused"}
+    for protocol in payload["protocol_results"]:
+        for cell in json.loads(protocol["canonical_result_json"])["cells"]:
+            assert (
+                cell["failed_prediction_groups"] == cell["requested_independent_groups"]
+            )
+            assert (
+                cell["excluded_or_unpaired_groups"]
+                == cell["requested_independent_groups"]
+            )
+    for item in unavailable:
+        row = item.row
+        key = (
+            item.protocol_id,
+            (row.fold_id, row.record_id, row.experiment, row.target, row.model_id),
+        )
+        result_row = statuses[key]
+        assert result_row["status"] == "prediction_failed"
+        assert result_row["observation_source_status"] == item.observation_status
+        assert result_row["observation_source_reason"] == item.observation_reason
+    reopened = reopen_observed_six_cell_evaluation_result(
+        result.canonical_result_json,
+        result.result_sha256,
+        observed_product=product,
+    )
+    assert reopened.canonical_result_json == result.canonical_result_json
+
+
+def test_legacy_observed_result_reopens_without_new_terminal_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product = _scorable_joined(
+        tmp_path,
+        monkeypatch,
+        failed_model_ids=frozenset({LOCAL_METHOD, FITTED_METHOD, TRAINING_MEAN_METHOD}),
+    )
+    payload, _ = _evaluate_product(product, legacy=True)
+    assert (
+        payload["schema_version"]
+        == "pollenomics-observed-six-cell-evaluation-result.v1"
+    )
+    encoded = canonical_json(payload)
+    reopened = reopen_observed_six_cell_evaluation_result(
+        encoded, manifest_sha256(payload), observed_product=product
+    )
+    assert reopened.canonical_result_json == encoded
+    current = evaluate_observed_six_cell_product(product)
+    assert (
+        json.loads(current.canonical_result_json)["schema_version"]
+        == "pollenomics-observed-six-cell-evaluation-result.v2"
+    )
+    assert current.canonical_result_json != encoded

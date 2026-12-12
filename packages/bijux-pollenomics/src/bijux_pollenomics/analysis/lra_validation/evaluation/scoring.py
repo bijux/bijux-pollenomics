@@ -199,13 +199,28 @@ def _interval(
     ), mean(hi - lo for lo, hi in limits.values())
 
 
+def _prediction_status(
+    value: object, scope: EvaluationScope
+) -> tuple[dict[str, Any], str | None]:
+    predicted = _composition(value)
+    if set(predicted) != set(scope.taxa):
+        return predicted, "prediction_failed_taxon_denominator"
+    try:
+        closed_composition(predicted)
+    except ValidationRefusal:
+        return predicted, "prediction_failed_invalid_output"
+    return predicted, None
+
+
 def _score_row(
     row: EvaluationRow,
     site: EvaluationSite,
     scope: EvaluationScope,
     fold: Fold,
     policy: EvaluationPolicy,
-) -> tuple[CompositionScore | None, str]:
+    *,
+    legacy: bool = False,
+) -> tuple[CompositionScore | None, str, str | None]:
     if row.status not in {"predicted", "prediction_failed", "excluded"}:
         refuse("Unknown prediction status")
     if row.status != "predicted":
@@ -217,7 +232,11 @@ def _score_row(
             refuse(
                 "Failed/excluded predictions need a reason and no invented composition"
             )
-        return None, row.status
+        return (
+            None,
+            row.status,
+            ("prediction_failed" if row.status == "prediction_failed" else None),
+        )
     if row.prediction is None or row.prediction_sha256 is None:
         refuse("Predictions require values and an immutable prediction identity")
     digest(row.prediction_sha256)
@@ -242,10 +261,14 @@ def _score_row(
     ):
         refuse("Typed source-model scoring requires a v2 prediction envelope")
     closure = _fit_closure(row, site, scope, fold)
+    predicted: dict[str, Any] | None = None
+    prediction_failure = None
+    if not legacy:
+        predicted, prediction_failure = _prediction_status(row.prediction, scope)
     if row.observation is None:
-        return None, "missing_observation"
+        return None, "missing_observation", prediction_failure
     if not _support_matches(site.support, row.observation_support):
-        return None, "unsupported_observation_support"
+        return None, "unsupported_observation_support", prediction_failure
     assert site.support is not None
     supports = {x.record_id: x.support for x in scope.sites}
     supports.update(
@@ -271,14 +294,14 @@ def _score_row(
     for key in observed_training:
         support = supports[key]
         if support is None:
-            return None, "missing_training_support"
+            return None, "missing_training_support", prediction_failure
         if (
             support.younger_bp != site.support.younger_bp
             or support.older_bp != site.support.older_bp
         ):
-            return None, "incompatible_training_time_support"
+            return None, "incompatible_training_time_support", prediction_failure
         if _distance(site.support, support) < policy.minimum_buffer_m:
-            return None, "spatial_buffer_violation"
+            return None, "spatial_buffer_violation", prediction_failure
     if (
         row.target == "vegetation_cover"
         and row.observation_reference_id
@@ -296,15 +319,14 @@ def _score_row(
         refuse(
             "Modeled or published reconstruction comparisons are not independent observed targets"
         )
-    predicted, observed = _composition(row.prediction), _composition(row.observation)
-    if set(predicted) != set(scope.taxa):
-        return None, "prediction_failed_taxon_denominator"
-    try:
-        closed_composition(predicted)
-    except ValidationRefusal:
-        return None, "prediction_failed_invalid_output"
+    if legacy:
+        predicted, prediction_failure = _prediction_status(row.prediction, scope)
+    observed = _composition(row.observation)
+    if prediction_failure is not None:
+        return None, prediction_failure, prediction_failure
+    assert predicted is not None
     if set(observed) != set(scope.taxa):
-        return None, "refused_observation_taxon_denominator"
+        return None, "refused_observation_taxon_denominator", None
     try:
         score = (
             score_vegetation(predicted, observed)
@@ -312,24 +334,33 @@ def _score_row(
             else score_pollen(predicted, observed)
         )
     except ValidationRefusal:
-        return None, "refused_observation_or_prediction"
-    return score, score.status
+        return None, "refused_observation_or_prediction", None
+    return score, score.status, None
 
 
 def evaluate_final(
     policy: EvaluationPolicy, *, scope: EvaluationScope, rows: tuple[EvaluationRow, ...]
 ) -> EvaluationResult:
-    """Evaluate supplied held-out evidence; no engineering receipt authenticates review."""
+    """Evaluate held-out evidence without authenticating review.
+
+    When an unscored row also has a frozen-output defect, its row-status entry
+    retains the primary reason and adds ``prediction_failure``. The failure
+    and exclusion budgets are assessed independently over requested groups.
+    """
     assert_final_inputs(policy, scope, rows)
     return _evaluate_final_ledger(policy, scope=scope, rows=rows)
 
 
 def _evaluate_authenticated_final(
-    policy: EvaluationPolicy, *, scope: EvaluationScope, rows: tuple[EvaluationRow, ...]
+    policy: EvaluationPolicy,
+    *,
+    scope: EvaluationScope,
+    rows: tuple[EvaluationRow, ...],
+    legacy: bool = False,
 ) -> EvaluationResult:
     assert_final_inputs(policy, scope, rows)
     return _evaluate_final_ledger(
-        policy, scope=scope, rows=rows, authenticated_failures=True
+        policy, scope=scope, rows=rows, authenticated_failures=True, legacy=legacy
     )
 
 
@@ -339,6 +370,7 @@ def _evaluate_final_ledger(
     scope: EvaluationScope,
     rows: tuple[EvaluationRow, ...],
     authenticated_failures: bool = False,
+    legacy: bool = False,
 ) -> EvaluationResult:
     sites = {site.record_id: site for site in scope.sites}
     folds = {fold.fold_id: fold for fold in scope.folds}
@@ -367,7 +399,9 @@ def _evaluate_final_ledger(
         refuse("A result cannot mix legacy and typed source-model predictions")
     assert_shared_observations(scope, rows)
     scored = {
-        key: _score_row(row, sites[row.record_id], scope, folds[row.fold_id], policy)
+        key: _score_row(
+            row, sites[row.record_id], scope, folds[row.fold_id], policy, legacy=legacy
+        )
         for key, row in ledger.items()
     }
     cells: list[dict[str, Any]] = []
@@ -389,12 +423,10 @@ def _evaluate_final_ledger(
                 baseline,
                 authenticated_failures=authenticated_failures,
             )
-            score, status = scored[(*key, cell.model_id)]
-            base_score, base_status = scored[(*key, cell.baseline_id)]
+            score, status, failure = scored[(*key, cell.model_id)]
+            base_score, base_status, base_failure = scored[(*key, cell.baseline_id)]
             site = sites[record_id]
-            if any(
-                value.startswith("prediction_failed") for value in (status, base_status)
-            ):
+            if failure is not None or base_failure is not None:
                 failure_groups.add(site.group_id)
             if (
                 score is None
@@ -519,9 +551,17 @@ def _evaluate_final_ledger(
     )
     result = {
         "schema_version": (
-            "pollenomics-final-evaluation-result.v3"
-            if generic
-            else "pollenomics-final-evaluation-result.v2"
+            (
+                "pollenomics-final-evaluation-result.v3"
+                if generic
+                else "pollenomics-final-evaluation-result.v2"
+            )
+            if legacy
+            else (
+                "pollenomics-final-evaluation-result.v5"
+                if generic
+                else "pollenomics-final-evaluation-result.v4"
+            )
         ),
         "status": status,
         "policy_sha256": policy.policy_sha256,
@@ -534,7 +574,15 @@ def _evaluate_final_ledger(
         "cells": cells,
         "paired_evidence": paired_evidence,
         "row_statuses": [
-            {"key": list(key), "status": value[1]}
+            {
+                "key": list(key),
+                "status": value[1],
+                **(
+                    {"prediction_failure": value[2]}
+                    if value[2] is not None and value[2] != value[1]
+                    else {}
+                ),
+            }
             for key, value in sorted(scored.items())
         ],
         "review_authenticity_verified": False,

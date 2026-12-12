@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1384](https://github.com/bijux/bijux-pollenomics/pull/1384) — prediction and observation terminal accounting
+
+- Count prediction failures independently of unavailable observations in versioned results while preserving observed-v1 replay and earlier resampling formats.
+- Close [#1363](https://github.com/bijux/bijux-pollenomics/issues/1363); controlled checks do not establish historical scientific impact.
+
 ### [#1383](https://github.com/bijux/bijux-pollenomics/pull/1383) — analytical draw taxon labels
 
 - Refuse hidden labelled PPE and pollen tensors before analytical LOVE conversion while retaining positional tensors and shared-repeat frame joins.
