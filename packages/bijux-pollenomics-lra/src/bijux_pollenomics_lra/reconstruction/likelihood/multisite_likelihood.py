@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.models.validation import (
     integer,
     matrix,
 )
+from bijux_pollenomics_lra.reconstruction.multisite_axes import align_multisite_inputs
 
 PROFILE = "heterogeneous-fixed-response-multinomial-likelihood-v1"
 
@@ -202,6 +203,9 @@ def fit_multisite_likelihood(
     booleans, fractional counts, unmeasured cells and invalid responses refuse.
     Zero-effort rows contribute no information and are explicitly returned as
     excluded; an entirely empty cohort refuses. Predictions retain every row.
+    Three named DataFrames are aligned to the counts' unique site/taxon labels;
+    results follow that counts order. Mixed named and positional inputs refuse.
+    Three positional arrays keep their supplied order.
 
     Damped Newton solves the fixed-gauge objective in log space. Convergence
     requires both a full normalized score and a positive-taxon relative
@@ -225,6 +229,9 @@ def fit_multisite_likelihood(
     differences; it neither removes exact identifiability nor certifies cover
     error. Information and stationarity are rechecked on the returned cover.
     """
+    counts, responses, taxon_measured = align_multisite_inputs(
+        counts, responses, taxon_measured
+    )
     _require_exact_count_tokens(counts)
     n = _input_matrix(counts, "counts", nonnegative=True).copy()
     a = _input_matrix(responses, "responses").copy()
