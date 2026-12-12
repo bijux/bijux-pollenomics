@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1302](https://github.com/bijux/bijux-pollenomics/pull/1302) — LandClim legacy signature contract
+
+- Specify the 17 legacy signatures and verify original call shapes with the optional refusal and lineage outputs.
+- Close [#1295](https://github.com/bijux/bijux-pollenomics/issues/1295).
+
 ### [#1294](https://github.com/bijux/bijux-pollenomics/pull/1294) — LandClim I source token admission
 
 - Validate declared mean and uncertainty fields before pairing, retaining approved missing values and rejecting malformed or unrepresentable source tokens with their locations.
