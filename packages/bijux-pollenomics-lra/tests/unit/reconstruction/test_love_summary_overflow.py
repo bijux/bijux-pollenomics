@@ -1,5 +1,7 @@
 """Analytical LOVE summaries retain finite values under aggregate overflow."""
 
+from fractions import Fraction
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +37,36 @@ def test_finite_opposite_extremes_keep_ordered_linear_quantiles_and_sd() -> None
 def test_overflowed_sum_recovers_exact_cancellation_and_tiny_residual() -> None:
     s = _summary([1e308, 1e308, -1e308, -1e308, 1e-300])
     assert s["mean"].iat[0, 0] == pytest.approx(2e-301, rel=1e-15, abs=0)
+
+
+def test_finite_signed_means_keep_small_residual_in_every_order() -> None:
+    for values in permutations([1e16, 1.0, -1e16]):
+        assert _summary(list(values))["mean"].iat[0, 0] == float(Fraction(1, 3))
+        assert _summary([*values, np.nan])["mean"].iat[0, 0] == float(Fraction(1, 3))
+        assert _summary([*values, np.nan], remove_nan=False)["mean"].isna().iat[0, 0]
+    assert _summary([1e16, -1e16, np.inf])["mean"].iat[0, 0] == np.inf
+    smallest = np.nextafter(0.0, 1.0)
+    assert _summary([smallest, -smallest, smallest])["mean"].isna().iat[0, 0]
+
+
+def test_signed_mean_budget_refuses_all_affected_cells_independent_of_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import inputs
+
+    values = np.array([[1e16, 3.0, 2.0], [1.0, -1.0, 4.0], [-1e16, 2.0, 6.0]])[
+        :, None, :
+    ]
+    monkeypatch.setattr(inputs, "SUMMARY_SIGNED_MEAN_WORK_BUDGET", 5)
+    for draws in (values, values[:, :, ::-1]):
+        result = _summary_frames(draws, np.array([1.0]), ["a", "b", "c"])
+        assert np.isnan(result["mean"].to_numpy()).sum() == 2
+        assert 4.0 in result["mean"].to_numpy()
+    monkeypatch.setattr(inputs, "SUMMARY_SIGNED_MEAN_WORK_BUDGET", 6)
+    result = _summary_frames(values, np.array([1.0]), ["a", "b", "c"])
+    np.testing.assert_array_equal(
+        result["mean"].to_numpy(), [[float(Fraction(1, 3)), float(Fraction(4, 3)), 4.0]]
+    )
 
 
 def test_missing_and_infinite_inputs_keep_existing_semantics() -> None:
@@ -94,6 +126,22 @@ def test_public_love_constant_finite_mean_survives_result_and_csv(
     assert result.cover["mean"].iat[0, 1] == vals[0]
     saved = pd.read_csv(result.write(tmp_path / "mean") / "cover_mean.csv", index_col=0)
     assert saved.iat[0, 1] == pytest.approx(vals[0], rel=1e-15)
+
+
+def test_public_signed_love_mean_is_invariant_to_draw_order(tmp_path: Path) -> None:
+    first = np.array([1 / 300, 1 / 30, 0.1])
+    regional = np.stack([first, 1 - first], axis=1)
+    results = [_public_love(regional[list(order)]) for order in permutations(range(3))]
+    values = results[0].samples["cover"][:, 0, 0]
+    assert min(values) < 0 < max(values)
+    expected = float(
+        sum((Fraction.from_float(float(x)) for x in values), Fraction()) / 3
+    )
+    assert all(result.cover["mean"].iat[0, 0] == expected for result in results)
+    saved = pd.read_csv(
+        results[0].write(tmp_path / "signed-mean") / "cover_mean.csv", index_col=0
+    )
+    assert saved.iat[0, 0] == expected
 
 
 def test_large_adjacent_draws_keep_representable_sd() -> None:
@@ -163,12 +211,27 @@ def test_float32_overflow_also_refuses_binary64_reinterpretation() -> None:
     assert result["mean"].isna().iat[0, 0]
 
 
-def test_ordinary_finite_summaries_match_numpy_bit_for_bit() -> None:
+def test_ordinary_finite_summaries_preserve_declared_rounding() -> None:
     values = np.random.default_rng(1701).normal(size=(40, 2, 3))
     result = _summary_frames(
         values, np.array([1.0, 2.0]), ["a", "b", "c"], include_sd=True
     )
-    np.testing.assert_array_equal(result["mean"].to_numpy(), np.mean(values, axis=0))
+    expected = np.array(
+        [
+            [
+                float(
+                    sum(
+                        (Fraction.from_float(float(v)) for v in values[:, i, j]),
+                        Fraction(),
+                    )
+                    / len(values)
+                )
+                for j in range(3)
+            ]
+            for i in range(2)
+        ]
+    )
+    np.testing.assert_array_equal(result["mean"].to_numpy(), expected)
     np.testing.assert_array_equal(
         result["Q10"].to_numpy(), np.quantile(values, 0.1, axis=0, method="linear")
     )

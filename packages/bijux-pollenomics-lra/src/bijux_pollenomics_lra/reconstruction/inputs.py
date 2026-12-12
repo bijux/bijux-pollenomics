@@ -323,6 +323,7 @@ def _regional_cover(
 
 
 SUMMARY_EXACT_WORK_BUDGET = 500_000
+SUMMARY_SIGNED_MEAN_WORK_BUDGET = 500_000
 
 
 def _finite_rational(value: Fraction) -> float:
@@ -396,6 +397,33 @@ def _recover_overflowed_summaries(
             summaries[name][ring, taxon] = _finite_rational(exact)
 
 
+def _recover_signed_means(
+    values: np.ndarray, mean: np.ndarray, mean_na_rm: bool
+) -> None:
+    """Round mixed-sign binary64 means from exact represented observations."""
+    if values.dtype != np.dtype(float):
+        return
+    finite = np.isfinite(values)
+    eligible = (
+        np.any(values > 0, axis=0)
+        & np.any(values < 0, axis=0)
+        & ~np.any(np.isinf(values), axis=0)
+    )
+    if not mean_na_rm:
+        eligible &= ~np.any(np.isnan(values), axis=0)
+    counts = finite.sum(axis=0)
+    if int(counts[eligible].sum()) > SUMMARY_SIGNED_MEAN_WORK_BUDGET:
+        mean[eligible] = np.nan
+        return
+    for ring, taxon in np.argwhere(eligible):
+        observations = values[:, ring, taxon]
+        observations = observations[np.isfinite(observations)]
+        exact = sum(
+            (Fraction.from_float(float(value)) for value in observations), Fraction()
+        ) / len(observations)
+        mean[ring, taxon] = _finite_rational(exact)
+
+
 def _summary_frames(
     values: np.ndarray,
     radii: np.ndarray,
@@ -414,6 +442,10 @@ def _summary_frames(
     remain missing. The budget counts affected observations for each summary
     and does not depend on ring/taxon order. This
     fallback does not certify upstream floating-point calculations.
+    For binary64 populations containing both signs, the mean is instead
+    rounded from the exact represented values; this can differ from the
+    historical NumPy accumulation. An independent all-or-none work budget
+    leaves those means missing if their combined observation count is too high.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -465,6 +497,7 @@ def _summary_frames(
                 )
             summaries["SD"] = standard_deviation
         _recover_overflowed_summaries(values, summaries, mean_na_rm)
+        _recover_signed_means(values, summaries["mean"], mean_na_rm)
     return {
         name: pd.DataFrame(array, index=radii, columns=taxa)
         for name, array in summaries.items()

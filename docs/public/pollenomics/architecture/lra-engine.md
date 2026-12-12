@@ -1133,6 +1133,19 @@ unrounded policy is selected, and the saved result contract records the policy.
 
 ## Conditioned LOVE draw covariance
 
+For each eligible binary64 LOVE summary population containing both positive
+and negative finite draws and no infinities, the mean is rounded from their
+exact represented sum divided by the retained count. The existing policy still
+decides whether missing draws may be omitted. This avoids repeat-order
+cancellation in signed analytical cover, but can change the last bits of
+historical NumPy means.
+Other summary populations retain their existing calculation and missing-value
+policy. Exact signed means have a separate 500,000-observation budget across
+each summary call; if exceeded, all affected means are missing rather than
+reported with uncertified cancellation. A nonzero exact mean too small for
+binary64 is likewise missing. These guarantees concern represented draws,
+not source truth, uncertainty calibration or empirical accuracy.
+
 LOVE sample standard deviations also use a scaled-difference calculation when
 their preliminary binary64 variance may be subnormal. This reduces loss from
 squaring tiny differences; unrepresentable nonzero results remain missing.
