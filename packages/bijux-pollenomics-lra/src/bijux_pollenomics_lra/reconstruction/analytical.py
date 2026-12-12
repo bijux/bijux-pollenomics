@@ -215,8 +215,9 @@ def _local_sign_uncertain(
 ) -> bool:
     """Enclose exact represented-input signs using outward binary64 rounding.
 
-    Division produced ``weighted`` from finite input operands. Adjacent floats
-    enclose each exact quotient. ``fsum`` may double-round on some platforms;
+    Under IEEE binary64 round-to-nearest arithmetic, division produced
+    ``weighted`` from finite input operands. Adjacent floats enclose each exact
+    quotient. Python's ``fsum`` may double-round on some platforms;
     expanding its result by two adjacent floats encloses that error. Every
     subsequent interval operation is expanded by one float. Infinities or a
     denominator interval containing zero require the exact fallback.

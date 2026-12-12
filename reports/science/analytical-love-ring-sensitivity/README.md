@@ -77,8 +77,9 @@ LOVE and does not establish a likelihood or least-squares optimum.
 
 ## Hypothetical regional-correction sensitivity
 
-For numerical sign decisions, the analytical consumer encloses the equation
-computed from the supplied binary64 counts, PPE and regional corrections. If
+Under IEEE binary64 round-to-nearest arithmetic and Python's `math.fsum`
+accuracy assumptions, the analytical consumer encloses the equation computed
+from the supplied binary64 counts, PPE and regional corrections. If
 the enclosure cannot certify the returned component signs, it reevaluates the
 whole row with exact represented-input rational arithmetic and rounds the final
 components to binary64. A nonzero exact value can still round to zero. This
