@@ -1,8 +1,10 @@
 """Public child execution, global failures and complete interruption accounting."""
 
+import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
@@ -10,6 +12,7 @@ from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
 from bijux_pollenomics.analysis.lra.uncertainty import workflow
 from bijux_pollenomics.analysis.lra.uncertainty.api import (
     JointLRAPlan,
+    read_joint_lra_ensemble,
     run_joint_lra_ensemble,
 )
 
@@ -109,7 +112,7 @@ def test_love_cover_refusal_preserves_partial_joint_mass(
 ) -> None:
     source = tmp_path / "source"
     _, p = fixture(source)
-    original = workflow.run_lra_request
+    original = run_lra_request
     calls = 0
 
     def child(*args: Any, **kwargs: Any) -> Any:
@@ -123,7 +126,7 @@ def test_love_cover_refusal_preserves_partial_joint_mass(
     result = run_joint_lra_ensemble(
         JointLRAPlan.from_dict(p), input_root=source, destination=tmp_path / "product"
     )
-    manifest = workflow.read_joint_lra_ensemble(
+    manifest = read_joint_lra_ensemble(
         result.directory, expected_manifest_sha256=result.manifest_sha256
     ).manifest()
     assert manifest["denominators"]["refused_draw_bins"] == 1
@@ -182,8 +185,47 @@ def test_actual_cold_warm_coupling_and_null_sd(tmp_path: Path) -> None:
     assert summary["mean"][0] == pytest.approx(2 / 5, abs=1e-12)
     assert summary["mean"][2] == pytest.approx(2 / 5, abs=1e-12)
     assert summary["population_covariance"][0][2] == pytest.approx(49 / 800, abs=1e-12)
+    draws = {draw["draw_id"]: draw for draw in p["realizations"]}
+    expected_alnus = {"d0-1": 0.75, "d0-3": 0.50, "d1-1": 0.25, "d1-3": 0.10}
     for row in a["rows"]:
+        draw = draws[row["draw_id"]]
+        child = json.loads((cold.directory / row["child"] / "request.json").read_text())
+        assert child["taxa"] == ["Alnus", "Betula"]
+        assert [x["ppe"] for x in child["parameters"]] == [
+            draw["ppe_by_taxon"][taxon] for taxon in child["taxa"]
+        ]
+        assert child["configuration"]["reveals"]["iterations"] == 1
+        assert child["configuration"]["love"]["repeats"] == 1
+        evidence = {entry["evidence_id"]: entry for entry in child["evidence"]}
+        for role in ("regional", "local"):
+            sample = child[role]["samples"][0]
+            assert sample["sample_id"] == row["selected_samples"][role][0]
+            assert sample["counts"] == draw["counts_by_sample_id"][sample["sample_id"]]
+            reference = evidence[sample["raw_evidence_id"]]
+            modeled = json.loads(
+                (cold.directory / "source" / reference["path"]).read_text()
+            )
+            assert modeled["draw"]["draw_id"] == row["draw_id"]
+            assert modeled["detail"]["realized_counts"] == sample["counts"]
+        assert [(x["role"], x["taxon"]) for x in row["coordinates"]] == [
+            ("regional", "Alnus"),
+            ("regional", "Betula"),
+            ("local", "Alnus"),
+            ("local", "Betula"),
+        ]
+        assert row["values"][0] == pytest.approx(
+            expected_alnus[row["draw_id"]], abs=1e-12
+        )
         assert row["values"][0] == pytest.approx(row["values"][2], abs=1e-12)
+        numerical = cold.directory / row["child"] / "numerical"
+        with np.load(
+            numerical / "regional_reveals" / "monte_carlo_samples.npz"
+        ) as regional:
+            assert regional["cover"].shape == (1, 1, 2)
+            assert regional["cover"][0, 0, 0] == pytest.approx(100 * row["values"][0])
+        with np.load(numerical / "local_love" / "monte_carlo_samples.npz") as local:
+            assert local["cover"].shape == (1, 1, 2)
+            assert local["cover"][0, 0, 0] == pytest.approx(row["values"][2])
         sd = (
             cold.directory / row["child"] / "numerical/local_love/cover_sd.csv"
         ).read_text()
@@ -254,3 +296,65 @@ def test_signal_after_child_publication_retains_completed_child(
         "not_run_draw_bins": 3,
     }
     assert m["summaries"]["target"]["mean"] is None
+
+
+@pytest.mark.parametrize(
+    ("changed_role", "regional_expected", "local_expected"),
+    [
+        ("regional", [0.75, 0.50], [0.0, 0.0]),
+        ("local", [0.25, 0.10], [1.0, 1.0]),
+    ],
+)
+@requires_engine
+def test_asymmetric_modeled_counts_remain_specific_to_each_stage(
+    tmp_path: Path,
+    changed_role: str,
+    regional_expected: list[float],
+    local_expected: list[float],
+) -> None:
+    source = tmp_path / "source"
+    _, plan = fixture(source)
+    plan["realizations"] = [
+        draw for draw in plan["realizations"] if draw["draw_id"] in {"d1-1", "d1-3"}
+    ]
+    for draw in plan["realizations"]:
+        draw["mass"] = {"numerator": 1, "denominator": 2}
+        draw["counts_by_sample_id"][changed_role + "1"] = [3, 1]
+    result = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan),
+        input_root=source,
+        destination=tmp_path / "product",
+    )
+    rows = result.manifest()["rows"]
+    assert [row["draw_id"] for row in rows] == ["d1-1", "d1-3"]
+    assert [row["status"] for row in rows] == ["success", "success"]
+    assert [row["values"][0] for row in rows] == pytest.approx(regional_expected)
+    assert [row["values"][2] for row in rows] == pytest.approx(local_expected)
+    for row, draw in zip(rows, plan["realizations"], strict=True):
+        child = json.loads(
+            (result.directory / row["child"] / "request.json").read_text()
+        )
+        assert child["taxa"] == ["Alnus", "Betula"]
+        assert [(axis["role"], axis["taxon"]) for axis in row["coordinates"]] == [
+            ("regional", "Alnus"),
+            ("regional", "Betula"),
+            ("local", "Alnus"),
+            ("local", "Betula"),
+        ]
+        assert [parameter["ppe"] for parameter in child["parameters"]] == [
+            draw["ppe_by_taxon"][taxon] for taxon in child["taxa"]
+        ]
+        for role in ("regional", "local"):
+            sample = child[role]["samples"][0]
+            assert sample["sample_id"] == role + "1"
+            assert sample["counts"] == draw["counts_by_sample_id"][role + "1"]
+            evidence = next(
+                item
+                for item in child["evidence"]
+                if item["evidence_id"] == sample["raw_evidence_id"]
+            )
+            modeled = json.loads(
+                (result.directory / "source" / evidence["path"]).read_text()
+            )
+            assert modeled["draw"]["draw_id"] == row["draw_id"]
+            assert modeled["detail"]["realized_counts"] == sample["counts"]

@@ -62,6 +62,19 @@ def admit(plan: JointLRAPlan, input_root: Path) -> AdmittedJointPlan:
     if base["configuration"].get("love", {}).get("method") != "analytical":
         refuse("Only analytical paired realizations are supported")
     config = base["configuration"]
+    supplied_draws = {
+        "joint_ppe_draws",
+        "regional_pollen_draws",
+        "regional_pollen_contract",
+        "local_pollen_draws",
+        "local_pollen_contract",
+    }.intersection(config)
+    if supplied_draws:
+        raise LRARefusal(
+            "joint_conflicting_supplied_draws",
+            "Joint realizations own PPE and pollen draws; remove base configuration: "
+            + ", ".join(sorted(supplied_draws)),
+        )
     love = config.get("love")
     if not isinstance(love, dict) or "max_ring" not in love:
         refuse("Base LOVE configuration must explicitly declare max_ring")
