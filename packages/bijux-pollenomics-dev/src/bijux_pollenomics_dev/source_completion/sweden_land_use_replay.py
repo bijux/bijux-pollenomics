@@ -45,7 +45,7 @@ ROW_FIELDS = {
         }
     ),
     "admission_or_exclusion": frozenset(
-        {"lake_decision", "target_class", "quality_class"}
+        {"lake_decision", "target_class", "quality_class", "landclim_value_posture"}
     ),
     "scientific_result": frozenset(
         {
@@ -156,16 +156,18 @@ def semantic_diff(
         known = set(keys)
         for fields in groups.values():
             known.update(fields)
-        if set(before) != known or set(after) != known:
+        optional = {"landclim_value_posture"} if path.startswith("rows[") else set()
+        required = known - optional
+        if set(before) - optional != required or set(after) - optional != required:
             raise ValueError(f"Unclassified {path} schema field")
         for category, fields in groups.items():
             for field in sorted(fields):
-                if before[field] != after[field]:
+                if before.get(field) != after.get(field):
                     changes[category].append(
                         {
                             "path": f"{path}.{field}",
-                            "before": before[field],
-                            "after": after[field],
+                            "before": before.get(field),
+                            "after": after.get(field),
                         }
                     )
 

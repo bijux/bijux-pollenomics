@@ -70,6 +70,22 @@ def test_semantic_categories_keep_independent_changes_distinct() -> None:
     )
 
 
+def test_availability_is_a_classified_optional_historical_field() -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    changed = deepcopy(published)
+    changed["rows"][0]["landclim_value_posture"] = (
+        "invalid_zero_mass_replaced_with_null"
+    )
+    differences = semantic_diff(published, changed, renderings_equal=False)
+    change = next(
+        row
+        for row in differences["admission_or_exclusion"]
+        if "landclim_value_posture" in _change_path(row)
+    )
+    assert change["before"] is None
+    assert change["after"] == "invalid_zero_mass_replaced_with_null"
+
+
 def test_new_unclassified_product_field_refuses_semantic_replay() -> None:
     published = json.loads(PRODUCT.read_text(encoding="utf-8"))
     changed = deepcopy(published)

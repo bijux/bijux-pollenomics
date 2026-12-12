@@ -9,6 +9,7 @@ import pytest
 from bijux_pollenomics.adna.domain.models.chronology import AdnaChronology
 from bijux_pollenomics.adna.domain.models.localities import AdnaSampleChronologySupport
 from bijux_pollenomics.analysis import build_sweden_land_use_synthesis
+from bijux_pollenomics.reporting.modeled_context.metric_families import EXACT_TAXON_KEYS
 from tests.unit.analysis.fieldwork.payload_views import require_rows
 
 
@@ -57,6 +58,10 @@ def test_sweden_land_use_synthesis_keeps_time_and_target_decisions(
                             "time_label": "1000-2000 BP",
                             "quality_class": "high",
                             "reconstruction_values": {
+                                **dict.fromkeys(EXACT_TAXON_KEYS, 0.0),
+                                "Pinus": 20.0,
+                                "Alnus.glutinosa": 30.0,
+                                "Poaceae": 46.0,
                                 "ET": 20.0,
                                 "ST": 30.0,
                                 "OL": 50.0,
