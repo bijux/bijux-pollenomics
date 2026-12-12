@@ -1,5 +1,6 @@
 """Canonical propagation network evaluation and reconciliation."""
 
+from .codec import require_same_event_build
 from .errors import EventValidationError
 from .evaluation import evaluate_propagation_pair
 from .models import (
@@ -43,5 +44,6 @@ __all__ = [
     "evaluate_propagation_pair",
     "generate_propagation_network",
     "generate_propagation_network_exhaustive",
+    "require_same_event_build",
     "run_propagation_sensitivity",
 ]

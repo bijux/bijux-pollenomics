@@ -51,7 +51,7 @@
     "cross_border": {"type": "boolean"},
     "shared_location": {
       "type": "boolean",
-      "description": "True only for distinct governed sites with identical validated coordinates and zero computed distance; same-site pairs are refused before candidate emission."
+      "description": "True only for distinct governed sites with exactly equal validated numeric latitude and longitude and zero computed distance; same-site pairs are refused. This describes reported coordinate identity, not physical coincidence: equivalent antimeridian or polar coordinates may have zero distance and a false flag."
     },
     "resolution": {"enum": ["whole_pollen", "ecological_group", "ecological_subgroup", "ecological_role", "taxon"]},
     "feature_key": {"type": "string", "pattern": "^(whole|group|subgroup|role|taxon):.+$"},

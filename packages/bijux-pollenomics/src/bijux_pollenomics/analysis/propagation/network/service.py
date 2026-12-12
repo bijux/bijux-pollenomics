@@ -10,8 +10,7 @@ from bijux_pollenomics.analysis.propagation.candidates import (
     CandidatePropagationScenario,
 )
 
-from .codec import _deduplicate_events, _event_manifest_digest
-from .errors import EventValidationError
+from .codec import _deduplicate_events, _event_manifest_digest, require_same_event_build
 from .evaluation import evaluate_propagation_pair
 from .models import (
     PhenomenonEvent,
@@ -64,12 +63,8 @@ def _generate_network(
     scenarios: Sequence[CandidatePropagationScenario],
     indexed: bool,
 ) -> PropagationNetworkResult:
+    require_same_event_build(events)
     unique_events, duplicate_count = _deduplicate_events(events)
-    build_ids = {event.build_id for event in unique_events}
-    if len(build_ids) > 1:
-        raise EventValidationError(
-            "invalid_event_schema", "all events in one network require one build_id"
-        )
     unique_scenarios = {scenario.scenario_id: scenario for scenario in scenarios}
     if len(unique_scenarios) != len(scenarios):
         raise ValueError("scenario_id values must be unique")

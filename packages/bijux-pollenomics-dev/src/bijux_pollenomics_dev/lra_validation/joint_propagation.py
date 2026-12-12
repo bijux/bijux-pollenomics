@@ -13,6 +13,7 @@ from bijux_pollenomics.analysis.propagation.network import (
     PhenomenonEvent,
     PropagationCandidate,
     evaluate_propagation_pair,
+    require_same_event_build,
 )
 from bijux_pollenomics.analysis.propagation.network.codec import _event_manifest_digest
 
@@ -61,6 +62,7 @@ def evaluate_joint_path(
     ids = tuple(event.event_id for event in path)
     if len(ids) < 2 or len(set(ids)) != len(ids):
         raise ValueError("path requires at least two distinct event identities")
+    require_same_event_build(path)
     if not assignments and complete:
         raise ValueError("a complete scenario set must be nonempty")
     rows: list[ScenarioResult] = []
