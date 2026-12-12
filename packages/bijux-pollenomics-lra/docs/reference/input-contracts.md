@@ -41,8 +41,20 @@ Series require unique finite numeric coordinates and exact counterpart matching;
 no implicit time interpolation or nearest-age pairing occurs. Dataframe index
 labels do not determine sample pairing.
 
-Parameters normalize unambiguous spellings to `fallspeed`, `ppe`, `ppe.error`,
-with an explicit taxon column or taxon index. PPE is relative and strictly positive;
+Parameter tables require `fallspeed`, `ppe` and `ppe.error` columns. Identify
+the taxa with a `species` or `taxon` column, or with a named index; column names
+are case-insensitive after whitespace is stripped. Ancillary column order does
+not determine taxon identity. If a taxon column and a non-positional index both
+identify taxa, their values must agree in row order. Multiple taxon columns or
+conflicting identities are refused. An unnamed `RangeIndex`, or an unnamed
+permutation of zero-based integer or decimal-string positions, is treated as a
+row index only when a taxon column is present.
+
+This tightens earlier parameter parsing: an unnamed index without a recognized
+taxon column, including an unnamed index of taxon names, is now refused. Give
+such an index a name with `params.rename_axis("taxon")`, or provide a `species`
+or `taxon` column. A legacy column with another name must be renamed explicitly;
+it is no longer guessed from its position. PPE is relative and strictly positive;
 PPE standard error is finite/nonnegative; the current DISQOVER parameter domain
 requires fallspeed in [0.01, 0.15] m/s. The host supplies PPE reference, units and
 scientific-domain decisions. No taxon grouping or surrogate inference occurs here.

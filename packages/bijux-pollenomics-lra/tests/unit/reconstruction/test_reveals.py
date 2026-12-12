@@ -710,3 +710,17 @@ def test_parameter_metadata_order_does_not_change_labelled_reconstruction() -> N
     pd.testing.assert_frame_equal(original, reordered)
     assert original["A.mean"].iloc[0] == pytest.approx(80.0)
     assert original["B.mean"].iloc[0] == pytest.approx(20.0)
+
+
+def test_parameter_index_name_is_required_for_public_reconstruction() -> None:
+    pollen = pd.DataFrame({"age": [1000], "A": [20], "B": [20]})
+    params = pd.DataFrame(
+        {"fallspeed": [0.03, 0.03], "ppe": [1.0, 4.0], "ppe.error": [0.0, 0.0]},
+        index=pd.Index(["A", "B"]),
+    )
+    config = RevealsConfig("lake", 100, stochastic=False, iterations=2)
+    with pytest.raises(ValidationError, match="taxon identity is ambiguous"):
+        run_reveals(pollen, params, config)
+    result = run_reveals(pollen, params.rename_axis("taxon"), config).table
+    assert result["A.mean"].iloc[0] == pytest.approx(80.0)
+    assert result["B.mean"].iloc[0] == pytest.approx(20.0)
