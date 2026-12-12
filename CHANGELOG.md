@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1407](https://github.com/bijux/bijux-pollenomics/pull/1407) — SEAD chronology identity and orientation
+
+- Validate dating identities and endpoint qualifiers, and check native calendar ordering while preserving v1/v2/v3 replay.
+- Close [#1367](https://github.com/bijux/bijux-pollenomics/issues/1367); the opt-in overlay corrects orientation metadata only, without revalidating admission or authenticating sources.
+
 ### [#1387](https://github.com/bijux/bijux-pollenomics/pull/1387) — Neotoma site geography consistency
 
 - Refuse conflicting populated geography claims before site merging and route geography regression dependencies through the native identity workflow.
