@@ -288,6 +288,7 @@ def read_contributions(
     include_exact_shares: bool = False,
     include_panel_composition: bool = False,
     point_age_checker: Path | None = None,
+    sampled_order_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Use the native-window audit on the explicitly selected source parts."""
     if (
@@ -300,6 +301,8 @@ def read_contributions(
         raise ValueError("Sampled age/depth account requires the BOKE source only")
     if point_age_checker is not None and sites != ("BOKE",):
         raise ValueError("Point age checker requires the BOKE source only")
+    if sampled_order_checker is not None and not include_sampled_age_depth:
+        raise ValueError("Sampled order checker requires the sampled age/depth account")
     protocol_raw = (repository / PROTOCOL).read_bytes()
     if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
         raise ValueError("BOKE/KRAG pilot protocol identity differs")
@@ -340,7 +343,24 @@ def read_contributions(
         if include_sampled_age_depth:
             from .sampled_age_depth import summarize
 
-            curve = summarize(json.loads(raw, parse_float=Decimal))
+            curve_source = json.loads(raw, parse_float=Decimal)
+            curve = summarize(curve_source)
+            if sampled_order_checker is not None:
+                from .sampled_order import check_sampled_order
+
+                curve["exact_adjacent_check"] = (
+                    "verified"
+                    if check_sampled_order(curve_source, curve, sampled_order_checker)
+                    else "unresolved"
+                )
+                if _pinned_bytes(repository / source, size, digest) != raw:
+                    raise ValueError(
+                        "Bokesjon source changed during sampled order check"
+                    )
+                if (repository / PROTOCOL).read_bytes() != protocol_raw:
+                    raise ValueError(
+                        "Bokesjon protocol changed during sampled order check"
+                    )
         del raw
         unavailable = (include_age_membership or include_sampled_age_depth) and bool(
             native["unassignable_age_sample_ids"]

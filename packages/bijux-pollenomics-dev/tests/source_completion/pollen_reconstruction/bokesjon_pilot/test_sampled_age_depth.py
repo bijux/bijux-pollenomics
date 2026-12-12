@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from decimal import Decimal
+import os
 from pathlib import Path
 from typing import Any
 
@@ -134,7 +135,9 @@ def test_sampled_curve_keeps_ambiguous_selected_age_as_unknown() -> None:
 def test_real_public_boke_sampled_curve_and_default_reader(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root = Path(__file__).resolve().parents[6]
+    root = Path(
+        os.environ.get("BIJUX_BOKE_SOURCE_ROOT", Path(__file__).resolve().parents[6])
+    )
     original = sample_contributions._pinned_bytes
 
     def boke_only(path: Path, size: int, digest: str) -> bytes:
@@ -155,3 +158,77 @@ def test_real_public_boke_sampled_curve_and_default_reader(
     assert len(curve["negative_age_owner_ids"]) == 2
     assert curve["chronology_id"] == 38422
     assert "not an uncertainty" in curve["scope"]
+
+
+def test_compiled_sampled_order_consumer() -> None:
+    import json
+    import subprocess
+
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sampled_order import (
+        check_sampled_order,
+    )
+
+    selected = os.environ.get("BIJUX_BOKE_SAMPLED_ORDER_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled sampled order checker was not selected")
+    checker = Path(selected)
+    request = {
+        "depthA": 1,
+        "depthB": 2,
+        "ageA": -2,
+        "ageB": 3,
+        "denominator": 1,
+        "relation": 0,
+    }
+    for altered in ({"relation": 2}, {"depthB": 1}, {"denominator": 0}):
+        response = subprocess.run(
+            [str(checker)],
+            input=json.dumps(request | altered).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (response.returncode, response.stdout) == (1, b"rejected\n")
+    root = Path(
+        os.environ.get("BIJUX_BOKE_SOURCE_ROOT", Path(__file__).resolve().parents[6])
+    )
+    result = sample_contributions.read_contributions(
+        root,
+        sites=("BOKE",),
+        include_sampled_age_depth=True,
+        sampled_order_checker=checker,
+    )
+    curve = result["sites"]["BOKE"]["sampled_age_depth"]
+    assert curve["exact_adjacent_check"] == "verified"
+    assert curve["source_sample_count"] == 52 and curve["adjacent_comparisons"] == 51
+    assert curve["inversions"] == [] and curve["equal_age_pairs"] == 0
+
+    for age in (Decimal("-3"), Decimal("-2.1"), Decimal("2")):
+        doc = _document()
+        sample = doc["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][1]
+        sample["ages"][0]["age"] = age
+        assert check_sampled_order(doc, sampled_age_depth.summarize(doc), checker)
+    for kind in ("depth", "missing_age", "duplicate_age"):
+        doc = _document()
+        samples = doc["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+        if kind == "depth":
+            samples[1]["depth"] = samples[0]["depth"]
+        elif kind == "missing_age":
+            samples[0]["ages"] = []
+        else:
+            samples[0]["ages"].append(deepcopy(samples[0]["ages"][0]))
+        account = sampled_age_depth.summarize(doc)
+        assert not check_sampled_order(doc, account, checker)
+        assert account["adjacent_comparisons"] is None
+    doc = _document()
+    account = sampled_age_depth.summarize(doc)
+    account["owners"][0]["point_age_bp"] = "99"
+    with pytest.raises(ValueError, match="source or account"):
+        check_sampled_order(doc, account, checker)
+    doc = _document()
+    account = sampled_age_depth.summarize(doc)
+    doc["rows"][0]["site"]["collectionunit"]["chronologies"][0]["chronology"][
+        "chronologyid"
+    ] = 1
+    with pytest.raises(ValueError, match="chronology"):
+        check_sampled_order(doc, account, checker)
