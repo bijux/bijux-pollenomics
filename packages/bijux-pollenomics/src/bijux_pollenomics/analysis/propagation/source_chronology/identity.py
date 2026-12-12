@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from collections.abc import Mapping, Sequence
 import hashlib
 import json
@@ -58,28 +57,32 @@ def observation_index(
     rows: Sequence[Mapping[str, object]],
 ) -> tuple[dict[str, Mapping[str, object]], set[str], int]:
     """Index observations while refusing every duplicated source identity."""
-    grouped: dict[str, list[Mapping[str, object]]] = defaultdict(list)
+    result: dict[str, Mapping[str, object]] = {}
+    duplicates: set[str] = set()
+    duplicate_row_count = 0
+    owners: dict[str, set[str]] = {}
     for row in rows:
         observation_id = optional_text(row.get("observation_id"))
         if observation_id is None:
             raise ValueError("source observation requires observation_id")
-        grouped[observation_id].append(row)
-    result: dict[str, Mapping[str, object]] = {}
-    duplicates: set[str] = set()
-    duplicate_row_count = 0
-    for observation_id, group in sorted(grouped.items()):
-        countries = {
-            optional_text(row.get("country_code")) or "<missing>" for row in group
-        }
+        existing = result.get(observation_id)
+        if existing is None:
+            result[observation_id] = row
+            continue
+        duplicates.add(observation_id)
+        duplicate_row_count += 1
+        countries = owners.setdefault(
+            observation_id, {optional_text(existing.get("country_code")) or "<missing>"}
+        )
+        countries.add(optional_text(row.get("country_code")) or "<missing>")
+        if canonical(row) < canonical(existing):
+            result[observation_id] = row
+    for observation_id, countries in sorted(owners.items()):
         if len(countries) > 1:
             raise ValueError(
                 f"conflicting source observation country owners for {observation_id}: "
                 + ", ".join(sorted(countries))
             )
-        result[observation_id] = min(group, key=canonical)
-        if len(group) > 1:
-            duplicates.add(observation_id)
-            duplicate_row_count += len(group) - 1
     return result, duplicates, duplicate_row_count
 
 
