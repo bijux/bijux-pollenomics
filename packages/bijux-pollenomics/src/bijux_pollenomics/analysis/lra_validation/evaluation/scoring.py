@@ -39,7 +39,11 @@ from .contracts import (
     refuse,
     validate_frozen_prediction,
 )
-from .scoring_ledger.pairs import assert_final_inputs, assert_pair_observations
+from .scoring_ledger.pairs import (
+    assert_final_inputs,
+    assert_pair_observations,
+    assert_shared_observations,
+)
 
 
 def _key(row: EvaluationRow) -> tuple[str, str, str, str, str]:
@@ -361,6 +365,7 @@ def _evaluate_final_ledger(
     generic = bool(typed) and all(typed)
     if any(typed) and not generic:
         refuse("A result cannot mix legacy and typed source-model predictions")
+    assert_shared_observations(scope, rows)
     scored = {
         key: _score_row(row, sites[row.record_id], scope, folds[row.fold_id], policy)
         for key, row in ledger.items()
