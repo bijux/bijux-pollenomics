@@ -421,6 +421,46 @@ identity, floating-point conversion, rounding and optimizer implementation are
 outside the conditioning theorem. This source example is not a Swedish field
 result.
 
+### Homogeneous forward deposition witness
+
+For one ordered taxon axis and one ordered ring axis, the exact witness uses
+`regional[t] + cover[t] × PPE[t] × Σ(kernel[r,t] × terrestrial[r])` as each
+taxon numerator. Regional deposition is already PPE-weighted; it is not
+multiplied by PPE again. The checker admits nonnegative integer inputs, positive
+PPE, nonempty uniquely named axes with matching kernel lengths, and a positive
+sum of the supplied numerators. Its audited theorem binds the numerator vector
+to that equation, preserves one numerator per taxon and makes their sum the
+positive common denominator. A zero terrestrial weight or zero kernel
+contributes zero local mass. Thus the exact rational numerators divided by that
+denominator are nonnegative and close to one.
+
+The CI shadow captures the actual homogeneous arithmetic used by the retained
+C0024 fixed-candidate run. It encodes each represented binary64 cover, PPE,
+kernel and terrestrial weight at a common positive integer scale `S`, and the
+already weighted regional input at `S⁴`, the same scale as the four-factor
+local products. An independent Fraction calculation checks this construction;
+the pinned source JSON supplies the ordered labels outside Lean. The checker
+does not authenticate their meaning or prove the Python conversion, arithmetic,
+serialization, binary64 error or physical kernel. The numeric comparison is
+tolerance-based, and the 620 retained output values remain an R replay
+comparison, not a theorem about floating-point execution or optimization.
+
+The source-compatible C0024 path retains some terrestrial ratios above one.
+Those calls remain in the nonnegative exact algebra witness, while the public
+`forward_deposition` profile refuses them; only inputs within its `[0,1]`
+terrestrial admission are compared through that public consumer. Such ratios
+do not become physically valid merely because the algebra accepts them.
+
+The separate retained GPM ring-support account already records the conditional
+zero-shell, equal-cover source proof: 39 request aliases and 675 saved value
+projections, with zero new forward or optimizer calls. The compact report is
+checked by its pinned digest; an optional external detailed-trace check also
+binds the retained ordered cover axes and regional-input digests; those digest
+strings do not recover the regional vectors. Those
+projections are not new predictions. Neither this proof nor that source-derived
+zero-shell equivalence establishes physical RSAP, kernel accuracy, ecological
+validity, optimizer convergence or global optimality.
+
 The regional-correction check applies to the three supported rings of the
 retained C0023 analytical LOVE example. The test observes the regional cover
 and correction delivered to the actual local arithmetic and uses the emitted

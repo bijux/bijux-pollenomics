@@ -10,6 +10,10 @@ Compare a joint REVEALS count and shared-PPE covariance with an exact conditiona
 
 Check retained author-example source cell dispositions and all prepared taxon/window values.
 
+### [#1063](https://github.com/bijux/bijux-pollenomics/issues/1063) — homogeneous forward deposition witness
+
+Check exact scaled local and regional deposition against retained fixed-candidate consumer calls.
+
 ### [#1177](https://github.com/bijux/bijux-pollenomics/pull/1177) — paired author basin sensitivity
 
 Compare lake and peatland deposition on the retained six-site author example with the same counts and bootstrap draws.
