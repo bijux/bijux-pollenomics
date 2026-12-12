@@ -140,6 +140,7 @@ def test_public_synthesis_refuses_non_native_zero_taxa(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     import numpy as np
+
     from bijux_pollenomics.analysis.fieldwork import land_use
 
     feature = _feature(quality_class="low", time_start_bp=350)
