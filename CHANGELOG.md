@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1382](https://github.com/bijux/bijux-pollenomics/pull/1382) — fixed source-case draw ownership
+
+- Refuse competing PPE and pollen draws and their contracts in fixed-support source cases, preserving declared parameters and pooled counts.
+- Close [#1361](https://github.com/bijux/bijux-pollenomics/issues/1361); controlled comparisons do not establish historical exposure.
+
 ### [#1359](https://github.com/bijux/bijux-pollenomics/pull/1359) — extended scalar provenance
 
 - Preserve supported extended NumPy floating values in canonical identities and require wider-precision coverage in the hosted formal gate.
