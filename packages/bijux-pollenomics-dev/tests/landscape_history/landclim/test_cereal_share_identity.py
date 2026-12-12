@@ -86,7 +86,7 @@ def test_unequal_weights_and_swapped_denominator() -> None:
         actual["weighted_mean_cell_ratio_percent"],
     )
     with pytest.raises(ValueError, match="denominators"):
-        check_emitted(float(wrong_denominator), float(100 * mean))
+        check_emitted(float(100 * wrong_denominator), float(100 * mean))
     with pytest.raises(ValueError, match="denominators"):
         check_emitted(float(100 * mean), float(100 * ratio))
 
