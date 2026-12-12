@@ -103,6 +103,44 @@ particular, the natural-number sum is not a guarantee about NumPy floating-point
 summation or LOVE's numerical results. Production LOVE does not run this shadow
 checker or acquire a verified status from it.
 
+## Finite REVEALS panels
+
+The finite-panel checker validates a nonempty ordered taxon axis, unique
+identities, nonnegative integer counts, positive exact PPE and deposition
+factors, and a positive shared weight total. Each exact weight and share must
+satisfy its cross-multiplied response and closure equation. The checker admits
+at most 64 taxa, 4,096-bit integer fields, and 262,144 input bytes; exceeding a
+limit returns `resource_limit`, separately from a mathematically rejected
+request. These are checker limits, not scientific exclusions.
+
+The Lean development proves general member bounds, uniqueness of rational
+shares by cross multiplication, permutation preservation of an admitted panel,
+and preservation of its shares under common positive integer count scaling.
+It also proves exact closure when all supplied share denominators equal the
+panel total, as in the consumer bridge; arbitrary equivalent denominator
+representations are accepted by the checker but not covered by that closure
+theorem. The scaling theorem is about the mathematical predicate: a scaled
+request may exceed the executable's integer or byte limit. From the checked
+factor equations, a
+finite-sum theorem shows that closing exact forward contributions recovers the
+input proportions, provided the forward values are supplied in a common
+positive integer-denominator encoding. The proof does not construct that
+encoding; the checked positive weights imply positive input count total.
+The executable checks supplied exact values; source capture, binary64
+conversion, ordered taxon names and chosen response factors remain the
+bridge's responsibility.
+No binary64 error bound or physical kernel validation follows.
+
+The consumer bridge checks represented counts and factors against the actual
+unrounded REVEALS consumer for the retained two-taxon Abborrtjärnen training
+folds, with the separate singleton refusal preserved, and the three-taxon
+Bökesjön host product under its retained source panel. It also checks a single
+31-taxon author-example owner when the pinned private capsule is selected;
+the capsule is read in place and not redistributed. These are exposed numerical
+examples, not independent vegetation validation or authentication of historical
+production. The generalized multiplicative-response L1 inequality and
+exhaustive source-to-axis mismatch testing remain outside this checker delivery.
+
 ## Directional cancellation
 
 `directionalCancellationCheck_sound` proves the signed, triangle and

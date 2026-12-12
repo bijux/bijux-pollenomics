@@ -1,0 +1,2 @@
+import Pollenomics.Methods.REVEALS.FinitePanelNormalization
+#print axioms Pollenomics.FinitePanelNormalization.panel_forward_total_positive
