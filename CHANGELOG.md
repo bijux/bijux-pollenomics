@@ -18,6 +18,10 @@ Count the uniform owner multiplicities and enumerate the retained six-site consu
 
 Expose exact nested cereal/open-land support and reject duplicate physical cells in each quality window.
 
+### [#1074](https://github.com/bijux/bijux-pollenomics/issues/1074) — author preparation cell correspondence
+
+Check retained author-example source cell dispositions and all prepared taxon/window values.
+
 ### [#1173](https://github.com/bijux/bijux-pollenomics/pull/1173) — Nordic holdout source and paired gains
 
 Record the published Storasjö dataset identifier and audit paired win, loss and missing-replicate counts for the retained KRAG profiles.
