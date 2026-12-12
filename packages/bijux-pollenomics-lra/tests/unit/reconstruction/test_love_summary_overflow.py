@@ -46,27 +46,20 @@ def test_finite_signed_means_keep_small_residual_in_every_order() -> None:
         assert _summary([*values, np.nan], remove_nan=False)["mean"].isna().iat[0, 0]
     assert _summary([1e16, -1e16, np.inf])["mean"].iat[0, 0] == np.inf
     smallest = np.nextafter(0.0, 1.0)
-    assert _summary([smallest, -smallest, smallest])["mean"].isna().iat[0, 0]
+    assert _summary([smallest, -smallest, smallest])["mean"].iat[0, 0] == 0
+    negative = _summary([-smallest, smallest, -smallest])["mean"].iat[0, 0]
+    assert negative == 0 and np.signbit(negative)
 
 
-def test_signed_mean_budget_refuses_all_affected_cells_independent_of_order(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from bijux_pollenomics_lra.reconstruction import inputs
-
-    values = np.array([[1e16, 3.0, 2.0], [1.0, -1.0, 4.0], [-1e16, 2.0, 6.0]])[
-        :, None, :
-    ]
-    monkeypatch.setattr(inputs, "SUMMARY_SIGNED_MEAN_WORK_BUDGET", 5)
-    for draws in (values, values[:, :, ::-1]):
-        result = _summary_frames(draws, np.array([1.0]), ["a", "b", "c"])
-        assert np.isnan(result["mean"].to_numpy()).sum() == 2
-        assert 4.0 in result["mean"].to_numpy()
-    monkeypatch.setattr(inputs, "SUMMARY_SIGNED_MEAN_WORK_BUDGET", 6)
-    result = _summary_frames(values, np.array([1.0]), ["a", "b", "c"])
-    np.testing.assert_array_equal(
-        result["mean"].to_numpy(), [[float(Fraction(1, 3)), float(Fraction(4, 3)), 4.0]]
-    )
+def test_large_signed_population_keeps_independent_finite_means() -> None:
+    values = np.empty((1001, 1, 500))
+    values[::2] = 3.0
+    values[1::2] = -1.0
+    values[:, 0, 0] = 2.0
+    result = _summary_frames(values, np.array([1.0]), [str(i) for i in range(500)])
+    means = result["mean"].to_numpy()[0]
+    assert means[0] == 2.0
+    np.testing.assert_array_equal(means[1:], float(Fraction(3 * 501 - 500, 1001)))
 
 
 def test_missing_and_infinite_inputs_keep_existing_semantics() -> None:

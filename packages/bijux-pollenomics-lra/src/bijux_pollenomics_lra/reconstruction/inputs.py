@@ -323,7 +323,6 @@ def _regional_cover(
 
 
 SUMMARY_EXACT_WORK_BUDGET = 500_000
-SUMMARY_SIGNED_MEAN_WORK_BUDGET = 500_000
 
 
 def _finite_rational(value: Fraction) -> float:
@@ -403,7 +402,6 @@ def _recover_signed_means(
     """Round mixed-sign binary64 means from exact represented observations."""
     if values.dtype != np.dtype(float):
         return
-    finite = np.isfinite(values)
     eligible = (
         np.any(values > 0, axis=0)
         & np.any(values < 0, axis=0)
@@ -411,17 +409,15 @@ def _recover_signed_means(
     )
     if not mean_na_rm:
         eligible &= ~np.any(np.isnan(values), axis=0)
-    counts = finite.sum(axis=0)
-    if int(counts[eligible].sum()) > SUMMARY_SIGNED_MEAN_WORK_BUDGET:
-        mean[eligible] = np.nan
-        return
     for ring, taxon in np.argwhere(eligible):
         observations = values[:, ring, taxon]
         observations = observations[np.isfinite(observations)]
-        exact = sum(
-            (Fraction.from_float(float(value)) for value in observations), Fraction()
-        ) / len(observations)
-        mean[ring, taxon] = _finite_rational(exact)
+        # Every finite binary64 is an integer multiple of 2**-1074.
+        total = 0
+        for value in observations:
+            numerator, denominator = float(value).as_integer_ratio()
+            total += numerator << (1074 - (denominator.bit_length() - 1))
+        mean[ring, taxon] = float(Fraction(total, len(observations) << 1074))
 
 
 def _summary_frames(
@@ -444,8 +440,8 @@ def _summary_frames(
     fallback does not certify upstream floating-point calculations.
     For binary64 populations containing both signs, the mean is instead
     rounded from the exact represented values; this can differ from the
-    historical NumPy accumulation. An independent all-or-none work budget
-    leaves those means missing if their combined observation count is too high.
+    historical NumPy accumulation. The integer accumulator works per cell and
+    rounds only once, including a signed zero when a nonzero mean underflows.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
