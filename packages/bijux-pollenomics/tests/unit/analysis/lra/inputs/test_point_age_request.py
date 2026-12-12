@@ -400,6 +400,54 @@ def test_synthetic_request_cannot_claim_source_reported_bounds(tmp_path: Path) -
         validate_request(request, input_root=tmp_path)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("claim", ["native", "bounds", "both"])
+def test_synthetic_point_series_refuses_source_claims_on_every_row(
+    tmp_path: Path, reverse: bool, claim: str
+) -> None:
+    request = point_request(tmp_path)
+    first = request["regional"]["samples"][0]
+    second = {**first, "sample_id": "regional-2", "coordinate": 2}
+    if claim in {"native", "both"}:
+        second["native_source"] = {
+            "provider": "neotoma",
+            "dataset_id": 9,
+            "collection_unit_id": 8,
+            "chronology_id": 10,
+            "sample_ids": [11, 12],
+            "taxon_ids": [1, 2],
+            "full_pollen_nisp": 120,
+        }
+    if claim in {"bounds", "both"}:
+        second["age_bounds_status"] = "reported"
+        second["reported_age_bounds_bp"] = [[5300, 5500], [5500, 5700]]
+    request["regional"]["samples"] = [second, first] if reverse else [first, second]
+    with pytest.raises(LRARefusal) as error:
+        run_lra_request(request, input_root=tmp_path, destination=tmp_path / "product")
+    assert error.value.reason_code == "invalid_point_source"
+    assert not (tmp_path / "product").exists()
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_synthetic_point_series_without_source_claims_remains_valid(
+    tmp_path: Path, reverse: bool
+) -> None:
+    request = point_request(tmp_path)
+    first = request["regional"]["samples"][0]
+    second = {**first, "sample_id": "regional-2", "coordinate": 2}
+    request["regional"]["samples"] = [second, first] if reverse else [first, second]
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    manifest = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert manifest["included_sample_count"] == 2
+    assert manifest["chronology_posture"] == (
+        "conditional_point_membership_bounds_not_reported"
+    )
+
+
 def test_native_window_cannot_silently_omit_an_eligible_sample(tmp_path: Path) -> None:
     request = source_request(tmp_path)
     sample = request["regional"]["samples"][0]
