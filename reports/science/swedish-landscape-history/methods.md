@@ -1033,6 +1033,17 @@ unavailable; an empty date also leaves the difference unavailable. The
 nonlinear cereal-to-non-tree ratio is excluded because it is not an additive
 area-weighted cell mean.
 
+The [source-bound exact witness](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py)
+reconstructs each older, younger and pairwise-intersection population for all
+24 transitions and five bands. For every additive metric it forms the four
+means as rational numbers from the represented binary64 cell covers and areas,
+and checks the three-term identity before comparing each rounded result with
+the maintained calculation. It checks grid identities and normalized weights,
+including altered identity and weight controls, and preserves missing results
+when an input population or intersection is empty. This verifies the identity
+for the supplied represented areas; it does not enclose trigonometric or
+spherical-geometry error and does not establish measured land areas.
+
 For example, 58–61°N from 100–350 to 0–100 BP has six older, five matched and
 five younger cells; its source OL terms are −1.4737, −2.2774 and 0.0000 pp,
 summing to −3.7511 pp. In 64–67°N pairwise intersections can be nonempty
