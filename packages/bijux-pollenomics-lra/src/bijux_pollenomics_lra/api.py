@@ -135,6 +135,7 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.love.optimized",
             "lra.love.optimized." + OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
             "lra.series.exact-coordinate",
+            "lra.series.coordinate-bound-pollen-contracts-v1",
             "lra.series.declared-coordinate-compatibility-v1",
             "lra.series.coordinate-seed.rational-sha256-v1",
             "lra.forward.homogeneous-local",
