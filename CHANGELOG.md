@@ -2,7 +2,7 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1096](https://github.com/bijux/bijux-pollenomics/issues/1096) — conditional partial-panel completions
+### [#1163](https://github.com/bijux/bijux-pollenomics/pull/1163) — conditional partial-panel completions
 
 Show how a fixed selected pollen panel can yield different hypothetical whole-panel shares under distinct omitted-category responses.
 
