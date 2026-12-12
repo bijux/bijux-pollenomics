@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1323](https://github.com/bijux/bijux-pollenomics/pull/1323) — multisite basin geometry identities
+
+- Bind labeled basin radii, basin types and availability to site and time-bin identities; refuse malformed or mismatched axes while preserving positional arrays.
+- Address [#1204](https://github.com/bijux/bijux-pollenomics/issues/1204); label alignment does not authenticate historical source geometry.
+
 ### [#1308](https://github.com/bijux/bijux-pollenomics/pull/1308) — shared held-out observations
 
 - Bind declared held-out observations across competing comparisons by target and observation identity; replay now refuses conflicting cross-pair outcomes.
