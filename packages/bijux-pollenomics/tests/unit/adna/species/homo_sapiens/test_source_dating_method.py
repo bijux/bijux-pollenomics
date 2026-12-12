@@ -59,6 +59,13 @@ def test_context_source_bounds_remain_caveated_through_public_consumers() -> Non
         exported["sample_chronology"]["chronology"]["source_date_method"]
         == "Context: Archaeological"
     )
+    from bijux_pollenomics.adna.domain.models.occurrence_support import (
+        AdnaSampleChronologySupport,
+    )
+
+    reopened = AdnaSampleChronologySupport.from_dict(exported["sample_chronology"])
+    assert reopened.chronology.source_date_method == chronology.source_date_method
+    assert reopened.chronology.precision_posture == "contextual_interval"
     atlas = _atlas_public_chronology(_parse_chronology(chronology.as_dict()))
     assert atlas.source_date_method == chronology.source_date_method
     assert (atlas.time_start_bp, atlas.time_end_bp) == (750, 1050)
@@ -129,3 +136,49 @@ def test_conflicting_context_mean_does_not_promote_source_range() -> None:
     chronology = sample_chronology(row, schema)
     assert chronology.time_start_bp is None and chronology.time_end_bp is None
     assert chronology.refusal_reason_code == "source_date_mean_conflict"
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "Direct:",
+        "Direct: unknown",
+        "Direct: genetic inference",
+        "Direct: IntCal20 on associated charcoal from the burial",
+        "Direct: IntCal31",
+        "Context:",
+        "Context: molecular dating",
+        "Context: Archaeological (unspecified associated material)",
+        "",
+    ],
+)
+def test_unsupported_method_text_never_promotes_a_numeric_date(method: str) -> None:
+    row = sample(method)
+    assert row.chronology.source_date_method == method
+    assert row.chronology.evidence_class == "unresolved"
+    assert row.time_start_bp is None and row.time_end_bp is None
+    assert (
+        row.chronology.as_temporal_semantics(source_family="AADR")[
+            "comparability_posture"
+        ]
+        == "contextual_label_only"
+    )
+
+
+def test_known_context_and_qualified_direct_methods_keep_caveats() -> None:
+    historical = sample("Context: Historical")
+    assert historical.chronology.evidence_class == "historical_or_recent_date"
+    assert historical.chronology.dating_basis == "historical_attribution"
+    for method in (
+        "Context: Direct dates from individuals at same site",
+        "Context (WARNING: guess based on external source material)",
+        "Direct: IntCal20 (R_Combine)",
+        "Direct: Union of dates calibrated by IntCal20; R_combine chi-squared-test failed at P<0.000012",
+    ):
+        row = sample(method)
+        assert (
+            row.chronology.as_temporal_semantics(source_family="AADR")[
+                "comparability_posture"
+            ]
+            == "numeric_interval_with_caveat"
+        )

@@ -16,6 +16,51 @@ from bijux_pollenomics.core.temporal_semantics import admit_bp_interval
 
 from .text import clean_text
 
+# Source-reported method texts admitted by explicit review of the captured
+# Swedish and Danish v66 rows. Unlisted global release variants stay unresolved.
+_DIRECT_PRECISE = frozenset(
+    {
+        "direct: intcal20",
+        "direct: intcal13",
+        "direct: shcal20",
+    }
+)
+_DIRECT_CAVEATED = frozenset(
+    {
+        "direct (warning: missing lab code): intcal20",
+        "direct (warning check if marine correction required): intcal20",
+        "direct: intcal20 (r_combine)",
+        "direct: intcal20 date with freshwater correction per authors",
+        "direct (warning missing lab code, missing uncalibrated date, need to change to intcal20): intcal13",
+        "direct: intcal20 combination date with freshwater correction per authors",
+        "direct: intcal13 (warning: no unclibrated date, lab code)",
+        "direct: intcal20, r_combine",
+        "direct (warning no laboratory code): intcal20",
+        "direct (warning: missing radiocarbon date id): intcal20",
+        "direct: union of dates calibrated by intcal20; r_combine chi-squared-test failed at p<0.000012",
+        "direct: intcal20 (marine 1 8%; marine 20)",
+    }
+)
+_CONTEXT_METHODS = {
+    "context: archaeological": (
+        "archaeological_context_date",
+        "archaeological_context",
+    ),
+    "context: direct dates from individuals at same site": (
+        "archaeological_context_date",
+        "archaeological_context",
+    ),
+    "context: date from same context of 5710-5540 calbce (6608±47 bp, uba-38242)": (
+        "archaeological_context_date",
+        "archaeological_context",
+    ),
+    "context: historical": ("historical_or_recent_date", "historical_attribution"),
+    "context (warning: guess based on external source material)": (
+        "broad_period_label",
+        "relative_period",
+    ),
+}
+
 
 def sample_chronology(
     row: Mapping[str, str], schema: Mapping[str, str | None]
@@ -23,8 +68,9 @@ def sample_chronology(
     """Preserve the source method and only admit supported calendar intervals."""
     method = clean_text(schema_value(row, schema, "date_method"))
     method_folded = method.casefold()
-    is_context = bool(re.match(r"^context(?:\s*:|\s*\()", method_folded))
-    is_direct = bool(re.match(r"^direct(?:\s*:|\s*\()", method_folded))
+    context = _CONTEXT_METHODS.get(method_folded)
+    is_context = context is not None
+    is_direct = method_folded in _DIRECT_PRECISE or method_folded in _DIRECT_CAVEATED
     source_time_interval = (
         _context_calendar_interval(clean_text(schema_value(row, schema, "full_date")))
         if is_context
@@ -67,15 +113,15 @@ def sample_chronology(
         date_stddev_bp=clean_text(schema_value(row, schema, "date_stddev_bp")),
         source_mean_bp_text=clean_text(schema_value(row, schema, "date_mean_bp")),
         dating_basis=(
-            "archaeological_context"
-            if is_context
+            context[1]
+            if context is not None
             else dating_basis(row, schema, source_time_interval)
             if is_direct
             else "unknown"
         ),
         evidence_class=(
-            "archaeological_context_date"
-            if is_context
+            context[0]
+            if context is not None
             else "direct_radiocarbon_date"
             if is_direct
             else "unresolved"
@@ -88,11 +134,7 @@ def sample_chronology(
             else "sample_approximate_or_modeled"
             if is_direct
             and time_interval is not None
-            and (
-                "warning" in method_folded
-                or "caution" in method_folded
-                or "failed" in method_folded
-            )
+            and method_folded in _DIRECT_CAVEATED
             else "sample_precise_interval"
             if is_direct and time_interval is not None
             else "unresolved"
