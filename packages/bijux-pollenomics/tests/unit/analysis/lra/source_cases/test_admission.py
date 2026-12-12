@@ -144,7 +144,9 @@ def test_fixed_source_cases_refuse_inherited_draw_configuration(
     assert caught.value.reason_code == "invalid_source_cases"
 
 
-def test_case_missing_configuration_retains_fixed_support_refusal(tmp_path: Path) -> None:
+def test_case_missing_configuration_retains_fixed_support_refusal(
+    tmp_path: Path,
+) -> None:
     root = tmp_path / "inputs"
     _, plan = fixture(root)
     case = plan["cases"][0]
