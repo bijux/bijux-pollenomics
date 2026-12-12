@@ -1,5 +1,6 @@
 import Pollenomics.Data.Pairing
 import Pollenomics.Data.Count
+import Pollenomics.Data.KrageholmPanel
 import Pollenomics.Methods.REVEALS.Normalization
 import Pollenomics.Time.AgeWindow
 import Pollenomics.Time.LinearBracket

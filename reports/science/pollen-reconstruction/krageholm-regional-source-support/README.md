@@ -29,6 +29,33 @@ The half-open windows below retain all their source members. No incomplete sampl
 
 These bins contain **2,010** two-axis counts (1,638 Betula and 372 Ulmus), **18,387** literal source pollen NISP and **16,377** counts outside the two-axis panel. All six requested outcomes remain supported, without changing the source-wide incomplete-panel disposition.
 
+## Denominator and within-panel relabel sensitivity
+
+Each change below is younger minus older. The two-taxon denominator is Betula
+plus Ulmus; the full denominator is all reported source pollen NISP, not a
+qualified terrestrial-pollen total. The sign reverses only for the third pair.
+Each relabel moves one count between those two taxa in one of the two windows;
+a tie removes a strict direction. Owner membership, ages and each two-taxon
+total stay fixed. These are controlled counting scenarios, not observed errors.
+
+<!-- krageholm-denominator-sensitivity:begin -->
+| Younger BP | Older BP | Two-taxon change (pp) | Full pollen change (pp) | Minimum relabels |
+| --- | --- | ---: | ---: | ---: |
+| [2700, 3200) | [3200, 3700) | +7.6436 | +2.4199 | 37 |
+| [3200, 3700) | [3700, 4200) | +14.1353 | +3.4612 | 41 |
+| [3700, 4200) | [4200, 4700) | -7.8328 | +0.4171 | 14 |
+| [4200, 4700) | [4700, 5200) | +8.3007 | +0.4091 | 15 |
+| [4700, 5200) | [5200, 5700) | -1.0043 | -2.2071 | 3 |
+<!-- krageholm-denominator-sensitivity:end -->
+
+The source-account consumer checks the retained source hash and allocates each
+proposed transfer to selected owners. Its compiled Lean checks cover the six
+decoded owner lists, exact panel/full sums, outside-owner count and strict
+direction reversal; a separate finite check and edit-sequence theorem exclude
+cheaper within-panel relabels. Source parsing, transfer allocation and checker
+executable custody remain outside the proof. Neither this calculation nor the
+hash establishes field accuracy, source rights or a calibrated uncertainty law.
+
 ## Actual execution and independent check
 
 Both actual jobs used frozen committed HEAD `bb7ea494d38cba97a7f5c40909ae7d127c100d58`, with stable index, consumed code/protocol and original source bytes. The producer ran once, terminal **28435f**, exit zero, `/usr/bin/time -l` **0.35 s**, peak RSS **137,560,064 bytes**. Its 274,758-byte result has SHA-256 `7d19b911ffe54c0fe97b2de973bc85b7150ded6e37550d571ff838b108353c30` and remains under `artifacts/physical-core/krageholm-regional-source-support/native-run/`; exact invocation, environment and terminal facts are adjacent under `native-execution/`.

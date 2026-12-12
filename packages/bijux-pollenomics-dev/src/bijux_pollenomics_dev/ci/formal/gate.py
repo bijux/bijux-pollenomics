@@ -36,6 +36,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/KrageholmPanelAudit.lean",
+        "Pollenomics.KrageholmPanel.sound",
+        "krageholm-panel-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -332,6 +337,7 @@ CONSUMER_ARGS = (
     "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
@@ -398,6 +404,28 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "krageholm-panel-checker",
+        "Pollenomics.Commands.Data.KrageholmPanel",
+        "BIJUX_LRA_KRAGEHOLM_PANEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_source_roster_and_displayed_count_direction",
+            ),
+        ),
+    ),
+    Checker(
+        "two-taxon-relabel-checker",
+        "Pollenomics.Commands.Methods.REVEALS.TwoTaxonRelabel",
+        "BIJUX_LRA_TWO_TAXON_RELABEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_relabel_witnesses_are_allocated_to_source_owners",
+            ),
+        ),
+    ),
     Checker(
         "linear-bracket-checker",
         "Pollenomics.Commands.Time.LinearBracket",

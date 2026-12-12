@@ -8,7 +8,13 @@ distance of any sequence of single-grain edits by its length, so a shorter
 sequence ending in feasible counts preserves the strict direction. Ties count
 as a changed direction. This library does not establish that the witness can
 be allocated to individual source owners, authenticate count or taxon inputs,
-or establish an ecological interpretation. No production consumer invokes it.
+or establish an ecological interpretation. The Krageholm source-account
+consumer supplies two compiled checkers: one verifies its decoded owner roster,
+six window memberships and sums and the other checks each relabel minimum. The
+caller checks the retained source hash and allocates transfers to selected
+owners; Python decoding, checker executable custody and that allocation remain
+outside the Lean proof. The full pollen sum is not a qualified terrestrial
+denominator, and none of these checks admits the source as field truth.
 
 The Lean library groups proofs by their mathematical ownership:
 
