@@ -4,7 +4,8 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#1280](https://github.com/bijux/bijux-pollenomics/pull/1280) — exact-input workflow routing
 
-Route changes to selected formal consumers and their identified source inputs to the exact-input workflow, with single-file routing regression checks. Dependency coverage is curated rather than a complete transitive analysis.
+- Route changes to selected formal consumers and identified source inputs to the exact-input workflow.
+- Check single-file routing against the consumer list and curated dependencies. Closes [#1195](https://github.com/bijux/bijux-pollenomics/issues/1195); dependency coverage is not a complete transitive analysis.
 
 ### [#1279](https://github.com/bijux/bijux-pollenomics/pull/1279) — joint LRA realization inputs
 
