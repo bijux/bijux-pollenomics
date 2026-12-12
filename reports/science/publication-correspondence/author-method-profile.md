@@ -59,6 +59,12 @@ calculation is the existing author-example replay, despite the separately
 recorded bog labels; it does not establish the historical 2021 production
 execution, a site bootstrap law, chronology uncertainty or ecological accuracy.
 The private input capsule is read in place and is not redistributed.
+Separate [synthetic admission controls](../../../packages/bijux-pollenomics-lra/tests/unit/workflows/test_weighted_pooling_admission.py)
+exercise the multisite workflow: repeated sites in a resample are valid, while
+an omitted bootstrap row or unavailable site index is refused. The input
+model also refuses duplicated owner identities and missing or zero-total
+available pollen observations. These controls do not authenticate the source
+capsule or prove general floating-point behavior.
 
 ## What remains unresolved
 
