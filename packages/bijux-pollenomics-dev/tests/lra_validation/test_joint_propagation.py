@@ -138,3 +138,43 @@ def test_joint_path_refuses_mixed_builds_before_assignments() -> None:
         with pytest.raises(EventValidationError, match="one build_id") as error:
             evaluate_joint_path(mixed, rows, scenario=scenario, complete=complete)
         assert error.value.reason_code == "invalid_event_schema"
+
+
+def test_joint_path_rejects_conflicting_ages_for_reused_observation() -> None:
+    first = _event(("first", "first", "NO", 0, 5500, 5600, "first"))
+    middle = _event(("middle", "middle", "SE", 25, 5550, 5550, "middle"))
+    last = _event(("last", "last", "FI", 50, 5500, 5600, "last"))
+    alias = replace(
+        last,
+        source_family=first.source_family,
+        source_snapshot_id=first.source_snapshot_id,
+        source_record_id=first.source_record_id,
+        observation_ids=first.observation_ids,
+        chronology_claim_id=first.chronology_claim_id,
+    )
+    ages = {first.event_id: 5600, middle.event_id: 5550, last.event_id: 5500}
+    scenario = CandidatePropagationScenario("synthetic", 100, 100)
+    assert (
+        evaluate_joint_path(
+            [first, middle, last], [ages], scenario=scenario, complete=True
+        )["status"]
+        == "robust"
+    )
+    with pytest.raises(ValueError, match="conflicting assigned ages"):
+        evaluate_joint_path(
+            [first, middle, alias], [ages], scenario=scenario, complete=True
+        )
+    with pytest.raises(ValueError, match="conflicting assigned ages"):
+        evaluate_joint_path(
+            [first, alias],
+            [{first.event_id: 5600, alias.event_id: 5500}],
+            scenario=scenario,
+            complete=True,
+        )
+    same_age = {first.event_id: 5550, alias.event_id: 5550}
+    assert (
+        evaluate_joint_path(
+            [first, alias], [same_age], scenario=scenario, complete=True
+        )["scenarios"][0]["ages_bp"]
+        == same_age
+    )

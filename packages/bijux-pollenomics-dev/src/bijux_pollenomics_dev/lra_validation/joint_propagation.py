@@ -75,6 +75,7 @@ def evaluate_joint_path(
                 "each assignment must cover exactly the path event identities"
             )
         points = []
+        observation_ages: dict[tuple[str, str, str, str, str], float] = {}
         for event in path:
             interval = event.interval
             if interval is None or event.comparability_status != "comparable":
@@ -86,6 +87,19 @@ def evaluate_joint_path(
                 raise ValueError("assignment ages must be finite numeric BP years")
             if not interval.younger_bp <= age <= interval.older_bp:
                 raise ValueError("assignment age lies outside the event interval")
+            for observation_id in event.observation_ids:
+                owner = (
+                    event.source_family,
+                    event.source_snapshot_id,
+                    event.source_record_id,
+                    observation_id,
+                    event.chronology_claim_id,
+                )
+                previous = observation_ages.setdefault(owner, age)
+                if previous != age:
+                    raise ValueError(
+                        "one source observation and chronology claim cannot have conflicting assigned ages"
+                    )
             points.append(replace(event, younger_bp=age, older_bp=age))
         statuses = []
         for index, (source, target) in enumerate(zip(points, points[1:], strict=False)):
