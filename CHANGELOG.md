@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1387](https://github.com/bijux/bijux-pollenomics/pull/1387) — Neotoma site geography consistency
+
+- Refuse conflicting populated geography claims before site merging and route geography regression dependencies through the native identity workflow.
+- Close [#1366](https://github.com/bijux/bijux-pollenomics/issues/1366); retained geography replay does not authenticate geographic accuracy.
+
 ### [#1386](https://github.com/bijux/bijux-pollenomics/pull/1386) — classification source ownership
 
 - Validate positive Neotoma projections and selected chronology owners; reconcile duplicate memberships and refuse conflicting country ownership.
