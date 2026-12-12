@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1343](https://github.com/bijux/bijux-pollenomics/pull/1343) — forward taxon identity
+
+- Validate labeled cover and replay taxa before conversion; reject unbound nested labels while retaining positional arrays and snapshot admission limits.
+- Close [#1186](https://github.com/bijux/bijux-pollenomics/issues/1186); supplied labels are not independently authenticated.
+
 ### [#1342](https://github.com/bijux/bijux-pollenomics/pull/1342) — IntCal bracketing contract
 
 - Specify source-bound table bracketing separately from native rbacon interpolation and check decoded integer interpolation witnesses; the proof does not establish native equivalence or posterior validity.
