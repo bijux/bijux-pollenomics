@@ -10,11 +10,18 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
+
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
     SOURCE,
     project,
 )
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
+
+PROFILE = Path(
+    "reports/science/pollen-reconstruction/krageholm-regional-coupled/protocol.json"
+)
+PROFILE_SHA256 = "a43df56a533efda3f97acc7027aeb65bfb1540ed422941dabe271e3ffc9d498e"
 
 
 def _sign(value: int) -> int:
@@ -160,6 +167,103 @@ def assess(
     return {"source": SOURCE.copy(), "roster": roster, "comparisons": pairs}
 
 
+def _response_sensitivity(
+    result: dict[str, Any], profile_bytes: bytes, *, ratio_checker: Path
+) -> dict[str, Any]:
+    """Check ±10% rational response ratios for the pinned working profile.
+
+    Profile and source identity, binary64 kernel values and the executable
+    are caller-trusted. This scenario gives no uncertainty probability and
+    does not establish physical support or error bounds for the kernel.
+    """
+    if hashlib.sha256(profile_bytes).hexdigest() != PROFILE_SHA256:
+        raise ValueError("Working response profile differs from its declared source")
+    profile = decode(profile_bytes)
+    if (
+        profile["axis"] != ["Betula", "Ulmus"]
+        or profile["krag_geometry"]["radius_m"] != 837.0
+        or profile["configuration"]["reveals"]["distance_weighting"] != "gpm neutral"
+        or profile["configuration"]["reveals"]["fall_speed_profile"]
+        != "landclimii-2016-gpm-neutral-analytical-v1"
+    ):
+        raise ValueError("Unsupported source response profile")
+    parameters = profile["parameters"]
+    if [row["taxon"] for row in parameters] != profile["axis"]:
+        raise ValueError("Working response taxon axis differs")
+    deposition = [
+        float(
+            DispersalFactorK(row["fallspeed_m_s"], "lake", 1674, "gpm neutral", 100_000)
+        )
+        for row in parameters
+    ]
+    effective = [
+        float(row["ppe"]) * k for row, k in zip(parameters, deposition, strict=True)
+    ]
+    if any(not (0 < x < float("inf")) for x in effective):
+        raise ValueError("Working response factors must be finite and positive")
+    baseline = Fraction.from_float(effective[0]) / Fraction.from_float(effective[1])
+    profiles = []
+    for pair in result["comparisons"]:
+        source = pair["checker"]
+        a, b = source["youngerFocal"], source["youngerOther"]
+        c, d = source["olderFocal"], source["olderOther"]
+        ad, cb = a * d, c * b
+        classification = (
+            1
+            if 11 * cb < 9 * ad
+            else 2
+            if 11 * ad < 9 * cb
+            else 3
+            if 9 * ad < 11 * cb and 9 * cb < 11 * ad
+            else 0
+        )
+        payload = {
+            "youngerFocal": a,
+            "youngerOther": b,
+            "olderFocal": c,
+            "olderOther": d,
+            "baselineNumerator": baseline.numerator,
+            "baselineDenominator": baseline.denominator,
+            "classification": classification,
+        }
+        _run_checker(ratio_checker, payload)
+        profiles.append(
+            {
+                "checker": payload,
+                "younger_window": pair["younger_window"],
+                "older_window": pair["older_window"],
+            }
+        )
+    return {
+        "profile_sha256": PROFILE_SHA256,
+        "deposition": deposition,
+        "effective": effective,
+        "baseline_ratio": str(baseline),
+        "comparisons": profiles,
+    }
+
+
+def assess_with_response(
+    raw: bytes,
+    protocol: dict[str, Any],
+    profile_bytes: bytes,
+    *,
+    panel_checker: Path,
+    relabel_checker: Path,
+    ratio_checker: Path,
+) -> dict[str, Any]:
+    """Bind the working-profile scenario to the validated source account."""
+    account = assess(
+        raw, protocol, panel_checker=panel_checker, relabel_checker=relabel_checker
+    )
+    return {
+        "account": account,
+        "response": _response_sensitivity(
+            account, profile_bytes, ratio_checker=ratio_checker
+        ),
+    }
+
+
 def comparison_table(result: dict[str, Any]) -> str:
     """Render exact checked differences as percentage points at four decimals."""
     rows = [
@@ -180,3 +284,19 @@ def comparison_table(result: dict[str, Any]) -> str:
                 f"{pair['checker']['budget']} |"
             )
     return "\n".join(rows)
+
+
+def response_summary(result: dict[str, Any]) -> str:
+    """Render the checked working-profile scenario without probability claims."""
+    classes = [row["checker"]["classification"] for row in result["comparisons"]]
+    stable = sum(value in (1, 2) for value in classes)
+    reversible = sum(value == 3 for value in classes)
+    boundary = sum(value == 0 for value in classes)
+    baseline = float(Fraction(result["baseline_ratio"]))
+    return (
+        f"The declared working-profile Betula/Ulmus effective response ratio is "
+        f"approximately {baseline:.4f}. Independent ±10% rational ratio changes "
+        f"around that positive common baseline leave {stable} of {len(classes)} "
+        f"directions strict; {reversible} can reverse and {boundary} are at an "
+        f"unresolved boundary."
+    )

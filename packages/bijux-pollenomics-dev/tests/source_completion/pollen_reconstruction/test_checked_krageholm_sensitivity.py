@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from fractions import Fraction
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import subprocess
 
 import pytest
 
+from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
     PROTOCOL,
     SOURCE,
@@ -18,8 +20,11 @@ from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_supp
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity import (
     assess,
+    assess_with_response,
     comparison_table,
+    PROFILE,
     requests,
+    response_summary,
 )
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -143,3 +148,90 @@ def test_incomplete_in_window_source_panel_is_not_silently_filled() -> None:
     account = project(source, protocol)
     with pytest.raises(ValueError, match="six-window support"):
         requests(account)
+
+
+def test_working_response_ratio_box_matches_reveals_consumer() -> None:
+    ratio_checker = Path(os.environ["BIJUX_LRA_TWO_TAXON_RATIO_CHECKER"])
+    raw, protocol, panel, relabel = inputs()
+    profile_bytes = (ROOT / PROFILE).read_bytes()
+    checked = assess_with_response(
+        raw,
+        protocol,
+        profile_bytes,
+        panel_checker=panel,
+        relabel_checker=relabel,
+        ratio_checker=ratio_checker,
+    )
+    account, result = checked["account"], checked["response"]
+    assert [row["checker"]["classification"] for row in result["comparisons"]] == [
+        1,
+        1,
+        2,
+        1,
+        3,
+    ]
+    report = (
+        ROOT
+        / "reports/science/pollen-reconstruction/krageholm-regional-source-support/README.md"
+    ).read_text()
+    displayed = report.split("<!-- krageholm-response-sensitivity:begin -->\n", 1)[1]
+    displayed = displayed.split("\n<!-- krageholm-response-sensitivity:end -->", 1)[0]
+    assert displayed == response_summary(result)
+    profile = json.loads(profile_bytes)
+    ppe = [row["ppe"] for row in profile["parameters"]]
+    deposition = result["deposition"]
+    for pair, scenario in zip(
+        account["comparisons"], result["comparisons"], strict=True
+    ):
+        counts = pair["checker"]
+        younger = [counts["youngerFocal"], counts["youngerOther"]]
+        older = [counts["olderFocal"], counts["olderOther"]]
+
+        def diff(young_scale: float, old_scale: float) -> float:
+            young = reveals_cover(
+                younger, [ppe[0] * young_scale, ppe[1]], deposition, round_digits=None
+            )[0]
+            old = reveals_cover(
+                older, [ppe[0] * old_scale, ppe[1]], deposition, round_digits=None
+            )[0]
+            return float(young - old)
+
+        lower, upper = diff(1.1, 0.9), diff(0.9, 1.1)
+        shared = diff(1.0, 1.0)
+        raw_difference = Fraction(pair["panel_difference"])
+        assert (shared > 0) - (shared < 0) == (raw_difference > 0) - (
+            raw_difference < 0
+        )
+        classification = scenario["checker"]["classification"]
+        if classification == 1:
+            assert 0 < lower <= shared <= upper
+        elif classification == 2:
+            assert lower <= shared <= upper < 0
+        else:
+            assert classification == 3 and lower < 0 < upper
+        assert accepted(ratio_checker, scenario["checker"])
+    wrong = deepcopy(result["comparisons"][-1]["checker"])
+    assert Fraction(160 * 87, 225 * 65) == Fraction(928, 975)
+    wrong["classification"] = 1
+    assert not accepted(ratio_checker, wrong)
+    boundary = {
+        "youngerFocal": 11,
+        "youngerOther": 9,
+        "olderFocal": 1,
+        "olderOther": 1,
+        "baselineNumerator": 1,
+        "baselineDenominator": 1,
+        "classification": 0,
+    }
+    assert accepted(ratio_checker, boundary)
+    boundary["classification"] = 3
+    assert not accepted(ratio_checker, boundary)
+    with pytest.raises(ValueError, match="profile differs"):
+        assess_with_response(
+            raw,
+            protocol,
+            profile_bytes + b" ",
+            panel_checker=panel,
+            relabel_checker=relabel,
+            ratio_checker=ratio_checker,
+        )

@@ -15,6 +15,12 @@ caller checks the retained source hash and allocates transfers to selected
 owners; Python decoding, checker executable custody and that allocation remain
 outside the Lean proof. The full pollen sum is not a qualified terrestrial
 denominator, and none of these checks admits the source as field truth.
+The associated response-ratio checker compares exact count cross-products and
+a positive represented rational baseline. An endpoint-margin theorem proves a
+strict direction for all ratios in the represented ±10% rational box, and an
+endpoint theorem witnesses both directions when the box crosses the threshold.
+The host supplies the pinned working profile and binary64 kernel products;
+their physical validity and floating-point error remain outside the proof.
 
 The Lean library groups proofs by their mathematical ownership:
 

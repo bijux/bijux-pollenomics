@@ -56,6 +56,27 @@ cheaper within-panel relabels. Source parsing, transfer allocation and checker
 executable custody remain outside the proof. Neither this calculation nor the
 hash establishes field accuracy, source rights or a calibrated uncertainty law.
 
+The separate response-ratio scenario uses the coupled study's pinned working
+profile: Betula and Ulmus PPE 5.106 and 1.27, fall speeds 0.024 and 0.032 m/s,
+the declared 1,674 m lake, GPM neutral, 100 km cutoff and 3 m/s wind. Effective
+responses are the current engine's binary64 PPE × deposition products. The
+analysis treats those values as exact represented inputs; it does not bound the
+kernel's numerical or physical error.
+
+<!-- krageholm-response-sensitivity:begin -->
+The declared working-profile Betula/Ulmus effective response ratio is approximately 5.4201. Independent ±10% rational ratio changes around that positive common baseline leave 4 of 5 directions strict; 1 can reverse and 0 are at an unresolved boundary.
+<!-- krageholm-response-sensitivity:end -->
+
+The reversible pair is [4700, 5200) versus [5200, 5700) BP. Its inverse-share
+ordering ties when the younger/older effective ratios equal 928/975. This is a
+bounded scenario on ratios, with no implied calibration probability. The Lean
+inequalities cover exactly represented rational ratios with a common positive
+denominator; the actual REVEALS consumer is exercised at the shared baseline
+and both opposite endpoints, without claiming a bound on every binary64
+intermediate or on arbitrary real-valued kernel error. These relative
+changes do not establish regional representativeness, empirical accuracy, or
+an uncertainty distribution.
+
 ## Actual execution and independent check
 
 Both actual jobs used frozen committed HEAD `bb7ea494d38cba97a7f5c40909ae7d127c100d58`, with stable index, consumed code/protocol and original source bytes. The producer ran once, terminal **28435f**, exit zero, `/usr/bin/time -l` **0.35 s**, peak RSS **137,560,064 bytes**. Its 274,758-byte result has SHA-256 `7d19b911ffe54c0fe97b2de973bc85b7150ded6e37550d571ff838b108353c30` and remains under `artifacts/physical-core/krageholm-regional-source-support/native-run/`; exact invocation, environment and terminal facts are adjacent under `native-execution/`.

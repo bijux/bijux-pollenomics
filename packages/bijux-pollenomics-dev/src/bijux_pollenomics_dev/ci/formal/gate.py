@@ -36,6 +36,41 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckedUpAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.checked_up",
+        "two-taxon-ratio-checked-up-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckedDownAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.checked_down",
+        "two-taxon-ratio-checked-down-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckedCrossingAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.checked_crossing",
+        "two-taxon-ratio-checked-crossing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioCheckAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.check_sound",
+        "two-taxon-ratio-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioBoxAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.robust_direction",
+        "two-taxon-ratio-box-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioReversalAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.reversible_endpoints",
+        "two-taxon-ratio-reversal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonRatioShareAudit.lean",
+        "Pollenomics.TwoTaxonResponseRatio.share_direction",
+        "two-taxon-ratio-share-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/KrageholmPanelAudit.lean",
         "Pollenomics.KrageholmPanel.sound",
         "krageholm-panel-axioms.txt",
@@ -404,6 +439,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "two-taxon-ratio-checker",
+        "Pollenomics.Commands.Methods.REVEALS.TwoTaxonResponseRatio",
+        "BIJUX_LRA_TWO_TAXON_RATIO_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_working_response_ratio_box_matches_reveals_consumer",
+            ),
+        ),
+    ),
     Checker(
         "krageholm-panel-checker",
         "Pollenomics.Commands.Data.KrageholmPanel",
