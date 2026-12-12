@@ -66,6 +66,36 @@ European Pollen Database, DOI and investigator attributions remain in the
 not grant rights to historical workbooks or private author copies. The public
 parameter source is Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0.
 
+For the normalized fixed-site estimator, write `a_j = 1/(K_j P_j)`,
+`w_j = n_j a_j`, `W = Σw_j`, and `q_i = w_i/W`. With positive finite
+deposition `K` and PPE `P`, its count and PPE derivatives are
+`J_ij = a_j(δ_ij − q_i)/W` and `H_ij = −q_j(δ_ij − q_i)/P_j`.
+For fixed count support, multinomial count covariance is `N(diag(p) − ppᵀ)`;
+the PPE covariance is a separately declared symmetric positive semidefinite
+matrix. Under the specified count-support independence and count–PPE
+independence assumptions, the joint first-order covariance is the sum of
+`J C_count Jᵀ` and `H C_PPE Hᵀ`. Reused supports share one count term; common PPE
+terms span windows. The covariance of a contrast is `L C Lᵀ` and therefore
+includes both cross-window terms. Each component is symmetric and positive
+semidefinite in exact arithmetic; sums of each closed taxon block vanish
+because the corresponding Jacobian columns sum to zero.
+
+The [source-bound comparison](../../../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/source_observed_panels/test_joint_covariance_gram.py)
+uses two retained KRAG Betula/Ulmus window count vectors, an explicitly
+hypothetical unit deposition and an explicitly declared correlated PPE
+covariance. It calls the actual marginal and joint APIs, including a reused
+count support, and compares all joint entries and a window contrast with an
+exact rational sum of nonnegative outer products. The source-summary digest
+identifies the retained count summary, not individual native sample records.
+The test also checks refusal of overlapping windows and a changed shared axis.
+The comparison with binary64 uses a stated numerical tolerance, not a
+certified rounding-error enclosure.
+The exact Gram argument does not assert that rounded binary64 outputs are
+exactly positive semidefinite or closed. These first-order conditional moments
+are not the exact distribution of the nonlinear estimator; the hypothetical
+deposition and PPE correlation are neither the saved physical output nor an
+estimated dependence law.
+
 To write the full ordered factors and all 75 dispositions under `artifacts/`:
 
 ```sh
