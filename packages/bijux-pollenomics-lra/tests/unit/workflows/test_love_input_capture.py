@@ -129,8 +129,11 @@ def test_draw_source_snapshot_keeps_sealed_draw_identity(
     original = cast(Callable[..., Any], cast(Any, workflow).LOVEr)
 
     def verify_link_and_mutate(*args: Any, **options: Any) -> Any:
-        assert options["regional_cover_draws"] is source.values
-        assert options["draw_source"] is source
+        captured_source = options["draw_source"]
+        assert captured_source is not source
+        assert options["regional_cover_draws"] is captured_source.values
+        assert captured_source.as_provenance() == source.as_provenance()
+        assert not captured_source.values.flags.writeable
         result = original(*args, **options)
         cast(Any, local).iloc[0, 1] += 10
         data["ppes"].loc[data["ppes"].index[0], "ppe"] *= 2
