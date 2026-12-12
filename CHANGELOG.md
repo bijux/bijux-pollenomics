@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1277](https://github.com/bijux/bijux-pollenomics/pull/1277) — regional draw mask admission
+
+Reject unresolved masks before regional cover draws are converted or hashed, while preserving all-false mask inputs. This guards missing-value identity; it does not establish an error in a retained reconstruction.
+
 ### [#1276](https://github.com/bijux/bijux-pollenomics/pull/1276) — homogeneous forward deposition witness
 
 Check exact scaled local and regional deposition against retained fixed-candidate consumer calls. The checker uses trusted fixtures and does not authenticate source axes, floating-point refinement or physical kernels.
