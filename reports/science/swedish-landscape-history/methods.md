@@ -468,6 +468,14 @@ high- and low-quality cells. A numerical difference requires eligible records
 from both editions; missing and refused records retain their separate source
 statuses and reasons in the common-support exclusions. This admission check
 does not establish that the editions' categories are harmonized.
+Each median is unweighted: sort the eligible cell differences and take the
+middle value for an odd count, or the mean of the two middle values for an
+even count. Across the five windows, 25 cells have at least one eligible pair;
+the 27-cell observed union also includes two cells with no eligible pair in
+any of these windows. The [source-cohort check](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_edition_median_custody.py)
+independently recomputes the intersection, exclusions, unit conversion and
+order statistics from the source reader's records. It does not independently
+authenticate the source files or harmonize the edition labels.
 
 | Window BP | Median on all available pairs (pp) | Median on the same 19 cells (pp) |
 | --- | ---: | ---: |
