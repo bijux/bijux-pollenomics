@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1180](https://github.com/bijux/bijux-pollenomics/pull/1180) — modeled cereal-share weighting identity
+
+Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
+
 ### [#1179](https://github.com/bijux/bijux-pollenomics/pull/1179) — conditional joint covariance witness
 
 Compare a joint REVEALS count and shared-PPE covariance with an exact conditional Gram construction on retained window counts.
@@ -21,10 +25,6 @@ Check the exact represented-input turnover decomposition against retained LandCl
 ### [#1175](https://github.com/bijux/bijux-pollenomics/pull/1175) — conditional site-bootstrap law
 
 Count the uniform owner multiplicities and enumerate the retained six-site consumer population, distinguishing its spread from the saved finite run.
-
-### [#1069](https://github.com/bijux/bijux-pollenomics/issues/1069) — modeled cereal-share weighting identity
-
-Verify the distinct cereal-share estimands and their exact area-weighted relationship on retained cohorts.
 
 ### [#1174](https://github.com/bijux/bijux-pollenomics/pull/1174) — joint quality-support bounds
 
