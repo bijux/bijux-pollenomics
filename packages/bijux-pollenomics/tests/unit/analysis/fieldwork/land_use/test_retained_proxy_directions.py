@@ -49,9 +49,13 @@ def _join(
     rows: list[dict[str, Any]], source: dict[str, dict[str, Any]]
 ) -> dict[tuple[str, int, int], tuple[float, float, str]]:
     result: dict[tuple[str, int, int], tuple[float, float, str]] = {}
+    target_windows: set[tuple[str, str, int, int]] = set()
     for row in rows:
         cell = source[row["landclim_record_id"]]
         key = (row["landclim_grid_record_id"], row["time_start_bp"], row["time_end_bp"])
+        target_key = (row["target_name"], *key)
+        assert target_key not in target_windows
+        target_windows.add(target_key)
         assert key == (
             cell["parent_grid_record_id"],
             cell["time_start_bp"],
@@ -161,6 +165,8 @@ def test_join_refuses_missing_windows_and_inconsistent_repeated_targets(
     inconsistent[0]["forest_cover"] += 1
     with pytest.raises(AssertionError):
         _join(inconsistent, source)
+    with pytest.raises(AssertionError):
+        _join([*rows, rows[0]], source)
 
 
 def test_public_comparison_matches_the_joined_source_and_retained_values(
