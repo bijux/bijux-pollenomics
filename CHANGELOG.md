@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1274](https://github.com/bijux/bijux-pollenomics/pull/1274) — sampled chronology ordering
+
+Check the retained Bökesjön sampled point-age ordering with an exact pairwise checker. The result is conditional on host-supplied source identities and does not establish chronology uncertainty or interval semantics.
+
 ### [#1258](https://github.com/bijux/bijux-pollenomics/pull/1258) — author cell disposition conservation
 
 Check first-failure category mass and ordered cell correspondence against synthetic controls and a selected retained author preparation. The host supplies source identities and classifications; broader source and consumer contracts remain open.
