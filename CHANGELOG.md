@@ -2,9 +2,9 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1081](https://github.com/bijux/bijux-pollenomics/issues/1081) — Storasjö published source inventory
+### [#1081](https://github.com/bijux/bijux-pollenomics/issues/1081) — Nordic holdout source and paired gains
 
-Record the published Storasjö dataset identifier and retain the parallel-dataset and source-use limits.
+Record the published Storasjö dataset identifier and audit paired win, loss and missing-replicate counts for the retained KRAG profiles.
 
 ### [#1172](https://github.com/bijux/bijux-pollenomics/pull/1172) — LOVE conditioning distortion
 
