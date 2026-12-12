@@ -164,6 +164,16 @@ def test_joint_path_rejects_conflicting_ages_for_reused_observation() -> None:
         evaluate_joint_path(
             [first, middle, alias], [ages], scenario=scenario, complete=True
         )
+    alternate_record = replace(alias, source_record_id="another-record")
+    with pytest.raises(ValueError, match="conflicting assigned ages"):
+        evaluate_joint_path(
+            [first, middle, alternate_record], [ages], scenario=scenario, complete=True
+        )
+    overlapping = replace(alias, observation_ids=(*first.observation_ids, "extra"))
+    with pytest.raises(ValueError, match="conflicting assigned ages"):
+        evaluate_joint_path(
+            [first, middle, overlapping], [ages], scenario=scenario, complete=True
+        )
     with pytest.raises(ValueError, match="conflicting assigned ages"):
         evaluate_joint_path(
             [first, alias],
