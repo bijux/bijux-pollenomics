@@ -458,6 +458,58 @@ def test_workflow_routes_filesystem_dependencies_of_real_lra_consumers() -> None
         )
 
 
+def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    assert set(workflow["on"]["pull_request"]) == {"paths"}
+    paths = _workflow_paths()
+    selected = {
+        arg.split("::", 1)[0]
+        for arg in gate.CONSUMER_ARGS
+        if arg.startswith("packages/") and arg.split("::", 1)[0].endswith(".py")
+    }
+    # These are curated imports and pinned inputs used by selected consumers;
+    # the list does not claim to model every transitive dependency.
+    dependencies = {
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/rounding_sensitivity.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/aggregation.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/directional_change.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/directional_witness.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/source_correspondence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/shared_ppe_direction.py",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json",
+        "docs/report/pollen-reconstruction/author-lra-constrained/ring-support/report.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/replay.py",
+        "reports/science/pollen-reconstruction/abborrtjarnen-panel-support/heldout-predictions.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/request.json",
+        "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
+        "data/landclim/provenance/landclim-raw-predecessor.json",
+        "data/landclim/raw/landclim_sources.json",
+        "data/landclim/raw/landclim_ii_reveals_results.zip",
+        "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
+        "data/boundaries/normalized/nordic_country_boundaries.geojson",
+        "data/boundaries/raw/source_manifest.json",
+        "data/boundaries/raw/sweden.geojson",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/config.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/text.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/published_inventory/reading.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/contracts.py",
+    }
+    assert selected
+    for changed in sorted(selected | dependencies):
+        assert (ROOT / changed).is_file(), changed
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            f"A single-file change would not route the exact-input workflow: {changed}"
+        )
+    unrelated = "README.md"
+    assert (ROOT / unrelated).is_file()
+    assert not any(_matches_workflow_path(pattern, unrelated) for pattern in paths)
+
+
 def test_workflow_routes_selected_consumer_ancestor_fixtures() -> None:
     paths = _workflow_paths()
     selected = [
