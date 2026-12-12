@@ -507,7 +507,8 @@ missing, outside-window, excluded, unmapped, unparameterized and retained
 classification. Its conservation theorem sums exact nonnegative integer counts;
 missing values carry no assumed count and remain distinct from observed zero.
 The author-preparation replay binds records to source-cell identities in the
-host and supplies bounded batches to the checker. The checker verifies the
+host and supplies batches of at most 200 records to the checker. The executable
+does not itself impose an input-size or integer-size limit. The checker verifies the
 supplied ordered numeric identities, amounts, categories and bucket masses; it
 does not authenticate source files, mappings, identity encoding or the actual
 production consumer. The replay verifies its pinned source assets separately.

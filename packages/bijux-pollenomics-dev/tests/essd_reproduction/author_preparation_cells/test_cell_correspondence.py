@@ -109,6 +109,15 @@ def verify_cells(
         raise ValueError("prepared cell correspondence differs")
 
 
+def encode_count(amount: Decimal | None) -> int | None:
+    """Preserve missing counts and reject values outside exact natural counts."""
+    if amount is None:
+        return None
+    if not amount.is_finite() or amount < 0 or amount != amount.to_integral_value():
+        raise ValueError("source ledger count must be a nonnegative integer")
+    return int(amount)
+
+
 def verify_dispositions(
     observations: list[Observation],
     ledger: list[tuple[tuple[str, int, int], Decimal | None, int]],
@@ -136,7 +145,7 @@ def verify_dispositions(
             source.append(
                 {
                     "id": ids[row.identity],
-                    "amount": None if row.amount is None else int(row.amount),
+                    "amount": encode_count(row.amount),
                     "outside": not 0 <= window < 25,
                     "excluded": target == "zz.do not use",
                     "unmapped": target is None,
@@ -146,11 +155,11 @@ def verify_dispositions(
             expected.append(
                 {
                     "id": ids[identity],
-                    "amount": None if amount is None else int(amount),
+                    "amount": encode_count(amount),
                     "category": disposition,
                 }
             )
-            claimed[disposition] += 0 if amount is None else int(amount)
+            claimed[disposition] += encode_count(amount) or 0
         result = subprocess.run(
             [checker],
             input=json.dumps(
@@ -159,8 +168,9 @@ def verify_dispositions(
             text=True,
             capture_output=True,
             check=False,
+            timeout=30,
         )
-        if result.returncode != 0:
+        if result.returncode != 0 or result.stdout != "accepted\n":
             raise ValueError("disposition checker rejected the source ledger")
 
 
@@ -188,10 +198,56 @@ def test_checked_disposition_ledger_adversaries() -> None:
     reassigned[3] = (*ledger[3][:2], 5)
     with pytest.raises(ValueError, match="checker rejected"):
         verify_dispositions(rows, reassigned, lookup, crosswalk, bins)
+    for invalid in (Decimal("4.5"), Decimal("-1"), Decimal("NaN"), Decimal("Infinity")):
+        altered = ledger.copy()
+        altered[0] = (ledger[0][0], invalid, ledger[0][2])
+        with pytest.raises(ValueError, match="nonnegative integer"):
+            verify_dispositions(rows, altered, lookup, crosswalk, bins)
+        changed_source = rows.copy()
+        changed_source[0] = rows[0]._replace(amount=invalid)
+        with pytest.raises(ValueError, match="nonnegative integer"):
+            verify_dispositions(changed_source, ledger, lookup, crosswalk, bins)
     changed_missing = ledger.copy()
     changed_missing[2] = (ledger[2][0], Decimal(0), 0)
     with pytest.raises(ValueError, match="checker rejected"):
         verify_dispositions(rows, changed_missing, lookup, crosswalk, bins)
+
+
+def test_disposition_checker_protocol_and_batching(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bins = [Decimal(i) for i in range(26)]
+    rows = [
+        Observation(("site", index, 1), "a", Decimal(0), Decimal(1))
+        for index in range(201)
+    ]
+    ledger = [(row.identity, row.amount, 5) for row in rows]
+    monkeypatch.setenv("BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER", "/checker")
+    lengths: list[int] = []
+
+    def reply(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        assert kwargs["timeout"] == 30
+        request = json.loads(str(kwargs["input"]))
+        lengths.append(len(request["source"]))
+        return subprocess.CompletedProcess(args, 0, stdout="accepted\n", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", reply)
+    verify_dispositions(rows, ledger, [("a", "A")], {"A": "a"}, bins)
+    assert lengths == [200, 1]
+
+    def bad_reply(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(args, 0, stdout="unexpected\n", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", bad_reply)
+    with pytest.raises(ValueError, match="checker rejected"):
+        verify_dispositions(rows, ledger, [("a", "A")], {"A": "a"}, bins)
+
+    def timeout(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise subprocess.TimeoutExpired("checker", 30)
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+    with pytest.raises(subprocess.TimeoutExpired):
+        verify_dispositions(rows, ledger, [("a", "A")], {"A": "a"}, bins)
 
 
 def test_first_match_and_source_identity_adversaries() -> None:
