@@ -5,6 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
+from bijux_pollenomics.collection.sources.sead.acquisition.decoding import (
+    SeadSourceJsonError,
+    validate_sead_json_value,
+)
 from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
     required_sead_identifier,
 )
@@ -201,6 +205,12 @@ class StrictSeadPageFetcher:
             insecure=insecure,
             timeout=timeout,
         )
+        try:
+            validate_sead_json_value(payload)
+        except SeadSourceJsonError as error:
+            raise SeadSourceJsonError(
+                f"SEAD source JSON refused for {url} (range {range_text}): {error}"
+            ) from error
         if not isinstance(payload, list):
             raise ValueError(f"SEAD page is not a JSON array: {table_name}")
         if any(not isinstance(row, Mapping) for row in payload):

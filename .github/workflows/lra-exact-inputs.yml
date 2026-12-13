@@ -83,6 +83,8 @@ on:
       - 'packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_header_identity.py'
       - 'packages/bijux-pollenomics/tests/support/aadr.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/http.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/errors/cleanup.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_source_json_admission.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/aadr/publication/support.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/aadr/materialization/accountability/support.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/geojson.py'

@@ -25,6 +25,7 @@ from bijux_pollenomics.collection.sources.sead.acquisition.fetch import (
 from bijux_pollenomics.collection.sources.sead.acquisition.governed import (
     validate_governed_sead_admission as validate_governed_sead_admission,
 )
+from bijux_pollenomics.collection.sources.sead.acquisition.transport import fetch_json
 from bijux_pollenomics.collection.sources.sead.catalog.inventory import (
     SeadSiteFetchResult,
 )
@@ -32,7 +33,6 @@ from bijux_pollenomics.collection.sources.sead.evidence.normalization import (
     normalize_sead_rows,
     normalize_sead_temporal_evidence,
 )
-from bijux_pollenomics.core.http import fetch_json
 
 from . import archive as _archive
 from . import model as _model
