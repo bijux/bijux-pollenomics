@@ -121,9 +121,16 @@ def test_checked_retained_and_adverse_completions() -> None:
                 else row["observation"]["source_value"] > 0
                 for row in inventory["rows"]
             )
-            assert (
-                checked_deepest_possibilities(states, checker)
-                == retained[site["site_id"]][inventory["variable_id"]]
+            checked = checked_deepest_possibilities(states, checker)
+            outcome = retained[site["site_id"]][inventory["variable_id"]]
+            assert checked.positions == outcome.positions
+            assert checked.no_detection == outcome.no_detection
+            assert outcome.candidate_sample_ids == tuple(
+                inventory["rows"][index]["sample_id"] for index in checked.positions
+            )
+            assert outcome.earlier_unknown_sample_ids == tuple(
+                inventory["rows"][index]["sample_id"]
+                for index in checked.earlier_unknowns
             )
     for states in ((None, False, None, True, None), (False, False), (None, None), ()):
         assert checked_deepest_possibilities(states, checker) == deepest_possibilities(

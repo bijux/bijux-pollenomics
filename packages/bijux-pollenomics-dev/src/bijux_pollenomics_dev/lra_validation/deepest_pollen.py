@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
@@ -17,6 +17,21 @@ class DeepestPossibilities:
     no_detection: bool
     first_reported_positive: int | None
     earlier_unknowns: tuple[int, ...]
+    sample_ids: tuple[str, ...] | None = None
+
+    @property
+    def candidate_sample_ids(self) -> tuple[str, ...] | None:
+        """Return source identities when the depth axis is attached."""
+        if self.sample_ids is None:
+            return None
+        return tuple(self.sample_ids[index] for index in self.positions)
+
+    @property
+    def earlier_unknown_sample_ids(self) -> tuple[str, ...] | None:
+        """Return unresolved cells that precede the first reported positive."""
+        if self.sample_ids is None:
+            return None
+        return tuple(self.sample_ids[index] for index in self.earlier_unknowns)
 
 
 def deepest_possibilities(
@@ -134,7 +149,9 @@ def retained_depth_diagnostics(
                         "Native pollen count ownership or value is invalid"
                     )
                 states.append(count > 0)
-            outcomes[variable] = deepest_possibilities(tuple(states))
+            outcomes[variable] = replace(
+                deepest_possibilities(tuple(states)), sample_ids=tuple(ordered)
+            )
         results[site_id] = outcomes
     expected_attempts = {
         (site, variable, profile)
