@@ -73,6 +73,7 @@ def compare_results(
 
 
 def main() -> None:
+    """Compare serial and sharded consumer results from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", required=True, type=Path)
     parser.add_argument("--serial", required=True, type=Path)
