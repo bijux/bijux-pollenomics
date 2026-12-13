@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import hashlib
 import json
 import os
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.adna.species.homo_sapiens.materialization import (
     load_aadr_source_table,
     project_conditional_date_moments,

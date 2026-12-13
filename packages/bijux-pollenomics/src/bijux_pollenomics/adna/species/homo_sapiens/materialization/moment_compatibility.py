@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
+import re
 from typing import Literal
 
 from .chronology import AadrChronologyEvidence

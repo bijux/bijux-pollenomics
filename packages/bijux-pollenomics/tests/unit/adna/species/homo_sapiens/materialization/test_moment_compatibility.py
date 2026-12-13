@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import csv
+from fractions import Fraction
 import json
 import os
-import re
-from fractions import Fraction
 from pathlib import Path
+import re
 
 import pytest
+
 from bijux_pollenomics.adna.species.homo_sapiens.materialization.chronology import (
     prepare_aadr_chronology_evidence,
 )
