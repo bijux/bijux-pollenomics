@@ -51,27 +51,31 @@ def resolve_homo_sapiens_schema(fieldnames: Sequence[str]) -> dict[str, str | No
     }
 
 
+def column_index(fieldnames: Sequence[str], *prefixes: str) -> int | None:
+    """Resolve one selected field by ordinal, refusing competing source headings."""
+    keys = tuple(prefix.casefold() for prefix in prefixes)
+    matches = [
+        index
+        for index, field in enumerate(fieldnames)
+        if any(field.casefold().startswith(key) for key in keys)
+    ]
+    if len(matches) > 1:
+        raise ValueError(f"AADR source columns are ambiguous for {prefixes!r}")
+    return matches[0] if matches else None
+
+
 def find_column(fieldnames: Sequence[str], *prefixes: str) -> str:
-    """Find a column by exact name or stable prefix."""
-    lowered = {field.casefold(): field for field in fieldnames}
-    for prefix in prefixes:
-        exact = lowered.get(prefix.casefold())
-        if exact:
-            return exact
-    for prefix in prefixes:
-        prefix_key = prefix.casefold()
-        for field in fieldnames:
-            if field.casefold().startswith(prefix_key):
-                return field
+    """Find one unambiguous column by exact name or stable prefix."""
+    index = column_index(fieldnames, *prefixes)
+    if index is not None:
+        return fieldnames[index]
     raise ValueError(f"Could not find any of {prefixes!r} in anno columns")
 
 
 def find_optional_column(fieldnames: Sequence[str], *prefixes: str) -> str | None:
     """Find a column by exact name or prefix when present."""
-    try:
-        return find_column(fieldnames, *prefixes)
-    except ValueError:
-        return None
+    index = column_index(fieldnames, *prefixes)
+    return fieldnames[index] if index is not None else None
 
 
 def sample_time_interval(
