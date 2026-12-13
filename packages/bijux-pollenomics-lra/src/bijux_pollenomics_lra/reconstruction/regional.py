@@ -360,6 +360,30 @@ def _check_coordinate_identity(values: pd.Series) -> None:
         raise ValidationError("Unsupported numeric pollen coordinate type")
 
 
+_REVEALS_STATISTICS = (
+    ("mean", "meansim"),
+    ("median", "mediansim"),
+    ("q90", "q90sim"),
+    ("q10", "q10sim"),
+    ("sd", "sdsim"),
+)
+
+
+def _reveals_output_columns(pollen: pd.DataFrame) -> list[str]:
+    """Reject ambiguous output labels before simulation or serialization."""
+    columns = ["Distance.weighting", "Basin.type", str(pollen.columns[0])] + [
+        f"{taxon}.{statistic}"
+        for statistic, _ in _REVEALS_STATISTICS
+        for taxon in map(str, pollen.columns[1:])
+    ]
+    if len(set(columns)) != len(columns):
+        raise ValidationError(
+            "REVEALS output column labels must be unique",
+            reason_code="ambiguous_reveals_output_columns",
+        )
+    return columns
+
+
 def checkREVEALS(
     pollen: pd.DataFrame,
     params: pd.DataFrame,
@@ -384,6 +408,7 @@ def checkREVEALS(
             "result dimension; this profile requires at least two taxa",
             reason_code="unsupported_source_taxon_dimensions",
         )
+    _reveals_output_columns(pollen_table)
     _pollen_float_array(pollen_table.iloc[:, 1:])
     _check_coordinate_subtypes(pollen_table.iloc[:, 0])
     _float_array(pollen_table, "pollen")
@@ -539,13 +564,6 @@ def _reconstruct_frame(
 
     rows: list[list[object]] = []
     all_samples = np.empty(full_shape, dtype=float) if collect_samples else None
-    statistics = (
-        ("mean", "meansim"),
-        ("median", "mediansim"),
-        ("q90", "q90sim"),
-        ("q10", "q10sim"),
-        ("sd", "sdsim"),
-    )
 
     coordinates = _float_array(pollen_table.iloc[:, 0], "pollen coordinate")
     counts = _pollen_float_array(pollen_table.iloc[:, 1:])
@@ -574,18 +592,14 @@ def _reconstruct_frame(
             [method, basin_type, row[0]]
             + [
                 float(value)
-                for _, result_key in statistics
+                for _, result_key in _REVEALS_STATISTICS
                 for value in result[result_key]
             ]
         )
         if collect_samples and all_samples is not None:
             all_samples[sample_index] = result["samples"]
 
-    columns = [
-        "Distance.weighting",
-        "Basin.type",
-        str(pollen_table.columns[0]),
-    ] + [f"{taxon}.{statistic}" for statistic, _ in statistics for taxon in taxa]
+    columns = _reveals_output_columns(pollen_table)
     output = pd.DataFrame(rows, columns=columns, index=pollen_table.index)
     deposition_series = pd.Series(deposition, index=taxa, name="K", dtype=float)
     output.attrs.update(
