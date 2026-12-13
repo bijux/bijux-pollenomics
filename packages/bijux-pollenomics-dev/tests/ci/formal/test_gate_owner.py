@@ -1658,3 +1658,32 @@ def test_fieldwork_distance_precision_is_required_and_routed(tmp_path: Path) -> 
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_native_point_age_membership_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request"
+    name = "test_native_point_window_uses_exact_decimal_membership"
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py"
+    required = (module, name)
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/point_age_source.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/validation.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))

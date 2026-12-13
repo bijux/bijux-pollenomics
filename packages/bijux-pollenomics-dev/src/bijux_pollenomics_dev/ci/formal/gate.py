@@ -636,6 +636,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_support.py::test_separation_encloses_represented_residual_in_both_orders",
@@ -1376,6 +1377,10 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_window_uses_exact_decimal_membership",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_distance_precision",
         "test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary",
