@@ -18,6 +18,16 @@ def parse(files: str, sizes: str) -> AdnaEnaRecord:
     )[0]
 
 
+def parse_analysis(files: str, sizes: str) -> AdnaEnaRecord:
+    header = "study_accession\tsample_accession\texperiment_accession\tanalysis_accession\tfastq_ftp\tfastq_bytes\n"
+    query = AdnaEnaQuery(
+        projects=("PRJEB1",), samples=(), extra_accessions=(), result_kind="analysis"
+    )
+    return parse_ena_filereport_tsv(
+        header + f"PRJEB1\tSAMEA1\tERX1\tERZ1\t{files}\t{sizes}\n", query
+    )[0]
+
+
 @pytest.mark.parametrize(
     "files,sizes",
     [
@@ -51,13 +61,29 @@ def test_complete_inventory_preserves_zero_and_unknown_sizes() -> None:
 
 def test_required_fastq_inventory_keeps_positions_and_missingness() -> None:
     """Reject ambiguous slots while keeping absent sizes and a measured zero distinct."""
-    for files, sizes in (
-        ("a.fastq;b.fastq;", "10;;30"),
-        ("a.fastq;;b.fastq", "10;30"),
-        ("a.fastq;b.fastq", "10;;30"),
-        ("", "0"),
-    ):
-        with pytest.raises(ValueError, match="row 2.*(fastq|FASTQ)"):
-            parse(files, sizes)
-    assert parse("a.fastq;b.fastq", "0;30").fastq_bytes == (0, 30)
-    assert parse("a.fastq;b.fastq", "").fastq_bytes == ()
+    for parser in (parse, parse_analysis):
+        for files, sizes in (
+            ("a.fastq;b.fastq;", "10;;30"),
+            ("a.fastq;;b.fastq", "10;30"),
+            ("a.fastq;b.fastq", "10;;30"),
+            ("", "0"),
+        ):
+            with pytest.raises(ValueError, match="row 2.*(fastq|FASTQ)"):
+                parser(files, sizes)
+        complete = parser("a.fastq;b.fastq", "0;30")
+        assert complete.fastq_ftp == ("a.fastq", "b.fastq")
+        assert complete.fastq_bytes == (0, 30)
+        assert parser("a.fastq;b.fastq", "").fastq_bytes == ()
+        absent = parser("", "")
+        assert absent.fastq_ftp == ()
+        assert absent.fastq_bytes == ()
+    no_optional = (
+        "study_accession\tsample_accession\texperiment_accession\tanalysis_accession\n"
+        "PRJEB1\tSAMEA1\tERX1\tERZ1\n"
+    )
+    analysis_query = AdnaEnaQuery(
+        projects=("PRJEB1",), samples=(), extra_accessions=(), result_kind="analysis"
+    )
+    [analysis] = parse_ena_filereport_tsv(no_optional, analysis_query)
+    assert analysis.fastq_ftp == ()
+    assert analysis.fastq_bytes == ()
