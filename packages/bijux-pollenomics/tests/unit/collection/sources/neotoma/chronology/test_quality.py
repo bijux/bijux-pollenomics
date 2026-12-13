@@ -318,3 +318,60 @@ def test_unaged_sample_retains_explicit_depth_unit_contradiction_flag() -> None:
     ]
     assert data == original
     assert result["source_profile"]["eligibility_changed"] is False
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("dataset_id", "dataset:foreign"),
+        ("collection_unit_id", "core:foreign"),
+        ("site_id", "site:foreign"),
+        ("subject_type", "site"),
+    ],
+)
+@pytest.mark.parametrize("foreign_first", [True, False])
+def test_foreign_claim_does_not_hide_owned_point_reversal(
+    field: str, value: str, foreign_first: bool
+) -> None:
+    data = source()
+    foreign = {
+        **data["age_claims"][1],
+        "chronology_claim_id": "age:foreign",
+        field: value,
+    }
+    data["age_claims"].insert(0 if foreign_first else len(data["age_claims"]), foreign)
+    original = deepcopy(data)
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert data == original
+    assert profile["point_age_order_status"] == "source_point_reversal"
+    assert profile["age_reversal_pairs"] == [
+        {"shallower_sample_id": "sample:2", "deeper_sample_id": "sample:3"}
+    ]
+    assert (
+        "sample_age_ownership_mismatch"
+        in result["claim_diagnostics"]["age:foreign"]["flags"]
+    )
+    assert (
+        "ambiguous_source_age_assignment"
+        not in result["claim_diagnostics"]["age:2"]["flags"]
+    )
+
+
+def test_owned_competing_claims_withhold_point_order() -> None:
+    data = source()
+    data["age_claims"].append(
+        {**data["age_claims"][1], "chronology_claim_id": "age:alternate"}
+    )
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert (
+        profile["point_age_order_status"]
+        == "unavailable_ambiguous_source_age_assignment"
+    )
+    assert profile["age_reversal_pairs"] == []
+    for claim_id in ("age:2", "age:alternate"):
+        assert (
+            "ambiguous_source_age_assignment"
+            in result["claim_diagnostics"][claim_id]["flags"]
+        )

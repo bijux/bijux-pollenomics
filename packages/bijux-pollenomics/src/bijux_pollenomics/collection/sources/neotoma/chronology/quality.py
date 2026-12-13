@@ -45,6 +45,15 @@ def _index(rows: Sequence[Row], field: str) -> dict[str, Row]:
     return result
 
 
+def _sample_owned_claim(claim: Row, sample: Row) -> bool:
+    """Count assignments only when the claim belongs to the sample owner."""
+    return (
+        _owned(claim, sample)
+        and claim.get("dataset_id") == sample.get("dataset_id")
+        and claim.get("subject_type") == "sample"
+    )
+
+
 def _point(claim: Row) -> tuple[int | float | None, str]:
     point, reason = _number(claim.get("source_age_value"), "source_point_age")
     if reason:
@@ -280,16 +289,13 @@ def assess_neotoma_chronology_quality(
         outside_bounds = []
         outside_controls = set()
         claim_counts: dict[str, int] = defaultdict(int)
-        for sample, _claim in members:
-            claim_counts[sample["sample_id"]] += 1
+        for sample, claim in members:
+            if _sample_owned_claim(claim, sample):
+                claim_counts[sample["sample_id"]] += 1
         for sample, claim in members:
             identity, sample_id = claim["chronology_claim_id"], sample["sample_id"]
             local: set[str] = set()
-            valid_owner = (
-                _owned(claim, sample)
-                and claim.get("dataset_id") == sample.get("dataset_id")
-                and claim.get("subject_type") == "sample"
-            )
+            valid_owner = _sample_owned_claim(claim, sample)
             if not valid_owner:
                 local.add("sample_age_ownership_mismatch")
             point, point_status = _point(claim)
@@ -302,7 +308,7 @@ def assess_neotoma_chronology_quality(
                 local.add(depth_reason)
             elif depth is not None:
                 depths[sample_id] = depth
-            if claim_counts[sample_id] != 1:
+            if valid_owner and claim_counts[sample_id] > 1:
                 local.add("ambiguous_source_age_assignment")
             usable = valid_owner and claim_counts[sample_id] == 1
             if point is not None and usable:
@@ -352,6 +358,8 @@ def assess_neotoma_chronology_quality(
             order_status = "unavailable_depth_unit_contradiction"
         elif sample_depth_conflicts:
             order_status = "unavailable_conflicting_source_sample_depth"
+        elif any(count > 1 for count in claim_counts.values()):
+            order_status = "unavailable_ambiguous_source_age_assignment"
         elif duplicates:
             order_status = "unavailable_duplicate_depth_levels"
         elif len(depths) != len(claim_counts):
