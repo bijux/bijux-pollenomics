@@ -14,13 +14,11 @@ from bijux_pollenomics.core.text import clean_optional_text
 
 from .temporal import (
     RELATIVE_AGE_BOUND_FIELDS,
-    _interval_from_relative_age_label,
-    _normalize_optional_interval,
     _normalized_period_label,
     _relative_interval_from_range,
     relative_age_bounds_status,
+    relative_period_source_interval,
     sead_dating_interval,
-    sead_relative_label_has_trailing_marker,
     sead_rounding_hides_negative_bp,
 )
 from .values import parse_optional_int
@@ -56,24 +54,9 @@ def _build_relative_period_row(
         if name in relative_age
     }
     bounds_status = relative_age_bounds_status(bounds)
-    cal_younger = parse_optional_int(bounds.get("cal_age_younger"))
-    cal_older = parse_optional_int(bounds.get("cal_age_older"))
-    interval = _normalize_optional_interval(
-        cal_younger,
-        cal_older,
+    interval, interval_source = relative_period_source_interval(
+        bounds, bounds_status, label
     )
-    interval_source = "relative_age_bounds"
-    if bounds_status in {
-        "radiocarbon_only",
-        "mixed_incomplete_calendar",
-        "invalid",
-        "negative_calendar_precision_loss",
-    } or sead_relative_label_has_trailing_marker(label):
-        interval = None
-        interval_source = "unresolved"
-    elif interval is None:
-        interval = _interval_from_relative_age_label(label)
-        interval_source = "encoded_relative_age_label" if interval else "unresolved"
     return {
         **relation_identity,
         "site_id": site_id,

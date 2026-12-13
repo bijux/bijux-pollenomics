@@ -34,6 +34,22 @@ def _source_text(value: object) -> str:
     return text
 
 
+_PARSER_REFUSALS = frozenset(
+    {
+        "source_chronology_numeric_width_unsupported",
+        "source_chronology_numeric_form_unsupported",
+        "source_chronology_uncertainty_unparsed",
+        "source_chronology_censored_unparsed",
+    }
+)
+
+
+def _parser_review_note(chronology: AdnaChronology, note: str) -> str:
+    if chronology.refusal_reason_code in _PARSER_REFUSALS:
+        return f"{note} Chronology parser refusal: {chronology.refusal_reason_code}."
+    return note
+
+
 def _resolve_chronology_source(
     *,
     master_row: AdnaProjectSampleMasterRow,
@@ -72,7 +88,10 @@ def _resolve_chronology_source(
         explicit_evidence_class = str(
             getattr(master_row, "chronology_evidence_class", "")
         ).strip()
-        if explicit_evidence_class:
+        if (
+            explicit_evidence_class
+            and chronology.refusal_reason_code not in _PARSER_REFUSALS
+        ):
             evidence_class = explicit_evidence_class
         precision_posture = _precision_posture_for(
             chronology_text=sample_text,
@@ -84,7 +103,10 @@ def _resolve_chronology_source(
         explicit_precision_posture = str(
             getattr(master_row, "chronology_precision_posture", "")
         ).strip()
-        if explicit_precision_posture:
+        if (
+            explicit_precision_posture
+            and chronology.refusal_reason_code not in _PARSER_REFUSALS
+        ):
             precision_posture = explicit_precision_posture
         return _ResolvedChronologySource(
             chronology_text=sample_text,
@@ -108,10 +130,11 @@ def _resolve_chronology_source(
             time_end_bp=chronology.time_end_bp,
             time_mean_bp=chronology.time_mean_bp,
             chronology_conflict_note=conflict_note,
-            review_note=(
+            review_note=_parser_review_note(
+                chronology,
                 "Chronology comes from the recovered sample-owned source row."
                 if not conflict_note
-                else "Chronology keeps the sample-owned claim because it conflicts with the project-level context row."
+                else "Chronology keeps the sample-owned claim because it conflicts with the project-level context row.",
             ),
         )
     if site_text:
@@ -153,7 +176,10 @@ def _resolve_chronology_source(
             time_end_bp=chronology.time_end_bp,
             time_mean_bp=chronology.time_mean_bp,
             chronology_conflict_note="",
-            review_note="Chronology falls back to the current project-level context row.",
+            review_note=_parser_review_note(
+                chronology,
+                "Chronology falls back to the current project-level context row.",
+            ),
         )
     return _ResolvedChronologySource(
         chronology_text="",
@@ -265,6 +291,8 @@ def _evidence_class_for(
             and text.casefold() in {"-", "–", "—", "n/a", "na", "null"}
         )
     ) and getattr(chronology, "time_start_bp", None) is None:
+        return "unresolved"
+    if chronology.refusal_reason_code in _PARSER_REFUSALS:
         return "unresolved"
     if chronology.refusal_reason_code == "source_age_epoch_or_scale_unresolved":
         return "unresolved"

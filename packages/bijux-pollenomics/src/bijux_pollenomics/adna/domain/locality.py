@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from hashlib import sha256
+import json
 import re
 
 from bijux_pollenomics.adna.domain.models import (
@@ -29,11 +31,30 @@ from .models.localities import AdnaSampleChronologySupport
 
 __all__ = [
     "build_locality_identity",
+    "locality_group_key",
     "locality_sample_intervals",
     "mapping_sample_chronologies",
     "mapping_sample_intervals",
     "summarize_sample_localities",
 ]
+
+
+def locality_group_key(locality: AdnaLocalitySummary) -> tuple[str, ...]:
+    """Return a tagged namespace/token key or a source-text fallback key.
+
+    Tokenless keys fingerprint the locality name, species and source coordinate text.
+    A fingerprint is not anonymization and does not assert source co-location.
+    """
+    if locality.locality_token:
+        return ("token", locality.locality_namespace, locality.locality_token)
+    evidence = (
+        locality.locality or "unspecified-locality",
+        locality.species_latin_name,
+        locality.latitude_text or "",
+        locality.longitude_text or "",
+    )
+    encoded = json.dumps(evidence, ensure_ascii=True, separators=(",", ":")).encode()
+    return ("fallback", locality.locality_namespace, sha256(encoded).hexdigest())
 
 
 def build_locality_identity(

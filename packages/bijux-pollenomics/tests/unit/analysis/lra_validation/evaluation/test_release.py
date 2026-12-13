@@ -51,6 +51,7 @@ def _frozen(
     *,
     reviewer_id: str = "reviewer:declared",
     supported_observations: bool = False,
+    decision_date: str = "2026-09-24",
 ) -> FrozenEvaluationScope:
     records = _records()
     sites = tuple(
@@ -102,7 +103,7 @@ def _frozen(
         "admission_id": "review:release-cohort",
         "reviewer_id": reviewer_id,
         "reviewer_authority": "declared_not_authenticated",
-        "decision_date": "2026-09-24",
+        "decision_date": decision_date,
         "rationale": "Outcome-free identities were reviewed before release admission.",
         "candidate_source_manifest_sha256": "b" * 64,
         "outcome_access_status": "not_started",

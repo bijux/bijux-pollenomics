@@ -436,6 +436,49 @@ def _workflow_paths() -> list[str]:
     return cast(list[str], workflow["on"]["pull_request"]["paths"])
 
 
+def test_neotoma_first_observed_inventory_is_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    module = "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed"
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py"
+    names = (
+        "test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+        "test_named_export_custody_preserves_refusals_without_event_promotion",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_chronology_order.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/neotoma_first_observed.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/propagation/neotoma_exports.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/event_estimation.py",
+        "data/neotoma/relational/surfaces/variables/part-00001.json",
+        "data/neotoma/source-selection-reference/selection-custody.json",
+        "data/atlas/source-view-capture/capture.json",
+        "data/atlas/source-view-capture/products/atlas/source-export/downloads/neotoma-site-12.pollen-series.json",
+        "data/atlas/sample-chronology-source-view-capture/capture.json",
+        "data/atlas/sample-chronology-source-view-capture/observations/source-export/1440-next/neotoma-site-3009.pollen-series.json",
+        "docs/report/atlas/source-export/downloads/neotoma-site-3009.pollen-series.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def _matches_workflow_path(pattern: str, changed: str) -> bool:
     # Support the current literal, single-star and trailing-double-star routes.
     assert not any(token in pattern for token in ("!", "?", "[", "]", "**/"))
@@ -667,6 +710,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         checker.write_text("checker")
         checker.chmod(0o755)
     seen: list[dict[str, str]] = []
+    commands: list[list[str]] = []
 
     def fake_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         env = kwargs["env"]
@@ -674,6 +718,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         seen.append(env)
         command = args[0]
         assert isinstance(command, list)
+        commands.append(command)
         for item in command:
             if isinstance(item, str) and item.startswith("--junitxml="):
                 report = Path(item.split("=", 1)[1])
@@ -689,6 +734,9 @@ def test_consumer_stage_uses_its_own_python_and_cache(
     monkeypatch.setattr(subprocess, "run", fake_run)
     gate.run_consumers(tmp_path)
     assert len(seen) == 3
+    pytest_command = commands[-1]
+    assert "--durations=20" in pytest_command
+    assert all(item in pytest_command for item in gate.CONSUMER_ARGS)
     assert all(
         env["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python") for env in seen
     )
@@ -1557,6 +1605,104 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
     gate.validate_checker_results(report, (required,))
 
 
+def test_locality_identity_and_chronology_confidence_are_required_and_routed() -> None:
+    ranking = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py"
+    chronology = "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py"
+    assert ranking in gate.CONSUMER_ARGS
+    assert chronology in gate.CONSUMER_ARGS
+    for module, test in (
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_namespaced_tokens_stay_distinct_in_every_profile",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_shared_anchor_refuses_incompatible_coordinates",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_shared_anchor_uses_a_complete_source_coordinate_pair",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_partial_coordinate_rows_do_not_invent_a_complete_anchor",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
+        ),
+        (
+            "reporting.adna.public_outputs.test_chronology_assignment_confidence",
+            "test_comparison_confidence_is_independent_of_locality_order",
+        ),
+    ):
+        assert (
+            f"packages.bijux-pollenomics.tests.unit.{module}",
+            test,
+        ) in gate.REQUIRED_CONSUMER_TESTS
+    paths = _workflow_paths()
+    for changed in (
+        ranking,
+        chronology,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/ranking.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/scoring.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/review/fieldwork/candidate_site_packets.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/chronology_comparisons.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/country_outputs/projection/species.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
+def test_chronology_playback_consumers_are_required_and_routed() -> None:
+    selections = (
+        "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+    )
+    assert set(selections).issubset(gate.CONSUMER_ARGS)
+    required_names = (
+        "test_duplicate_source_level_refused_before_selecting_build[True]",
+        "test_duplicate_source_level_refused_before_selecting_build[False]",
+        "test_exact_taxon_feature_identity_must_match_selector[source_taxon_id]",
+        "test_exact_taxa_can_share_literal_names_when_ids_differ",
+        "test_density_refuses_a_missing_interior_feature_contribution[0]",
+        "test_density_refuses_a_missing_interior_feature_contribution[1]",
+        "test_density_refuses_a_missing_interior_feature_contribution[2]",
+        "test_density_preserves_closed_edges_and_temporal_gaps[100-100-2]",
+        "test_density_preserves_closed_edges_and_temporal_gaps[40-160-0]",
+        "test_projection_rejects_derived_receipt_tampering[eligible_observation_denominator]",
+        "test_refusal_only_projection_has_a_valid_receipt",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload0-True]",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload2-False]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[matching-interval]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-interval]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-point]",
+    )
+    assert set(required_names).issubset(
+        {name for _, name in gate.REQUIRED_CONSUMER_TESTS}
+    )
+    paths = _workflow_paths()
+    for changed in (
+        *selections,
+        "packages/bijux-pollenomics/tests/unit/reporting/map_playback/support.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/support.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/charcoal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/feature_reconciliation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/source_chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/temporal_admission.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
 def test_fieldwork_human_sample_accounting_is_required_and_routed(
     tmp_path: Path,
 ) -> None:
@@ -1693,26 +1839,42 @@ def test_fieldwork_distance_precision_is_required_and_routed(tmp_path: Path) -> 
     gate.validate_checker_results(report, (required,))
 
 
-def test_workflow_routes_retained_english_distance_order() -> None:
+def test_native_point_age_membership_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request"
+    name = "test_native_point_window_uses_exact_decimal_membership"
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py"
+    required = (module, name)
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    upper = "test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely"
+    assert (module, upper) in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{upper}" in gate.CONSUMER_ARGS
+    for extra in (
+        "test_native_point_membership_uses_canonical_decimal_bin_boundary",
+        "test_native_point_window_refuses_omitted_adjacent_owner",
+    ):
+        assert (module, extra) in gate.REQUIRED_CONSUMER_TESTS
+        assert f"{selected}::{extra}" in gate.CONSUMER_ARGS
     paths = _workflow_paths()
-    for path in (
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_distance_order.py",
-        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
-        "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json",
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/point_age_source.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/validation.py",
     ):
-        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
-    assert (
-        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py"
-        in gate.CONSUMER_ARGS
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
     )
-    for name in (
-        "test_retained_receiver_order",
-        "test_rehashed_gap_in_retained_geometry_is_refused",
-    ):
-        assert (
-            "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
-            name,
-        ) in gate.REQUIRED_CONSUMER_TESTS
+    gate.validate_checker_results(report, (required,))
 
 
 def test_scientific_peatland_survival_is_required_and_routed(tmp_path: Path) -> None:
@@ -1784,6 +1946,76 @@ def test_sead_compound_period_observations_are_required_and_routed(
     gate.validate_checker_results(report, required)
 
 
+def test_cohort_review_access_chronology_is_required_and_routed(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_access.test_access",
+        "test_review_calendar_day_must_not_follow_utc_access_start",
+    )
+    selected = (
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/"
+        "observation_access/test_access.py::" + required[1]
+    )
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected.split("::")[0],
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/test_release.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/prediction_product/test_product.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/cohort.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/observation_access/receipt.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
+
+
+def test_worksheet_identity_observations_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py"
+    names = (
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/quality.py",
+        "packages/bijux-pollenomics/tests/support/workbooks.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def test_propagation_identity_boundaries_are_required_and_routed(
     tmp_path: Path,
 ) -> None:
@@ -1822,3 +2054,404 @@ def test_propagation_identity_boundaries_are_required_and_routed(
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, cases)
+
+
+def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
+    names = (
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
+        "data/neotoma/raw/neotoma_pollen_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for name in names
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
+def test_audits_run_in_bounded_parallel_and_validate_all_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    audits = (
+        gate.Audit("Tests/First.lean", "Example.first", "first.txt"),
+        gate.Audit("Tests/Second.lean", "Example.second", "second.txt"),
+        gate.Audit("Tests/Third.lean", "Example.third", "third.txt"),
+        gate.Audit("Tests/Fourth.lean", "Example.fourth", "fourth.txt"),
+    )
+    monkeypatch.setattr(gate, "AUDITS", audits)
+    monkeypatch.setattr(gate, "validate_audits", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    barrier = threading.Barrier(2, timeout=5)
+    calls: list[str] = []
+    lock = threading.Lock()
+    active = 0
+    peak = 0
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        nonlocal active, peak
+        path = command[-1]
+        with lock:
+            calls.append(path)
+            active += 1
+            peak = max(peak, active)
+        barrier.wait()
+        with lock:
+            active -= 1
+        theorem = next(item.theorem for item in audits if item.path == path)
+        return subprocess.CompletedProcess(
+            command, 0, f"'{theorem}' does not depend on any axioms\n", ""
+        )
+
+    for name in (
+        "Pollenomics/Data/Pairing.lean",
+        "Tests/Data/PairingAudit.lean",
+        ".lake/build/bin/pairing-checker",
+        ".formal-gate-build.json",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture")
+    monkeypatch.setattr(subprocess, "run", run)
+    gate.run_audits(tmp_path, tmp_path)
+    assert set(calls) == {item.path for item in audits}
+    assert peak == 2
+    assert '"status": "passed"' in (tmp_path / ".formal-gate-audits.json").read_text()
+    logs = next(tmp_path.glob("axiom-audits-*"))
+    assert {path.name for path in logs.iterdir()} == {item.log for item in audits}
+    for item in audits:
+        assert item.theorem in (logs / item.log).read_text()
+
+
+def test_failed_parallel_audit_cannot_leave_a_passed_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    audits = (
+        gate.Audit("Tests/First.lean", "Example.first", "first.txt"),
+        gate.Audit("Tests/Second.lean", "Example.second", "second.txt"),
+    )
+    monkeypatch.setattr(gate, "AUDITS", audits)
+    monkeypatch.setattr(gate, "validate_audits", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    receipt = tmp_path / ".formal-gate-audits.json"
+    receipt.write_text('{"status":"passed"}')
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        if command[-1] == audits[0].path:
+            raise subprocess.CalledProcessError(1, command)
+        return subprocess.CompletedProcess(command, 0, "unused", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError):
+        gate.run_audits(tmp_path, tmp_path)
+    assert '"running"' in receipt.read_text()
+
+
+def test_parallel_lean_batch_associates_results_with_source_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    second_finished = threading.Event()
+    consumed: list[tuple[str, str]] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        source = command[-1]
+        if source == "first.lean":
+            assert second_finished.wait(timeout=5)
+        else:
+            second_finished.set()
+        return subprocess.CompletedProcess(command, 0, source, "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    gate._run_lean_batch(
+        tmp_path,
+        ("first.lean", "second.lean"),
+        (),
+        lambda source, result: consumed.append((source, result.stdout)),
+    )
+    assert consumed == [("first.lean", "first.lean"), ("second.lean", "second.lean")]
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_later_lean_failure_stops_new_work_and_waits_for_running_process(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, interrupted: bool
+) -> None:
+    import threading
+
+    first_started = threading.Event()
+    release_first = threading.Event()
+    second_failed = threading.Event()
+    finished = threading.Event()
+    calls: list[str] = []
+    errors: list[BaseException] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        source = command[-1]
+        calls.append(source)
+        if source == "first.lean":
+            first_started.set()
+            assert release_first.wait(timeout=5)
+            return subprocess.CompletedProcess(command, 0, "", "")
+        if source == "second.lean":
+            assert first_started.wait(timeout=5)
+            second_failed.set()
+            if interrupted:
+                raise KeyboardInterrupt()
+            raise subprocess.CalledProcessError(1, command)
+        pytest.fail("a later window must not start after a failure")
+
+    def execute() -> None:
+        try:
+            gate._run_lean_batch(
+                tmp_path,
+                ("first.lean", "second.lean", "third.lean"),
+                (),
+                lambda _source, _result: None,
+            )
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            finished.set()
+
+    monkeypatch.setattr(subprocess, "run", run)
+    thread = threading.Thread(target=execute)
+    thread.start()
+    try:
+        assert second_failed.wait(timeout=5)
+        assert not finished.is_set()
+        assert set(calls) == {"first.lean", "second.lean"}
+    finally:
+        release_first.set()
+        thread.join(timeout=5)
+    assert finished.is_set()
+    expected = KeyboardInterrupt if interrupted else subprocess.CalledProcessError
+    assert len(errors) == 1 and isinstance(errors[0], expected)
+    assert set(calls) == {"first.lean", "second.lean"}
+
+
+def test_partial_sead_period_evidence_is_required_and_routed(tmp_path: Path) -> None:
+    base = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/"
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory."
+    cases = (
+        (
+            module + "test_open_relative_period",
+            "test_partial_calendar_bounds_survive_public_source_population",
+        ),
+        (
+            module + "test_partial_relative_period",
+            "test_only_source_supported_or_consistent_encoded_intervals_survive",
+        ),
+        (
+            module + "test_partial_relative_period",
+            "test_source_free_cache_preserves_legacy_point_and_keeps_encoded_label",
+        ),
+        (
+            module + "test_partial_relative_period",
+            "test_source_free_single_cached_bound_is_not_copied",
+        ),
+        (
+            module + "test_partial_relative_period_retained",
+            "test_retained_partial_periods_keep_site_and_claim_ownership",
+        ),
+        (
+            "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+            "test_partial_sead_period_stays_contextual_in_display_and_time_filter",
+        ),
+    )
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in cases)
+    assert base + "test_partial_relative_period.py" in gate.CONSUMER_ARGS
+    assert base + "test_partial_relative_period_retained.py" in gate.CONSUMER_ARGS
+    assert (
+        base
+        + "test_open_relative_period.py::test_partial_calendar_bounds_survive_public_source_population"
+        in gate.CONSUMER_ARGS
+    )
+    paths = _workflow_paths()
+    source = "data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/"
+    for changed in (
+        base + "test_partial_relative_period.py",
+        base + "test_partial_relative_period_retained.py",
+        base + "test_open_relative_period.py",
+        "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_native_rows.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+        "data/sead/raw/nordic_sites.json",
+        *(
+            source + "tbl_" + name + ".json"
+            for name in (
+                "relative_ages",
+                "relative_dates",
+                "analysis_entities",
+                "physical_samples",
+                "sample_groups",
+            )
+        ),
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{cases[0][0]}" name="{cases[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, cases)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in cases
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, cases)
+
+
+def test_source_case_coverage_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.analysis.lra.source_cases.test_cover_contract"
+    names = (
+        "test_public_source_case_regional_coverage_regression",
+        "test_retained_v1_rehashed_regional_and_coverage_refusals",
+    )
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py"
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/support.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/reading.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/results.py",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/source-cases/manifest.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for missing in names:
+        for skipped in (False, True):
+            body = "".join(
+                f'<testcase classname="{module}" name="{name}">'
+                f"{'<skipped/>' if name == missing and skipped else ''}</testcase>"
+                for name in names
+                if name != missing or skipped
+            )
+            report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+            with pytest.raises(ValueError, match="checker"):
+                gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
+def test_animal_normalization_counts_are_required_and_routed(tmp_path: Path) -> None:
+    prefix = "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization"
+    root = "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization"
+    cases = (
+        (
+            "test_normalized_evidence",
+            "test_normalized_animal_samples_are_final_non_pollen_evidence",
+        ),
+        (
+            "test_species_bundle_contract",
+            "test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+        ),
+    )
+    required = tuple(
+        (f"{prefix}.{file}.AdnaNormalizationUnitTests", name) for file, name in cases
+    )
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(
+        f"{root}/{file}.py::AdnaNormalizationUnitTests::{name}" in gate.CONSUMER_ARGS
+        for file, name in cases
+    )
+    paths = _workflow_paths()
+    for changed in (
+        f"{root}/test_normalized_evidence.py",
+        f"{root}/test_species_bundle_contract.py",
+        f"{root}/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/chronology.py",
+        "data/adna/species/equus_caballus/normalized/sample_records.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0][0]}" name="{required[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in required
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
+def test_complete_animal_chronology_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.chronology.test_elapsed_age_evidence"
+    name = "test_complete_date_tokens_and_censored_claims_preserve_evidence"
+    selected = "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py"
+    required = (module, name)
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_signed_calendar.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/evidence/chronology/resolution.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
+
+
+def test_workflow_routes_retained_english_distance_order() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_distance_order.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
+        "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py"
+        in gate.CONSUMER_ARGS
+    )
+    for name in (
+        "test_retained_receiver_order",
+        "test_rehashed_gap_in_retained_geometry_is_refused",
+    ):
+        assert (
+            "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
+            name,
+        ) in gate.REQUIRED_CONSUMER_TESTS

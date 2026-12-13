@@ -93,7 +93,7 @@ def test_exact_legacy_count_reaches_map_and_review(
     assert review_rows[0]["dataset_count"] == 2
 
 
-def test_absent_dataset_count_preserves_existing_independent_fallbacks(
+def test_absent_dataset_count_is_unavailable_in_review_but_map_retains_fallback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     data = tmp_path / "data"
@@ -104,7 +104,8 @@ def test_absent_dataset_count_preserves_existing_independent_fallbacks(
     assert records[0].record_count == 2
     review_rows = reviews[0]["rows"]
     assert isinstance(review_rows, list)
-    assert review_rows[0]["dataset_count"] == 0
+    assert review_rows[0]["dataset_count"] is None
+    assert reviews[0]["schema_version"] == "neotoma-temporal-review.v6"
 
 
 @pytest.mark.parametrize(
