@@ -1407,3 +1407,35 @@ def test_aadr_column_identity_is_required_and_routed(tmp_path: Path) -> None:
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_forward_annulus_observations_are_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics-lra.tests.unit.workflows.test_forward"
+    test_file = "packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py"
+    names = (
+        "test_forward_validates_thin_annulus_relative_to_physical_area",
+        "test_forward_refuses_shore_offset_rounded_to_boundary",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{test_file}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        test_file,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/forward.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/ring_geometry.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

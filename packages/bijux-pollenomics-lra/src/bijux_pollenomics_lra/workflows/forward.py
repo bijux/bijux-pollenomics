@@ -21,6 +21,7 @@ from bijux_pollenomics_lra.reconstruction.forward import _deposition_components
 from bijux_pollenomics_lra.reconstruction.optimized import calK
 from bijux_pollenomics_lra.reconstruction.ring_geometry import (
     _capture_source_radii,
+    _validate_circular_areas,
     _validate_source_areas,
     _validate_source_radii,
 )
@@ -85,11 +86,7 @@ def _geometry(
         )
     if outer[-1] > 100_000:
         raise ValidationError("The source kernel profile is bounded at 100000 metres")
-    expected_area = np.pi * (outer**2 - inner**2)
-    if np.any(area <= 0) or not np.allclose(area, expected_area, rtol=1e-8, atol=1e-8):
-        raise ValidationError("ring must be circular annulus area in square metres")
-    if np.any(land < 0) or np.any(land > area):
-        raise ValidationError("terrestrial area must lie between zero and ring area")
+    _validate_circular_areas(inner, outer, area, land)
     with np.errstate(under="ignore"):
         fractions = land / area
     if np.any((land > 0) & (fractions == 0)):
