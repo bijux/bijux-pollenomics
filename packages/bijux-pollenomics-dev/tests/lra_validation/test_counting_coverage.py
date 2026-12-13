@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -83,7 +84,7 @@ def retained_counting_review(tmp_path: Path) -> tuple[Path, Path]:
     return products / "protocol.json", products
 
 
-def _review(tmp_path: Path, inputs: tuple[Path, Path]) -> dict:
+def _review(tmp_path: Path, inputs: tuple[Path, Path]) -> dict[str, Any]:
     protocol, products = inputs
     return verify_counting_coverage(
         repository=tmp_path,
@@ -98,7 +99,7 @@ def _read_rows(products: Path) -> tuple[list[str], list[dict[str, str]]]:
         reader = csv.DictReader(stream)
         rows = list(reader)
         assert reader.fieldnames is not None
-        return reader.fieldnames, rows
+        return list(reader.fieldnames), rows
 
 
 def _write_rows(products: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
