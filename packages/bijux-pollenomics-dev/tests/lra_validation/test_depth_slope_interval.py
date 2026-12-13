@@ -24,8 +24,7 @@ REPORT_SHA = "9d399326f4c9a476df31a062a7f97aeb9f97570dbbf0477449e29d840c75cb45"
 ROOT = Path(__file__).resolve().parents[4]
 
 
-def _checker() -> Path:
-    selected = os.environ.get("BIJUX_LRA_RATIONAL_BOUNDS_CHECKER")
+def _checker(selected: str | None) -> Path:
     if selected is None:
         pytest.skip("Compiled rational-bound checker was not selected")
     return Path(selected)
@@ -40,7 +39,7 @@ def test_retained_rational_slope_intervals() -> None:
     )
     raw = path.read_bytes()
     assert sha256(raw).hexdigest() == REPORT_SHA
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_RATIONAL_BOUNDS_CHECKER"))
     first, excluded = retained_alternative(raw, REPORT_SHA, "neotoma:site:12")
     second, _ = retained_alternative(raw, REPORT_SHA, "neotoma:site:3009")
     assert len(first) == 131 and len(excluded) == 4 and len(second) == 28
@@ -64,7 +63,7 @@ def test_retained_rational_slope_intervals() -> None:
 def test_negative_slope_only_ties_and_wrong_certificate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_RATIONAL_BOUNDS_CHECKER"))
     negative_only = (
         Band("a", "a", Fraction(0), 5, 6),
         Band("b", "b", Fraction(1), 0, 1),
