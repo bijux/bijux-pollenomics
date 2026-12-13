@@ -142,6 +142,13 @@ def test_tied_depth_and_changed_source_are_refused(source: bytes) -> None:
         retained_alternative(source + b" ", REPORT_SHA, "neotoma:site:12")
 
 
+def test_claim_identity_and_exact_depth_are_required() -> None:
+    with pytest.raises(ValueError, match="distinct sample and claim"):
+        gap_certificate((_band(0, 0, 1), Band("other", "claim:0", Fraction(1), 1, 2)))
+    with pytest.raises(ValueError, match="exact rational depths"):
+        gap_certificate((_band(0, 0, 1), Band("other", "claim:1", 1.5, 1, 2)))  # type: ignore[arg-type]
+
+
 def test_retained_panel_matches_current_pinned_native_rows(source: bytes) -> None:
     root = Path(
         os.environ.get(

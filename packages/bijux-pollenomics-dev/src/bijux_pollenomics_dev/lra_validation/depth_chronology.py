@@ -23,6 +23,8 @@ class Band:
 
 @dataclass(frozen=True)
 class GapCertificate:
+    """Schedule and violated pair, indexed by increasing depth."""
+
     gap: int
     schedule: tuple[int, ...]
     next_gap_violation: tuple[int, int]
@@ -30,6 +32,8 @@ class GapCertificate:
 
 @dataclass(frozen=True)
 class SlopeCertificate:
+    """Exact slope bounds and witnesses indexed by increasing depth."""
+
     lower: Fraction
     upper: Fraction
     lower_pair: tuple[int, int] | None
@@ -40,15 +44,34 @@ class SlopeCertificate:
 
 @dataclass(frozen=True)
 class OrderCertificate:
+    """Depth-ordered chain indices and a finite interval hitting set."""
+
     chain: tuple[int, ...]
     hitting_ticks: tuple[int, ...]
     optimality_proved: bool
 
 
 def _ordered(bands: tuple[Band, ...]) -> tuple[Band, ...]:
+    if any(
+        not isinstance(item.sample_id, str)
+        or not item.sample_id
+        or item.sample_id.strip() != item.sample_id
+        or not isinstance(item.claim_id, str)
+        or not item.claim_id
+        or item.claim_id.strip() != item.claim_id
+        or not isinstance(item.depth, Fraction)
+        for item in bands
+    ):
+        raise ValueError("source identities and exact rational depths are required")
     ordered = tuple(sorted(bands, key=lambda item: item.depth))
-    if len(ordered) < 2 or len({item.sample_id for item in ordered}) != len(ordered):
-        raise ValueError("at least two distinct sample identities are required")
+    if (
+        len(ordered) < 2
+        or len({item.sample_id for item in ordered}) != len(ordered)
+        or len({item.claim_id for item in ordered}) != len(ordered)
+    ):
+        raise ValueError(
+            "at least two distinct sample and claim identities are required"
+        )
     if len({item.depth for item in ordered}) != len(ordered):
         raise ValueError("tied sample depths require source reconciliation")
     if any(
