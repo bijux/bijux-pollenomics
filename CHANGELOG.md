@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1475](https://github.com/bijux/bijux-pollenomics/pull/1475) — native point-age bin membership
+
+- Compare native decimal ages to represented bin boundaries before narrowing for [#1380](https://github.com/bijux/bijux-pollenomics/issues/1380).
+
 ### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
 
 - Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).
