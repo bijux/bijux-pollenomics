@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1472](https://github.com/bijux/bijux-pollenomics/pull/1472) — Neotoma temporal review accounting
+
+- Reconcile site populations and distinguish unavailable counts from zero for [#1217](https://github.com/bijux/bijux-pollenomics/issues/1217).
+
+
 ### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
 
 - Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).
