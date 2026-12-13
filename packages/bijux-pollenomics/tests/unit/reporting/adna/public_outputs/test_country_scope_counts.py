@@ -156,3 +156,24 @@ def test_unmatched_sample_and_duplicate_species_scopes_are_refused() -> None:
         ]
     )
     assert len(cast(list[object], result["rows"])) == 2
+
+
+def test_missing_evidence_is_not_counted_and_invalid_identity_is_refused() -> None:
+    species = {
+        "country": "Sweden",
+        "species_latin_name": "Bos taurus",
+        "animal_scope": "domestic",
+    }
+    sample = species | {"sample_lineage_path": None, "site_evidence_path": None}
+    result = _build_country_species_coverage(
+        [{"country": "Sweden", "species_rows": [species], "sample_rows": [sample]}]
+    )
+    row = cast(list[dict[str, object]], result["rows"])[0]
+    assert row["sample_lineage_backed_sample_count"] == 0
+    assert row["site_evidence_backed_sample_count"] == 0
+    for field in ("country", "species_latin_name", "animal_scope"):
+        bad = species | {field: None}
+        with pytest.raises(ValueError, match="identity is missing"):
+            _build_country_species_coverage(
+                [{"country": "Sweden", "species_rows": [bad], "sample_rows": []}]
+            )

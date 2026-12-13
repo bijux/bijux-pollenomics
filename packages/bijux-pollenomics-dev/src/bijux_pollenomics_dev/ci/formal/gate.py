@@ -1853,6 +1853,10 @@ REQUIRED_CONSUMER_TESTS = (
         "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_country_scope_counts",
         "test_country_payload_supplies_missing_row_country",
     ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_country_scope_counts",
+        "test_missing_evidence_is_not_counted_and_invalid_identity_is_refused",
+    ),
 )
 
 

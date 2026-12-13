@@ -46,14 +46,9 @@ def _build_country_species_coverage(
         for row in species_rows:
             if not isinstance(row, dict):
                 raise ValueError("Country coverage species row must be an object")
-            key = (
-                str(row.get("country", payload.get("country", ""))),
-                str(row.get("species_latin_name", "")),
-                str(row.get("animal_scope", "")),
-            )
+            key = _scope_key(row, payload.get("country"))
             if (
-                not all(key)
-                or key[0] != str(payload.get("country", ""))
+                key[0] != payload.get("country")
                 or key in known_keys
                 or key in published_keys
             ):
@@ -78,30 +73,25 @@ def _build_country_species_coverage(
         for sample_row in sample_rows:
             if not isinstance(sample_row, dict):
                 raise ValueError("Country coverage sample row must be an object")
-            species_name = str(sample_row.get("species_latin_name", ""))
-            scope_key = (
-                str(sample_row.get("country", payload.get("country", ""))),
-                species_name,
-                str(sample_row.get("animal_scope", "")),
-            )
+            scope_key = _scope_key(sample_row, payload.get("country"))
             if scope_key not in known_keys:
                 raise ValueError(
                     "Country coverage sample has no matching species scope"
                 )
             sample_counts[scope_key] = sample_counts.get(scope_key, 0) + 1
-            if str(sample_row.get("sample_lineage_path", "")).strip():
+            if _has_evidence_path(sample_row.get("sample_lineage_path")):
                 sample_lineage_counts[scope_key] = (
                     sample_lineage_counts.get(scope_key, 0) + 1
                 )
-            if str(sample_row.get("site_evidence_path", "")).strip():
+            if _has_evidence_path(sample_row.get("site_evidence_path")):
                 site_evidence_counts[scope_key] = (
                     site_evidence_counts.get(scope_key, 0) + 1
                 )
-            if str(sample_row.get("chronology_provenance_path", "")).strip():
+            if _has_evidence_path(sample_row.get("chronology_provenance_path")):
                 chronology_provenance_counts[scope_key] = (
                     chronology_provenance_counts.get(scope_key, 0) + 1
                 )
-            if str(sample_row.get("coordinate_provenance_path", "")).strip():
+            if _has_evidence_path(sample_row.get("coordinate_provenance_path")):
                 coordinate_provenance_counts[scope_key] = (
                     coordinate_provenance_counts.get(scope_key, 0) + 1
                 )
@@ -129,12 +119,7 @@ def _build_country_species_coverage(
         for row in cast(list[object], species_rows):
             if not isinstance(row, dict):
                 continue
-            species_name = str(row.get("species_latin_name", ""))
-            scope_key = (
-                str(row.get("country", payload.get("country", ""))),
-                species_name,
-                str(row.get("animal_scope", "")),
-            )
+            scope_key = _scope_key(row, payload.get("country"))
             rows.append(
                 {
                     **row,
@@ -176,3 +161,22 @@ def _build_country_species_coverage(
         "schema_version": "animal-country-species-coverage.v2",
         "rows": rows,
     }
+
+
+def _scope_key(row: dict[str, object], country: object) -> tuple[str, str, str]:
+    values = (
+        row.get("country", country),
+        row.get("species_latin_name"),
+        row.get("animal_scope"),
+    )
+    if any(not isinstance(value, str) or not value.strip() for value in values):
+        raise ValueError("Country coverage species identity is missing or duplicated")
+    return cast(tuple[str, str, str], values)
+
+
+def _has_evidence_path(value: object) -> bool:
+    if value is None:
+        return False
+    if not isinstance(value, str):
+        raise ValueError("Country coverage evidence path must be text")
+    return bool(value.strip())

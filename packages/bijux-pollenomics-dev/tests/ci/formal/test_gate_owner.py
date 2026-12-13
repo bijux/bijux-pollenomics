@@ -2597,6 +2597,7 @@ def test_animal_scope_and_chronology_consumers_are_required_and_routed() -> None
         "test_one_scope_keeps_its_sample_total",
         "test_unmatched_sample_and_duplicate_species_scopes_are_refused",
         "test_country_payload_supplies_missing_row_country",
+        "test_missing_evidence_is_not_counted_and_invalid_identity_is_refused",
         "test_public_comparisons_require_endpoints_and_include_contact[mean-only]",
         "test_public_comparisons_require_endpoints_and_include_contact[partial]",
         "test_public_comparisons_require_endpoints_and_include_contact[explicit-point]",
