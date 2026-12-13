@@ -362,3 +362,34 @@ def test_invalid_chronology_identity_keeps_charcoal_untimed(damage: str) -> None
     assert feature["time_start_bp"] is feature["time_end_bp"] is None
     assert feature["chronology_claim_id"] is None
     assert feature["chronology_selection_posture"].startswith("refused_")
+
+
+@pytest.mark.parametrize(
+    ("payload", "selected"),
+    [
+        ({"chronologyid": 7001}, True),
+        ({"chronologyid": "7001"}, True),
+        ({"chronologyid": 7002}, False),
+        ({"chronologyid": True}, False),
+        ({"chronologyid": None}, False),
+        ({}, False),
+        ([], False),
+    ],
+)
+def test_charcoal_selected_model_must_match_retained_native_reference(
+    payload: object, selected: bool
+) -> None:
+    loaded = source()
+    claim = loaded["age_claims"][0][0]
+    claim["source_payload"] = payload
+    original = deepcopy(loaded)
+    feature = project(loaded).point_layers[0]["features"][0]
+    assert loaded == original
+    assert feature["source_age_claim_ids"] == ["claim-alternative", "claim-default"]
+    if selected:
+        assert feature["chronology_claim_id"] == "claim-default"
+        assert (feature["time_start_bp"], feature["time_end_bp"]) == (100, 120)
+    else:
+        assert feature["chronology_claim_id"] is None
+        assert feature["time_start_bp"] is feature["time_end_bp"] is None
+        assert feature["chronology_selection_posture"].startswith("refused_")

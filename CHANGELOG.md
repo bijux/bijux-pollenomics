@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1480](https://github.com/bijux/bijux-pollenomics/pull/1480) — chronology playback identity
+
+- Bind taxon selectors, source layers, atlas receipts, and density bins to their source features for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+- Check charcoal age-model references and refuse contradictory browser date support for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+
+### [#1479](https://github.com/bijux/bijux-pollenomics/pull/1479) — Neotoma first-observed source inventory
+
+- Preserve missing and ambiguous source identities and invalid counts as refusals while advancing [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369).
+
 ### [#1472](https://github.com/bijux/bijux-pollenomics/pull/1472) — Neotoma temporal review accounting
 
 - Reconcile site populations and distinguish unavailable counts from zero for [#1217](https://github.com/bijux/bijux-pollenomics/issues/1217).
