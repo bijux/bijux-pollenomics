@@ -63,6 +63,28 @@ def _node(value: object) -> bool:
     )
 
 
+def resolve_registry_node(nodes: tuple[str, ...], module: str, name: str) -> str:
+    """Resolve a JUnit owner to exactly one collected pytest node."""
+    matches = []
+    for node in nodes:
+        path, marker, suffix = node.partition(".py::")
+        if not marker:
+            continue
+        junit_module = path.replace("/", ".")
+        if module == junit_module:
+            expected_suffix = name
+        elif module.startswith(junit_module + "."):
+            owner = module[len(junit_module) + 1 :].replace(".", "::")
+            expected_suffix = f"{owner}::{name}"
+        else:
+            continue
+        if suffix == expected_suffix:
+            matches.append(node)
+    if len(matches) != 1:
+        raise ValueError("Registry test must resolve to one collected node")
+    return matches[0]
+
+
 def parse_collection(raw: bytes) -> tuple[str, ...]:
     """Validate the complete collection document emitted by the pytest collector."""
     if type(raw) is not bytes or len(raw) > 16 * 1024 * 1024:

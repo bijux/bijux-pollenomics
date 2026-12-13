@@ -18,6 +18,7 @@ from bijux_pollenomics_dev.ci.formal.consumer_shards import (
     encode_plan,
     parse_collection,
     parse_plan,
+    resolve_registry_node,
     validate_results,
 )
 
@@ -26,6 +27,24 @@ RECEIPT = "b" * 64
 NODES = ("one.py::test_first", "two.py::test_second[p]", "one.py::test_third")
 REQUIRED = (NODES[0], NODES[1])
 CHECKERS = ((NODES[0], "/verified/checker-a"), (NODES[1], "/verified/checker-b"))
+
+
+def test_registry_resolution_uses_collected_function_and_class_nodes() -> None:
+    nodes = (
+        "packages/bijux-pollenomics/tests/unit/adna/test_records.py::test_plain",
+        "packages/bijux-pollenomics/tests/unit/adna/test_records.py::AdnaTests::test_owned",
+        "packages/bijux-pollenomics/tests/unit/adna/test_records.py::test_parameter[x]",
+        "packages/bijux-pollenomics/tests/unit/adna/test_records.py::test_parameter[x::y]",
+    )
+    module = "packages.bijux-pollenomics.tests.unit.adna.test_records"
+    assert resolve_registry_node(nodes, module, "test_plain") == nodes[0]
+    assert resolve_registry_node(nodes, module + ".AdnaTests", "test_owned") == nodes[1]
+    assert resolve_registry_node(nodes, module, "test_parameter[x]") == nodes[2]
+    assert resolve_registry_node(nodes, module, "test_parameter[x::y]") == nodes[3]
+    with pytest.raises(ValueError, match="one collected node"):
+        resolve_registry_node(nodes, module, "test_parameter")
+    with pytest.raises(ValueError, match="one collected node"):
+        resolve_registry_node((nodes[0], nodes[0]), module, "test_plain")
 
 
 def plan(**overrides: Any) -> ConsumerPlan:

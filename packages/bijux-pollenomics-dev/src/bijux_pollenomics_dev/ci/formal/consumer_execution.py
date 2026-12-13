@@ -23,6 +23,7 @@ from .consumer_shards import (
     build_plan,
     encode_plan,
     parse_collection,
+    resolve_registry_node,
     result_from_observation,
     validate_results,
 )
@@ -31,10 +32,6 @@ from .consumer_shards import (
 class _WaitStatus(Protocol):
     si_code: int
     si_status: int
-
-
-def _nodeid(module: str, name: str) -> str:
-    return f"{module.replace('.', '/')}.py::{name}"
 
 
 def _checkout_head() -> str:
@@ -217,10 +214,11 @@ def _execute_workers(
         _wait([collector], timeout_seconds=300)
     nodes = parse_collection(collection.read_bytes())
     required = tuple(
-        _nodeid(module, name) for module, name in gate.REQUIRED_CONSUMER_TESTS
+        resolve_registry_node(nodes, module, name)
+        for module, name in gate.REQUIRED_CONSUMER_TESTS
     )
     checkers = tuple(
-        (_nodeid(module, name), env[checker.env])
+        (resolve_registry_node(nodes, module, name), env[checker.env])
         for checker in gate.CHECKERS
         for module, name in checker.tests
     )

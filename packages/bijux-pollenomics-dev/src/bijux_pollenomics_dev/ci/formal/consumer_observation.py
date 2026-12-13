@@ -15,7 +15,7 @@ import pytest
 
 from . import gate
 from .checker_observation import CheckerLaunchObserver
-from .consumer_shards import ConsumerPlan, parse_plan
+from .consumer_shards import ConsumerPlan, parse_plan, resolve_registry_node
 
 
 class _Observed(CheckerLaunchObserver):
@@ -79,10 +79,6 @@ class _ShardOutput:
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
-def _nodeid(module: str, name: str) -> str:
-    return f"{module.replace('.', '/')}.py::{name}"
-
-
 def pytest_configure(config: pytest.Config) -> None:
     """Bind a shard to the current gate checker registry and exact node set."""
     if hasattr(config, "workerinput") or getattr(config.option, "numprocesses", None):
@@ -118,12 +114,20 @@ def pytest_configure(config: pytest.Config) -> None:
         executable = os.environ.get(checker.env, "")
         if not os.path.isabs(executable):
             raise pytest.UsageError(f"Missing absolute checker path: {checker.env}")
-        registry.extend(
-            (_nodeid(module, name), executable) for module, name in checker.tests
+        try:
+            registry.extend(
+                (resolve_registry_node(plan.nodes, module, name), executable)
+                for module, name in checker.tests
+            )
+        except ValueError as error:
+            raise pytest.UsageError("Checker test is absent or ambiguous") from error
+    try:
+        required = tuple(
+            resolve_registry_node(plan.nodes, module, name)
+            for module, name in gate.REQUIRED_CONSUMER_TESTS
         )
-    required = tuple(
-        _nodeid(module, name) for module, name in gate.REQUIRED_CONSUMER_TESTS
-    )
+    except ValueError as error:
+        raise pytest.UsageError("Required test is absent or ambiguous") from error
     if tuple(registry) != plan.checkers or required != plan.required:
         raise pytest.UsageError("Consumer shard plan differs from the gate registry")
     expected = dict(pair for pair in registry if pair[0] in plan.assignments[shard])

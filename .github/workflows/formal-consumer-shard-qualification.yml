@@ -42,6 +42,7 @@ jobs:
           uname -a
           artifacts/shard-qualification-python/bin/python --version
           artifacts/shard-qualification-python/bin/python -m pytest -c configs/pytest.ini -q \
+            --rootdir="$GITHUB_WORKSPACE" \
             -o cache_dir=artifacts/shard-qualification-cache \
             --basetemp=artifacts/shard-qualification-tests \
             --junitxml=artifacts/shard-qualification.xml \
