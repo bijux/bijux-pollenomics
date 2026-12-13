@@ -11,7 +11,7 @@ from bijux_pollenomics.analysis.fieldwork.land_use.vegetation import (
 
 
 def test_source_and_operational_groups_are_not_conflated() -> None:
-    values = {key: 1.0 for key in TREE_ASSIGNED_TAXA}
+    values = dict.fromkeys(TREE_ASSIGNED_TAXA, 1.0)
     values.update({"ET": 30.0, "ST": 25.0, "Corylus.avellana": 20.0})
     assert len(CONIFER_TAXA) == 3
     assert len(BROADLEAVED_TREE_TAXA) == 11
@@ -19,7 +19,7 @@ def test_source_and_operational_groups_are_not_conflated() -> None:
 
 
 def test_available_precision_is_not_rounded_to_display() -> None:
-    values = {key: 0.0 for key in TREE_ASSIGNED_TAXA}
+    values = dict.fromkeys(TREE_ASSIGNED_TAXA, 0.0)
     values.update({"ET": 1.0, "ST": 0.0, "Pinus": 1.0000004})
     source, assigned = vegetation_proxy_values(values, available=True)
     assert source == 1.0
@@ -33,7 +33,7 @@ def test_unavailable_values_do_not_become_zero() -> None:
 
 @pytest.mark.parametrize("missing", [None, False, float("nan"), -1.0])
 def test_available_proxy_refuses_missing_or_invalid_taxa(missing: object) -> None:
-    values: dict[str, object] = {key: 1.0 for key in TREE_ASSIGNED_TAXA}
+    values: dict[str, object] = dict.fromkeys(TREE_ASSIGNED_TAXA, 1.0)
     values.update({"ET": 1.0, "ST": 2.0, "Betula": missing})
     with pytest.raises(ValueError, match="LandClim Betula"):
         vegetation_proxy_values(values, available=True)

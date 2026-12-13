@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-from types import SimpleNamespace
 import csv
 import json
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
