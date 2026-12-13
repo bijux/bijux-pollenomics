@@ -1,6 +1,8 @@
 """Experiment-owned observations cannot be overridden by template draws."""
 
+import hashlib
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,7 @@ from bijux_pollenomics.analysis.lra_validation.experiments import (
     prepare_fitted_spatial_predictions,
     prepare_local_pollen_predictions,
     prepare_spatial_block_local_pollen_predictions,
+    read_local_pollen_predictions,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     FittedSpatialExperimentSpec,
@@ -85,3 +88,28 @@ def test_real_local_assimilation_uses_observed_source(
     row = next(item for item in predictions if item["record_id"] == "p01")
     assert row["observed_pollen_count"] == {"Alnus": 600, "Betula": 400}
     assert row["observed_local_pollen_source"]["record_id"] == "p01"
+    assert math.isfinite(row["vegetation_fraction"]["Alnus"])
+    assert row["vegetation_fraction"]["Alnus"] == pytest.approx(0.5277385079660464)
+    read_local_pollen_predictions(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+
+    # Rebuild the byte inventory so the reader must inspect the template itself.
+    metadata_path = product.directory / "experiment.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["request_template"]["configuration"]["local_pollen_draws"] = [
+        [100, 900],
+        [100, 900],
+    ]
+    metadata_path.write_text(json.dumps(metadata))
+    manifest_path = product.directory / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["files"]["experiment.json"] = hashlib.sha256(
+        metadata_path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    changed_sha = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    with pytest.raises(ValidationRefusal, match="local_pollen_draws"):
+        read_local_pollen_predictions(
+            product.directory, expected_manifest_sha256=changed_sha
+        )
