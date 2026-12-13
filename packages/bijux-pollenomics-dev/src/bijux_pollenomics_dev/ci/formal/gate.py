@@ -553,6 +553,8 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_actual_bokesjon_certificate_with_audited_checker",
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
@@ -859,6 +861,10 @@ CHECKERS = (
         "BIJUX_LRA_AGE_CHECKER",
         (
             (
+                "packages.bijux-pollenomics-dev.tests.ci.formal.test_bokesjon_certificate",
+                "test_actual_bokesjon_certificate_with_audited_checker",
+            ),
+            (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_age_membership",
                 "test_bokesjon_native_point_membership_shadow",
             ),
@@ -1163,6 +1169,10 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
         "test_native_source_inventory_matches_readiness",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.ci.formal.test_bokesjon_certificate",
+        "test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes",
     ),
     *REQUIRED_CHECKER_TESTS,
     (

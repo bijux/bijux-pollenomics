@@ -279,6 +279,22 @@ nonzero tolerance is a test threshold, not a certified error enclosure.
 
 ## Bokesjon source-bound reader check
 
+The optional `bijux_pollenomics_dev.ci.formal.bokesjon_certificate` command
+issues a separate point-age dependency receipt only after a same-worktree
+formal build and audit receipt validate and the actual BÖKE reader accepts
+the checker. It records the retained native bytes, protocol, BÖKE Python
+sources, declared build configuration, checker binary and transitive owned
+Lean imports as identified by Lean's dependency output. Verification compares
+those inputs with a caller-retained receipt digest; an unrelated file outside
+that scope does not itself invalidate it. Capture is sequential, not atomic.
+Python and Lean libraries and toolchains, operating-system and dynamic-library
+behavior, source provenance and decoding remain trusted. Other Python modules,
+third-party packages, environment variables and unlisted filesystem or network
+dependencies are not captured. The receipt does not
+prove source authenticity, parsing or compiler correctness, or ecological
+validity. A full formal gate and its selected consumer must pass to qualify a
+new receipt; copying a receipt or hash alone is not such a qualification.
+
 The proof job also generates the existing Bokesjon pooled Betula/Ulmus product,
 forms a sidecar witness from its source-bound counts, ordered PPE and deposited
 binary64 factors, and asks the existing product reader to reopen the product and
