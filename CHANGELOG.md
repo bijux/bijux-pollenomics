@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1467](https://github.com/bijux/bijux-pollenomics/pull/1467) — recorded dispersal distance ordering
+
+- Check 6,525 finite recorded-decimal coefficient comparisons as partial evidence for [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034).
+
 ### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
 
 - Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
