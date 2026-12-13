@@ -14,8 +14,8 @@ from zipfile import ZipFile
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion import hyde_scenario_support as support
 from bijux_pollenomics_dev.source_completion import hyde_country_cropland as country
+from bijux_pollenomics_dev.source_completion import hyde_scenario_support as support
 
 
 def test_decimal_encoding_preserves_equalities_and_order() -> None:

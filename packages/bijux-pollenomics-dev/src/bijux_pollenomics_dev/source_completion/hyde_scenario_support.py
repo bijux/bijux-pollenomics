@@ -166,39 +166,36 @@ def analyze(
         with (
             ZipFile(BytesIO(sources[0])) as lower,
             ZipFile(BytesIO(sources[1])) as base,
-            ZipFile(BytesIO(sources[2])) as upper,
+            ZipFile(BytesIO(sources[2])) as upper,lower.open(member) as ls,
+            base.open(member) as bs,
+            upper.open(member) as us,
         ):
-            with (
-                lower.open(member) as ls,
-                base.open(member) as bs,
-                upper.open(member) as us,
-            ):
-                streams = (ls, bs, us)
-                for stream in streams:
-                    _header(stream)
-                counts = {country: Counter[str]() for country in COUNTRIES}
-                points: dict[str, list[dict[str, int]]] = {
-                    country: [] for country in COUNTRIES
-                }
-                for selected in positions:
-                    lines = tuple(stream.readline().split() for stream in streams)
-                    if any(len(line) != 4320 for line in lines):
-                        raise ValueError("HYDE scenario grid row width differs")
-                    for country, indices in selected.items():
-                        for index in indices:
-                            values = _exact_values(
-                                (lines[0][index], lines[1][index], lines[2][index])
-                            )
-                            lower_value, base_value, upper_value = values
-                            counts[country]["count"] += 1
-                            for scenario, value in zip(SCENARIOS, values, strict=True):
-                                counts[country][scenario] += int(value == 0)
-                            counts[country]["violations"] += int(
-                                lower_value > base_value or base_value > upper_value
-                            )
-                            points[country].append(_encode(values))
-                if any(stream.read() for stream in streams):
-                    raise ValueError("HYDE scenario grid has trailing rows")
+            streams = (ls, bs, us)
+            for stream in streams:
+                _header(stream)
+            counts = {country: Counter[str]() for country in COUNTRIES}
+            points: dict[str, list[dict[str, int]]] = {
+                country: [] for country in COUNTRIES
+            }
+            for selected in positions:
+                lines = tuple(stream.readline().split() for stream in streams)
+                if any(len(line) != 4320 for line in lines):
+                    raise ValueError("HYDE scenario grid row width differs")
+                for country, indices in selected.items():
+                    for index in indices:
+                        values = _exact_values(
+                            (lines[0][index], lines[1][index], lines[2][index])
+                        )
+                        lower_value, base_value, upper_value = values
+                        counts[country]["count"] += 1
+                        for scenario, value in zip(SCENARIOS, values, strict=True):
+                            counts[country][scenario] += int(value == 0)
+                        counts[country]["violations"] += int(
+                            lower_value > base_value or base_value > upper_value
+                        )
+                        points[country].append(_encode(values))
+            if any(stream.read() for stream in streams):
+                raise ValueError("HYDE scenario grid has trailing rows")
         for country in COUNTRIES:
             found = counts[country]
             if found["count"] != cell_counts[country]:

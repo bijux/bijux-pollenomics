@@ -6,6 +6,7 @@ scenario probabilities, interpolation or provider-independence are implied.
 """
 
 from __future__ import annotations
+
 import argparse
 import csv
 from decimal import Decimal, InvalidOperation
@@ -74,7 +75,7 @@ def _rows(source: bytes) -> dict[tuple[str, int, str], Decimal]:
 
 def _statistics(table: list[list[Decimal]], path: tuple[int, ...]) -> tuple[int, int]:
     return (
-        sum(a != b for a, b in zip(path, path[1:])),
+        sum(a != b for a, b in zip(path, path[1:], strict=False)),
         sum(table[i - 1][path[i - 1]] > table[i][path[i]] for i in range(1, len(path))),
     )
 
