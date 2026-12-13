@@ -1516,3 +1516,42 @@ def test_spatial_separation_observations_are_required_and_routed(
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.test_location_conflicts",
+        "test_public_release_refuses_conflicting_locations_before_country_filter",
+    )
+    selected = "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/test_location_conflicts.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/loading.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/coordinates.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/map_snapshot.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/runtime.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/models/samples.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/release.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/text.py",
+        "packages/bijux-pollenomics/tests/support/aadr.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))

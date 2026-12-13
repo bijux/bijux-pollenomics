@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
+
+- Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
+
 ### [#1461](https://github.com/bijux/bijux-pollenomics/pull/1461) — spatial separation rounding
 
 - Make represented holdout separation symmetric and conservatively rounded for [#1244](https://github.com/bijux/bijux-pollenomics/issues/1244).

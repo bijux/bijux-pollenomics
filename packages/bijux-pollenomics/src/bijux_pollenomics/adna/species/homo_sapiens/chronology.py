@@ -10,6 +10,7 @@ from bijux_pollenomics.adna.domain.models import (
 )
 from bijux_pollenomics.core.bp_time import build_bp_interval_label, midpoint_bp_year
 
+from .coordinates import source_location
 from .text import clean_text
 
 
@@ -17,6 +18,8 @@ def merge_duplicate_samples(
     existing: AdnaSampleRecord, sample: AdnaSampleRecord
 ) -> AdnaSampleRecord:
     """Merge duplicate Homo sapiens AADR rows across datasets."""
+    if source_location(existing) != source_location(sample):
+        raise ValueError("AADR sample has conflicting coordinates")
     if (
         existing.chronology.refusal_reason_code
         and sample.chronology.refusal_reason_code
