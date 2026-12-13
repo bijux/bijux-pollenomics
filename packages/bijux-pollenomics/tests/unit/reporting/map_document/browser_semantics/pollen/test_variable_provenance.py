@@ -188,6 +188,7 @@ def test_literal_names_do_not_create_measurement_context_ambiguity(
     _, tabs, _, _ = projected(tmp_path, "name")
     tabs = decoded(tabs)
     signal = feature(tabs, taxon=1947)
+    signal["observation_denominator"] = 2
     result = observe_signal(tabs, signal)["data"]
     assert result["status"] == "matched"
     assert len(result["groupKeys"]) == 2
