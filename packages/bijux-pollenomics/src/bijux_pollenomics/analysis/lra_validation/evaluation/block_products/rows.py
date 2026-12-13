@@ -143,7 +143,9 @@ def _authenticate_scope_lineage(
         admitted_external_ids=tuple(catalogue),
     )
     if set(closure) != set(product_graph) or any(
-        scope_graph.get(key) != product_graph[key] for key in closure
+        len(product_graph[key]) != len(set(product_graph[key]))
+        or set(scope_graph.get(key, ())) != set(product_graph[key])
+        for key in closure
     ):
         refuse("Block parent lineage differs from the frozen scope")
     return inputs
