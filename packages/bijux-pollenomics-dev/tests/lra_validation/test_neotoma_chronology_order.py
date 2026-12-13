@@ -120,7 +120,18 @@ def test_native_comparable_sequence_order(
 
 
 @pytest.mark.parametrize(
-    "damage", ["none", "percentage", "fractional_percentage", "denominator", "foreign"]
+    "damage",
+    [
+        "none",
+        "percentage",
+        "fractional_percentage",
+        "fractional_count",
+        "denominator",
+        "foreign",
+        "deleted",
+        "duplicate_first",
+        "duplicate_last",
+    ],
 )
 def test_inventory_counts_only_native_owned_observations(damage: str) -> None:
     variable: JsonObject = {
@@ -159,6 +170,16 @@ def test_inventory_counts_only_native_owned_observations(damage: str) -> None:
         observations[0]["source_denominator"] = 100
     elif damage == "foreign":
         observations[0]["sample_id"] = "foreign"
+    elif damage == "deleted":
+        observations.pop(0)
+    elif damage == "fractional_count":
+        observations[0]["source_value"] = 0.5
+    elif damage.startswith("duplicate_"):
+        duplicate = deepcopy(observations[0])
+        duplicate["source_value"] = 9
+        observations.insert(
+            0 if damage == "duplicate_first" else len(observations), duplicate
+        )
     original = deepcopy(observations)
     claims = {
         "older": [_claim("old", (100, 110), "comparable")],
@@ -175,10 +196,14 @@ def test_inventory_counts_only_native_owned_observations(damage: str) -> None:
     )
     assert observations == original
     assert result["governed_sample_inputs_count"] == (2 if damage == "none" else 1)
-    assert result["complete_sample_observation_coverage"] is (damage != "foreign")
-    assert result["reported_observation_count"] == (1 if damage == "foreign" else 2)
+    assert result["complete_sample_observation_coverage"] is (
+        damage not in {"foreign", "deleted", "duplicate_first", "duplicate_last"}
+    )
+    assert result["reported_observation_count"] == (
+        1 if damage in {"foreign", "deleted"} else 2
+    )
     assert result.get("missing_sample_ids", []) == (
-        ["older"] if damage == "foreign" else []
+        ["older"] if damage in {"foreign", "deleted"} else []
     )
     assert result.get("unmatched_observation_sample_ids", []) == (
         ["foreign"] if damage == "foreign" else []
@@ -191,4 +216,15 @@ def test_inventory_counts_only_native_owned_observations(damage: str) -> None:
                 cast(list[JsonObject], result["sample_inventory"])[0]["observation"],
             )["source_unit"]
             == "percent"
+        )
+    if damage.startswith("duplicate_"):
+        inventory = cast(list[JsonObject], result["sample_inventory"])
+        assert inventory[0]["observation"] is None
+        assert len(cast(list[JsonObject], inventory[0]["ambiguous_observations"])) == 2
+        assert "duplicate_feature_sample_observation" in cast(
+            list[str], result["blocker_codes"]
+        )
+    if damage == "fractional_count":
+        assert "native_positive_value_invalid" in cast(
+            list[str], result["blocker_codes"]
         )
