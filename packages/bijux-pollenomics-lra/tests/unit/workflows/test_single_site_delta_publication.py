@@ -1,6 +1,7 @@
 """Conditional single-site uncertainty in the labelled publication workflow."""
 
 from dataclasses import replace
+from decimal import Decimal, localcontext
 import json
 from pathlib import Path
 from typing import cast
@@ -17,6 +18,7 @@ from bijux_pollenomics_lra.api import (
 )
 from bijux_pollenomics_lra.models.publication import SINGLE_SITE_DELTA_PROFILE
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
+from bijux_pollenomics_lra.dispersal.publication import publication_deposition
 
 
 def _single(inputs: MultisiteRevealsInput) -> MultisiteRevealsInput:
@@ -41,6 +43,75 @@ def _run(
         PublicationRevealsConfig("synthetic-bp-v1", profile=profile),
         bootstrap_indices={},
     )
+
+
+def test_narrow_peatland_uses_resolved_survival_difference(
+    publication_inputs: MultisiteRevealsInput,
+) -> None:
+    radius = 20.0
+    extent = radius
+    for _ in range(10):
+        extent = float(np.nextafter(extent, np.inf))
+    inputs = replace(
+        _single(publication_inputs),
+        counts=np.array([[[55, 45, 0]]]),
+        basin_radius_m=np.array([[radius]]),
+        basin_type=np.array([["peatland"]]),
+        ppe=np.ones(3),
+        ppe_covariance=np.zeros((3, 3)),
+        fall_speed_m_s=np.array([0.03, 0.06, 0.05]),
+    )
+    result = run_reveals_multisite(
+        inputs,
+        PublicationRevealsConfig(
+            "synthetic-bp-v1",
+            profile=SINGLE_SITE_DELTA_PROFILE,
+            regional_extent_m=extent,
+        ),
+        bootstrap_indices={},
+    )
+    with localcontext() as ctx:
+        ctx.prec = 70
+        inner, outer = Decimal.from_float(radius), Decimal.from_float(extent)
+        rates = [
+            Decimal.from_float(speed) * Decimal("75.2") / 3 for speed in (0.03, 0.06)
+        ]
+        expected_k = [
+            (-rate * (inner.ln() / 8).exp()).exp()
+            - (-rate * (outer.ln() / 8).exp()).exp()
+            for rate in rates
+        ]
+        expected_a = (Decimal(55) / expected_k[0]) / (
+            Decimal(55) / expected_k[0] + Decimal(45) / expected_k[1]
+        )
+    assert result.cover.iloc[0, 0] == pytest.approx(float(expected_a), rel=1e-13)
+    assert result.cover.iloc[0, 0] < 0.46
+
+    # The default literal archive expression remains separately identifiable.
+    historical = publication_deposition(
+        np.array([0.03, 0.06]), radius, "peatland", 3.0, extent
+    )
+    b = 75.2 * np.array([0.03, 0.06]) / 3.0
+    literal = np.exp(-b * radius**0.125) - np.exp(-b * extent**0.125)
+    np.testing.assert_array_equal(historical, literal)
+
+
+def test_ordinary_peatland_and_unresolved_scale() -> None:
+    speeds = np.array([0.03, 0.06])
+    ordinary = publication_deposition(speeds, 20.0, "peatland", 3.0, 100_000.0)
+    stable = publication_deposition(
+        speeds, 20.0, "peatland", 3.0, 100_000.0, stable_peatland=True
+    )
+    np.testing.assert_allclose(stable, ordinary, rtol=1e-14, atol=0)
+    with pytest.raises(ValidationError, match="numerically unresolved"):
+        publication_deposition(
+            np.array([np.nextafter(0.0, 1.0)]),
+            20.0,
+            "peatland",
+            3.0,
+            100_000.0,
+            stable_peatland=True,
+        )
 
 
 def test_delta_matches_independent_derivatives_and_preserves_labels(
