@@ -636,6 +636,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
@@ -1383,6 +1384,18 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
         "test_represented_lag_compares_before_rounded_subtraction",
