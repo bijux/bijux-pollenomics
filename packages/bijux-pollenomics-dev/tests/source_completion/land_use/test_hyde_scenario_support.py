@@ -15,6 +15,7 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics_dev.source_completion import hyde_scenario_support as support
+from bijux_pollenomics_dev.source_completion import hyde_country_cropland as country
 
 
 def test_decimal_encoding_preserves_equalities_and_order() -> None:
@@ -31,6 +32,82 @@ def test_decimal_encoding_preserves_equalities_and_order() -> None:
     for value in (b"-1", b"NaN", b"Infinity", b"1e101", b"-9999"):
         with pytest.raises(ValueError):
             support._exact_values((b"0", value, b"1"))
+
+
+def test_country_producer_adds_checked_support_without_changing_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(country, "COUNTRIES", {"SE": ("Sweden", "752")})
+    monkeypatch.setattr(country, "YEARS", (2000,))
+    monkeypatch.setattr(country, "GENERAL", "general")
+    monkeypatch.setattr(country, "TABLE", "{scenario}")
+    monkeypatch.setattr(country, "_country_codes", lambda _: {"SE": "752"})
+    monkeypatch.setattr(
+        country, "_table", lambda data, _: {("SE", 2000): Decimal(data.decode())}
+    )
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "general").write_bytes(b"general")
+    for name, value in (("lower", "1"), ("base", "2"), ("upper", "3")):
+        (source / name).write_text(value)
+    support_result: dict[str, Any] = {
+        "rows": [
+            {
+                "country": "SE",
+                "year_ce_label": 2000,
+                "source_country_totals_km2": {"lower": "1", "base": "2", "upper": "3"},
+                "zero_count_posture": "ordering_impossible",
+            }
+        ],
+        "rights": "conditional",
+    }
+    monkeypatch.setattr(support, "analyze", lambda *_: support_result)
+    legacy = tmp_path / "legacy"
+    enriched = tmp_path / "enriched"
+    country.publish(source, legacy)
+    country.publish(
+        source,
+        enriched,
+        scenario_support=(Path("report"), Path("csv"), Path("checker")),
+    )
+    for name in ("report.json", "country-years.csv"):
+        assert (legacy / name).read_bytes() == (enriched / name).read_bytes()
+    assert (
+        json.loads((enriched / "scenario-support.json").read_bytes()) == support_result
+    )
+    assert (
+        support_result["country_csv_sha256"]
+        == hashlib.sha256((enriched / "country-years.csv").read_bytes()).hexdigest()
+    )
+    assert (
+        support_result["country_report_sha256"]
+        == hashlib.sha256((enriched / "report.json").read_bytes()).hexdigest()
+    )
+    assert not (legacy / "scenario-support.json").exists()
+    support_result["rows"][0]["source_country_totals_km2"]["base"] = "999"
+    refused = tmp_path / "refused"
+    with pytest.raises(ValueError, match="country totals differ"):
+        country.publish(
+            source,
+            refused,
+            scenario_support=(Path("report"), Path("csv"), Path("checker")),
+        )
+    assert not refused.exists()
+    support_result["rows"][0]["source_country_totals_km2"]["base"] = "2"
+    support_result["rows"].append(deepcopy(support_result["rows"][0]))
+    with pytest.raises(ValueError, match="Duplicate"):
+        country.publish(
+            source,
+            tmp_path / "duplicate",
+            scenario_support=(Path("report"), Path("csv"), Path("checker")),
+        )
+    support_result["rows"].clear()
+    with pytest.raises(ValueError, match="roster differs"):
+        country.publish(
+            source,
+            tmp_path / "missing",
+            scenario_support=(Path("report"), Path("csv"), Path("checker")),
+        )
 
 
 def _zip(row: str) -> bytes:
@@ -93,6 +170,7 @@ def test_consumer_binds_matching_iso_cells_and_refuses_bad_source(
     assert row["zero_count_lower_bound"] == 1
     assert row["zero_count_posture"] == "ordering_impossible"
     assert row["observed_order_violations"] == 2
+    assert row["cellwise_order_posture"] == "ordering_violated"
     assert row["country_totals_ordered"] is False
     assert executables == [checker.resolve()]
     assert requests[0]["points"] == [{"l": 1, "b": 0, "u": 0}, {"l": 0, "b": 1, "u": 0}]
@@ -176,6 +254,15 @@ def test_retained_hyde_native_scenarios() -> None:
     )
     rows = cast(list[dict[str, Any]], report["rows"])
     assert len(rows) == 28
+    assert all(
+        row["cellwise_order_posture"]
+        == (
+            "ordering_violated"
+            if row["observed_order_violations"]
+            else "ordered_for_retained_cells"
+        )
+        for row in rows
+    )
     assert all(r["country_totals_ordered"] is True for r in rows)
     flags = {
         (r["country"], r["year_ce_label"]): r["zero_count_lower_bound"]

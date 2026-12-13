@@ -9,6 +9,7 @@ import hashlib
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+from typing import Any, cast
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -97,8 +98,17 @@ def _table(data: bytes, codes: dict[str, str]) -> dict[tuple[str, int], Decimal]
     return found
 
 
-def publish(source_root: Path, output: Path) -> dict[str, object]:
-    """Extract source-reported HYDE cropland totals for four Nordic countries."""
+def publish(
+    source_root: Path,
+    output: Path,
+    *,
+    scenario_support: tuple[Path, Path, Path] | None = None,
+) -> dict[str, object]:
+    """Extract country totals and optionally check their native scenario support.
+
+    The optional paths are the retained grid report, its CSV and a trusted
+    compiled checker. Historical outputs keep their original schema and bytes.
+    """
     root = source_root.resolve()
     inputs: list[dict[str, str]] = []
     general = (root / GENERAL).read_bytes()
@@ -129,6 +139,28 @@ def publish(source_root: Path, output: Path) -> dict[str, object]:
                         else str(value - base),
                     }
                 )
+    support_report: dict[str, object] | None = None
+    if scenario_support is not None:
+        from .hyde_scenario_support import analyze
+
+        grid_report, grid_csv, checker = scenario_support
+        support_report = analyze(root, grid_report, grid_csv, checker)
+        seen: set[tuple[str, int, str]] = set()
+        for support_row in cast(list[dict[str, Any]], support_report["rows"]):
+            country = support_row["country"]
+            year = support_row["year_ce_label"]
+            for scenario, total in support_row["source_country_totals_km2"].items():
+                key = (country, year, scenario)
+                if key in seen or scenario not in scenarios:
+                    raise ValueError("Duplicate or unknown scenario-support row")
+                seen.add(key)
+                if (country, year) not in scenarios[scenario] or Decimal(
+                    total
+                ) != scenarios[scenario][country, year]:
+                    raise ValueError("Scenario-support country totals differ")
+        if len(seen) != len(COUNTRIES) * len(YEARS) * len(SCENARIOS):
+            raise ValueError("Scenario-support country roster differs")
+
     report: dict[str, object] = {
         "schema_version": "hyde-source-reported-nordic-cropland.v1",
         "measure": "HYDE source-reported country cropland area in km2; modeled land use",
@@ -157,6 +189,16 @@ def publish(source_root: Path, output: Path) -> dict[str, object]:
     (output / "report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
+    if support_report is not None:
+        support_report["country_csv_sha256"] = _sha(
+            (output / "country-years.csv").read_bytes()
+        )
+        support_report["country_report_sha256"] = _sha(
+            (output / "report.json").read_bytes()
+        )
+        (output / "scenario-support.json").write_text(
+            json.dumps(support_report, indent=2) + "\n", encoding="utf-8"
+        )
     return report
 
 
@@ -165,8 +207,29 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--grid-report", type=Path)
+    parser.add_argument("--grid-csv", type=Path)
+    parser.add_argument("--scenario-checker", type=Path)
     args = parser.parse_args()
-    print(json.dumps(publish(args.source_root, args.output), indent=2))
+    support_paths = (args.grid_report, args.grid_csv, args.scenario_checker)
+    if any(path is not None for path in support_paths) and not all(
+        path is not None for path in support_paths
+    ):
+        parser.error(
+            "--grid-report, --grid-csv and --scenario-checker are required together"
+        )
+    support = (
+        (args.grid_report, args.grid_csv, args.scenario_checker)
+        if args.grid_report is not None
+        and args.grid_csv is not None
+        and args.scenario_checker is not None
+        else None
+    )
+    print(
+        json.dumps(
+            publish(args.source_root, args.output, scenario_support=support), indent=2
+        )
+    )
 
 
 if __name__ == "__main__":

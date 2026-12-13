@@ -32,6 +32,17 @@ for the source-bound check, scope and unresolved rights.
 The historical [machine report](report.json) and [country-year table](country-years.csv)
 have not been regenerated and do **not** contain these per-year refusals;
 machine consumers must not treat their absence there as an ordering check.
+To obtain machine-readable refusals with a fresh country report, run the
+country producer with all three options `--grid-report`, `--grid-csv` and
+`--scenario-checker`, selecting the retained grid-conservation report and CSV
+and a verified compiled checker. It verifies that all country totals match the
+source-bound grid account before writing `scenario-support.json` alongside the
+unchanged-format country outputs. The sidecar hashes both country files and
+reports the observed cellwise posture separately from the zero-count bound;
+an ordered posture applies only to the retained cells. A missing option or
+mismatched source is refused. This is an opt-in path: existing machine
+consumers must explicitly read the sidecar, and checker custody and source
+rights remain unresolved.
 
 
 <!-- scientific-account-route:begin -->

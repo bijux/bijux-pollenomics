@@ -249,6 +249,9 @@ def analyze(
                     if lower_bound
                     else "inconclusive",
                     "observed_order_violations": found["violations"],
+                    "cellwise_order_posture": "ordering_violated"
+                    if found["violations"]
+                    else "ordered_for_retained_cells",
                     "checker_request_sha256": hashlib.sha256(
                         (json.dumps(request, separators=(",", ":")) + "\n").encode()
                     ).hexdigest(),
