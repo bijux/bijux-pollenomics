@@ -18,6 +18,7 @@ from bijux_pollenomics.adna.workflow.source_artifacts import (
     resolve_source_artifact_path,
 )
 
+from .coordinate_claims import reconcile_coordinate_claims
 from .models import AdnaProjectSampleMasterRow
 
 
@@ -127,6 +128,9 @@ def _merge_sample_row_group(
         notes.append(
             "Multiple source rows appear to reference the same sample label but disagree on locality or chronology fields."
         )
+    latitude_text, longitude_text, coordinate_note = reconcile_coordinate_claims(group)
+    if coordinate_note:
+        notes.append(coordinate_note)
     ambiguity_note = _merge_identity_notes(*notes)
     source_native_scientific_names = tuple(
         dict.fromkeys(
@@ -168,8 +172,8 @@ def _merge_sample_row_group(
         sample_ambiguity_note=ambiguity_note,
         locality_text=_first_non_empty(*(row.locality_text for row in group)),
         political_entity=_first_non_empty(*(row.political_entity for row in group)),
-        latitude_text=_first_non_empty(*(row.latitude_text for row in group)),
-        longitude_text=_first_non_empty(*(row.longitude_text for row in group)),
+        latitude_text=latitude_text,
+        longitude_text=longitude_text,
         chronology_text=_first_non_empty(*(row.chronology_text for row in group)),
         chronology_dating_basis=_first_non_empty(
             *(row.chronology_dating_basis for row in group)
