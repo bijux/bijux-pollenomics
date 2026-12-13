@@ -498,16 +498,20 @@ def _publication_story(
                 ),
                 expected_title=cast(str, story.get("title")),
                 expected_source_count=(
-                    source_counts[ordinal] if isinstance(source_counts, list) else None
+                    source_counts[ordinal]
+                    if isinstance(source_counts, list) and ordinal < len(source_counts)
+                    else None
                 ),
                 expected_source_site_count=(
                     source_site_counts[ordinal]
                     if isinstance(source_site_counts, list)
+                    and ordinal < len(source_site_counts)
                     else None
                 ),
                 expected_source_observation_count=(
                     source_observation_counts[ordinal]
                     if isinstance(source_observation_counts, list)
+                    and ordinal < len(source_observation_counts)
                     else None
                 ),
                 source_site_denominator=story.get("site_count"),
@@ -516,16 +520,19 @@ def _publication_story(
                 expected_modeled_count=(
                     modeled_counts[ordinal]
                     if isinstance(modeled_counts, list)
+                    and ordinal < len(modeled_counts)
                     else None
                 ),
                 expected_modeled_no_pollen_data_count=(
                     modeled_no_pollen_counts[ordinal]
                     if isinstance(modeled_no_pollen_counts, list)
+                    and ordinal < len(modeled_no_pollen_counts)
                     else None
                 ),
                 expected_modeled_invalid_zero_mass_count=(
                     modeled_zero_mass_counts[ordinal]
                     if isinstance(modeled_zero_mass_counts, list)
+                    and ordinal < len(modeled_zero_mass_counts)
                     else None
                 ),
                 source_window_label=capture.get("source_window_label"),
@@ -690,6 +697,19 @@ def _publication_story(
             )
         ):
             raise AtlasMediaError("modeled quality counts exceed denominator")
+        if (
+            first_frame.get("invalid_zero_mass_count")
+            != modeled_zero_mass_denominators[0]
+            or last_frame.get("invalid_zero_mass_count")
+            != modeled_zero_mass_denominators[-1]
+            or first_frame.get("no_pollen_data_count")
+            != modeled_no_pollen_denominators[0]
+            or last_frame.get("no_pollen_data_count")
+            != modeled_no_pollen_denominators[-1]
+            or first_frame.get("feature_count") != modeled_denominators[0]
+            or last_frame.get("feature_count") != modeled_denominators[-1]
+        ):
+            raise AtlasMediaError("modeled boundary counts differ")
         if any(
             cast(int, count) > cast(int, denominator)
             for count, denominator in zip(
@@ -709,10 +729,12 @@ def _publication_story(
             or capture.get("visible_site_count") is not None
             or capture.get("no_pollen_data_count") != no_pollen_count
             or capture.get("visible_modeled_no_pollen_data_count") != no_pollen_count
-            for capture, denominator, no_pollen_count in zip(
+            or capture.get("invalid_zero_mass_count") != zero_mass_count
+            for capture, denominator, no_pollen_count, zero_mass_count in zip(
                 published_captures,
                 modeled_denominators,
                 modeled_no_pollen_denominators,
+                modeled_zero_mass_denominators,
                 strict=True,
             )
         ):
@@ -1431,6 +1453,15 @@ def _validate_published_story(
                     raise AtlasMediaError(
                         "published modeled quality counts exceed denominator"
                     )
+                if (
+                    first_frame.get("invalid_zero_mass_count") != zero_counts[0]
+                    or last_frame.get("invalid_zero_mass_count") != zero_counts[-1]
+                    or first_frame.get("no_pollen_data_count") != no_pollen_counts[0]
+                    or last_frame.get("no_pollen_data_count") != no_pollen_counts[-1]
+                    or first_frame.get("feature_count") != modeled_denominators[0]
+                    or last_frame.get("feature_count") != modeled_denominators[-1]
+                ):
+                    raise AtlasMediaError("published modeled boundary counts differ")
 
     if not legacy_v3:
         poster_counts = (

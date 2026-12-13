@@ -827,6 +827,51 @@ def test_publication_rejects_nonstring_schema(tmp_path: Path) -> None:
         publication.validate_atlas_media_publication(destination, mp4_probe=_probe)
 
 
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        lambda story: story["capture_frames"][0].update(invalid_zero_mass_count=1),
+        lambda story: story["capture_frames"][0].update(no_pollen_data_count=3),
+        lambda story: story["first_frame"].update(invalid_zero_mass_count=1),
+        lambda story: story["last_frame"].update(no_pollen_data_count=3),
+        lambda story: story["first_frame"].update(feature_count=74),
+        lambda story: story.update(frame_invalid_zero_mass_counts=[]),
+    ),
+)
+def test_publication_rejects_rehashed_modeled_count_drift(
+    tmp_path: Path, mutation: Callable[[dict[str, Any]], None]
+) -> None:
+    source = _gallery(tmp_path)
+    _rewrite_gallery(source, lambda value: mutation(value["stories"][-1]))
+    with pytest.raises(AtlasMediaError):
+        _publish(source, tmp_path / "published")
+
+
+@pytest.mark.parametrize(
+    "field", ("invalid_zero_mass_count", "no_pollen_data_count", "feature_count")
+)
+def test_publication_rejects_rehashed_modeled_boundary_drift(
+    tmp_path: Path, field: str
+) -> None:
+    source = _gallery(tmp_path / "source")
+    destination = tmp_path / "published"
+    _publish(source, destination)
+    _rewrite_publication(
+        destination,
+        lambda value: value["stories"][-1]["first_frame"].update(
+            {
+                field: {
+                    "invalid_zero_mass_count": 1,
+                    "no_pollen_data_count": 3,
+                    "feature_count": 74,
+                }[field]
+            }
+        ),
+    )
+    with pytest.raises(AtlasMediaError, match="boundary counts differ"):
+        publication.validate_atlas_media_publication(destination, mp4_probe=_probe)
+
+
 def _file_bytes(root: Path) -> dict[str, bytes]:
     return {
         path.relative_to(root).as_posix(): path.read_bytes()
