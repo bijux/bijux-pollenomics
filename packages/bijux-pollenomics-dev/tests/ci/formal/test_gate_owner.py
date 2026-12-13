@@ -1179,6 +1179,11 @@ def test_ena_selector_observation_is_required_and_routed(tmp_path: Path) -> None
         report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
         with pytest.raises(ValueError, match="checker"):
             gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" '
+        f'name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
 
 
 def test_ena_fastq_observation_is_required_and_routed(tmp_path: Path) -> None:
