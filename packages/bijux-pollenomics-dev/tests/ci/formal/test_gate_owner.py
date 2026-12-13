@@ -1710,6 +1710,7 @@ def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> Non
     paths = _workflow_paths()
     for changed in (
         selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
         "data/neotoma/raw/neotoma_pollen_sites.json",
     ):
