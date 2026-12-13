@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 from pathlib import Path
@@ -22,13 +23,6 @@ EXPECTED_COHORT = {
     "BOKE": (54001, 28872, "Bökesjön"),
 }
 NAMED_LAKE_RECORDS = frozenset({"937075:BUS", "937075:BOKE"})
-
-
-def _identity(path: Path, repository: Path) -> dict[str, str]:
-    return {
-        "path": str(path.relative_to(repository)),
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-    }
 
 
 def _distance_km(lat_a: float, lon_a: float, lat_b: float, lon_b: float) -> float:
@@ -51,11 +45,19 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         repository / SITES,
         repository / SYNTHESIS,
     )
-    with cohort_path.open(newline="", encoding="utf-8") as stream:
-        cohort = list(csv.DictReader(stream))
-    site_features = json.loads(sites_path.read_text(encoding="utf-8"))["features"]
-    with synthesis_path.open(newline="", encoding="utf-8") as stream:
-        synthesis = list(csv.DictReader(stream))
+    paths = (cohort_path, sites_path, synthesis_path)
+    source_bytes = {path: path.read_bytes() for path in paths}
+    cohort = list(
+        csv.DictReader(
+            io.StringIO(source_bytes[cohort_path].decode("utf-8"), newline="")
+        )
+    )
+    site_features = json.loads(source_bytes[sites_path])["features"]
+    synthesis = list(
+        csv.DictReader(
+            io.StringIO(source_bytes[synthesis_path].decode("utf-8"), newline="")
+        )
+    )
     if len(cohort) != 3 or len(synthesis) != 150:
         raise ValueError("Swedish cohort or six-target synthesis changed")
     actual_cohort = {
@@ -167,8 +169,11 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
             "synthesis": "modeled cover by published grid/time window",
         },
         "inputs": [
-            _identity(path, repository)
-            for path in (cohort_path, sites_path, synthesis_path)
+            {
+                "path": str(path.relative_to(repository)),
+                "sha256": hashlib.sha256(source_bytes[path]).hexdigest(),
+            }
+            for path in paths
         ],
     }
     output.mkdir(parents=True, exist_ok=True)

@@ -144,3 +144,43 @@ def test_cohort_site_identity_cannot_be_reassigned(tmp_path: Path) -> None:
         writer.writerows(rows)
     with pytest.raises(ValueError, match="Swedish cohort identities changed"):
         publish(tmp_path, tmp_path / "output")
+
+
+def test_lineage_receipt_hashes_the_synthesis_bytes_actually_consumed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import io
+
+    _stage_lineage_inputs(tmp_path)
+    target = tmp_path / SYNTHESIS
+    original_read_bytes = Path.read_bytes
+    original = original_read_bytes(target)
+    rows = list(csv.DictReader(io.StringIO(original.decode("utf-8"), newline="")))
+    for row in rows:
+        if row["target_name"] == "Finjasjön":
+            row["landclim_grid_record_id"] = "1180"
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    captured = buffer.getvalue().encode("utf-8")
+    calls = 0
+
+    def read_bytes(path: Path) -> bytes:
+        nonlocal calls
+        if path == target:
+            calls += 1
+            if calls == 1:
+                return captured
+        return original_read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    report = publish(tmp_path, tmp_path / "output")
+    target_result = next(
+        item for item in report["targets"] if item["target"] == "Finjasjön"
+    )
+    assert target_result["shared_input_site_records"] == ["937075:ABB"]
+    receipt = next(item for item in report["inputs"] if item["path"] == str(SYNTHESIS))
+    assert receipt["sha256"] == hashlib.sha256(captured).hexdigest()
+    assert receipt["sha256"] != hashlib.sha256(original).hexdigest()
+    assert calls == 1
