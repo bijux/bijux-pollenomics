@@ -378,7 +378,64 @@ def source_layers() -> list[dict[str, object]]:
         )
         for row in taxa
     ]
+    for layer in layers:
+        facets = cast(dict[str, object], layer["facet_metadata"])
+        features = cast(list[dict[str, object]], layer["features"])
+        _reconcile_fixture_density(facets, features)
+        for row in cast(list[dict[str, object]], facets["source_ecological_codes"]):
+            _reconcile_fixture_density(
+                row,
+                [
+                    feature
+                    for feature in features
+                    if feature["source_ecological_code"] == row["source_code"]
+                ],
+            )
+        for row in cast(list[dict[str, object]], facets["source_taxa"]):
+            _reconcile_fixture_density(
+                row,
+                [
+                    feature
+                    for feature in features
+                    if feature["feature_key"] == row["value"]
+                ],
+            )
+        accountability = facets.get("source_label_preset_accountability")
+        if isinstance(accountability, dict):
+            rows = [
+                *cast(list[dict[str, object]], accountability["presets"]),
+                cast(dict[str, object], accountability["union"]),
+            ]
+            for row in rows:
+                ids = cast(list[int], row["member_taxon_ids"])
+                _reconcile_fixture_density(
+                    row,
+                    [
+                        feature
+                        for feature in features
+                        if feature["source_taxon_id"] in ids
+                    ],
+                )
     return layers
+
+
+def _reconcile_fixture_density(
+    row: dict[str, object], features: list[dict[str, object]]
+) -> None:
+    density = cast(dict[str, object], row["time_density"])
+    for bin_row in cast(list[dict[str, object]], density["bins"]):
+        younger = cast(float, bin_row["younger_bp"])
+        older = cast(float, bin_row["older_bp"])
+        overlapping = [
+            feature
+            for feature in features
+            if cast(float, feature["time_start_bp"]) <= older
+            and younger <= cast(float, feature["time_end_bp"])
+        ]
+        bin_row["node_count"] = len(overlapping)
+        bin_row["observation_denominator"] = sum(
+            cast(int, feature["observation_denominator"]) for feature in overlapping
+        )
 
 
 def _source_feature(
