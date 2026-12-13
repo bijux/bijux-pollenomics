@@ -120,5 +120,5 @@ def test_first_signal_accounts_for_reversed_and_undated_rows() -> None:
         "input_locality_count": 3,
         "dated_locality_count": 1,
         "undated_locality_count": 2,
-        "refusal_reason_counts": {"chronology_unavailable": 2},
+        "refusal_reason_counts": {"chronology_unavailable": 1, "invalid_interval": 1},
     }
