@@ -19,15 +19,14 @@ from bijux_pollenomics.collection.sources.landclim.study_inventory.window_eviden
 )
 
 
-def _checker() -> str:
-    value = os.environ.get("BIJUX_LRA_MARGINAL_CHECKER")
+def _checker(value: str | None) -> str:
     if not value:
         pytest.skip("formal marginal-window checker not selected")
     return value
 
 
 def test_conditional_window_extrema_and_boundary_controls() -> None:
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_MARGINAL_CHECKER"))
     row = SequenceWindowEvidence(
         "test",
         "source!1",
@@ -64,7 +63,7 @@ def test_conditional_window_extrema_and_boundary_controls() -> None:
 
 
 def test_retained_source_window_age_support() -> None:
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_MARGINAL_CHECKER"))
     root = next(
         parent
         for parent in Path(__file__).resolve().parents
