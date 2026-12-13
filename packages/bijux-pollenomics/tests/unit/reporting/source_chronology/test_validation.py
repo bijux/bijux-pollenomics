@@ -15,7 +15,7 @@ from bijux_pollenomics.reporting.source_chronology import (
     validate_source_chronology_atlas_projection,
 )
 
-from .support import DETAIL_ID, projection
+from .support import DETAIL_ID, projection, source_result
 
 
 @pytest.mark.parametrize(
@@ -72,6 +72,47 @@ def test_projection_rejects_chronology_selection_accounting_tampering() -> None:
             ),
             detail_record_ids={DETAIL_ID},
         )
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "input_observation_denominator",
+        "eligible_observation_denominator",
+        "refused_observation_count",
+        "facet_refusal_count",
+        "layer_counts",
+        "country_counts",
+        "source_snapshot_id",
+        "build_id",
+        "result_digest",
+    ],
+)
+def test_projection_rejects_derived_receipt_tampering(field: str) -> None:
+    result, atlas = projection()
+    reconciliation = dict(atlas.reconciliation)
+    reconciliation[field] = 400
+    with pytest.raises(ValueError, match="receipt changed"):
+        validate_source_chronology_atlas_projection(
+            result,
+            SourceChronologyAtlasProjection(
+                point_layers=atlas.point_layers,
+                reconciliation=reconciliation,
+            ),
+            detail_record_ids={DETAIL_ID},
+        )
+
+
+def test_refusal_only_projection_has_a_valid_receipt() -> None:
+    result = source_result(comparable=False)
+    atlas = build_source_chronology_atlas_projection(
+        result, detail_record_ids={DETAIL_ID}
+    )
+    assert atlas.reconciliation["eligible_observation_denominator"] == 0
+    assert atlas.reconciliation["refused_observation_count"] == 1
+    validate_source_chronology_atlas_projection(
+        result, atlas, detail_record_ids={DETAIL_ID}
+    )
 
 
 def test_projection_recomputes_country_and_preset_accountability() -> None:
