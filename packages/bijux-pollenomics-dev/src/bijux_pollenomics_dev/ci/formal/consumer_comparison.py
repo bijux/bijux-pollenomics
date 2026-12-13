@@ -27,6 +27,20 @@ def compare_results(
         raise ValueError("Serial JUnit is malformed") from error
     if root.tag not in {"testsuite", "testsuites"}:
         raise ValueError("Serial JUnit root is invalid")
+    for suite in root.iter("testsuite"):
+        entries = list(suite.iter("testcase"))
+        counts = {
+            "tests": len(entries),
+            "failures": sum(case.find("failure") is not None for case in entries),
+            "errors": sum(case.find("error") is not None for case in entries),
+            "skipped": sum(case.find("skipped") is not None for case in entries),
+        }
+        for label, count in counts.items():
+            value = suite.get(label)
+            if value is not None and (
+                not value.isascii() or not value.isdecimal() or int(value) != count
+            ):
+                raise ValueError("Serial JUnit summary differs from its cases")
     serial_cases = []
     for case in root.iter("testcase"):
         module, name = case.get("classname"), case.get("name")

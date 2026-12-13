@@ -55,3 +55,7 @@ def test_serial_shard_comparison_requires_exact_nodes_and_skip_postures() -> Non
     )
     with pytest.raises(ValueError, match="Required test was skipped"):
         compare_results(plan, skipped_required, (shard(nodes[0], True), shards[1]))
+    with pytest.raises(ValueError, match="summary differs"):
+        compare_results(
+            plan, serial.replace(b"<testsuite>", b'<testsuite tests="3">'), shards
+        )
