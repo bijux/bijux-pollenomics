@@ -651,6 +651,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-dev.tests.source_completion.test_nordic_joint_cover",
                 "test_compiled_common_weight_checker",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.test_nordic_joint_cover",
+                "test_retained_nordic_joint_maxima",
+            ),
         ),
     ),
     Checker(
