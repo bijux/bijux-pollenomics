@@ -2,6 +2,7 @@
 
 import csv
 from pathlib import Path
+import runpy
 
 import pytest
 
@@ -11,7 +12,10 @@ from bijux_pollenomics.adna.species.homo_sapiens import (
 from bijux_pollenomics.adna.species.homo_sapiens.materialization import (
     load_aadr_source_table,
 )
-from tests.support.aadr import AADR_HEADER
+
+AADR_HEADER = runpy.run_path(
+    str(Path(__file__).resolve().parents[5] / "support/aadr.py")
+)["AADR_HEADER"]
 
 _HEADERS = AADR_HEADER.split("\t") + [
     "Date standard deviation in BP",
