@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1476](https://github.com/bijux/bijux-pollenomics/pull/1476) — source-case regional coverage
+
+- Validate regional fraction bounds and distinct pooled identities on source-case readback for [#1373](https://github.com/bijux/bijux-pollenomics/issues/1373).
+
 ### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
 
 - Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
