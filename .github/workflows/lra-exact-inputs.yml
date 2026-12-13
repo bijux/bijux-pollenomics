@@ -139,6 +139,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py'
       - 'data/landclim/raw/**'
       - 'data/landclim/normalized/nordic_pollen_site_sequences.geojson'
       - 'packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py'
