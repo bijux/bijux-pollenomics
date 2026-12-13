@@ -3,6 +3,7 @@ from __future__ import annotations
 from bijux_pollenomics.core.temporal_semantics import build_temporal_semantics
 
 from .models import AdnaProjectSampleChronologyRow
+from .source_wording import published_wording
 
 
 def _normalization_rule_for(row: AdnaProjectSampleChronologyRow) -> str:
@@ -48,6 +49,15 @@ def _temporal_semantics_for_chronology_row(
         comparability_posture = "contextual_label_only"
     else:
         comparability_posture = "unresolved"
+    source_label = (
+        published_wording(
+            row.repo_stable_sample_id,
+            row.chronology_text,
+            row.chronology_provenance_text,
+        )
+        if row.chronology_text
+        else ""
+    )
     return build_temporal_semantics(
         source_family="animal_adna",
         evidence_class=row.chronology_evidence_class,
@@ -61,5 +71,10 @@ def _temporal_semantics_for_chronology_row(
         provenance_path=row.chronology_provenance_path,
         provenance_locator=row.chronology_provenance_locator,
         provenance_excerpt=row.chronology_provenance_text,
-        original_labels=(row.chronology_text,) if row.chronology_text else (),
+        original_labels=(source_label,) if source_label else (),
+        normalized_labels=(
+            (row.chronology_text,)
+            if row.chronology_text and source_label != row.chronology_text
+            else ()
+        ),
     ).as_dict()

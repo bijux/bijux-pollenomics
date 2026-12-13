@@ -14,6 +14,8 @@ from bijux_pollenomics.adna.projects.sample_master.tables.horse_source_fields.al
     horse_source_chronology_alternatives,
 )
 
+from ..source_wording import published_wording
+
 
 def _build_sample_chronology_provenance_rows(
     output_root: Path,
@@ -88,7 +90,11 @@ def _build_sample_chronology_provenance_rows(
                     "project_accession": row.project_accession,
                     "repo_stable_sample_id": row.repo_stable_sample_id,
                     "preferred_sample_label": row.preferred_sample_label,
-                    "published_wording": row.chronology_text,
+                    "published_wording": published_wording(
+                        row.repo_stable_sample_id,
+                        row.chronology_text,
+                        row.chronology_provenance_text,
+                    ),
                     "source_wording_excerpt": row.chronology_provenance_text,
                     "provenance_surface": row.chronology_provenance_path,
                     "provenance_kind": row.chronology_provenance_kind,

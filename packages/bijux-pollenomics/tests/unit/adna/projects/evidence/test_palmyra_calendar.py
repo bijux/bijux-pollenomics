@@ -6,6 +6,8 @@ from io import StringIO
 import json
 from pathlib import Path
 
+import pytest
+
 from bijux_pollenomics.adna.projects.evidence.article_samples import (
     resolve_article_sample_evidence,
 )
@@ -50,3 +52,47 @@ def test_palmyra_bridge_retains_two_treatments_and_source_calendar() -> None:
     assert {row["paper_age_text"] for row in palm} == {"100 BCE- 300 CE"}
     assert {row["chronology_text"] for row in palm} == {"1650-2049 BP"}
     assert {row["find_number"] for row in palm} == {"Pa604/138"}
+
+
+def test_palmyra_provenance_distinguishes_calendar_and_context() -> None:
+    from bijux_pollenomics.adna.projects.evidence.chronology.audits.provenance import (
+        _build_sample_chronology_provenance_rows,
+    )
+
+    rows = _build_sample_chronology_provenance_rows(
+        ROOT / "data", project_accessions=("KU605068-KU605080", "SRP073444")
+    )
+    by_id = {row["repo_stable_sample_id"]: row for row in rows}
+    for accession in ("ku605068", "ku605069", "ku605070"):
+        row = by_id[f"ku605068-ku605080:{accession}"]
+        assert row["published_wording"] == "100 BCE-300 CE"
+        assert row["evidence_class"] == "archaeological_context_date"
+        assert row["precision_posture"] == "contextual_interval"
+        assert (
+            row["temporal_semantics"]["comparability_posture"]
+            == "numeric_interval_with_caveat"
+        )
+        assert (row["time_start_bp"], row["time_end_bp"]) == (1650, 2049)
+    for sample in ("samn04631877", "samn04631967"):
+        row = by_id[f"srp073444:{sample}"]
+        assert row["published_wording"] == "100 BCE- 300 CE"
+        assert row["precision_posture"] == "contextual_interval"
+        assert (
+            row["temporal_semantics"]["comparability_posture"]
+            == "numeric_interval_with_caveat"
+        )
+        assert (row["time_start_bp"], row["time_end_bp"]) == (1650, 2049)
+
+
+def test_palmyra_source_wording_refuses_changed_claim() -> None:
+    from bijux_pollenomics.adna.projects.evidence.chronology.source_wording import (
+        published_wording,
+    )
+
+    sample = "ku605068-ku605080:ku605068"
+    with pytest.raises(ValueError, match="source wording changed"):
+        published_wording(sample, "1650-2049 BP", "different source wording")
+    assert (
+        published_wording(sample, "1650-2050 BP", "100 BCE-300 CE") == "100 BCE-300 CE"
+    )
+    assert published_wording("unrelated", "1200 BP", "source") == "1200 BP"

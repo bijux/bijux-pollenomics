@@ -17,6 +17,8 @@ class ArticleSampleEvidence:
     source_path: str
     source_locator: str
     source_excerpt: str
+    chronology_evidence_class: str = ""
+    chronology_precision_posture: str = ""
 
 
 _DOG_ARTICLE = "adna/governance/source_library/papers/10.1038-ncomms16082/article.html"
@@ -64,6 +66,16 @@ def _camel(
         source_path=_CAMEL_ARTICLE,
         source_locator="Materials and methods; Data accessibility",
         source_excerpt=source_excerpt,
+        chronology_evidence_class=(
+            "archaeological_context_date"
+            if accession in {"KU605068", "KU605069", "KU605070"}
+            else ""
+        ),
+        chronology_precision_posture=(
+            "contextual_interval"
+            if accession in {"KU605068", "KU605069", "KU605070"}
+            else ""
+        ),
     )
 
 
