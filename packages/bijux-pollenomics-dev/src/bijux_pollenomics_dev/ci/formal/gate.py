@@ -637,6 +637,8 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
+    "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_selector_ownership.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
@@ -1370,6 +1372,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.adna.sources.test_archive_accession_families",
         "test_reserved_archive_tokens_do_not_become_genbank_ranges",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.tables.test_horse_coordinate_axis",
+        "test_retained_ginnerup_exception_binds_source_row_and_literal",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.landclim.data.test_coordinate_normalization",
+        "test_retained_marquer_longitude_refuses_mutated_minutes",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.aadr.test_json_identity",
