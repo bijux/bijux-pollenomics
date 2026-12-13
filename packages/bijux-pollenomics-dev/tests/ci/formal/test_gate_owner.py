@@ -931,3 +931,14 @@ def test_workflow_routes_deepest_pollen_boundary() -> None:
         "data/neotoma/relational/surfaces/observations/**",
     ):
         assert path in paths
+
+
+def test_workflow_routes_joint_cover_source() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py",
+        "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)

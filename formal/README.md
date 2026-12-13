@@ -784,3 +784,14 @@ index theorem distinguishes a real sample index from the no-detection sentinel.
 The host supplies source identity, ordering and input states. This result is a
 conditional depth statistic, not a dated or accepted ecological event. Optional
 external cardinality constraints in the host are outside this checker theorem.
+
+## Joint modeled cover maxima
+
+The joint-cover checker certifies an exact common-weight primal mixture and a
+dual lower bound for every supplied cell. The audited theorem shows that any
+nonnegative common weighting of those represented deficit pairs has worst
+deficit at least the bound; a checked attaining mixture is therefore minimax.
+The host owns source identity, decimal-to-integer scaling, cell roster, marginal
+maxima and the separate pure-cell bound. OL and AL are nested modeled metrics;
+they must use the same mixture weights. A mixture is a mathematical relaxation,
+not an area-weighted country mean or independent vegetation observation.
