@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1467](https://github.com/bijux/bijux-pollenomics/pull/1467) — recorded dispersal distance ordering
+
+- Check 6,525 finite recorded-decimal coefficient comparisons as partial evidence for [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034).
+
 ### [#1469](https://github.com/bijux/bijux-pollenomics/pull/1469) — cohort review access chronology
 
 - Refuse outcome access when the declared cohort review date follows its UTC access day for [#1403](https://github.com/bijux/bijux-pollenomics/issues/1403).

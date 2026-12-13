@@ -783,6 +783,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_species_bundle_contract.py::AdnaNormalizationUnitTests::test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
     "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py::test_complete_date_tokens_and_censored_claims_preserve_evidence",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_access/test_access.py::test_review_calendar_day_must_not_follow_utc_access_start",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
 )
 
 
@@ -1761,6 +1762,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_access.test_access",
         "test_review_calendar_day_must_not_follow_utc_access_start",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
+        "test_retained_receiver_order",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
+        "test_rehashed_gap_in_retained_geometry_is_refused",
     ),
 )
 
