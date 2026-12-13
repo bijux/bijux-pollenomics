@@ -59,7 +59,9 @@ def parse_ena_filereport_tsv(
         fastq_bytes = _parse_int_list(
             row.get("fastq_bytes", ""), "fastq_bytes", line_number
         )
-        fastq_ftp = _split_field(row.get("fastq_ftp", ""))
+        fastq_ftp = _positional_tokens(
+            row.get("fastq_ftp", ""), "fastq_ftp", line_number
+        )
         if fastq_bytes and len(fastq_bytes) != len(fastq_ftp):
             raise ValueError(
                 f"ENA filereport row {line_number} has {len(fastq_bytes)} "
@@ -192,10 +194,7 @@ def _parse_optional_int(value: str, field_name: str, line_number: int) -> int | 
 
 def _parse_int_list(value: str, field_name: str, line_number: int) -> tuple[int, ...]:
     out: list[int] = []
-    for token in value.split(";"):
-        normalized = token.strip()
-        if not normalized:
-            continue
+    for normalized in _positional_tokens(value, field_name, line_number):
         try:
             parsed = int(normalized)
         except ValueError as error:
@@ -208,6 +207,20 @@ def _parse_int_list(value: str, field_name: str, line_number: int) -> tuple[int,
             )
         out.append(parsed)
     return tuple(out)
+
+
+def _positional_tokens(
+    value: str, field_name: str, line_number: int
+) -> tuple[str, ...]:
+    """Keep a wholly absent field distinct from ambiguous empty list slots."""
+    if not value.strip():
+        return ()
+    tokens = tuple(token.strip() for token in value.split(";"))
+    if any(not token for token in tokens):
+        raise ValueError(
+            f"ENA filereport row {line_number} has an empty {field_name} position"
+        )
+    return tokens
 
 
 def _split_field(value: str) -> tuple[str, ...]:

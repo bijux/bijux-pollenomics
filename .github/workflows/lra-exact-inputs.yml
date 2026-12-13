@@ -6,6 +6,7 @@ on:
       - 'formal/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/archive/ena/**'
       - 'packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_selector_ownership.py'
+      - 'packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/angular_mask.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py'
       - 'reports/science/pollen-reconstruction/spatial-field-forward/result.json'

@@ -1179,6 +1179,33 @@ def test_ena_selector_observation_is_required_and_routed(tmp_path: Path) -> None
         report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
         with pytest.raises(ValueError, match="checker"):
             gate.validate_checker_results(report, (required,))
+
+
+def test_ena_fastq_observation_is_required_and_routed(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.adna.sources.archive.ena.test_fastq_inventory_positions",
+        "test_required_fastq_inventory_keeps_positions_and_missingness",
+    )
+    test_path = "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert test_path in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        test_path,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/archive/ena/models.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/archive/ena/filereport.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
     report.write_text(
         f'<testsuites><testsuite><testcase classname="{required[0]}" '
         f'name="{required[1]}"/></testsuite></testsuites>'
