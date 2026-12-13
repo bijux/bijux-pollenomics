@@ -1557,36 +1557,41 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
     gate.validate_checker_results(report, (required,))
 
 
-def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
-    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
-    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
-    names = (
-        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
-        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+def test_fieldwork_human_sample_accounting_is_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.evidence_richness.test_human_sample_accounting",
+        "test_human_locality_sample_accounting_in_public_report",
     )
-    required = tuple((module, name) for name in names)
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
     assert selected in gate.CONSUMER_ARGS
-    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
     paths = _workflow_paths()
     for changed in (
         selected,
-        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
-        "data/neotoma/raw/neotoma_pollen_sites.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/temporal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/scoring.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/service/orchestration.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/models/localities.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/ranking_examples.py",
     ):
-        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
     report = tmp_path / "junit.xml"
     for body in (
         "",
-        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
     ):
         report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
         with pytest.raises(ValueError, match="checker"):
-            gate.validate_checker_results(report, required)
-    entries = "".join(
-        f'<testcase classname="{module}" name="{name}"/>' for name in names
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
-    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
-    gate.validate_checker_results(report, required)
+    gate.validate_checker_results(report, (required,))
 
 
 def test_workflow_routes_swedish_training_leverage_sources() -> None:
@@ -1617,3 +1622,35 @@ def test_workflow_routes_swedish_training_leverage_sources() -> None:
             "packages.bijux-pollenomics-dev.tests.source_completion.test_swedish_training_leverage",
             name,
         ) in gate.REQUIRED_CONSUMER_TESTS
+
+
+def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
+    names = (
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
+        "data/neotoma/raw/neotoma_pollen_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for name in names
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
