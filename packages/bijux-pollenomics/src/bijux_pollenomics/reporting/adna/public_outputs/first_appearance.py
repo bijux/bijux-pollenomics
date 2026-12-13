@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from .chronology_comparisons import _optional_int
+from .chronology_comparisons import _interval_from_row
 
 
 def _build_first_appearance_by_country(
@@ -12,6 +12,7 @@ def _build_first_appearance_by_country(
     input_locality_count = 0
     dated_locality_count = 0
     undated_locality_count = 0
+    invalid_interval_count = 0
     for payload in country_payloads:
         country = str(payload.get("country", ""))
         localities = payload.get("localities", [])
@@ -32,6 +33,15 @@ def _build_first_appearance_by_country(
             ]
             dated_locality_count += len(dated_rows)
             undated_locality_count += len(species_rows) - len(dated_rows)
+            invalid_interval_count += sum(
+                1
+                for row in species_rows
+                if _first_signal_bp(row) is None
+                and (
+                    row.get("time_start_bp") is not None
+                    or row.get("time_end_bp") is not None
+                )
+            )
             if not dated_rows:
                 continue
             oldest_row, first_signal_bp = max(dated_rows, key=lambda item: item[1])
@@ -64,7 +74,13 @@ def _build_first_appearance_by_country(
             "dated_locality_count": dated_locality_count,
             "undated_locality_count": undated_locality_count,
             "refusal_reason_counts": {
-                "chronology_unavailable": undated_locality_count,
+                "chronology_unavailable": undated_locality_count
+                - invalid_interval_count,
+                **(
+                    {"invalid_interval": invalid_interval_count}
+                    if invalid_interval_count
+                    else {}
+                ),
             },
         },
         "rows": rows,
@@ -72,13 +88,5 @@ def _build_first_appearance_by_country(
 
 
 def _first_signal_bp(row: dict[str, object]) -> int | None:
-    candidates = [
-        value
-        for value in (
-            _optional_int(row.get("time_start_bp")),
-            _optional_int(row.get("time_end_bp")),
-            _optional_int(row.get("time_mean_bp")),
-        )
-        if value is not None
-    ]
-    return max(candidates) if candidates else None
+    interval = _interval_from_row(row)
+    return interval[1] if interval is not None else None

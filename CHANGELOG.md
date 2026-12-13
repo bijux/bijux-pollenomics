@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1516](https://github.com/bijux/bijux-pollenomics/pull/1516) — animal chronology scope and calendar evidence
+
+- Preserve animal scope accounting, explicit chronology endpoints, and source-bound Palmyra calendar conversion while advancing [#1371](https://github.com/bijux/bijux-pollenomics/issues/1371).
+
 ### [#1515](https://github.com/bijux/bijux-pollenomics/pull/1515) — animal readiness thresholds
 
 - Derive readiness from exact coverage counts and applicable blockers for [#1491](https://github.com/bijux/bijux-pollenomics/issues/1491).

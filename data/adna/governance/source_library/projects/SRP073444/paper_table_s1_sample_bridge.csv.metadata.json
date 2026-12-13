@@ -6,11 +6,11 @@
   "source_archive_location": "external private source store: adna/pmc5324683/supplementary-files.zip",
   "source_archive_member": "MEN-17-300-s001.docx",
   "source_locator": "Table S1, first Word table, one-based rows in table_row",
-  "derivation": "Select 20 BioSample-linked SRA experiments by exact ENA sample title stem and author Table S1 Sample ID. Retain separate BioSample accessions for both Palm143 aliases. Trim Word run spacing in place names and age text; canonical chronology_text extracts the printed interval. The cross-era Palm143 interval follows the article 1650-2050 BP representation. Empty chronology_text means Table S1 says Not known.",
+  "derivation": "Select 20 BioSample-linked SRA experiments by exact ENA sample title stem and author Table S1 Sample ID. Retain separate BioSample accessions for both Palm143 aliases. Trim Word run spacing in place names and age text; canonical chronology_text extracts the printed interval. The cross-era Palm143 interval converts the printed calendar endpoints using the repository no-year-zero convention and 1950 CE BP reference; the source does not state this BP interval. Empty chronology_text means Table S1 says Not known.",
   "row_count": 20,
   "distinct_paper_sample_label_count": 19,
   "unknown_paper_age_count": 4,
   "excluded_table_s1_label": "C.thomasi, Wadi Halfa Site 1040: no experiment/BioSample bridge in this cohort",
-  "content_sha256": "7f42433a4a046874217ba6eb9d8d5d31e093c78e3240ce725be65f3b1d619e5d",
+  "content_sha256": "c9f884a97e306f5be43af187b06a00cbf5a4d0a789d2bcd4f23d169fa9202d14",
   "byte_size": 2196
 }

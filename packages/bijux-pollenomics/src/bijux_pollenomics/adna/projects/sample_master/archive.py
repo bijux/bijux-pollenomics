@@ -118,6 +118,8 @@ def _archive_native_row(
             latitude_text="",
             longitude_text="",
             chronology_text=article_evidence.chronology_text,
+            chronology_evidence_class=article_evidence.chronology_evidence_class,
+            chronology_precision_posture=article_evidence.chronology_precision_posture,
         )
     return AdnaProjectSampleMasterRow(
         species_latin_name=species.latin_name,

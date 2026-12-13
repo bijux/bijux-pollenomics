@@ -370,7 +370,7 @@ class AdnaProjectSampleChronologyUnitTests(unittest.TestCase):
             )
         )
         palm = next(row for row in rows if row.preferred_sample_label == "Palm143_II")
-        self.assertEqual((palm.time_start_bp, palm.time_end_bp), (1650, 2050))
+        self.assertEqual((palm.time_start_bp, palm.time_end_bp), (1650, 2049))
         self.assertEqual(palm.chronology_evidence_class, "archaeological_context_date")
 
     def test_project_context_does_not_become_biological_sample_chronology(
@@ -463,9 +463,9 @@ class AdnaProjectSampleChronologyUnitTests(unittest.TestCase):
         self.assertEqual(audit["normalized_point_count"], 384)
         self.assertEqual(audit["unresolved_count"], 407)
         audit_precision_counts = _count_mapping(audit["precision_counts"])
-        self.assertEqual(audit_precision_counts["contextual_interval"], 36)
+        self.assertEqual(audit_precision_counts["contextual_interval"], 39)
         self.assertEqual(audit_precision_counts["sample_approximate_or_modeled"], 200)
-        self.assertEqual(audit_precision_counts["sample_precise_interval"], 235)
+        self.assertEqual(audit_precision_counts["sample_precise_interval"], 232)
         self.assertFalse(
             any(
                 row["project_accession"]

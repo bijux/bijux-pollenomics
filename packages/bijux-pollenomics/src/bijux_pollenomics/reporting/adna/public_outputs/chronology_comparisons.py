@@ -198,12 +198,10 @@ def _interval_from_row(row: dict[str, object]) -> tuple[int, int] | None:
 def _normalize_interval(
     time_start: int | None,
     time_end: int | None,
-    time_mean: int | None,
+    _time_mean: int | None,
 ) -> tuple[int, int] | None:
     try:
         interval = canonical_bp_interval(time_start, time_end)
-        if interval is None and time_mean is not None:
-            interval = canonical_bp_interval(time_mean, time_mean)
     except InvalidBpIntervalError:
         return None
     if interval is None:

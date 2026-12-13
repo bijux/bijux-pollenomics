@@ -17,12 +17,17 @@ class ArticleSampleEvidence:
     source_path: str
     source_locator: str
     source_excerpt: str
+    chronology_evidence_class: str = ""
+    chronology_precision_posture: str = ""
 
 
 _DOG_ARTICLE = "adna/governance/source_library/papers/10.1038-ncomms16082/article.html"
 _CAMEL_ARTICLE = (
     "adna/governance/source_library/papers/10.1111-1755-0998.12551/article.html"
 )
+# The article's Palmyra interval is 100 BCE–300 CE. The repository's
+# historical-calendar convention has no year zero and uses 1950 CE as BP zero.
+_PALMYRA_CHRONOLOGY = f"{1950 - 300}-{1949 + 100} BP"
 
 
 def _dog(
@@ -61,6 +66,16 @@ def _camel(
         source_path=_CAMEL_ARTICLE,
         source_locator="Materials and methods; Data accessibility",
         source_excerpt=source_excerpt,
+        chronology_evidence_class=(
+            "archaeological_context_date"
+            if accession in {"KU605068", "KU605069", "KU605070"}
+            else ""
+        ),
+        chronology_precision_posture=(
+            "contextual_interval"
+            if accession in {"KU605068", "KU605069", "KU605070"}
+            else ""
+        ),
     )
 
 
@@ -93,7 +108,7 @@ _ARTICLE_SAMPLE_EVIDENCE = {
             "Palm152",
             "Palmyra",
             "Syria",
-            "1650-2050 BP",
+            _PALMYRA_CHRONOLOGY,
             "KU605068 maps to Palm152 from Palmyra, dated by the article to 100 BCE-300 CE.",
         ),
         _camel(
@@ -101,7 +116,7 @@ _ARTICLE_SAMPLE_EVIDENCE = {
             "Palm157",
             "Palmyra",
             "Syria",
-            "1650-2050 BP",
+            _PALMYRA_CHRONOLOGY,
             "KU605069 maps to Palm157 from Palmyra, dated by the article to 100 BCE-300 CE.",
         ),
         _camel(
@@ -109,7 +124,7 @@ _ARTICLE_SAMPLE_EVIDENCE = {
             "Palm171",
             "Palmyra",
             "Syria",
-            "1650-2050 BP",
+            _PALMYRA_CHRONOLOGY,
             "KU605070 maps to Palm171 from Palmyra, dated by the article to 100 BCE-300 CE.",
         ),
         _camel(
