@@ -919,5 +919,8 @@ def test_workflow_routes_deepest_pollen_boundary() -> None:
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/deepest_pollen.py",
         "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py",
         "docs/report/propagation/source-first-observed/report.json",
+        "data/neotoma/relational/manifest.json",
+        "data/neotoma/relational/surfaces/samples/part-00001.json",
+        "data/neotoma/relational/surfaces/observations/**",
     ):
         assert path in paths

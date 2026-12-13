@@ -189,3 +189,85 @@ def test_rehashed_source_corruption_cannot_bypass_axis_or_refusals() -> None:
     )
     row["observation"]["source_value"] = -1
     rejected(invalid, "count ownership or value")
+
+
+def test_native_source_inventory_matches_readiness() -> None:
+    """Bind all observed and unreported cells to the current native files."""
+    from hashlib import sha256
+
+    raw = REPORT.read_bytes()
+    assert sha256(raw).hexdigest() == SHA
+    report = json.loads(raw)
+    root = ROOT / "data/neotoma/relational"
+    manifest_raw = (root / "manifest.json").read_bytes()
+    assert (
+        sha256(manifest_raw).hexdigest() == report["source_identity"]["manifest_sha256"]
+    )
+    manifest = json.loads(manifest_raw)
+    assert manifest["build_id"] == report["source_identity"]["build_id"]
+    assert (
+        manifest["source_snapshot_id"]
+        == report["source_identity"]["source_snapshot_id"]
+    )
+    sites = {site["site_id"] for site in report["sites"]}
+    expected = {}
+    for site in report["sites"]:
+        for inventory in site["feature_sample_inventories"]:
+            for row in inventory["rows"]:
+                observed = row["observation"]
+                if observed is not None:
+                    identity = observed["observation_id"]
+                    assert identity not in expected
+                    expected[identity] = observed
+    found = set()
+    for surface in report["source_identity"]["verified_native_surfaces"]:
+        name = surface["surface"]
+        if name not in {"samples", "observations"}:
+            continue
+        parts = surface["verified_parts"]
+        manifest_parts = manifest["surfaces"][name]["parts"]
+        assert [
+            (part["path"], part["sha256"], part["part_number"], part["row_count"])
+            for part in parts
+        ] == [
+            (part["path"], part["sha256"], part["part_number"], part["row_count"])
+            for part in manifest_parts
+        ]
+        for part in parts:
+            data_raw = (root / part["path"]).read_bytes()
+            assert sha256(data_raw).hexdigest() == part["sha256"]
+            data = json.loads(data_raw)
+            assert data["build_id"] == manifest["build_id"]
+            assert data["source_snapshot_id"] == manifest["source_snapshot_id"]
+            assert len(data["rows"]) == part["row_count"]
+            if name == "samples":
+                selected = [row for row in data["rows"] if row["site_id"] in sites]
+                actual = {row["sample_id"]: row for row in selected}
+                samples = [
+                    row for site in report["sites"] for row in site["sample_universe"]
+                ]
+                assert len(actual) == len(selected)
+                assert set(actual) == {row["sample_id"] for row in samples}
+                for row in samples:
+                    assert all(
+                        actual[row["sample_id"]][key] == value
+                        for key, value in row.items()
+                    )
+            else:
+                for row in data["rows"]:
+                    if row["site_id"] not in sites:
+                        continue
+                    identity = row["observation_id"]
+                    assert identity in expected and identity not in found
+                    assert all(
+                        (
+                            part["part_number"]
+                            if key == "source_part_number"
+                            else row[key]
+                        )
+                        == value
+                        for key, value in expected[identity].items()
+                    )
+                    found.add(identity)
+    assert found == set(expected)
+    assert len(found) == 3103

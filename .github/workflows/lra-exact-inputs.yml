@@ -19,6 +19,7 @@ on:
       - 'data/neotoma/relational/manifest.json'
       - 'data/neotoma/relational/surfaces/samples/part-00001.json'
       - 'data/neotoma/relational/surfaces/age_claims/part-00001.json'
+      - 'data/neotoma/relational/surfaces/observations/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/propagation_challenge.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_joint_propagation.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py'
