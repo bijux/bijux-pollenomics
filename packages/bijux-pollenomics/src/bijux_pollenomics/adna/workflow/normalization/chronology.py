@@ -381,6 +381,8 @@ def _aggregate_locality_evidence_class(
         for row in chronology_rows
         if str(getattr(row, "chronology_evidence_class", "")).strip()
     }
+    if source_bound_chronology() and len(classes) > 1:
+        return "unresolved"
     if "direct_radiocarbon_date" in classes:
         return "direct_radiocarbon_date"
     if "modeled_sample_date" in classes:
@@ -401,6 +403,13 @@ def _aggregate_locality_precision_posture(
     chronology_rows: list[AdnaProjectSampleChronologyRow],
     chronology: AdnaChronology,
 ) -> str:
+    if source_bound_chronology():
+        classes = {
+            str(getattr(row, "chronology_evidence_class", "")).strip()
+            for row in chronology_rows
+        }
+        if len(classes) > 1 or classes <= {"", "unresolved"}:
+            return "unresolved"
     postures = {
         str(getattr(row, "chronology_precision_posture", "")).strip()
         for row in chronology_rows

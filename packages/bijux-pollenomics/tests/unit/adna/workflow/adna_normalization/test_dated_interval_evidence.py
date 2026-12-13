@@ -81,3 +81,44 @@ def test_numeric_interval_with_unknown_method_stays_unresolved() -> None:
     )
     assert (result.time_start_bp, result.time_end_bp) == (100, 200)
     assert result.evidence_class == "unresolved"
+    assert result.precision_posture == "unresolved"
+
+
+def test_mixed_dated_methods_do_not_label_the_hull_as_direct() -> None:
+    samples = cast(
+        tuple[AdnaCuratedSampleRow, ...],
+        (
+            SimpleNamespace(stable_sample_id="direct"),
+            SimpleNamespace(stable_sample_id="context"),
+        ),
+    )
+    lookup = cast(
+        dict[str, AdnaProjectSampleChronologyRow],
+        {
+            "direct": SimpleNamespace(
+                chronology_text="100 BP",
+                time_start_bp=100,
+                time_end_bp=100,
+                chronology_evidence_class="direct_radiocarbon_date",
+                chronology_precision_posture="sample_precise_point",
+            ),
+            "context": SimpleNamespace(
+                chronology_text="200 BP",
+                time_start_bp=200,
+                time_end_bp=200,
+                chronology_evidence_class="archaeological_context_date",
+                chronology_precision_posture="contextual_interval",
+            ),
+        },
+    )
+    result = _aggregate_locality_chronology(
+        sample_rows=samples,
+        chronology_lookup=lookup,
+        fallback_text="",
+        fallback_start_bp=None,
+        fallback_end_bp=None,
+        dating_basis="mixed_radiocarbon_and_archaeological_context",
+    )
+    assert (result.time_start_bp, result.time_end_bp) == (100, 200)
+    assert result.evidence_class == "unresolved"
+    assert result.precision_posture == "unresolved"
