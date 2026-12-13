@@ -1,0 +1,72 @@
+name: formal consumer shard qualification
+
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**'
+      - 'packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_*.py'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'packages/bijux-pollenomics-lra/pyproject.toml'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'uv.lock'
+      - '.github/workflows/formal-consumer-shard-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consumer-shard-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: Install locked developer dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/shard-qualification-python
+        run: uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+      - name: Exercise consumer accounting and process isolation
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uname -a
+          artifacts/shard-qualification-python/bin/python --version
+          artifacts/shard-qualification-python/bin/python -m pytest -c configs/pytest.ini -q \
+            -o cache_dir=artifacts/shard-qualification-cache \
+            --basetemp=artifacts/shard-qualification-tests \
+            --junitxml=artifacts/shard-qualification.xml \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_shards.py \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_observation.py \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_execution.py
+      - name: Require Linux process observations
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
+        run: |
+          artifacts/shard-qualification-python/bin/python - <<'PY'
+          from pathlib import Path
+          import sys
+          from bijux_pollenomics_dev.ci.formal.gate import validate_checker_results
+
+          if sys.platform != "linux":
+              raise SystemExit("Linux process qualification requires Linux")
+          module = "packages.bijux-pollenomics-dev.tests.ci.formal.test_consumer_execution"
+          names = (
+              "test_failed_process_stops_and_waits_for_sibling",
+              "test_real_two_worker_execution_with_primary_checker[True]",
+              "test_real_two_worker_execution_with_primary_checker[False]",
+              "test_worker_deadline_stops_process_group",
+              "test_failed_collection_starts_no_workers",
+          )
+          validate_checker_results(Path("artifacts/shard-qualification.xml"), tuple((module, name) for name in names))
+          PY
