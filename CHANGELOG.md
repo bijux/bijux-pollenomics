@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1460](https://github.com/bijux/bijux-pollenomics/pull/1460) — GPM disk coefficient
+
+- Compute the represented disk response coefficient directly and refuse unresolved scales for [#1243](https://github.com/bijux/bijux-pollenomics/issues/1243).
+
 ### [#1459](https://github.com/bijux/bijux-pollenomics/pull/1459) — forward annulus area admission
 
 - Validate thin annulus area and land cover against stable relative bounds for [#1245](https://github.com/bijux/bijux-pollenomics/issues/1245).
