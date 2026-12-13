@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1453](https://github.com/bijux/bijux-pollenomics/pull/1453) — ENA FASTQ inventory positions
+
+- Reject ambiguous FASTQ file and size positions while preserving unknown and zero sizes for [#1435](https://github.com/bijux/bijux-pollenomics/issues/1435).
+
 ### [#1452](https://github.com/bijux/bijux-pollenomics/pull/1452) — ENA native selector ownership
 
 - Match project and sample selectors to their native fields while preserving explicit extra-accession selection for [#1436](https://github.com/bijux/bijux-pollenomics/issues/1436).
