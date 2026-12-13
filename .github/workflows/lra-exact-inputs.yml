@@ -61,6 +61,7 @@ on:
       - 'packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py'
       - 'data/adna/governance/source_library/projects/SRP073444/sample_locality_evidence.csv'
       - 'packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py'
+      - 'packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_archive_ownership.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py'
       - 'data/adna/governance/source_library/papers/10.1038-s41586-021-04018-9/supplementary/41586_2021_4018_MOESM5_ESM.xlsx'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/**'

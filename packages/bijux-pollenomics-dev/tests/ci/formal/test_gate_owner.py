@@ -486,6 +486,39 @@ def _matches_workflow_path(pattern: str, changed: str) -> bool:
     return re.fullmatch(expression, changed) is not None
 
 
+def test_archive_owner_admission_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership"
+    selected = "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_archive_ownership.py"
+    names = (
+        "test_public_master_requires_rectangular_project_owned_rows",
+        "test_filename_owner_sets_refuse_conflicts_in_both_orders",
+        "test_public_horse_builder_refuses_conflicting_archive_owners",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/registry/archive_samples.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/archive.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/tables/horse_nature.py",
+    ):
+        assert any(
+            _matches_workflow_path(pattern, changed) for pattern in _workflow_paths()
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
     paths = _workflow_paths()
     for changed in (

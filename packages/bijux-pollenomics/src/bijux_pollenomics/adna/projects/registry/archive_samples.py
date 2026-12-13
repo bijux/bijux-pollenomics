@@ -82,11 +82,14 @@ def _read_ena_tsv_samples(
         fields = line.split("\t")
         if len(fields) != len(header):
             raise ValueError(f"archive TSV row {row_number} has incorrect field count")
-        if expected_project is not None and study_index is not None:
-            if fields[study_index].strip() != expected_project:
-                raise ValueError(
-                    f"archive TSV row {row_number} has unverified study ownership"
-                )
+        if (
+            expected_project is not None
+            and study_index is not None
+            and fields[study_index].strip() != expected_project
+        ):
+            raise ValueError(
+                f"archive TSV row {row_number} has unverified study ownership"
+            )
         accession = fields[sample_index].strip()
         if not accession:
             continue

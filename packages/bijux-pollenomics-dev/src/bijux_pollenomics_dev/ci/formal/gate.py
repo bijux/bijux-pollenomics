@@ -683,6 +683,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py::test_forward_refuses_shore_offset_rounded_to_boundary",
     "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
+    "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_archive_ownership.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
     "packages/bijux-pollenomics/tests/unit/collection/spatial/test_representative_geometry_admission.py",
     "packages/bijux-pollenomics/tests/unit/collection/spatial/country_classification/test_topology_ownership.py",
@@ -1474,6 +1475,18 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution_retained",
         "test_retained_ambiguous_rows_do_not_gain_normalized_admission",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership",
+        "test_public_master_requires_rectangular_project_owned_rows",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership",
+        "test_filename_owner_sets_refuse_conflicts_in_both_orders",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership",
+        "test_public_horse_builder_refuses_conflicting_archive_owners",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.test_palmyra_calendar",
