@@ -1,10 +1,13 @@
 """Keep publication scopes within an existing path to the world scope."""
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from bijux_pollenomics.reporting import geography
+from bijux_pollenomics.reporting.bundles import published_reports
+from bijux_pollenomics.reporting.bundles.paths import build_atlas_bundle_paths
 from bijux_pollenomics.reporting.bundles.published_reports import (
     _require_valid_geography_subsets,
 )
@@ -15,6 +18,7 @@ from bijux_pollenomics.reporting.geography import (
     _validate_geography_plan,
     build_published_geography_plan,
 )
+from bijux_pollenomics.reporting.models import MultiCountryMapReport
 
 
 def test_geography_plan_preserves_scope_containment() -> None:
@@ -90,3 +94,48 @@ def test_partition_planning_refuses_a_missing_parent_before_generation(
     )
     with pytest.raises(ValueError, match="parent does not exist"):
         build_report_partition_plan(("Sweden", "Iceland"))
+
+
+def test_nordic_subset_row_checks_actual_report_membership(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    plan = build_published_geography_plan(("Sweden", "Iceland", "Germany"))
+    nordic = next(scope for scope in plan.regional_scopes if scope.key == "nordic")
+    report = MultiCountryMapReport(
+        title="test",
+        slug="test",
+        version="test",
+        generated_on="test",
+        countries=plan.world_scope.countries,
+        country_sample_counts={},
+        total_unique_samples=0,
+        output_dir=tmp_path,
+    )
+    monkeypatch.setattr(
+        published_reports, "_load_human_sample_ids", lambda *_a, **_k: {"human"}
+    )
+    monkeypatch.setattr(
+        published_reports, "_load_animal_evidence_ids", lambda *_a, **_k: {"animal"}
+    )
+    row = published_reports._build_subset_validation_row(
+        output_root=tmp_path,
+        scope=nordic,
+        parent_scope=plan.world_scope,
+        parent_report=report,
+        country_report=None,
+        scope_report=report,
+        build_atlas_bundle_paths_fn=build_atlas_bundle_paths,
+    )
+    _require_valid_geography_subsets([row])
+    europe = next(scope for scope in plan.regional_scopes if scope.key == "europe_plus")
+    row = published_reports._build_subset_validation_row(
+        output_root=tmp_path,
+        scope=nordic,
+        parent_scope=europe,
+        parent_report=report,
+        country_report=None,
+        scope_report=report,
+        build_atlas_bundle_paths_fn=build_atlas_bundle_paths,
+    )
+    with pytest.raises(ValueError, match="subset"):
+        _require_valid_geography_subsets([row])
