@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1439](https://github.com/bijux/bijux-pollenomics/pull/1439) — HYDE scenario support
+
+- Bound cellwise scenario ordering and distinguish named trajectories from switch-limited combinations.
+- Part of [#1419](https://github.com/bijux/bijux-pollenomics/issues/1419); the country sidecar is opt-in and source rights remain unresolved.
+
 ### [#1438](https://github.com/bijux/bijux-pollenomics/pull/1438) — deepest pollen detection bounds
 
 - Bound deepest reported detections under independent missing-cell completions and bind retained inventories to native inputs.
