@@ -53,8 +53,24 @@ def _source_chronology_posture(
         context,
         re.IGNORECASE,
     )
+    bounds = source_fields[3:]
+    calibrated_contains_estimate = False
+    if all(re.fullmatch(r"-?\d{1,8}", item) for item in bounds) and re.fullmatch(
+        r"\d{1,8}", estimate
+    ):
+        first, last = (int(item) for item in bounds)
+        if first != 0 and last != 0 and first <= last:
+
+            def calendar_to_bp(year: int) -> int:
+                # The table labels signed endpoints BCE/CE; no year zero is assumed.
+                return 1950 - year if year > 0 else 1949 - year
+
+            younger = calendar_to_bp(last)
+            older = calendar_to_bp(first)
+            calibrated_contains_estimate = younger <= int(estimate) <= older
     if (
         negative_method is None
+        and calibrated_contains_estimate
         and all(not _is_missing_source_value(item) for item in source_fields)
         and re.fullmatch(r"\d+", source_fields[0])
         and all(re.fullmatch(r"-?\d+(?:\.\d+)?", item) for item in source_fields[1:])
