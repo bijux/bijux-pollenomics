@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 import re
 
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
@@ -47,10 +48,18 @@ def _source_chronology_posture(
     source_fields = [
         value(field) for field in ("UCIAMS", "14C (uncal BP)", "±", "From", "To")
     ]
+    negative_method = re.search(
+        r"\b(?:not|no)\s+(?:directly?\s+)?(?:radiocarbon|14c|carbon[- ]?14|dated)\b",
+        context,
+        re.IGNORECASE,
+    )
     if (
-        all(not _is_missing_source_value(item) for item in source_fields)
+        negative_method is None
+        and all(not _is_missing_source_value(item) for item in source_fields)
         and re.fullmatch(r"\d+", source_fields[0])
         and all(re.fullmatch(r"-?\d+(?:\.\d+)?", item) for item in source_fields[1:])
+        and Decimal(source_fields[1]) >= 0
+        and Decimal(source_fields[2]) >= 0
     ):
         return "direct_radiocarbon_date", "sample_approximate_or_modeled"
     if re.search(r"\b\d+(?:st|nd|rd|th)\s+century\b", context, re.IGNORECASE):

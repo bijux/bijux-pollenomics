@@ -74,6 +74,28 @@ def test_horse_context_and_documented_dating_stay_source_bound() -> None:
             "-1012",
         ),
         ("missing", "this study", "100", "site", "-", "-", "-", "-", "-"),
+        (
+            "negative-error",
+            "this study",
+            "100",
+            "site",
+            "19",
+            "100",
+            "-5",
+            "-100",
+            "-50",
+        ),
+        (
+            "indirect",
+            "this study",
+            "100",
+            "not directly radiocarbon dated",
+            "19",
+            "100",
+            "5",
+            "-100",
+            "-50",
+        ),
     )
     rows = _build_horse_nature_rows(
         species=resolve_species_definition("Equus caballus"),
@@ -89,6 +111,8 @@ def test_horse_context_and_documented_dating_stay_source_bound() -> None:
         ("2600 BP", "archaeological_context_date", "contextual_interval"),
         ("82 BP", "historical_or_recent_date", "sample_precise_point"),
         ("3052 BP", "direct_radiocarbon_date", "sample_approximate_or_modeled"),
+        ("100 BP", "unresolved", "unresolved"),
+        ("100 BP", "unresolved", "unresolved"),
         ("100 BP", "unresolved", "unresolved"),
     ]
     for row in rows:
