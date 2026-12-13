@@ -1439,3 +1439,38 @@ def test_forward_annulus_observations_are_required_and_routed(tmp_path: Path) ->
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_gpm_disk_observations_are_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics-lra.tests.unit.dispersal.test_receiver_annulus"
+    selected = (
+        "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_receiver_annulus.py"
+    )
+    names = (
+        "test_disk_direct_coefficient_respects_radial_bounds",
+        "test_disk_refuses_unresolved_coefficient_scaling",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/receiver_annulus.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/two_anchor_receiver.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

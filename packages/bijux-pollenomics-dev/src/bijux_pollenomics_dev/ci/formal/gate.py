@@ -1379,6 +1379,14 @@ REQUIRED_CONSUMER_TESTS = (
         "test_forward_refuses_shore_offset_rounded_to_boundary",
     ),
     (
+        "packages.bijux-pollenomics-lra.tests.unit.dispersal.test_receiver_annulus",
+        "test_disk_direct_coefficient_respects_radial_bounds",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.dispersal.test_receiver_annulus",
+        "test_disk_refuses_unresolved_coefficient_scaling",
+    ),
+    (
         "packages.bijux-pollenomics.tests.unit.collection.spatial.test_representative_geometry_admission",
         "test_multipolygon_ranks_net_planar_area_independent_of_winding[False]",
     ),
