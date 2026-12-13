@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import re
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.domain.models import AdnaChronology, AdnaSiteEvidenceRecord
 from bijux_pollenomics.adna.projects.sample_master import AdnaProjectSampleMasterRow
 
@@ -14,6 +16,24 @@ from .constants import (
 from .models import _ResolvedChronologySource
 
 
+def _source_text(value: object) -> str:
+    text = str(value).strip()
+    if source_bound_chronology() and (
+        value is None
+        or text.casefold()
+        in {
+            "-",
+            "–",
+            "—",
+            "n/a",
+            "na",
+            "null",
+        }
+    ):
+        return ""
+    return text
+
+
 def _resolve_chronology_source(
     *,
     master_row: AdnaProjectSampleMasterRow,
@@ -22,11 +42,11 @@ def _resolve_chronology_source(
 ) -> _ResolvedChronologySource:
     from bijux_pollenomics.adna.workflow.normalization import normalize_chronology_text
 
-    sample_text = str(getattr(master_row, "chronology_text", "")).strip()
+    sample_text = _source_text(getattr(master_row, "chronology_text", ""))
     site_text = (
         ""
         if site_row is None
-        else str(getattr(site_row, "chronology_text", "")).strip()
+        else _source_text(getattr(site_row, "chronology_text", ""))
     )
     if sample_text:
         chronology = normalize_chronology_text(sample_text, dating_basis=dating_basis)
@@ -238,7 +258,13 @@ def _evidence_class_for(
     dating_basis: str,
 ) -> str:
     text = chronology_text.strip()
-    if not text and getattr(chronology, "time_start_bp", None) is None:
+    if (
+        not text
+        or (
+            source_bound_chronology()
+            and text.casefold() in {"-", "–", "—", "n/a", "na", "null"}
+        )
+    ) and getattr(chronology, "time_start_bp", None) is None:
         return "unresolved"
     if chronology.refusal_reason_code == "source_age_epoch_or_scale_unresolved":
         return "unresolved"
@@ -253,21 +279,29 @@ def _evidence_class_for(
         return "historical_or_recent_date"
     if (
         _BROAD_PERIOD_TEXT_RE.search(text)
-        and getattr(chronology, "time_start_bp", None) is None
-    ):
+        or (
+            source_bound_chronology()
+            and re.search(r"\bepipala?eolithic\b", text, re.IGNORECASE)
+        )
+    ) and getattr(chronology, "time_start_bp", None) is None:
         return "broad_period_label"
     if chronology_strength.startswith("project_context"):
         return "archaeological_context_date"
-    if "radiocarbon" in lowered_basis or "bp" in text.casefold():
+    if not source_bound_chronology() and (
+        "radiocarbon" in lowered_basis or "bp" in text.casefold()
+    ):
         return "direct_radiocarbon_date"
     if _BROAD_PERIOD_TEXT_RE.search(text):
         return "broad_period_label"
-    if getattr(chronology, "time_start_bp", None) is not None:
-        return (
-            "modeled_sample_date"
-            if _APPROXIMATE_DATE_RE.search(text)
-            else "direct_radiocarbon_date"
-        )
+    if getattr(
+        chronology, "time_start_bp", None
+    ) is not None and _APPROXIMATE_DATE_RE.search(text):
+        return "modeled_sample_date"
+    if (
+        not source_bound_chronology()
+        and getattr(chronology, "time_start_bp", None) is not None
+    ):
+        return "direct_radiocarbon_date"
     return "unresolved"
 
 

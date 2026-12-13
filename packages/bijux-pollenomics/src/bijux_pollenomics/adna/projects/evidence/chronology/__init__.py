@@ -24,6 +24,7 @@ from .constants import (
 from .materialization import materialize_project_sample_chronology_library
 from .models import AdnaProjectSampleChronologyRow
 from .rows import build_project_sample_chronology_rows
+from .source_bound import build_source_bound_chronology_view
 
 __all__ = [
     "ADNA_CHRONOLOGY_EVIDENCE_CLASSES",
@@ -36,6 +37,7 @@ __all__ = [
     "build_project_chronology_completeness_rows",
     "build_project_sample_chronology_review_rows",
     "build_project_sample_chronology_rows",
+    "build_source_bound_chronology_view",
     "build_sample_chronology_ambiguity_ledger",
     "build_sample_chronology_conflict_ledger",
     "build_sample_chronology_precision_audit",

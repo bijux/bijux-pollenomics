@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+import re
+
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.sources.archive import AdnaArchiveProject
 from bijux_pollenomics.adna.species.definitions import AdnaSpeciesDefinition
 
 from ..identity import (
     _cell_value,
     _format_horse_age_text,
+    _is_missing_source_value,
     _normalize_sample_label,
     _parse_gps_coordinate_pair,
 )
@@ -20,6 +25,62 @@ _NEW_SEQUENCING_PUBLICATIONS = frozenset(
         "this study + gaunitz et al. (2018)",
     }
 )
+
+
+def _source_chronology_posture(
+    row: tuple[str, ...], header_map: dict[str, int]
+) -> tuple[str, str]:
+    """Qualify the selected BP estimate using this sample's own source fields."""
+
+    def value(field: str) -> str:
+        index = header_map.get(field)
+        return "" if index is None else _cell_value(row, index)
+
+    estimate = value("AgeEstimate (BP)")
+    context = value("Context")
+    death = re.search(r"date of death\s*=\s*([\d,]+)\s*CE\b", context, re.IGNORECASE)
+    if (
+        death
+        and estimate.isdigit()
+        and 1950 - int(death.group(1).replace(",", "")) == int(estimate)
+    ):
+        return "historical_or_recent_date", "sample_precise_point"
+    source_fields = [
+        value(field) for field in ("UCIAMS", "14C (uncal BP)", "±", "From", "To")
+    ]
+    negative_method = re.search(
+        r"\b(?:not|no)\s+(?:directly?\s+)?(?:radiocarbon|14c|carbon[- ]?14|dated)\b",
+        context,
+        re.IGNORECASE,
+    )
+    bounds = source_fields[3:]
+    calibrated_contains_estimate = False
+    if all(re.fullmatch(r"-?\d{1,8}", item) for item in bounds) and re.fullmatch(
+        r"\d{1,8}", estimate
+    ):
+        first, last = (int(item) for item in bounds)
+        if first != 0 and last != 0 and first <= last:
+
+            def calendar_to_bp(year: int) -> int:
+                # The table labels signed endpoints BCE/CE; no year zero is assumed.
+                return 1950 - year if year > 0 else 1949 - year
+
+            younger = calendar_to_bp(last)
+            older = calendar_to_bp(first)
+            calibrated_contains_estimate = younger <= int(estimate) <= older
+    if (
+        negative_method is None
+        and calibrated_contains_estimate
+        and all(not _is_missing_source_value(item) for item in source_fields)
+        and re.fullmatch(r"\d+", source_fields[0])
+        and all(re.fullmatch(r"-?\d+(?:\.\d+)?", item) for item in source_fields[1:])
+        and Decimal(source_fields[1]) >= 0
+        and Decimal(source_fields[2]) >= 0
+    ):
+        return "direct_radiocarbon_date", "sample_approximate_or_modeled"
+    if re.search(r"\b\d+(?:st|nd|rd|th)\s+century\b", context, re.IGNORECASE):
+        return "archaeological_context_date", "contextual_interval"
+    return "unresolved", "unresolved"
 
 
 def _build_horse_nature_rows(
@@ -62,6 +123,11 @@ def _build_horse_nature_rows(
         )
         stable_anchor = sample_accession or sample_label
         excerpt = " | ".join(value for value in row if value)[:300]
+        evidence_class, precision = (
+            _source_chronology_posture(row, header_map)
+            if source_bound_chronology()
+            else ("", "")
+        )
         built_rows.append(
             AdnaProjectSampleMasterRow(
                 species_latin_name=species.latin_name,
@@ -90,6 +156,8 @@ def _build_horse_nature_rows(
                 chronology_text=""
                 if age_index is None
                 else _format_horse_age_text(_cell_value(row, age_index)),
+                chronology_evidence_class=evidence_class,
+                chronology_precision_posture=precision,
             )
         )
     return tuple(built_rows)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
 from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.core.files import write_json, write_text
 from bijux_pollenomics.core.tabular import render_csv_rows
@@ -33,6 +34,8 @@ from .rows import build_project_sample_chronology_rows
 
 
 def materialize_project_sample_chronology_library(output_root: Path) -> None:
+    if source_bound_chronology():
+        raise ValueError("source-bound chronology cannot write legacy v1 products")
     output_root = Path(output_root)
     source_root = output_root / "adna" / "governance" / "source_library"
     source_root.mkdir(parents=True, exist_ok=True)

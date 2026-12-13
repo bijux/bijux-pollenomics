@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1411](https://github.com/bijux/bijux-pollenomics/pull/1411) — source-bound animal chronology
+
+- Add an opt-in chronology view that distinguishes elapsed ages, dated evidence, and mixed locality uncertainty while retaining legacy v1 outputs.
+- Part of [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360); publication, downstream adoption, and source qualification remain open.
+
 ### [#1409](https://github.com/bijux/bijux-pollenomics/pull/1409) — synthetic point-age source validation
 
 - Validate every synthetic sample before deriving request metadata, regardless of row order.
