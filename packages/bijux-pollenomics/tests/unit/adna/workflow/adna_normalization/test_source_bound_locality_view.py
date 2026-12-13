@@ -151,3 +151,103 @@ def test_view_retains_sample_and_locality_refusals(
     assert view["sample_refusals"] == [{"reason": "sample_missing"}]
     assert view["locality_refusals"] == [{"reason": "locality_missing"}]
     assert not source_bound_chronology()
+
+
+def test_real_sample_builder_and_locality_consumer_share_source_policy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import fields
+
+    from bijux_pollenomics.adna.projects.registry.samples import AdnaCuratedSampleRow
+    from bijux_pollenomics.adna.workflow.normalization import samples
+
+    # The fixture configures the real locality producer's nonchronology inputs.
+    _construct(monkeypatch, _samples())
+    project = getattr(localities, "build_species_archive_projects")("Ovis aries")[0]
+    source_rows = []
+    for key in ("young", "old"):
+        values: dict[str, Any] = {
+            field.name: "" for field in fields(AdnaCuratedSampleRow)
+        }
+        values.update(
+            species_latin_name="Ovis aries",
+            species_common_name="sheep",
+            stable_sample_id=key,
+            project_accession="PRJEB41594",
+            site_label="Test locality",
+            political_entity="Sweden",
+            sample_evidence_status="archive_native",
+            sample_identity_resolution="final",
+            source_family="test",
+            source_release="source-release",
+            record_modality="metadata_only",
+            review_strength="source_bound",
+            provenance_quality="source_bound",
+            time_start_bp=None,
+            time_end_bp=None,
+            dating_basis="unknown",
+            inclusion_status="included",
+        )
+        source_rows.append(AdnaCuratedSampleRow(**values))
+
+    def curated(*_args: object) -> tuple[AdnaCuratedSampleRow, ...]:
+        return tuple(source_rows)
+
+    def chronology(*_args: object) -> tuple[SimpleNamespace, ...]:
+        scoped = source_bound_chronology()
+        rows = []
+        for key in ("young", "old"):
+            elapsed = key == "young" and scoped
+            age = 5500 if key == "young" else 300
+            rows.append(
+                SimpleNamespace(
+                    repo_stable_sample_id=key,
+                    chronology_text="Tip Age (years ago): 5500"
+                    if elapsed
+                    else f"{age} BP",
+                    chronology_strength="unresolved"
+                    if elapsed
+                    else "sample_owned_interval",
+                    chronology_evidence_class="unresolved"
+                    if elapsed
+                    else "archaeological_context_date",
+                    chronology_precision_posture="unresolved"
+                    if elapsed
+                    else "sample_precise_point",
+                    chronology_provenance_path="source/table",
+                    chronology_provenance_kind="source_table",
+                    chronology_provenance_locator=key,
+                    chronology_provenance_text="controlled source row",
+                    chronology_normalization_status="unresolved"
+                    if elapsed
+                    else "normalized_point",
+                    chronology_conflict_note="",
+                    time_start_bp=None if elapsed else age,
+                    time_end_bp=None if elapsed else age,
+                    time_mean_bp=None if elapsed else age,
+                    dating_basis="unknown",
+                )
+            )
+        return tuple(rows)
+
+    for owner in (samples, localities):
+        monkeypatch.setattr(owner, "build_species_curated_sample_rows", curated)
+        monkeypatch.setattr(owner, "build_project_sample_chronology_rows", chronology)
+    summaries = (cast(AdnaProjectSummary, project),)
+    legacy_samples, _ = samples._build_sample_records("Ovis aries", summaries)
+    legacy_young = next(row for row in legacy_samples if row.master_id == "young")
+    assert legacy_young.time_start_bp == 5500
+    view = build_source_bound_locality_view("Ovis aries", summaries)
+    [row] = cast(list[dict[str, Any]], view["localities"])
+    assert row["sample_count"] == 2
+    assert row["chronology"]["time_start_bp"] == 300
+    assert row["chronology"]["time_end_bp"] == 300
+    owned = {entry["sample_id"]: entry for entry in row["sample_chronologies"]}
+    assert owned["young"]["chronology"]["time_start_bp"] is None
+    assert (
+        owned["young"]["chronology"]["refusal_reason_code"]
+        == "source_age_epoch_or_scale_unresolved"
+    )
+    assert owned["old"]["chronology"]["time_start_bp"] == 300
+    assert legacy_young.time_start_bp == 5500
+    assert not source_bound_chronology()

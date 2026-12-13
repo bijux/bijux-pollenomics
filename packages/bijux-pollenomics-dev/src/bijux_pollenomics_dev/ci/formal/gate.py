@@ -623,6 +623,7 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
+    "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
@@ -1319,6 +1320,10 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_source_bound_locality_view",
+        "test_real_sample_builder_and_locality_consumer_share_source_policy",
+    ),
     (
         "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_reveals_direction_resolution",
         "test_guard_refuses_unrounded_extreme_ratio_tie",
