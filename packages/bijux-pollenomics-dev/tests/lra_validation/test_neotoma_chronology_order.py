@@ -117,3 +117,114 @@ def test_native_comparable_sequence_order(
     )
     assert "accepted_taxon_mapping_not_available" in blockers
     assert claims == original
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "none",
+        "percentage",
+        "fractional_percentage",
+        "fractional_count",
+        "denominator",
+        "foreign",
+        "deleted",
+        "duplicate_first",
+        "duplicate_last",
+    ],
+)
+def test_inventory_counts_only_native_owned_observations(damage: str) -> None:
+    variable: JsonObject = {
+        "variable_id": "native-variable",
+        "source_reported_name": "Native taxon",
+        "source_taxon_id": None,
+        "source_semantics": "source_literal",
+        "source_units": ["NISP"],
+    }
+    samples: list[JsonObject] = [
+        {"sample_id": "older", "source_depth": 2, "collection_unit_id": "unit"},
+        {"sample_id": "younger", "source_depth": 1, "collection_unit_id": "unit"},
+    ]
+    observations: list[JsonObject] = [
+        {
+            "observation_id": "observation-" + cast(str, sample["sample_id"]),
+            "sample_id": sample["sample_id"],
+            "variable_id": "native-variable",
+            "source_value": 5,
+            "source_unit": "NISP",
+            "source_denominator": None,
+            "denominator_status": "not_supplied",
+            "detection_status": "reported_positive",
+            "unit_family": "count",
+            "source_part_number": 1,
+        }
+        for sample in samples
+    ]
+    if damage in {"percentage", "fractional_percentage"}:
+        observations[0]["source_unit"] = "percent"
+        observations[0]["unit_family"] = "percentage"
+        observations[0]["source_value"] = (
+            0.5 if damage == "fractional_percentage" else 5
+        )
+    elif damage == "denominator":
+        observations[0]["source_denominator"] = 100
+    elif damage == "foreign":
+        observations[0]["sample_id"] = "foreign"
+    elif damage == "deleted":
+        observations.pop(0)
+    elif damage == "fractional_count":
+        observations[0]["source_value"] = 0.5
+    elif damage.startswith("duplicate_"):
+        duplicate = deepcopy(observations[0])
+        duplicate["source_value"] = 9
+        observations.insert(
+            0 if damage == "duplicate_first" else len(observations), duplicate
+        )
+    original = deepcopy(observations)
+    claims = {
+        "older": [_claim("old", (100, 110), "comparable")],
+        "younger": [_claim("young", (0, 99), "comparable")],
+    }
+    result = _screen_inventory(
+        "controlled",
+        variable,
+        samples,
+        observations,
+        claims,
+        "native_default",
+        "snapshot",
+    )
+    assert observations == original
+    assert result["governed_sample_inputs_count"] == (2 if damage == "none" else 1)
+    assert result["complete_sample_observation_coverage"] is (
+        damage not in {"foreign", "deleted", "duplicate_first", "duplicate_last"}
+    )
+    assert result["reported_observation_count"] == (
+        1 if damage in {"foreign", "deleted"} else 2
+    )
+    assert result.get("missing_sample_ids", []) == (
+        ["older"] if damage in {"foreign", "deleted"} else []
+    )
+    assert result.get("unmatched_observation_sample_ids", []) == (
+        ["foreign"] if damage == "foreign" else []
+    )
+    if damage in {"percentage", "fractional_percentage"}:
+        assert "native_measure_not_count" in cast(list[str], result["blocker_codes"])
+        assert (
+            cast(
+                JsonObject,
+                cast(list[JsonObject], result["sample_inventory"])[0]["observation"],
+            )["source_unit"]
+            == "percent"
+        )
+    if damage.startswith("duplicate_"):
+        inventory = cast(list[JsonObject], result["sample_inventory"])
+        assert inventory[0]["observation"] is None
+        assert len(cast(list[JsonObject], inventory[0]["ambiguous_observations"])) == 2
+        assert "duplicate_feature_sample_observation" in cast(
+            list[str], result["blocker_codes"]
+        )
+    if damage == "fractional_count":
+        assert "native_positive_value_invalid" in cast(
+            list[str], result["blocker_codes"]
+        )
