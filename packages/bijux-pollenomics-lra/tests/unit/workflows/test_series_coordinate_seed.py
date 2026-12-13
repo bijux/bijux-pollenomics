@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.api import (
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.resources.examples import load_love_example
 from bijux_pollenomics_lra.workflows import series
+from bijux_pollenomics_lra.workflows.paired import _seed_from_sequence
 
 PROFILE = "coordinate-rational-sha256-v1"
 
@@ -196,4 +197,53 @@ def test_equal_exact_coordinates_across_numeric_types_share_streams() -> None:
         )
         np.testing.assert_array_equal(
             first.runs[key].regional.samples, second.runs[key].regional.samples
+        )
+
+
+def test_positional_final_stage_collision_refuses_before_any_child(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    local, regional, params, rings, config = _inputs()
+    local = pd.concat([local.iloc[[0]]] * 2174, ignore_index=True)
+    regional = pd.concat([regional.iloc[[0]]] * 2174, ignore_index=True)
+    local.iloc[:, 0] = np.arange(2174)
+    regional.iloc[:, 0] = np.arange(2174)
+    config = replace(config, seed=1192)
+    children = [
+        _seed_from_sequence(x) for x in np.random.SeedSequence(1192).spawn(2174)
+    ]
+    final = [
+        [_seed_from_sequence(x) for x in np.random.SeedSequence(seed).spawn(2)]
+        for seed in children
+    ]
+    assert children[1719] != children[2173]
+    assert final[1719][0] == final[2173][0] == 4128737981
+    monkeypatch.setattr(series, "run_lra", lambda *_a, **_kw: pytest.fail("model ran"))
+    for _ in range(2):
+        with pytest.raises(ValidationError, match="stage seeds collide") as error:
+            run_lra_series(local, regional, params, rings, config)
+        assert error.value.reason_code == "series_seed_collision"
+
+
+def test_positional_collision_free_seed_replays_without_changing_historical_streams() -> (
+    None
+):
+    local, regional, params, rings, config = _inputs()
+    first = run_lra_series(local, regional, params, rings, config)
+    replay = run_lra_series(local, regional, params, rings, config)
+    assert first.runs["100"].regional.manifest.seed == 2842407126
+    for key in first.runs:
+        assert (
+            first.runs[key].regional.manifest.seed
+            == replay.runs[key].regional.manifest.seed
+        )
+        assert (
+            first.runs[key].local.manifest.seed == replay.runs[key].local.manifest.seed
+        )
+        np.testing.assert_array_equal(
+            first.runs[key].regional.samples, replay.runs[key].regional.samples
+        )
+        np.testing.assert_array_equal(
+            first.runs[key].local.samples["cover"],
+            replay.runs[key].local.samples["cover"],
         )

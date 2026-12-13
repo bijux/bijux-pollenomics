@@ -637,6 +637,10 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_access/test_access.py::test_review_calendar_day_must_not_follow_utc_access_start",
+    "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_collision_free_seed_replays_without_changing_historical_streams",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1383,6 +1387,22 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_access.test_access",
         "test_review_calendar_day_must_not_follow_utc_access_start",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
+        "test_represented_lag_compares_before_rounded_subtraction",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.propagation.network.test_duplicate_numeric_identity",
+        "test_equal_numeric_duplicate_representative_is_order_independent",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_final_stage_collision_refuses_before_any_child",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_collision_free_seed_replays_without_changing_historical_streams",
     ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
