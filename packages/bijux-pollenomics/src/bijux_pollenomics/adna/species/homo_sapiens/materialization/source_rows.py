@@ -7,6 +7,7 @@ from hashlib import sha256
 import io
 from pathlib import Path
 
+from ...homo_sapiens_schema import column_index
 from .chronology import prepare_aadr_chronology_evidence
 from .coordinates import parse_aadr_coordinates
 from .date_methods import classify_aadr_date_method
@@ -104,19 +105,7 @@ def load_aadr_source_table(
 def _find_column_index(
     column_names: tuple[str, ...], prefixes: tuple[str, ...]
 ) -> int | None:
-    casefolded_prefixes = tuple(prefix.casefold() for prefix in prefixes)
-    matches = tuple(
-        index
-        for index, column_name in enumerate(column_names)
-        if any(
-            column_name.casefold() == prefix
-            or column_name.casefold().startswith(prefix)
-            for prefix in casefolded_prefixes
-        )
-    )
-    if len(matches) > 1:
-        raise ValueError(f"AADR source columns are ambiguous for {prefixes!r}")
-    return matches[0] if matches else None
+    return column_index(column_names, *prefixes)
 
 
 def _raw_value(raw_tokens: tuple[str, ...], index: int | None) -> str:

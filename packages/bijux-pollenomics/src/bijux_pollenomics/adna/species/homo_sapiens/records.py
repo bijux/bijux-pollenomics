@@ -77,9 +77,17 @@ def _iter_samples_from_handle(
     review_strength: str,
     provenance_quality: str,
 ) -> Iterable[AdnaSampleRecord]:
-    reader = csv.DictReader(handle, delimiter="\t")
-    schema = resolve_homo_sapiens_schema(reader.fieldnames or ())
-    for row in reader:
+    reader = csv.reader(handle, delimiter="\t")
+    headings = next(reader, ())
+    schema = resolve_homo_sapiens_schema(headings)
+    selected = {
+        name: headings.index(name) for name in schema.values() if name is not None
+    }
+    for values in reader:
+        row = {
+            name: values[index] if index < len(values) else ""
+            for name, index in selected.items()
+        }
         record = _parse_sample_row(
             row,
             schema=schema,

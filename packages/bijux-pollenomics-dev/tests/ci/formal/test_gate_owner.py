@@ -1373,3 +1373,37 @@ def test_reveals_column_identity_is_required_and_routed(tmp_path: Path) -> None:
     )
     report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_aadr_column_identity_is_required_and_routed(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.materialization.test_header_identity",
+        "test_selected_columns_are_unambiguous_in_both_consumers",
+    )
+    selected = "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_header_identity.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens_schema.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/records.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/materialization/source_rows.py",
+        "packages/bijux-pollenomics/tests/support/aadr.py",
+        "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/conftest.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
