@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1408](https://github.com/bijux/bijux-pollenomics/pull/1408) — native observation row ownership
+
+- Refuse duplicate native sample and row keys within source members, including unavailable observations; check declared-key uniqueness with the pairing checker.
+- Close [#1391](https://github.com/bijux/bijux-pollenomics/issues/1391); duplicate completions refuse and older unconsumed plans pinned to the prior reader hash require recreation.
+
 ### [#1407](https://github.com/bijux/bijux-pollenomics/pull/1407) — SEAD chronology identity and orientation
 
 - Validate dating identities and endpoint qualifiers, and check native calendar ordering while preserving v1/v2/v3 replay.
