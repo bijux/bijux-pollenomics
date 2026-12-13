@@ -36,6 +36,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Time/FiniteMomentAudit.lean",
+        "Pollenomics.FiniteMoment.checked_finite_below_95",
+        "finite-moment-checked-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/FiniteMomentCenteredAudit.lean",
+        "Pollenomics.FiniteMoment.centered",
+        "finite-moment-centered-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/OptionalAgeExtremaAudit.lean",
         "Pollenomics.OptionalAgeExtrema.check_sound",
         "optional-age-extrema-axioms.txt",
@@ -586,6 +596,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
+    "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
@@ -688,6 +700,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "finite-moment-checker",
+        "Pollenomics.Commands.Time.FiniteMoment",
+        "BIJUX_AADR_FINITE_MOMENT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.materialization.test_moment_projection",
+                "test_checked_projection_refuses_arithmetic_tampering",
+            ),
+        ),
+    ),
     Checker(
         "optional-age-extrema-checker",
         "Pollenomics.Commands.Time.OptionalAgeExtrema",

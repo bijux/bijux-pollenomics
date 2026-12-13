@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+import json
+from math import lcm
+from pathlib import Path
+import subprocess
 
 from .moment_compatibility import screen_reconciled_date_moments
 from .projection_validation import validate_reconciliation
@@ -10,13 +14,18 @@ from .reconciliation import AadrPanelReconciliation
 
 
 def project_conditional_date_moments(
-    reconciliation: AadrPanelReconciliation, selected_ids: Iterable[str]
+    reconciliation: AadrPanelReconciliation,
+    selected_ids: Iterable[str],
+    *,
+    checker: Path | None = None,
 ) -> dict[str, object]:
     """Screen a caller-selected roster, retaining its actual source-row links.
 
     The caller supplies the population; this projection does not authenticate
     selection, identify people, or establish the common-law/coverage premises.
-    It never admits, replaces, or chooses a date.
+    It never admits, replaces, or chooses a date. When supplied, the checker
+    validates the exact screen arithmetic under a finite-atom conditional model;
+    source identity and the probability premises are not thereby authenticated.
     """
     if isinstance(selected_ids, (str, bytes)):
         raise TypeError("Selected IDs must be a roster of distinct source IDs")
@@ -32,9 +41,28 @@ def project_conditional_date_moments(
     if any(item not in records for item in requested):
         raise ValueError("Selected source ID is absent from reconciliation")
     entries: list[dict[str, object]] = []
+    requests: list[dict[str, object]] = []
     for genetic_id in sorted(requested):
         record = records[genetic_id]
         screen = screen_reconciled_date_moments(record)
+        if checker is not None and screen.mass_upper_bound is not None:
+            if screen.distance is None or screen.stddev_upper_bound is None:
+                raise ValueError("Moment screen lacks its represented inputs")
+            gap, std, bound = (
+                screen.distance,
+                screen.stddev_upper_bound,
+                screen.mass_upper_bound,
+            )
+            scale = lcm(gap.denominator, std.denominator)
+            requests.append(
+                {
+                    "gap": gap.numerator * (scale // gap.denominator),
+                    "stddev": std.numerator * (scale // std.denominator),
+                    "numerator": bound.numerator,
+                    "denominator": bound.denominator,
+                    "flag": screen.status == "conditional_flag",
+                }
+            )
         entries.append(
             {
                 "genetic_id": genetic_id,
@@ -61,6 +89,16 @@ def project_conditional_date_moments(
                 ),
             }
         )
+    if checker is not None:
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps(requests).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if (result.returncode, result.stdout) != (0, b"accepted\n"):
+            raise ValueError("Finite moment checker refused the represented screen")
     return {
         "schema_version": "aadr-conditional-date-moments.v1",
         "selection": "caller_supplied_source_ids",

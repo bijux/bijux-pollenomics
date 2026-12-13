@@ -30,6 +30,8 @@ class ConditionalMomentScreen:
     reason: str
     interval_bp: tuple[int, int] | None = None
     mass_upper_bound: Fraction | None = None
+    distance: Fraction | None = None
+    stddev_upper_bound: Fraction | None = None
 
 
 def _calendar_interval(text: str) -> tuple[int, int] | None:
@@ -93,7 +95,12 @@ def screen_date_moments(evidence: AadrChronologyEvidence) -> ConditionalMomentSc
         "conditional_flag" if bound < Fraction(19, 20) else "not_flagged"
     )
     return ConditionalMomentScreen(
-        status, "same_law_and_coverage_unverified", interval, bound
+        status,
+        "same_law_and_coverage_unverified",
+        interval,
+        bound,
+        distance,
+        Fraction(std) + 1,
     )
 
 

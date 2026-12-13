@@ -82,7 +82,14 @@ def test_retained_roster_through_actual_source_and_reconciliation() -> None:
         rows = tuple(row for row in table.rows if row.genetic_id_raw in selected)
         assert len(rows) == 323
         tables.append(replace(table, rows=rows))
-    product = project_conditional_date_moments(reconcile_aadr_panels(tables), ids)
+    reconciliation = reconcile_aadr_panels(tables)
+    product = project_conditional_date_moments(reconciliation, ids)
+    checker = os.environ.get("BIJUX_AADR_FINITE_MOMENT_CHECKER")
+    if checker:
+        assert (
+            project_conditional_date_moments(reconciliation, ids, checker=Path(checker))
+            == product
+        )
     records = product["records"]
     assert [row["genetic_id"] for row in records] == ids
     assert all(
@@ -99,3 +106,85 @@ def test_retained_roster_through_actual_source_and_reconciliation() -> None:
     assert hashlib.sha256(("\n".join(flagged) + "\n").encode()).hexdigest() == (
         "2e4bb662bba44a45815c96be4b1b273520a3d2eafaac2178c961c2d0071f0a5e"
     )
+
+
+def test_checked_projection_refuses_arithmetic_tampering(tmp_path: Path) -> None:
+    import subprocess
+
+    checker = os.environ.get("BIJUX_AADR_FINITE_MOMENT_CHECKER")
+    if not checker:
+        pytest.skip("compiled finite moment checker not selected")
+    first = _table(
+        tmp_path,
+        "ho",
+        [("ID", "Direct: IntCal20", "6384", "46", "3700-3632 calBCE", "59", "18")],
+    )
+    reconciliation = reconcile_aadr_panels((first,))
+    plain = project_conditional_date_moments(reconciliation, ["ID"])
+    checked = project_conditional_date_moments(
+        reconciliation, ["ID"], checker=Path(checker)
+    )
+    assert checked == plain
+    assert checked["common_probability_law_authenticated"] is False
+    assert checked["interval_coverage_authenticated"] is False
+    for item in (
+        {
+            "gap": 1,
+            "stddev": 19,
+            "numerator": 361,
+            "denominator": 362,
+            "flag": False,
+        },
+        {
+            "gap": 1,
+            "stddev": 4,
+            "numerator": 16,
+            "denominator": 17,
+            "flag": True,
+        },
+        {
+            "gap": 0,
+            "stddev": 0,
+            "numerator": 1,
+            "denominator": 1,
+            "flag": False,
+        },
+    ):
+        result = subprocess.run(
+            [checker],
+            input=json.dumps([item]).encode(),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        assert (result.returncode, result.stdout) == (0, b"accepted\n")
+    for item in (
+        {
+            "gap": 1,
+            "stddev": 0,
+            "numerator": 0,
+            "denominator": 1,
+            "flag": False,
+        },
+        {"gap": 1, "stddev": 0, "numerator": 1, "denominator": 1, "flag": True},
+        {"gap": 0, "stddev": 0, "numerator": 0, "denominator": 1, "flag": True},
+        {
+            "gap": 1,
+            "stddev": 1,
+            "numerator": 1,
+            "denominator": 0,
+            "flag": False,
+        },
+    ):
+        result = subprocess.run(
+            [checker],
+            input=json.dumps([item]).encode(),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        assert (result.returncode, result.stdout) == (1, b"rejected\n")
+    with pytest.raises(ValueError, match="checker refused"):
+        project_conditional_date_moments(
+            reconciliation, ["ID"], checker=Path("/usr/bin/false")
+        )
