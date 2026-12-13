@@ -1,8 +1,9 @@
 import Lean
-import Pollenomics.Time.RationalDepthBridge
-open Lean Pollenomics.RationalBounds
+import Pollenomics.Time.DepthSourceRoster
+open Lean Pollenomics.DepthSourceRoster
 structure Request where
-  pairs : List SlopePair
+  rows : List RawRow
+  depthScale : Int
   scale : Int
   maximum : Int
   minimum : Int
@@ -16,7 +17,7 @@ def main : IO UInt32 := do
     fromJson? json
   match input with
   | .ok r =>
-    if r.pairs.length ≤ 10000 && sourceCheck r.pairs r.scale r.maximum r.minimum r.compatible then
+    if r.rows.length ≤ 141 && rawCheck r.rows r.depthScale r.scale r.maximum r.minimum r.compatible then
       IO.println "accepted"
       return 0
     else

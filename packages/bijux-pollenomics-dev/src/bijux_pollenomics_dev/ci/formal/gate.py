@@ -81,6 +81,16 @@ AUDITS = (
         "deepest-cardinality-complete-axioms.txt",
     ),
     Audit(
+        "Tests/Time/DepthSourceRosterAudit.lean",
+        "Pollenomics.DepthSourceRoster.raw_intercept",
+        "depth-source-roster-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/CommonInterceptAudit.lean",
+        "Pollenomics.CommonIntercept.pairwise_common_intercept",
+        "common-intercept-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/RationalDepthBridgeAudit.lean",
         "Pollenomics.RationalBounds.sourceCheck_sound",
         "rational-depth-bridge-axioms.txt",

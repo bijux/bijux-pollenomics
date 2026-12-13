@@ -867,13 +867,12 @@ law, source interval coverage, provider semantics or chronology admission.
 
 ## Finite rational depth-slope intervals
 
-The rational-bounds checker certifies the maximum of zero and finitely many
-represented lower bounds, the minimum of the upper bounds, and whether they
-overlap. The audited theorem states that overlap is equivalent to existence of
-a nonnegative rational slope inside every bound when all bounds share a
-positive integer scale. The host constructs the complete pair roster from exact
-depth bands, selects common depth and bound scales, and compares the maintained
-slope consumer. The checker validates each supplied pair’s rational-to-integer scaling;
-source decoding, the completeness of the host pair roster and source-to-pair
-construction remain trusted. This does not establish a physical accumulation
-rate or authenticate source dates.
+The rational-bounds checker builds every ordered-depth pair from the supplied
+row roster and checks exact depth scaling and the extremal slope bounds. Its
+audited theorem connects the result to existence of a nonnegative rational
+slope and a common intercept for all represented bands; tied depths, invalid
+bands and incorrect scaling are refused. The host checks the actual endpoint
+intercepts returned by the maintained slope consumer. The checker admits at
+most 141 rows. Source identity, the selection of comparable claims and exact
+decoding remain host responsibilities. This does not authenticate source dates
+or establish a physical accumulation rate.
