@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1521](https://github.com/bijux/bijux-pollenomics/pull/1521) — archive sample ownership
+
+- Validate project-owned archive tables and refuse conflicting filename owners while advancing [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496).
+
 ### [#1520](https://github.com/bijux/bijux-pollenomics/pull/1520) — native point-source validation performance
 
 - Parse native point sources once and make audited shard comparisons opt-in while advancing [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485).

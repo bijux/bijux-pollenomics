@@ -35,9 +35,9 @@ class CompressedArchiveTests(SampleMasterRecoveryTestCase):
                 archive_dir / "archive_metadata.html.gz", "wt", encoding="utf-8"
             ) as handle:
                 handle.write(
-                    "sample_accession\tsubmitted_ftp\n"
-                    "SAMEA1\tftp://example.org/Alpha_E1.fastq.gz\n"
-                    "SAMEA2\tftp://example.org/Beta_i1.fastq.gz\n"
+                    "sample_accession\tsubmitted_ftp\tstudy_accession\n"
+                    "SAMEA1\tftp://example.org/Alpha_E1.fastq.gz\tPRJTEST\n"
+                    "SAMEA2\tftp://example.org/Beta_i1.fastq.gz\tPRJTEST\n"
                 )
 
             accessions = _project_scope_archive_sample_accessions(
