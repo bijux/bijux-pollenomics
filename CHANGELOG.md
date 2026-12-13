@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1518](https://github.com/bijux/bijux-pollenomics/pull/1518) — formal consumer shard qualification
+
+- Add an opt-in same-build serial and shard comparison while advancing [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the required serial gate remains unchanged.
+
 ### [#1517](https://github.com/bijux/bijux-pollenomics/pull/1517) — SEAD native JSON admission
 
 - Reject ambiguous or nonfinite native SEAD pages before admitting source identities for [#1495](https://github.com/bijux/bijux-pollenomics/issues/1495).
