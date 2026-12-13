@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1465](https://github.com/bijux/bijux-pollenomics/pull/1465) — human locality sample ownership
+
+- Require distinct owned human sample identities to match locality totals for [#1238](https://github.com/bijux/bijux-pollenomics/issues/1238).
+
 ### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
 
 - Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
