@@ -443,7 +443,7 @@ def modeled_manifest() -> dict[str, object]:
         for label, younger, older in reversed(PANGAEA_WINDOWS_PRESENT_TO_OLDEST)
     ]
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "available",
         "evidence_role": "context_only",
         "propagation_use_allowed": False,

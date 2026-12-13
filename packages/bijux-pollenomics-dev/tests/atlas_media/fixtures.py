@@ -244,7 +244,7 @@ def _source_layers() -> list[dict[str, object]]:
 
 def _modeled_manifest() -> dict[str, object]:
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "available",
         "evidence_role": "context_only",
         "propagation_use_allowed": False,

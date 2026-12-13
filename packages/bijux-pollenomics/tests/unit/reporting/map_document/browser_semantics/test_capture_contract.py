@@ -35,7 +35,7 @@ def test_capture_contract_preserves_scientific_refusals_and_bp_semantics() -> No
     assert "observation_chronology_is_propagation: false" in block
     assert "evidence_role: 'context_only'" in block
     assert (
-        "modeledContextSelectedCounts(sourceWindow, [...activeCountries]).feature_count"
+        "modeledContextSelectedCounts(sourceWindow, [...activeCountries], true).feature_count"
         in block
     )
     assert "visible_source_chronology_point_count:" in block
@@ -50,7 +50,7 @@ def test_capture_contract_preserves_scientific_refusals_and_bp_semantics() -> No
     assert "capture_presentation: atlasCapturePresentationSnapshot()" in block
     assert "visible_modeled_no_pollen_data_count:" in block
     assert (
-        "modeledContextSelectedCounts(sourceWindow, [...activeCountries]).no_pollen_data_count"
+        "modeledContextSelectedCounts(sourceWindow, [...activeCountries], true).no_pollen_data_count"
         in block
     )
     assert "capture_layout:" in block
@@ -84,7 +84,7 @@ def test_capture_contract_validates_source_facets_context_metrics_and_view() -> 
     assert "capture source_code is unavailable" in block
     assert "capture source_taxon is unavailable" in block
     assert "capture modeled-context source window is unavailable" in block
-    assert "capture modeled-context no-pollen denominator differs" in block
+    assert "capture modeled-context quality denominator differs" in block
     assert (
         "frameSpec.no_pollen_data_count !== selectedCounts.no_pollen_data_count"
         in block
@@ -123,26 +123,37 @@ const BASEMAP_NAMES=['none'];
 let activeCountries=new Set(COUNTRIES);
 const MODELED_CONTEXT_WINDOWS=[{label:'window',feature_count:75,no_pollen_data_count:48,
  country_counts:{Denmark:6,Finland:19,Norway:24,Sweden:26},
+ country_invalid_zero_mass_counts:{Denmark:0,Finland:0,Norway:0,Sweden:1},
  country_quality_class_counts:{Denmark:{no_pollen_data:5},Finland:{no_pollen_data:11},Norway:{no_pollen_data:17},Sweden:{no_pollen_data:15}}}];
 function modeledContextAvailable(){return true}
 function modeledContextFamilyByKey(){return {key:'cover',default_metric_key:'OL',metrics:[{key:'OL'}]}}
 """
         + helpers
         + """
-function attempt(countries,feature_count,no_pollen_data_count){
- try { const result=normalizeAtlasCaptureFrame({story_kind:'modeled_context',source_window_label:'window',metric_family_key:'cover',countries,feature_count,no_pollen_data_count}); return result.countries; }
+function attempt(countries,feature_count,no_pollen_data_count,invalid_zero_mass_count=1){
+ try { const result=normalizeAtlasCaptureFrame({story_kind:'modeled_context',source_window_label:'window',metric_family_key:'cover',countries,feature_count,no_pollen_data_count,invalid_zero_mass_count}); return result.countries; }
  catch (error) {return error.message;}
 }
+const legacy={...MODELED_CONTEXT_WINDOWS[0]}; delete legacy.country_invalid_zero_mass_counts;
+const legacySnapshot=modeledContextSelectedCounts(legacy,['Sweden'],true);
+let legacyRefused=false; try { modeledContextSelectedCounts(legacy,['Sweden']); } catch { legacyRefused=true; }
 console.log(JSON.stringify({sweden:attempt(['Sweden'],26,15),nordic:attempt(COUNTRIES,75,48),
- mismatch:attempt(['Sweden'],75,48),empty:attempt([],0,0),unavailable:attempt(['Iceland'],0,0)}));
+ mismatch:attempt(['Sweden'],75,48),zeroMismatch:attempt(['Sweden'],26,15,0),empty:attempt([],0,0),unavailable:attempt(['Iceland'],0,0),legacySnapshot,legacyRefused}));
 """
     )
     assert observed == {
         "sweden": ["Sweden"],
         "nordic": ["Denmark", "Finland", "Norway", "Sweden"],
-        "mismatch": "capture modeled-context no-pollen denominator differs",
+        "mismatch": "capture modeled-context quality denominator differs",
+        "zeroMismatch": "capture modeled-context quality denominator differs",
         "empty": "capture countries must be a non-empty array",
         "unavailable": "capture countries contain an unsupported country",
+        "legacySnapshot": {
+            "feature_count": 26,
+            "no_pollen_data_count": 15,
+            "invalid_zero_mass_count": None,
+        },
+        "legacyRefused": True,
     }
 
 

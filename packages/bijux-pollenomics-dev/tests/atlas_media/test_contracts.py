@@ -56,7 +56,7 @@ def test_plan_requires_dedicated_repository_artifact_output(tmp_path: Path) -> N
 
 
 def test_default_publication_catalog_has_one_ordered_source_of_truth() -> None:
-    assert PUBLICATION_SCHEMA_VERSION == "atlas-media-publication.v5"
+    assert PUBLICATION_SCHEMA_VERSION == "atlas-media-publication.v6"
     assert LEGACY_PUBLICATION_SCHEMA_VERSION_V4 == "atlas-media-publication.v4"
     assert LEGACY_PUBLICATION_SCHEMA_VERSION_V3 == "atlas-media-publication.v3"
     assert len(PUBLICATION_STORY_TITLES) == 25

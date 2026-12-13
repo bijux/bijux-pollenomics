@@ -51,6 +51,7 @@ def test_snapshot_policy_rejects_stale_readiness_and_scientific_posture() -> Non
         "visible_source_chronology_point_count": 1,
         "visible_modeled_context_feature_count": 0,
         "visible_modeled_no_pollen_data_count": None,
+        "visible_modeled_invalid_zero_mass_count": None,
         "visible_governed_candidate_count": 0,
         "time_window_bp": {"younger_bp": 100, "older_bp": 200},
         "source_chronology": {
@@ -163,6 +164,7 @@ def test_snapshot_policy_binds_modeled_no_pollen_count_to_governed_frame() -> No
         "metric_key": "OL",
         "feature_count": 75,
         "no_pollen_data_count": 4,
+        "invalid_zero_mass_count": 2,
         "countries": list(COUNTRIES),
     }
     story = {"title": "Open land modeled context"}
@@ -178,6 +180,7 @@ def test_snapshot_policy_binds_modeled_no_pollen_count_to_governed_frame() -> No
         "visible_source_chronology_point_count": 0,
         "visible_modeled_context_feature_count": 75,
         "visible_modeled_no_pollen_data_count": 4,
+        "visible_modeled_invalid_zero_mass_count": 2,
         "visible_governed_candidate_count": 0,
         "source_chronology": None,
         "modeled_context": {
@@ -186,6 +189,7 @@ def test_snapshot_policy_binds_modeled_no_pollen_count_to_governed_frame() -> No
             "metric_key": "OL",
             "feature_count": 75,
             "no_pollen_data_count": 4,
+            "invalid_zero_mass_count": 2,
             "interpolation_allowed": False,
             "propagation_use_allowed": False,
         },
@@ -203,6 +207,17 @@ def test_snapshot_policy_binds_modeled_no_pollen_count_to_governed_frame() -> No
         ),
         "capture_layout": capture_layout(),
     }
+    presentation = snapshot["capture_presentation"]
+    assert isinstance(presentation, dict)
+    presentation["counts_label"] = (
+        "75/75 published cells visible · 4 explicitly have no pollen data · "
+        "2 have zero total source taxon mass · 0-500 BP"
+    )
+    key_labels = presentation["key_labels"]
+    key_items = presentation["key_items"]
+    assert isinstance(key_labels, list) and isinstance(key_items, list)
+    key_labels[5] = "no pollen data or zero total source taxon mass · N/A, not 0"
+    key_items[5]["label"] = key_labels[5]
     script = f"""
       import {{ validateSnapshot }} from {json.dumps(policy.as_uri())};
       const frame = {json.dumps(frame)};
@@ -211,6 +226,8 @@ def test_snapshot_policy_binds_modeled_no_pollen_count_to_governed_frame() -> No
       const baseline = {json.dumps(snapshot)};
       validateSnapshot(structuredClone(baseline), frame, story, identity);
       const mutations = [
+        (value) => {{ value.visible_modeled_invalid_zero_mass_count = 3; }},
+        (value) => {{ value.modeled_context.invalid_zero_mass_count = 3; }},
         (value) => {{ value.visible_modeled_no_pollen_data_count = 5; value.capture_presentation.counts_label = '75/75 published cells visible · 5 explicitly have no pollen data · 0-500 BP'; }},
         (value) => {{ value.modeled_context.no_pollen_data_count = 5; value.visible_modeled_no_pollen_data_count = 5; value.capture_presentation.counts_label = '75/75 published cells visible · 5 explicitly have no pollen data · 0-500 BP'; }},
       ];
@@ -228,4 +245,4 @@ def test_snapshot_policy_binds_modeled_no_pollen_count_to_governed_frame() -> No
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
-    assert json.loads(completed.stdout) == [True, True]
+    assert json.loads(completed.stdout) == [True, True, True, True]

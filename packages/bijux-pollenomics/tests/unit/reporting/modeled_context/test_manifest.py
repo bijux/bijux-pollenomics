@@ -114,7 +114,7 @@ def test_complete_inventory_builds_exact_oldest_to_present_contract() -> None:
 
     assert manifest["status"] == "available"
     assert manifest["feature_count"] == 1875
-    assert manifest["schema_version"] == "modeled-context-manifest.v3"
+    assert manifest["schema_version"] == "modeled-context-manifest.v4"
     assert manifest["quality_classes"] == ["high", "low", "no_pollen_data"]
     assert manifest["quality_class_counts"] == {
         "high": 628,
@@ -191,7 +191,7 @@ def test_missing_dataset_is_explicitly_unavailable() -> None:
     manifest = build_modeled_context_manifest([])
 
     assert manifest == {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "unavailable",
         "reason_code": "pangaea_937075_temporal_grid_not_available",
         "evidence_role": "context_only",

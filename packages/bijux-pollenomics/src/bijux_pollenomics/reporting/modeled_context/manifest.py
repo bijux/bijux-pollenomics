@@ -32,7 +32,7 @@ from .validation import (
 
 def _unavailable(reason_code: str) -> dict[str, object]:
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "unavailable",
         "reason_code": reason_code,
         "evidence_role": "context_only",
@@ -201,7 +201,7 @@ def build_modeled_context_manifest(
         for label, start, end in reversed(PANGAEA_WINDOWS_PRESENT_TO_OLDEST)
     ]
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "available",
         "reason_code": None,
         "layer_key": LANDCLIM_TEMPORAL_LAYER_KEY,

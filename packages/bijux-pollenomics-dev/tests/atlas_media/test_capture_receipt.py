@@ -29,7 +29,7 @@ def test_capture_receipt_must_reconcile_every_frame(tmp_path: Path) -> None:
     media_plan = plan(tmp_path)
     story = make_story()
     receipt: Any = {
-        "schema_version": "atlas-media-capture-receipt.v3",
+        "schema_version": "atlas-media-capture-receipt.v4",
         "candidate": media_plan.candidate.as_json(),
         "capture_api_version": "atlas-capture.v1",
         "basemap": "none",
@@ -142,7 +142,7 @@ def test_capture_receipt_binds_frame_selector_build_and_png(tmp_path: Path) -> N
     frame_path.parent.mkdir(parents=True)
     frame_path.write_bytes(b"captured-png")
     receipt: Any = {
-        "schema_version": "atlas-media-capture-receipt.v3",
+        "schema_version": "atlas-media-capture-receipt.v4",
         "candidate": media_plan.candidate.as_json(),
         "capture_api_version": "atlas-capture.v1",
         "basemap": "none",
@@ -399,6 +399,7 @@ def test_selected_layer_visibility_uses_role_specific_denominators() -> None:
         "time_end_bp": 500,
         "feature_count": 75,
         "no_pollen_data_count": 4,
+        "invalid_zero_mass_count": 2,
         "countries": list(COUNTRIES),
         "basemap": "none",
     }
@@ -411,6 +412,7 @@ def test_selected_layer_visibility_uses_role_specific_denominators() -> None:
         selector_family="land_cover",
         frame_feature_denominators=(75,),
         frame_no_pollen_data_counts=(4,),
+        frame_invalid_zero_mass_counts=(2,),
         frames=(modeled_frame,),
     )
     modeled_receipt: dict[str, object] = {
@@ -421,6 +423,7 @@ def test_selected_layer_visibility_uses_role_specific_denominators() -> None:
         "visible_source_chronology_point_count": 0,
         "visible_modeled_context_feature_count": 75,
         "visible_modeled_no_pollen_data_count": 4,
+        "visible_modeled_invalid_zero_mass_count": 2,
         "visible_source_node_count": None,
         "visible_source_observation_denominator": None,
         "capture_layers": capture_layers("landclim-reveals-temporal-grid"),
@@ -429,6 +432,7 @@ def test_selected_layer_visibility_uses_role_specific_denominators() -> None:
             title="Open land modeled context",
             younger_bp=0,
             older_bp=500,
+            modeled_invalid_zero_mass_count=2,
         ),
         "capture_layout": capture_layout(),
     }
@@ -436,6 +440,16 @@ def test_selected_layer_visibility_uses_role_specific_denominators() -> None:
         modeled_receipt,
         story=modeled,
         frame=modeled_frame,
+    )
+    wrong_zero_mass = dict(modeled_receipt)
+    wrong_zero_mass["visible_modeled_invalid_zero_mass_count"] = 3
+    assert not capture._valid_visible_counts(
+        wrong_zero_mass, story=modeled, frame=modeled_frame
+    )
+    missing_zero_mass = dict(modeled_receipt)
+    missing_zero_mass.pop("visible_modeled_invalid_zero_mass_count")
+    assert not capture._valid_visible_counts(
+        missing_zero_mass, story=modeled, frame=modeled_frame
     )
     modeled_receipt["visible_modeled_context_feature_count"] = 74
     assert not capture._valid_visible_counts(

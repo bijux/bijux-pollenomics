@@ -24,9 +24,14 @@ def build_modeled_context_storyboards(
     *,
     countries: tuple[str, ...],
 ) -> tuple[PlaybackStory, ...]:
-    """Build one non-interpolated 25-window story for every source metric."""
+    """Build one non-interpolated 25-window story for every source metric.
+
+    Playback requires the v4 source manifest because each frame must bind both
+    no-pollen and zero-source-mass counts. Rebuild an older manifest from the
+    original modeled rows; its missing zero-mass inventory cannot be inferred.
+    """
     if (
-        modeled_manifest.get("schema_version") != "modeled-context-manifest.v3"
+        modeled_manifest.get("schema_version") != "modeled-context-manifest.v4"
         or modeled_manifest.get("status") != "available"
         or modeled_manifest.get("evidence_role") != "context_only"
         or modeled_manifest.get("propagation_use_allowed") is not False

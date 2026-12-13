@@ -38,6 +38,7 @@ def capture_frame_evidence_valid(
     source_observation_denominator: object,
     expected_modeled_count: object,
     expected_modeled_no_pollen_data_count: object,
+    expected_modeled_invalid_zero_mass_count: object = None,
     source_window_label: object,
     time_start_bp: object,
     time_end_bp: object,
@@ -82,6 +83,7 @@ def capture_frame_evidence_valid(
         visible_source_observations=value.get("visible_source_observation_denominator"),
         expected_modeled_count=expected_modeled_count,
         expected_modeled_no_pollen_data_count=expected_modeled_no_pollen_data_count,
+        expected_modeled_invalid_zero_mass_count=expected_modeled_invalid_zero_mass_count,
         source_window_label=source_window_label,
         time_start_bp=time_start_bp,
         time_end_bp=time_end_bp,
@@ -117,6 +119,7 @@ def capture_frame_evidence_valid(
                 )
             )
             and value.get("visible_modeled_no_pollen_data_count") is None
+            and value.get("visible_modeled_invalid_zero_mass_count") is None
         )
     if evidence_role != "modeled_context":
         return False
@@ -135,6 +138,17 @@ def capture_frame_evidence_valid(
         and expected_modeled_no_pollen_data_count <= expected_modeled_count  # type: ignore[operator]
         and value.get("visible_modeled_no_pollen_data_count")
         == expected_modeled_no_pollen_data_count
+        and (
+            expected_modeled_invalid_zero_mass_count is None
+            or (
+                _nonnegative_integer(expected_modeled_invalid_zero_mass_count)
+                and expected_modeled_invalid_zero_mass_count
+                + expected_modeled_no_pollen_data_count  # type: ignore[operator]
+                <= expected_modeled_count
+                and value.get("visible_modeled_invalid_zero_mass_count")
+                == expected_modeled_invalid_zero_mass_count
+            )
+        )
     )
 
 
@@ -186,6 +200,7 @@ def _capture_presentation_valid(
     visible_source_observations: object,
     expected_modeled_count: object,
     expected_modeled_no_pollen_data_count: object,
+    expected_modeled_invalid_zero_mass_count: object,
     source_window_label: object,
     time_start_bp: object,
     time_end_bp: object,
@@ -264,7 +279,11 @@ def _capture_presentation_valid(
             ">40–60%",
             ">60–80%",
             ">80–100%",
-            "no pollen data · N/A, not 0",
+            (
+                "no pollen data · N/A, not 0"
+                if expected_modeled_invalid_zero_mass_count is None
+                else "no pollen data or zero total source taxon mass · N/A, not 0"
+            ),
             "country boundary",
         ]
         expected_cues = ["area", "area", "area", "area", "area", "area", "line"]
@@ -279,7 +298,13 @@ def _capture_presentation_valid(
         ]
         expected_counts_label = (
             f"{expected_modeled_count}/{expected_modeled_count} published cells visible · "
-            f"{expected_modeled_no_pollen_data_count} explicitly have no pollen data · {source_window_label}"
+            f"{expected_modeled_no_pollen_data_count} explicitly have no pollen data · "
+            + (
+                ""
+                if expected_modeled_invalid_zero_mass_count is None
+                else f"{expected_modeled_invalid_zero_mass_count} have zero total source taxon mass · "
+            )
+            + f"{source_window_label}"
         )
     return (
         value.get("schema_version") == "atlas-capture-presentation.v1"

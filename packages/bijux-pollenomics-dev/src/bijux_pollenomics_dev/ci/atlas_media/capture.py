@@ -53,7 +53,7 @@ def _render_frames(
         cast(str, asset["path"]) for asset in governed_static_assets
     ]
     render_plan = {
-        "schema_version": "atlas-media-render-plan.v3",
+        "schema_version": "atlas-media-render-plan.v4",
         "repository_root": str(plan.repository_root.resolve()),
         "static_root": str(static_root.resolve()),
         "artifact_root": str(plan.artifact_root.resolve()),
@@ -82,6 +82,7 @@ def _render_frames(
                 "observation_denominator": story.observation_denominator,
                 "frame_feature_denominators": story.frame_feature_denominators,
                 "frame_no_pollen_data_counts": story.frame_no_pollen_data_counts,
+                "frame_invalid_zero_mass_counts": story.frame_invalid_zero_mass_counts,
                 "expected_visible_feature_counts": story.expected_visible_feature_counts,
                 "expected_visible_site_counts": story.expected_visible_site_counts,
                 "expected_visible_observation_counts": story.expected_visible_observation_counts,
@@ -148,7 +149,7 @@ def _validate_capture_receipt(
         raise AtlasMediaError("capture receipt candidate succession posture differs")
     expected_atlas_identity = _atlas_manifest_identity(plan)
     if (
-        receipt.get("schema_version") != "atlas-media-capture-receipt.v3"
+        receipt.get("schema_version") != "atlas-media-capture-receipt.v4"
         or receipt.get("candidate") != plan.candidate.as_json()
         or receipt.get("atlas_identity") != expected_atlas_identity
         or expected_atlas_identity["build_id"] != plan.candidate.build_id
@@ -201,6 +202,12 @@ def _validate_capture_receipt(
             != (
                 list(story.frame_no_pollen_data_counts)
                 if story.frame_no_pollen_data_counts is not None
+                else None
+            )
+            or row.get("frame_invalid_zero_mass_counts")
+            != (
+                list(story.frame_invalid_zero_mass_counts)
+                if story.frame_invalid_zero_mass_counts is not None
                 else None
             )
             or row.get("expected_visible_feature_counts")
@@ -267,6 +274,8 @@ def _validate_capture_receipt(
                 or frame_receipt.get("feature_count") != frame.get("feature_count")
                 or frame_receipt.get("no_pollen_data_count")
                 != frame.get("no_pollen_data_count")
+                or frame_receipt.get("invalid_zero_mass_count")
+                != frame.get("invalid_zero_mass_count")
                 or frame_receipt.get("source_level") != frame.get("source_level")
                 or frame_receipt.get("source_code") != frame.get("source_code")
                 or frame_receipt.get("source_taxon") != frame.get("source_taxon")
@@ -339,6 +348,7 @@ def _valid_visible_counts(
         source_observation_denominator=story.observation_denominator,
         expected_modeled_count=frame.get("feature_count"),
         expected_modeled_no_pollen_data_count=frame.get("no_pollen_data_count"),
+        expected_modeled_invalid_zero_mass_count=frame.get("invalid_zero_mass_count"),
         source_window_label=frame.get("source_window_label"),
         time_start_bp=frame.get("time_start_bp"),
         time_end_bp=frame.get("time_end_bp"),

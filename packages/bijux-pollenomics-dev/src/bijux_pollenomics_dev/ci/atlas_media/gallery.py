@@ -209,6 +209,11 @@ def build_gallery_manifest(
                     if story.frame_no_pollen_data_counts is not None
                     else None
                 ),
+                "frame_invalid_zero_mass_counts": (
+                    list(story.frame_invalid_zero_mass_counts)
+                    if story.frame_invalid_zero_mass_counts is not None
+                    else None
+                ),
                 "expected_visible_feature_counts": (
                     list(story.expected_visible_feature_counts)
                     if story.expected_visible_feature_counts is not None
@@ -252,7 +257,7 @@ def build_gallery_manifest(
             }
         )
     content: dict[str, object] = {
-        "schema_version": "atlas-media-gallery.v4",
+        "schema_version": "atlas-media-gallery.v5",
         "atlas_identity": atlas_identity,
         "candidate_identity": candidate_identity,
         "storyboard_sha256": storyboard_sha256,
@@ -419,6 +424,7 @@ def _capture_frame_identity(
         ),
         "source_preset_catalog_sha256": story.source_preset_catalog_sha256,
         "no_pollen_data_count": story.frames[ordinal].get("no_pollen_data_count"),
+        "invalid_zero_mass_count": story.frames[ordinal].get("invalid_zero_mass_count"),
         "facet_site_count": value.get("facet_site_count"),
         "visible_site_count": value.get("visible_site_count"),
         "visible_point_count": value.get("visible_point_count"),
@@ -433,6 +439,9 @@ def _capture_frame_identity(
         ),
         "visible_modeled_no_pollen_data_count": value.get(
             "visible_modeled_no_pollen_data_count"
+        ),
+        "visible_modeled_invalid_zero_mass_count": value.get(
+            "visible_modeled_invalid_zero_mass_count"
         ),
         "visible_source_node_count": value.get("visible_source_node_count"),
         "visible_source_observation_denominator": value.get(
@@ -479,6 +488,7 @@ def _valid_capture_frame_counts(
         source_observation_denominator=story.observation_denominator,
         expected_modeled_count=frame.get("feature_count"),
         expected_modeled_no_pollen_data_count=frame.get("no_pollen_data_count"),
+        expected_modeled_invalid_zero_mass_count=frame.get("invalid_zero_mass_count"),
         source_window_label=frame.get("source_window_label"),
         time_start_bp=frame.get("time_start_bp"),
         time_end_bp=frame.get("time_end_bp"),
@@ -519,6 +529,7 @@ def _frame_identity(frame: dict[str, object]) -> dict[str, object]:
             "time_end_bp",
             "feature_count",
             "no_pollen_data_count",
+            "invalid_zero_mass_count",
             "countries",
         )
         if key in frame

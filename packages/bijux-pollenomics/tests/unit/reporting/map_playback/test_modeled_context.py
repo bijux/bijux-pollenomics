@@ -38,6 +38,7 @@ def test_every_modeled_metric_keeps_all_exact_source_windows() -> None:
         "source_window_label": "11200-11700 BP",
         "feature_count": 75,
         "no_pollen_data_count": 12,
+        "invalid_zero_mass_count": 0,
     }
     assert open_land.frames[-1].source_window_label == "0-100 BP"
     assert all(story.evidence_role == "modeled_context" for story in stories)

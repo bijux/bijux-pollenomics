@@ -24,6 +24,7 @@ from .capture_evidence import capture_frame_evidence_valid, expected_capture_lay
 from .catalog import (
     LEGACY_PUBLICATION_SCHEMA_VERSION_V3,
     LEGACY_PUBLICATION_SCHEMA_VERSION_V4,
+    LEGACY_PUBLICATION_SCHEMA_VERSION_V5,
     LEGACY_PUBLICATION_STORY_TITLES_V3,
     LEGACY_PUBLICATION_STORY_TITLES_V4,
     PUBLICATION_FRAME_COUNT,
@@ -92,6 +93,7 @@ _STORY_FIELDS = {
     "observation_denominator",
     "frame_feature_denominators",
     "frame_no_pollen_data_counts",
+    "frame_invalid_zero_mass_counts",
     "expected_visible_feature_counts",
     "expected_visible_site_counts",
     "expected_visible_observation_counts",
@@ -141,6 +143,7 @@ _PUBLIC_STORY_FIELDS = {
     "observation_denominator",
     "frame_feature_denominators",
     "frame_no_pollen_data_counts",
+    "frame_invalid_zero_mass_counts",
     "expected_visible_feature_counts",
     "expected_visible_site_counts",
     "expected_visible_observation_counts",
@@ -155,7 +158,10 @@ _PUBLIC_STORY_FIELDS = {
     "capture_frame_set_sha256",
     "assets",
 }
-_LEGACY_V4_PUBLIC_STORY_FIELDS = _PUBLIC_STORY_FIELDS - {
+_LEGACY_V5_PUBLIC_STORY_FIELDS = _PUBLIC_STORY_FIELDS - {
+    "frame_invalid_zero_mass_counts"
+}
+_LEGACY_V4_PUBLIC_STORY_FIELDS = _LEGACY_V5_PUBLIC_STORY_FIELDS - {
     "source_preset_member_taxon_ids",
     "source_preset_catalog_sha256",
     "site_count",
@@ -243,7 +249,7 @@ def _load_gallery(root: Path) -> tuple[dict[str, object], bytes, str]:
     value = _load_json_object(payload, label="gallery manifest")
     if set(value) != _GALLERY_FIELDS:
         raise AtlasMediaError("gallery manifest fields differ")
-    if value.get("schema_version") != "atlas-media-gallery.v4":
+    if value.get("schema_version") != "atlas-media-gallery.v5":
         raise AtlasMediaError("gallery manifest schema is unsupported")
     claimed_content = value.get("content_sha256")
     content = {key: item for key, item in value.items() if key != "content_sha256"}
@@ -430,6 +436,7 @@ def _publication_story(
         source_observation_counts = story.get("expected_visible_observation_counts")
         modeled_counts = story.get("frame_feature_denominators")
         modeled_no_pollen_counts = story.get("frame_no_pollen_data_counts")
+        modeled_zero_mass_counts = story.get("frame_invalid_zero_mass_counts")
         if (
             set(capture)
             != {
@@ -445,6 +452,7 @@ def _publication_story(
                 "source_preset_member_taxon_ids",
                 "source_preset_catalog_sha256",
                 "no_pollen_data_count",
+                "invalid_zero_mass_count",
                 "facet_site_count",
                 "visible_site_count",
                 "visible_point_count",
@@ -454,6 +462,7 @@ def _publication_story(
                 "visible_source_chronology_point_count",
                 "visible_modeled_context_feature_count",
                 "visible_modeled_no_pollen_data_count",
+                "visible_modeled_invalid_zero_mass_count",
                 "visible_source_node_count",
                 "visible_source_observation_denominator",
                 "capture_layers",
@@ -512,6 +521,11 @@ def _publication_story(
                 expected_modeled_no_pollen_data_count=(
                     modeled_no_pollen_counts[ordinal]
                     if isinstance(modeled_no_pollen_counts, list)
+                    else None
+                ),
+                expected_modeled_invalid_zero_mass_count=(
+                    modeled_zero_mass_counts[ordinal]
+                    if isinstance(modeled_zero_mass_counts, list)
                     else None
                 ),
                 source_window_label=capture.get("source_window_label"),
@@ -594,6 +608,8 @@ def _publication_story(
             raise AtlasMediaError(
                 f"source story has modeled quality counts: {story_id}"
             )
+        if story.get("frame_invalid_zero_mass_counts") is not None:
+            raise AtlasMediaError(f"source story has zero-mass counts: {story_id}")
         if (
             sum(cast(list[int], visible_counts)) <= 0
             or sum(cast(list[int], visible_site_counts)) <= 0
@@ -659,6 +675,21 @@ def _publication_story(
             length=frame_count,
             label="modeled no-pollen-data counts",
         )
+        modeled_zero_mass_denominators = _nonnegative_integer_list(
+            story.get("frame_invalid_zero_mass_counts"),
+            length=frame_count,
+            label="modeled zero-mass counts",
+        )
+        if any(
+            cast(int, zero) + cast(int, no_pollen) > cast(int, denominator)
+            for zero, no_pollen, denominator in zip(
+                modeled_zero_mass_denominators,
+                modeled_no_pollen_denominators,
+                modeled_denominators,
+                strict=True,
+            )
+        ):
+            raise AtlasMediaError("modeled quality counts exceed denominator")
         if any(
             cast(int, count) > cast(int, denominator)
             for count, denominator in zip(
@@ -723,6 +754,9 @@ def _publication_story(
             "observation_denominator": observations,
             "frame_feature_denominators": modeled_denominators,
             "frame_no_pollen_data_counts": modeled_no_pollen_denominators,
+            "frame_invalid_zero_mass_counts": (
+                modeled_zero_mass_denominators if role == "modeled_context" else None
+            ),
             "expected_visible_feature_counts": visible_counts,
             "expected_visible_site_counts": visible_site_counts,
             "expected_visible_observation_counts": visible_observation_counts,
@@ -954,7 +988,8 @@ def _validate_atlas_media_publication_inventory(
     content = {key: value for key, value in manifest.items() if key != "content_sha256"}
     expected_manifest_fields = (
         _PUBLICATION_FIELDS
-        if expected_schema_version == PUBLICATION_SCHEMA_VERSION
+        if expected_schema_version
+        in {PUBLICATION_SCHEMA_VERSION, LEGACY_PUBLICATION_SCHEMA_VERSION_V5}
         else _LEGACY_PUBLICATION_FIELDS
     )
     if (
@@ -979,7 +1014,10 @@ def _validate_atlas_media_publication_inventory(
         manifest.get("source_authority_sha256"), "published source authority"
     )
     source_preset_catalog_sha256 = None
-    if expected_schema_version == PUBLICATION_SCHEMA_VERSION:
+    if expected_schema_version in {
+        PUBLICATION_SCHEMA_VERSION,
+        LEGACY_PUBLICATION_SCHEMA_VERSION_V5,
+    }:
         _catalog, source_preset_catalog_sha256 = validate_source_preset_catalog(
             manifest.get("source_label_preset_catalog")
         )
@@ -1019,7 +1057,8 @@ def _validate_atlas_media_publication_inventory(
     ):
         raise AtlasMediaError("publication story inventory differs")
     if (
-        expected_schema_version == PUBLICATION_SCHEMA_VERSION
+        expected_schema_version
+        in {PUBLICATION_SCHEMA_VERSION, LEGACY_PUBLICATION_SCHEMA_VERSION_V5}
         and sum(
             _positive_integer(story.get("frame_count"), "publication story frame_count")
             for story in stories
@@ -1039,6 +1078,7 @@ def _validate_atlas_media_publication_inventory(
             source_preset_catalog_sha256=source_preset_catalog_sha256,
             legacy_v3=legacy_v3,
             legacy_v4=(expected_schema_version == LEGACY_PUBLICATION_SCHEMA_VERSION_V4),
+            legacy_v5=(expected_schema_version == LEGACY_PUBLICATION_SCHEMA_VERSION_V5),
         )
         preset_catalog = story.get("source_preset_catalog_sha256")
         if isinstance(preset_catalog, str):
@@ -1121,9 +1161,10 @@ def _validate_atlas_media_publication_inventory(
             expected_files.add(path_text)
             published_bytes += byte_count
             published_assets += 1
-    if expected_schema_version == PUBLICATION_SCHEMA_VERSION and preset_catalogs != {
-        source_preset_catalog_sha256
-    }:
+    if expected_schema_version in {
+        PUBLICATION_SCHEMA_VERSION,
+        LEGACY_PUBLICATION_SCHEMA_VERSION_V5,
+    } and preset_catalogs != {source_preset_catalog_sha256}:
         raise AtlasMediaError(
             "source-label preset stories differ from governed catalog"
         )
@@ -1152,6 +1193,7 @@ def _validate_published_story(
     source_preset_catalog_sha256: str | None,
     legacy_v3: bool = False,
     legacy_v4: bool = False,
+    legacy_v5: bool = False,
 ) -> None:
     story_id, role, selector_kind, selector_value, selector_family = expected
     expected_title = (
@@ -1166,6 +1208,8 @@ def _validate_published_story(
     )
     if legacy_v4:
         expected_fields = _LEGACY_V4_PUBLIC_STORY_FIELDS
+    if legacy_v5:
+        expected_fields = _LEGACY_V5_PUBLIC_STORY_FIELDS
     if (
         set(story) != expected_fields
         or story.get("story_id") != story_id
@@ -1206,12 +1250,14 @@ def _validate_published_story(
         ordinal=0,
         expected=expected,
         legacy_v3=legacy_v3,
+        legacy_zero_counts=legacy_v3 or legacy_v4 or legacy_v5,
     )
     _validate_boundary_selector(
         last_frame,
         ordinal=frame_count - 1,
         expected=expected,
         legacy_v3=legacy_v3,
+        legacy_zero_counts=legacy_v3 or legacy_v4 or legacy_v5,
     )
     if (
         cast(float | int, first_frame["time_start_bp"])
@@ -1290,6 +1336,10 @@ def _validate_published_story(
             )
         if (
             story.get("frame_feature_denominators") is not None
+            or (
+                not (legacy_v3 or legacy_v4 or legacy_v5)
+                and story.get("frame_invalid_zero_mass_counts") is not None
+            )
             or (not legacy_v3 and story.get("frame_no_pollen_data_counts") is not None)
             or story.get("source_authority_sha256") != source_authority_sha256
             or sum(cast(list[int], visible)) <= 0
@@ -1355,6 +1405,21 @@ def _validate_published_story(
                 raise AtlasMediaError(
                     "published modeled no-pollen-data count exceeds denominator"
                 )
+            if not (legacy_v4 or legacy_v5):
+                zero_counts = _nonnegative_integer_list(
+                    story.get("frame_invalid_zero_mass_counts"),
+                    length=frame_count,
+                    label="published modeled zero-mass counts",
+                )
+                if any(
+                    cast(int, zero) + cast(int, no_pollen) > cast(int, denominator)
+                    for zero, no_pollen, denominator in zip(
+                        zero_counts, no_pollen_counts, modeled_denominators, strict=True
+                    )
+                ):
+                    raise AtlasMediaError(
+                        "published modeled quality counts exceed denominator"
+                    )
 
     if not legacy_v3:
         poster_counts = (
@@ -1453,7 +1518,11 @@ def _require_existing_destination_is_governed(
         mp4_probe=mp4_probe,
         legacy_v3=(
             supported_schema
-            not in {LEGACY_PUBLICATION_SCHEMA_VERSION_V4, PUBLICATION_SCHEMA_VERSION}
+            not in {
+                LEGACY_PUBLICATION_SCHEMA_VERSION_V4,
+                LEGACY_PUBLICATION_SCHEMA_VERSION_V5,
+                PUBLICATION_SCHEMA_VERSION,
+            }
         ),
     )
 
@@ -1857,6 +1926,7 @@ def _validate_boundary_selector(
     ordinal: int,
     expected: tuple[str, str, str, str, str | None],
     legacy_v3: bool = False,
+    legacy_zero_counts: bool = False,
 ) -> None:
     _, role, selector_kind, selector_value, selector_family = expected
     expected_fields = {
@@ -1885,6 +1955,8 @@ def _validate_boundary_selector(
         )
         if not legacy_v3:
             expected_fields.add("no_pollen_data_count")
+        if not legacy_zero_counts:
+            expected_fields.add("invalid_zero_mass_count")
     if (
         set(frame) != expected_fields
         or frame.get("ordinal") != ordinal
@@ -1919,6 +1991,19 @@ def _validate_boundary_selector(
         or frame.get("metric_key") != selector_value
         or frame.get("metric_family_key") != selector_family
         or _positive_integer(frame.get("feature_count"), "boundary feature_count") <= 0
+        or (
+            not legacy_zero_counts
+            and (
+                isinstance(frame.get("invalid_zero_mass_count"), bool)
+                or not isinstance(frame.get("invalid_zero_mass_count"), int)
+                or cast(int, frame["invalid_zero_mass_count"]) < 0
+                or isinstance(frame.get("no_pollen_data_count"), bool)
+                or not isinstance(frame.get("no_pollen_data_count"), int)
+                or cast(int, frame["invalid_zero_mass_count"])
+                + cast(int, frame["no_pollen_data_count"])
+                > cast(int, frame["feature_count"])
+            )
+        )
         or (
             not legacy_v3
             and (

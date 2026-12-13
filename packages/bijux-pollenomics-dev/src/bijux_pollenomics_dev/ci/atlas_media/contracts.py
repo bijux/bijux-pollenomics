@@ -204,6 +204,7 @@ class SelectedStory:
     observation_denominator: int | None = None
     frame_feature_denominators: tuple[int, ...] | None = None
     frame_no_pollen_data_counts: tuple[int, ...] | None = None
+    frame_invalid_zero_mass_counts: tuple[int, ...] | None = None
     expected_visible_feature_counts: tuple[int, ...] | None = None
     expected_visible_site_counts: tuple[int, ...] | None = None
     expected_visible_observation_counts: tuple[int, ...] | None = None
@@ -282,6 +283,8 @@ class SelectedStory:
                 raise AtlasMediaError(
                     "source story cannot carry modeled quality counts"
                 )
+            if self.frame_invalid_zero_mass_counts is not None:
+                raise AtlasMediaError("source story cannot carry zero-mass counts")
             if (
                 not isinstance(self.expected_visible_feature_counts, tuple)
                 or len(self.expected_visible_feature_counts) != len(self.frames)
@@ -391,6 +394,21 @@ class SelectedStory:
                 raise AtlasMediaError(
                     "modeled story requires one governed no-pollen-data count per frame"
                 )
+            if (
+                not isinstance(self.frame_invalid_zero_mass_counts, tuple)
+                or len(self.frame_invalid_zero_mass_counts) != len(self.frames)
+                or any(
+                    isinstance(value, bool)
+                    or not isinstance(value, int)
+                    or value < 0
+                    or value + self.frame_no_pollen_data_counts[index]
+                    > self.frame_feature_denominators[index]
+                    for index, value in enumerate(self.frame_invalid_zero_mass_counts)
+                )
+            ):
+                raise AtlasMediaError(
+                    "modeled story requires governed zero-mass counts"
+                )
         previous_younger: float | int | None = None
         zero_width_count = 0
         for ordinal, frame in enumerate(self.frames):
@@ -421,6 +439,10 @@ class SelectedStory:
                     raise AtlasMediaError(
                         "source story frame cannot carry modeled quality counts"
                     )
+                if frame.get("invalid_zero_mass_count") is not None:
+                    raise AtlasMediaError(
+                        "source story frame cannot carry zero-mass counts"
+                    )
             elif (
                 self.frame_feature_denominators is None
                 or feature_count != self.frame_feature_denominators[ordinal]
@@ -432,6 +454,12 @@ class SelectedStory:
                 != self.frame_no_pollen_data_counts[ordinal]
             ):
                 raise AtlasMediaError("modeled frame no-pollen-data count differs")
+            elif (
+                self.frame_invalid_zero_mass_counts is None
+                or frame.get("invalid_zero_mass_count")
+                != self.frame_invalid_zero_mass_counts[ordinal]
+            ):
+                raise AtlasMediaError("modeled frame zero-mass count differs")
         if zero_width_count and (zero_width_count != 1 or len(self.frames) != 1):
             raise AtlasMediaError(
                 "an exact-instant story must contain one unique zero-width frame"
