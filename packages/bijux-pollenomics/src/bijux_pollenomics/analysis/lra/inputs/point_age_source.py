@@ -168,6 +168,8 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 for age in exact_owner["ages"]
                 if _exact(age["chronologyid"]) == source["chronology_id"]
             ]
+            if len(exact_ages) != 1:
+                raise ValueError("exact chronology identity differs")
             exact_point = _exact(exact_ages[0]["age"])
             if (
                 isinstance(exact_point, bool)
