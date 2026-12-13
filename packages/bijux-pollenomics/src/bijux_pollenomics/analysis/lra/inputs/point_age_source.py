@@ -161,10 +161,10 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 or not Decimal(exact_point).is_finite()
             ):
                 raise ValueError("point-window cohort has an invalid exact age")
-            # Bin boundaries are compared as their represented request values;
-            # the native JSON decimal is never narrowed before membership.
-            younger = Decimal(window["younger_bp"])
-            older = Decimal(window["older_bp"])
+            # Use the request number's canonical JSON decimal spelling. The
+            # native source decimal is never narrowed before membership.
+            younger = Decimal(str(window["younger_bp"]))
+            older = Decimal(str(window["older_bp"]))
             if younger <= Decimal(exact_point) < older:
                 eligible.append(native_id)
         if set(eligible) != set(source["sample_ids"]):

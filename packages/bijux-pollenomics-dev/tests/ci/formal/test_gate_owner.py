@@ -1670,6 +1670,12 @@ def test_native_point_age_membership_is_required_and_routed(tmp_path: Path) -> N
     upper = "test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely"
     assert (module, upper) in gate.REQUIRED_CONSUMER_TESTS
     assert f"{selected}::{upper}" in gate.CONSUMER_ARGS
+    for extra in (
+        "test_native_point_membership_uses_canonical_decimal_bin_boundary",
+        "test_native_point_window_refuses_omitted_adjacent_owner",
+    ):
+        assert (module, extra) in gate.REQUIRED_CONSUMER_TESTS
+        assert f"{selected}::{extra}" in gate.CONSUMER_ARGS
     paths = _workflow_paths()
     for changed in (
         selected,

@@ -321,7 +321,7 @@ authorize taxon grouping, PPE, chronology or basin geometry. Source audits remai
 separate products until those scientific requirements have actual evidence.
 
 Native Neotoma point-age membership compares each JSON age's exact decimal
-value against the request bin's represented numeric boundaries, including the
+value against the canonical JSON decimal spelling of the request bin boundaries, including the
 younger boundary and excluding the older boundary. This prevents a decimal
 just outside a bin from entering it through binary floating-point rounding. A
 native point just inside the older edge can still be refused when its represented

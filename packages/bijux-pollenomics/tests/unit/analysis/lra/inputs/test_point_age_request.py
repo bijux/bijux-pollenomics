@@ -573,3 +573,51 @@ def test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely(
             with pytest.raises(LRARefusal) as error:
                 validate_request(request, input_root=tmp_path)
             assert error.value.reason_code == "invalid_point_source"
+
+
+def test_native_point_membership_uses_canonical_decimal_bin_boundary(
+    tmp_path: Path,
+) -> None:
+    for token, accepted in (("5400.1", True), ("5400.0999999999999", False)):
+        request = source_request(tmp_path)
+        path = tmp_path / "raw_snapshot.txt"
+        raw = path.read_bytes().replace(b'"age": 5410', b'"age": ' + token.encode(), 1)
+        path.write_bytes(raw)
+        request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+        request["temporal_matching"]["bins"][0]["younger_bp"] = 5400.1
+        request["regional"]["samples"][0]["age_points_bp"][0] = 5400.1
+        assert (
+            json.loads(json.dumps(request))["temporal_matching"]["bins"][0][
+                "younger_bp"
+            ]
+            == 5400.1
+        )
+        if accepted:
+            assert validate_request(request, input_root=tmp_path).payload() == request
+        else:
+            with pytest.raises(LRARefusal) as error:
+                validate_request(request, input_root=tmp_path)
+            assert error.value.reason_code == "invalid_point_source"
+
+
+def test_native_point_window_refuses_omitted_adjacent_owner(tmp_path: Path) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    raw = path.read_bytes().replace(b'"age": 5410', b'"age": 5400.1', 1)
+    raw = raw.replace(b'"age": 5590', b'"age": 5400.1000000000001', 1)
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    request["temporal_matching"]["bins"][0]["younger_bp"] = 5400.1
+    sample = request["regional"]["samples"][0]
+    sample["age_points_bp"] = [5400.1]
+    sample["counts"] = [30, 20]
+    sample["native_source"]["sample_ids"] = [11]
+    sample["native_source"]["full_pollen_nisp"] = 60
+    with pytest.raises(LRARefusal) as error:
+        validate_request(request, input_root=tmp_path)
+    assert error.value.reason_code == "invalid_point_source"
+    sample["age_points_bp"] = [5400.1, 5400.1]
+    sample["counts"] = [60, 40]
+    sample["native_source"]["sample_ids"] = [11, 12]
+    sample["native_source"]["full_pollen_nisp"] = 120
+    assert validate_request(request, input_root=tmp_path).payload() == request

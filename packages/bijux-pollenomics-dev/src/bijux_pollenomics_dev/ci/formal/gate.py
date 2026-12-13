@@ -636,6 +636,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_membership_uses_canonical_decimal_bin_boundary",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1379,6 +1381,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_membership_uses_canonical_decimal_bin_boundary",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_window_refuses_omitted_adjacent_owner",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
         "test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
