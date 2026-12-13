@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1414](https://github.com/bijux/bijux-pollenomics/pull/1414) — validation pollen ownership
+
+- Refuse paired draw overrides in deterministic experiment templates while preserving standalone paired workflows.
+- Close [#1389](https://github.com/bijux/bijux-pollenomics/issues/1389); retained experiment products with such overrides now refuse reopening.
+
 ### [#1413](https://github.com/bijux/bijux-pollenomics/pull/1413) — paired interval provenance
 
 - Bind fitted and training-mean intervals and failure reasons to their retained parent and uncertainty manifests; version reproducible training-mean arithmetic.
