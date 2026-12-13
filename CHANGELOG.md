@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1442](https://github.com/bijux/bijux-pollenomics/pull/1442) — Bökesjön certificate dependencies
+
+- Bind declared source, checker and build inputs to a stale-evidence receipt for [#1430](https://github.com/bijux/bijux-pollenomics/issues/1430).
+
 ### [#1441](https://github.com/bijux/bijux-pollenomics/pull/1441) — SEAD temporal support
 
 - Reconcile retained site-year support and check conditional one-sided phase intersections.
