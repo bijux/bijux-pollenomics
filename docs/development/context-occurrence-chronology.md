@@ -37,6 +37,15 @@ retains its literal input; repeated transport can retain earlier provenance insi
 that input. Physical source attachment identity remains in its separate
 traceability receipt.
 
+SEAD source rows whose label or description matches multiple period categories use
+`multiple_period_labels_unresolved`; the original label remains available. This
+signals ambiguity without treating the named terms as independently dated events
+or deciding which are endpoints. Each native relative-date row remains one
+chronology claim. Newly projected site semantics apply the same rule to retained
+rows with older single-period labels. Existing published products are unchanged
+until regenerated, and consumers of the normalized-label vocabulary must accept
+this additional value.
+
 The Sweden land-use synthesis tests context proximity using valid, unrounded
 source coordinates and an inclusive 20 km Haversine distance. Display formatting
 occurs separately. Coordinate uncertainty is not folded into this point-distance
