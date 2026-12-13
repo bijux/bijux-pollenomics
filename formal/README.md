@@ -713,9 +713,10 @@ source chronology, independence of bands, accumulation dynamics, or an event.
 intercept against each represented band. It checks each source depth and slope
 product by integer cross multiplication at a shared positive scale. The audited
 fixed-slope theorem proves that an intercept exists exactly when all adjusted
-lower-to-upper cross-bounds hold. The checker does not prove that a slope lies
-outside a globally optimal interval, or that a constant accumulation rate is
-physically or historically correct.
+lower-to-upper cross-bounds hold. A separate `depth-conflict-checker` verifies a pair of incompatible bounds
+from four source bands and rules out every represented rational slope and
+intercept on those bands. Neither checker authenticates the input source or
+claims that a constant rate is physically or historically correct.
 
 `depth-order-checker` binds an increasing-index chain of strictly separated
 closed bands to a tick set meeting every band. The audited hitting theorem bounds

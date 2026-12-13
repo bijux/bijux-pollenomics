@@ -17,6 +17,7 @@ from bijux_pollenomics_dev.lra_validation.depth_chronology import (
     check_affine_witness,
     check_gap_certificate,
     check_order_certificate,
+    check_slope_conflict,
     gap_certificate,
     order_certificate,
     retained_alternative,
@@ -311,3 +312,22 @@ def test_compiled_depth_order_certifies_real_chains_and_rejects_touching(
     reversed_bands = (_band(0, 5, 6), _band(1, 0, 1))
     reversed_chain = OrderCertificate((0, 1), (0, 5), True)
     assert not check_order_certificate(reversed_bands, reversed_chain, checker)
+
+
+def test_compiled_affine_conflict_rejects_every_scaled_rational_slope(
+    source: bytes,
+) -> None:
+    selected = os.environ.get("BIJUX_LRA_DEPTH_CONFLICT_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled depth-conflict checker was not selected")
+    checker = Path(selected)
+    first, _ = retained_alternative(source, REPORT_SHA, "neotoma:site:12")
+    certificate = slope_certificate(first)
+    assert certificate.lower_pair == (31, 38)
+    assert certificate.upper_pair == (0, 29)
+    assert check_slope_conflict(first, certificate, checker)
+    assert not check_slope_conflict(
+        first, replace(certificate, upper_pair=(31, 38)), checker
+    )
+    second, _ = retained_alternative(source, REPORT_SHA, "neotoma:site:3009")
+    assert not check_slope_conflict(second, slope_certificate(second), checker)

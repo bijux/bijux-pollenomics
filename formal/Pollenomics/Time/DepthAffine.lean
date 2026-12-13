@@ -113,4 +113,131 @@ theorem depthAffineCheck_sound (bands : List DepthAffineBand) (offsets : List In
     have h := bounds i (List.mem_range.mpr hi)
     exact ⟨h.2.2.1, h.2.2.2⟩
 
+
+theorem rational_bounds_conflict (low high lowDen highDen p q : Int)
+    (positiveLow : 0 < lowDen) (positiveHigh : 0 < highDen) (positiveQ : 0 < q)
+    (lowerBound : low * q ≤ p * lowDen)
+    (upperBound : p * highDen ≤ high * q)
+    (conflict : high * lowDen < low * highDen) : False := by
+  have h1 := Int.mul_le_mul_of_nonneg_right lowerBound (Int.le_of_lt positiveHigh)
+  have h2 := Int.mul_le_mul_of_nonneg_right upperBound (Int.le_of_lt positiveLow)
+  have h3 := Int.mul_lt_mul_of_pos_right conflict positiveQ
+  have a : low * highDen * q ≤ p * lowDen * highDen := by
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using h1
+  have b : p * lowDen * highDen ≤ high * lowDen * q := by
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using h2
+  have c : high * lowDen * q < low * highDen * q := by
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using h3
+  exact Int.not_lt_of_ge (Int.le_trans a b) c
+theorem scaled_pair (lo hi di dj p q scale oi oj c : Int)
+    (posQ : 0 < q) (posScale : 0 < scale)
+    (left : lo * scale ≤ c + oj)
+    (right : c + oi ≤ hi * scale)
+    (offsetI : oi * q = di * p * scale)
+    (offsetJ : oj * q = dj * p * scale) :
+    lo * q + di * p ≤ hi * q + dj * p := by
+  have bounds : lo * scale + oi ≤ hi * scale + oj := by omega
+  have multiplied := Int.mul_le_mul_of_nonneg_right bounds (Int.le_of_lt posQ)
+  rw [Int.add_mul, Int.add_mul, offsetI, offsetJ] at multiplied
+  have scaled : (lo*q + di*p)*scale ≤ (hi*q + dj*p)*scale := by
+    simp only [Int.add_mul]
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using multiplied
+  exact Int.le_of_mul_le_mul_right scaled posScale
+
+theorem pair_to_difference (a b c d : Int) (h : a+b ≤ c+d) : a-c ≤ d-b := by
+  simp only [Int.sub_eq_add_neg]
+  omega
+theorem pair_to_upper (a b c d : Int) (h : a+b ≤ c+d) : b-d ≤ c-a := by
+  simp only [Int.sub_eq_add_neg]
+  omega
+
+theorem general_pair_lower (lo hi di dj p q scale oi oj c : Int)
+    (posQ : 0 < q) (posScale : 0 < scale)
+    (left : lo * scale ≤ c + oj) (right : c + oi ≤ hi * scale)
+    (offsetI : oi * q = di * p * scale) (offsetJ : oj * q = dj * p * scale) :
+    (lo-hi)*q ≤ p*(dj-di) := by
+  have pair := scaled_pair lo hi di dj p q scale oi oj c posQ posScale left right offsetI offsetJ
+  have diff := pair_to_difference (lo*q) (di*p) (hi*q) (dj*p) pair
+  simpa only [Int.sub_mul, Int.mul_sub, Int.mul_comm] using diff
+
+theorem general_pair_upper (lo hi di dj p q scale oi oj c : Int)
+    (posQ : 0 < q) (posScale : 0 < scale)
+    (left : lo * scale ≤ c + oi) (right : c + oj ≤ hi * scale)
+    (offsetI : oi * q = di * p * scale) (offsetJ : oj * q = dj * p * scale) :
+    p*(dj-di) ≤ (hi-lo)*q := by
+  have pair := scaled_pair lo hi dj di p q scale oj oi c posQ posScale left right offsetJ offsetI
+  have diff := pair_to_upper (lo*q) (dj*p) (hi*q) (di*p) pair
+  simpa only [Int.sub_mul, Int.mul_sub, Int.mul_comm] using diff
+
+/-- Two exact slope bounds with strictly empty intersection reject every rational slope and intercept. -/
+theorem depthAffine_incompatible_pairs
+    (loJ hiI di dj loK hiL dk dl p q scale c oi oj ok ol : Int)
+    (posQ : 0 < q) (posScale : 0 < scale) (depth1 : di < dj) (depth2 : dk < dl)
+    (lowerAtJ : loJ * scale ≤ c + oj) (upperAtI : c + oi ≤ hiI * scale)
+    (lowerAtK : loK * scale ≤ c + ok) (upperAtL : c + ol ≤ hiL * scale)
+    (offI : oi*q = di*p*scale) (offJ : oj*q = dj*p*scale)
+    (offK : ok*q = dk*p*scale) (offL : ol*q = dl*p*scale)
+    (conflict : (hiL-loK)*(dj-di) < (loJ-hiI)*(dl-dk)) : False := by
+  have low := general_pair_lower loJ hiI di dj p q scale oi oj c posQ posScale lowerAtJ upperAtI offI offJ
+  have high := general_pair_upper loK hiL dk dl p q scale ok ol c posQ posScale lowerAtK upperAtL offK offL
+  have posD1 : 0 < dj-di := by simp only [Int.sub_eq_add_neg]; omega
+  have posD2 : 0 < dl-dk := by simp only [Int.sub_eq_add_neg]; omega
+  exact rational_bounds_conflict (loJ-hiI) (hiL-loK) (dj-di) (dl-dk) p q posD1 posD2 posQ low high conflict
+
+
+
+/-- Exact scaled depth alongside the original rational depth and age band. -/
+structure DepthConflictBand where
+  lower : Int
+  upper : Int
+  depth : Int
+  depthNum : Int
+  depthDen : Nat
+  deriving DecidableEq, Repr, Lean.FromJson
+
+def depthConflictBand (bands : List DepthConflictBand) (i : Nat) : DepthConflictBand :=
+  (bands[i]?).getD ⟨0, 0, 0, 0, 1⟩
+
+/-- Four indexed source bands whose slope bounds have a strict empty intersection. -/
+def DepthConflictCertificate (bands : List DepthConflictBand) (depthScale : Nat)
+    (i j k l : Nat) : Prop :=
+  0 < depthScale ∧ i < j ∧ k < l ∧ j < bands.length ∧ l < bands.length ∧
+  (∀ n ∈ List.range bands.length,
+    let band := depthConflictBand bands n
+    0 < band.depthDen ∧ band.lower ≤ band.upper ∧
+      band.depth * Int.ofNat band.depthDen = band.depthNum * Int.ofNat depthScale) ∧
+  (∀ n ∈ List.range (bands.length - 1),
+    (depthConflictBand bands n).depth < (depthConflictBand bands (n+1)).depth) ∧
+  (depthConflictBand bands i).depth < (depthConflictBand bands j).depth ∧
+  (depthConflictBand bands k).depth < (depthConflictBand bands l).depth ∧
+  ((depthConflictBand bands l).upper - (depthConflictBand bands k).lower) *
+    ((depthConflictBand bands j).depth - (depthConflictBand bands i).depth) <
+  ((depthConflictBand bands j).lower - (depthConflictBand bands i).upper) *
+    ((depthConflictBand bands l).depth - (depthConflictBand bands k).depth)
+
+instance (bands : List DepthConflictBand) (depthScale i j k l : Nat) :
+    Decidable (DepthConflictCertificate bands depthScale i j k l) := by
+  unfold DepthConflictCertificate
+  infer_instance
+
+def depthConflictCheck (bands : List DepthConflictBand) (depthScale i j k l : Nat) : Bool :=
+  decide (DepthConflictCertificate bands depthScale i j k l)
+
+/-- A checked conflict excludes every scaled rational slope and intercept fitting these bands. -/
+theorem depthConflictCheck_sound (bands : List DepthConflictBand) (depthScale i j k l : Nat)
+    (accepted : depthConflictCheck bands depthScale i j k l = true)
+    (p q scale c oi oj ok ol : Int) (posQ : 0 < q) (posScale : 0 < scale)
+    (lowerAtJ : (depthConflictBand bands j).lower * scale ≤ c + oj)
+    (upperAtI : c + oi ≤ (depthConflictBand bands i).upper * scale)
+    (lowerAtK : (depthConflictBand bands k).lower * scale ≤ c + ok)
+    (upperAtL : c + ol ≤ (depthConflictBand bands l).upper * scale)
+    (offI : oi*q = (depthConflictBand bands i).depth*p*scale)
+    (offJ : oj*q = (depthConflictBand bands j).depth*p*scale)
+    (offK : ok*q = (depthConflictBand bands k).depth*p*scale)
+    (offL : ol*q = (depthConflictBand bands l).depth*p*scale) : False := by
+  have cert : DepthConflictCertificate bands depthScale i j k l := of_decide_eq_true accepted
+  rcases cert with ⟨_, _, _, _, _, _, _, depth1, depth2, conflict⟩
+  exact depthAffine_incompatible_pairs _ _ _ _ _ _ _ _ p q scale c oi oj ok ol
+    posQ posScale depth1 depth2 lowerAtJ upperAtI lowerAtK upperAtL offI offJ offK offL conflict
+
 end Pollenomics

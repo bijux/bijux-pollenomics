@@ -207,6 +207,51 @@ def check_affine_witness(
     raise ValueError("governed depth-affine checker failed")
 
 
+def check_slope_conflict(
+    bands: tuple[Band, ...], certificate: SlopeCertificate, checker: Path
+) -> bool:
+    """Certify incompatible pair bounds, conditional on exact source encoding.
+
+    A conflict caused only by the nonnegative-slope boundary has no pairwise
+    lower witness here and is conservatively returned as inconclusive.
+    """
+    rows = _ordered(bands)
+    if certificate.lower_pair is None:
+        return False
+    depth_scale = math.lcm(*(row.depth.denominator for row in rows))
+    i, j = certificate.lower_pair
+    k, upper_right = certificate.upper_pair
+    request = {
+        "bands": [
+            {
+                "lower": row.lower,
+                "upper": row.upper,
+                "depth": int(row.depth * depth_scale),
+                "depthNum": row.depth.numerator,
+                "depthDen": row.depth.denominator,
+            }
+            for row in rows
+        ],
+        "depthScale": depth_scale,
+        "i": i,
+        "j": j,
+        "k": k,
+        "l": upper_right,
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-conflict checker failed")
+
+
 def order_certificate(bands: tuple[Band, ...]) -> OrderCertificate:
     """Return a maximal depth-ordered separated chain and an interval hitting set."""
     rows = _ordered(bands)
