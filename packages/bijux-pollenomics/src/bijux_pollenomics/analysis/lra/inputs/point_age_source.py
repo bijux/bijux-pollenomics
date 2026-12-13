@@ -36,16 +36,21 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
     This authenticates correspondence to retained bytes, not original acquisition,
     chronology uncertainty, parameter applicability or use rights.
     """
-    sample = payload["regional"]["samples"][0]
-    source = sample.get("native_source")
+    samples = payload["regional"]["samples"]
     if payload["data_kind"] == "synthetic":
-        if source is not None or sample["age_bounds_status"] != "not_reported":
+        if any(
+            sample.get("native_source") is not None
+            or sample["age_bounds_status"] != "not_reported"
+            for sample in samples
+        ):
             raise LRARefusal(
                 "invalid_point_source",
-                "Synthetic requests cannot declare native source rows",
+                "Synthetic requests cannot declare native source rows or reported bounds",
             )
         return
-    if source is None or len(payload["regional"]["samples"]) != 1:
+    sample = samples[0]
+    source = sample.get("native_source")
+    if source is None or len(samples) != 1:
         raise LRARefusal(
             "invalid_point_source", "One native pooled source declaration is required"
         )
