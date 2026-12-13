@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1433](https://github.com/bijux/bijux-pollenomics/pull/1433) — depth chronology certificates
+
+- Check retained depth-gap schedules, represented affine witnesses, and separated-horizon bounds with governed finite checkers.
+- Part of [#1418](https://github.com/bijux/bijux-pollenomics/issues/1418); the general rational slope-interval obligation remains open.
+
 ### [#1432](https://github.com/bijux/bijux-pollenomics/pull/1432) — Swedish vegetation proxy definitions
 
 - Name tree and woodland proxies separately and check retained grid/window directions against their source definitions.
