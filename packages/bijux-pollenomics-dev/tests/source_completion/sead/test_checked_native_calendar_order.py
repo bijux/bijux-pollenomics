@@ -57,7 +57,16 @@ def _request(row: dict[str, object], system: int) -> dict[str, Any]:
 def test_decimal_bridge_refuses_unsupported_values_without_narrowing() -> None:
     assert _exact_decimal(2**53 + 1) == Fraction(2**53 + 1)
     assert _exact_decimal("1801.125") == Fraction(14409, 8)
-    for value in (True, None, float("inf"), "nan", "1e-1001", [], {}):
+    unsupported: tuple[object, ...] = (
+        True,
+        None,
+        float("inf"),
+        "nan",
+        "1e-1001",
+        [],
+        {},
+    )
+    for value in unsupported:
         with pytest.raises(ValueError):
             _exact_decimal(value)
 
@@ -87,7 +96,11 @@ def test_compiled_calendar_order_matches_sead_consumer() -> None:
             (1801, 1801),
             ("1801.125", "1801.25"),
         ):
-            row = {"age_type": name, "low_value": first, "high_value": last}
+            row: dict[str, object] = {
+                "age_type": name,
+                "low_value": first,
+                "high_value": last,
+            }
             payload = _request(row, system)
             check(payload, True)
             incorrect = (
