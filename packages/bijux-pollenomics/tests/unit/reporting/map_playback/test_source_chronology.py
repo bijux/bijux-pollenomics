@@ -157,6 +157,23 @@ def test_playback_contracts_are_immutable() -> None:
         exact_taxa[0].label = "changed"
 
 
+@pytest.mark.parametrize("prepend", [True, False])
+def test_duplicate_source_level_refused_before_selecting_build(prepend: bool) -> None:
+    layers = mutable_source_layers()
+    duplicate = dict(layers[0])
+    duplicate["build_id"] = "different-build"
+    layers = [duplicate, *layers] if prepend else [*layers, duplicate]
+    with pytest.raises(PlaybackContractError, match="node level is duplicated"):
+        build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+
+
+def test_unrelated_layer_does_not_conflict_with_source_levels() -> None:
+    layers = mutable_source_layers()
+    layers.insert(0, {"semantic_role": "unrelated", "node_level": "source_taxon"})
+    result = build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+    assert result.stories
+
+
 @pytest.mark.parametrize(
     "mutation", ["promoted", "edge", "reversed_interval", "density_drift"]
 )
