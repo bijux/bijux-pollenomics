@@ -323,8 +323,9 @@ separate products until those scientific requirements have actual evidence.
 Native Neotoma point-age membership compares each JSON age's exact decimal
 value against the request bin's represented numeric boundaries, including the
 younger boundary and excluding the older boundary. This prevents a decimal
-just outside a bin from entering it through binary floating-point rounding.
-The check binds the retained source bytes; it does not qualify acquisition,
+just outside a bin from entering it through binary floating-point rounding. A
+native point just inside the older edge can still be refused when its represented
+request value rounds to that excluded edge. The check binds the retained source bytes; it does not qualify acquisition,
 chronology uncertainty or physical accuracy.
 
 The SEAD source-admission audit is available through

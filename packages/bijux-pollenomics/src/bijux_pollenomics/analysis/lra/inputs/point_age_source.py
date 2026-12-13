@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 import hashlib
 import json
 import math
@@ -242,6 +242,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             raise ValueError("native counts or full pollen denominator differ")
     except (
         OSError,
+        DecimalException,
         ValueError,
         KeyError,
         TypeError,

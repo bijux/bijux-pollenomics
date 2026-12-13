@@ -1667,6 +1667,9 @@ def test_native_point_age_membership_is_required_and_routed(tmp_path: Path) -> N
     required = (module, name)
     assert required in gate.REQUIRED_CONSUMER_TESTS
     assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    upper = "test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely"
+    assert (module, upper) in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{upper}" in gate.CONSUMER_ARGS
     paths = _workflow_paths()
     for changed in (
         selected,
