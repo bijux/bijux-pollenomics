@@ -2,9 +2,12 @@
 
 from collections.abc import Iterator
 from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from bijux_pollenomics.adna.projects.evidence.chronology import rows as chronology_rows
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
 from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
     _resolve_chronology_source,
@@ -106,3 +109,41 @@ def test_missing_and_named_period_do_not_inherit_project_method() -> None:
         )
         assert source.chronology_evidence_class == expected
         assert (source.time_start_bp, source.time_end_bp) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        ("1234567890 BP", "source_chronology_numeric_width_unsupported"),
+        ("1.5 BP", "source_chronology_numeric_form_unsupported"),
+        ("100 ± -2 BP", "source_chronology_uncertainty_unparsed"),
+    ],
+)
+def test_public_chronology_rows_keep_parser_refusal_unresolved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str, reason: str
+) -> None:
+    master = replace(
+        _master(text),
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+    )
+    monkeypatch.setattr(
+        chronology_rows,
+        "_project_by_accession",
+        lambda _: SimpleNamespace(
+            dating_basis="mixed_radiocarbon_and_archaeological_context"
+        ),
+    )
+    monkeypatch.setattr(
+        chronology_rows, "build_project_sample_master_rows", lambda *_: (master,)
+    )
+    monkeypatch.setattr(chronology_rows, "resolve_project_site_evidence", lambda _: ())
+    (row,) = chronology_rows.build_project_sample_chronology_rows(
+        tmp_path, "PRJEB31613"
+    )
+    assert row.chronology_text == text
+    assert row.chronology_normalization_status == "text_only_unparsed"
+    assert row.chronology_evidence_class == "unresolved"
+    assert row.chronology_precision_posture == "unresolved"
+    assert row.time_start_bp is None and row.time_end_bp is None
+    assert reason in row.review_note

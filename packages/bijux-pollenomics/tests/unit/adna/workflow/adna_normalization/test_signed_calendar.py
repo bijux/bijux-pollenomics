@@ -132,6 +132,29 @@ def test_unparsed_uncertainty_is_not_misread_as_a_point(source_text: str) -> Non
     assert chronology.refusal_reason_code == "source_chronology_uncertainty_unparsed"
 
 
+@pytest.mark.parametrize(
+    "source_text",
+    [
+        "1.5 BP",
+        "-1.5 BP",
+        "1.5 ± 2 BP",
+        "100,000 BP",
+        "12e3 BP",
+        "-123456 BCE",
+        "-1-2 BCE",
+        "-1 - 2 BCE",
+        "1.5-2 BCE",
+    ],
+)
+def test_unsupported_numeric_forms_never_become_partial_dates(source_text: str) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert chronology.time_start_bp is None
+    assert chronology.time_end_bp is None
+    assert (
+        chronology.refusal_reason_code == "source_chronology_numeric_form_unsupported"
+    )
+
+
 def test_cat_signed_point_roundtrip_remains_negative() -> None:
     label = _calendar_union_label("2000AD")
     assert label == "-50 BP"
