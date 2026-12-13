@@ -1624,6 +1624,39 @@ def test_workflow_routes_swedish_training_leverage_sources() -> None:
         ) in gate.REQUIRED_CONSUMER_TESTS
 
 
+def test_positional_series_stage_seeds_are_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed"
+    selected = "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py"
+    names = (
+        "test_positional_final_stage_collision_refuses_before_any_child",
+        "test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/series.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/paired.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/configuration.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def test_fieldwork_distance_precision_is_required_and_routed(tmp_path: Path) -> None:
     required = (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_distance_precision",
@@ -1658,6 +1691,38 @@ def test_fieldwork_distance_precision_is_required_and_routed(tmp_path: Path) -> 
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_scientific_peatland_survival_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication"
+    path = "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py"
+    names = (
+        "test_narrow_peatland_uses_resolved_survival_difference",
+        "test_ordinary_peatland_and_unresolved_scale",
+    )
+    paths = _workflow_paths()
+    for changed in (
+        path,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/multisite.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    for name in names:
+        assert (module, name) in gate.REQUIRED_CONSUMER_TESTS
+        assert f"{path}::{name}" in gate.CONSUMER_ARGS
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(
+                report, tuple((module, name) for name in names)
+            )
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, tuple((module, name) for name in names))
 
 
 def test_sead_compound_period_observations_are_required_and_routed(
@@ -1695,6 +1760,46 @@ def test_sead_compound_period_observations_are_required_and_routed(
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_propagation_identity_boundaries_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    cases = (
+        (
+            "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
+            "test_represented_lag_compares_before_rounded_subtraction",
+        ),
+        (
+            "packages.bijux-pollenomics.tests.unit.analysis.propagation.network.test_duplicate_numeric_identity",
+            "test_equal_numeric_duplicate_representative_is_order_independent",
+        ),
+    )
+    paths = _workflow_paths()
+    for module, name in cases:
+        path = module.replace(".", "/") + ".py"
+        assert (module, name) in gate.REQUIRED_CONSUMER_TESTS
+        assert path in gate.CONSUMER_ARGS
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    for path in (
+        "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/network/codec.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/rules.py",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{cases[0][0]}" name="{cases[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, cases)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in cases
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, cases)
 
 
 def test_source_case_coverage_is_required_and_routed(tmp_path: Path) -> None:

@@ -256,7 +256,12 @@ can identify an expected bundle; internal consistency alone does not establish
 authorship or scientific approval.
 
 For a series, the default seeded stream allocation follows input row position
-for historical replay. A host request may opt into
+for historical replay. Before running any child, seeded positional series now
+refuse repeated regional or local stage-seed identifiers; collision-free streams
+keep their historical derivation, and retained products are not rewritten. This
+check does not establish statistical independence. Runs without a parent seed
+retain independently configured stage seeds and are outside this check. A host
+request may opt into
 `configuration.series_seed_profile: coordinate-rational-sha256-v1`; the public
 Python `run_lra_series` entry point accepts the same `series_seed_profile`
 keyword. The profile derives each paired run's entropy from the parent seed and
@@ -1125,6 +1130,11 @@ covariance estimator, with fixed-total multinomial counts and the full supplied
 PPE covariance. Choosing this profile declares every listed taxon measured,
 including zero counts, and assumes independent count and PPE uncertainty. Basin
 geometry, site selection, time support and PPE covariance are treated as fixed.
+For peatland deposition, the single-site profile evaluates the survival
+difference through a relative radial increment, preserving narrow represented
+intervals and refusing unresolved subnormal values. The historical profile
+retains its literal subtraction. This numerical change can alter scientific
+single-site results; it does not establish source truth or physical accuracy.
 The result manifest names the profile and assumptions; the published numerical
 bundle preserves the taxon labels and the chosen standard errors. The engine
 advertises `lra.reveals.single-site.delta-publication-v1` for this behavior.
