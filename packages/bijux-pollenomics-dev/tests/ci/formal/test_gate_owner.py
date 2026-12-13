@@ -1474,3 +1474,45 @@ def test_gpm_disk_observations_are_required_and_routed(tmp_path: Path) -> None:
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_spatial_separation_observations_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    cases = (
+        (
+            "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_support.py",
+            "test_separation_encloses_represented_residual_in_both_orders",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/test_scoring.py",
+            "test_evaluator_refuses_buffer_above_represented_separation",
+        ),
+    )
+    required = tuple((path[:-3].replace("/", "."), name) for path, name in cases)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{path}::{name}" in gate.CONSUMER_ARGS for path, name in cases)
+    paths = _workflow_paths()
+    for changed in (
+        cases[0][0],
+        cases[1][0],
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0][0]}" name="{required[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in required
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
