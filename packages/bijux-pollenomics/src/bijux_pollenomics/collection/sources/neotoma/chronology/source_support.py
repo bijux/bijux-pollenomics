@@ -70,7 +70,12 @@ def _control_support(
         if conflict is None:
             continue
         variants = conflict.get("detail", {}).get("variants")
-        if not isinstance(variants, list) or not variants:
+        if (
+            not isinstance(variants, list)
+            or len(variants) < 2
+            or not any(variant == control for variant in variants)
+            or not any(variant != control for variant in variants)
+        ):
             flags.add("conflicting_control_depth_support")
             continue
         for variant in variants:

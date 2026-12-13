@@ -260,6 +260,7 @@ def test_geochron_specimen_multiplicity_does_not_invalidate_agreeing_control_dep
     right = deepcopy(left)
     left["source_payload"]["geochron"] = {"geochronid": 1, "geochronage": 100}
     right["source_payload"]["geochron"] = {"geochronid": 2, "geochronage": 200}
+    data["chronology_controls"][0] = deepcopy(left)
     data["conflicts"] = [
         {
             "conflict_kind": "chronology_control_payload_conflict",
@@ -375,3 +376,32 @@ def test_owned_competing_claims_withhold_point_order() -> None:
             "ambiguous_source_age_assignment"
             in result["claim_diagnostics"][claim_id]["flags"]
         )
+
+
+@pytest.mark.parametrize("case", ["one", "duplicates", "canonical_missing"])
+def test_incomplete_control_conflict_withholds_depth_envelope(case: str) -> None:
+    data = source()
+    canonical = deepcopy(data["chronology_controls"][0])
+    other = deepcopy(canonical)
+    other["source_payload"]["note"] = "alternate"
+    third = deepcopy(canonical)
+    third["source_payload"]["note"] = "another"
+    variants = {
+        "one": [canonical],
+        "duplicates": [canonical, deepcopy(canonical)],
+        "canonical_missing": [other, third],
+    }[case]
+    data["conflicts"] = [
+        {
+            "conflict_kind": "chronology_control_payload_conflict",
+            "subject_id": "control:1",
+            "detail": {"variants": variants},
+        }
+    ]
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert (
+        profile["control_envelope_status"]
+        == "unavailable_conflicting_control_depth_support"
+    )
+    assert profile["sample_ids_outside_control_midpoint_envelope"] == []
