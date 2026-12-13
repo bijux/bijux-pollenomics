@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1469](https://github.com/bijux/bijux-pollenomics/pull/1469) — cohort review access chronology
+
+- Refuse outcome access when the declared cohort review date follows its UTC access day for [#1403](https://github.com/bijux/bijux-pollenomics/issues/1403).
+
 ### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
 
 - Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
