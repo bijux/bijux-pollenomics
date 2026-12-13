@@ -12,15 +12,13 @@ from typing import Any
 
 import pytest
 
-import bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity as sensitivity
-import bijux_pollenomics_dev.source_completion.pollen_reconstruction.reveals_direction as direction
-
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
     PROTOCOL,
     SOURCE,
     project,
 )
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
+import bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity as sensitivity
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity import (
     PROFILE,
     assess,
@@ -29,6 +27,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_den
     requests,
     response_summary,
 )
+import bijux_pollenomics_dev.source_completion.pollen_reconstruction.reveals_direction as direction
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 ROOT = Path(__file__).resolve().parents[5]
