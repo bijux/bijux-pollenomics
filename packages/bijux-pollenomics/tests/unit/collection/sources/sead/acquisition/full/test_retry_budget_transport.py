@@ -1,0 +1,284 @@
+"""Actual SEAD and shared-transport retry composition, entirely offline."""
+
+from email.message import Message
+from io import BytesIO
+import ssl
+import time
+from typing import Any
+from urllib.error import HTTPError, URLError
+
+import pytest
+
+from bijux_pollenomics.collection.sources.sead.acquisition import client, transport
+from bijux_pollenomics.collection.sources.sead.acquisition.full import (
+    SeadAcquisitionError,
+    acquire_sead_table,
+)
+from bijux_pollenomics.core import http
+
+
+def _error(code: int, retry_after: str | None = None) -> HTTPError:
+    headers = Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return HTTPError("https://browser.sead.se", code, "provider refusal", headers, None)
+
+
+def _chunk() -> object:
+    return client.fetch_sead_chunk(
+        "tbl_sites",
+        fetch_json_fn=transport.fetch_json,
+        params=[("select", "site_id")],
+        start=0,
+        request_retries=2,
+        request_timeout_seconds=1,
+    )
+
+
+def _full(sleep_fn: Any) -> Any:
+    return acquire_sead_table(
+        "tbl_sites",
+        fetch_json_fn=transport.fetch_json,
+        select="site_id",
+        order_by=("site_id",),
+        country_scope=("SE", "DK", "NO", "FI"),
+        spatial_scope={"bbox": [4, 54, 35, 72]},
+        parent_run_id="test-run",
+        build_id="test-build",
+        request_retries=2,
+        sleep_fn=sleep_fn,
+    )
+
+
+def test_source_retry_budget_counts_actual_requests_and_backpressure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    delays: list[float] = []
+    monkeypatch.setattr(time, "sleep", delays.append)
+    monkeypatch.delenv(http.INSECURE_TLS_ENV_VAR, raising=False)
+    cases: tuple[tuple[list[Exception], int, list[float], int | None], ...] = (
+        ([_error(404)], 1, [], 404),
+        ([_error(429, "120")], 1, [], 429),
+        ([_error(503), _error(503)], 2, [1.0], 503),
+        ([URLError("network"), URLError("network")], 2, [1.0], None),
+        ([TimeoutError("timeout"), TimeoutError("timeout")], 2, [1.0], None),
+    )
+
+    def check_case(
+        failures: list[Exception],
+        expected_calls: int,
+        expected_delays: list[float],
+        expected_status: int | None,
+    ) -> None:
+        delays.clear()
+        calls: list[object] = []
+
+        def fail(*args: object, **kwargs: object) -> Any:
+            calls.append((args, kwargs))
+            raise failures[min(len(calls) - 1, len(failures) - 1)]
+
+        monkeypatch.setattr(http, "urlopen", fail)
+        with pytest.raises((HTTPError, URLError, TimeoutError)) as caught:
+            _chunk()
+        assert len(calls) == expected_calls
+        assert delays == expected_delays
+        if expected_status is not None:
+            assert isinstance(caught.value, HTTPError)
+            assert caught.value.code == expected_status
+
+    for case in cases:
+        check_case(*case)
+
+
+def test_source_retry_after_and_success_are_not_hidden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    delays: list[float] = []
+    monkeypatch.setattr(time, "sleep", delays.append)
+    calls: list[object] = []
+
+    def fetch(*args: object, **kwargs: object) -> Any:
+        calls.append((args, kwargs))
+        if len(calls) == 1:
+            raise _error(429, "7")
+        return BytesIO(b"[]")
+
+    monkeypatch.setattr(http, "urlopen", fetch)
+    assert _chunk() == []
+    assert len(calls) == 2
+    assert delays == [7.0]
+    calls.clear()
+    delays.clear()
+
+    def success(*args: object, **kwargs: object) -> BytesIO:
+        calls.append((args, kwargs))
+        return BytesIO(b"[]")
+
+    monkeypatch.setattr(http, "urlopen", success)
+    assert _chunk() == []
+    assert len(calls) == 1
+    assert delays == []
+
+
+def test_full_acquisition_receipt_counts_actual_attempts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[object] = []
+    delays: list[float] = []
+
+    def unavailable(*args: object, **kwargs: object) -> Any:
+        calls.append((args, kwargs))
+        raise _error(503, "7")
+
+    monkeypatch.setattr(http, "urlopen", unavailable)
+    with pytest.raises(SeadAcquisitionError) as raised:
+        _full(delays.append)
+    receipt = raised.value.result.receipt
+    assert len(calls) == 2
+    assert delays == [7.0]
+    assert receipt["status"] == "failed"
+    assert receipt["failure_reason"] == "terminal_request_failure"
+    result_fields = receipt["result"]
+    assert isinstance(result_fields, dict)
+    assert result_fields["attempt_count"] == 2
+
+
+def test_certificate_fallback_requires_opt_in_and_uses_outer_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    delays: list[float] = []
+    monkeypatch.setattr(time, "sleep", delays.append)
+    contexts: list[ssl.SSLContext | None] = []
+
+    def fetch(*args: object, **kwargs: Any) -> Any:
+        contexts.append(kwargs["context"])
+        if contexts[-1] is None:
+            raise URLError(ssl.SSLCertVerificationError("certificate refused"))
+        return BytesIO(b"[]")
+
+    monkeypatch.setattr(http, "urlopen", fetch)
+    monkeypatch.setenv(http.INSECURE_TLS_ENV_VAR, "1")
+    assert _chunk() == []
+    assert len(contexts) == 2 and contexts[0] is None
+    assert contexts[1] is not None and contexts[1].verify_mode == ssl.CERT_NONE
+    contexts.clear()
+    delays.clear()
+    monkeypatch.delenv(http.INSECURE_TLS_ENV_VAR)
+    with pytest.raises(URLError):
+        _chunk()
+    assert contexts == [None, None]
+
+
+def test_public_collection_retries_only_the_declared_actual_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics.collection.sources.sead import collection
+
+    calls: list[object] = []
+    delays: list[float] = []
+
+    def unavailable(*args: object, **kwargs: object) -> Any:
+        calls.append((args, kwargs))
+        raise _error(503, "7")
+
+    monkeypatch.setattr(client, "SEAD_REQUEST_RETRIES", 2)
+    monkeypatch.setattr(time, "sleep", delays.append)
+    monkeypatch.setattr(http, "urlopen", unavailable)
+    with pytest.raises(SeadAcquisitionError) as raised:
+        collection.fetch_sead_rows("tbl_sites", select="site_id")
+    assert len(calls) == 2
+    assert delays == [7.0]
+    result_fields = raised.value.result.receipt["result"]
+    assert isinstance(result_fields, dict)
+    assert result_fields["attempt_count"] == 2
+
+
+def test_full_acquisition_explicit_tls_exception_is_budgeted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    contexts: list[ssl.SSLContext | None] = []
+    delays: list[float] = []
+
+    def fetch(*args: object, **kwargs: Any) -> Any:
+        contexts.append(kwargs["context"])
+        if contexts[-1] is None:
+            raise URLError(ssl.SSLCertVerificationError("certificate refused"))
+        return BytesIO(b"[]")
+
+    monkeypatch.setenv(http.INSECURE_TLS_ENV_VAR, "1")
+    monkeypatch.setattr(http, "urlopen", fetch)
+    result = _full(delays.append)
+    assert result.receipt["status"] == "complete"
+    assert result.receipt["result"]["attempt_count"] == 2
+    assert delays == [1.0]
+    assert len(contexts) == 2 and contexts[0] is None
+    assert contexts[1] is not None and contexts[1].verify_mode == ssl.CERT_NONE
+
+
+def test_exact_range_eof_does_not_retry_http_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics.collection.sources.sead import collection
+
+    calls: list[object] = []
+    headers = Message()
+    headers["Content-Range"] = "*/0"
+
+    def exhausted(*args: object, **kwargs: object) -> Any:
+        calls.append((args, kwargs))
+        raise HTTPError("https://browser.sead.se", 416, "range", headers, None)
+
+    monkeypatch.setattr(http, "urlopen", exhausted)
+    assert collection.fetch_sead_rows("tbl_sites", select="site_id") == []
+    assert len(calls) == 1
+
+
+def test_retry_after_cap_for_rate_limit_and_service_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    delays: list[float] = []
+    monkeypatch.setattr(time, "sleep", delays.append)
+
+    def check(code: int, seconds: int, *, allowed: bool) -> None:
+        calls: list[object] = []
+        delays.clear()
+
+        def fetch(*args: object, **kwargs: object) -> Any:
+            calls.append((args, kwargs))
+            if len(calls) == 1:
+                raise _error(code, str(seconds))
+            return BytesIO(b"[]")
+
+        monkeypatch.setattr(http, "urlopen", fetch)
+        if allowed:
+            assert _chunk() == []
+            assert len(calls) == 2
+            assert delays == [float(seconds)]
+        else:
+            with pytest.raises(HTTPError) as caught:
+                _chunk()
+            assert caught.value.code == code
+            assert len(calls) == 1
+            assert delays == []
+
+    for code in (429, 503):
+        check(code, 60, allowed=True)
+        check(code, 61, allowed=False)
+
+
+def test_one_shot_transport_rejects_invalid_attempt_budgets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from urllib.request import Request
+
+    calls: list[object] = []
+    monkeypatch.setattr(http, "urlopen", lambda *args, **kwargs: calls.append(args))
+    for invalid in (0, -1, True, 1.0, http.HTTP_REQUEST_RETRIES + 1):
+        with pytest.raises(ValueError, match="max_attempts"):
+            http.fetch_url_bytes(
+                Request("https://example.test"),
+                insecure=False,
+                timeout=1,
+                max_attempts=invalid,  # type: ignore[arg-type]
+            )
+    assert calls == []

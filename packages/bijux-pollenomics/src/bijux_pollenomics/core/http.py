@@ -93,6 +93,51 @@ def fetch_text(
     max_bytes: int = TEXT_MAX_BYTES,
 ) -> str:
     """Decode UTF-8 after a bounded transfer; None uses a finite socket timeout."""
+    return _fetch_text(
+        url,
+        params,
+        headers,
+        insecure,
+        timeout,
+        max_bytes=max_bytes,
+        max_attempts=HTTP_REQUEST_RETRIES,
+    )
+
+
+def fetch_text_once(
+    url: str,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+    insecure: bool = False,
+    timeout: float | None = None,
+    *,
+    max_bytes: int = TEXT_MAX_BYTES,
+) -> str:
+    """Make one bounded request; the caller owns retries and TLS transitions.
+
+    TLS verification remains enabled unless the caller explicitly opts out.
+    """
+    return _fetch_text(
+        url,
+        params,
+        headers,
+        insecure,
+        timeout,
+        max_bytes=max_bytes,
+        max_attempts=1,
+    )
+
+
+def _fetch_text(
+    url: str,
+    params: dict[str, str] | None,
+    headers: dict[str, str] | None,
+    insecure: bool,
+    timeout: float | None,
+    *,
+    max_bytes: int,
+    max_attempts: int,
+) -> str:
     if params:
         query = urlencode(params)
         separator = "&" if "?" in url else "?"
@@ -100,7 +145,11 @@ def fetch_text(
     validate_http_url(url)
     request = Request(url, headers=headers or {})
     return fetch_url_bytes(
-        request, insecure=insecure, timeout=timeout, max_bytes=max_bytes
+        request,
+        insecure=insecure,
+        timeout=timeout,
+        max_bytes=max_bytes,
+        max_attempts=max_attempts,
     ).decode("utf-8")
 
 
@@ -271,13 +320,20 @@ def fetch_url_bytes(
     insecure: bool,
     timeout: float | None,
     max_bytes: int = TEXT_MAX_BYTES,
+    max_attempts: int = HTTP_REQUEST_RETRIES,
 ) -> bytes:
-    """Bound each response while retaining the existing TLS and retry behavior."""
+    """Bound each response and use no more than the shared retry budget."""
     validate_http_url(request.full_url)
     if type(insecure) is not bool:
         raise ValueError("insecure must be a boolean")
     if type(max_bytes) is not int or max_bytes <= 0:
         raise ValueError("max_bytes must be a positive integer")
+    if (
+        type(max_attempts) is not int
+        or max_attempts <= 0
+        or max_attempts > HTTP_REQUEST_RETRIES
+    ):
+        raise ValueError("max_attempts must be within the shared transport budget")
     if timeout is None:
         timeout = TEXT_SOCKET_TIMEOUT
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
@@ -290,7 +346,7 @@ def fetch_url_bytes(
         raise ValueError("timeout must be positive and finite")
     context = build_ssl_context(insecure=insecure)
     last_error: TimeoutError | URLError | None = None
-    for attempt in range(HTTP_REQUEST_RETRIES):
+    for attempt in range(max_attempts):
         try:
             manager = urlopen(request, context=context, timeout=socket_timeout)  # nosec B310
             response = manager.__enter__()
@@ -323,20 +379,21 @@ def fetch_url_bytes(
                 not insecure
                 and allow_insecure_tls_fallback()
                 and should_retry_insecure_tls(error)
+                and attempt + 1 < max_attempts
             ):
                 context = build_ssl_context(insecure=True)
                 insecure = True
                 continue
             if (
                 not should_retry_transient_network_error(error)
-                or attempt + 1 >= HTTP_REQUEST_RETRIES
+                or attempt + 1 >= max_attempts
             ):
                 raise
         except TimeoutError as error:
             last_error = error
             if (
                 not should_retry_transient_network_error(error)
-                or attempt + 1 >= HTTP_REQUEST_RETRIES
+                or attempt + 1 >= max_attempts
             ):
                 raise
         else:

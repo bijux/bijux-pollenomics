@@ -9,6 +9,7 @@ from urllib.error import HTTPError, URLError
 from bijux_pollenomics.collection.sources.sead.acquisition.client import (
     SEAD_POSTGREST_ROOT,
     _range_exhausted_at,
+    sead_insecure_tls_retry,
     sead_retry_delay,
     sead_retryable_error,
 )
@@ -103,6 +104,7 @@ def acquire_sead_table(
         range_text = f"{start}-{start + page_size - 1}"
         payload: object | None = None
         eof: dict[str, object] | None = None
+        insecure_retry = False
         for attempt in range(1, request_retries + 1):
             attempt_count += 1
             try:
@@ -111,6 +113,7 @@ def acquire_sead_table(
                     params=list(params),
                     headers={"Range-Unit": "items", "Range": range_text},
                     timeout=request_timeout_seconds,
+                    **({"insecure": True} if insecure_retry else {}),
                 )
                 validate_sead_json_value(payload)
                 break
@@ -161,6 +164,8 @@ def acquire_sead_table(
                     return raise_acquisition_error(
                         **result_arguments(), reason="terminal_request_failure"
                     )
+                if sead_insecure_tls_retry(exc):
+                    insecure_retry = True
                 sleep_fn(delay)
         if not isinstance(payload, list) or any(
             not isinstance(row, Mapping) for row in payload

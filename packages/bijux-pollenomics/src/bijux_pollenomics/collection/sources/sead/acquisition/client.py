@@ -9,6 +9,11 @@ import re
 import time
 from urllib.error import HTTPError, URLError
 
+from bijux_pollenomics.core.http import (
+    allow_insecure_tls_fallback,
+    should_retry_insecure_tls,
+)
+
 from .identifiers import required_sead_identifier
 
 SEAD_LIMIT = 1000
@@ -159,6 +164,7 @@ def fetch_sead_chunk(
     request_timeout_seconds: float,
 ) -> object:
     """Fetch one ranged SEAD chunk with bounded retries for transient transport failures."""
+    insecure_retry = False
     for attempt in range(request_retries):
         try:
             return fetch_json_fn(
@@ -169,6 +175,7 @@ def fetch_sead_chunk(
                     "Range": f"{start}-{start + SEAD_LIMIT - 1}",
                 },
                 timeout=request_timeout_seconds,
+                **({"insecure": True} if insecure_retry else {}),
             )
         except (TimeoutError, URLError, HTTPError) as exc:
             if not sead_retryable_error(exc) or attempt + 1 >= request_retries:
@@ -176,8 +183,19 @@ def fetch_sead_chunk(
             delay = sead_retry_delay(exc, attempt + 1)
             if delay is None:
                 raise
+            if sead_insecure_tls_retry(exc):
+                insecure_retry = True
             time.sleep(delay)
     raise RuntimeError("SEAD request retries exhausted unexpectedly")
+
+
+def sead_insecure_tls_retry(exc: Exception) -> bool:
+    """Allow the existing explicit TLS exception only on the next budgeted request."""
+    return (
+        isinstance(exc, URLError)
+        and allow_insecure_tls_fallback()
+        and should_retry_insecure_tls(exc)
+    )
 
 
 def sead_retryable_error(exc: Exception) -> bool:
