@@ -56,23 +56,60 @@ def validate_source_limit_chronology_product(
         raise ValueError("SEAD source-limit chronology manifest does not match claims")
 
 
+def build_native_orientation_chronology_product(
+    snapshot: SeadMaterializedAdmissionSnapshot,
+) -> tuple[dict[str, object], dict[str, object]]:
+    """Build a separately versioned native-endpoint orientation epoch."""
+    claims = build_sead_chronology_claim_bundle_from_snapshot(
+        snapshot, chronology_policy="native-orientation-v4"
+    )
+    return _manifest(claims, source_limits=True, native_orientation=True), claims
+
+
+def validate_native_orientation_chronology_product(
+    manifest: dict[str, object], claims: dict[str, object]
+) -> None:
+    """Recompute v4 source correspondence without authenticating acquisition."""
+    if manifest != _manifest(claims, source_limits=True, native_orientation=True):
+        raise ValueError(
+            "SEAD native-orientation chronology manifest does not match claims"
+        )
+
+
 def _manifest(
-    claims: dict[str, object], *, source_limits: bool = False
+    claims: dict[str, object],
+    *,
+    source_limits: bool = False,
+    native_orientation: bool = False,
 ) -> dict[str, object]:
     if claims.get("schema_version") != (
-        "sead-chronology-claim-bundle.v3"
+        "sead-chronology-claim-bundle.v4"
+        if native_orientation
+        else "sead-chronology-claim-bundle.v3"
         if source_limits
         else "sead-chronology-claim-bundle.v2"
     ) or claims.get("chronology_policy") != (
-        "source-limits-v3" if source_limits else "bounded-v2"
+        "native-orientation-v4"
+        if native_orientation
+        else "source-limits-v3"
+        if source_limits
+        else "bounded-v2"
     ):
         raise ValueError("SEAD bounded chronology policy or schema is unsupported")
-    _validate_claims(claims, source_limits=source_limits)
+    _validate_claims(
+        claims, source_limits=source_limits, native_orientation=native_orientation
+    )
     manifest: dict[str, object] = {
-        "schema_version": "sead-source-limit-chronology-manifest.v1"
+        "schema_version": "sead-native-orientation-chronology-manifest.v1"
+        if native_orientation
+        else "sead-source-limit-chronology-manifest.v1"
         if source_limits
         else "sead-bounded-chronology-manifest.v1",
-        "chronology_policy": "source-limits-v3" if source_limits else "bounded-v2",
+        "chronology_policy": "native-orientation-v4"
+        if native_orientation
+        else "source-limits-v3"
+        if source_limits
+        else "bounded-v2",
         "claim_bundle_schema": claims["schema_version"],
         "claim_count": claims["claim_count"],
         "claim_bundle_sha256": _digest(claims),
@@ -85,7 +122,12 @@ def _manifest(
     return manifest
 
 
-def _validate_claims(bundle: dict[str, object], *, source_limits: bool = False) -> None:
+def _validate_claims(
+    bundle: dict[str, object],
+    *,
+    source_limits: bool = False,
+    native_orientation: bool = False,
+) -> None:
     rows = bundle.get("claims")
     count = bundle.get("claim_count")
     if not isinstance(rows, list) or type(count) is not int or count != len(rows):
@@ -133,7 +175,9 @@ def _validate_claims(bundle: dict[str, object], *, source_limits: bool = False) 
         if (
             row.get("schema_version")
             != (
-                "sead-chronology-claim.v3"
+                "sead-chronology-claim.v4"
+                if native_orientation
+                else "sead-chronology-claim.v3"
                 if source_limits
                 else "sead-chronology-claim.v2"
             )
@@ -180,6 +224,8 @@ def _validate_claims(bundle: dict[str, object], *, source_limits: bool = False) 
             build_id="bounded-product-validation",
             bounded=True,
             source_limits=source_limits,
+            native_orientation=native_orientation,
+            legacy_dendro_qualifiers=not native_orientation,
         )
         if len(rebuilt) != 1:
             raise ValueError("SEAD bounded chronology source row cannot be rebuilt")

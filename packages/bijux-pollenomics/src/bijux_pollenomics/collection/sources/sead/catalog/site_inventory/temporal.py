@@ -77,8 +77,12 @@ def require_source_limit_epoch(*, bounded: bool, source_limits: bool) -> None:
 
 
 def sead_dendro_is_open_ended(uncertainty_label: object) -> bool:
-    """Recognize the source From qualifier without rewriting its retained label."""
-    return clean_optional_text(uncertainty_label).casefold() == "from"
+    """Recognize one-sided source qualifiers without rewriting their labels."""
+    return clean_optional_text(uncertainty_label).casefold() in {
+        "from",
+        "from ca.",
+        "to",
+    }
 
 
 def sead_dendro_uncertainty_reference_reason(row: Mapping[str, object]) -> str | None:

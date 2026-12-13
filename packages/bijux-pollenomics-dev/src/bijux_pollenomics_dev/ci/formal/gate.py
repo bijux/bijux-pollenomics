@@ -254,6 +254,21 @@ AUDITS = (
         "propagation-shared-age-order-axioms.txt",
     ),
     Audit(
+        "Tests/Time/NativeCalendarOrderAudit.lean",
+        "Pollenomics.nativeCalendarOrderCheck_sound",
+        "native-calendar-order-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/CeCalendarOrderAudit.lean",
+        "Pollenomics.ce_calendar_order",
+        "ce-calendar-order-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/BceCalendarOrderAudit.lean",
+        "Pollenomics.bce_calendar_order",
+        "bce-calendar-order-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SampledOrderAudit.lean",
         "Pollenomics.sampledOrderCheck_sound",
         "sampled-order-axioms.txt",
@@ -386,6 +401,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_native_calendar_order.py",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
@@ -595,6 +611,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_checked_joint_propagation",
                 "test_compiled_shared_age_checker_matches_joint_path",
+            ),
+        ),
+    ),
+    Checker(
+        "native-calendar-order-checker",
+        "Pollenomics.Commands.Time.NativeCalendarOrder",
+        "BIJUX_LRA_NATIVE_CALENDAR_ORDER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_checked_native_calendar_order",
+                "test_compiled_calendar_order_matches_sead_consumer",
             ),
         ),
     ),

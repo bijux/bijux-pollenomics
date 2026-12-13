@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 
 from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
@@ -35,9 +36,12 @@ def sead_claim_age_policy(
     *,
     bounded: bool = False,
     source_limits: bool = False,
+    legacy_dendro_qualifiers: bool = False,
 ) -> SeadAgePolicy:
     """Classify a source chronology without silently combining age systems."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
+    if type(legacy_dendro_qualifiers) is not bool:
+        raise ValueError("SEAD legacy dendro qualifier policy must be boolean")
     source_age_type = clean_optional_text(source_row.get("age_type"))
     normalized_age_type = " ".join(source_age_type.casefold().split())
     interval = normalize_bp_interval(
@@ -130,15 +134,23 @@ def sead_claim_age_policy(
             transformation_id=transformation_id,
         )
 
-    if kind == "dendrochronology" and sead_dendro_is_open_ended(
-        source_row.get("uncertainty_label")
-    ):
+    dendro_open = (
+        clean_optional_text(source_row.get("uncertainty_label")).casefold() == "from"
+        if legacy_dendro_qualifiers
+        else sead_dendro_is_open_ended(source_row.get("uncertainty_label"))
+    )
+    if kind == "dendrochronology" and dendro_open:
         return non_comparable_age_policy(
             source_age_type=source_age_type,
             source_age_unit=source_age_unit,
             calibration_status=calibration_status,
             comparability_status="context_only",
-            reason_code="open_ended_dendro_from_uncertainty",
+            reason_code=(
+                "open_ended_dendro_to_uncertainty"
+                if clean_optional_text(source_row.get("uncertainty_label")).casefold()
+                == "to"
+                else "open_ended_dendro_from_uncertainty"
+            ),
             transformation_id=transformation_id,
         )
 
@@ -264,3 +276,58 @@ def source_interval_orientation(source_row: Mapping[str, object]) -> str:
     if start > end:
         return "older_to_younger"
     return "point"
+
+
+def native_interval_orientation(kind: str, source_row: Mapping[str, object]) -> str:
+    """Describe the native endpoint pair before conversion or BP sorting.
+
+    A missing endpoint, ungoverned age system or invalid calendar year has no
+    admitted native direction. This is source metadata, not date validation.
+    """
+    fields = (
+        ("low_value", "high_value")
+        if kind == "dating_range"
+        else ("age_younger", "age_older")
+        if kind == "dendrochronology"
+        else None
+    )
+    if fields is None:
+        return "unavailable"
+    values = [source_row.get(field) for field in fields]
+    if any(isinstance(value, bool) for value in values):
+        return "unavailable"
+    if all(value is None for value in values):
+        return "unavailable"
+    if any(value is None for value in values):
+        label = clean_optional_text(source_row.get("uncertainty_label")).casefold()
+        if label in {"from", "from ca.", "to", ">"} or any(
+            clean_optional_text(source_row.get(field))
+            for field in ("low_qualifier", "high_qualifier")
+        ):
+            return "unavailable"
+        point = next(value for value in values if value is not None)
+        values = [point, point]
+    try:
+        start, end = (Decimal(str(value).strip()) for value in values)
+    except (InvalidOperation, ValueError):
+        return "unavailable"
+    if not start.is_finite() or not end.is_finite():
+        return "unavailable"
+    age_type = " ".join(
+        clean_optional_text(source_row.get("age_type")).casefold().split()
+    )
+    if age_type in CALENDAR_CE_AGE_TYPES | CALENDAR_BCE_AGE_TYPES:
+        if start <= 0 or end <= 0:
+            return "unavailable"
+    elif age_type in CALIBRATED_BP_AGE_TYPES:
+        if start < 0 or end < 0:
+            return "unavailable"
+    else:
+        return "unavailable"
+    if start == end:
+        return "point"
+    increasing_means_older = (
+        age_type in CALENDAR_BCE_AGE_TYPES | CALIBRATED_BP_AGE_TYPES
+    )
+    older_first = (start > end) if increasing_means_older else (start < end)
+    return "older_to_younger" if older_first else "younger_to_older"

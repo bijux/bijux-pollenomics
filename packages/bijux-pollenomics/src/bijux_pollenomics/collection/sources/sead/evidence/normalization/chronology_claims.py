@@ -10,7 +10,11 @@ from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
 
 from ......core.text import clean_optional_text
 from ...catalog.site_inventory.temporal import require_source_limit_epoch
-from .chronology_policy import sead_claim_age_policy, source_interval_orientation
+from .chronology_policy import (
+    native_interval_orientation,
+    sead_claim_age_policy,
+    source_interval_orientation,
+)
 from .models import SeadChronologyClaim, SeadRelationStep
 from .values import parse_optional_float
 
@@ -38,6 +42,28 @@ CHRONOLOGY_CLAIM_SPECS = (
 )
 
 
+def validate_chronology_native_identities(rows: Iterable[dict[str, object]]) -> None:
+    """Refuse repeated native table identities before any chronology projection."""
+    seen: set[tuple[str, int]] = set()
+    for site in rows:
+        for row_key, _kind, id_key, source_table in CHRONOLOGY_CLAIM_SPECS:
+            source_rows = site.get(row_key, [])
+            if not isinstance(source_rows, list):
+                continue
+            for source_row in source_rows:
+                if not isinstance(source_row, dict):
+                    continue
+                native = optional_sead_identifier(source_row.get(id_key))
+                if native is None:
+                    continue
+                identity = (source_table, native)
+                if identity in seen:
+                    raise ValueError(
+                        f"SEAD chronology source identity is duplicated: {identity}"
+                    )
+                seen.add(identity)
+
+
 def normalize_sead_chronology_claims(
     rows: Iterable[dict[str, object]],
     *,
@@ -45,16 +71,27 @@ def normalize_sead_chronology_claims(
     build_id: str,
     bounded: bool = False,
     source_limits: bool = False,
+    native_orientation: bool = False,
+    legacy_dendro_qualifiers: bool = False,
 ) -> list[SeadChronologyClaim]:
     """Build one typed, source-owned claim for every captured SEAD chronology row."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
+    if (
+        type(native_orientation) is not bool
+        or type(legacy_dendro_qualifiers) is not bool
+        or (native_orientation and (not source_limits or legacy_dendro_qualifiers))
+    ):
+        raise ValueError(
+            "native orientation requires the source-limit chronology policy"
+        )
     if not provenance_record_id.strip():
         raise ValueError("SEAD chronology claims require a provenance record ID")
     if not build_id.strip():
         raise ValueError("SEAD chronology claims require a build ID")
 
+    rows = tuple(rows)
+    validate_chronology_native_identities(rows)
     claims: list[SeadChronologyClaim] = []
-    seen_native_records: set[tuple[str, int]] = set()
     seen_claim_ids: set[str] = set()
     for site_row in rows:
         optional_sead_identifier(site_row.get("site_id"))
@@ -84,7 +121,11 @@ def normalize_sead_chronology_claims(
                     source_record_id=stable_source_record_id,
                 )
                 age_policy = sead_claim_age_policy(
-                    kind, source_row, bounded=bounded, source_limits=source_limits
+                    kind,
+                    source_row,
+                    bounded=bounded,
+                    source_limits=source_limits,
+                    legacy_dendro_qualifiers=legacy_dendro_qualifiers,
                 )
                 reason_codes = list(age_policy["reason_codes"])
                 if not source_record_id:
@@ -103,13 +144,6 @@ def normalize_sead_chronology_claims(
 
                 claim_site_key = site_uuid or f"site-{site_id or 'missing'}"
                 claim_id = f"sead:{claim_site_key}:{kind}:{stable_source_record_id}"
-                if native_record_key is not None:
-                    native_identity = (source_table, native_record_key)
-                    if native_identity in seen_native_records:
-                        raise ValueError(
-                            f"SEAD chronology source identity is duplicated: {native_identity}"
-                        )
-                    seen_native_records.add(native_identity)
                 if claim_id in seen_claim_ids:
                     raise ValueError(
                         f"SEAD chronology claim identity is duplicated: {claim_id}"
@@ -173,8 +207,10 @@ def normalize_sead_chronology_claims(
                         ),
                         "reason_codes": sorted(set(reason_codes)),
                         "transformation_id": age_policy["transformation_id"],
-                        "original_interval_orientation": source_interval_orientation(
-                            source_row
+                        "original_interval_orientation": (
+                            native_interval_orientation(kind, source_row)
+                            if native_orientation
+                            else source_interval_orientation(source_row)
                         ),
                         "selection_status": "retained_unselected",
                         "selection_rule_version": (

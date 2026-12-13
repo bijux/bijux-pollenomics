@@ -92,16 +92,22 @@ def enrich(
 
 
 @pytest.mark.parametrize("route", ["api", "mapping"])
-@pytest.mark.parametrize("label", ["From", "from"])
+@pytest.mark.parametrize("label", ["From", "from", "From ca.", "To"])
 def test_open_ended_dendro_does_not_create_closed_numeric_envelope(
     route: str, label: str
 ) -> None:
     site, summary = enrich(source_tables(label, dated=True), route)
     row = site["dendro_date_rows"][0]
     assert row["uncertainty_label"] == label
-    policy = sead_claim_age_policy("dendrochronology", row)
+    policy = sead_claim_age_policy(
+        "dendrochronology", row, bounded=True, source_limits=True
+    )
     assert policy["comparability_status"] == "context_only"
-    assert policy["reason_codes"] == ("open_ended_dendro_from_uncertainty",)
+    assert policy["reason_codes"] == (
+        "open_ended_dendro_to_uncertainty"
+        if label == "To"
+        else "open_ended_dendro_from_uncertainty",
+    )
     assert site["numeric_time_start_bp"] is None
     assert site["numeric_time_end_bp"] is None
     assert summary["numeric_interval_row_count"] == 0
@@ -130,11 +136,13 @@ def test_missing_dates_stay_unavailable_with_source_record_retained(
     assert summary["numeric_interval_row_count"] == 0
 
 
-@pytest.mark.parametrize("label", ["From", "from", None, "?", "Ca."])
+@pytest.mark.parametrize("label", ["From", "from", "From ca.", "To", None, "?", "Ca."])
 def test_refresh_preserves_dendro_site_admission_posture(label: str | None) -> None:
     site, _ = enrich(source_tables(label, dated=True), "mapping")
     row = deepcopy(site["dendro_date_rows"][0])
-    expected = (None, None) if label in {"From", "from"} else (196, 196)
+    expected = (
+        (None, None) if label in {"From", "from", "From ca.", "To"} else (196, 196)
+    )
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == expected
     refresh_sead_repository_rows([site])
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == expected

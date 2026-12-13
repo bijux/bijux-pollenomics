@@ -188,3 +188,27 @@ def test_one_native_record_cannot_have_two_site_owners() -> None:
             provenance_record_id="source-proof",
             build_id="source-build",
         )
+
+
+def test_map_normalizer_checks_native_identity_across_all_sites_before_filtering() -> (
+    None
+):
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        normalize_sead_temporal_evidence,
+    )
+
+    first, second = _comparable_site(1), _comparable_site("0001")
+    second["site_uuid"] = "another-site"
+    second["site_id"] = 2
+    second["dating_range_rows"][0]["time_start_bp"] = 500  # type: ignore[index]
+    # Even coordinate-excluded sites are checked before map grouping.
+    with pytest.raises(ValueError, match="source identity is duplicated"):
+        normalize_sead_temporal_evidence(iter([first, second]), {})
+
+
+def test_distinct_native_records_with_same_interval_remain_grouped() -> None:
+    site = _comparable_site(1)
+    rows = cast(list[dict[str, object]], site["dating_range_rows"])
+    rows.append({**rows[0], "analysis_dating_range_id": 2})
+    group = group_site_temporal_rows(site)[0]
+    assert group["source_record_ids"] == (1, 2)

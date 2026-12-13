@@ -9,6 +9,22 @@ last_reviewed: 2026-11-17
 
 # SEAD
 
+## Native endpoint orientation
+
+The separately versioned `native-orientation-v4` chronology policy records the
+direction of the native endpoint pair before conversion and sorting into BP.
+An increasing AD pair is older to younger; increasing BCE and calibrated-BP
+pairs are younger to older. Equal or unqualified single values are points;
+one-sided qualified dates and age systems without a supported native pair have
+no admitted direction. The canonical BP bounds remain a separate field.
+
+The `sead-native-orientation-overlay.v1` migration is an opt-in view tied to
+the exact retained bundle digest. It recomputes and checks every change before
+applying it, and it leaves the retained bundle and its original policy epoch
+unchanged. The view does not authenticate source dates or publish new map data.
+It changes orientation only and does not revalidate a retained claim's earlier
+chronology-admission status; use the v4 source-limit product for that policy.
+
 ## Unresolved source context API
 
 The site-inventory API reader requires filtered query projections to be `*` or

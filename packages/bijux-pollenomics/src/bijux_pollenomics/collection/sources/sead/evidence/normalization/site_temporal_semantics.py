@@ -109,13 +109,23 @@ def collect_uncertainty_notes(row: Mapping[str, object]) -> list[str]:
         for item in rows:
             if not isinstance(item, dict):
                 continue
-            label = clean_optional_text(item.get("uncertainty_label"))
-            description = clean_optional_text(item.get("uncertainty_description"))
-            note = ": ".join(part for part in (label, description) if part).strip(": ")
-            if note and note not in notes:
-                notes.append(note)
-            for qualifier_key in ("low_qualifier", "high_qualifier"):
-                qualifier = clean_optional_text(item.get(qualifier_key))
-                if qualifier and qualifier not in notes:
-                    notes.append(qualifier)
+            for note in temporal_row_uncertainty_notes(item):
+                if note not in notes:
+                    notes.append(note)
     return notes
+
+
+def temporal_row_uncertainty_notes(row: Mapping[str, object]) -> list[str]:
+    """Collect one chronology row's qualifiers and endpoint uncertainty."""
+    values = []
+    label = clean_optional_text(row.get("uncertainty_label"))
+    description = clean_optional_text(row.get("uncertainty_description"))
+    if label or description:
+        values.append(": ".join(value for value in (label, description) if value))
+    for key in ("low_qualifier", "high_qualifier"):
+        qualifier = clean_optional_text(row.get(key))
+        if qualifier and qualifier not in values:
+            values.append(qualifier)
+    if row.get("low_is_uncertain") or row.get("high_is_uncertain"):
+        values.append("Upstream range bound marked uncertain")
+    return values

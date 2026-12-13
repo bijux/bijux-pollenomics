@@ -1,5 +1,14 @@
 # Formal proof workspace
 
+The native-calendar-order checker verifies a represented, closed pair of CE,
+BCE or calibrated-BP endpoints under a positive common scale. Its arithmetic
+lemmas record that CE-to-BP reverses ordering and BCE-to-BP preserves it. A
+CI-only consumer compares the compiled checker with the SEAD native-direction
+function, including a hash-pinned retained witness. The proof assumes the
+caller supplies the correct system, literal endpoints and exact scale; Python
+decoding, source identity, chronology admission and open-endpoint meaning are
+not established by Lean. Production does not invoke the checker.
+
 The two-taxon relabel library checks finite integer panel counts and net
 within-panel transfers. Its soundness theorem checks a strict original
 cross-product direction, feasible net counts, an exact net-distance witness,
