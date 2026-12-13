@@ -318,13 +318,16 @@ def _screen_inventory(
         if row["variable_id"] == variable_id:
             observed[cast(str, row["sample_id"])].append(row)
     ordered = sorted(samples, key=lambda row: -cast(float, row["source_depth"]))
-    sample_ids = {cast(str, row["sample_id"]) for row in ordered}
+    sample_id_counts = Counter(cast(str, row["sample_id"]) for row in ordered)
+    sample_ids = set(sample_id_counts)
     missing_ids = sample_ids - observed.keys()
     unmatched_ids = observed.keys() - sample_ids
     sample_rows: list[JsonObject] = []
     selected_ages: list[JsonObject] = []
     governed: list[GovernedSample] = []
     blockers: set[str] = set()
+    if any(count != 1 for count in sample_id_counts.values()):
+        blockers.add("duplicate_source_sample_identity")
     if unmatched_ids:
         blockers.add("feature_sample_unmatched")
     if any(len(rows) != 1 for rows in observed.values()):
@@ -362,6 +365,7 @@ def _screen_inventory(
                 and observation["source_unit"] == "NISP"
                 and observation["unit_family"] == "count"
                 and observation["source_denominator"] is None
+                and sample_id_counts[sample_id] == 1
                 and selected["comparability_status"]
                 in {"comparable", "context_only", "unresolved"}
             ):
@@ -467,6 +471,7 @@ def _screen_inventory(
             for reason in (
                 "feature_sample_unreported",
                 "feature_sample_unmatched",
+                "duplicate_source_sample_identity",
                 "duplicate_feature_sample_observation",
                 "selected_chronology_not_unique",
                 "selected_chronology_refused",

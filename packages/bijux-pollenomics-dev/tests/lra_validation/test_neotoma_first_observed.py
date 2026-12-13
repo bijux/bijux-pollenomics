@@ -232,6 +232,23 @@ def test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner() -> 
     assert baseline["reported_observation_count"] == 28
     assert baseline["governed_sample_inputs_count"] == 28
     assert baseline["complete_sample_observation_coverage"] is True
+    duplicated_samples = [*samples, deepcopy(samples[0])]
+    duplicate_roster = _screen_inventory(
+        "3009",
+        variable,
+        duplicated_samples,
+        observations,
+        by_sample,
+        "named_calibrated_alternative",
+        cast(str, manifest["source_snapshot_id"]),
+    )
+    assert duplicate_roster["sample_universe_count"] == 29
+    assert duplicate_roster["reported_observation_count"] == 28
+    assert duplicate_roster["governed_sample_inputs_count"] == 27
+    assert duplicate_roster["complete_sample_observation_coverage"] is False
+    assert "duplicate_source_sample_identity" in cast(
+        list[str], duplicate_roster["blocker_codes"]
+    )
     for damage in (
         "percent",
         "fractional_percent",
