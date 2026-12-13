@@ -7,7 +7,11 @@ import runpy
 
 import pytest
 
+from bijux_pollenomics.adna.domain.models import AdnaLocalitySummary
 from bijux_pollenomics.analysis import build_sweden_lake_evidence_richness_report
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.models import (
+    LakeEvidenceRichnessReport,
+)
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.temporal import (
     _extract_human_points,
 )
@@ -42,7 +46,7 @@ def test_human_locality_sample_accounting_in_public_report(tmp_path: Path) -> No
     )
     valid = _locality("Lake One", 59.0, 18.0, sample_count=2)
 
-    def report(locality):
+    def report(locality: AdnaLocalitySummary) -> LakeEvidenceRichnessReport:
         return build_sweden_lake_evidence_richness_report(
             context_root=tmp_path, human_localities=[locality], animal_localities=[]
         )
