@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1519](https://github.com/bijux/bijux-pollenomics/pull/1519) — animal sample identity admission
+
+- Preserve unresolved sample identity and source ambiguity notes when combining repeated evidence for [#1488](https://github.com/bijux/bijux-pollenomics/issues/1488).
+
 ### [#1518](https://github.com/bijux/bijux-pollenomics/pull/1518) — formal consumer shard qualification
 
 - Add an opt-in same-build serial and shard comparison while advancing [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the required serial gate remains unchanged.
