@@ -81,6 +81,11 @@ AUDITS = (
         "deepest-cardinality-complete-axioms.txt",
     ),
     Audit(
+        "Tests/Time/RationalDepthBridgeAudit.lean",
+        "Pollenomics.RationalBounds.sourceCheck_sound",
+        "rational-depth-bridge-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/RationalBoundsExistenceAudit.lean",
         "Pollenomics.RationalBounds.exists_rational",
         "rational-bounds-existence-axioms.txt",

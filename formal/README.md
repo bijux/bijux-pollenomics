@@ -871,8 +871,9 @@ The rational-bounds checker certifies the maximum of zero and finitely many
 represented lower bounds, the minimum of the upper bounds, and whether they
 overlap. The audited theorem states that overlap is equivalent to existence of
 a nonnegative rational slope inside every bound when all bounds share a
-positive integer scale. The host constructs the bounds from exact depth bands,
-selects a common scale and compares the maintained slope consumer; source
-decoding and that pairwise-to-scaled construction are trusted. This does not
-establish a physical accumulation rate, authenticate source dates, or prove the
-bridge from arbitrary encoded depth pairs to these lists.
+positive integer scale. The host constructs the complete pair roster from exact
+depth bands, selects common depth and bound scales, and compares the maintained
+slope consumer. The checker validates each supplied pair’s rational-to-integer scaling;
+source decoding, the completeness of the host pair roster and source-to-pair
+construction remain trusted. This does not establish a physical accumulation
+rate or authenticate source dates.

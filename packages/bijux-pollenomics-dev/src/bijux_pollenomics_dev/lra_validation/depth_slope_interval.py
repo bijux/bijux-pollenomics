@@ -22,11 +22,20 @@ def check_slope_interval(bands: tuple[Band, ...], checker: Path) -> bool:
     rows = _ordered(bands)
     lower: list[Fraction] = []
     upper: list[Fraction] = []
+    pairs: list[tuple[int, int, int]] = []
+    depth_scale = math.lcm(*(row.depth.denominator for row in rows))
     for i, j in combinations(range(len(rows)), 2):
         a, b = rows[i], rows[j]
         depth = b.depth - a.depth
         lower.append(Fraction(b.lower - a.upper) / depth)
         upper.append(Fraction(b.upper - a.lower) / depth)
+        pairs.append(
+            (
+                (b.lower - a.upper) * depth_scale,
+                (b.upper - a.lower) * depth_scale,
+                int(depth * depth_scale),
+            )
+        )
     actual = slope_certificate(rows)
     maximum, minimum = max(Fraction(0), *lower), min(upper)
     if actual.lower != maximum or actual.upper != minimum:
@@ -35,8 +44,18 @@ def check_slope_interval(bands: tuple[Band, ...], checker: Path) -> bool:
         *(value.denominator for value in (*lower, *upper, maximum, minimum))
     )
     request = {
-        "lowers": [int(value * scale) for value in lower],
-        "uppers": [int(value * scale) for value in upper],
+        "pairs": [
+            {
+                "lowerNumerator": low,
+                "upperNumerator": high,
+                "depth": depth,
+                "lowerScaled": int(low_bound * scale),
+                "upperScaled": int(high_bound * scale),
+            }
+            for (low, high, depth), low_bound, high_bound in zip(
+                pairs, lower, upper, strict=True
+            )
+        ],
         "scale": scale,
         "maximum": int(maximum * scale),
         "minimum": int(minimum * scale),

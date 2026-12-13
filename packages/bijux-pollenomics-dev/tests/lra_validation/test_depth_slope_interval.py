@@ -63,14 +63,32 @@ def test_negative_slope_only_ties_and_wrong_certificate(
         check_slope_interval(
             (negative_only[0], Band("b", "b", Fraction(0), 0, 1)), checker
         )
+    pairs = [
+        {
+            "lowerNumerator": -6,
+            "upperNumerator": -4,
+            "depth": 1,
+            "lowerScaled": -6,
+            "upperScaled": -4,
+        }
+    ]
     request = {
-        "lowers": [-6],
-        "uppers": [-4],
+        "pairs": pairs,
         "scale": 1,
         "maximum": 0,
         "minimum": -4,
         "compatible": True,
     }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert (result.returncode, result.stdout) == (1, b"rejected\n")
+    request["compatible"] = False
+    pairs[0]["lowerNumerator"] = -5
     result = subprocess.run(
         [str(checker)],
         input=json.dumps(request).encode(),
