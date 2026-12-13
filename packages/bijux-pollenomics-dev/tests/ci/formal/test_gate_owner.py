@@ -1760,3 +1760,43 @@ def test_sead_compound_period_observations_are_required_and_routed(
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_propagation_identity_boundaries_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    cases = (
+        (
+            "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
+            "test_represented_lag_compares_before_rounded_subtraction",
+        ),
+        (
+            "packages.bijux-pollenomics.tests.unit.analysis.propagation.network.test_duplicate_numeric_identity",
+            "test_equal_numeric_duplicate_representative_is_order_independent",
+        ),
+    )
+    paths = _workflow_paths()
+    for module, name in cases:
+        path = module.replace(".", "/") + ".py"
+        assert (module, name) in gate.REQUIRED_CONSUMER_TESTS
+        assert path in gate.CONSUMER_ARGS
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    for path in (
+        "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/network/codec.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/rules.py",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{cases[0][0]}" name="{cases[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, cases)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in cases
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, cases)

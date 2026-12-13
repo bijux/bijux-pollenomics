@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1471](https://github.com/bijux/bijux-pollenomics/pull/1471) — propagation threshold and duplicate identity
+
+- Compare represented lags exactly and select equal duplicate event representations deterministically for [#1379](https://github.com/bijux/bijux-pollenomics/issues/1379).
+
 ### [#1468](https://github.com/bijux/bijux-pollenomics/pull/1468) — positional series seed collisions
 
 - Refuse duplicate seeded regional or local stage identifiers before series execution for [#1219](https://github.com/bijux/bijux-pollenomics/issues/1219).
