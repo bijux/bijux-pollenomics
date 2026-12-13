@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
+import math
 from typing import Any
 
 import pytest
@@ -846,4 +847,44 @@ def test_legacy_replay_keeps_historical_missing_outcome_precedence(typed: bool) 
         previous_cell["excluded_or_unpaired_groups"]
         == current_cell["excluded_or_unpaired_groups"]
         == 1
+    )
+
+
+def test_evaluator_refuses_buffer_above_represented_separation() -> None:
+    from bijux_pollenomics.analysis.lra_validation.spatial.support import (
+        support_separation,
+    )
+
+    scope = scope_fixture()
+    first, target = scope.sites[0].support, scope.sites[2].support
+    assert first is not None and target is not None
+    first = replace(
+        first, latitude=0.0, longitude=0.0, radius_m=13.1, coordinate_uncertainty_m=2.2
+    )
+    target = replace(
+        target, latitude=0.0, longitude=1.0, radius_m=17.3, coordinate_uncertainty_m=3.4
+    )
+    scope = replace(
+        scope,
+        sites=(
+            replace(scope.sites[0], support=first),
+            scope.sites[1],
+            replace(scope.sites[2], support=target),
+            *scope.sites[3:],
+        ),
+    )
+    distance = support_separation(target, first).lower_bound_m
+    declaration = policy_payload(scope)
+    declaration["minimum_buffer_m"] = math.nextafter(distance, math.inf)
+    policy = validate_evaluation_policy(
+        declaration, scope=scope, first_test_access_at=ACCESS
+    )
+    rows = tuple(_with_fit_inputs(row, ("p0",)) for row in rows_fixture(scope))
+    result = json.loads(
+        evaluate_final(policy, scope=scope, rows=rows).canonical_result_json
+    )
+    assert all(
+        row["status"] == "spatial_buffer_violation"
+        for row in result["row_statuses"]
+        if row["key"][1] == "p2"
     )

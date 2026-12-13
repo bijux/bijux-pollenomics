@@ -478,10 +478,14 @@ training observations cannot re-enter through external dependencies; they do not
 become test observations. A fitted model with this admission uses a distinct v2
 manifest, while the default all-training model retains its existing identity.
 
-Shared support separation uses unrounded WGS84 distance minus both footprints
-and coordinate uncertainties. The same arithmetic serves experiment buffering
-and final evaluation. The declaration alone does not prove the criterion was
-applied; the experiment must retain and validate its actual selection evidence.
+Shared support separation subtracts both footprints and coordinate uncertainties
+from the represented WGS84 distance using exact rational arithmetic, rounding
+the nonnegative result downward to binary64. Endpoint order is canonical.
+The bound covers arithmetic after the geodesic result; it does not bound the
+WGS84 implementation’s numerical or geographic-model error. The same arithmetic
+serves experiment buffering and final evaluation, and can change decisions at a
+previous rounding boundary. The experiment must retain and validate its actual
+selection evidence.
 
 `analysis.lra_validation.temporal.admit_forward_time_training` evaluates explicitly
 declared synthetic calendar supports on the BP1950 axis. Every source/target

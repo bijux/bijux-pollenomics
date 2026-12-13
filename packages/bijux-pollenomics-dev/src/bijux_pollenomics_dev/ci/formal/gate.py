@@ -636,6 +636,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_support.py::test_separation_encloses_represented_residual_in_both_orders",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/test_scoring.py::test_evaluator_refuses_buffer_above_represented_separation",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_reveals_column_identity.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_header_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py::test_forward_validates_thin_annulus_relative_to_physical_area",
@@ -1385,6 +1387,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-lra.tests.unit.dispersal.test_receiver_annulus",
         "test_disk_refuses_unresolved_coefficient_scaling",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.test_spatial.test_support",
+        "test_separation_encloses_represented_residual_in_both_orders",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.test_scoring",
+        "test_evaluator_refuses_buffer_above_represented_separation",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.spatial.test_representative_geometry_admission",
