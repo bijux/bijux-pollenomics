@@ -166,7 +166,8 @@ def analyze(
         with (
             ZipFile(BytesIO(sources[0])) as lower,
             ZipFile(BytesIO(sources[1])) as base,
-            ZipFile(BytesIO(sources[2])) as upper,lower.open(member) as ls,
+            ZipFile(BytesIO(sources[2])) as upper,
+            lower.open(member) as ls,
             base.open(member) as bs,
             upper.open(member) as us,
         ):
