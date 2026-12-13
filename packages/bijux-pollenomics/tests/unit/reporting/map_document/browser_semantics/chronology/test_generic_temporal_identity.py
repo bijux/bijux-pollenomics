@@ -16,10 +16,26 @@ from ..support import run_node_json, template_block
 @pytest.mark.parametrize(
     ("flat", "expected_status", "window_start", "visible"),
     [
-        ({"time_start_bp": 100, "time_end_bp": 120}, "admitted", 100, True),
-        ({"time_mean_bp": 110}, "admitted", 110, True),
-        ({"time_start_bp": 500, "time_end_bp": 520}, "refused", 500, False),
-        ({"time_mean_bp": 500}, "refused", 500, False),
+        pytest.param(
+            {"time_start_bp": 100, "time_end_bp": 120},
+            "admitted",
+            100,
+            True,
+            id="matching-interval",
+        ),
+        pytest.param(
+            {"time_mean_bp": 110}, "admitted", 110, True, id="contained-point"
+        ),
+        pytest.param(
+            {"time_start_bp": 500, "time_end_bp": 520},
+            "refused",
+            500,
+            False,
+            id="contradictory-interval",
+        ),
+        pytest.param(
+            {"time_mean_bp": 500}, "refused", 500, False, id="contradictory-point"
+        ),
     ],
 )
 def test_browser_refuses_flat_dates_that_contradict_declared_support(

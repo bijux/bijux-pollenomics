@@ -636,6 +636,10 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_collision_free_seed_replays_without_changing_historical_streams",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
@@ -1381,6 +1385,70 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_duplicate_source_level_refused_before_selecting_build[True]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_duplicate_source_level_refused_before_selecting_build[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_exact_taxon_feature_identity_must_match_selector[source_taxon_id]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_exact_taxa_can_share_literal_names_when_ids_differ",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_refuses_a_missing_interior_feature_contribution[0]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_refuses_a_missing_interior_feature_contribution[1]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_refuses_a_missing_interior_feature_contribution[2]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_preserves_closed_edges_and_temporal_gaps[100-100-2]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_preserves_closed_edges_and_temporal_gaps[40-160-0]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_validation",
+        "test_projection_rejects_derived_receipt_tampering[eligible_observation_denominator]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_validation",
+        "test_refusal_only_projection_has_a_valid_receipt",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_charcoal",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload0-True]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_charcoal",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload2-False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[matching-interval]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-interval]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-point]",
+    ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
         "test_positional_final_stage_collision_refuses_before_any_child",

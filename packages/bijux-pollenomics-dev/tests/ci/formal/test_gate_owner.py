@@ -1557,6 +1557,53 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
     gate.validate_checker_results(report, (required,))
 
 
+def test_chronology_playback_consumers_are_required_and_routed() -> None:
+    selections = (
+        "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+    )
+    assert set(selections).issubset(gate.CONSUMER_ARGS)
+    required_names = (
+        "test_duplicate_source_level_refused_before_selecting_build[True]",
+        "test_duplicate_source_level_refused_before_selecting_build[False]",
+        "test_exact_taxon_feature_identity_must_match_selector[source_taxon_id]",
+        "test_exact_taxa_can_share_literal_names_when_ids_differ",
+        "test_density_refuses_a_missing_interior_feature_contribution[0]",
+        "test_density_refuses_a_missing_interior_feature_contribution[1]",
+        "test_density_refuses_a_missing_interior_feature_contribution[2]",
+        "test_density_preserves_closed_edges_and_temporal_gaps[100-100-2]",
+        "test_density_preserves_closed_edges_and_temporal_gaps[40-160-0]",
+        "test_projection_rejects_derived_receipt_tampering[eligible_observation_denominator]",
+        "test_refusal_only_projection_has_a_valid_receipt",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload0-True]",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload2-False]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[matching-interval]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-interval]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-point]",
+    )
+    assert set(required_names).issubset(
+        {name for _, name in gate.REQUIRED_CONSUMER_TESTS}
+    )
+    paths = _workflow_paths()
+    for changed in (
+        *selections,
+        "packages/bijux-pollenomics/tests/unit/reporting/map_playback/support.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/support.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/charcoal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/feature_reconciliation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/source_chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/temporal_admission.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
 def test_fieldwork_human_sample_accounting_is_required_and_routed(
     tmp_path: Path,
 ) -> None:
