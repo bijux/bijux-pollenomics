@@ -486,6 +486,41 @@ def _matches_workflow_path(pattern: str, changed: str) -> bool:
     return re.fullmatch(expression, changed) is not None
 
 
+def test_sample_coordinate_claims_are_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims"
+    selected = "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_coordinate_claims.py"
+    names = (
+        "test_public_consumer_withholds_conflicting_coordinate_claims",
+        "test_source_complete_pair_is_required_and_compatible",
+        "test_withheld_claims_cannot_be_promoted_by_regrouping",
+        "test_literal_withholding_marker_is_preserved_and_refuses",
+        "test_coordinate_conflict_preserves_identity_and_evidence_obligations",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/coordinate_claims.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/identity.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/primitives.py",
+    ):
+        assert any(
+            _matches_workflow_path(pattern, changed) for pattern in _workflow_paths()
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def test_archive_owner_admission_is_required_and_routed(tmp_path: Path) -> None:
     module = "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership"
     selected = "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_archive_ownership.py"
