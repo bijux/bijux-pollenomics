@@ -165,7 +165,6 @@ def _overlapping_animal_context(  # type: ignore[no-untyped-def]
         time_end_bp=time_end_bp,
         within_radius=_within_radius,
         intervals_overlap=_intervals_overlap,
-        number=_number,
     )
 
 

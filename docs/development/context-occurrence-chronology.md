@@ -36,3 +36,10 @@ source fields rather than trusting nested provenance as permission. Each boundar
 retains its literal input; repeated transport can retain earlier provenance inside
 that input. Physical source attachment identity remains in its separate
 traceability receipt.
+
+The Sweden land-use synthesis tests context proximity using valid, unrounded
+source coordinates and an inclusive 20 km Haversine distance. Display formatting
+occurs separately. Coordinate uncertainty is not folded into this point-distance
+decision; callers must retain and assess that source metadata independently. The
+spherical calculation and floating-point boundary are not a certified geodesic
+error bound, and previously rounded source coordinates cannot be recovered.
