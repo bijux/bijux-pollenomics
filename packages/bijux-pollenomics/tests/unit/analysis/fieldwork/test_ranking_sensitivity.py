@@ -202,6 +202,19 @@ def test_shared_anchor_uses_a_complete_source_coordinate_pair() -> None:
         assert rank_localities(rows, (point,))[0].nearby_context_points == 1
 
 
+def test_partial_coordinate_rows_do_not_invent_a_complete_anchor() -> None:
+    complete = _locality("Lake", 59.0, 18.0, token="shared")
+    latitude_only = replace(
+        complete, coordinates=replace(complete.coordinates, longitude=None)
+    )
+    longitude_only = replace(
+        complete, coordinates=replace(complete.coordinates, latitude=None)
+    )
+    point = _point("context", 59.01, 18.02)
+    for rows in ((latitude_only, longitude_only), (longitude_only, latitude_only)):
+        assert rank_localities(rows, (point,))[0].nearby_context_points == 0
+
+
 def test_tokenless_fallback_anchors_remain_distinct_in_sensitivity() -> None:
     first = _locality("First", 58.0, 19.0)
     second = _locality("Second", 62.0, 15.0)
