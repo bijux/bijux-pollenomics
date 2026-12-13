@@ -66,7 +66,10 @@ def test_retained_source_conventions_and_missing_values_stay_unchanged() -> None
     assert parse_coordinate("56.20.56.17N", axis="latitude") is None
 
 
-@pytest.mark.parametrize("invalid", ["10.30.00X", "10.30.0.1E", "10..30.00E"])
+@pytest.mark.parametrize(
+    "invalid",
+    ["10.30.00X", "10.30.0.1E", "10..30.00E", "13.99.59E", "13.45.61E", "13.-1.59E"],
+)
 def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> None:
     from bijux_pollenomics.collection.sources.landclim import sites, time_windows
     from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
