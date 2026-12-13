@@ -436,6 +436,49 @@ def _workflow_paths() -> list[str]:
     return cast(list[str], workflow["on"]["pull_request"]["paths"])
 
 
+def test_neotoma_first_observed_inventory_is_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    module = "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed"
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py"
+    names = (
+        "test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+        "test_named_export_custody_preserves_refusals_without_event_promotion",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_chronology_order.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/neotoma_first_observed.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/propagation/neotoma_exports.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/event_estimation.py",
+        "data/neotoma/relational/surfaces/variables/part-00001.json",
+        "data/neotoma/source-selection-reference/selection-custody.json",
+        "data/atlas/source-view-capture/capture.json",
+        "data/atlas/source-view-capture/products/atlas/source-export/downloads/neotoma-site-12.pollen-series.json",
+        "data/atlas/sample-chronology-source-view-capture/capture.json",
+        "data/atlas/sample-chronology-source-view-capture/observations/source-export/1440-next/neotoma-site-3009.pollen-series.json",
+        "docs/report/atlas/source-export/downloads/neotoma-site-3009.pollen-series.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def _matches_workflow_path(pattern: str, changed: str) -> bool:
     # Support the current literal, single-star and trailing-double-star routes.
     assert not any(token in pattern for token in ("!", "?", "[", "]", "**/"))

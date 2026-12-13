@@ -636,6 +636,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_named_export_custody_preserves_refusals_without_event_promotion",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1379,6 +1381,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed",
+        "test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed",
+        "test_named_export_custody_preserves_refusals_without_event_promotion",
+    ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
         "test_narrow_peatland_uses_resolved_survival_difference",
