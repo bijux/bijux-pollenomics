@@ -2,6 +2,8 @@
 
 from typing import cast
 
+import pytest
+
 from bijux_pollenomics.reporting.adna.public_outputs.country_coverage import (
     _build_country_species_coverage,
 )
@@ -29,7 +31,6 @@ def test_sample_counts_do_not_cross_species_scope_or_country() -> None:
             "coordinate_provenance_path": "coordinate",
             "inclusion_status": "sample_context_blocked",
         },
-        {"country": "Norway", "species_latin_name": species, "animal_scope": "wild"},
     ]
     payload = {
         "country": "Sweden",
@@ -112,3 +113,26 @@ def test_one_scope_keeps_its_sample_total() -> None:
         list[dict[str, object]], _build_country_species_coverage([payload])["rows"]
     )
     assert rows[0]["sample_row_count"] == 1
+
+
+def test_unmatched_sample_and_duplicate_species_scopes_are_refused() -> None:
+    species = {
+        "country": "Sweden",
+        "species_latin_name": "Bos taurus",
+        "animal_scope": "domestic",
+    }
+    foreign = species | {"country": "Norway"}
+    with pytest.raises(ValueError, match="no matching species scope"):
+        _build_country_species_coverage(
+            [{"country": "Sweden", "species_rows": [species], "sample_rows": [foreign]}]
+        )
+    with pytest.raises(ValueError, match="missing or duplicated"):
+        _build_country_species_coverage(
+            [
+                {
+                    "country": "Sweden",
+                    "species_rows": [species, species],
+                    "sample_rows": [],
+                }
+            ]
+        )

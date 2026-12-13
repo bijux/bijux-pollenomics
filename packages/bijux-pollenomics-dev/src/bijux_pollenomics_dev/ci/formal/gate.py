@@ -1845,6 +1845,10 @@ REQUIRED_CONSUMER_TESTS = (
         "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_interval_boundaries",
         "test_first_signal_accounts_for_reversed_and_undated_rows",
     ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_country_scope_counts",
+        "test_unmatched_sample_and_duplicate_species_scopes_are_refused",
+    ),
 )
 
 

@@ -38,9 +38,26 @@ def _build_country_species_coverage(
 ) -> dict[str, object]:
     rows: list[dict[str, object]] = []
     for payload in country_payloads:
+        species_rows = payload.get("species_rows", [])
+        if not isinstance(species_rows, list):
+            raise ValueError("Country coverage species rows must be a list")
+        known_keys: set[tuple[str, str, str]] = set()
+        for row in species_rows:
+            if not isinstance(row, dict):
+                raise ValueError("Country coverage species row must be an object")
+            key = (
+                str(row.get("country", payload.get("country", ""))),
+                str(row.get("species_latin_name", "")),
+                str(row.get("animal_scope", "")),
+            )
+            if not all(key) or key in known_keys:
+                raise ValueError(
+                    "Country coverage species identity is missing or duplicated"
+                )
+            known_keys.add(key)
         sample_rows = payload.get("sample_rows", [])
         if not isinstance(sample_rows, list):
-            sample_rows = []
+            raise ValueError("Country coverage sample rows must be a list")
         sample_counts: dict[tuple[str, str, str], int] = {}
         direct_counts: dict[tuple[str, str, str], int] = {}
         geocoded_counts: dict[tuple[str, str, str], int] = {}
@@ -53,15 +70,17 @@ def _build_country_species_coverage(
         approximate_coordinate_counts: dict[tuple[str, str, str], int] = {}
         for sample_row in sample_rows:
             if not isinstance(sample_row, dict):
-                continue
+                raise ValueError("Country coverage sample row must be an object")
             species_name = str(sample_row.get("species_latin_name", ""))
-            if not species_name:
-                continue
             scope_key = (
                 str(sample_row.get("country", payload.get("country", ""))),
                 species_name,
                 str(sample_row.get("animal_scope", "")),
             )
+            if scope_key not in known_keys:
+                raise ValueError(
+                    "Country coverage sample has no matching species scope"
+                )
             sample_counts[scope_key] = sample_counts.get(scope_key, 0) + 1
             if str(sample_row.get("sample_lineage_path", "")).strip():
                 sample_lineage_counts[scope_key] = (
@@ -100,7 +119,7 @@ def _build_country_species_coverage(
                 )
             if str(sample_row.get("inclusion_status", "")) == "sample_context_blocked":
                 unresolved_counts[scope_key] = unresolved_counts.get(scope_key, 0) + 1
-        for row in cast(list[object], payload.get("species_rows", [])):
+        for row in cast(list[object], species_rows):
             if not isinstance(row, dict):
                 continue
             species_name = str(row.get("species_latin_name", ""))
