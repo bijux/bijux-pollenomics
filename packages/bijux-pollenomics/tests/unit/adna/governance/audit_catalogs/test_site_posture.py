@@ -21,7 +21,7 @@ def test_site_ledgers_retain_unresolved_and_region_refused_denominators(
     unresolved = build_unresolved_site_ledger(catalog_data_root)
     overbroad = build_overbroad_site_ledger(catalog_data_root)
 
-    assert len(unresolved) == 378
+    assert len(unresolved) == 379
     pig_context = [
         row for row in unresolved if row["project_accession"] == "PRJEB30282"
     ]
@@ -35,7 +35,7 @@ def test_site_ledgers_retain_unresolved_and_region_refused_denominators(
         )
         == 318
     )
-    assert sum(row["project_accession"] != "PRJEB30282" for row in unresolved) == 37
+    assert sum(row["project_accession"] != "PRJEB30282" for row in unresolved) == 38
     assert {
         row["stable_sample_id"]
         for row in unresolved
@@ -50,7 +50,7 @@ def test_coordinate_caveat_surface_groups_point_and_refused_rows(
 ) -> None:
     caveat_surface = build_coordinate_caveat_surface(catalog_data_root)
 
-    assert len(caveat_surface["direct_coordinates"]) == 300
+    assert len(caveat_surface["direct_coordinates"]) == 306
     assert len(caveat_surface["place_name_resolution"]) == 4
     assert len(caveat_surface["still_weak_geography"]) == 4
     assert {

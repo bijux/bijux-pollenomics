@@ -779,6 +779,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ppe_box_bound_checker.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_three_taxon_checker.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py",
+    "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_normalized_evidence.py::AdnaNormalizationUnitTests::test_normalized_animal_samples_are_final_non_pollen_evidence",
+    "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_species_bundle_contract.py::AdnaNormalizationUnitTests::test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
 )
 
 
@@ -1741,6 +1743,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-lra.tests.unit.provenance.test_extended_scalar_identity",
         "test_hosted_linux_wide_longdouble_identity",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_normalized_evidence.AdnaNormalizationUnitTests",
+        "test_normalized_animal_samples_are_final_non_pollen_evidence",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_species_bundle_contract.AdnaNormalizationUnitTests",
+        "test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
     ),
 )
 
