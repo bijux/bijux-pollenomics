@@ -81,6 +81,7 @@ def _statistics(table: list[list[Decimal]], path: tuple[int, ...]) -> tuple[int,
 
 
 def analyze(source_path: Path, checker: Path) -> dict[str, object]:
+    """Compare retained country trajectories with checked switch-limited paths."""
     source = source_path.read_bytes()
     indexed = _rows(source)
     if checker.is_symlink() or not checker.is_file():
@@ -204,6 +205,7 @@ def analyze(source_path: Path, checker: Path) -> dict[str, object]:
 
 
 def main() -> None:
+    """Write a trajectory sensitivity report from retained country totals."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--country-years", type=Path, required=True)
     parser.add_argument("--checker", type=Path, required=True)
