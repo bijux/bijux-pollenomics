@@ -1011,6 +1011,20 @@ def test_workflow_routes_reveals_represented_direction_inputs() -> None:
         )
 
 
+def test_workflow_routes_aadr_finite_moment_inputs() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/materialization/moment_compatibility.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/materialization/moment_projection.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/materialization/reconciliation.py",
+        "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
+        "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
 def test_required_reveals_rounding_tie_rejects_skip_or_absence(tmp_path: Path) -> None:
     required = (
         "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_reveals_direction_resolution",

@@ -57,3 +57,5 @@ import Pollenomics.Time.SeadFromSupport
 import Pollenomics.Time.OptionalAgeExtrema
 
 import Pollenomics.Propagation.DeepestCardinality
+
+import Pollenomics.Time.FiniteMoment

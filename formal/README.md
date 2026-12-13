@@ -853,3 +853,14 @@ completion satisfying those bounds is reported, including no detection. The
 checker admits at most 200 source cells. These are counts of positive cells, not
 NISP grain totals. The caller must independently justify the bounds and source
 identity; no retained Neotoma total or dating/event interpretation is inferred.
+
+
+## Conditional finite moment screening
+
+The finite-moment checker validates the represented gap, variance, exact mass
+bound and strict 95% cutoff used by an opt-in AADR date-field screen. The
+associated theorem covers finite equally weighted centered atoms, which can
+represent finite rational masses by repetition, under a stated variance bound.
+The host supplies source decoding, tolerance, orientation and checker binary;
+the theorem does not establish a general probability-measure result, a common
+law, source interval coverage, provider semantics or chronology admission.

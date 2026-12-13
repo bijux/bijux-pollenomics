@@ -1,0 +1,2 @@
+import Pollenomics.Time.FiniteMoment
+#print axioms Pollenomics.FiniteMoment.checked_finite_below_95
