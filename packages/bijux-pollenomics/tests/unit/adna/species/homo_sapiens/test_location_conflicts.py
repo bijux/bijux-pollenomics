@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from pathlib import Path
+import runpy
 
 import pytest
 
@@ -12,7 +13,10 @@ from bijux_pollenomics.adna.species.homo_sapiens import (
 from bijux_pollenomics.adna.species.homo_sapiens.map_snapshot import (
     capture_aadr_map_snapshot,
 )
-from tests.support.aadr import write_anno_file
+
+write_anno_file = runpy.run_path(
+    str(Path(__file__).resolve().parents[4] / "support/aadr.py")
+)["write_anno_file"]
 
 
 def test_public_release_refuses_conflicting_locations_before_country_filter(
@@ -61,6 +65,28 @@ def test_public_release_refuses_conflicting_locations_before_country_filter(
     with pytest.raises(ValueError, match="conflicting coordinates"):
         load_species_samples(manifest, query=AdnaSampleQuery(political_entity="Sweden"))
 
+    # A conflict below binary64 resolution must not disappear.
+    for original, narrowed in (
+        ("17.72361", "17.72361000000000001"),
+        ("17.72361000000000001", "17.72361"),
+    ):
+        write_anno_file(first, [sweden.replace("17.72361", original)])
+        write_anno_file(second, [sweden.replace("17.72361", narrowed)])
+        manifest = build_homo_sapiens_runtime_manifest_for_version_dir(root)
+        with pytest.raises(ValueError, match="conflicting coordinates"):
+            load_species_samples(
+                manifest, query=AdnaSampleQuery(political_entity="Sweden")
+            )
+
+    # Numerically equal spellings remain admissible.
+    write_anno_file(first, [sweden])
+    write_anno_file(second, [sweden.replace("17.72361", "17.7236100")])
+    manifest = build_homo_sapiens_runtime_manifest_for_version_dir(root)
+    samples, counts = load_species_samples(
+        manifest, query=AdnaSampleQuery(political_entity="Sweden")
+    )
+    assert len(samples) == 1 and counts == {"ho": 1, "1240k": 1}
+
     # Equal coordinates remain admissible and combine both dataset identities.
     write_anno_file(first, [sweden])
     write_anno_file(second, [sweden])
@@ -71,3 +97,29 @@ def test_public_release_refuses_conflicting_locations_before_country_filter(
     assert len(samples) == 1
     assert set(samples[0].datasets) == {"ho", "1240k"}
     assert counts == {"ho": 1, "1240k": 1}
+
+
+def test_direct_duplicate_merge_preserves_source_precision(human_sample) -> None:
+    from dataclasses import replace
+
+    from bijux_pollenomics.adna.species.homo_sapiens.chronology import (
+        merge_duplicate_samples,
+    )
+
+    first = human_sample()
+    precise = replace(
+        first,
+        coordinates=replace(first.coordinates, longitude_text="17.60000000000000001"),
+    )
+    for left, right in ((first, precise), (precise, first)):
+        with pytest.raises(ValueError, match="conflicting coordinates"):
+            merge_duplicate_samples(left, right)
+    equivalent = replace(
+        first, coordinates=replace(first.coordinates, longitude_text="17.6000")
+    )
+    assert merge_duplicate_samples(first, equivalent).longitude == first.longitude
+    inconsistent = replace(
+        first, coordinates=replace(first.coordinates, longitude_text="18")
+    )
+    with pytest.raises(ValueError, match="differs from numeric value"):
+        merge_duplicate_samples(first, inconsistent)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from decimal import Decimal
 
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
 from bijux_pollenomics.adna.workflow.runtime import (
@@ -14,6 +15,7 @@ from bijux_pollenomics.adna.workflow.runtime import (
 )
 
 from .chronology import merge_duplicate_samples
+from .coordinates import source_location
 from .release import ReleaseCacheKey
 
 
@@ -46,8 +48,10 @@ def load_homo_sapiens_samples(
 
     Non-time filters define the source population for chronology. Coordinate
     conflicts for a selected genetic ID are checked across the entire captured
-    release, including datasets or countries excluded by the query. For time
-    queries, any refused date in the selected population holds that sample.
+    release, including datasets or countries excluded by the query. Source
+    decimal text is compared exactly; missing text uses the represented binary64
+    value and cannot recover source precision. For time queries, any refused
+    date in the selected population holds that sample.
     """
     if manifest.species.latin_name != "Homo sapiens":
         raise ValueError(
@@ -108,11 +112,15 @@ def load_homo_sapiens_samples(
 
 
 def conflicting_location_ids(samples: tuple[AdnaSampleRecord, ...]) -> set[str]:
-    """Detect different represented coordinates for each release-level identity."""
-    locations: dict[str, tuple[float, float]] = {}
+    """Detect different exact source coordinates for each release-level identity."""
+    locations: dict[str, tuple[Decimal | None, Decimal | None]] = {}
     conflicts: set[str] = set()
     for sample in samples:
-        location = (sample.latitude, sample.longitude)
+        try:
+            location = source_location(sample)
+        except ValueError:
+            conflicts.add(sample.genetic_id)
+            continue
         previous = locations.setdefault(sample.genetic_id, location)
         if previous != location:
             conflicts.add(sample.genetic_id)
