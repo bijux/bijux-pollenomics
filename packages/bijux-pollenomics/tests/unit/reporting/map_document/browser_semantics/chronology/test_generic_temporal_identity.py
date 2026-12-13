@@ -68,3 +68,82 @@ def test_browser_refuses_flat_dates_that_contradict_declared_support(
         "valid" if expected_status == "admitted" else "refused"
     )
     assert observed["visible"] is visible
+
+
+def test_partial_sead_period_stays_contextual_in_display_and_time_filter() -> None:
+    from dataclasses import asdict
+
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.chronology_records import (
+        _build_relative_period_row,
+    )
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.refresh import (
+        refresh_sead_repository_rows,
+    )
+    from bijux_pollenomics.collection.sources.sead.collection import normalize_sead_rows
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+
+    period = _build_relative_period_row(
+        {"relative_date_id": 7, "relative_age_id": 390},
+        site_id=1,
+        relative_age={
+            "label": "Quaternary",
+            "cal_age_younger": None,
+            "cal_age_older": 2700000,
+        },
+        method={},
+        uncertainty={},
+        relation_identity={},
+    )
+    site = {
+        "site_id": 1,
+        "site_uuid": "site-1",
+        "site_name": "Example",
+        "latitude_dd": 59.0,
+        "longitude_dd": 18.0,
+        "relative_period_rows": [period],
+    }
+    refresh_sead_repository_rows([site])
+    boundaries = {
+        "Sweden": {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [[10, 55], [25, 55], [25, 70], [10, 70], [10, 55]]
+                        ],
+                    },
+                    "properties": {"name": "Sweden"},
+                }
+            ],
+        }
+    }
+    [point] = normalize_sead_rows([site], country_boundaries=boundaries)
+    assert (point.time_start_bp, point.time_end_bp) == (None, None)
+    assert ("Original period labels", "Quaternary") in point.popup_rows
+    feature = asdict(point)
+    assert feature_temporal_admission(feature) == ("contextual", None)
+    [claim] = normalize_sead_chronology_claims(
+        [site], provenance_record_id="fixture", build_id="fixture"
+    )
+    assert claim["source_record_id"] == "7"
+    assert claim["comparability_status"] == "context_only"
+    source = template_block(
+        "function finiteTimeValue", "function pointFeatureInTimeWindow"
+    )
+    observed = run_node_json(
+        "const TIME_HAS_DATA=true;let timeStartBp=2700000;"
+        "function timeWindowEndBp(){return timeStartBp+20;}"
+        "function timeFilterUsesFullExtent(){return false;}"
+        + source
+        + "\nconst feature="
+        + json.dumps(feature)
+        + ";console.log(JSON.stringify({admission:featureTimeAdmission(feature),"
+        "visible:featureInTimeWindow({applies_time_filter:true},feature)}));"
+    )
+    assert observed["admission"] == {"status": "contextual", "window": None}
+    assert observed["visible"] is False

@@ -2213,3 +2213,76 @@ def test_later_lean_failure_stops_new_work_and_waits_for_running_process(
     expected = KeyboardInterrupt if interrupted else subprocess.CalledProcessError
     assert len(errors) == 1 and isinstance(errors[0], expected)
     assert set(calls) == {"first.lean", "second.lean"}
+
+
+def test_partial_sead_period_evidence_is_required_and_routed(tmp_path: Path) -> None:
+    base = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/"
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory."
+    cases = (
+        (
+            module + "test_open_relative_period",
+            "test_partial_calendar_bounds_survive_public_source_population",
+        ),
+        (
+            module + "test_partial_relative_period",
+            "test_only_source_supported_or_consistent_encoded_intervals_survive",
+        ),
+        (
+            module + "test_partial_relative_period",
+            "test_source_free_cache_preserves_legacy_point_and_keeps_encoded_label",
+        ),
+        (
+            module + "test_partial_relative_period",
+            "test_source_free_single_cached_bound_is_not_copied",
+        ),
+        (
+            module + "test_partial_relative_period_retained",
+            "test_retained_partial_periods_keep_site_and_claim_ownership",
+        ),
+        (
+            "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+            "test_partial_sead_period_stays_contextual_in_display_and_time_filter",
+        ),
+    )
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in cases)
+    assert base + "test_partial_relative_period.py" in gate.CONSUMER_ARGS
+    assert base + "test_partial_relative_period_retained.py" in gate.CONSUMER_ARGS
+    assert (
+        base
+        + "test_open_relative_period.py::test_partial_calendar_bounds_survive_public_source_population"
+        in gate.CONSUMER_ARGS
+    )
+    paths = _workflow_paths()
+    source = "data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/"
+    for changed in (
+        base + "test_partial_relative_period.py",
+        base + "test_partial_relative_period_retained.py",
+        base + "test_open_relative_period.py",
+        "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_native_rows.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+        "data/sead/raw/nordic_sites.json",
+        *(
+            source + "tbl_" + name + ".json"
+            for name in (
+                "relative_ages",
+                "relative_dates",
+                "analysis_entities",
+                "physical_samples",
+                "sample_groups",
+            )
+        ),
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{cases[0][0]}" name="{cases[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, cases)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in cases
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, cases)
