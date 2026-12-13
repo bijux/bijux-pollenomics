@@ -600,6 +600,44 @@ def test_native_point_membership_uses_canonical_decimal_bin_boundary(
             assert error.value.reason_code == "invalid_point_source"
 
 
+def test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    original = path.read_bytes()
+    exact = original.replace(b'"age": 5410', b'"age": 5410.000000000000001', 1)
+    path.write_bytes(exact)
+    request["evidence"][0]["sha256"] = hashlib.sha256(exact).hexdigest()
+    assert validate_request(request, input_root=tmp_path).payload() == request
+
+    duplicate = exact.replace(
+        b'"age": 5410.000000000000001',
+        b'"age": 5410.000000000000001, "age": 5410.000000000000001',
+        1,
+    )
+    path.write_bytes(duplicate)
+    request["evidence"][0]["sha256"] = hashlib.sha256(duplicate).hexdigest()
+    with pytest.raises(LRARefusal) as error:
+        validate_request(request, input_root=tmp_path)
+    assert error.value.reason_code == "invalid_point_source"
+
+
+def test_native_point_reader_refuses_dataset_id_hidden_by_float_rounding(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    raw = path.read_bytes().replace(
+        b'"datasetid": 9', b'"datasetid": 9.0000000000000001', 1
+    )
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal) as error:
+        validate_request(request, input_root=tmp_path)
+    assert error.value.reason_code == "invalid_point_source"
+
+
 def test_native_point_window_refuses_omitted_adjacent_owner(tmp_path: Path) -> None:
     request = source_request(tmp_path)
     path = tmp_path / "raw_snapshot.txt"
