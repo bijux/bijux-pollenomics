@@ -130,3 +130,17 @@ def test_palmyra_consumer_refuses_a_changed_source_conversion() -> None:
         )
     with pytest.raises(ValueError, match="converted interval"):
         _temporal_semantics_for_chronology_row(replace(row, time_end_bp=2050))
+
+
+def test_palmyra_consumer_refuses_missing_text_with_numeric_bounds() -> None:
+    from bijux_pollenomics.adna.projects.evidence.chronology import (
+        build_project_sample_chronology_rows,
+    )
+    from bijux_pollenomics.adna.projects.evidence.chronology.semantics import (
+        _temporal_semantics_for_chronology_row,
+    )
+
+    rows = build_project_sample_chronology_rows(ROOT / "data", "KU605068-KU605080")
+    row = next(r for r in rows if r.repo_stable_sample_id.endswith(":ku605068"))
+    with pytest.raises(ValueError, match="converted interval"):
+        _temporal_semantics_for_chronology_row(replace(row, chronology_text=""))

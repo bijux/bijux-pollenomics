@@ -49,15 +49,11 @@ def _temporal_semantics_for_chronology_row(
         comparability_posture = "contextual_label_only"
     else:
         comparability_posture = "unresolved"
-    source_label = (
-        published_wording(
-            row.repo_stable_sample_id,
-            row.chronology_text,
-            row.time_start_bp,
-            row.time_end_bp,
-        )
-        if row.chronology_text
-        else ""
+    source_label = published_wording(
+        row.repo_stable_sample_id,
+        row.chronology_text,
+        row.time_start_bp,
+        row.time_end_bp,
     )
     return build_temporal_semantics(
         source_family="animal_adna",
