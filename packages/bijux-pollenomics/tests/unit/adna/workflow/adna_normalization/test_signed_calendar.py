@@ -79,6 +79,59 @@ def test_source_bp_parsing_does_not_discard_a_negative_sign(
     assert chronology.dating_basis == "source_bp_unknown_age_scale"
 
 
+@pytest.mark.parametrize(
+    ("source_text", "expected", "stddev"),
+    [
+        ("123456 BP", (123456, 123456), ""),
+        ("-123456 BP", (-123456, -123456), ""),
+        ("123456 ± 123456 BP", (123456, 123456), "123456"),
+        ("-123456 +/- 123456 BP", (-123456, -123456), "123456"),
+        ("-123456--123455 BP", (-123456, -123455), ""),
+        ("123456 BCE", (125405, 125405), ""),
+        ("123456 CE", (-121506, -121506), ""),
+    ],
+)
+def test_wide_source_numbers_are_not_truncated(
+    source_text: str, expected: tuple[int, int], stddev: str
+) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert (chronology.time_start_bp, chronology.time_end_bp) == expected
+    assert chronology.date_stddev_bp == stddev
+
+
+@pytest.mark.parametrize(
+    "source_text",
+    [
+        "1234567890 BP",
+        "-1234567890 BP",
+        "1 ± 1234567890 BP",
+        "1234567890 ± 1 BP",
+        "1234567890-1234567891 BP",
+        "1234567890 BCE",
+        "1234567890 CE",
+    ],
+)
+def test_unsupported_width_does_not_fall_through_to_a_partial_match(
+    source_text: str,
+) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert chronology.original_text == source_text
+    assert chronology.time_start_bp is None
+    assert chronology.time_end_bp is None
+    assert chronology.time_mean_bp is None
+    assert (
+        chronology.refusal_reason_code == "source_chronology_numeric_width_unsupported"
+    )
+
+
+@pytest.mark.parametrize("source_text", ["100 ± -2 BP", "100 +/- -2 BP"])
+def test_unparsed_uncertainty_is_not_misread_as_a_point(source_text: str) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert chronology.time_start_bp is None
+    assert chronology.time_end_bp is None
+    assert chronology.refusal_reason_code == "source_chronology_uncertainty_unparsed"
+
+
 def test_cat_signed_point_roundtrip_remains_negative() -> None:
     label = _calendar_union_label("2000AD")
     assert label == "-50 BP"

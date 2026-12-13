@@ -21,12 +21,12 @@ from ...projects.evidence.chronology import AdnaProjectSampleChronologyRow
 from ...projects.registry.samples import AdnaCuratedSampleRow
 
 _BP_MEAN_STDDEV_RE = re.compile(
-    r"(?P<mean>-?\d{1,5})\s*(?:±|\+/-)\s*(?P<stddev>\d{1,4})\s*BP",
+    r"(?P<mean>-?\d{1,9})\s*(?:±|\+/-)\s*(?P<stddev>\d{1,9})\s*BP",
     re.IGNORECASE,
 )
 
 
-_BP_SINGLE_RE = re.compile(r"(?P<mean>-?\d{1,5})\s*BP", re.IGNORECASE)
+_BP_SINGLE_RE = re.compile(r"(?P<mean>-?\d{1,9})\s*BP", re.IGNORECASE)
 
 
 _CENSORED_CHRONOLOGY_RE = re.compile(
@@ -36,21 +36,21 @@ _CENSORED_CHRONOLOGY_RE = re.compile(
 
 
 _BCE_RANGE_RE = re.compile(
-    r"(?P<start>\d{1,5})\s*-\s*(?P<end>\d{1,5})\s*(?:cal\s*)?BCE",
+    r"(?P<start>\d{1,9})\s*-\s*(?P<end>\d{1,9})\s*(?:cal\s*)?BCE",
     re.IGNORECASE,
 )
 
 
-_BCE_SINGLE_RE = re.compile(r"(?P<year>\d{1,5})\s*(?:cal\s*)?BCE", re.IGNORECASE)
+_BCE_SINGLE_RE = re.compile(r"(?P<year>\d{1,9})\s*(?:cal\s*)?BCE", re.IGNORECASE)
 
 
 _CE_RANGE_RE = re.compile(
-    r"(?P<start>\d{1,4})\s*-\s*(?P<end>\d{1,4})\s*CE",
+    r"(?P<start>\d{1,9})\s*-\s*(?P<end>\d{1,9})\s*CE",
     re.IGNORECASE,
 )
 
 
-_CE_SINGLE_RE = re.compile(r"(?P<year>\d{1,4})\s*CE", re.IGNORECASE)
+_CE_SINGLE_RE = re.compile(r"(?P<year>\d{1,9})\s*CE", re.IGNORECASE)
 
 
 def normalize_chronology_text(
@@ -79,6 +79,17 @@ def normalize_chronology_text(
             time_mean_bp=None,
             dating_basis=basis,
             refusal_reason_code="source_age_epoch_or_scale_unresolved",
+        )
+    # Keep numeric parsing bounded before any search can match a suffix or
+    # the shared BP-window parser converts an integer through binary64.
+    if re.search(r"\d{10,}", text):
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code="source_chronology_numeric_width_unsupported",
         )
     if _CENSORED_CHRONOLOGY_RE.search(text):
         return AdnaChronology(
@@ -150,6 +161,15 @@ def normalize_chronology_text(
             time_mean_bp=mean_bp,
             date_stddev_bp=stddev_bp,
             dating_basis=basis,
+        )
+    if ("±" in text or "+/-" in text) and re.search(r"\bBP\b", text, re.IGNORECASE):
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code="source_chronology_uncertainty_unparsed",
         )
     if point_match := _BP_SINGLE_RE.search(text):
         mean_bp = int(point_match.group("mean"))
