@@ -110,3 +110,74 @@ def test_selected_entry_refuses_duplicate_before_canonical_evidence(raw: str) ->
 
     with pytest.raises(ValueError, match="duplicate"):
         access_evidence(raw)
+
+
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
+def test_acquisition_rejects_nonfinite_json(literal: str) -> None:
+    with patch.object(
+        aadr, "fetch_text", return_value='{"data":[],"extra":' + literal + "}"
+    ):
+        with pytest.raises(ValueError, match="Out of range"):
+            aadr.fetch_release_history_metadata()
+
+
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
+def test_release_input_rejects_nonfinite_json(tmp_path: Path, literal: str) -> None:
+    release = tmp_path / "data/aadr/v66"
+    release.mkdir(parents=True)
+    path = release / "release_manifest.json"
+    raw = ('{"requested_version":"v66","extra":' + literal + "}").encode()
+    path.write_bytes(raw)
+    with pytest.raises(ValueError, match="Out of range"):
+        load_aadr_release_inputs(tmp_path / "data", "v66")
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
+def test_selected_entry_rejects_nonfinite_json(literal: str) -> None:
+    from bijux_pollenomics.collection.sources.aadr.access_evidence import (
+        access_evidence,
+    )
+
+    with pytest.raises(ValueError, match="Out of range"):
+        access_evidence('{"restricted":false,"extra":' + literal + "}")
+
+
+def test_required_json_admission_refuses_ambiguous_and_nonfinite(
+    tmp_path: Path,
+) -> None:
+    """Exercise all owning boundaries before any release or source mutation."""
+    from bijux_pollenomics.collection.sources.aadr.access_evidence import (
+        access_evidence,
+    )
+
+    release = tmp_path / "data/aadr/v66"
+    release.mkdir(parents=True)
+    manifest = release / "release_manifest.json"
+    for raw in (
+        '{"requested_version":"v66","requested_version":"v66"}',
+        '{"nested":{"restricted":false,"restricted":true}}',
+        '{"extra":1e999}',
+    ):
+        manifest.write_text(raw, encoding="utf-8")
+        with pytest.raises(ValueError):
+            load_aadr_release_inputs(tmp_path / "data", "v66")
+        assert manifest.read_text(encoding="utf-8") == raw
+    for raw in (
+        '{"data":[],"data":[]}',
+        '{"data":[{"restricted":false,"restricted":true}]}',
+        '{"data":[],"extra":NaN}',
+    ):
+        with (
+            patch.object(aadr, "fetch_text", return_value=raw),
+            patch.object(aadr, "fetch_binary") as binary,
+        ):
+            with pytest.raises(ValueError):
+                aadr.download_aadr_anno_files(tmp_path / "output", "v66")
+            binary.assert_not_called()
+        assert not (tmp_path / "output").exists()
+    for raw in ('{"nested":{"id":1,"id":1}}', '{"extra":Infinity}'):
+        with pytest.raises(ValueError):
+            access_evidence(raw)
+    with patch.object(aadr, "fetch_text", return_value='{"data":[]}'):
+        assert aadr.fetch_release_history_metadata() == {"data": []}
