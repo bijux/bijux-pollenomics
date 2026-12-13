@@ -171,11 +171,11 @@ def test_sample_merger_and_normalizer_share_recovered_evidence_policy():
     )
 
     assert exposed is RECOVERED_SAMPLE_EVIDENCE_STATUSES
-    assert RECOVERED_SAMPLE_EVIDENCE_STATUSES == {
+    assert {
         "archive_native",
         "article_text_extracted",
         "direct_table_extracted",
-    }
+    } == RECOVERED_SAMPLE_EVIDENCE_STATUSES
 
 
 def test_distinct_ambiguity_notes_survive_permutations_and_regrouping():
