@@ -150,13 +150,16 @@ def checked_from_screens(
     """Check every represented phase in a batch of conditional From screens."""
     results = []
     request: list[dict[str, int | bool]] = []
+    checked_rows: list[tuple[dict[str, object], int, list[dict[str, int | bool]]]] = []
     for phases, label, year_ad in inputs:
         result = from_screen(phases, label, year_ad)
         results.append(result)
+        if (result is None) == (label == "From" and type(year_ad) is int):
+            raise ValueError("SEAD one-sided qualifier admission differs")
         if result is None:
             continue
         bound = 1950 - year_ad
-        request.extend(
+        rows = [
             {
                 "lo": lo,
                 "hi": hi,
@@ -168,7 +171,9 @@ def checked_from_screens(
                 "excluded": hi > bound,
             }
             for lo, hi in phases
-        )
+        ]
+        request.extend(rows)
+        checked_rows.append((result, bound, rows))
     process = subprocess.run(
         [str(checker)],
         input=json.dumps(request).encode(),
@@ -178,6 +183,39 @@ def checked_from_screens(
     )
     if (process.returncode, process.stdout) != (0, b"accepted\n"):
         raise ValueError("SEAD one-sided phase checker refused")
+    for result, bound, rows in checked_rows:
+        compatible = result.get("compatible")
+        expected = {
+            "bound_bp": bound,
+            "compatible": [
+                (row["lo"], row["compatibleHi"]) for row in rows if row["compatible"]
+            ],
+            "bound_supported": any(row["boundSupported"] for row in rows),
+            "other_compatible": any(row["otherCompatible"] for row in rows),
+            "excluded": any(row["excluded"] for row in rows),
+            "context_only": True,
+        }
+        if (
+            result != expected
+            or type(result.get("bound_bp")) is not int
+            or any(
+                type(result.get(key)) is not bool
+                for key in (
+                    "bound_supported",
+                    "other_compatible",
+                    "excluded",
+                    "context_only",
+                )
+            )
+            or not isinstance(compatible, list)
+            or any(
+                not isinstance(pair, tuple)
+                or len(pair) != 2
+                or any(type(value) is not int for value in pair)
+                for pair in compatible
+            )
+        ):
+            raise ValueError("SEAD one-sided result differs from checked phases")
     return results
 
 

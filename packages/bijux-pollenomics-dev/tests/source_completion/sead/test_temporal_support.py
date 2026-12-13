@@ -47,7 +47,7 @@ def test_from_requires_exact_qualifier_and_preserves_negative_bp() -> None:
     assert from_screen([(0, 4)], "Unknown", 2007) is None
 
 
-def test_checked_from_phase_consumer() -> None:
+def test_checked_from_phase_consumer(monkeypatch: pytest.MonkeyPatch) -> None:
     selected = os.environ.get("BIJUX_LRA_SEAD_FROM_CHECKER")
     if not selected:
         pytest.skip("Compiled SEAD From checker was not selected")
@@ -63,6 +63,39 @@ def test_checked_from_phase_consumer() -> None:
     assert checked_from_screen([(1, 3)], "Unknown", 2007, checker) is None
     with pytest.raises(ValueError, match="support phases"):
         checked_from_screen([(3, 1)], "From", 2007, checker)
+    from bijux_pollenomics_dev.source_completion.sead import temporal_support
+
+    honest = from_screen([(-60, 2)], "From", 2007)
+    assert honest is not None
+    for key, incorrect in (
+        ("compatible", [(999, 999)]),
+        ("compatible", [(-60, -57.0)]),
+        ("bound_supported", False),
+        ("bound_supported", 1),
+        ("other_compatible", False),
+        ("excluded", False),
+        ("bound_bp", 0),
+        ("context_only", False),
+    ):
+        wrong = {**honest, key: incorrect}
+        monkeypatch.setattr(
+            temporal_support, "from_screen", lambda *_, value=wrong: value
+        )
+        with pytest.raises(ValueError, match="differs from checked phases"):
+            checked_from_screen([(-60, 2)], "From", 2007, checker)
+    monkeypatch.setattr(temporal_support, "from_screen", lambda *_: None)
+    with pytest.raises(ValueError, match="qualifier admission"):
+        checked_from_screen([(-60, 2)], "From", 2007, checker)
+    monkeypatch.setattr(temporal_support, "from_screen", lambda *_: honest)
+    with pytest.raises(ValueError, match="qualifier admission"):
+        checked_from_screen([], "Unknown", 2007, checker)
+    empty = from_screen([], "From", 2007)
+    assert empty is not None
+    monkeypatch.setattr(
+        temporal_support, "from_screen", lambda *_: {**empty, "excluded": True}
+    )
+    with pytest.raises(ValueError, match="differs from checked phases"):
+        checked_from_screen([], "From", 2007, checker)
 
 
 def test_retained_source_coalescence_splits_attribution_and_from() -> None:
