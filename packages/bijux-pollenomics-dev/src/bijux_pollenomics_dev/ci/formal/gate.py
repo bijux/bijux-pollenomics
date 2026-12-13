@@ -636,6 +636,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1402,6 +1404,22 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.evidence_richness.test_human_sample_accounting",
         "test_human_locality_sample_accounting_in_public_report",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_namespaced_tokens_stay_distinct_in_every_profile",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_shared_anchor_refuses_incompatible_coordinates",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_assignment_confidence",
+        "test_comparison_confidence_is_independent_of_locality_order",
     ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_forward",
