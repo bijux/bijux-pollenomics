@@ -11,7 +11,6 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
     english_distance_order as subject,
 )
 
-
 REPORT = (
     Path(__file__).resolve().parents[5]
     / "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json"
