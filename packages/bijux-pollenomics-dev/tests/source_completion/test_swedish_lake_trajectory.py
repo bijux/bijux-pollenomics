@@ -187,3 +187,124 @@ def test_sample_age_bounds_change_requires_new_review(tmp_path: Path) -> None:
     destination.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="Sample-age uncertainty contract changed"):
         publish(tmp_path, tmp_path / "output")
+
+
+def _staged_trajectory_inputs(tmp_path: Path) -> None:
+    for source in (
+        SEAD,
+        LINEAGE,
+        PREPARED / "dataset-53995.json",
+        PREPARED / "dataset-54001.json",
+    ):
+        destination = tmp_path / source
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(REPOSITORY / source)
+
+
+def test_duplicate_profile_cannot_impersonate_second_lake(tmp_path: Path) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / PREPARED / "dataset-53995.json"
+    destination.unlink()
+    destination.write_bytes((REPOSITORY / PREPARED / "dataset-54001.json").read_bytes())
+    with pytest.raises(ValueError, match="Prepared lake identity differs"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["dataset_id", "site_id", "record_id", "group_id", "collection_unit", "site"],
+)
+def test_prepared_lake_fields_are_bound_to_named_cohort(
+    tmp_path: Path, field: str
+) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / PREPARED / "dataset-53995.json"
+    data = json.loads(destination.read_text())
+    data[field] = "wrong"
+    destination.unlink()
+    destination.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Prepared lake identity differs"):
+        publish(tmp_path, tmp_path / "output")
+
+
+def test_lineage_count_cannot_mask_missing_named_lake(tmp_path: Path) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / LINEAGE
+    lineage = json.loads(destination.read_text())
+    target = next(
+        item
+        for item in lineage["targets"]
+        if "937075:BOKE" in item["shared_input_site_records"]
+    )
+    target["shared_input_site_records"].remove("937075:BOKE")
+    destination.unlink()
+    destination.write_text(json.dumps(lineage))
+    with pytest.raises(ValueError, match="target/site grid identities differ"):
+        publish(tmp_path, tmp_path / "output")
+
+
+def test_lineage_split_grid_is_refused_even_when_reported_count_is_five(
+    tmp_path: Path,
+) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / LINEAGE
+    lineage = json.loads(destination.read_text())
+    next(
+        site for site in lineage["sites"] if site["landclim_record_id"] == "937075:BOKE"
+    )["landclim_grid_record_id"] = 780
+    destination.unlink()
+    destination.write_text(json.dumps(lineage))
+    with pytest.raises(ValueError, match="target/site grid identities differ"):
+        publish(tmp_path, tmp_path / "output")
+
+
+def test_relabelled_duplicate_profile_is_not_a_distinct_lake(tmp_path: Path) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / PREPARED / "dataset-53995.json"
+    original = json.loads(destination.read_text())
+    duplicate = json.loads((tmp_path / PREPARED / "dataset-54001.json").read_text())
+    for field in (
+        "dataset_id",
+        "site_id",
+        "record_id",
+        "group_id",
+        "collection_unit",
+        "site",
+        "sample_count",
+    ):
+        duplicate[field] = original[field]
+    destination.unlink()
+    destination.write_text(json.dumps(duplicate))
+    with pytest.raises(
+        ValueError, match="Prepared lake source bytes require new review"
+    ):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+def test_changed_lineage_bytes_require_review_even_when_grid_is_unchanged(
+    tmp_path: Path,
+) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / LINEAGE
+    lineage = json.loads(destination.read_text())
+    lineage["answer"] = "Altered claim"
+    destination.unlink()
+    destination.write_text(json.dumps(lineage))
+    with pytest.raises(ValueError, match="lineage source bytes require new review"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+def test_lineage_cannot_reassign_named_lake_to_another_site(tmp_path: Path) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    destination = tmp_path / LINEAGE
+    lineage = json.loads(destination.read_text())
+    next(
+        site for site in lineage["sites"] if site["landclim_record_id"] == "937075:BOKE"
+    )["neotoma_site_id"] = 28869
+    destination.unlink()
+    destination.write_text(json.dumps(lineage))
+    with pytest.raises(ValueError, match="wrong lake owner: BOKE"):
+        publish(tmp_path, tmp_path / "output")

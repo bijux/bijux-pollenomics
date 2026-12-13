@@ -8,11 +8,20 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 COHORT = Path("docs/report/pollen-reconstruction/swedish-direct-pollen/cohort.csv")
 SITES = Path("data/landclim/normalized/nordic_pollen_site_sequences.geojson")
 SYNTHESIS = Path("docs/report/countries/sweden/sweden_land_use_synthesis_v66.csv")
+
+# These IDs name the declared direct-pollen cohort; the grid join does not
+# authenticate individual pollen samples or establish independent validation.
+EXPECTED_COHORT = {
+    "ABBO": (19913, 13338, "Abborrtjärnen"),
+    "BUS": (53995, 28869, "Bussjösjön"),
+    "BOKE": (54001, 28872, "Bökesjön"),
+}
+NAMED_LAKE_RECORDS = frozenset({"937075:BUS", "937075:BOKE"})
 
 
 def _identity(path: Path, repository: Path) -> dict[str, str]:
@@ -49,11 +58,23 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         synthesis = list(csv.DictReader(stream))
     if len(cohort) != 3 or len(synthesis) != 150:
         raise ValueError("Swedish cohort or six-target synthesis changed")
-    features = {
-        feature["properties"]["record_id"]: feature
-        for feature in site_features
-        if feature["properties"]["record_id"].startswith("937075:")
+    actual_cohort = {
+        row["collection_unit"]: (
+            int(row["neotoma_dataset_id"]),
+            int(row["neotoma_site_id"]),
+            row["site"],
+        )
+        for row in cohort
     }
+    if len(cohort) != len(actual_cohort) or actual_cohort != EXPECTED_COHORT:
+        raise ValueError("Swedish cohort identities changed")
+    features: dict[str, Any] = {}
+    for feature in site_features:
+        record = feature["properties"]["record_id"]
+        if record.startswith("937075:"):
+            if record in features:
+                raise ValueError(f"LandClim site metadata repeats an owner: {record}")
+            features[record] = feature
     sites: list[dict[str, object]] = []
     for row in cohort:
         key = f"937075:{row['collection_unit'].replace('ABBO', 'ABB')}"
@@ -123,15 +144,21 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
                 ),
             }
         )
+    shared_count = sum(
+        NAMED_LAKE_RECORDS.issubset(
+            cast(list[str], target["shared_input_site_records"])
+        )
+        for target in targets
+    )
+    if shared_count != 5:
+        raise ValueError("BUS/BOKE shared-grid lineage requires new review")
     report: dict[str, Any] = {
         "schema_version": "swedish-pollen-landclim-input-lineage.v1",
         "question": "Can the current southern Sweden LandClim model rows independently validate the Swedish Neotoma pollen sites?",
         "answer": "No independent validation is established: the LandClim metadata place the matching BUS and BOKE site records in the grid used by five synthesis targets. Exact sample-level reuse and model influence require separate source proof.",
         "matched_site_count": len(sites),
         "target_count": len(targets),
-        "targets_sharing_bus_boke_grid": sum(
-            bool(target["shared_input_site_records"]) for target in targets
-        ),
+        "targets_sharing_bus_boke_grid": shared_count,
         "sites": sites,
         "targets": targets,
         "source_roles": {

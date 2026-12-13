@@ -11,10 +11,22 @@ import math
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
+    EXPECTED_COHORT,
+    NAMED_LAKE_RECORDS,
+)
+
 PREPARED = Path("docs/report/pollen-reconstruction/swedish-direct-pollen/prepared")
 SEAD = Path("data/sead/derived/sweden_archaeology_site_discovery.geojson")
 LINEAGE = Path("docs/report/countries/sweden/pollen-model-lineage/report.json")
+LINEAGE_SHA256 = "59060984df4a798cdadeeb74ceeb8da7e807118175d547c52a4e18ee43a1edd0"
 SITES = {"BUS": 53995, "BOKE": 54001}
+# Exact prepared profiles bind the named cohort to the retained source bytes;
+# changes need review rather than being silently relabelled as the other lake.
+PREPARED_SHA256 = {
+    "BUS": "7ff0ce9286983ab726e6fb9bcd95df3cf393ef0df7efde81a79b78d2c3fd92e5",
+    "BOKE": "3231eb8ca83f99b3ecdeca8eb8aacc7f60c4bbf2547dca2c0e2c23a98e98b520",
+}
 TAXA = ("Alnus", "Plantago lanceolata")
 DENOMINATORS = {
     "all_native_nisp": "native_fraction",
@@ -167,6 +179,90 @@ def _weighted_transition(
     return comparisons
 
 
+def _validate_lake_owners_and_lineage(
+    prepared: dict[str, dict[str, Any]], lineage: dict[str, Any]
+) -> None:
+    """Bind the two declared site owners and verify each reported grid overlap."""
+    for code, data in prepared.items():
+        dataset, site_id, site_name = EXPECTED_COHORT[code]
+        if (
+            data.get("dataset_id") != str(dataset)
+            or data.get("site_id") != str(site_id)
+            or data.get("record_id") != f"neotoma-dataset:{dataset}"
+            or data.get("group_id") != f"neotoma-site:{site_id}"
+            or data.get("collection_unit") != code
+            or data.get("site") != site_name
+        ):
+            raise ValueError(f"Prepared lake identity differs from cohort: {code}")
+    if len({data["group_id"] for data in prepared.values()}) != len(prepared):
+        raise ValueError("Prepared lakes do not have distinct site owners")
+    sites = lineage.get("sites")
+    targets = lineage.get("targets")
+    if (
+        lineage.get("schema_version") != "swedish-pollen-landclim-input-lineage.v1"
+        or not isinstance(sites, list)
+        or not isinstance(targets, list)
+    ):
+        raise ValueError("Modeled cover lineage requires named sites and targets")
+    if any(not isinstance(site, dict) for site in sites):
+        raise ValueError("Modeled cover lineage has invalid site metadata")
+    site_by_record = {site.get("landclim_record_id"): site for site in sites}
+    expected_records = {
+        f"937075:{'ABB' if code == 'ABBO' else code}" for code in EXPECTED_COHORT
+    }
+    if len(site_by_record) != len(sites) or set(site_by_record) != expected_records:
+        raise ValueError("Modeled cover lineage repeats or omits a site owner")
+    site_grids: dict[str, int] = {}
+    for code in EXPECTED_COHORT:
+        record = f"937075:{'ABB' if code == 'ABBO' else code}"
+        site = site_by_record.get(record)
+        dataset, site_id, site_name = EXPECTED_COHORT[code]
+        if (
+            not isinstance(site, dict)
+            or site.get("neotoma_dataset_id") != dataset
+            or site.get("neotoma_site_id") != site_id
+            or site.get("site") != site_name
+            or type(site.get("landclim_grid_record_id")) is not int
+        ):
+            raise ValueError(f"Modeled cover lineage has wrong lake owner: {code}")
+        if code in prepared and site.get("sample_count_each") != prepared[code].get(
+            "sample_count"
+        ):
+            raise ValueError(f"Modeled cover lineage sample count differs: {code}")
+        site_grids[record] = site["landclim_grid_record_id"]
+    shared_count = 0
+    target_names: set[str] = set()
+    for target in targets:
+        if not isinstance(target, dict):
+            raise ValueError("Modeled cover lineage has invalid target metadata")
+        grid = target.get("landclim_grid_record_id")
+        records = target.get("shared_input_site_records")
+        if type(grid) is not int or not isinstance(records, list):
+            raise ValueError("Modeled cover lineage has invalid target grid")
+        if any(not isinstance(record, str) for record in records) or len(
+            records
+        ) != len(set(records)):
+            raise ValueError("Modeled cover lineage repeats or misstates site records")
+        name = target.get("target")
+        if not isinstance(name, str) or not name or name in target_names:
+            raise ValueError("Modeled cover lineage repeats or omits a target")
+        target_names.add(name)
+        expected = {
+            record for record, site_grid in site_grids.items() if site_grid == grid
+        }
+        if set(records) != expected:
+            raise ValueError("Modeled cover lineage target/site grid identities differ")
+        shared_count += NAMED_LAKE_RECORDS.issubset(records)
+    if (
+        len(targets) != 6
+        or lineage.get("target_count") != len(targets)
+        or lineage.get("targets_sharing_bus_boke_grid") != shared_count
+        or shared_count != 5
+        or {site_grids[record] for record in NAMED_LAKE_RECORDS} != {779}
+    ):
+        raise ValueError("Modeled cover lineage requires new review")
+
+
 def publish(repository: Path, output: Path) -> dict[str, Any]:
     """Retain source-supported counts, overlap context and qualified outcomes."""
     repository = repository.resolve()
@@ -181,8 +277,15 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     if any(data["sample_age_bounds_present"] for data in prepared.values()):
         raise ValueError("Sample-age uncertainty contract changed")
     lineage = json.loads((repository / LINEAGE).read_text())
-    if lineage["targets_sharing_bus_boke_grid"] != 5:
-        raise ValueError("Modeled cover lineage requires new review")
+    _validate_lake_owners_and_lineage(prepared, lineage)
+    if (
+        hashlib.sha256((repository / LINEAGE).read_bytes()).hexdigest()
+        != LINEAGE_SHA256
+    ):
+        raise ValueError("Modeled cover lineage source bytes require new review")
+    for code, path in zip(SITES, paths[: len(SITES)], strict=True):
+        if hashlib.sha256(path.read_bytes()).hexdigest() != PREPARED_SHA256[code]:
+            raise ValueError(f"Prepared lake source bytes require new review: {code}")
     features = json.loads((repository / SEAD).read_text())["features"]
     centres = {
         site: (data["latitude"], data["longitude"]) for site, data in prepared.items()
@@ -396,6 +499,16 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         "alternate_1000_year_transitions": broad_transitions,
         "inputs": [_identity(path, repository) for path in paths],
     }
+    for code, path in zip(SITES, paths[: len(SITES)], strict=True):
+        if hashlib.sha256(path.read_bytes()).hexdigest() != PREPARED_SHA256[code]:
+            raise ValueError(
+                f"Prepared lake source bytes changed during comparison: {code}"
+            )
+    if (
+        hashlib.sha256((repository / LINEAGE).read_bytes()).hexdigest()
+        != LINEAGE_SHA256
+    ):
+        raise ValueError("Modeled cover lineage source bytes changed during comparison")
     output.mkdir(parents=True, exist_ok=True)
     (output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
