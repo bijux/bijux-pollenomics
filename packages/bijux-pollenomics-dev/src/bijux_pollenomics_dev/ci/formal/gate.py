@@ -36,6 +36,26 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/SpatialRefinementNestingAudit.lean",
+        "Pollenomics.SpatialRefinement.check_nests",
+        "spatial-refinement-nesting-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SpatialRefinementAudit.lean",
+        "Pollenomics.SpatialRefinement.check_sound",
+        "spatial-refinement-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SpatialRefinementLowerAudit.lean",
+        "Pollenomics.SpatialRefinement.list_lower_nests",
+        "spatial-refinement-lower-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SpatialRefinementUpperAudit.lean",
+        "Pollenomics.SpatialRefinement.list_upper_nests",
+        "spatial-refinement-upper-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/SwedishVegetationAudit.lean",
         "Pollenomics.SwedishVegetation.sound",
         "swedish-vegetation-axioms.txt",
@@ -446,6 +466,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
@@ -534,6 +555,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "spatial-refinement-checker",
+        "Pollenomics.Commands.Statistics.SpatialRefinement",
+        "BIJUX_LRA_SPATIAL_REFINEMENT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_radial_refinement",
+                "test_checked_mass_preserving_refinement",
+            ),
+        ),
+    ),
     Checker(
         "swedish-vegetation-checker",
         "Pollenomics.Commands.Data.SwedishVegetation",

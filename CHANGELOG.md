@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1434](https://github.com/bijux/bijux-pollenomics/pull/1434) — spatial anchor refinement
+
+- Compare retained closed-cover anchors and finite shared masks, and check exact mass-preserving refinement nesting.
+- Part of [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); general minimax, angular monotonicity, and mask-optimality proofs remain open.
+
 ### [#1433](https://github.com/bijux/bijux-pollenomics/pull/1433) — depth chronology certificates
 
 - Check retained depth-gap schedules, represented affine witnesses, and separated-horizon bounds with governed finite checkers.

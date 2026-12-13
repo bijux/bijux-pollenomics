@@ -729,3 +729,15 @@ therefore certify maximality. A separate theorem equates strict separation of
 valid bands with strict age order under every independent choice from those
 bands. These finite statements do not identify ecological events or authenticate
 the source chronology.
+
+## Finite radial refinement
+
+`spatial-refinement-checker` checks a nonempty list of child intervals under
+exact nonnegative integer masses and common mass and bound scales. Each child
+interval must be contained in its parent and the child masses must sum to the
+parent mass. The audited finite-list theorems show that the corresponding
+weighted lower bound cannot decrease and the upper bound cannot increase.
+The host supplies the exact scaling and must separately establish that each
+interval encloses its radial field and that the input masses are exact. This
+does not certify quadrature error, continuous angular monotonicity or a real
+shoreline.
