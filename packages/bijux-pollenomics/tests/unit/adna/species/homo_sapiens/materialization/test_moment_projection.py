@@ -84,7 +84,7 @@ def test_retained_roster_through_actual_source_and_reconciliation() -> None:
         tables.append(replace(table, rows=rows))
     reconciliation = reconcile_aadr_panels(tables)
     product = project_conditional_date_moments(reconciliation, ids)
-    checker = os.environ.get("BIJUX_AADR_FINITE_MOMENT_CHECKER")
+    checker = os.environ.get("BIJUX_LRA_AADR_FINITE_MOMENT_CHECKER")
     if checker:
         assert (
             project_conditional_date_moments(reconciliation, ids, checker=Path(checker))
@@ -111,7 +111,7 @@ def test_retained_roster_through_actual_source_and_reconciliation() -> None:
 def test_checked_projection_refuses_arithmetic_tampering(tmp_path: Path) -> None:
     import subprocess
 
-    checker = os.environ.get("BIJUX_AADR_FINITE_MOMENT_CHECKER")
+    checker = os.environ.get("BIJUX_LRA_AADR_FINITE_MOMENT_CHECKER")
     if not checker:
         pytest.skip("compiled finite moment checker not selected")
     first = _table(

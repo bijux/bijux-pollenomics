@@ -703,7 +703,7 @@ CHECKERS = (
     Checker(
         "finite-moment-checker",
         "Pollenomics.Commands.Time.FiniteMoment",
-        "BIJUX_AADR_FINITE_MOMENT_CHECKER",
+        "BIJUX_LRA_AADR_FINITE_MOMENT_CHECKER",
         (
             (
                 "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.materialization.test_moment_projection",
