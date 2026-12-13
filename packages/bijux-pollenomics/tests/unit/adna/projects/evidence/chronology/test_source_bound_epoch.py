@@ -17,6 +17,7 @@ from bijux_pollenomics.adna.projects.evidence.chronology.materialization import 
 )
 from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
     _resolve_chronology_source,
+    _source_text,
 )
 from bijux_pollenomics.adna.projects.evidence.chronology.rows import (
     build_project_sample_chronology_rows,
@@ -40,8 +41,10 @@ def test_epoch_preserves_legacy_class_and_scopes_corrected_behavior() -> None:
         ).chronology_evidence_class
 
     assert resolve() == "direct_radiocarbon_date"
+    assert _source_text(None) == "None"
     with pytest.raises(RuntimeError), source_bound_chronology_epoch():
         assert resolve() == "unresolved"
+        assert _source_text(None) == ""
         raise RuntimeError("controlled failure")
     assert resolve() == "direct_radiocarbon_date"
 

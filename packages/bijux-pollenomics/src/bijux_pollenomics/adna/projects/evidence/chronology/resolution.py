@@ -17,15 +17,19 @@ from .models import _ResolvedChronologySource
 
 
 def _source_text(value: object) -> str:
-    text = str(value or "").strip()
-    if source_bound_chronology() and text.casefold() in {
-        "-",
-        "–",
-        "—",
-        "n/a",
-        "na",
-        "null",
-    }:
+    text = str(value).strip()
+    if source_bound_chronology() and (
+        value is None
+        or text.casefold()
+        in {
+            "-",
+            "–",
+            "—",
+            "n/a",
+            "na",
+            "null",
+        }
+    ):
         return ""
     return text
 
