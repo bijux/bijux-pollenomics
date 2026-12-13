@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1458](https://github.com/bijux/bijux-pollenomics/pull/1458) — AADR annotation column identity
+
+- Reject ambiguous selected annotation columns before row conversion for [#1239](https://github.com/bijux/bijux-pollenomics/issues/1239).
+
 ### [#1457](https://github.com/bijux/bijux-pollenomics/pull/1457) — REVEALS output column identity
 
 - Refuse coordinate and statistic header collisions before writing REVEALS output for [#1193](https://github.com/bijux/bijux-pollenomics/issues/1193).
