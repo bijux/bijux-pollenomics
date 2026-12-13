@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1438](https://github.com/bijux/bijux-pollenomics/pull/1438) — deepest pollen detection bounds
+
+- Bound deepest reported detections under independent missing-cell completions and bind retained inventories to native inputs.
+- Part of [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); source-supported joint constraints and formal cardinality bounds remain open.
+
 ### [#1434](https://github.com/bijux/bijux-pollenomics/pull/1434) — spatial anchor refinement
 
 - Compare retained closed-cover anchors and finite shared masks, and check exact mass-preserving refinement nesting.
