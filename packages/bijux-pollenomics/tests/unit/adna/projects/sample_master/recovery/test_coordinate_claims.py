@@ -1,7 +1,9 @@
 """Coordinate outputs retain a complete, compatible source claim."""
 
 from dataclasses import replace
+from itertools import permutations
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,6 +13,9 @@ from bijux_pollenomics.adna.projects.sample_master.models import (
 )
 from bijux_pollenomics.adna.workflow.normalization.primitives import (
     normalize_coordinate_resolution,
+)
+from bijux_pollenomics.adna.workflow.normalization.samples import (
+    _sample_record_is_admissible,
 )
 
 
@@ -121,3 +126,44 @@ def test_literal_withholding_marker_is_preserved_and_refuses(
     merged = _public_merge(monkeypatch, tmp_path, [first, second])
     assert (merged.latitude_text, merged.longitude_text) == ("", "")
     assert literal in merged.sample_ambiguity_note
+
+
+def test_coordinate_conflict_preserves_identity_and_evidence_obligations(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    literal = "unresolved owner || literal source note"
+    ambiguous = replace(
+        _row("58", "", "row 1"),
+        sample_identity_resolution="ambiguous",
+        sample_ambiguity_note=literal,
+    )
+    unrecovered = replace(
+        _row("59", "17", "row 2"), sample_evidence_status="not_recovered"
+    )
+    final = _row("59", "17", "row 3")
+    for group in permutations((ambiguous, unrecovered, final)):
+        merged = _public_merge(monkeypatch, tmp_path, list(group))
+        assert (merged.latitude_text, merged.longitude_text) == ("", "")
+        assert merged.sample_identity_resolution == "ambiguous"
+        assert literal in merged.sample_ambiguity_note
+        assert "both recovered and non-recovered" in merged.sample_ambiguity_note
+        assert not _sample_record_is_admissible(
+            SimpleNamespace(
+                sample_identity_resolution=merged.sample_identity_resolution,
+                sample_evidence_status=merged.sample_evidence_status,
+            )
+        )
+        prior = _public_merge(monkeypatch, tmp_path, list(group[:2]))
+        regrouped = _public_merge(monkeypatch, tmp_path, [prior, group[2]])
+        assert (regrouped.latitude_text, regrouped.longitude_text) == ("", "")
+        assert regrouped.sample_identity_resolution == "ambiguous"
+        assert literal in regrouped.sample_ambiguity_note
+
+    provisional = replace(
+        _row("58", "", "row 4"), sample_identity_resolution="provisional"
+    )
+    compatible = _public_merge(
+        monkeypatch, tmp_path, [provisional, _row("58", "17", "row 5")]
+    )
+    assert (compatible.latitude_text, compatible.longitude_text) == ("58", "17")
+    assert compatible.sample_identity_resolution == "provisional"

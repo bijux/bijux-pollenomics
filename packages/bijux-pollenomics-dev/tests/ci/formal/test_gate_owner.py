@@ -494,6 +494,7 @@ def test_sample_coordinate_claims_are_required_and_routed(tmp_path: Path) -> Non
         "test_source_complete_pair_is_required_and_compatible",
         "test_withheld_claims_cannot_be_promoted_by_regrouping",
         "test_literal_withholding_marker_is_preserved_and_refuses",
+        "test_coordinate_conflict_preserves_identity_and_evidence_obligations",
     )
     required = tuple((module, name) for name in names)
     assert selected in gate.CONSUMER_ARGS

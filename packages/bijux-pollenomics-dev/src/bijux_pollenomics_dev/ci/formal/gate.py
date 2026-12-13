@@ -1535,6 +1535,10 @@ REQUIRED_CONSUMER_TESTS = (
         "test_literal_withholding_marker_is_preserved_and_refuses",
     ),
     (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims",
+        "test_coordinate_conflict_preserves_identity_and_evidence_obligations",
+    ),
+    (
         "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.test_palmyra_calendar",
         "test_palmyra_article_dates_use_both_calendar_endpoints",
     ),
