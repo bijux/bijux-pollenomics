@@ -636,6 +636,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1379,6 +1380,18 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
+    ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
         "test_narrow_peatland_uses_resolved_survival_difference",
