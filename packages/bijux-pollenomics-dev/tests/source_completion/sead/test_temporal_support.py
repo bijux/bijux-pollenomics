@@ -10,6 +10,7 @@ import pytest
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
     Claim,
     checked_from_screen,
+    checked_from_screens,
     diagnostics,
     from_screen,
     retained,
@@ -65,10 +66,12 @@ def test_checked_from_phase_consumer() -> None:
 
 
 def test_retained_source_coalescence_splits_attribution_and_from() -> None:
-    path = os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE")
-    if not path:
-        pytest.skip("Pinned SEAD support snapshot was not supplied")
-    root = Path(path)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
     result = retained(root)
     sites = result["sites"]
     values = list(sites.values())
@@ -93,6 +96,7 @@ def test_retained_source_coalescence_splits_attribution_and_from() -> None:
     assert sites[by_source["3840"]]["gaps"] == [(84, 104)]
     checker = os.environ.get("BIJUX_LRA_SEAD_FROM_CHECKER")
     if checker:
+        assert checked_from_screens(result["from_inputs"], Path(checker)) == decisions
         phases = sites[by_source["3840"]]["phases"]
         assert checked_from_screen(phases, "From", 1843, Path(checker)) == from_screen(
             phases, "From", 1843

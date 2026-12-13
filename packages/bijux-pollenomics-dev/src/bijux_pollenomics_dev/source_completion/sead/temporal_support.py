@@ -141,23 +141,34 @@ def checked_from_screen(
     phases: list[tuple[int, int]], label: str, year_ad: int, checker: Path
 ) -> dict[str, object] | None:
     """Check represented phase intersections with a caller-trusted Lean build."""
-    result = from_screen(phases, label, year_ad)
-    if result is None:
-        return None
-    bound = 1950 - year_ad
-    request = [
-        {
-            "lo": lo,
-            "hi": hi,
-            "bound": bound,
-            "compatible": lo <= bound,
-            "compatibleHi": min(hi, bound) if lo <= bound else 0,
-            "boundSupported": lo <= bound <= hi,
-            "otherCompatible": lo < bound,
-            "excluded": hi > bound,
-        }
-        for lo, hi in phases
-    ]
+    return checked_from_screens([(phases, label, year_ad)], checker)[0]
+
+
+def checked_from_screens(
+    inputs: list[tuple[list[tuple[int, int]], str, int]], checker: Path
+) -> list[dict[str, object] | None]:
+    """Check every represented phase in a batch of conditional From screens."""
+    results = []
+    request: list[dict[str, int | bool]] = []
+    for phases, label, year_ad in inputs:
+        result = from_screen(phases, label, year_ad)
+        results.append(result)
+        if result is None:
+            continue
+        bound = 1950 - year_ad
+        request.extend(
+            {
+                "lo": lo,
+                "hi": hi,
+                "bound": bound,
+                "compatible": lo <= bound,
+                "compatibleHi": min(hi, bound) if lo <= bound else 0,
+                "boundSupported": lo <= bound <= hi,
+                "otherCompatible": lo < bound,
+                "excluded": hi > bound,
+            }
+            for lo, hi in phases
+        )
     process = subprocess.run(
         [str(checker)],
         input=json.dumps(request).encode(),
@@ -167,7 +178,7 @@ def checked_from_screen(
     )
     if (process.returncode, process.stdout) != (0, b"accepted\n"):
         raise ValueError("SEAD one-sided phase checker refused")
-    return result
+    return results
 
 
 def _source(root: Path, path: str) -> bytes:
@@ -254,6 +265,7 @@ def retained(root: Path) -> dict[str, Any]:
     ):
         raise ValueError("Native review temporal source differs")
     one_sided = []
+    from_inputs = []
     for row in claim_rows:
         if (
             row["uncertainty_label"] != "From"
@@ -267,14 +279,17 @@ def retained(root: Path) -> dict[str, Any]:
         ):
             raise ValueError("One-sided source admission differs")
         site = row["chronology_claim_id"].split(":")[1]
-        decision = from_screen(
+        item = (
             computed[site]["phases"],
             row["uncertainty_label"],
             int(row["native_year_values"]),
         )
+        decision = from_screen(*item)
+        from_inputs.append(item)
         one_sided.append(decision)
     return {
         "sites": computed,
         "from": one_sided,
+        "from_inputs": from_inputs,
         "feature_count": len(temporal["features"]),
     }
