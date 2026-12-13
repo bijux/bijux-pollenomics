@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+import math
 import json
 from pathlib import Path
 
@@ -22,13 +23,29 @@ def build_neotoma_temporal_review(
     records: list[ContextPointRecord],
 ) -> dict[str, object]:
     """Build one governed Neotoma review of chronology comparability and coverage."""
-    record_lookup = {record.record_id: record for record in records}
+    source_ids = [_review_site_id(row.get("siteid")) for row in rows]
+    if len(set(source_ids)) != len(source_ids):
+        raise ValueError("Neotoma review source site IDs must be unique")
+    record_ids = [_review_site_id(record.record_id) for record in records]
+    if len(set(record_ids)) != len(record_ids):
+        raise ValueError("Neotoma review projected site IDs must be unique")
+    if not set(record_ids).issubset(source_ids):
+        raise ValueError("Neotoma review projected sites must belong to the source")
+    record_lookup = dict(zip(record_ids, records, strict=True))
     projected_site_ids = set(record_lookup)
     review_rows: list[dict[str, object]] = []
     posture_counts: dict[str, int] = {}
     for row in rows:
         validate_neotoma_count_availability(row)
-        site_id = str(row.get("siteid", "")).strip()
+        site_id = _review_site_id(row.get("siteid"))
+        for field in (
+            "dataset_count",
+            "sample_count",
+            "chronology_count",
+            "taxon_count",
+            "analysis_unit_count",
+        ):
+            _review_count(row.get(field), field=field)
         record = record_lookup.get(site_id)
         semantics: dict[str, object] = {}
         if record is not None and isinstance(record.temporal_semantics, dict):
@@ -65,15 +82,17 @@ def build_neotoma_temporal_review(
                     semantics.get("temporal_window_label", "")
                 ).strip(),
                 "summary_label": str(semantics.get("summary_label", "")).strip(),
-                "dataset_count": _parse_int_or_default(row.get("dataset_count")),
+                "dataset_count": _review_count(
+                    row.get("dataset_count"), field="dataset_count"
+                ),
                 "collection_unit_count": len(collection_units)
                 if isinstance(collection_units, list)
                 else 0,
-                "sample_count": None
-                if "sample_count" in row and row["sample_count"] is None
-                else _parse_int_or_default(row.get("sample_count")),
-                "compact_chronology_row_count": _parse_int_or_default(
-                    row.get("chronology_count")
+                "sample_count": _review_count(
+                    row.get("sample_count"), field="sample_count"
+                ),
+                "compact_chronology_row_count": _review_count(
+                    row.get("chronology_count"), field="chronology_count"
                 ),
                 "bp_context_posture": bp_context_posture,
                 "source_bp_labelled_age_range_count": len(source_bp_ranges),
@@ -107,20 +126,28 @@ def build_neotoma_temporal_review(
         )
     )
     projected_rows = [
-        row for row in rows if str(row.get("siteid", "")).strip() in projected_site_ids
+        row for row in rows if _review_site_id(row.get("siteid")) in projected_site_ids
     ]
     coverage_summary = _coverage_summary(projected_rows)
     excluded_site_ids = sorted(
         {
-            str(row.get("siteid", "")).strip()
+            _review_site_id(row.get("siteid"))
             for row in rows
-            if str(row.get("siteid", "")).strip() not in projected_site_ids
+            if _review_site_id(row.get("siteid")) not in projected_site_ids
         }
     )
     return {
-        "schema_version": "neotoma-temporal-review.v5"
-        if any(row["sample_count"] is None for row in review_rows)
-        else "neotoma-temporal-review.v4",
+        "schema_version": (
+            "neotoma-temporal-review.v6"
+            if any(
+                row[field] is None
+                for row in review_rows
+                for field in ("dataset_count", "compact_chronology_row_count")
+            )
+            else "neotoma-temporal-review.v5"
+            if any(row["sample_count"] is None for row in review_rows)
+            else "neotoma-temporal-review.v4"
+        ),
         "generated_on": str(date.today()),
         "row_count": len(review_rows),
         "source_site_denominator": len(rows),
@@ -164,6 +191,7 @@ def render_neotoma_temporal_review_markdown(payload: dict[str, object]) -> str:
     if schema is not None and schema not in {
         "neotoma-temporal-review.v4",
         "neotoma-temporal-review.v5",
+        "neotoma-temporal-review.v6",
     }:
         raise ValueError("Unsupported Neotoma temporal review schema")
     rows = payload.get("rows", [])
@@ -175,6 +203,17 @@ def render_neotoma_temporal_review_markdown(payload: dict[str, object]) -> str:
     ):
         raise ValueError(
             "Neotoma temporal review v4 cannot contain an unavailable sample count"
+        )
+    if schema in {"neotoma-temporal-review.v4", "neotoma-temporal-review.v5"} and any(
+        isinstance(row, dict)
+        and any(
+            field in row and row[field] is None
+            for field in ("dataset_count", "compact_chronology_row_count")
+        )
+        for row in rows
+    ):
+        raise ValueError(
+            "Neotoma temporal review requires v6 for unavailable dataset or chronology counts"
         )
     counts = payload.get("comparability_posture_counts", {})
     if not isinstance(counts, dict):
@@ -214,7 +253,7 @@ def render_neotoma_temporal_review_markdown(payload: dict[str, object]) -> str:
             f"{row.get('bp_context_posture', '') or 'unknown'} | "
             f"{row.get('source_bp_labelled_age_range_count', 0)} | "
             f"{row.get('calendar_comparable_bp_system_age_range_count', 0)} | "
-            f"{row.get('compact_chronology_row_count', 0)} |"
+            f"{row.get('compact_chronology_row_count') if row.get('compact_chronology_row_count') is not None else 'unavailable'} |"
         )
         for row in rows
     )
@@ -250,7 +289,9 @@ def _render_review_csv(rows: object) -> str:
         rendered_rows.append(
             ",".join(
                 "unavailable"
-                if fieldname == "sample_count" and row.get(fieldname) is None
+                if fieldname
+                in {"sample_count", "dataset_count", "compact_chronology_row_count"}
+                and row.get(fieldname) is None
                 else _csv_cell(row.get(fieldname, ""))
                 for fieldname in fieldnames
             )
@@ -268,18 +309,38 @@ def _csv_cell(value: object) -> str:
     return escaped
 
 
-def _parse_int_or_default(value: object) -> int:
+def _review_site_id(value: object) -> str:
+    """Bind source and projected identities to a positive native integer."""
+    if isinstance(value, bool):
+        raise ValueError("Neotoma review site ID must be a positive integer")
+    if type(value) is int:
+        number = value
+    elif isinstance(value, str) and value.isascii() and value.isdecimal():
+        number = int(value)
+    else:
+        raise ValueError("Neotoma review site ID must be a positive integer")
+    if number <= 0:
+        raise ValueError("Neotoma review site ID must be a positive integer")
+    return str(number)
+
+
+def _review_count(value: object, *, field: str) -> int | None:
+    """Preserve unavailable counts and refuse malformed or negative totals."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError(f"Neotoma {field} must be a nonnegative integer count")
     if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    text = str(value).strip()
-    if not text:
-        return 0
-    try:
-        return int(text)
-    except ValueError:
-        return 0
+        result = value
+    elif isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        result = int(value)
+    elif isinstance(value, str) and value.isascii() and value.isdecimal():
+        result = int(value)
+    else:
+        raise ValueError(f"Neotoma {field} must be a nonnegative integer count")
+    if result < 0:
+        raise ValueError(f"Neotoma {field} must be a nonnegative integer count")
+    return result
 
 
 def _coverage_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
@@ -297,19 +358,23 @@ def _coverage_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
         and not _calendar_comparable_bp_system_age_ranges(row)
     )
     site_count_with_compact_chronology_rows = sum(
-        1 for row in rows if _parse_int_or_default(row.get("chronology_count")) > 0
+        1
+        for row in rows
+        if (_review_count(row.get("chronology_count"), field="chronology_count") or 0)
+        > 0
     )
     site_count_with_source_bp_labelled_context_but_no_compact_chronology_rows = sum(
         1
         for row in rows
         if _source_bp_labelled_age_ranges(row)
-        and _parse_int_or_default(row.get("chronology_count")) == 0
+        and _review_count(row.get("chronology_count"), field="chronology_count") == 0
     )
     site_count_with_source_bp_labelled_context_and_compact_chronology_rows = sum(
         1
         for row in rows
         if _source_bp_labelled_age_ranges(row)
-        and _parse_int_or_default(row.get("chronology_count")) > 0
+        and (_review_count(row.get("chronology_count"), field="chronology_count") or 0)
+        > 0
     )
     site_count_with_non_bp_age_range_context_only = sum(
         1 for row in rows if _bp_context_posture(row) == "non_bp_context_only"
@@ -317,6 +382,7 @@ def _coverage_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
     site_count_without_age_range_context = sum(
         1 for row in rows if _bp_context_posture(row) == "no_age_range_context"
     )
+    unavailable_chronology = sum(row.get("chronology_count") is None for row in rows)
     chronology_capture_posture = _chronology_capture_posture(
         site_count_with_source_bp_labelled_context=(
             site_count_with_source_bp_labelled_context
@@ -343,7 +409,18 @@ def _coverage_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
         "compact_numeric_site_interval_count": 0,
         "site_count_without_compact_numeric_interval": len(rows),
         "site_count_with_non_continuous_age_range_context": site_count_with_age_ranges,
-        "chronology_capture_posture": chronology_capture_posture,
+        **(
+            {
+                "site_count_with_unavailable_compact_chronology_count": unavailable_chronology
+            }
+            if unavailable_chronology
+            else {}
+        ),
+        "chronology_capture_posture": (
+            "compact_chronology_availability_incomplete"
+            if unavailable_chronology
+            else chronology_capture_posture
+        ),
     }
 
 
@@ -376,7 +453,10 @@ def _calendar_comparable_bp_system_age_ranges(
 
 def _bp_context_posture(row: dict[str, object]) -> str:
     if _calendar_comparable_bp_system_age_ranges(row):
-        if _parse_int_or_default(row.get("chronology_count")) > 0:
+        count = _review_count(row.get("chronology_count"), field="chronology_count")
+        if count is None:
+            return "calendar_comparable_system_chronology_count_unavailable"
+        if count > 0:
             return "calendar_comparable_system_with_compact_chronology_rows"
         return "calendar_comparable_system_context_only"
     if _source_bp_labelled_age_ranges(row):
