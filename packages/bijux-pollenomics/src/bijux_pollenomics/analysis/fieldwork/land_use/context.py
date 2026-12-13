@@ -27,11 +27,13 @@ def overlapping_geojson_context(
         geometry = feature.get("geometry", {})
         properties = feature.get("properties", {})
         coordinates = geometry.get("coordinates", [])
-        if geometry.get("type") != "Point" or len(coordinates) < 2:
-            continue
-        if not within_radius(
-            target, latitude=float(coordinates[1]), longitude=float(coordinates[0])
+        if (
+            geometry.get("type") != "Point"
+            or not isinstance(coordinates, (list, tuple))
+            or len(coordinates) < 2
         ):
+            continue
+        if not within_radius(target, latitude=coordinates[1], longitude=coordinates[0]):
             continue
         if not intervals_overlap(
             time_start_bp,
@@ -84,7 +86,6 @@ def overlapping_animal_context(
     time_end_bp: int,
     within_radius: Callable[..., bool],
     intervals_overlap: Callable[..., bool],
-    number: Callable[[Any], float],
 ) -> dict[str, int]:
     """Count animal localities and sample totals within the declared bounds."""
     matched_localities = 0
@@ -92,8 +93,8 @@ def overlapping_animal_context(
     for locality in localities:
         if not within_radius(
             target,
-            latitude=number(locality.get("latitude")),
-            longitude=number(locality.get("longitude")),
+            latitude=locality.get("latitude"),
+            longitude=locality.get("longitude"),
         ):
             continue
         sample_ids = {
