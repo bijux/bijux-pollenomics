@@ -2699,6 +2699,7 @@ def test_sead_source_json_admission_is_required_and_routed(tmp_path: Path) -> No
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
 
+
 def test_animal_identity_obligations_are_required_and_routed(tmp_path: Path) -> None:
     base = "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/"
     module = "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution"
