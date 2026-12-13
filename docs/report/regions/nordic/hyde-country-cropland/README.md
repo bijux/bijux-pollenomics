@@ -6,6 +6,33 @@ The [governed result](report.json), country-year table, native-grid
 reconciliation and producer files remain at this path. This page preserves
 earlier website citations.
 
+## Cellwise scenario ordering: explicit refusals
+
+For the following country and source-year labels, **do not interpret the
+lower, base and upper scenario grids as cellwise ordered bounds**. The retained
+zero counts alone prove that at least the stated number of native ISO-mask
+cells violate lower ≤ base ≤ upper. The last column counts violations in the
+actual retained decimal grids, using the same mask.
+
+| Country | Source year (CE label) | Minimum violations from zero counts | Observed violations |
+| --- | ---: | ---: | ---: |
+| Denmark | 2000 | 1 | 5 |
+| Denmark | 2025 | 2 | 6 |
+| Finland | 2000 | 2 | 12 |
+| Norway | 1900 | 2 | 55 |
+| Norway | 2000 | 159 | 829 |
+| Sweden | 2000 | 3 | 17 |
+
+These are refusals of cellwise ordering, not claims of provider error or
+confidence limits. The 28 country-year totals remain ordered, and a zero lower
+bound for another country-year does not establish cellwise ordering. See the
+[source account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/hyde-cropland-source-account.md)
+for the source-bound check, scope and unresolved rights.
+
+The historical [machine report](report.json) and [country-year table](country-years.csv)
+have not been regenerated and do **not** contain these per-year refusals;
+machine consumers must not treat their absence there as an ordering check.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
