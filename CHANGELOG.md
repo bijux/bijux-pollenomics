@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
+
+- Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).
+
 ### [#1470](https://github.com/bijux/bijux-pollenomics/pull/1470) — peatland survival precision
 
 - Stabilize the scientific single-site peatland survival difference for [#1378](https://github.com/bijux/bijux-pollenomics/issues/1378), retaining historical arithmetic.
