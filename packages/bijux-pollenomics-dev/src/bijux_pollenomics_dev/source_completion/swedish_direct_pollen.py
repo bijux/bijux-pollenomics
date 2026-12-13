@@ -7,6 +7,8 @@ from collections import defaultdict
 import csv
 import hashlib
 import json
+from itertools import combinations
+import math
 from pathlib import Path
 from statistics import median
 from typing import Any, Literal
@@ -63,6 +65,78 @@ BASELINE_METHODS: tuple[
 ] = ("training_mean", "nearest_site", "inverse_distance_squared")
 METHODS = BASELINE_METHODS + ("clr_rbf_ridge",)
 AGE_WIDTH = 500
+_TRAINING_DISTANCE_DECLARATIONS = frozenset(
+    {
+        "median positive pairwise distance among the two outer-training sites, recomputed per bin and fold",
+        "median positive pairwise training distance",
+    }
+)
+
+
+def _training_scale(
+    config: dict[str, Any], target_id: str, training: dict[str, dict[str, Any]]
+) -> tuple[float, dict[str, Any]]:
+    """Bind the declared WGS84 scale to distinct outer-training identities."""
+    sites = config["sites"]
+    declaration = config["fixed_clr_rbf"]
+    if (
+        set(sites) != set(DATASETS)
+        or target_id not in sites
+        or set(training) != set(sites) - {target_id}
+        or len(training) != 2
+        or declaration.get("distance_scale") not in _TRAINING_DISTANCE_DECLARATIONS
+        or declaration.get("ridge_penalty") != 0.01
+        or declaration.get("training_zero_handling")
+        != "add 0.5 to each declared training taxon only"
+        or declaration.get("target_zero_handling", "none") != "none"
+        or sites[target_id].get("site_id") != DATASETS[target_id]["site_id"]
+    ):
+        raise ValueError("Swedish training-scale design or target partition differs")
+    groups: set[str] = set()
+    locations: dict[str, SiteCoordinate] = {}
+    for dataset_id, profile in training.items():
+        declared = sites[dataset_id]
+        if (
+            profile.get("dataset_id") != dataset_id
+            or profile.get("site_id") != declared.get("site_id")
+            or profile.get("record_id") != declared.get("record_id")
+            or profile.get("group_id") != declared.get("group_id")
+            or profile.get("latitude") != declared.get("latitude")
+            or profile.get("longitude") != declared.get("longitude")
+            or declared.get("site_id") != DATASETS[dataset_id]["site_id"]
+        ):
+            raise ValueError("Swedish training identity or coordinate differs")
+        groups.add(profile["group_id"])
+        locations[dataset_id] = SiteCoordinate(
+            profile["latitude"], profile["longitude"]
+        )
+    if len(groups) != len(training) or sites[target_id]["group_id"] in groups:
+        raise ValueError("Swedish outer training groups are not distinct from target")
+    ids = sorted(locations)
+    for left, right in combinations(ids, 2):
+        a, b = locations[left], locations[right]
+        if a.latitude == b.latitude and (
+            a.longitude == b.longitude
+            or abs(a.longitude - b.longitude) == 360
+            or abs(a.latitude) == 90
+        ):
+            raise ValueError("Swedish outer-training sites share one WGS84 point")
+    distances = [
+        distance_km(locations[left], locations[right])
+        for left, right in combinations(ids, 2)
+    ]
+    positive = [value for value in distances if math.isfinite(value) and value > 0]
+    if len(positive) != len(distances) or not positive:
+        raise ValueError("Swedish outer-training distance must be finite and positive")
+    return median(positive), {
+        "rule": "median-positive-pairwise-outer-training-wgs84-km",
+        "target_dataset_id": target_id,
+        "target_site_id": sites[target_id]["site_id"],
+        "training_dataset_ids": ids,
+        "training_site_ids": [sites[key]["site_id"] for key in ids],
+        "training_group_ids": [sites[key]["group_id"] for key in ids],
+        "pairwise_distances_km": distances,
+    }
 
 
 def _sha(path: Path) -> str:
@@ -380,6 +454,102 @@ def _load_profiles(workdir: Path) -> dict[str, dict[str, Any]]:
     }
 
 
+def _validate_saved_fitted_predictions(
+    saved: dict[str, Any], profiles: dict[str, dict[str, Any]], target_id: str
+) -> None:
+    """Recompute the declared model from training inputs before scoring it."""
+    target = profiles[target_id]
+    metadata = {
+        key: {
+            field: value[field]
+            for field in ("site_id", "record_id", "group_id", "latitude", "longitude")
+        }
+        for key, value in profiles.items()
+    }
+    config = {
+        "sites": metadata,
+        "fixed_clr_rbf": {
+            "distance_scale": "median positive pairwise training distance",
+            "ridge_penalty": 0.01,
+            "training_zero_handling": "add 0.5 to each declared training taxon only",
+        },
+    }
+    train = {key: value for key, value in profiles.items() if key != target_id}
+    scale, provenance = _training_scale(config, target_id, train)
+    fits = [row for row in saved["fit_records"] if row.get("method") == "clr_rbf_ridge"]
+    predicted = [
+        row
+        for row in saved["predictions"]
+        if row.get("candidate_id") == "clr_rbf_ridge"
+    ]
+    if (
+        not fits
+        or len(fits) != len(predicted)
+        or len({row["bin_id"] for row in fits}) != len(fits)
+        or len({row["bin_id"] for row in predicted}) != len(predicted)
+        or {row["bin_id"] for row in fits} != {row["bin_id"] for row in predicted}
+    ):
+        raise ValueError("Swedish fitted prediction denominator differs")
+    coordinates = {
+        item["group_id"]: SiteCoordinate(item["latitude"], item["longitude"])
+        for item in train.values()
+    }
+    target_coordinate = SiteCoordinate(target["latitude"], target["longitude"])
+    predictions_by_bin = {row["bin_id"]: row for row in predicted}
+    for fit in fits:
+        bin_id = str(fit["bin_id"])
+        fold = Fold(
+            f"swedish-neotoma-site:{target['site_id']}:bin:{bin_id}",
+            tuple(item["record_id"] for item in train.values()),
+            (target["record_id"],),
+            tuple(item["group_id"] for item in train.values()),
+            (target["group_id"],),
+        )
+        model = fit_spatial_model(
+            fold,
+            {
+                item["group_id"]: half_count_composition(item["bins"][bin_id]["counts"])
+                for item in train.values()
+            },
+            coordinates,
+            config=SpatialConfig(
+                scale,
+                0.01,
+                f"swedish-neotoma-exact-taxon-500bp:{target['site_id']}:{bin_id}",
+            ),
+            input_ids=fold.train_record_ids,
+            dependency_graph=dict.fromkeys(fold.train_record_ids, ()),
+        )
+        prediction = model.predict(
+            target_group_id=target["group_id"],
+            coordinate=target_coordinate,
+            support_id=model.config.support_id,
+        )
+        stored = predictions_by_bin[fit["bin_id"]]
+        if (
+            fit.get("length_scale_km") != scale
+            or fit.get("length_scale_provenance") != provenance
+            or fit.get("training_dataset_ids") != list(train)
+            or fit.get("training_site_ids")
+            != [item["site_id"] for item in train.values()]
+            or fit.get("ridge_penalty") != 0.01
+            or fit.get("zero_handling")
+            != "add 0.5 to each declared training taxon only"
+            or fit.get("model_sha256") != model.model_sha256
+            or fit.get("prediction_sha256") != prediction.prediction_sha256
+            or stored.get("target_dataset_id") != target_id
+            or stored.get("target_site_id") != target["site_id"]
+            or stored.get("target_coordinate_used") != target_coordinate.as_dict()
+            or stored.get("training_dataset_ids") != list(train)
+            or stored.get("target_outcome_input")
+            != "target count profile was not opened by this prediction process"
+            or stored.get("predicted_fractions") != dict(prediction.fractions)
+        ):
+            raise ValueError(
+                "Swedish fitted prediction differs from its declared training-scale replay"
+            )
+
+
 def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
     """Publish fixed-method predictions for one withheld Swedish dataset."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -388,13 +558,14 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
         raise ValueError(f"unknown target dataset {target_dataset_id}")
     target = site_metadata[target_dataset_id]
     target_group = target["group_id"]
-    train_ids = [key for key in site_metadata if key != target_dataset_id]
+    train_ids = sorted(key for key in site_metadata if key != target_dataset_id)
     train = {
         key: json.loads(
             (workdir / "prepared" / f"dataset-{key}.json").read_text(encoding="utf-8")
         )
         for key in train_ids
     }
+    scale, scale_provenance = _training_scale(config, target_dataset_id, train)
     all_bins = {str(value) for value in config["common_age_bin_ids"]}
     taxa = tuple(config["closed_taxa"])
     predictions: list[dict[str, Any]] = []
@@ -453,7 +624,6 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
                     "nearest_training_center_km": min(distances.values()),
                 }
             )
-        scale = median(list(distances.values()))
         fitted = fit_spatial_model(
             fold,
             {
@@ -486,6 +656,7 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
                 "model_sha256": fitted.model_sha256,
                 "prediction_sha256": model_prediction.prediction_sha256,
                 "length_scale_km": scale,
+                "length_scale_provenance": scale_provenance,
                 "ridge_penalty": 0.01,
                 "zero_handling": "add 0.5 to each declared training taxon only",
             }
@@ -510,7 +681,8 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
     path.write_text(
         json.dumps(
             {
-                "schema_version": "swedish-direct-pollen-held-out-predictions.v1",
+                "schema_version": "swedish-direct-pollen-held-out-predictions.v2",
+                "evidence_posture": "prior_exposed_development_not_confirmatory",
                 "target_dataset_id": target_dataset_id,
                 "target_site_id": target["site_id"],
                 "predictions": predictions,
@@ -550,6 +722,16 @@ def score(workdir: Path) -> None:
             or saved["target_site_id"] != profile["site_id"]
         ):
             raise ValueError("prediction identity differs from scored target")
+        if (
+            saved.get("schema_version")
+            != "swedish-direct-pollen-held-out-predictions.v2"
+            or saved.get("evidence_posture")
+            != "prior_exposed_development_not_confirmatory"
+        ):
+            raise ValueError(
+                "Historical Swedish predictions lack declared training-scale provenance"
+            )
+        _validate_saved_fitted_predictions(saved, profiles, dataset_id)
         for prediction in saved["predictions"]:
             counts = profile["bins"][str(prediction["bin_id"])]["counts"]
             total = sum(counts.values())
