@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1514](https://github.com/bijux/bijux-pollenomics/pull/1514) — Neotoma chronology claim ownership
+
+- Preserve owned chronology points and withhold incomplete conflict evidence while advancing [#1368](https://github.com/bijux/bijux-pollenomics/issues/1368).
+
 ### [#1494](https://github.com/bijux/bijux-pollenomics/pull/1494) — source-bound SEAD period reconciliation
 
 - Reconcile retained partial-period claims and site projections without inventing missing endpoints while advancing [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481).

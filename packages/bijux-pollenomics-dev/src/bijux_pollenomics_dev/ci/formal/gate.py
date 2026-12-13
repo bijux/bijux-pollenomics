@@ -786,6 +786,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation_retained.py::test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/test_quality.py",
 )
 
 
@@ -1788,6 +1789,26 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.sead.evidence.test_partial_period_reconciliation_retained",
         "test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality",
+        "test_owned_reversal_survives_foreign_dataset_claim",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality",
+        "test_owned_competing_claims_withhold_point_order",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality",
+        "test_missing_source_point_withholds_order_instead_of_skipping_sample",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality",
+        "test_control_conflict_without_alternative_withholds_envelope",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality",
+        "test_malformed_control_conflict_detail_withholds_envelope",
     ),
 )
 

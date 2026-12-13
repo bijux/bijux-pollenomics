@@ -260,6 +260,7 @@ def test_geochron_specimen_multiplicity_does_not_invalidate_agreeing_control_dep
     right = deepcopy(left)
     left["source_payload"]["geochron"] = {"geochronid": 1, "geochronage": 100}
     right["source_payload"]["geochron"] = {"geochronid": 2, "geochronage": 200}
+    data["chronology_controls"][0] = deepcopy(left)
     data["conflicts"] = [
         {
             "conflict_kind": "chronology_control_payload_conflict",
@@ -318,3 +319,166 @@ def test_unaged_sample_retains_explicit_depth_unit_contradiction_flag() -> None:
     ]
     assert data == original
     assert result["source_profile"]["eligibility_changed"] is False
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("dataset_id", "dataset:foreign"),
+        ("collection_unit_id", "core:foreign"),
+        ("site_id", "site:foreign"),
+        ("subject_type", "site"),
+    ],
+)
+@pytest.mark.parametrize("foreign_first", [True, False])
+def test_foreign_claim_does_not_hide_owned_point_reversal(
+    field: str, value: str, foreign_first: bool
+) -> None:
+    data = source()
+    foreign = {
+        **data["age_claims"][1],
+        "chronology_claim_id": "age:foreign",
+        field: value,
+    }
+    data["age_claims"].insert(0 if foreign_first else len(data["age_claims"]), foreign)
+    original = deepcopy(data)
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert data == original
+    assert profile["point_age_order_status"] == "source_point_reversal"
+    assert profile["age_reversal_pairs"] == [
+        {"shallower_sample_id": "sample:2", "deeper_sample_id": "sample:3"}
+    ]
+    assert (
+        "sample_age_ownership_mismatch"
+        in result["claim_diagnostics"]["age:foreign"]["flags"]
+    )
+    assert (
+        "ambiguous_source_age_assignment"
+        not in result["claim_diagnostics"]["age:2"]["flags"]
+    )
+
+
+def test_owned_competing_claims_withhold_point_order() -> None:
+    data = source()
+    data["age_claims"].append(
+        {**data["age_claims"][1], "chronology_claim_id": "age:alternate"}
+    )
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert (
+        profile["point_age_order_status"]
+        == "unavailable_ambiguous_source_age_assignment"
+    )
+    assert profile["age_reversal_pairs"] == []
+    for claim_id in ("age:2", "age:alternate"):
+        assert (
+            "ambiguous_source_age_assignment"
+            in result["claim_diagnostics"][claim_id]["flags"]
+        )
+
+
+@pytest.mark.parametrize("case", ["one", "duplicates", "canonical_missing"])
+def test_incomplete_control_conflict_withholds_depth_envelope(case: str) -> None:
+    data = source()
+    canonical = deepcopy(data["chronology_controls"][0])
+    other = deepcopy(canonical)
+    other["source_payload"]["note"] = "alternate"
+    third = deepcopy(canonical)
+    third["source_payload"]["note"] = "another"
+    variants = {
+        "one": [canonical],
+        "duplicates": [canonical, deepcopy(canonical)],
+        "canonical_missing": [other, third],
+    }[case]
+    data["conflicts"] = [
+        {
+            "conflict_kind": "chronology_control_payload_conflict",
+            "subject_id": "control:1",
+            "detail": {"variants": variants},
+        }
+    ]
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert (
+        profile["control_envelope_status"]
+        == "unavailable_conflicting_control_depth_support"
+    )
+    assert profile["sample_ids_outside_control_midpoint_envelope"] == []
+
+
+def test_missing_source_point_withholds_order_instead_of_skipping_sample() -> None:
+    data = source()
+    data["age_claims"][1]["source_age_value"] = None
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert profile["point_age_order_status"] == "unavailable_incomplete_source_points"
+    assert profile["age_reversal_pairs"] == []
+    assert "missing_source_point_age" in result["claim_diagnostics"]["age:2"]["flags"]
+
+
+def test_foreign_only_middle_claim_withholds_order() -> None:
+    data = source()
+    data["age_claims"][1]["dataset_id"] = "dataset:foreign"
+    result = assess_neotoma_chronology_quality(**data)
+    profile = result["profiles"][0]
+    assert profile["point_age_order_status"] == "unavailable_incomplete_source_points"
+    assert profile["age_reversal_pairs"] == []
+    assert (
+        "sample_age_ownership_mismatch" in result["claim_diagnostics"]["age:2"]["flags"]
+    )
+
+
+def test_malformed_control_conflict_detail_withholds_envelope() -> None:
+    data = source()
+    data["conflicts"] = [
+        {
+            "conflict_kind": "chronology_control_payload_conflict",
+            "subject_id": "control:1",
+            "detail": None,
+        }
+    ]
+    profile = assess_neotoma_chronology_quality(**data)["profiles"][0]
+    assert (
+        profile["control_envelope_status"]
+        == "unavailable_conflicting_control_depth_support"
+    )
+    assert profile["sample_ids_outside_control_midpoint_envelope"] == []
+
+
+def test_owned_reversal_survives_foreign_dataset_claim() -> None:
+    data = source()
+    data["age_claims"].append(
+        {
+            **data["age_claims"][1],
+            "chronology_claim_id": "age:foreign",
+            "dataset_id": "dataset:foreign",
+        }
+    )
+    result = assess_neotoma_chronology_quality(**data)
+    assert result["profiles"][0]["point_age_order_status"] == "source_point_reversal"
+    assert result["profiles"][0]["age_reversal_pairs"] == [
+        {"shallower_sample_id": "sample:2", "deeper_sample_id": "sample:3"}
+    ]
+    assert (
+        "sample_age_ownership_mismatch"
+        in result["claim_diagnostics"]["age:foreign"]["flags"]
+    )
+
+
+def test_control_conflict_without_alternative_withholds_envelope() -> None:
+    data = source()
+    canonical = deepcopy(data["chronology_controls"][0])
+    data["conflicts"] = [
+        {
+            "conflict_kind": "chronology_control_payload_conflict",
+            "subject_id": "control:1",
+            "detail": {"variants": [canonical]},
+        }
+    ]
+    profile = assess_neotoma_chronology_quality(**data)["profiles"][0]
+    assert (
+        profile["control_envelope_status"]
+        == "unavailable_conflicting_control_depth_support"
+    )
+    assert profile["sample_ids_outside_control_midpoint_envelope"] == []

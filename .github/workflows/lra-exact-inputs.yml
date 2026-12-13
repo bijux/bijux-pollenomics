@@ -3,6 +3,13 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/chronology.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/identifiers.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/diagnostics.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/quality.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/source_support.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/test_quality.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/quality_source.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_open_relative_period.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_partial_relative_period.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_partial_relative_period_retained.py'
