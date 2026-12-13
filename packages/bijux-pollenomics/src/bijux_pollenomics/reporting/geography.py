@@ -106,6 +106,32 @@ class PublishedGeographyPlan:
         return (self.world_scope, *self.regional_scopes, *self.country_scopes)
 
 
+def _validate_geography_plan(plan: PublishedGeographyPlan) -> None:
+    """Require unique scopes with contained parent chains ending at World."""
+    scopes = plan.all_scopes()
+    by_key = {scope.key: scope for scope in scopes}
+    if (
+        len(by_key) != len(scopes)
+        or plan.world_scope.key != "world"
+        or plan.world_scope.kind != "world"
+        or plan.world_scope.parent_key is not None
+    ):
+        raise ValueError("Publication geography has invalid scope identities")
+    for scope in scopes:
+        seen: set[str] = set()
+        current = scope
+        while current.key != "world":
+            if current.key in seen:
+                raise ValueError("Publication geography has a cyclic parent chain")
+            seen.add(current.key)
+            parent = by_key.get(current.parent_key or "")
+            if parent is None:
+                raise ValueError("Publication geography parent does not exist")
+            if not set(current.countries).issubset(parent.countries):
+                raise ValueError("Publication geography parent does not contain scope")
+            current = parent
+
+
 def filter_scope_countries(
     countries: tuple[str, ...],
     allowed_countries: tuple[str, ...],
@@ -153,7 +179,11 @@ def build_published_geography_plan(
                 label="Nordic",
                 slug="nordic",
                 countries=nordic_countries,
-                parent_key="europe_plus" if europe_plus_countries else "world",
+                parent_key=(
+                    "europe_plus"
+                    if set(nordic_countries).issubset(europe_plus_countries)
+                    else "world"
+                ),
                 output_dir_parts=PUBLISHED_REPORT_NORDIC_DIR,
                 map_title="Nordic Evidence Surface",
             )
@@ -173,11 +203,13 @@ def build_published_geography_plan(
         )
         for country in countries
     )
-    return PublishedGeographyPlan(
+    plan = PublishedGeographyPlan(
         world_scope=world_scope,
         regional_scopes=tuple(regional_scopes),
         country_scopes=country_scopes,
     )
+    _validate_geography_plan(plan)
+    return plan
 
 
 def infer_publication_scope(countries: tuple[str, ...]) -> GeographicScope:

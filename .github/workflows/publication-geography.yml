@@ -1,0 +1,78 @@
+name: publication geography
+
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/config.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py'
+      - 'packages/bijux-pollenomics/tests/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/trusted_process.py'
+      - 'packages/bijux-pollenomics-dev/tests/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_publication_geography_workflow.py'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'packages/bijux-pollenomics-lra/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/publication-geography.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  geography:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}publication geography"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: Install locked test dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/publication-geography-python
+        run: uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+      - name: Check geography and required observations
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src:${{ github.workspace }}/packages/bijux-pollenomics/src:${{ github.workspace }}/packages/bijux-pollenomics-lra/src
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          artifacts/publication-geography-python/bin/python -m pytest -c configs/pytest.ini -q \
+            --rootdir="$GITHUB_WORKSPACE" -o cache_dir=artifacts/publication-geography-cache \
+            --basetemp=artifacts/publication-geography-tests \
+            --junitxml=artifacts/publication-geography.xml \
+            packages/bijux-pollenomics/tests/unit/reporting/atlas/test_geography_parent_containment.py \
+            packages/bijux-pollenomics-dev/tests/ci/test_publication_geography_workflow.py
+          artifacts/publication-geography-python/bin/python - <<'PY'
+          from pathlib import Path
+          from bijux_pollenomics_dev.ci.formal.gate import validate_checker_results
+
+          module = "packages.bijux-pollenomics.tests.unit.reporting.atlas.test_geography_parent_containment"
+          names = (
+              "test_geography_plan_preserves_scope_containment",
+              "test_geography_plan_refuses_missing_cyclic_and_noncontaining_parents",
+              "test_partition_planning_refuses_a_missing_parent_before_generation",
+              "test_nordic_subset_row_checks_actual_report_membership",
+          )
+          required = tuple((module, name) for name in names) + ((
+              "packages.bijux-pollenomics-dev.tests.ci.test_publication_geography_workflow",
+              "test_publication_geography_workflow_routes_and_requires_observations",
+          ),)
+          validate_checker_results(Path("artifacts/publication-geography.xml"), required)
+          PY
