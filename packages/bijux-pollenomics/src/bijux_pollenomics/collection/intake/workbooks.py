@@ -77,15 +77,31 @@ def _read_sheet_rows(
     seen_cells: set[tuple[int, int]] = set()
     for row in worksheet.findall("main:sheetData/main:row", SPREADSHEET_NS):
         row_values: list[str] = []
+        row_reference = row.get("r", "")
+        if row_reference and (
+            not row_reference.isascii()
+            or not row_reference.isdigit()
+            or int(row_reference) < 1
+        ):
+            raise ValueError(f"Invalid worksheet row address: {row_reference}")
+        row_number = int(row_reference) if row_reference else None
         for cell in row.findall("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
-            column_index = column_index_from_reference(reference)
             match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
-            if match is not None:
-                position = (int(match.group(2)), column_index)
-                if position in seen_cells:
-                    raise ValueError(f"Repeated worksheet cell address: {reference}")
-                seen_cells.add(position)
+            if match is None or int(match.group(2)) < 1:
+                raise ValueError(f"Invalid worksheet cell address: {reference}")
+            cell_row = int(match.group(2))
+            if row_number is None:
+                row_number = cell_row
+            if cell_row != row_number:
+                raise ValueError(
+                    f"Worksheet cell address conflicts with row: {reference}"
+                )
+            column_index = column_index_from_reference(reference)
+            position = (cell_row, column_index)
+            if position in seen_cells:
+                raise ValueError(f"Repeated worksheet cell address: {reference}")
+            seen_cells.add(position)
             while len(row_values) <= column_index:
                 row_values.append("")
             row_values[column_index] = cell_value(cell, shared_strings)
