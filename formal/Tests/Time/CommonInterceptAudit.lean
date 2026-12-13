@@ -1,0 +1,2 @@
+import Pollenomics.Time.CommonIntercept
+#print axioms Pollenomics.CommonIntercept.pairwise_common_intercept

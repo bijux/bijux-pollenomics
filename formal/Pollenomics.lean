@@ -59,3 +59,9 @@ import Pollenomics.Time.OptionalAgeExtrema
 import Pollenomics.Propagation.DeepestCardinality
 
 import Pollenomics.Time.FiniteMoment
+
+import Pollenomics.Time.RationalBounds
+import Pollenomics.Time.RationalDepthBridge
+
+import Pollenomics.Time.CommonIntercept
+import Pollenomics.Time.DepthSourceRoster

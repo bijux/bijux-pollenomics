@@ -864,3 +864,15 @@ represent finite rational masses by repetition, under a stated variance bound.
 The host supplies source decoding, tolerance, orientation and checker binary;
 the theorem does not establish a general probability-measure result, a common
 law, source interval coverage, provider semantics or chronology admission.
+
+## Finite rational depth-slope intervals
+
+The rational-bounds checker builds every ordered-depth pair from the supplied
+row roster and checks exact depth scaling and the extremal slope bounds. Its
+audited theorem connects the result to existence of a nonnegative rational
+slope and a common intercept for all represented bands; tied depths, invalid
+bands and incorrect scaling are refused. The host checks the actual endpoint
+intercepts returned by the maintained slope consumer. The checker admits at
+most 141 rows. Source identity, the selection of comparable claims and exact
+decoding remain host responsibilities. This does not authenticate source dates
+or establish a physical accumulation rate.

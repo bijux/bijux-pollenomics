@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1448](https://github.com/bijux/bijux-pollenomics/pull/1448) — depth slope feasibility
+
+- Certify rational slope intervals and a common intercept for represented depth bands in [#1418](https://github.com/bijux/bijux-pollenomics/issues/1418).
+
 ### [#1447](https://github.com/bijux/bijux-pollenomics/pull/1447) — conditional date moment screens
 
 - Check finite-atom date-field compatibility under explicit variance, orientation and shared-law assumptions.
