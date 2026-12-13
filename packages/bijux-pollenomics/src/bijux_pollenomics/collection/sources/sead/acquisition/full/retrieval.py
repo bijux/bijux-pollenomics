@@ -13,6 +13,8 @@ from bijux_pollenomics.collection.sources.sead.acquisition.client import (
     sead_retryable_error,
 )
 
+from ..decoding import SeadSourceJsonError, validate_sead_json_value
+
 from .model import SeadTableAcquisition
 from .serialization import build_result, raise_acquisition_error, utc_text
 from .validation import validate_request
@@ -111,7 +113,22 @@ def acquire_sead_table(
                     headers={"Range-Unit": "items", "Range": range_text},
                     timeout=request_timeout_seconds,
                 )
+                validate_sead_json_value(payload)
                 break
+            except SeadSourceJsonError as exc:
+                failures.append(
+                    {
+                        "page": page_number,
+                        "range": range_text,
+                        "attempt": attempt,
+                        "error_type": type(exc).__name__,
+                        "message": str(exc),
+                        "retryable": False,
+                    }
+                )
+                return raise_acquisition_error(
+                    **result_arguments(), reason="invalid_page_payload"
+                )
             except (TimeoutError, URLError, HTTPError) as exc:
                 if (
                     isinstance(exc, HTTPError)

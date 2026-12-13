@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from functools import partial
-import json
 import re
 import time
-from typing import Any, Protocol
+from typing import Protocol
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 
 from bijux_pollenomics.core.errors.cleanup import add_cleanup_note
 
 from ..client import SEAD_POSTGREST_ROOT
+from ..decoding import decode_sead_json
 from .contracts import SeadContextLimits
 
 
@@ -37,20 +37,9 @@ class ContextResponse(Protocol):
         ...
 
 
-def decode(raw: bytes) -> Any:
-    """Reject duplicate fields and non-finite JSON scalars without coercion."""
-
-    def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
-        result: dict[str, Any] = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError("Context source JSON repeats an object key")
-            result[key] = value
-        return result
-
-    result = json.loads(raw, object_pairs_hook=pairs)
-    json.dumps(result, allow_nan=False)
-    return result
+def decode(raw: bytes) -> object:
+    """Reject duplicate source members and nonfinite JSON values."""
+    return decode_sead_json(raw)
 
 
 class ContextTransport:
