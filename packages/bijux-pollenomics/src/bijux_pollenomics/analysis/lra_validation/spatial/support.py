@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
+import math
 from typing import Protocol
 
 from ....core.geospatial.distance import wgs84_inverse_geodesic
@@ -40,7 +42,7 @@ class SupportSeparation:
 def support_separation(
     target: GeographicSupport, training: GeographicSupport
 ) -> SupportSeparation:
-    """Preserve evaluator arithmetic: unrounded geodesic minus both radii/uncertainties."""
+    """Conservatively round the represented geodesic less both support extents."""
     target_radius = finite_number(target.radius_m)
     training_radius = finite_number(training.radius_m)
     target_uncertainty = finite_number(target.coordinate_uncertainty_m)
@@ -53,21 +55,38 @@ def support_separation(
             "invalid_spatial_support",
             "Footprint radii and coordinate uncertainties must be nonnegative metres",
         )
+    # Canonical endpoint order also makes the underlying geodesic call symmetric.
+    endpoints = sorted(
+        (
+            (finite_number(target.latitude), finite_number(target.longitude)),
+            (finite_number(training.latitude), finite_number(training.longitude)),
+        )
+    )
     distance = wgs84_inverse_geodesic(
-        latitude_a=finite_number(target.latitude),
-        longitude_a=finite_number(target.longitude),
-        latitude_b=finite_number(training.latitude),
-        longitude_b=finite_number(training.longitude),
+        latitude_a=endpoints[0][0],
+        longitude_a=endpoints[0][1],
+        latitude_b=endpoints[1][0],
+        longitude_b=endpoints[1][1],
     )
-    centre_distance = distance.distance_km_unrounded * 1000
-    lower = max(
-        0.0,
-        centre_distance
-        - target_radius
-        - training_radius
-        - target_uncertainty
-        - training_uncertainty,
+    represented_km = distance.distance_km_unrounded
+    centre_distance = represented_km * 1000
+    # The exact rational calculation encloses arithmetic after the geodesic
+    # result; it does not bound error in the geodesic implementation.
+    exact = Fraction.from_float(represented_km) * 1000 - sum(
+        Fraction.from_float(value)
+        for value in (
+            target_radius,
+            training_radius,
+            target_uncertainty,
+            training_uncertainty,
+        )
     )
+    if exact <= 0:
+        lower = 0.0
+    else:
+        lower = float(exact)
+        if Fraction.from_float(lower) > exact:
+            lower = math.nextafter(lower, -math.inf)
     return SupportSeparation(
         centre_distance,
         target_radius,

@@ -1,6 +1,8 @@
 """Full precision bounded-footprint separation, shared with final evaluation."""
 
 from dataclasses import dataclass, replace
+from fractions import Fraction
+import math
 from typing import Any
 
 import pytest
@@ -36,7 +38,13 @@ def test_exact_evaluator_formula_includes_both_radii_and_uncertainties(
         ).distance_km_unrounded
         * 1000
     )
-    expected = max(0.0, centre - 13 - 17 - 2 - 3)
+    km = wgs84_inverse_geodesic(
+        latitude_a=a, longitude_a=b, latitude_b=c, longitude_b=d
+    ).distance_km_unrounded
+    exact = max(Fraction(0), Fraction.from_float(km) * 1000 - 35)
+    expected = float(exact)
+    if Fraction.from_float(expected) > exact:
+        expected = math.nextafter(expected, -math.inf)
     result = support_separation(left, right)
     assert result.centre_distance_m == centre and result.lower_bound_m == expected
     assert support_distance_lower_bound_m(left, right) == expected
@@ -73,3 +81,25 @@ def test_invalid_coordinate_is_refused_before_geodesic(
     with pytest.raises(ValidationRefusal) as error:
         support_separation(target, training)
     assert error.value.reason_code == "invalid_number"
+
+
+def test_separation_encloses_represented_residual_in_both_orders() -> None:
+    left = Footprint(0.0, 0.0, 13.1, 2.2)
+    right = Footprint(0.0, 1.0, 17.3, 3.4)
+    forward = support_separation(left, right)
+    reverse = support_separation(right, left)
+    km = wgs84_inverse_geodesic(
+        latitude_a=0, longitude_a=0, latitude_b=0, longitude_b=1
+    ).distance_km_unrounded
+    exact = Fraction.from_float(km) * 1000 - sum(
+        Fraction.from_float(x) for x in (13.1, 2.2, 17.3, 3.4)
+    )
+    assert forward.lower_bound_m == reverse.lower_bound_m
+    assert Fraction.from_float(forward.lower_bound_m) <= exact
+    assert Fraction.from_float(math.nextafter(forward.lower_bound_m, math.inf)) > exact
+    # Assigning the same footprint terms to the opposite owners is immaterial.
+    reassigned = support_separation(
+        replace(left, radius_m=17.3, coordinate_uncertainty_m=3.4),
+        replace(right, radius_m=13.1, coordinate_uncertainty_m=2.2),
+    )
+    assert reassigned.lower_bound_m == forward.lower_bound_m
