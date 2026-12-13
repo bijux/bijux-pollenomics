@@ -436,6 +436,49 @@ def _workflow_paths() -> list[str]:
     return cast(list[str], workflow["on"]["pull_request"]["paths"])
 
 
+def test_neotoma_first_observed_inventory_is_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    module = "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed"
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py"
+    names = (
+        "test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+        "test_named_export_custody_preserves_refusals_without_event_promotion",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_chronology_order.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/neotoma_first_observed.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/propagation/neotoma_exports.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/event_estimation.py",
+        "data/neotoma/relational/surfaces/variables/part-00001.json",
+        "data/neotoma/source-selection-reference/selection-custody.json",
+        "data/atlas/source-view-capture/capture.json",
+        "data/atlas/source-view-capture/products/atlas/source-export/downloads/neotoma-site-12.pollen-series.json",
+        "data/atlas/sample-chronology-source-view-capture/capture.json",
+        "data/atlas/sample-chronology-source-view-capture/observations/source-export/1440-next/neotoma-site-3009.pollen-series.json",
+        "docs/report/atlas/source-export/downloads/neotoma-site-3009.pollen-series.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def _matches_workflow_path(pattern: str, changed: str) -> bool:
     # Support the current literal, single-star and trailing-double-star routes.
     assert not any(token in pattern for token in ("!", "?", "[", "]", "**/"))
@@ -667,6 +710,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         checker.write_text("checker")
         checker.chmod(0o755)
     seen: list[dict[str, str]] = []
+    commands: list[list[str]] = []
 
     def fake_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         env = kwargs["env"]
@@ -674,6 +718,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         seen.append(env)
         command = args[0]
         assert isinstance(command, list)
+        commands.append(command)
         for item in command:
             if isinstance(item, str) and item.startswith("--junitxml="):
                 report = Path(item.split("=", 1)[1])
@@ -689,6 +734,9 @@ def test_consumer_stage_uses_its_own_python_and_cache(
     monkeypatch.setattr(subprocess, "run", fake_run)
     gate.run_consumers(tmp_path)
     assert len(seen) == 3
+    pytest_command = commands[-1]
+    assert "--durations=20" in pytest_command
+    assert all(item in pytest_command for item in gate.CONSUMER_ARGS)
     assert all(
         env["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python") for env in seen
     )
@@ -1557,6 +1605,53 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
     gate.validate_checker_results(report, (required,))
 
 
+def test_chronology_playback_consumers_are_required_and_routed() -> None:
+    selections = (
+        "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+    )
+    assert set(selections).issubset(gate.CONSUMER_ARGS)
+    required_names = (
+        "test_duplicate_source_level_refused_before_selecting_build[True]",
+        "test_duplicate_source_level_refused_before_selecting_build[False]",
+        "test_exact_taxon_feature_identity_must_match_selector[source_taxon_id]",
+        "test_exact_taxa_can_share_literal_names_when_ids_differ",
+        "test_density_refuses_a_missing_interior_feature_contribution[0]",
+        "test_density_refuses_a_missing_interior_feature_contribution[1]",
+        "test_density_refuses_a_missing_interior_feature_contribution[2]",
+        "test_density_preserves_closed_edges_and_temporal_gaps[100-100-2]",
+        "test_density_preserves_closed_edges_and_temporal_gaps[40-160-0]",
+        "test_projection_rejects_derived_receipt_tampering[eligible_observation_denominator]",
+        "test_refusal_only_projection_has_a_valid_receipt",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload0-True]",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload2-False]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[matching-interval]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-interval]",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-point]",
+    )
+    assert set(required_names).issubset(
+        {name for _, name in gate.REQUIRED_CONSUMER_TESTS}
+    )
+    paths = _workflow_paths()
+    for changed in (
+        *selections,
+        "packages/bijux-pollenomics/tests/unit/reporting/map_playback/support.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/support.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/charcoal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/feature_reconciliation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/source_chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/temporal_admission.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
 def test_fieldwork_human_sample_accounting_is_required_and_routed(
     tmp_path: Path,
 ) -> None:
@@ -1872,3 +1967,198 @@ def test_propagation_identity_boundaries_are_required_and_routed(
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, cases)
+
+
+def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
+    names = (
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
+        "data/neotoma/raw/neotoma_pollen_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for name in names
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
+def test_audits_run_in_bounded_parallel_and_validate_all_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    audits = (
+        gate.Audit("Tests/First.lean", "Example.first", "first.txt"),
+        gate.Audit("Tests/Second.lean", "Example.second", "second.txt"),
+        gate.Audit("Tests/Third.lean", "Example.third", "third.txt"),
+        gate.Audit("Tests/Fourth.lean", "Example.fourth", "fourth.txt"),
+    )
+    monkeypatch.setattr(gate, "AUDITS", audits)
+    monkeypatch.setattr(gate, "validate_audits", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    barrier = threading.Barrier(2, timeout=5)
+    calls: list[str] = []
+    lock = threading.Lock()
+    active = 0
+    peak = 0
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        nonlocal active, peak
+        path = command[-1]
+        with lock:
+            calls.append(path)
+            active += 1
+            peak = max(peak, active)
+        barrier.wait()
+        with lock:
+            active -= 1
+        theorem = next(item.theorem for item in audits if item.path == path)
+        return subprocess.CompletedProcess(
+            command, 0, f"'{theorem}' does not depend on any axioms\n", ""
+        )
+
+    for name in (
+        "Pollenomics/Data/Pairing.lean",
+        "Tests/Data/PairingAudit.lean",
+        ".lake/build/bin/pairing-checker",
+        ".formal-gate-build.json",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture")
+    monkeypatch.setattr(subprocess, "run", run)
+    gate.run_audits(tmp_path, tmp_path)
+    assert set(calls) == {item.path for item in audits}
+    assert peak == 2
+    assert '"status": "passed"' in (tmp_path / ".formal-gate-audits.json").read_text()
+    logs = next(tmp_path.glob("axiom-audits-*"))
+    assert {path.name for path in logs.iterdir()} == {item.log for item in audits}
+    for item in audits:
+        assert item.theorem in (logs / item.log).read_text()
+
+
+def test_failed_parallel_audit_cannot_leave_a_passed_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    audits = (
+        gate.Audit("Tests/First.lean", "Example.first", "first.txt"),
+        gate.Audit("Tests/Second.lean", "Example.second", "second.txt"),
+    )
+    monkeypatch.setattr(gate, "AUDITS", audits)
+    monkeypatch.setattr(gate, "validate_audits", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    receipt = tmp_path / ".formal-gate-audits.json"
+    receipt.write_text('{"status":"passed"}')
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        if command[-1] == audits[0].path:
+            raise subprocess.CalledProcessError(1, command)
+        return subprocess.CompletedProcess(command, 0, "unused", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError):
+        gate.run_audits(tmp_path, tmp_path)
+    assert '"running"' in receipt.read_text()
+
+
+def test_parallel_lean_batch_associates_results_with_source_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    second_finished = threading.Event()
+    consumed: list[tuple[str, str]] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        source = command[-1]
+        if source == "first.lean":
+            assert second_finished.wait(timeout=5)
+        else:
+            second_finished.set()
+        return subprocess.CompletedProcess(command, 0, source, "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    gate._run_lean_batch(
+        tmp_path,
+        ("first.lean", "second.lean"),
+        (),
+        lambda source, result: consumed.append((source, result.stdout)),
+    )
+    assert consumed == [("first.lean", "first.lean"), ("second.lean", "second.lean")]
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_later_lean_failure_stops_new_work_and_waits_for_running_process(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, interrupted: bool
+) -> None:
+    import threading
+
+    first_started = threading.Event()
+    release_first = threading.Event()
+    second_failed = threading.Event()
+    finished = threading.Event()
+    calls: list[str] = []
+    errors: list[BaseException] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        source = command[-1]
+        calls.append(source)
+        if source == "first.lean":
+            first_started.set()
+            assert release_first.wait(timeout=5)
+            return subprocess.CompletedProcess(command, 0, "", "")
+        if source == "second.lean":
+            assert first_started.wait(timeout=5)
+            second_failed.set()
+            if interrupted:
+                raise KeyboardInterrupt()
+            raise subprocess.CalledProcessError(1, command)
+        pytest.fail("a later window must not start after a failure")
+
+    def execute() -> None:
+        try:
+            gate._run_lean_batch(
+                tmp_path,
+                ("first.lean", "second.lean", "third.lean"),
+                (),
+                lambda _source, _result: None,
+            )
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            finished.set()
+
+    monkeypatch.setattr(subprocess, "run", run)
+    thread = threading.Thread(target=execute)
+    thread.start()
+    try:
+        assert second_failed.wait(timeout=5)
+        assert not finished.is_set()
+        assert set(calls) == {"first.lean", "second.lean"}
+    finally:
+        release_first.set()
+        thread.join(timeout=5)
+    assert finished.is_set()
+    expected = KeyboardInterrupt if interrupted else subprocess.CalledProcessError
+    assert len(errors) == 1 and isinstance(errors[0], expected)
+    assert set(calls) == {"first.lean", "second.lean"}

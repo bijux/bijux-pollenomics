@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections.abc import Callable
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 import fcntl
 import hashlib
@@ -23,6 +25,7 @@ from bijux_pollenomics_dev.ci.formal.axioms import check
 ROOT = Path(__file__).resolve().parents[6]
 PIN = "leanprover/lean4:v4.28.0"
 LEAN_STRICT_FLAGS = ("-DwarningAsError=true", "-Dlinter.unusedVariables=true")
+LEAN_BATCH_WORKERS = 2
 
 
 @dataclass(frozen=True)
@@ -640,6 +643,13 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
+    "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_named_export_custody_preserves_refusals_without_event_promotion",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py",
     "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
@@ -1405,6 +1415,86 @@ REQUIRED_CONSUMER_TESTS = (
         "test_native_point_window_uses_exact_decimal_membership",
     ),
     (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_duplicate_source_level_refused_before_selecting_build[True]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_duplicate_source_level_refused_before_selecting_build[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_exact_taxon_feature_identity_must_match_selector[source_taxon_id]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_exact_taxa_can_share_literal_names_when_ids_differ",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_refuses_a_missing_interior_feature_contribution[0]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_refuses_a_missing_interior_feature_contribution[1]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_refuses_a_missing_interior_feature_contribution[2]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_preserves_closed_edges_and_temporal_gaps[100-100-2]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
+        "test_density_preserves_closed_edges_and_temporal_gaps[40-160-0]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_validation",
+        "test_projection_rejects_derived_receipt_tampering[eligible_observation_denominator]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_validation",
+        "test_refusal_only_projection_has_a_valid_receipt",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_charcoal",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload0-True]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.source_chronology.test_charcoal",
+        "test_charcoal_selected_model_must_match_retained_native_reference[payload2-False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[matching-interval]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-interval]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-point]",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed",
+        "test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed",
+        "test_named_export_custody_preserves_refusals_without_event_promotion",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting",
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+    ),
+    (
         "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
         "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
     ),
@@ -1892,32 +1982,70 @@ def validate_lean_style(sources: tuple[Path, ...]) -> None:
             raise ValueError(f"Lean source whitespace is invalid: {source}")
 
 
+def _run_lean_batch(
+    build: Path,
+    sources: tuple[str, ...],
+    flags: tuple[str, ...],
+    consume: Callable[[str, subprocess.CompletedProcess[str]], None],
+) -> None:
+    """Run independent read-only Lean commands with a bounded process count."""
+
+    def elaborate(source: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["lake", "env", "lean", *flags, source],
+            cwd=build,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+    # Keep only one bounded window in flight. A failed later command must not
+    # permit additional work to start while an earlier command is still running.
+    # Running subprocesses are allowed to finish before the executor exits.
+    with ThreadPoolExecutor(max_workers=LEAN_BATCH_WORKERS) as executor:
+        for offset in range(0, len(sources), LEAN_BATCH_WORKERS):
+            selected = sources[offset : offset + LEAN_BATCH_WORKERS]
+            futures = [executor.submit(elaborate, source) for source in selected]
+            try:
+                done, _pending = wait(futures, return_when=FIRST_EXCEPTION)
+                for future in futures:
+                    if future in done and future.exception() is not None:
+                        future.result()
+                for source, future in zip(selected, futures, strict=True):
+                    consume(source, future.result())
+            except BaseException as error:
+                for future in futures:
+                    future.cancel()
+                if isinstance(error, subprocess.CalledProcessError):
+                    if error.stdout:
+                        print(error.stdout, end="", flush=True)
+                    if error.stderr:
+                        print(error.stderr, file=sys.stderr, end="", flush=True)
+                raise
+
+
 def validate_proof_imports(build: Path, sources: tuple[Path, ...]) -> None:
     """Reject direct imports of command entry points by proof library sources."""
     command_root = (build / ".lake/build/lib/lean/Pollenomics/Commands").resolve()
-    for source in sources:
-        relative = source.relative_to(build)
-        if relative.parts[0] == "Tests" or relative.parts[:2] == (
-            "Pollenomics",
-            "Commands",
-        ):
-            continue
-        result = subprocess.run(
-            ["lake", "env", "lean", "--deps", relative.as_posix()],
-            cwd=build,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+    selected = tuple(
+        source.relative_to(build).as_posix()
+        for source in sources
+        if source.relative_to(build).parts[0] != "Tests"
+        and source.relative_to(build).parts[:2] != ("Pollenomics", "Commands")
+    )
+
+    def validate(source: str, result: subprocess.CompletedProcess[str]) -> None:
         dependencies = result.stdout.splitlines()
         if not dependencies or any(
             not Path(item).is_absolute() for item in dependencies
         ):
-            raise ValueError(f"Invalid Lean dependency output: {relative}")
+            raise ValueError(f"Invalid Lean dependency output: {source}")
         if any(
             Path(item).resolve().is_relative_to(command_root) for item in dependencies
         ):
-            raise ValueError(f"Proof source imports a command module: {relative}")
+            raise ValueError(f"Proof source imports a command module: {source}")
+
+    _run_lean_batch(build, selected, ("--deps",), validate)
 
 
 def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
@@ -1947,20 +2075,18 @@ def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
         ):
             raise ValueError("Lean warning-as-error control did not fail as expected")
     audit_paths = {item.path for item in AUDITS}
-    for source in sources:
-        if not include_audits and source.relative_to(build).as_posix() in audit_paths:
-            continue
-        subprocess.run(
-            [
-                "lake",
-                "env",
-                "lean",
-                *LEAN_STRICT_FLAGS,
-                source.relative_to(build).as_posix(),
-            ],
-            cwd=build,
-            check=True,
-        )
+    selected = tuple(
+        source.relative_to(build).as_posix()
+        for source in sources
+        if include_audits or source.relative_to(build).as_posix() not in audit_paths
+    )
+
+    def emit(_source: str, result: subprocess.CompletedProcess[str]) -> None:
+        print(result.stdout, end="", flush=True)
+        if result.stderr:
+            print(result.stderr, file=sys.stderr, end="", flush=True)
+
+    _run_lean_batch(build, selected, LEAN_STRICT_FLAGS, emit)
     validate_build_receipt(formal, build)
 
 
@@ -2062,19 +2188,19 @@ def run_audits(formal: Path, build: Path) -> None:
     invalidate_audit_receipt(build)
     logs = Path(tempfile.mkdtemp(prefix="axiom-audits-", dir=build))
     print(f"Formal audit logs: {logs}", flush=True)
-    for item in AUDITS:
-        result = subprocess.run(
-            ["lake", "env", "lean", *LEAN_STRICT_FLAGS, item.path],
-            cwd=build,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
+    audits = {item.path: item for item in AUDITS}
+
+    def validate(source: str, result: subprocess.CompletedProcess[str]) -> None:
+        item = audits[source]
         print(result.stdout, end="", flush=True)
         if result.stderr:
             print(result.stderr, file=sys.stderr, end="", flush=True)
         check(result.stdout, item.theorem)
         (logs / item.log).write_text(result.stdout, encoding="utf-8")
+
+    _run_lean_batch(
+        build, tuple(item.path for item in AUDITS), LEAN_STRICT_FLAGS, validate
+    )
     for relative in (
         "Pollenomics/Data/Pairing.lean",
         "Tests/Data/PairingAudit.lean",
@@ -2199,6 +2325,7 @@ def run_consumers(build: Path) -> None:
             "python",
             "-m",
             "pytest",
+            "--durations=20",
             *CONSUMER_ARGS,
             f"--rootdir={ROOT}",
             "packages/bijux-pollenomics-dev/tests/ci/formal/test_gate_owner.py",

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
+from copy import deepcopy
 import json
 from pathlib import Path
 from typing import cast
@@ -11,6 +12,7 @@ import pytest
 
 from bijux_pollenomics_dev.lra_validation.neotoma_first_observed import (
     _reader_snapshot,
+    _screen_inventory,
     build_neotoma_first_observed,
 )
 from bijux_pollenomics_dev.source_completion.propagation.neotoma_exports import (
@@ -195,10 +197,134 @@ def test_both_real_chronology_profiles_keep_missingness_and_overlap(
     assert cast(JsonObject, default_first["claim"])["younger_bp"] is None
 
 
+def test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner() -> None:
+    manifest, exports, _ = _reader_snapshot(ROOT)
+    export = exports["3009"]
+    samples = cast(list[JsonObject], cast(JsonObject, export["samples"])["records"])
+    observations = cast(
+        list[JsonObject], cast(JsonObject, export["pollen_observations"])["records"]
+    )
+    variables = cast(
+        list[JsonObject], cast(JsonObject, export["source_variables"])["records"]
+    )
+    claims = cast(
+        list[JsonObject], cast(JsonObject, export["chronology_claims"])["records"]
+    )
+    variable = next(
+        row for row in variables if row["variable_id"] == "neotoma:variable:29"
+    )
+    by_sample: dict[str, list[JsonObject]] = defaultdict(list)
+    for claim in claims:
+        by_sample[cast(str, claim["subject_id"])].append(claim)
+
+    def screen(rows: list[JsonObject]) -> JsonObject:
+        return _screen_inventory(
+            "3009",
+            variable,
+            samples,
+            rows,
+            by_sample,
+            "named_calibrated_alternative",
+            cast(str, manifest["source_snapshot_id"]),
+        )
+
+    baseline = screen(observations)
+    assert baseline["reported_observation_count"] == 28
+    assert baseline["governed_sample_inputs_count"] == 28
+    assert baseline["complete_sample_observation_coverage"] is True
+    duplicated_samples = [*samples, deepcopy(samples[0])]
+    duplicate_roster = _screen_inventory(
+        "3009",
+        variable,
+        duplicated_samples,
+        observations,
+        by_sample,
+        "named_calibrated_alternative",
+        cast(str, manifest["source_snapshot_id"]),
+    )
+    assert duplicate_roster["sample_universe_count"] == 29
+    assert duplicate_roster["reported_observation_count"] == 28
+    assert duplicate_roster["governed_sample_inputs_count"] == 27
+    assert duplicate_roster["complete_sample_observation_coverage"] is False
+    assert "duplicate_source_sample_identity" in cast(
+        list[str], duplicate_roster["blocker_codes"]
+    )
+    for damage in (
+        "percent",
+        "fractional_percent",
+        "fractional_count",
+        "foreign",
+        "deleted",
+        "duplicate_first",
+        "duplicate_last",
+    ):
+        altered = deepcopy(observations)
+        row = next(
+            row for row in altered if row["variable_id"] == variable["variable_id"]
+        )
+        old_id = row["sample_id"]
+        if damage == "foreign":
+            row["sample_id"] = "controlled:foreign-sample"
+        elif damage == "deleted":
+            altered.remove(row)
+        elif damage == "fractional_count":
+            row["source_value"] = 0.5
+        elif damage.startswith("duplicate_"):
+            duplicate = deepcopy(row)
+            duplicate["source_value"] = 9
+            altered.insert(
+                0 if damage == "duplicate_first" else len(altered), duplicate
+            )
+        else:
+            row["source_unit"] = "percent"
+            row["unit_family"] = "percentage"
+            row["source_value"] = 0.5 if damage == "fractional_percent" else 5
+        actual = screen(altered)
+        assert actual["governed_sample_inputs_count"] == 27
+        if damage in {"foreign", "deleted"}:
+            assert actual["complete_sample_observation_coverage"] is False
+            assert actual["reported_observation_count"] == 27
+            assert actual["missing_sample_ids"] == [old_id]
+            assert actual.get("unmatched_observation_sample_ids", []) == (
+                ["controlled:foreign-sample"] if damage == "foreign" else []
+            )
+        elif damage.startswith("duplicate_"):
+            assert "duplicate_feature_sample_observation" in cast(
+                list[str], actual["blocker_codes"]
+            )
+            inventory = cast(list[JsonObject], actual["sample_inventory"])
+            changed = next(item for item in inventory if item["sample_id"] == old_id)
+            assert changed["observation"] is None
+            assert len(cast(list[JsonObject], changed["ambiguous_observations"])) == 2
+        elif damage == "fractional_count":
+            assert "native_positive_value_invalid" in cast(
+                list[str], actual["blocker_codes"]
+            )
+        else:
+            assert "native_measure_not_count" in cast(
+                list[str], actual["blocker_codes"]
+            )
+            inventory = cast(list[JsonObject], actual["sample_inventory"])
+            changed = next(item for item in inventory if item["sample_id"] == old_id)
+            assert (
+                cast(JsonObject, changed["observation"])["source_value"]
+                == row["source_value"]
+            )
+
+
 def test_named_export_custody_preserves_refusals_without_event_promotion(
     report: JsonObject,
 ) -> None:
     validate_retained_readiness(ROOT, report)
+    altered = deepcopy(report)
+    affected = next(
+        row
+        for row in cast(list[JsonObject], altered["attempts"])
+        if row.get("missing_sample_ids")
+    )
+    cast(list[str], affected["missing_sample_ids"]).append("controlled:invented")
+    with pytest.raises(ValueError, match="Native readiness science changed"):
+        validate_retained_readiness(ROOT, altered)
     identity = cast(JsonObject, report["source_identity"])
     assert identity["export_sha256"] == {
         site: current for site, _historical, current in EXPECTED_EXPORTS
