@@ -1946,6 +1946,42 @@ def test_sead_compound_period_observations_are_required_and_routed(
     gate.validate_checker_results(report, required)
 
 
+def test_cohort_review_access_chronology_is_required_and_routed(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_access.test_access",
+        "test_review_calendar_day_must_not_follow_utc_access_start",
+    )
+    selected = (
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/"
+        "observation_access/test_access.py::" + required[1]
+    )
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected.split("::")[0],
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/test_release.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/prediction_product/test_product.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/cohort.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/observation_access/receipt.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
+
+
 def test_worksheet_identity_observations_are_required_and_routed(
     tmp_path: Path,
 ) -> None:

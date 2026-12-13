@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1469](https://github.com/bijux/bijux-pollenomics/pull/1469) — cohort review access chronology
+
+- Refuse outcome access when the declared cohort review date follows its UTC access day for [#1403](https://github.com/bijux/bijux-pollenomics/issues/1403).
+
 ### [#1473](https://github.com/bijux/bijux-pollenomics/pull/1473) — complete animal chronology expressions
 
 - Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).

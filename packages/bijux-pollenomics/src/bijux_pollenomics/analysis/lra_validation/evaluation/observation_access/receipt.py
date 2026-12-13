@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextlib import suppress
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 import json
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ import tempfile
 from typing import cast
 
 from ...contracts import canonical_json, manifest_sha256
+from ..cohort import validate_cohort_admission
 from ..contracts import digest, refuse
 from ..policy import timestamp, validate_evaluation_policy
 from ..prediction_product import SixCellPredictionProduct
@@ -76,6 +77,22 @@ def _revalidate_policy_chronology(
         )
         if revalidated != replace(protocol.policy, first_test_access_at=started):
             refuse("Policy differs when revalidated at the exact access instant")
+
+
+def _validate_cohort_chronology(
+    product: SixCellPredictionProduct, started: datetime
+) -> None:
+    """Refuse a review date later than the UTC access day.
+
+    Same-day ordering is unknown: the source records a date, not a time.
+    """
+    for protocol in product.protocols:
+        admission = validate_cohort_admission(
+            protocol.cohort_admission, scope=protocol.scope
+        )
+        reviewed = date.fromisoformat(cast(str, admission["decision_date"]))
+        if reviewed > started.astimezone(UTC).date():
+            refuse("Cohort review date is later than the UTC outcome-access day")
 
 
 def _validate_prediction_chronology(
@@ -185,6 +202,9 @@ class OutcomeAccessStartReceipt:
         _validate_prediction_chronology(
             self.plan.prediction_product, self.access_started_at_utc
         )
+        _validate_cohort_chronology(
+            self.plan.prediction_product, self.access_started_at_utc
+        )
 
 
 def _receipt_payload(
@@ -277,6 +297,7 @@ def start_outcome_access(
         refuse("Outcome-access producer clock must return UTC")
     _revalidate_policy_chronology(plan.prediction_product, started)
     _validate_prediction_chronology(plan.prediction_product, started)
+    _validate_cohort_chronology(plan.prediction_product, started)
     payload = _receipt_payload(plan, started)
     canonical = canonical_json(payload)
     receipt = OutcomeAccessStartReceipt(
