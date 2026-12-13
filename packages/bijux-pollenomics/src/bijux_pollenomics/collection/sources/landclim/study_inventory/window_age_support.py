@@ -9,7 +9,7 @@ from math import lcm
 import subprocess
 
 from .contracts import LandClimStudyInventoryRefusal
-from .window_evidence import SequenceWindowEvidence, _WINDOWS
+from .window_evidence import _WINDOWS, SequenceWindowEvidence
 
 
 @dataclass(frozen=True)

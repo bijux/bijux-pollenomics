@@ -1,8 +1,8 @@
 """Conditional marked-window screening against retained metadata."""
 
 from dataclasses import replace
-from pathlib import Path
 import os
+from pathlib import Path
 
 import pytest
 
