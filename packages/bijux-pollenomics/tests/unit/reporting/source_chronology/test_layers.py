@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-from copy import deepcopy
 import base64
+from copy import deepcopy
+from dataclasses import replace
 import gzip
 import json
 from pathlib import Path

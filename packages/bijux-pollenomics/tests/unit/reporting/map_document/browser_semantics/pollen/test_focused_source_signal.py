@@ -85,7 +85,7 @@ def feature(
     # This synthetic fixture's independently built node uses synthetic observation
     # names; bind its witness to the corresponding native fixture identities.
     table = tabs["pollen_composition"]
-    native = [dict(zip(table["fields"], row)) for row in table["records"]]
+    native = [dict(zip(table["fields"], row, strict=False)) for row in table["records"]]
     selected = []
     for row in native:
         if (
