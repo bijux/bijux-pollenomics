@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1416](https://github.com/bijux/bijux-pollenomics/pull/1416) — Swedish spatial training scale
+
+- Bind spatial scales and scored prediction rosters to outer-training inputs, and refuse stale or incomplete products.
+- Part of [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388); historical reports and downstream products still require reconciliation.
+
 ### [#1415](https://github.com/bijux/bijux-pollenomics/pull/1415) — Swedish lake comparison identity
 
 - Bind named lake owners and shared-grid counts to captured source bytes before publishing comparisons.
