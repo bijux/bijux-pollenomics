@@ -308,3 +308,57 @@ def test_lineage_cannot_reassign_named_lake_to_another_site(tmp_path: Path) -> N
     destination.write_text(json.dumps(lineage))
     with pytest.raises(ValueError, match="wrong lake owner: BOKE"):
         publish(tmp_path, tmp_path / "output")
+
+
+@pytest.mark.parametrize("source", [PREPARED / "dataset-53995.json", LINEAGE])
+def test_consumed_source_bytes_must_match_pin_even_if_later_reads_are_original(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: Path
+) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    target = tmp_path / source
+    original_read_bytes = Path.read_bytes
+    original = original_read_bytes(target)
+    changed = json.loads(original)
+    if source == LINEAGE:
+        changed["answer"] = "Changed claim"
+    else:
+        changed["bins"]["0"]["counts"]["Alnus"] += 1
+    calls = 0
+
+    def read_bytes(path: Path) -> bytes:
+        nonlocal calls
+        if path == target:
+            calls += 1
+            if calls == 1:
+                return json.dumps(changed).encode()
+        return original_read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    with pytest.raises(ValueError, match="source bytes require new review"):
+        publish(tmp_path, tmp_path / "output")
+    assert calls == 1
+    assert not (tmp_path / "output").exists()
+
+
+def test_source_changed_during_comparison_is_not_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _staged_trajectory_inputs(tmp_path)
+    target = tmp_path / PREPARED / "dataset-53995.json"
+    original_read_bytes = Path.read_bytes
+    calls = 0
+
+    def read_bytes(path: Path) -> bytes:
+        nonlocal calls
+        raw = original_read_bytes(path)
+        if path == target:
+            calls += 1
+            if calls > 1:
+                return raw + b" "
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    with pytest.raises(ValueError, match="source bytes changed during comparison"):
+        publish(tmp_path, tmp_path / "output")
+    assert calls == 2
+    assert not (tmp_path / "output").exists()

@@ -35,13 +35,6 @@ DENOMINATORS = {
 BUS_INVENTORY_POINT = (55.44559, 13.80172)
 
 
-def _identity(path: Path, repository: Path) -> dict[str, str]:
-    return {
-        "path": str(path.relative_to(repository)),
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-    }
-
-
 def _distance_km(lat_a: float, lon_a: float, lat_b: float, lon_b: float) -> float:
     a = (
         math.sin(math.radians(lat_b - lat_a) / 2) ** 2
@@ -270,23 +263,23 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         repository / PREPARED / f"dataset-{number}.json" for number in SITES.values()
     ]
     paths.extend((repository / SEAD, repository / LINEAGE))
+    # One captured buffer supplies parsing, validation and receipt identity.
+    # A later source read cannot prove what the comparison actually consumed.
+    source_bytes = {path: path.read_bytes() for path in paths}
     prepared = {
-        site: json.loads((repository / PREPARED / f"dataset-{number}.json").read_text())
+        site: json.loads(source_bytes[repository / PREPARED / f"dataset-{number}.json"])
         for site, number in SITES.items()
     }
     if any(data["sample_age_bounds_present"] for data in prepared.values()):
         raise ValueError("Sample-age uncertainty contract changed")
-    lineage = json.loads((repository / LINEAGE).read_text())
+    lineage = json.loads(source_bytes[repository / LINEAGE])
     _validate_lake_owners_and_lineage(prepared, lineage)
-    if (
-        hashlib.sha256((repository / LINEAGE).read_bytes()).hexdigest()
-        != LINEAGE_SHA256
-    ):
+    if hashlib.sha256(source_bytes[repository / LINEAGE]).hexdigest() != LINEAGE_SHA256:
         raise ValueError("Modeled cover lineage source bytes require new review")
     for code, path in zip(SITES, paths[: len(SITES)], strict=True):
-        if hashlib.sha256(path.read_bytes()).hexdigest() != PREPARED_SHA256[code]:
+        if hashlib.sha256(source_bytes[path]).hexdigest() != PREPARED_SHA256[code]:
             raise ValueError(f"Prepared lake source bytes require new review: {code}")
-    features = json.loads((repository / SEAD).read_text())["features"]
+    features = json.loads(source_bytes[repository / SEAD])["features"]
     centres = {
         site: (data["latitude"], data["longitude"]) for site, data in prepared.items()
     }
@@ -497,7 +490,13 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         "transitions": transitions,
         "alternate_1000_year_windows": broad_windows,
         "alternate_1000_year_transitions": broad_transitions,
-        "inputs": [_identity(path, repository) for path in paths],
+        "inputs": [
+            {
+                "path": str(path.relative_to(repository)),
+                "sha256": hashlib.sha256(source_bytes[path]).hexdigest(),
+            }
+            for path in paths
+        ],
     }
     for code, path in zip(SITES, paths[: len(SITES)], strict=True):
         if hashlib.sha256(path.read_bytes()).hexdigest() != PREPARED_SHA256[code]:
