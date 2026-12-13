@@ -11,6 +11,7 @@ from scipy.integrate import IntegrationWarning, quad
 
 from bijux_pollenomics_lra.dispersal.kernels import (
     _gpm_point_interval_difference,
+    _gpm_resolved_coefficient,
     gpm_values,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
@@ -87,20 +88,6 @@ def circular_receiver_annulus(
     ):
         raise ValidationError("quadrature_limit must be an integer from 20 to 1000")
 
-    # The existing GPM kernel owns the survival curve; its value at one metre
-    # identifies the exponent coefficient without fitting a second curve.
-    survival_one = float(gpm_values(1.0, fall, diffusion, turbulence, wind))
-    if not 0.0 < survival_one < 1.0:
-        raise ValidationError("GPM survival at one metre is numerically unresolved")
-    coefficient = -math.log(survival_one)
-    exponent = turbulence / 2.0
-
-    def hazard(distance: float) -> float:
-        value = float(coefficient * distance**exponent)
-        if not math.isfinite(value):
-            raise ValidationError("GPM distance transform is numerically unresolved")
-        return value
-
     if receiver == 0.0:
         inner_survival = float(gpm_values(inner, fall, diffusion, turbulence, wind))
         outer_survival = float(gpm_values(outer, fall, diffusion, turbulence, wind))
@@ -122,6 +109,14 @@ def circular_receiver_annulus(
         if not math.isfinite(factor) or not 0.0 < factor <= 1.0:
             raise ValidationError("GPM point annulus is numerically unresolved")
         return AnnulusResponse(factor, 0.0)
+
+    coefficient, exponent = _gpm_resolved_coefficient(fall, diffusion, turbulence, wind)
+
+    def hazard(distance: float) -> float:
+        value = float(coefficient * distance**exponent)
+        if not math.isfinite(value):
+            raise ValidationError("GPM distance transform is numerically unresolved")
+        return value
 
     largest_inner_error = 0.0
 
