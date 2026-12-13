@@ -178,7 +178,7 @@ def test_sample_merger_and_normalizer_share_recovered_evidence_policy():
     }
 
 
-def test_distinct_ambiguity_notes_are_invariant_under_regrouping():
+def test_distinct_ambiguity_notes_survive_permutations_and_regrouping():
     rows = (
         sample(note="zeta source concern"),
         replace(sample(note="alpha source concern"), sample_lineage_locator="row:2"),
@@ -191,5 +191,24 @@ def test_distinct_ambiguity_notes_are_invariant_under_regrouping():
             [_merge_sample_row_group(list(group[:2])), group[2]]
         )
         assert whole.sample_ambiguity_note == direct.sample_ambiguity_note
-        assert regrouped.sample_ambiguity_note == direct.sample_ambiguity_note
+        for source in rows:
+            assert source.sample_ambiguity_note in regrouped.sample_ambiguity_note
+        assert not admitted(regrouped)
+
+
+def test_literal_note_delimiters_are_preserved_as_source_text():
+    literal = "a source literally says 'alpha || zeta'; ownership remains unresolved."
+    rows = (
+        sample(note=literal),
+        replace(sample(note="middle source concern"), sample_lineage_locator="row:2"),
+        replace(sample(note="third source concern"), sample_lineage_locator="row:3"),
+    )
+    for group in permutations(rows):
+        whole = _merge_sample_row_group(list(group))
+        regrouped = _merge_sample_row_group(
+            [_merge_sample_row_group(list(group[:2])), group[2]]
+        )
+        assert literal in whole.sample_ambiguity_note
+        assert literal in regrouped.sample_ambiguity_note
+        assert not admitted(whole)
         assert not admitted(regrouped)

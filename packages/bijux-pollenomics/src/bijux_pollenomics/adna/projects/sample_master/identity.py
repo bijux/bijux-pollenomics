@@ -215,17 +215,8 @@ def _join_distinct(*values: str) -> str:
 
 
 def _merge_identity_notes(*values: str) -> str:
-    """Keep distinct source obligations stable across merge order and grouping."""
-    return " || ".join(
-        sorted(
-            {
-                part.strip()
-                for value in values
-                for part in value.split(" || ")
-                if part.strip()
-            }
-        )
-    )
+    """Keep each nonempty input note intact; regrouping may repeat whole notes."""
+    return " || ".join(sorted({value for value in values if value}))
 
 
 def _first_non_empty(*values: str) -> str:
