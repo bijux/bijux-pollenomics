@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 
 import pytest
 
@@ -136,6 +137,54 @@ def test_review_refuses_repeated_draw_keys(
     with pytest.raises(ValueError, match="Duplicate or unexpected draw key"):
         _review(tmp_path, retained_counting_review)
     assert not (tmp_path / "artifacts/review.json").exists()
+
+
+def test_checked_draw_pairing_at_counting_review(
+    tmp_path: Path, retained_counting_review: tuple[Path, Path]
+) -> None:
+    checker = os.environ.get("BIJUX_LRA_PAIRING_CHECKER")
+    if checker is None:
+        pytest.skip("Compiled pairing checker was not selected")
+    protocol, products = retained_counting_review
+    design = json.loads(protocol.read_bytes())
+    cases = {case["name"]: i for i, case in enumerate(design["cases"])}
+    path = products / "actual-multinomial-draws.jsonl"
+    lines = path.read_text().splitlines()
+
+    def checked(sample: list[str], accepted: bool) -> None:
+        draws = [json.loads(line) for line in sample]
+        keys = [
+            {
+                "numerator": cases[draw["case"]] * design["replicates_per_case"]
+                + draw["replicate"],
+                "denominator": 1,
+            }
+            for draw in draws
+        ]
+        request = {
+            "localKeys": keys,
+            "regionalKeys": keys,
+            "mapping": list(range(len(keys))),
+        }
+        result = subprocess.run(
+            [checker],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (result.returncode, result.stdout) == (
+            (0, b"accepted\n") if accepted else (1, b"rejected\n")
+        )
+
+    checked(lines[:3], True)
+    assert _review(tmp_path, retained_counting_review)["draws_reviewed"] == 3000
+    (tmp_path / "artifacts/review.json").unlink()
+    lines[1] = lines[0]
+    checked(lines[:3], False)
+    path.write_text("\n".join(lines) + "\n")
+    with pytest.raises(ValueError, match="Duplicate or unexpected draw key"):
+        _review(tmp_path, retained_counting_review)
 
 
 def test_review_refuses_orphan_marginal_key(
