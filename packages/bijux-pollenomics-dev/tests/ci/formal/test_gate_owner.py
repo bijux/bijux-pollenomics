@@ -942,3 +942,18 @@ def test_workflow_routes_joint_cover_source() -> None:
         "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+
+
+def test_workflow_routes_sead_from_support_inputs() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/temporal_support.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/review/interval_sets.py",
+        "data/sead/normalized/nordic_temporal_evidence.geojson",
+        "data/sead/normalized/nordic_environmental_sites.geojson",
+        "docs/report/source-relations/sead/interval-sets/report.json",
+        "docs/report/source-relations/sead/interval-sets/sites.csv",
+        "docs/report/source-relations/sead/chronology-claim-review/claims.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)

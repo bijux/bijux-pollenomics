@@ -91,6 +91,31 @@ AUDITS = (
         "joint-cover-optimal-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadFromConversionAudit.lean",
+        "Pollenomics.SeadFromSupport.ad_from_iff_bp_at_most",
+        "sead-from-conversion-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadFromIntersectionAudit.lean",
+        "Pollenomics.SeadFromSupport.phase_intersection",
+        "sead-from-intersection-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadFromEmptyAudit.lean",
+        "Pollenomics.SeadFromSupport.phase_empty_iff",
+        "sead-from-empty-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadFromSingletonAudit.lean",
+        "Pollenomics.SeadFromSupport.phase_singleton_iff",
+        "sead-from-singleton-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadFromCheckerAudit.lean",
+        "Pollenomics.SeadFromSupport.valid_sound",
+        "sead-from-checker-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/SwedishVegetationAudit.lean",
         "Pollenomics.SwedishVegetation.sound",
         "swedish-vegetation-axioms.txt",
@@ -530,6 +555,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
@@ -654,6 +681,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.test_nordic_joint_cover",
                 "test_retained_nordic_joint_maxima",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-from-support-checker",
+        "Pollenomics.Commands.Time.SeadFromSupport",
+        "BIJUX_LRA_SEAD_FROM_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
+                "test_checked_from_phase_consumer",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
+                "test_retained_source_coalescence_splits_attribution_and_from",
             ),
         ),
     ),

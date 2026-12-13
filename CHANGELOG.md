@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1441](https://github.com/bijux/bijux-pollenomics/pull/1441) — SEAD temporal support
+
+- Reconcile retained site-year support and check conditional one-sided phase intersections.
+- Part of [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); general proofs and provider interpretation remain open.
+
 ### [#1440](https://github.com/bijux/bijux-pollenomics/pull/1440) — jointly attainable Nordic cover maxima
 
 - Certify common-weight modeled cover bounds and pure-cell minima; close [#1424](https://github.com/bijux/bijux-pollenomics/issues/1424).

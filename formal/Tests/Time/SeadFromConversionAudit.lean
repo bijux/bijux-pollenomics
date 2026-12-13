@@ -1,0 +1,2 @@
+import Pollenomics.Time.SeadFromSupport
+#print axioms Pollenomics.SeadFromSupport.ad_from_iff_bp_at_most
