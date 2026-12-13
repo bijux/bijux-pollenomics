@@ -708,3 +708,11 @@ The checked certificate supplies both a feasible schedule and a pair refuting
 the next integer gap. Its theorem establishes maximality for those represented
 bands, conditional on their ordering and input identity. It does not validate
 source chronology, independence of bands, accumulation dynamics, or an event.
+
+`depth-affine-checker` verifies a supplied nonnegative rational slope and an
+intercept against each represented band. It checks each source depth and slope
+product by integer cross multiplication at a shared positive scale. The audited
+fixed-slope theorem proves that an intercept exists exactly when all adjusted
+lower-to-upper cross-bounds hold. The checker does not prove that a slope lies
+outside a globally optimal interval, or that a constant accumulation rate is
+physically or historically correct.

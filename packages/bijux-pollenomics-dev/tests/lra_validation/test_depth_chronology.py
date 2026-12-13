@@ -7,11 +7,13 @@ import itertools
 import json
 import os
 from pathlib import Path
+import subprocess
 
 import pytest
 
 from bijux_pollenomics_dev.lra_validation.depth_chronology import (
     Band,
+    check_affine_witness,
     check_gap_certificate,
     gap_certificate,
     order_certificate,
@@ -235,3 +237,54 @@ def test_compiled_depth_gap_certificate_checks_real_consumer(source: bytes) -> N
         assert not check_gap_certificate(
             bands, replace(result, next_gap_violation=(0, 1)), checker
         )
+
+
+def test_compiled_affine_endpoint_witnesses_use_exact_source_depths(
+    source: bytes,
+) -> None:
+    selected = os.environ.get("BIJUX_LRA_DEPTH_AFFINE_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled depth-affine checker was not selected")
+    checker = Path(selected)
+    rows, _ = retained_alternative(source, REPORT_SHA, "neotoma:site:3009")
+    result = slope_certificate(rows)
+    for slope, intercept in (
+        (result.lower, result.lower_intercept),
+        (result.upper, result.upper_intercept),
+    ):
+        assert intercept is not None
+        assert check_affine_witness(rows, slope, intercept, checker)
+        assert not check_affine_witness(rows, slope, intercept + 1, checker)
+    first, _ = retained_alternative(source, REPORT_SHA, "neotoma:site:12")
+    impossible = slope_certificate(first)
+    candidate = max(Fraction(row.lower) - impossible.lower * row.depth for row in first)
+    assert not check_affine_witness(first, impossible.lower, candidate, checker)
+    request = {
+        "bands": [
+            {"lower": 0, "upper": 0, "depthNum": 0, "depthDen": 1},
+            {"lower": 1, "upper": 1, "depthNum": 1, "depthDen": 1},
+        ],
+        "offsets": [0, 1],
+        "scale": 1,
+        "slopeNum": 1,
+        "slopeDen": 1,
+        "intercept": 0,
+    }
+
+    def check(payload: dict) -> bool:
+        output = subprocess.run(
+            [str(checker)],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        assert (output.returncode, output.stdout) in {
+            (0, b"accepted\n"),
+            (1, b"rejected\n"),
+        }
+        return output.returncode == 0
+
+    assert check(request)
+    request["offsets"] = [0, 0]
+    assert not check(request)

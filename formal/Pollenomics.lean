@@ -41,3 +41,4 @@ import Pollenomics.Time.SampledOrder
 import Pollenomics.Data.Disposition
 
 import Pollenomics.Time.DepthGap
+import Pollenomics.Time.DepthAffine

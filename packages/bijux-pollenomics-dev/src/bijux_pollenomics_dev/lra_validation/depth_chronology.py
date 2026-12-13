@@ -8,6 +8,7 @@ from fractions import Fraction
 import hashlib
 from itertools import combinations
 import json
+import math
 from pathlib import Path
 import subprocess
 
@@ -165,6 +166,45 @@ def slope_certificate(bands: tuple[Band, ...]) -> SlopeCertificate:
     return SlopeCertificate(
         lower, upper, lower_pair, upper_pair, intercept(lower), intercept(upper)
     )
+
+
+def check_affine_witness(
+    bands: tuple[Band, ...], slope: Fraction, intercept: Fraction, checker: Path
+) -> bool:
+    """Check exact rational source depths, a slope and an intercept in Lean."""
+    rows = _ordered(bands)
+    if not isinstance(slope, Fraction) or not isinstance(intercept, Fraction):
+        raise ValueError("exact rational slope and intercept are required")
+    offsets = [slope * row.depth for row in rows]
+    scale = math.lcm(intercept.denominator, *(value.denominator for value in offsets))
+    request = {
+        "bands": [
+            {
+                "lower": row.lower,
+                "upper": row.upper,
+                "depthNum": row.depth.numerator,
+                "depthDen": row.depth.denominator,
+            }
+            for row in rows
+        ],
+        "offsets": [int(value * scale) for value in offsets],
+        "scale": scale,
+        "slopeNum": slope.numerator,
+        "slopeDen": slope.denominator,
+        "intercept": int(intercept * scale),
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-affine checker failed")
 
 
 def order_certificate(bands: tuple[Band, ...]) -> OrderCertificate:
