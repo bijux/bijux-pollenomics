@@ -91,10 +91,46 @@ def test_compiled_common_weight_checker() -> None:
         "bound": 4,
         "pure": 8,
     }
+    valid = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request, sort_keys=True, separators=(",", ":")).encode(),
+        capture_output=True,
+        check=False,
+    )
+    assert (valid.returncode, valid.stdout) == (0, b"accepted\n")
+    # A separate second-metric allocation must not be silently ignored.
+    split_weights = dict(
+        request,
+        cells=[
+            {**entries[0], "secondWeight": 0},
+            {**entries[1], "secondWeight": 2},
+        ],
+    )
+    top_level_extra = dict(request, secondWeights=[0, 2])
+    missing_weight = dict(
+        request,
+        cells=[{k: v for k, v in entries[0].items() if k != "weight"}, entries[1]],
+    )
+    for malformed in (split_weights, top_level_extra, missing_weight):
+        rejected = subprocess.run(
+            [str(checker)],
+            input=json.dumps(malformed, sort_keys=True, separators=(",", ":")).encode(),
+            capture_output=True,
+            check=False,
+        )
+        assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
+    duplicate_weight = (
+        b'{"bound":4,"cells":[{"first":0,"second":8,"weight":0,"weight":1},'
+        b'{"first":8,"second":0,"weight":1}],"lambda":1,"pure":8,"scale":2}'
+    )
+    duplicate = subprocess.run(
+        [str(checker)], input=duplicate_weight, capture_output=True, check=False
+    )
+    assert (duplicate.returncode, duplicate.stdout) == (1, b"rejected\n")
     wrong_pure = dict(request, pure=7)
     process = subprocess.run(
         [str(checker)],
-        input=json.dumps(wrong_pure).encode(),
+        input=json.dumps(wrong_pure, sort_keys=True, separators=(",", ":")).encode(),
         capture_output=True,
         check=False,
     )
@@ -102,7 +138,7 @@ def test_compiled_common_weight_checker() -> None:
     entries[0]["second"] = 7
     process = subprocess.run(
         [str(checker)],
-        input=json.dumps(request).encode(),
+        input=json.dumps(request, sort_keys=True, separators=(",", ":")).encode(),
         capture_output=True,
         check=False,
     )

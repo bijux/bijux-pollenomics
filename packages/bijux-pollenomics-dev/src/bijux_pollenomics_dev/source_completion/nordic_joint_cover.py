@@ -172,7 +172,7 @@ def check_certificate(
     }
     process = subprocess.run(
         [str(checker)],
-        input=json.dumps(request).encode(),
+        input=json.dumps(request, sort_keys=True, separators=(",", ":")).encode(),
         capture_output=True,
         timeout=30,
         check=False,

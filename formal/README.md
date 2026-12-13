@@ -800,4 +800,7 @@ not an area-weighted country mean or independent vegetation observation.
 `joint-cover-checker` also verifies that the declared pure-cell shortfall is
 attained by a represented cell and no represented cell has a lower shortfall.
 This finite exact-integer certificate depends on the host supplying the source
-roster and exact common scaling; it does not establish source validity.
+roster and exact common scaling; it does not establish source validity. The
+internal checker accepts only canonical compact JSON with exactly one weight per
+cell; unexpected fields and duplicate object keys are refused. Its paired
+Python consumer supplies that encoding.
