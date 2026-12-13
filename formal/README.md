@@ -1,5 +1,19 @@
 # Formal proof workspace
 
+The HYDE scenario-support checker proves a lower bound on cells that cannot
+satisfy lower ≤ base ≤ upper from the three zero counts, and constructs nested
+0/1 supports that attain the bound for arbitrary feasible counts. A source
+consumer reads the pinned ISO mask and scenario grids, converts each exact
+decimal triple to nonnegative integers with a shared scale, and submits the
+resulting cells and observed counts to the checker. Python performs source
+identity, grid alignment and decimal encoding; Lean does not authenticate
+those inputs. The sharpness witness does not claim that the retained values
+attain the bound. A zero bound is inconclusive even if observed values reveal
+violations. These results do not establish a provider error, field truth or
+probability interval. The executable reads unbounded JSON before enforcing
+its 12,000-cell cap and is intended for trusted local fixtures, not an
+untrusted-input service.
+
 The native-calendar-order checker verifies a represented, closed pair of CE,
 BCE or calibrated-BP endpoints under a positive common scale. Its arithmetic
 lemmas record that CE-to-BP reverses ordering and BCE-to-BP preserves it. A

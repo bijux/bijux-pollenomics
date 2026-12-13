@@ -121,6 +121,21 @@ AUDITS = (
         "krageholm-panel-axioms.txt",
     ),
     Audit(
+        "Tests/Data/HydeScenarioBoundAudit.lean",
+        "Pollenomics.HydeScenarioSupport.numeric_bound",
+        "hyde-scenario-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/HydeScenarioSharpAudit.lean",
+        "Pollenomics.HydeScenarioSupport.sharp",
+        "hyde-scenario-sharp-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/HydeScenarioCheckAudit.lean",
+        "Pollenomics.HydeScenarioSupport.check_sound",
+        "hyde-scenario-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -497,6 +512,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
@@ -602,6 +618,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
                 "test_checked_retained_proxy_join_and_quality_counts",
+            ),
+        ),
+    ),
+    Checker(
+        "hyde-scenario-support-checker",
+        "Pollenomics.Commands.Data.HydeScenarioSupport",
+        "BIJUX_LRA_HYDE_SCENARIO_SUPPORT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.land_use.test_hyde_scenario_support",
+                "test_compiled_checker_validates_aligned_points",
             ),
         ),
     ),
