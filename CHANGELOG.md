@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1523](https://github.com/bijux/bijux-pollenomics/pull/1523) — release version ownership
+
+- Bind Git fallback versions to the requested committed project and apply PEP 440 publication policy for [#1498](https://github.com/bijux/bijux-pollenomics/issues/1498).
+
 ### [#1522](https://github.com/bijux/bijux-pollenomics/pull/1522) — publication geography containment
 
 - Keep regional publication scopes within their declared parents for [#1493](https://github.com/bijux/bijux-pollenomics/issues/1493).
