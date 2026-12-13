@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1409](https://github.com/bijux/bijux-pollenomics/pull/1409) — synthetic point-age source validation
+
+- Validate every synthetic sample before deriving request metadata, regardless of row order.
+- Close [#1264](https://github.com/bijux/bijux-pollenomics/issues/1264); controlled examples do not establish historical exposure or source authenticity.
+
 ### [#1408](https://github.com/bijux/bijux-pollenomics/pull/1408) — native observation row ownership
 
 - Refuse duplicate native sample and row keys within source members, including unavailable observations; check declared-key uniqueness with the pairing checker.
