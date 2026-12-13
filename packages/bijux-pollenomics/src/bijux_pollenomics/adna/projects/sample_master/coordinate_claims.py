@@ -54,8 +54,8 @@ def reconcile_coordinate_claims(
         return (
             "",
             "",
-            " ".join(previous)
-            + " Additional source claims: "
+            _WITHHELD
+            + " prior source claims remain withheld; additional source claims: "
             + repr(sorted(set(claims))),
         )
     if not claims:

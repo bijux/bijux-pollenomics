@@ -103,6 +103,11 @@ def test_withheld_claims_cannot_be_promoted_by_regrouping(
     assert (regrouped.latitude_text, regrouped.longitude_text) == ("", "")
     for value in ("row 1", "row 2", "row 3"):
         assert value in regrouped.sample_ambiguity_note
+    for _ in range(8):
+        regrouped = _public_merge(monkeypatch, tmp_path, [regrouped, third])
+    assert len(regrouped.sample_ambiguity_note) < 3000
+    for value in ("row 1", "row 2", "row 3"):
+        assert value in regrouped.sample_ambiguity_note
 
 
 def test_literal_withholding_marker_is_preserved_and_refuses(
