@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1472](https://github.com/bijux/bijux-pollenomics/pull/1472) — Neotoma temporal review accounting
+
+- Reconcile site populations and distinguish unavailable counts from zero for [#1217](https://github.com/bijux/bijux-pollenomics/issues/1217).
+
 ### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
 
 - Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
