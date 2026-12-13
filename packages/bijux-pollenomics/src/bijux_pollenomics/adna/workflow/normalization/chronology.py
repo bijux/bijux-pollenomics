@@ -110,6 +110,20 @@ def normalize_chronology_text(
             dating_basis=basis,
             refusal_reason_code="source_chronology_numeric_form_unsupported",
         )
+    # Unsupported separators and spaced groups must be refused before either
+    # the BP or calendar range parser can match a later numeric fragment.
+    if re.search(
+        r"\d\s*[/:^×–—]\s*[+-]?\d|(?<!\d)\d{1,3}(?:\s+\d{3})+(?!\d)|−\s*\d",
+        text,
+    ):
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code="source_chronology_numeric_form_unsupported",
+        )
     if _CENSORED_CHRONOLOGY_RE.search(text):
         return AdnaChronology(
             original_text=text,

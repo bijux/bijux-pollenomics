@@ -154,6 +154,15 @@ def test_unparsed_uncertainty_is_not_misread_as_a_point(source_text: str) -> Non
         "1/2 ± 2 BP",
         "- 123 ± 2 BP",
         "−123 ± 2 BP",
+        "1/2-100 BCE",
+        "1/2-100 CE",
+        "1 000-2000 BCE",
+        "10^3 BP",
+        "1:2 BP",
+        "10×3 BP",
+        "100–200 BP",
+        "100–200 BCE",
+        "6000-5700/5600 BCE",
     ],
 )
 def test_unsupported_numeric_forms_never_become_partial_dates(source_text: str) -> None:

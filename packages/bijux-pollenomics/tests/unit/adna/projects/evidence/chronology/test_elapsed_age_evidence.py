@@ -116,6 +116,7 @@ def test_missing_and_named_period_do_not_inherit_project_method() -> None:
     [
         ("1234567890 BP", "source_chronology_numeric_width_unsupported"),
         ("1.5 BP", "source_chronology_numeric_form_unsupported"),
+        ("6000-5700/5600 BCE", "source_chronology_numeric_form_unsupported"),
         ("100 ± -2 BP", "source_chronology_uncertainty_unparsed"),
     ],
 )
