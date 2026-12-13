@@ -2494,6 +2494,8 @@ def test_sead_reconciliation_is_required_and_source_routed(tmp_path: Path) -> No
         "data/sead/normalized/chronology_claims.json",
         "data/sead/normalized/nordic_environmental_sites.geojson",
         "data/sead/normalized/source_lineage.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/repository.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/sead.py",
         *(
             source + "tbl_" + name + ".json"
             for name in (
