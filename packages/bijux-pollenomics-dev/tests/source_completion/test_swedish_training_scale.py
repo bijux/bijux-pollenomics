@@ -6,6 +6,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
+from typing import Any
 
 import pytest
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[4]
 FAMILY = ROOT / "docs/report/pollen-reconstruction/swedish-direct-pollen"
 
 
-def _inputs():
+def _inputs() -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     config = json.loads((FAMILY / "config.json").read_text())
     training = {
         key: json.loads((FAMILY / "prepared" / f"dataset-{key}.json").read_text())
