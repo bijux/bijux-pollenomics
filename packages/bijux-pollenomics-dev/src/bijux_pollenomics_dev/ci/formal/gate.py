@@ -638,6 +638,7 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_support.py::test_separation_encloses_represented_residual_in_both_orders",
@@ -1385,6 +1386,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
         "test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",
+        "test_compound_period_claims_remain_single_and_unresolved_in_consumers",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",
+        "test_retained_compound_period_records_remain_indivisible",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_distance_precision",
