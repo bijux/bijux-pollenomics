@@ -24,8 +24,6 @@ class CandidateSiteScore:
 
     locality: str
     locality_token: str
-    locality_namespace: str
-    locality_group_key: tuple[str, ...]
     profile_name: str
     ranking_status: str
     total_score: float
@@ -46,6 +44,8 @@ class CandidateSiteScore:
     recommendation_blockers: tuple[str, ...]
     warning_flags: tuple[str, ...]
     rationale: tuple[str, ...]
+    locality_namespace: str = ""
+    locality_group_key: tuple[str, ...] = ()
 
 
 def score_candidate_site(

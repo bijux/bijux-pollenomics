@@ -41,14 +41,14 @@ class CandidateSensitivityRow:
 
     locality: str
     locality_token: str
-    locality_namespace: str
-    locality_group_key: tuple[str, ...]
     baseline_profile: str
     baseline_rank: int
     profile_ranks: dict[str, int]
     profile_statuses: dict[str, str]
     max_rank_shift: int
     recommendation_ready_profiles: tuple[str, ...]
+    locality_namespace: str = ""
+    locality_group_key: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         return {

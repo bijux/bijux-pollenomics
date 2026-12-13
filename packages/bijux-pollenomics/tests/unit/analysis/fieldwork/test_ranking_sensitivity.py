@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 import csv
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 
@@ -13,10 +13,14 @@ import pytest
 from bijux_pollenomics.adna import AdnaLocalitySummary
 import bijux_pollenomics.analysis.fieldwork.ranking as ranking_module
 from bijux_pollenomics.analysis.fieldwork.ranking import (
+    CandidateSensitivityRow,
     build_ranking_sensitivity_report,
     rank_localities,
 )
-from bijux_pollenomics.analysis.propagation.candidates import CandidateSiteContext
+from bijux_pollenomics.analysis.propagation.candidates import (
+    CandidateSiteContext,
+    CandidateSiteScore,
+)
 from bijux_pollenomics.analysis.review.fieldwork.candidate_site_packets import (
     build_candidate_sites_json_payload,
     write_candidate_sites_csv,
@@ -198,6 +202,22 @@ def test_namespaced_tokens_stay_distinct_in_every_profile() -> None:
     assert set(by_namespace) == {"shared_locality", "other"}
     for profile in report.compared_profiles:
         assert {row.profile_ranks[profile] for row in report.rows} == {1, 2}
+
+
+def test_existing_candidate_constructors_accept_omitted_identity_extensions() -> None:
+    locality = _locality("Lake", 59.0, 18.0)
+    score = rank_localities((locality,), ())[0]
+    row = build_ranking_sensitivity_report((locality,), ()).rows[0]
+    for instance, constructor in (
+        (score, CandidateSiteScore),
+        (row, CandidateSensitivityRow),
+    ):
+        values = asdict(instance)
+        values.pop("locality_namespace")
+        values.pop("locality_group_key")
+        reconstructed = constructor(**values)
+        assert reconstructed.locality_namespace == ""
+        assert reconstructed.locality_group_key == ()
 
 
 def test_shared_anchor_refuses_incompatible_coordinates() -> None:
