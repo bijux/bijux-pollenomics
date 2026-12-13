@@ -264,6 +264,8 @@ def test_tokenless_fallback_anchors_remain_distinct_in_sensitivity(
         assert {row.profile_ranks[profile] for row in report.rows} == {1, 2}
     expected = {row.locality_group_key for row in report.rows}
     assert len(expected) == 2
+    assert all(key[:2] == ("fallback", "shared_locality") for key in expected)
+    assert all(len(key) == 3 and len(key[2]) == 64 for key in expected)
     sensitivity_rows = report.as_dict()["rows"]
     assert isinstance(sensitivity_rows, list)
     assert {tuple(row["locality_group_key"]) for row in sensitivity_rows} == expected
