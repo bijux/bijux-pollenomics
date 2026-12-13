@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -13,6 +13,9 @@ from bijux_pollenomics.analysis.lra_validation.contracts import (
     ValidationRefusal,
     canonical_json,
     manifest_sha256,
+)
+from bijux_pollenomics.analysis.lra_validation.evaluation import (
+    contracts as evaluation_contracts,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.cohort import (
     FrozenEvaluationScope,
@@ -294,7 +297,32 @@ def test_review_calendar_day_must_not_follow_utc_access_start(
 ) -> None:
     """Use real, freshly hashed cohort, release, product and access factories."""
     build_frozen = release_fixtures._frozen
-    today = datetime.now(UTC).date()
+    # Capture the access clock only after a real product has been generated.
+    # Subsequent synthetic products share a fixed earlier freeze instant.
+    initial_dir = tmp_path / "initial"
+    initial_dir.mkdir()
+    _plan(initial_dir, monkeypatch)
+    started = datetime.now(UTC)
+    frozen_at = started - timedelta(microseconds=1)
+
+    class PredictionClock(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> PredictionClock:
+            assert tz is UTC
+            return cls(
+                frozen_at.year,
+                frozen_at.month,
+                frozen_at.day,
+                frozen_at.hour,
+                frozen_at.minute,
+                frozen_at.second,
+                frozen_at.microsecond,
+                tzinfo=UTC,
+            )
+
+    monkeypatch.setattr(evaluation_contracts, "datetime", PredictionClock)
+    monkeypatch.setattr(receipt_module, "_utc_now", lambda: started)
+    today = started.date()
     for review_day, accepted in (
         ((today - timedelta(days=1)).isoformat(), True),
         (today.isoformat(), True),
@@ -316,7 +344,7 @@ def test_review_calendar_day_must_not_follow_utc_access_start(
             assert not destination.exists()
             # A historical v1 receipt with this contradiction must not reopen
             # to authorize an outcome read, even if its bytes are self-consistent.
-            payload = receipt_module._receipt_payload(plan, datetime.now(UTC))
+            payload = receipt_module._receipt_payload(plan, started)
             destination.write_text(canonical_json(payload) + "\n")
             with pytest.raises(ValidationRefusal, match="review date.*later"):
                 reopen_outcome_access_start_receipt(
