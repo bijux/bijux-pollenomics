@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1520](https://github.com/bijux/bijux-pollenomics/pull/1520) — native point-source validation performance
+
+- Parse native point sources once and make audited shard comparisons opt-in while advancing [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485).
+
 ### [#1519](https://github.com/bijux/bijux-pollenomics/pull/1519) — animal sample identity admission
 
 - Preserve unresolved sample identity and source ambiguity notes when combining repeated evidence for [#1488](https://github.com/bijux/bijux-pollenomics/issues/1488).

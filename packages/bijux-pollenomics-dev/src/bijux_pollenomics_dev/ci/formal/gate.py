@@ -648,6 +648,9 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py",
     "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_membership_uses_canonical_decimal_bin_boundary",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_reader_refuses_dataset_id_hidden_by_float_rounding",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_reader_refuses_identity_collisions_and_extreme_exponents",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
@@ -1507,6 +1510,18 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
         "test_native_point_membership_uses_canonical_decimal_bin_boundary",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_reader_refuses_dataset_id_hidden_by_float_rounding",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_reader_refuses_identity_collisions_and_extreme_exponents",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",

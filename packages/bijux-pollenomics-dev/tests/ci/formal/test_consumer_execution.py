@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+import yaml
 
 from bijux_pollenomics_dev.ci.formal import consumer_execution as subject
 from bijux_pollenomics_dev.ci.formal import gate
@@ -18,6 +19,22 @@ from bijux_pollenomics_dev.ci.formal.consumer_shards import parse_plan
 
 HEAD = "a" * 40
 RECEIPT = "b" * 64
+
+
+def test_audited_comparison_is_explicitly_dispatched() -> None:
+    workflow = gate.ROOT / ".github/workflows/formal-consumer-shard-qualification.yml"
+    config = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
+    options = config["on"]["workflow_dispatch"]["inputs"]["audited_comparison"]
+    assert options["type"] == "boolean" and options["default"] == "false"
+    comparison = config["jobs"]["audited-comparison"]
+    qualification_if = config["jobs"]["consumer-shard-qualification"]["if"]
+    admission = qualification_if.removeprefix("${{").removesuffix("}}").strip()
+    assert comparison["if"] == (
+        "${{ ("
+        + admission
+        + ") && (github.event_name == 'workflow_dispatch' && inputs.audited_comparison) }}"
+    )
+    assert comparison["needs"] == "consumer-shard-qualification"
 
 
 def test_original_consumer_selection_options_are_preserved() -> None:

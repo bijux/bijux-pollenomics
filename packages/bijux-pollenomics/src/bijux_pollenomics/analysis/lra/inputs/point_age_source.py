@@ -19,6 +19,17 @@ _AGE_TYPES = {
 }
 
 
+class _SourceFloat(float):
+    """Retain a JSON number's decimal token alongside its binary64 value."""
+
+    exact: Decimal
+
+    def __new__(cls, token: str) -> _SourceFloat:
+        value = super().__new__(cls, token)
+        value.exact = Decimal(token)
+        return value
+
+
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = {}
     for key, value in pairs:
@@ -26,6 +37,10 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise ValueError("duplicate source key")
         result[key] = value
     return result
+
+
+def _exact(value: Any) -> Any:
+    return value.exact if isinstance(value, _SourceFloat) else value
 
 
 def validate_point_source(payload: dict[str, Any], root: Path) -> None:
@@ -72,8 +87,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             tree.validate()
         if hashlib.sha256(raw).hexdigest() != ref["sha256"]:
             raise ValueError("native bytes differ")
-        document = json.loads(raw, object_pairs_hook=_unique)
-        exact_document = json.loads(raw, object_pairs_hook=_unique, parse_float=Decimal)
+        document = json.loads(raw, object_pairs_hook=_unique, parse_float=_SourceFloat)
         matches = [
             row["site"]
             for row in document["rows"]
@@ -84,8 +98,8 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         site = matches[0]
         exact_matches = [
             row["site"]
-            for row in exact_document["rows"]
-            if row["site"]["dataset"]["datasetid"] == source["dataset_id"]
+            for row in document["rows"]
+            if _exact(row["site"]["dataset"]["datasetid"]) == source["dataset_id"]
         ]
         if len(exact_matches) != 1:
             raise ValueError("exact dataset identity is not unique")
@@ -133,7 +147,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             ):
                 raise ValueError("native sample identities are invalid or duplicated")
             seen.add(native_id)
-            if exact_owner["sampleid"] != native_id:
+            if _exact(exact_owner["sampleid"]) != native_id:
                 raise ValueError("exact sample identity differs")
             ages = [
                 age
@@ -152,9 +166,11 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             exact_ages = [
                 age
                 for age in exact_owner["ages"]
-                if age["chronologyid"] == source["chronology_id"]
+                if _exact(age["chronologyid"]) == source["chronology_id"]
             ]
-            exact_point = exact_ages[0]["age"]
+            if len(exact_ages) != 1:
+                raise ValueError("exact chronology identity differs")
+            exact_point = _exact(exact_ages[0]["age"])
             if (
                 isinstance(exact_point, bool)
                 or not isinstance(exact_point, (int, Decimal))
