@@ -215,7 +215,9 @@ def verify_counting_coverage(
                 "Zero pooled count flag differs",
             )
             _require(
-                _flag(row["zero_standard_error"], "zero standard error") == (se == 0.0),
+                _flag(row["zero_standard_error"], "zero standard error")
+                == (se == 0.0)
+                == (variance == 0.0),
                 "Zero standard error flag differs",
             )
             comparison_count += 2
