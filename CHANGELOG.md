@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1429](https://github.com/bijux/bijux-pollenomics/pull/1429) — counting coverage custody
+
+- Verify draw and marginal rosters, interval outcomes, and zero predicates against the retained counting experiment.
+- Close [#1395](https://github.com/bijux/bijux-pollenomics/issues/1395); the finite pairing check does not certify empirical coverage or floating-point error.
+
 ### [#1428](https://github.com/bijux/bijux-pollenomics/pull/1428) — modeled atlas capture accounting
 
 - Carry separate no-pollen and zero-mass counts through modeled playback, capture receipts, and publication validation.
