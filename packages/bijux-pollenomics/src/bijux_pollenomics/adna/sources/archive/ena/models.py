@@ -41,19 +41,32 @@ class AdnaEnaQuery:
             return True
         return sample_accession in sample_filter
 
-    def record_allowed(self, *accessions: str | None) -> bool:
-        """Return whether one response row belongs to the requested selectors."""
-        row_accessions = {value for value in accessions if value is not None}
+    def record_allowed(
+        self,
+        study_accession: str | None = None,
+        sample_accession: str | None = None,
+        *other_accessions: str | None,
+    ) -> bool:
+        """Match project/study and sample fields; extras can match any field.
+
+        Remaining accessions are native experiment, run or analysis identifiers.
+        Exact matches do not infer aliases between provider accession namespaces.
+        """
+        row_accessions = {
+            value
+            for value in (study_accession, sample_accession, *other_accessions)
+            if value is not None
+        }
         extra_filter = set(_normalize_values(self.extra_accessions))
         if extra_filter & row_accessions:
             return True
 
         project_filter = set(_normalize_values(self.projects))
-        if project_filter and not project_filter.intersection(row_accessions):
+        if project_filter and study_accession not in project_filter:
             return False
 
         sample_filter = set(_normalize_values(self.samples))
-        if sample_filter and not sample_filter.intersection(row_accessions):
+        if sample_filter and sample_accession not in sample_filter:
             return False
         return bool(project_filter or sample_filter)
 

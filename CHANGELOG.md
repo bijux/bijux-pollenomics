@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1452](https://github.com/bijux/bijux-pollenomics/pull/1452) — ENA native selector ownership
+
+- Match project and sample selectors to their native fields while preserving explicit extra-accession selection for [#1436](https://github.com/bijux/bijux-pollenomics/issues/1436).
+
 ### [#1451](https://github.com/bijux/bijux-pollenomics/pull/1451) — AADR JSON member identity
 
 - Reject ambiguous duplicate JSON members in acquisition metadata and release evidence for [#1437](https://github.com/bijux/bijux-pollenomics/issues/1437).
