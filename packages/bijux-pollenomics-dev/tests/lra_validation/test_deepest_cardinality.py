@@ -16,15 +16,14 @@ from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
 )
 
 
-def checker_path() -> str:
-    selected = os.environ.get("BIJUX_LRA_DEEPEST_CARDINALITY_CHECKER")
+def checker_path(selected: str | None) -> str:
     if selected is None:
         pytest.skip("Compiled deepest-cardinality checker was not selected")
     return selected
 
 
 def test_counted_bounds_match_all_small_completions() -> None:
-    checker = checker_path()
+    checker = checker_path(os.environ.get("BIJUX_LRA_DEEPEST_CARDINALITY_CHECKER"))
     samples = (
         (None, None, True, None),
         (False, None, None, None),
@@ -64,7 +63,7 @@ def test_counted_bounds_match_all_small_completions() -> None:
 
 
 def test_counted_checker_rejects_forged_or_impossible_inputs() -> None:
-    checker = checker_path()
+    checker = checker_path(os.environ.get("BIJUX_LRA_DEEPEST_CARDINALITY_CHECKER"))
     request = {"values": [0, 0, 2], "minimum": 0, "maximum": 0, "expected": [2]}
 
     def execute(payload: dict[str, object]) -> tuple[int, bytes]:
@@ -94,7 +93,7 @@ def test_counted_checker_rejects_forged_or_impossible_inputs() -> None:
 
 
 def test_retained_135_cell_series_with_hypothetical_count() -> None:
-    checker = checker_path()
+    checker = checker_path(os.environ.get("BIJUX_LRA_DEEPEST_CARDINALITY_CHECKER"))
     root = next(
         parent
         for parent in Path(__file__).resolve().parents
