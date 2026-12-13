@@ -1269,6 +1269,7 @@ def test_source_coordinate_controls_are_required_and_routed(tmp_path: Path) -> N
     for changed in (
         "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
         "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
+        "packages/bijux-pollenomics/tests/support/workbooks.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/identity.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/tables/horse_nature.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/sites.py",

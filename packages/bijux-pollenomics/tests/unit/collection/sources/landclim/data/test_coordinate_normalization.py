@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 from pathlib import Path
+import runpy
 from typing import Literal
 import unittest
 from unittest.mock import patch
@@ -167,7 +168,10 @@ def test_native_signed_longitude_is_preserved_in_site_projection(
     from bijux_pollenomics.collection.sources.landclim.collection import (
         landclim_i_site_records,
     )
-    from tests.support.workbooks import write_xlsx
+
+    write_xlsx = runpy.run_path(
+        str(Path(__file__).resolve().parents[5] / "support/workbooks.py")
+    )["write_xlsx"]
 
     path = tmp_path / "native-signed-coordinate.xlsx"
     write_xlsx(
