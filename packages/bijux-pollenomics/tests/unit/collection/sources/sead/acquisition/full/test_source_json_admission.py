@@ -24,9 +24,9 @@ def test_initial_source_bytes_refuse_ambiguous_or_nonfinite_json(monkeypatch):
     ):
         calls = []
 
-        def transfer(request, **_kwargs):
-            calls.append(request.full_url)
-            return body
+        def transfer(request, _calls=calls, _body=body, **_kwargs):
+            _calls.append(request.full_url)
+            return _body
 
         monkeypatch.setattr(http, "fetch_url_bytes", transfer)
         with pytest.raises(SeadAcquisitionError) as raised:
@@ -51,10 +51,10 @@ def test_linked_source_bytes_refuse_ambiguous_owner_before_join(monkeypatch):
     ):
         calls = []
 
-        def transfer(request, **_kwargs):
-            calls.append(request.full_url)
+        def transfer(request, _calls=calls, _body=body, **_kwargs):
+            _calls.append(request.full_url)
             assert "/tbl_sample_groups?" in request.full_url
-            return body
+            return _body
 
         monkeypatch.setattr(http, "fetch_url_bytes", transfer)
         rows = [{"site_id": 1}]

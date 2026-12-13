@@ -14,7 +14,6 @@ from bijux_pollenomics.collection.sources.sead.acquisition.client import (
 )
 
 from ..decoding import SeadSourceJsonError, validate_sead_json_value
-
 from .model import SeadTableAcquisition
 from .serialization import build_result, raise_acquisition_error, utc_text
 from .validation import validate_request
