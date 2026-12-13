@@ -48,14 +48,25 @@ def test_generated_output_collision_refuses_before_reveals(
     assert direct.value.reason_code == "ambiguous_reveals_output_columns"
     with pytest.raises(ValidationError, match="output column labels"):
         regional.REVEALSinR(
-            pollen, params, "lake", 100, dwm="gpm neutral", n=2, verbose=False, stochastic=False
+            pollen,
+            params,
+            "lake",
+            100,
+            dwm="gpm neutral",
+            n=2,
+            verbose=False,
+            stochastic=False,
         )
     with pytest.raises(ValidationError, match="output column labels"):
         run_reveals(
             pollen,
             params,
             RevealsConfig(
-                "lake", 100, distance_weighting="gpm neutral", stochastic=False, iterations=2
+                "lake",
+                100,
+                distance_weighting="gpm neutral",
+                stochastic=False,
+                iterations=2,
             ),
         )
 
@@ -68,7 +79,11 @@ def test_valid_coordinate_survives_public_write_without_duplicate_columns(
         pollen,
         params,
         RevealsConfig(
-            "lake", 100, distance_weighting="gpm neutral", stochastic=False, iterations=2
+            "lake",
+            100,
+            distance_weighting="gpm neutral",
+            stochastic=False,
+            iterations=2,
         ),
     )
     assert result.table.columns.is_unique
