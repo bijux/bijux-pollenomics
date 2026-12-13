@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1444](https://github.com/bijux/bijux-pollenomics/pull/1444) — conditional pollen detection counts
+
+- Certify deepest detection outcomes under caller-supplied bounds on positive unknown cells.
+- Part of [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); source-supported count constraints remain open.
+
 ### [#1443](https://github.com/bijux/bijux-pollenomics/pull/1443) — Neotoma signed age extrema
 
 - Certify represented signed and optional age extrema for the retained Neotoma source.
