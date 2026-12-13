@@ -1555,3 +1555,36 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_positional_series_stage_seeds_are_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed"
+    selected = "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py"
+    names = (
+        "test_positional_final_stage_collision_refuses_before_any_child",
+        "test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/series.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/paired.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/configuration.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
