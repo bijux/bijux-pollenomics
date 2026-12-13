@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1445](https://github.com/bijux/bijux-pollenomics/pull/1445) — LandClim window age support
+
+- Screen marked windows against reported modeled-age extrema under an explicit hypothetical convention.
+- Part of [#1345](https://github.com/bijux/bijux-pollenomics/issues/1345); count semantics, source rights and publication qualification remain open.
+
 ### [#1444](https://github.com/bijux/bijux-pollenomics/pull/1444) — conditional pollen detection counts
 
 - Certify deepest detection outcomes under caller-supplied bounds on positive unknown cells.
