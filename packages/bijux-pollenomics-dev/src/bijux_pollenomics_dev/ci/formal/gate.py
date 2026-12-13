@@ -645,6 +645,9 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_open_relative_period.py::test_partial_calendar_bounds_survive_public_source_population",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_partial_relative_period.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_partial_relative_period_retained.py",
     "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
     "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
     "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
@@ -1415,6 +1418,30 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
         "test_native_point_window_uses_exact_decimal_membership",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_open_relative_period",
+        "test_partial_calendar_bounds_survive_public_source_population",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_partial_relative_period",
+        "test_only_source_supported_or_consistent_encoded_intervals_survive",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_partial_relative_period",
+        "test_source_free_cache_preserves_legacy_point_and_keeps_encoded_label",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_partial_relative_period",
+        "test_source_free_single_cached_bound_is_not_copied",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_partial_relative_period_retained",
+        "test_retained_partial_periods_keep_site_and_claim_ownership",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
+        "test_partial_sead_period_stays_contextual_in_display_and_time_filter",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",

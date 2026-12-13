@@ -3,6 +3,15 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_open_relative_period.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_partial_relative_period.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_partial_relative_period_retained.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_native_rows.py'
+      - 'data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/tbl_relative_ages.json'
+      - 'data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/tbl_relative_dates.json'
+      - 'data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/tbl_analysis_entities.json'
+      - 'data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/tbl_physical_samples.json'
+      - 'data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/tbl_sample_groups.json'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html'
