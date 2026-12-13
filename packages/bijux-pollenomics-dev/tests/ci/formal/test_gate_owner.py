@@ -1577,6 +1577,10 @@ def test_locality_identity_and_chronology_confidence_are_required_and_routed() -
         ),
         (
             "analysis.fieldwork.test_ranking_sensitivity",
+            "test_partial_coordinate_rows_do_not_invent_a_complete_anchor",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
             "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
         ),
         (

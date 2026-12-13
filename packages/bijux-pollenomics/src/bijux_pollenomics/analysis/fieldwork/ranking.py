@@ -42,6 +42,7 @@ class CandidateSensitivityRow:
     locality: str
     locality_token: str
     locality_namespace: str
+    locality_group_key: tuple[str, ...]
     baseline_profile: str
     baseline_rank: int
     profile_ranks: dict[str, int]
@@ -54,6 +55,7 @@ class CandidateSensitivityRow:
             "locality": self.locality,
             "locality_token": self.locality_token,
             "locality_namespace": self.locality_namespace,
+            "locality_group_key": list(self.locality_group_key),
             "baseline_profile": self.baseline_profile,
             "baseline_rank": self.baseline_rank,
             "profile_ranks": self.profile_ranks,
@@ -262,6 +264,7 @@ def build_ranking_sensitivity_report(
                 locality=baseline_score.locality,
                 locality_token=baseline_score.locality_token,
                 locality_namespace=baseline_score.locality_namespace,
+                locality_group_key=baseline_score.locality_group_key,
                 baseline_profile=baseline_profile_name,
                 baseline_rank=baseline_rank,
                 profile_ranks=profile_ranks,

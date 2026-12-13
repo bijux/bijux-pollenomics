@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+import csv
 from dataclasses import replace
+import json
+from pathlib import Path
 
 import pytest
 
@@ -14,6 +17,10 @@ from bijux_pollenomics.analysis.fieldwork.ranking import (
     rank_localities,
 )
 from bijux_pollenomics.analysis.propagation.candidates import CandidateSiteContext
+from bijux_pollenomics.analysis.review.fieldwork.candidate_site_packets import (
+    build_candidate_sites_json_payload,
+    write_candidate_sites_csv,
+)
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 
 from .ranking_examples import _locality, _point
@@ -78,6 +85,11 @@ def test_sensitivity_report_preserves_exact_profile_output() -> None:
                 "locality": "Lake One",
                 "locality_token": "lake-one-59.0-18.0",
                 "locality_namespace": "shared_locality",
+                "locality_group_key": [
+                    "token",
+                    "shared_locality",
+                    "lake-one-59.0-18.0",
+                ],
                 "baseline_profile": "atlas_exploration",
                 "baseline_rank": 1,
                 "profile_ranks": {
@@ -99,6 +111,11 @@ def test_sensitivity_report_preserves_exact_profile_output() -> None:
                 "locality": "Lake Two",
                 "locality_token": "lake-two-61.0-15.0",
                 "locality_namespace": "shared_locality",
+                "locality_group_key": [
+                    "token",
+                    "shared_locality",
+                    "lake-two-61.0-15.0",
+                ],
                 "baseline_profile": "atlas_exploration",
                 "baseline_rank": 2,
                 "profile_ranks": {
@@ -215,11 +232,30 @@ def test_partial_coordinate_rows_do_not_invent_a_complete_anchor() -> None:
         assert rank_localities(rows, (point,))[0].nearby_context_points == 0
 
 
-def test_tokenless_fallback_anchors_remain_distinct_in_sensitivity() -> None:
-    first = _locality("First", 58.0, 19.0)
-    second = _locality("Second", 62.0, 15.0)
+def test_tokenless_fallback_anchors_remain_distinct_in_sensitivity(
+    tmp_path: Path,
+) -> None:
+    first = _locality("Lake", 58.0, 19.0)
+    second = _locality("Lake", 62.0, 15.0)
     first = replace(first, identity=replace(first.identity, stable_token=""))
     second = replace(second, identity=replace(second.identity, stable_token=""))
     report = build_ranking_sensitivity_report((first, second), ())
     for profile in report.compared_profiles:
         assert {row.profile_ranks[profile] for row in report.rows} == {1, 2}
+    expected = {row.locality_group_key for row in report.rows}
+    assert len(expected) == 2
+    sensitivity_rows = report.as_dict()["rows"]
+    assert isinstance(sensitivity_rows, list)
+    assert {tuple(row["locality_group_key"]) for row in sensitivity_rows} == expected
+    scores = rank_localities((first, second), ())
+    ranking_rows = build_candidate_sites_json_payload(scores)["rows"]
+    assert isinstance(ranking_rows, list)
+    assert {tuple(row["locality_group_key"]) for row in ranking_rows} == expected
+    path = tmp_path / "ranking.csv"
+    write_candidate_sites_csv(path, scores)
+    with path.open(encoding="utf-8", newline="") as handle:
+        csv_keys = {
+            tuple(json.loads(row["locality_group_key"]))
+            for row in csv.DictReader(handle)
+        }
+    assert csv_keys == expected

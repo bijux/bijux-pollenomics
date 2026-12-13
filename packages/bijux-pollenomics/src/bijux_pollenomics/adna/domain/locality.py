@@ -38,7 +38,11 @@ __all__ = [
 
 
 def locality_group_key(locality: AdnaLocalitySummary) -> tuple[str, ...]:
-    """Keep source namespaces distinct, including tokenless fallback anchors."""
+    """Return a tagged namespace/token key or a source-text fallback key.
+
+    Tokenless keys also include locality name, species and source coordinate text.
+    They identify the available evidence; they do not assert source co-location.
+    """
     if locality.locality_token:
         return ("token", locality.locality_namespace, locality.locality_token)
     return (

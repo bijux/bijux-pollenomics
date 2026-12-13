@@ -1419,6 +1419,10 @@ REQUIRED_CONSUMER_TESTS = (
     ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_partial_coordinate_rows_do_not_invent_a_complete_anchor",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
         "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
     ),
     (
