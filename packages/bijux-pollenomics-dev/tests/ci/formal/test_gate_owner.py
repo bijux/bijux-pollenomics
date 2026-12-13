@@ -1852,6 +1852,8 @@ def test_native_point_age_membership_is_required_and_routed(tmp_path: Path) -> N
     for extra in (
         "test_native_point_membership_uses_canonical_decimal_bin_boundary",
         "test_native_point_window_refuses_omitted_adjacent_owner",
+        "test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+        "test_native_point_reader_refuses_dataset_id_hidden_by_float_rounding",
     ):
         assert (module, extra) in gate.REQUIRED_CONSUMER_TESTS
         assert f"{selected}::{extra}" in gate.CONSUMER_ARGS
