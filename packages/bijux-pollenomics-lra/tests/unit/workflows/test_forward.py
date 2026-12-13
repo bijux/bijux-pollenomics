@@ -342,3 +342,33 @@ def test_forward_zero_regional_kernel_depends_on_its_land_support(
     )
     assert prepared.full_terrestrial_fraction[2] == 0
     assert prepared.full_k[2, 1] == 0
+
+
+def test_forward_validates_thin_annulus_relative_to_physical_area() -> None:
+    params, rings = _inputs()
+    outer = 10.0 + 1e-12
+    area = np.pi * (outer - 10.0) * (outer + 10.0)
+    rings.loc[0, ["outer", "mean", "ring", "terrestrial"]] = [outer, 10.0, area, area]
+    rings.loc[1, "inner"] = outer
+    rings.loc[1, "ring"] = (
+        np.pi * (rings.loc[1, "outer"] - outer) * (rings.loc[1, "outer"] + outer)
+    )
+    rings.loc[1, "terrestrial"] = rings.loc[1, "ring"] * 0.7
+    prepared = prepare_forward_inputs(
+        params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20)
+    )
+    assert prepared.terrestrial_fraction[0] == 1.0
+    rings.loc[0, ["ring", "terrestrial"]] = [1e-9, 1e-9]
+    with pytest.raises(ValidationError, match="circular annulus area"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    rings.loc[0, ["ring", "terrestrial"]] = [area, np.nextafter(area, np.inf)]
+    with pytest.raises(ValidationError, match="terrestrial area"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+
+
+def test_forward_refuses_shore_offset_rounded_to_boundary() -> None:
+    params, rings = _inputs()
+    rings["inner"] = rings["inner"].astype(object)
+    rings.iloc[0, 0] = cast(Any, Fraction(10) + Fraction(1, 2**52))
+    with pytest.raises(ValidationError, match="shore"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
