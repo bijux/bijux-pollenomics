@@ -50,6 +50,10 @@ def build_atlas_feature(node: SourceChronologyNode) -> JsonObject:
         "source_ecological_code_label": source_ecological_code_label(code),
         "source_unit": node.source_unit,
         "observation_denominator": len(node.observation_ids),
+        "contributor_identity": {
+            "profile": "source-observation-ids.v1",
+            "observation_ids": list(node.observation_ids),
+        },
         "chronology_claim_id": node.chronology_claim_id,
         "chronology_id": node.chronology_id,
         "chronology_name": node.chronology_name,

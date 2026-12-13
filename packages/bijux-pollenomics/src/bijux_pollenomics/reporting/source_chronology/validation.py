@@ -112,7 +112,10 @@ def _validate_feature(
 ) -> None:
     if any(key in feature for key in ("edge_id", "target_record_id", "direction")):
         raise ValueError("source chronology feature contains edge semantics")
-    if dict(feature) != build_atlas_feature(node):
+    expected = dict(build_atlas_feature(node))
+    if "contributor_identity" not in feature:
+        expected.pop("contributor_identity")
+    if dict(feature) != expected:
         raise ValueError(f"source chronology feature semantics changed: {node.node_id}")
     if canonical_neotoma_site_record_id(node.site_id) not in detail_record_ids:
         raise ValueError(f"source chronology node has no site detail: {node.node_id}")

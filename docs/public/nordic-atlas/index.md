@@ -111,6 +111,13 @@ TRSH, UPHE, and AQVP codes, and exact source taxa such as *Secale*. The atlas
 reports both the selected facet denominator and the count visible in the active
 window, so an empty view can be distinguished from missing source data.
 
+New source features carry their contributing observation IDs. The focused pollen
+view marks only drawable native observations with those IDs; matching identities
+refer to the selected source projection, not an independent validation of the
+source. Older retained features without contributor identities still render, but
+do not select pollen marks. Their native observations remain available in the
+full detail table.
+
 The [chronology playback page](./chronology-playback/index.md) provides 25 pre-rendered
 views for readers who want to inspect the same change through time without
 operating the map controls. Both surfaces preserve the rule that observation

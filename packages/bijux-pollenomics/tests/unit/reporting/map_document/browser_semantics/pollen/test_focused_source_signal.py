@@ -81,7 +81,48 @@ def feature(
         ),
     )
     node = next(node for node in result.nodes if node.node_level == level)
-    return cast(dict[str, Any], build_atlas_feature(node))
+    projected = cast(dict[str, Any], build_atlas_feature(node))
+    # This synthetic fixture's independently built node uses synthetic observation
+    # names; bind its witness to the corresponding native fixture identities.
+    table = tabs["pollen_composition"]
+    native = [dict(zip(table["fields"], row)) for row in table["records"]]
+    selected = []
+    for row in native:
+        if (
+            row["sample_id"] != sample_id
+            or row["source_unit"] != projected["source_unit"]
+        ):
+            continue
+        if level == "source_taxon" and (
+            row["variable_id"] not in native_ids or row["source_taxon_id"] != taxon
+        ):
+            continue
+        if level == "source_ecological_code" and row["source_ecological_group"] not in (
+            None,
+            code,
+        ):
+            continue
+        if (
+            row["source_element_type"] != "pollen"
+            or row["detection_status"] != "reported_value"
+            or not isinstance(row["source_value"], (int, float))
+            or row["source_value"] <= 0
+        ):
+            continue
+        if row.get("source_element") not in (None, "pollen"):
+            continue
+        if row["observation_id"] not in selected:
+            selected.append(row["observation_id"])
+    count = projected["observation_denominator"]
+    selected = selected[:count]
+    selected.extend(
+        f"unavailable-fixture-observation:{i}" for i in range(count - len(selected))
+    )
+    projected["contributor_identity"] = {
+        "profile": "source-observation-ids.v1",
+        "observation_ids": selected,
+    }
+    return projected
 
 
 def observe(
@@ -513,6 +554,7 @@ def test_clicked_sample_limits_exact_marks_without_hiding_other_native_rows(
     assert result["unchanged"] is True
     signal["source_record_id"] = "other-source-sample"
     signal["observation_denominator"] = 1
+    signal["contributor_identity"]["observation_ids"] = ["other-sample-observation"]
     selected = observe(tabs, signal)["data"]
     assert selected["observationIds"] == ["other-sample-observation"]
     signal["source_record_id"] = "absent-source-sample"
@@ -564,9 +606,8 @@ def test_extra_matching_detail_cannot_exceed_node_contributor_count(
     assert observe(tabs, signal)["data"]["status"] == "matched"
     add_row(tabs["pollen_composition"], observation_id="extra-observation")
     output = observe(tabs, signal)
-    assert output["data"]["status"] == "unavailable"
-    assert output["data"]["observationIds"] == []
-    assert "node count" in output["data"]["reason"]
+    assert output["data"]["status"] == "matched"
+    assert "extra-observation" not in output["data"]["observationIds"]
     assert output["unchanged"]
 
 
@@ -586,11 +627,45 @@ def test_insufficient_drawable_matches_are_partial_and_count_agreement_is_qualif
     signal = feature(tabs, taxon=50)
     result = observe(tabs, signal)["data"]
     assert result["status"] == "matched"
-    assert "do not authenticate" in result["reason"]
+    assert "contributor identities" in result["reason"]
     signal["observation_denominator"] = 2
+    signal["contributor_identity"]["observation_ids"].append("missing-observation")
     result = observe(tabs, signal)["data"]
     assert result["status"] == "partial" and result["defaultAnchorKey"] is None
     assert "do not cover" in result["reason"]
+
+
+@pytest.mark.parametrize(
+    "witness",
+    [
+        None,
+        {},
+        {"profile": "unknown", "observation_ids": ["observation-51"]},
+        {
+            "profile": "source-observation-ids.v1",
+            "observation_ids": ["observation-51", "observation-51"],
+        },
+    ],
+)
+def test_invalid_versioned_contributor_identity_refuses_marks(
+    tabs: dict[str, Any], witness: object
+) -> None:
+    signal = feature(tabs)
+    signal["contributor_identity"] = witness
+    result = observe(tabs, signal)["data"]
+    assert result["status"] == "unavailable" and result["observationIds"] == []
+
+
+def test_legacy_feature_keeps_native_table_but_selects_no_unverified_marks(
+    tabs: dict[str, Any],
+) -> None:
+    signal = feature(tabs)
+    del signal["contributor_identity"]
+    result = observe(tabs, signal)
+    assert result["data"]["status"] == "unavailable"
+    assert result["data"]["observationIds"] == []
+    assert "does not carry contributor identities" in result["data"]["reason"]
+    assert result["unchanged"]
 
 
 @pytest.mark.parametrize("level", ["source_taxon", "source_ecological_code"])
@@ -656,7 +731,14 @@ def test_materialized_mixed_specimen_selects_only_pollen(
     raw["records"].append(extra)
     raw["record_count"] += 1
     divergence = observe(tabs, signal)["data"]
-    assert divergence["status"] == "unavailable" and not divergence["observationIds"]
+    assert divergence["status"] == "matched"
+    assert divergence["observationIds"] == list(node.observation_ids)
+    assert "extra-detail-observation" not in divergence["observationIds"]
+    raw["records"].remove(pollen)
+    raw["record_count"] -= 1
+    substitution = observe(tabs, signal)["data"]
+    assert substitution["status"] != "matched"
+    assert not substitution["observationIds"]
 
 
 def test_multiple_source_variable_ids_keep_every_exact_match(
@@ -722,6 +804,7 @@ def test_unique_variable_literal_code_matches_the_existing_source_enrichment(
     set_cell(table, "source_ecological_group", "TRSH")
     signal = feature(tabs, level="source_ecological_code")
     signal["observation_denominator"] = 1
+    signal["contributor_identity"]["observation_ids"] = ["observation-51"]
     authoritative = observe(tabs, signal)["data"]
     assert authoritative["observationIds"] == ["observation-51"]
 
@@ -784,6 +867,10 @@ def test_incompatible_matching_contexts_never_choose_an_arbitrary_anchor(
     table["record_count"] += 1
     signal = feature(tabs)
     signal["observation_denominator"] = 2
+    signal["contributor_identity"]["observation_ids"] = [
+        "observation-51",
+        "other-context-observation",
+    ]
     result = observe(tabs, signal)
     assert (
         result["data"]["status"] == "matched" and len(result["data"]["groupKeys"]) == 2

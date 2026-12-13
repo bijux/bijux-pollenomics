@@ -33,6 +33,18 @@ function pollenFocusedSignalData(tabs, signal) {
     || !(taxonMode && ids.length && code === null && ((Number.isSafeInteger(taxon) && taxon >= 0) || text(taxon))
       || codeMode && !ids.length && taxon === null && text(code) && code === text(code))) return empty('unavailable','Selected source facet fields are incomplete or contradictory.');
   const requestedIds = new Set(ids);
+  if (!Object.hasOwn(signal,'contributor_identity'))
+    return empty('unavailable','This retained feature does not carry contributor identities; no source marks are selected.');
+  let contributorIds = null;
+  if (Object.hasOwn(signal,'contributor_identity')) {
+    const witness = signal.contributor_identity;
+    if (!witness || witness.profile !== 'source-observation-ids.v1' || !Array.isArray(witness.observation_ids)
+      || witness.observation_ids.length !== signal.observation_denominator
+      || witness.observation_ids.some(id => !text(id) || text(id) !== id)
+      || new Set(witness.observation_ids).size !== witness.observation_ids.length)
+      return empty('unavailable','The selected node contributor identity is invalid.');
+    contributorIds = new Set(witness.observation_ids);
+  }
   try {
     const native = pollenObservationDiagramData(tabs);
     if (native.status !== 'available') return empty('unavailable','Native observation tables are unavailable.');
@@ -44,6 +56,7 @@ function pollenFocusedSignalData(tabs, signal) {
     const basis = new Map(), ambiguous = new Set();
     for (const row of raw) {
       if (row.sample_id !== signal.source_record_id || row.source_unit !== signal.source_unit || (taxonMode && !requestedIds.has(row.variable_id))) continue;
+      if (contributorIds !== null && !contributorIds.has(row.observation_id)) continue;
       if (text(row.source_element_type) !== 'pollen' || text(row.detection_status) !== 'reported_value'
         || !pollenDepthFinite(row.source_value) || row.source_value <= 0) continue;
       const element = text(row.source_element);
@@ -86,6 +99,7 @@ function pollenFocusedSignalData(tabs, signal) {
     const contexts = new Set(matchedGroups.map(group => JSON.stringify(group.identity.filter((_,index) => index !== 2 && index !== 3 && index !== 14))));
     const reason = observationIds.length !== signal.observation_denominator
       ? 'Drawable matches do not cover the selected node contributor count.'
+      : contributorIds !== null ? 'Drawable observations match the selected node contributor identities.'
       : 'Matching counts do not authenticate individual contributor identities.';
     return {status,reason,groupKeys,matches,observationIds,unmatchedVariableIds,ambiguousObservationIds:[...ambiguous],matchBasisCounts,
       defaultAnchorKey:status === 'matched' && contexts.size === 1 ? groupKeys[0] : null,
