@@ -2657,3 +2657,44 @@ def test_palmyra_calendar_is_required_and_routed(tmp_path: Path) -> None:
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_sead_source_json_admission_is_required_and_routed(tmp_path: Path) -> None:
+    path = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_source_json_admission.py"
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission"
+    names = (
+        "test_initial_source_bytes_refuse_ambiguous_or_nonfinite_json",
+        "test_linked_source_bytes_refuse_ambiguous_owner_before_join",
+        "test_valid_source_bytes_preserve_rows_and_page_completion",
+        "test_later_ambiguous_page_retains_partial_failure_and_request_context",
+        "test_valid_linked_source_page_reaches_inventory_without_new_identity",
+        "test_injected_decoded_nonfinite_source_cannot_complete_a_receipt",
+        "test_injected_decoded_nonfinite_linked_value_cannot_join",
+    )
+    required = tuple((module, name) for name in names)
+    assert path in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        path,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/decoding.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/transport.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/context/transport.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/full/retrieval.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/collection/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/collection/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/http.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/errors/cleanup.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

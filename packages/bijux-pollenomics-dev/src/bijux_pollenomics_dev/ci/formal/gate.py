@@ -791,6 +791,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/test_quality.py",
     "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_country_scope_counts.py",
     "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_interval_boundaries.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_source_json_admission.py",
 )
 
 
@@ -1877,6 +1878,34 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_country_scope_counts",
         "test_missing_evidence_is_not_counted_and_invalid_identity_is_refused",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_initial_source_bytes_refuse_ambiguous_or_nonfinite_json",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_linked_source_bytes_refuse_ambiguous_owner_before_join",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_valid_source_bytes_preserve_rows_and_page_completion",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_later_ambiguous_page_retains_partial_failure_and_request_context",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_valid_linked_source_page_reaches_inventory_without_new_identity",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_injected_decoded_nonfinite_source_cannot_complete_a_receipt",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_source_json_admission",
+        "test_injected_decoded_nonfinite_linked_value_cannot_join",
     ),
 )
 
