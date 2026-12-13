@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1484](https://github.com/bijux/bijux-pollenomics/pull/1484) — formal audit execution
+
+- Run independent Lean checks in bounded parallel windows and report slow consumer tests while preserving audit receipts.
+
 ### [#1480](https://github.com/bijux/bijux-pollenomics/pull/1480) — chronology playback identity
 
 - Bind taxon selectors, source layers, atlas receipts, and density bins to their source features for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
