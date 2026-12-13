@@ -1415,6 +1415,10 @@ REQUIRED_CONSUMER_TESTS = (
     ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_shared_anchor_uses_a_complete_source_coordinate_pair",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
         "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
     ),
     (

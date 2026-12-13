@@ -1573,6 +1573,10 @@ def test_locality_identity_and_chronology_confidence_are_required_and_routed() -
         ),
         (
             "analysis.fieldwork.test_ranking_sensitivity",
+            "test_shared_anchor_uses_a_complete_source_coordinate_pair",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
             "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
         ),
         (

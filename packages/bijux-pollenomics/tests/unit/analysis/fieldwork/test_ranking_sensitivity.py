@@ -11,6 +11,7 @@ from bijux_pollenomics.adna import AdnaLocalitySummary
 import bijux_pollenomics.analysis.fieldwork.ranking as ranking_module
 from bijux_pollenomics.analysis.fieldwork.ranking import (
     build_ranking_sensitivity_report,
+    rank_localities,
 )
 from bijux_pollenomics.analysis.propagation.candidates import CandidateSiteContext
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
@@ -187,6 +188,18 @@ def test_shared_anchor_refuses_incompatible_coordinates() -> None:
     second = _locality("Second", 62.0, 15.0, token="17")
     with pytest.raises(ValueError, match="Conflicting coordinates"):
         build_ranking_sensitivity_report((first, second), ())
+
+
+def test_shared_anchor_uses_a_complete_source_coordinate_pair() -> None:
+    complete = _locality("Lake", 59.0, 18.0, token="shared", sample_count=1)
+    incomplete = replace(
+        complete,
+        sample_count=3,
+        coordinates=replace(complete.coordinates, latitude=None),
+    )
+    point = _point("context", 59.01, 18.02)
+    for rows in ((complete, incomplete), (incomplete, complete)):
+        assert rank_localities(rows, (point,))[0].nearby_context_points == 1
 
 
 def test_tokenless_fallback_anchors_remain_distinct_in_sensitivity() -> None:

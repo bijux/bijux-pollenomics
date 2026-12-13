@@ -123,7 +123,6 @@ def build_candidate_context(
             ),
         )
     )
-    anchor = direct_evidence[0]
     if any(
         locality_group_key(item) != locality_group_key(locality)
         for item in direct_evidence
@@ -137,6 +136,14 @@ def build_candidate_context(
     }
     if len(known_latitudes) > 1 or len(known_longitudes) > 1:
         raise ValueError("Conflicting coordinates for locality anchor")
+    anchor = next(
+        (
+            item
+            for item in direct_evidence
+            if item.latitude is not None and item.longitude is not None
+        ),
+        direct_evidence[0],
+    )
     nearby_context_points = 0
     time_aware_context_points = 0
     temporal_overlap_points = 0
