@@ -425,6 +425,13 @@ opened only during the separate scoring phase. Its predicted pollen is an
 in-sample diagnostic against the assimilated counts and is explicitly ineligible
 for held-out pollen acceptance. This method is not a renamed spatial baseline.
 
+Deterministic validation experiment templates cannot supply joint PPE draws,
+regional or local pollen draws, or their draw contracts. Those inputs would
+compete with the experiment's declared parameters and per-fold pollen sources.
+The restriction also applies when reopening experiment products; a retained
+product with such a template is refused. Separate paired LRA workflows can still
+use explicitly declared draws under their own contracts.
+
 Baseline, local-pollen and fitted preparation reverify their consumed pollen,
 geometry and template evidence immediately before publication. A changed source
 refuses publication; unused pollen and outcome files remain outside that check.
