@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta, tzinfo
+from functools import partial
 import json
 from pathlib import Path
-from typing import Any, cast
+from typing import cast
 
 import pytest
 
@@ -16,9 +17,6 @@ from bijux_pollenomics.analysis.lra_validation.contracts import (
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation import (
     contracts as evaluation_contracts,
-)
-from bijux_pollenomics.analysis.lra_validation.evaluation.cohort import (
-    FrozenEvaluationScope,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.observation_access import (
     HeldoutPollenSourceLocator,
@@ -38,8 +36,8 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product imp
     SixCellPredictionProduct,
 )
 
-from ..prediction_product.test_product import _build as build_prediction_product
 from .. import test_release as release_fixtures
+from ..prediction_product.test_product import _build as build_prediction_product
 
 
 def _sources(
@@ -329,11 +327,9 @@ def test_review_calendar_day_must_not_follow_utc_access_start(
         ((today + timedelta(days=1)).isoformat(), False),
         ("2099-01-01", False),
     ):
-
-        def frozen(by_block: bool, **kwargs: Any) -> FrozenEvaluationScope:
-            return build_frozen(by_block, decision_date=review_day, **kwargs)
-
-        monkeypatch.setattr(release_fixtures, "_frozen", frozen)
+        monkeypatch.setattr(
+            release_fixtures, "_frozen", partial(build_frozen, decision_date=review_day)
+        )
         case_dir = tmp_path / review_day
         case_dir.mkdir()
         _, plan = _plan(case_dir, monkeypatch)
