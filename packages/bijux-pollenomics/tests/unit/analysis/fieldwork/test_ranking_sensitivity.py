@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 
 import pytest
 
@@ -75,6 +76,7 @@ def test_sensitivity_report_preserves_exact_profile_output() -> None:
             {
                 "locality": "Lake One",
                 "locality_token": "lake-one-59.0-18.0",
+                "locality_namespace": "shared_locality",
                 "baseline_profile": "atlas_exploration",
                 "baseline_rank": 1,
                 "profile_ranks": {
@@ -95,6 +97,7 @@ def test_sensitivity_report_preserves_exact_profile_output() -> None:
             {
                 "locality": "Lake Two",
                 "locality_token": "lake-two-61.0-15.0",
+                "locality_namespace": "shared_locality",
                 "baseline_profile": "atlas_exploration",
                 "baseline_rank": 2,
                 "profile_ranks": {
@@ -165,3 +168,32 @@ def test_sensitivity_builds_each_grouped_context_once(
         "fieldwork_triage",
     )
     assert calls == 2
+
+
+def test_namespaced_tokens_stay_distinct_in_every_profile() -> None:
+    first = _locality("First", 58.0, 19.0, token="17", sample_count=3)
+    second = _locality("Second", 62.0, 15.0, token="17", sample_count=1)
+    second = replace(second, identity=replace(second.identity, namespace="other"))
+    report = build_ranking_sensitivity_report((first, second), ())
+    assert len(report.rows) == 2
+    by_namespace = {row.locality_namespace: row for row in report.rows}
+    assert set(by_namespace) == {"shared_locality", "other"}
+    for profile in report.compared_profiles:
+        assert {row.profile_ranks[profile] for row in report.rows} == {1, 2}
+
+
+def test_shared_anchor_refuses_incompatible_coordinates() -> None:
+    first = _locality("First", 58.0, 19.0, token="17")
+    second = _locality("Second", 62.0, 15.0, token="17")
+    with pytest.raises(ValueError, match="Conflicting coordinates"):
+        build_ranking_sensitivity_report((first, second), ())
+
+
+def test_tokenless_fallback_anchors_remain_distinct_in_sensitivity() -> None:
+    first = _locality("First", 58.0, 19.0)
+    second = _locality("Second", 62.0, 15.0)
+    first = replace(first, identity=replace(first.identity, stable_token=""))
+    second = replace(second, identity=replace(second.identity, stable_token=""))
+    report = build_ranking_sensitivity_report((first, second), ())
+    for profile in report.compared_profiles:
+        assert {row.profile_ranks[profile] for row in report.rows} == {1, 2}

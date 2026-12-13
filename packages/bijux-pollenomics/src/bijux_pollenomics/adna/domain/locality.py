@@ -29,11 +29,26 @@ from .models.localities import AdnaSampleChronologySupport
 
 __all__ = [
     "build_locality_identity",
+    "locality_group_key",
     "locality_sample_intervals",
     "mapping_sample_chronologies",
     "mapping_sample_intervals",
     "summarize_sample_localities",
 ]
+
+
+def locality_group_key(locality: AdnaLocalitySummary) -> tuple[str, ...]:
+    """Keep source namespaces distinct, including tokenless fallback anchors."""
+    if locality.locality_token:
+        return ("token", locality.locality_namespace, locality.locality_token)
+    return (
+        "fallback",
+        locality.locality_namespace,
+        locality.locality or "unspecified-locality",
+        locality.species_latin_name,
+        locality.latitude_text or "",
+        locality.longitude_text or "",
+    )
 
 
 def build_locality_identity(

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from statistics import fmean
 from typing import TYPE_CHECKING
 
-from ....adna.domain.locality import locality_sample_intervals
+from ....adna.domain.locality import locality_group_key, locality_sample_intervals
 from ....core.temporal_semantics import (
     closed_bp_intervals_overlap,
 )
@@ -24,6 +24,8 @@ class CandidateSiteScore:
 
     locality: str
     locality_token: str
+    locality_namespace: str
+    locality_group_key: tuple[str, ...]
     profile_name: str
     ranking_status: str
     total_score: float
@@ -120,6 +122,8 @@ def score_candidate_site(
     return CandidateSiteScore(
         locality=candidate.locality.locality or "Unspecified locality",
         locality_token=candidate.locality.locality_token,
+        locality_namespace=candidate.locality.locality_namespace,
+        locality_group_key=locality_group_key(candidate.locality),
         profile_name=active_profile.profile_name,
         ranking_status=ranking_status,
         total_score=round(total_score, 4),

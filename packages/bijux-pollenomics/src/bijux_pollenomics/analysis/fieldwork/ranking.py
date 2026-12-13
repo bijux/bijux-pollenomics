@@ -13,7 +13,7 @@ from bijux_pollenomics.analysis.propagation.candidates import (
     score_candidate_site,
 )
 
-from ...adna.domain.locality import locality_sample_intervals
+from ...adna.domain.locality import locality_group_key, locality_sample_intervals
 from ...collection.contracts.models import ContextPointRecord
 from ...collection.contracts.occurrence_chronology import occurrence_support_intervals
 from ...core import haversine_km
@@ -41,6 +41,7 @@ class CandidateSensitivityRow:
 
     locality: str
     locality_token: str
+    locality_namespace: str
     baseline_profile: str
     baseline_rank: int
     profile_ranks: dict[str, int]
@@ -52,6 +53,7 @@ class CandidateSensitivityRow:
         return {
             "locality": self.locality,
             "locality_token": self.locality_token,
+            "locality_namespace": self.locality_namespace,
             "baseline_profile": self.baseline_profile,
             "baseline_rank": self.baseline_rank,
             "profile_ranks": self.profile_ranks,
@@ -122,6 +124,19 @@ def build_candidate_context(
         )
     )
     anchor = direct_evidence[0]
+    if any(
+        locality_group_key(item) != locality_group_key(locality)
+        for item in direct_evidence
+    ):
+        raise ValueError("Conflicting identities for locality anchor")
+    known_latitudes = {
+        item.latitude for item in direct_evidence if item.latitude is not None
+    }
+    known_longitudes = {
+        item.longitude for item in direct_evidence if item.longitude is not None
+    }
+    if len(known_latitudes) > 1 or len(known_longitudes) > 1:
+        raise ValueError("Conflicting coordinates for locality anchor")
     nearby_context_points = 0
     time_aware_context_points = 0
     temporal_overlap_points = 0
@@ -223,7 +238,7 @@ def build_ranking_sensitivity_report(
         recommendation_ready_profiles: list[str] = []
         for profile_name, scores in results_by_profile.items():
             for rank, score in enumerate(scores, start=1):
-                if score.locality_token != baseline_score.locality_token:
+                if score.locality_group_key != baseline_score.locality_group_key:
                     continue
                 profile_ranks[profile_name] = rank
                 profile_statuses[profile_name] = score.ranking_status
@@ -239,6 +254,7 @@ def build_ranking_sensitivity_report(
             CandidateSensitivityRow(
                 locality=baseline_score.locality,
                 locality_token=baseline_score.locality_token,
+                locality_namespace=baseline_score.locality_namespace,
                 baseline_profile=baseline_profile_name,
                 baseline_rank=baseline_rank,
                 profile_ranks=profile_ranks,
@@ -263,9 +279,9 @@ def _build_grouped_contexts(
     *,
     radius_km: float,
 ) -> tuple[CandidateSiteContext, ...]:
-    grouped: dict[str, list[LocalitySummary]] = defaultdict(list)
+    grouped: dict[tuple[str, ...], list[LocalitySummary]] = defaultdict(list)
     for locality in localities:
-        grouped[_group_token(locality)].append(locality)
+        grouped[locality_group_key(locality)].append(locality)
 
     contexts: list[CandidateSiteContext] = []
     for token in sorted(grouped):
@@ -289,21 +305,6 @@ def _build_grouped_contexts(
             )
         )
     return tuple(contexts)
-
-
-def _group_token(locality: LocalitySummary) -> str:
-    if locality.locality_token:
-        return locality.locality_token
-    latitude = locality.latitude_text or ""
-    longitude = locality.longitude_text or ""
-    return "|".join(
-        (
-            locality.locality or "unspecified-locality",
-            locality.species_latin_name,
-            latitude,
-            longitude,
-        )
-    )
 
 
 def _ranking_status_order(value: str) -> int:
