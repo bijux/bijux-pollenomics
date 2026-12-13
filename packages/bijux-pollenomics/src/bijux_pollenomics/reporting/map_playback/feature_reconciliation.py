@@ -136,9 +136,24 @@ def reconcile_facet_metadata_to_features(
             feature_key: [] for feature_key in taxon_rows
         }
         for feature in features:
+            taxon_id = feature.get("source_taxon_id")
             feature_key = feature.get("feature_key")
-            if isinstance(feature_key, str) and feature_key in features_by_key:
-                features_by_key[feature_key].append(feature)
+            if type(taxon_id) is not int or taxon_id <= 0:
+                raise PlaybackContractError(
+                    "source chronology feature taxon ID is invalid"
+                )
+            canonical_key = f"source:neotoma:taxon:{taxon_id}"
+            selector = taxon_rows.get(canonical_key)
+            if (
+                feature_key != canonical_key
+                or selector is None
+                or selector.get("source_taxon_id") != str(taxon_id)
+                or selector.get("label") != feature.get("source_reported_name")
+            ):
+                raise PlaybackContractError(
+                    "source chronology feature taxon identity differs"
+                )
+            features_by_key[canonical_key].append(feature)
         for feature_key, row in taxon_rows.items():
             _compare_feature_aggregate(
                 row,
@@ -208,6 +223,36 @@ def _compare_feature_aggregate(
     expected = _feature_aggregate(features)
     if any(declared.get(field) != value for field, value in expected.items()):
         raise PlaybackContractError("source chronology feature aggregate differs")
+    density = declared.get("time_density")
+    if density is not None:
+        if not isinstance(density, Mapping) or not isinstance(
+            density.get("bins"), list
+        ):
+            raise PlaybackContractError("source chronology density bins are invalid")
+        for bin_row in density["bins"]:
+            if not isinstance(bin_row, Mapping):
+                raise PlaybackContractError("source chronology density bin is invalid")
+            younger, older = _closed_interval(
+                {
+                    "time_min_bp": bin_row.get("younger_bp"),
+                    "time_max_bp": bin_row.get("older_bp"),
+                }
+            )
+            overlaps = [
+                feature
+                for feature in features
+                if (interval := _feature_interval(feature))[0] <= older
+                and younger <= interval[1]
+            ]
+            if bin_row.get("node_count") != len(overlaps) or bin_row.get(
+                "observation_denominator"
+            ) != sum(
+                _positive_int(feature, "observation_denominator")
+                for feature in overlaps
+            ):
+                raise PlaybackContractError(
+                    "source chronology density differs from features"
+                )
     raw_countries = declared.get("country_counts")
     if not isinstance(raw_countries, list):
         raise PlaybackContractError("source chronology country rows are unavailable")
