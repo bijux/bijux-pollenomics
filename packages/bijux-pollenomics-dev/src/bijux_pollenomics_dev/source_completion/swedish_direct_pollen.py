@@ -6,8 +6,8 @@ import argparse
 from collections import defaultdict
 import csv
 import hashlib
-import json
 from itertools import combinations
+import json
 import math
 from pathlib import Path
 from statistics import median
