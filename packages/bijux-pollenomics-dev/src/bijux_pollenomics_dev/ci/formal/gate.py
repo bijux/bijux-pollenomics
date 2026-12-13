@@ -640,6 +640,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
@@ -1396,6 +1398,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
         "test_native_point_window_uses_exact_decimal_membership",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_narrow_peatland_uses_resolved_survival_difference",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_ordinary_peatland_and_unresolved_scale",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",

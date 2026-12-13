@@ -1128,6 +1128,11 @@ covariance estimator, with fixed-total multinomial counts and the full supplied
 PPE covariance. Choosing this profile declares every listed taxon measured,
 including zero counts, and assumes independent count and PPE uncertainty. Basin
 geometry, site selection, time support and PPE covariance are treated as fixed.
+For peatland deposition, the single-site profile evaluates the survival
+difference through a relative radial increment, preserving narrow represented
+intervals and refusing unresolved subnormal values. The historical profile
+retains its literal subtraction. This numerical change can alter scientific
+single-site results; it does not establish source truth or physical accuracy.
 The result manifest names the profile and assumptions; the published numerical
 bundle preserves the taxon labels and the chosen standard errors. The engine
 advertises `lra.reveals.single-site.delta-publication-v1` for this behavior.
