@@ -84,8 +84,9 @@ def test_narrow_peatland_uses_resolved_survival_difference(
         expected_a = (Decimal(55) / expected_k[0]) / (
             Decimal(55) / expected_k[0] + Decimal(45) / expected_k[1]
         )
-    assert result.cover.iloc[0, 0] == pytest.approx(float(expected_a), rel=1e-13)
-    assert result.cover.iloc[0, 0] < 0.46
+    cover_a = float(cast(Any, result.cover.iloc[0, 0]))
+    assert cover_a == pytest.approx(float(expected_a), rel=1e-13)
+    assert cover_a < 0.46
 
 
 def test_ordinary_peatland_and_unresolved_scale() -> None:
