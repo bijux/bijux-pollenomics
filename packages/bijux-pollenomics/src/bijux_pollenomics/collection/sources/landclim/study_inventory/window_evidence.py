@@ -56,6 +56,9 @@ class SequenceWindowEvidence:
     exported_record_count: int
     reported_total: str | None
     window_flags: tuple[tuple[str, str | None], ...]
+    reported_youngest_bp: str | None = None
+    reported_oldest_bp: str | None = None
+    reported_sample_count: str | None = None
 
     @property
     def marked_window_count(self) -> int:
@@ -131,7 +134,14 @@ def bind_exported_window_evidence(
             raise LandClimStudyInventoryRefusal("unrecognized workbook window flag")
         matched.append(
             SequenceWindowEvidence(
-                record_id, row.source_locator, count, values.get("nTWs"), flags
+                record_id,
+                row.source_locator,
+                count,
+                values.get("nTWs"),
+                flags,
+                values.get("TopBP"),
+                values.get("BotBP"),
+                values.get("nPollenSamples"),
             )
         )
     return WindowEvidence(
