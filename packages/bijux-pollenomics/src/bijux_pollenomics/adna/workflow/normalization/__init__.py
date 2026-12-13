@@ -18,6 +18,7 @@ from .primitives import (
 )
 from .samples import RECOVERED_SAMPLE_EVIDENCE_STATUSES
 from .service import build_species_normalization_bundle
+from .source_bound import build_source_bound_locality_view
 
 __all__ = [
     "ADNA_DOMESTICATION_STATUSES",
@@ -29,6 +30,7 @@ __all__ = [
     "AdnaSpeciesNormalizationBundle",
     "AdnaStudySummary",
     "build_species_normalization_bundle",
+    "build_source_bound_locality_view",
     "build_species_project_locality_records",
     "normalize_breed_label",
     "normalize_chronology_text",
