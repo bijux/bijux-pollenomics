@@ -35,6 +35,8 @@ on:
       - 'docs/report/source-relations/sead/interval-sets/sites.csv'
       - 'docs/report/source-relations/sead/chronology-claim-review/claims.csv'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_chronology.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_slope_interval.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_slope_interval.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py'
       - 'docs/report/propagation/source-first-observed/report.json'
       - 'data/neotoma/relational/manifest.json'

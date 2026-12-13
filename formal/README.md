@@ -864,3 +864,15 @@ represent finite rational masses by repetition, under a stated variance bound.
 The host supplies source decoding, tolerance, orientation and checker binary;
 the theorem does not establish a general probability-measure result, a common
 law, source interval coverage, provider semantics or chronology admission.
+
+## Finite rational depth-slope intervals
+
+The rational-bounds checker certifies the maximum of zero and finitely many
+represented lower bounds, the minimum of the upper bounds, and whether they
+overlap. The audited theorem states that overlap is equivalent to existence of
+a nonnegative rational slope inside every bound when all bounds share a
+positive integer scale. The host constructs the bounds from exact depth bands,
+selects a common scale and compares the maintained slope consumer; source
+decoding and that pairwise-to-scaled construction are trusted. This does not
+establish a physical accumulation rate, authenticate source dates, or prove the
+bridge from arbitrary encoded depth pairs to these lists.

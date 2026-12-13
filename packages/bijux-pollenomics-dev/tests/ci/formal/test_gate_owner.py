@@ -1048,3 +1048,14 @@ def test_required_reveals_rounding_tie_rejects_skip_or_absence(tmp_path: Path) -
         f'name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_workflow_routes_depth_slope_interval_inputs() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_slope_interval.py",
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_slope_interval.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_chronology.py",
+        "docs/report/propagation/source-first-observed/report.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)

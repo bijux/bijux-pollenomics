@@ -81,6 +81,16 @@ AUDITS = (
         "deepest-cardinality-complete-axioms.txt",
     ),
     Audit(
+        "Tests/Time/RationalBoundsExistenceAudit.lean",
+        "Pollenomics.RationalBounds.exists_rational",
+        "rational-bounds-existence-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/RationalBoundsCertificateAudit.lean",
+        "Pollenomics.RationalBounds.check_sound",
+        "rational-bounds-certificate-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestDetectionIndexAudit.lean",
         "Pollenomics.Deepest.possible_index_lt",
         "deepest-detection-index-axioms.txt",
@@ -602,6 +612,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_slope_interval.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_actual_bokesjon_certificate_with_audited_checker",
@@ -742,6 +753,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_cardinality",
                 "test_retained_135_cell_series_with_hypothetical_count",
+            ),
+        ),
+    ),
+    Checker(
+        "rational-bounds-checker",
+        "Pollenomics.Commands.Time.RationalBounds",
+        "BIJUX_LRA_RATIONAL_BOUNDS_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_slope_interval",
+                "test_retained_rational_slope_intervals",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_slope_interval",
+                "test_negative_slope_only_ties_and_wrong_certificate",
             ),
         ),
     ),
