@@ -46,6 +46,31 @@ AUDITS = (
         "optional-age-zero-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestCardinalityAudit.lean",
+        "Pollenomics.Deepest.bounded_exact",
+        "deepest-cardinality-exact-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestCardinalityCheckAudit.lean",
+        "Pollenomics.Deepest.boundedCheck_sound",
+        "deepest-cardinality-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestCardinalityIndexAudit.lean",
+        "Pollenomics.Deepest.bounded_index_lt",
+        "deepest-cardinality-index-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestCardinalityAttainableAudit.lean",
+        "Pollenomics.Deepest.checked_candidate_attainable",
+        "deepest-cardinality-attainable-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestCardinalityCompleteAudit.lean",
+        "Pollenomics.Deepest.checked_completion_reported",
+        "deepest-cardinality-complete-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestDetectionIndexAudit.lean",
         "Pollenomics.Deepest.possible_index_lt",
         "deepest-detection-index-axioms.txt",
@@ -562,6 +587,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_actual_bokesjon_certificate_with_audited_checker",
@@ -672,6 +698,25 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_optional_age_extrema",
                 "test_retained_neotoma_source_age_extrema",
+            ),
+        ),
+    ),
+    Checker(
+        "deepest-cardinality-checker",
+        "Pollenomics.Commands.Propagation.DeepestCardinality",
+        "BIJUX_LRA_DEEPEST_CARDINALITY_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_cardinality",
+                "test_counted_bounds_match_all_small_completions",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_cardinality",
+                "test_counted_checker_rejects_forged_or_impossible_inputs",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_cardinality",
+                "test_retained_135_cell_series_with_hypothetical_count",
             ),
         ),
     ),

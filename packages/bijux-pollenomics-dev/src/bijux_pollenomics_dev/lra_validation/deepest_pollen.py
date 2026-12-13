@@ -198,3 +198,53 @@ def checked_deepest_possibilities(
     if (process.returncode, process.stdout) != (0, b"accepted\n"):
         raise ValueError("Formal deepest-detection checker refused the decoded series")
     return result
+
+
+def checked_bounded_deepest_possibilities(
+    states: tuple[bool | None, ...],
+    checker: str,
+    *,
+    minimum_unknown_positives: int = 0,
+    maximum_unknown_positives: int | None = None,
+) -> DeepestPossibilities:
+    """Check explicit unknown-positive cardinality assumptions with Lean.
+
+    The bounds count positive unknown cells, not grains, and must be justified
+    by the caller. No bound is inferred from missing source values or existing
+    NISP counts. This is a conditional finite depth statistic, not an event or
+    a claim that source records satisfy the assumption. Earlier unknowns refer
+    to the original source cells, even if a bound logically resolves them.
+    """
+    import subprocess
+
+    result = deepest_possibilities(
+        states,
+        minimum_unknown_positives=minimum_unknown_positives,
+        maximum_unknown_positives=maximum_unknown_positives,
+    )
+    maximum = (
+        states.count(None)
+        if maximum_unknown_positives is None
+        else maximum_unknown_positives
+    )
+    request = {
+        "values": [0 if value is None else 2 if value else 1 for value in states],
+        "expected": [
+            *result.positions,
+            *([len(states)] if result.no_detection else []),
+        ],
+        "minimum": minimum_unknown_positives,
+        "maximum": maximum,
+    }
+    process = subprocess.run(
+        [checker],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError(
+            "Formal bounded deepest-detection checker refused the decoded series"
+        )
+    return result
