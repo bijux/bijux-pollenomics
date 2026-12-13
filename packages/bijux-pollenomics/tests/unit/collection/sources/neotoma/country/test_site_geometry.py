@@ -214,3 +214,32 @@ def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
         ),
     ]:
         assert neotoma_site_representative_point({"geography": geography}) == expected
+
+
+@pytest.mark.parametrize(
+    "latitude", ["91", "90.00000000000000001", "-90.00000000000000001"]
+)
+def test_out_of_range_vertex_cannot_be_hidden_by_polygon_center(latitude: str) -> None:
+    geometry = (
+        '{"type":"Polygon","coordinates":[[[12,23,4],[14,23,4],[14,'
+        + latitude
+        + ",4],[12,23,4]]]}"
+    )
+    assert neotoma_site_representative_point({"geography": geometry}) is None
+
+
+def test_pole_boundary_and_extra_ordinates_remain_admissible() -> None:
+    geometry = (
+        '{"type":"Polygon","coordinates":[[[12,23,4],[14,23,4],[14,90,4],[12,23,4]]]}'
+    )
+    assert neotoma_site_representative_point({"geography": geometry}) is not None
+
+
+@pytest.mark.parametrize(
+    "longitude", ["181", "180.00000000000000001", "-180.00000000000000001"]
+)
+def test_out_of_range_longitude_point_is_refused_before_rounding(
+    longitude: str,
+) -> None:
+    geometry = '{"type":"Point","coordinates":[' + longitude + ",57,2]}"
+    assert neotoma_site_representative_point({"geography": geometry}) is None

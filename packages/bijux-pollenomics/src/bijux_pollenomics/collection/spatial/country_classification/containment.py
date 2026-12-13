@@ -7,14 +7,14 @@ from ....core.geospatial.geojson import (
     LinearRing,
     Polygon,
 )
-from .topology import polygons_from_geometry
+from .topology import _polygons_for_reading
 
 
 def point_in_geometry(longitude: float, latitude: float, geometry: JsonObject) -> bool:
     """Check whether a point falls inside a GeoJSON Polygon or MultiPolygon."""
     return any(
         point_in_polygon(longitude, latitude, polygon)
-        for polygon in polygons_from_geometry(geometry)
+        for polygon in _polygons_for_reading(geometry)
     )
 
 
@@ -24,7 +24,7 @@ def point_in_geometry_ignoring_holes(
     """Check outer-ring containment for diagnostics without assigning a country."""
     return any(
         point_in_outer_ring(longitude, latitude, polygon)
-        for polygon in polygons_from_geometry(geometry)
+        for polygon in _polygons_for_reading(geometry)
     )
 
 

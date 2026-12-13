@@ -155,6 +155,16 @@ def _validate_geometry(lake: Element) -> None:
                 or values[:2] != values[-2:]
             ):
                 raise ValueError("svar_invalid_ring_coordinates")
+            count = pos.get("count")
+            if count is not None:
+                count = count.strip()
+                if (
+                    not count.isascii()
+                    or not count.isdigit()
+                    or len(count) > 20
+                    or int(count) != len(values) // 2
+                ):
+                    raise ValueError("svar_position_count_mismatch")
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
