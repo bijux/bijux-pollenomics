@@ -402,6 +402,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_native_calendar_order.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_sources/test_sources.py::test_checked_native_row_ownership_at_public_reader",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py",
@@ -835,6 +836,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_series_pairing",
                 "test_lean_shadow_checker_for_real_series",
+            ),
+            (
+                "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_sources.test_sources",
+                "test_checked_native_row_ownership_at_public_reader",
             ),
         ),
     ),

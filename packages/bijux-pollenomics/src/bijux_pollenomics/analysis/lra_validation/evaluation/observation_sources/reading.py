@@ -280,6 +280,20 @@ def _values(value: object, taxa: tuple[str, ...]) -> dict[str, object]:
     return cast(dict[str, object], value)
 
 
+def _validate_native_rows(raw_units: list[object], keys: frozenset[str]) -> None:
+    """Require one source unit per sample and row in this declared member."""
+    seen: set[tuple[str, str]] = set()
+    for item in raw_units:
+        if not isinstance(item, dict) or frozenset(item) != keys:
+            refuse("Observation source unit fields differ")
+        sample = required_identity(cast(str, item.get("source_sample_id")))
+        row = required_identity(cast(str, item.get("source_row_id")))
+        native = (sample, row)
+        if native in seen:
+            refuse("Observation native source row is assigned more than once")
+        seen.add(native)
+
+
 def _validate_withheld_assignments(receipt: OutcomeAccessStartReceipt) -> None:
     protocols: dict[str, FinalEvaluationProtocol] = {
         protocol.protocol_id: protocol
@@ -334,6 +348,7 @@ def _read_measured_vegetation_source(
     raw_units = value.get("units")
     if not isinstance(raw_units, list):
         refuse("Measured vegetation units must be an array")
+    _validate_native_rows(raw_units, _UNIT_KEYS)
     units: list[MeasuredVegetationUnit] = []
     for item in raw_units:
         if not isinstance(item, dict) or frozenset(item) != _UNIT_KEYS:
@@ -455,6 +470,7 @@ def _read_heldout_pollen_source(
     raw_units = value.get("units")
     if not isinstance(raw_units, list):
         refuse("Held-out pollen units must be an array")
+    _validate_native_rows(raw_units, _POLLEN_UNIT_KEYS)
     units: list[HeldoutPollenCountUnit] = []
     for item in raw_units:
         if not isinstance(item, dict) or frozenset(item) != _POLLEN_UNIT_KEYS:

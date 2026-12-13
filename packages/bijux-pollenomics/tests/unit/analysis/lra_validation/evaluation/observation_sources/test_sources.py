@@ -6,7 +6,9 @@ from collections.abc import Callable
 from dataclasses import asdict
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import pytest
@@ -237,6 +239,178 @@ def test_fixed_factory_persists_two_distinct_complete_products(
         expected_receipt_sha256=receipt.receipt_sha256,
     )
     assert reopened == receipt
+
+
+@pytest.mark.parametrize("kind", ["vegetation", "pollen"])
+@pytest.mark.parametrize("conflicting_values", [False, True])
+def test_native_source_row_cannot_name_distinct_observations(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    conflicting_values: bool,
+) -> None:
+    def change(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+        units = (vegetation if kind == "vegetation" else pollen)["units"]
+        first, second = units[3], units[4]
+        second["source_sample_id"] = first["source_sample_id"]
+        second["source_row_id"] = first["source_row_id"]
+        if conflicting_values:
+            second["values"] = (
+                {"a": 0.2, "b": 0.8} if kind == "vegetation" else {"a": 4, "b": 1}
+            )
+
+    start, _, _ = _started(tmp_path, monkeypatch, change)
+    destination = tmp_path / "duplicate-row.json"
+    with pytest.raises(ValidationRefusal, match="native source row"):
+        read_observation_source_products(start, completion_destination=destination)
+    assert json.loads(destination.read_text())["status"] == "failed"
+
+
+@pytest.mark.parametrize("kind", ["vegetation", "pollen"])
+@pytest.mark.parametrize("terminal", ["missing", "refused"])
+def test_unavailable_native_row_cannot_be_aliased(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str, terminal: str
+) -> None:
+    def change(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+        units = (vegetation if kind == "vegetation" else pollen)["units"]
+        index = (0 if terminal == "missing" else 2) if kind == "vegetation" else 1
+        if kind == "pollen" and terminal == "refused":
+            units[index].update(
+                status="refused",
+                reason_code="source_row_refused",
+                values={"a": None, "b": None},
+                counting_effort=None,
+                all_zero_count=False,
+            )
+        units[4]["source_sample_id"] = units[index]["source_sample_id"]
+        units[4]["source_row_id"] = units[index]["source_row_id"]
+
+    start, _, _ = _started(tmp_path, monkeypatch, change)
+    with pytest.raises(ValidationRefusal, match="native source row"):
+        read_observation_source_products(
+            start, completion_destination=tmp_path / "duplicate-unavailable.json"
+        )
+
+
+@pytest.mark.parametrize("kind", ["vegetation", "pollen"])
+@pytest.mark.parametrize("shared_field", ["source_sample_id", "source_row_id"])
+def test_distinct_native_keys_and_cross_protocol_reuse_are_admitted(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    shared_field: str,
+) -> None:
+    def change(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+        units = (vegetation if kind == "vegetation" else pollen)["units"]
+        units[4][shared_field] = units[3][shared_field]
+
+    start, _, _ = _started(tmp_path, monkeypatch, change)
+    receipt = read_observation_source_products(
+        start, completion_destination=tmp_path / "valid-rows.json"
+    )
+    assert receipt.products is not None
+    product = receipt.products[0 if kind == "vegetation" else 1]
+    for unit in product.units:
+        protocols = {
+            assignment.protocol_id
+            for assignment in start.plan.assignments
+            if assignment.observation_id == unit.observation_id
+        }
+        assert len(protocols) == 2
+    assert len({(u.source_sample_id, u.source_row_id) for u in product.units}) == len(
+        product.units
+    )
+
+
+@pytest.mark.parametrize("kind", ["vegetation", "pollen"])
+def test_reopen_refuses_legacy_duplicate_native_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    def change(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+        units = (vegetation if kind == "vegetation" else pollen)["units"]
+        units[4]["source_sample_id"] = units[3]["source_sample_id"]
+        units[4]["source_row_id"] = units[3]["source_row_id"]
+
+    start, _, _ = _started(tmp_path, monkeypatch, change)
+    destination = tmp_path / "legacy-completion.json"
+    with monkeypatch.context() as legacy:
+        legacy.setattr(
+            "bijux_pollenomics.analysis.lra_validation.evaluation.observation_sources.reading._validate_native_rows",
+            lambda *_: None,
+        )
+        legacy.setattr(
+            "bijux_pollenomics.analysis.lra_validation.evaluation.observation_sources.product_validation._validate_native_ownership",
+            lambda *_: None,
+        )
+        receipt = read_observation_source_products(
+            start, completion_destination=destination
+        )
+    with pytest.raises(ValidationRefusal, match="native source row"):
+        reopen_observation_source_completion_receipt(
+            destination,
+            start_receipt=start,
+            expected_receipt_sha256=receipt.receipt_sha256,
+        )
+
+
+def test_checked_native_row_ownership_at_public_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    selected = os.environ.get("BIJUX_LRA_PAIRING_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled pairing checker was not selected")
+
+    def check(path: Path, accepted: bool) -> None:
+        rows = json.loads(path.read_text())["units"]
+        samples = sorted({row["source_sample_id"] for row in rows})
+        native_rows = sorted({row["source_row_id"] for row in rows})
+        keys = [
+            {
+                "numerator": samples.index(row["source_sample_id"]),
+                "denominator": native_rows.index(row["source_row_id"]) + 1,
+            }
+            for row in rows
+        ]
+        request = {
+            "localKeys": keys,
+            "regionalKeys": keys,
+            "mapping": list(range(len(keys))),
+        }
+        result = subprocess.run(
+            [selected],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=15,
+        )
+        assert (result.returncode, result.stdout) == (
+            (0, b"accepted\n") if accepted else (1, b"rejected\n")
+        )
+
+    valid, vegetation, pollen = _started(tmp_path / "valid", monkeypatch)
+    check(vegetation, True)
+    check(pollen, True)
+    assert (
+        read_observation_source_products(
+            valid, completion_destination=tmp_path / "valid" / "completion.json"
+        ).products
+        is not None
+    )
+
+    for kind in ("vegetation", "pollen"):
+
+        def duplicate(
+            vegetation: dict[str, Any], pollen: dict[str, Any], kind: str = kind
+        ) -> None:
+            units = (vegetation if kind == "vegetation" else pollen)["units"]
+            units[4]["source_sample_id"] = units[3]["source_sample_id"]
+            units[4]["source_row_id"] = units[3]["source_row_id"]
+
+        start, vegetation, pollen = _started(tmp_path / kind, monkeypatch, duplicate)
+        check(vegetation if kind == "vegetation" else pollen, False)
+        with pytest.raises(ValidationRefusal, match="native source row"):
+            read_observation_source_products(
+                start, completion_destination=tmp_path / kind / "failed.json"
+            )
 
 
 @pytest.mark.parametrize(
