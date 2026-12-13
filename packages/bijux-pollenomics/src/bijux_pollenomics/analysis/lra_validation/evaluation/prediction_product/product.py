@@ -64,6 +64,21 @@ class RetainedProductLocator:
         )
 
 
+def _manifest_witness(locator: RetainedProductLocator) -> str:
+    """Capture the exact already-authenticated manifest bytes for replay."""
+    read_experiment_product(
+        locator.path, expected_manifest_sha256=locator.expected_manifest_sha256
+    )
+    try:
+        content = (locator.path / "manifest.json").read_bytes()
+        text = content.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        refuse(f"Cannot retain product manifest witness: {exc}")
+    if hashlib.sha256(content).hexdigest() != locator.expected_manifest_sha256:
+        refuse("Product manifest changed during witness capture")
+    return text
+
+
 @dataclass(frozen=True)
 class ProtocolProductLocators:
     """Fixed three-product input schema for one resampling protocol."""
@@ -297,18 +312,12 @@ def build_six_cell_prediction_product(
             "cells": cell_payloads,
         }
         if all(ledger_bound):
-            locator = selected_locators.conditional_uncertainty
-            read_experiment_product(
-                locator.path, expected_manifest_sha256=locator.expected_manifest_sha256
+            protocol_payload["conditional_uncertainty_manifest_json"] = (
+                _manifest_witness(selected_locators.conditional_uncertainty)
             )
-            try:
-                content = (locator.path / "manifest.json").read_bytes()
-                manifest_text = content.decode("utf-8")
-            except (OSError, UnicodeDecodeError) as exc:
-                refuse(f"Cannot retain uncertainty manifest witness: {exc}")
-            if hashlib.sha256(content).hexdigest() != locator.expected_manifest_sha256:
-                refuse("Uncertainty manifest changed during witness capture")
-            protocol_payload["conditional_uncertainty_manifest_json"] = manifest_text
+            protocol_payload["withheld_predictions_manifest_json"] = _manifest_witness(
+                selected_locators.withheld_predictions
+            )
         protocol_payloads.append(protocol_payload)
     payload = {
         "schema_version": _LEDGER_BOUND_PROFILE

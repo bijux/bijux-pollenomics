@@ -101,11 +101,15 @@ def validate_interval_row(
             expected_parent = "refused" if status == "parent_refused" else "not_run"
             prefixes = (f"parent_{expected_parent}:",)
             parent_matches = item.get("parent_status") == expected_parent
-        expected_reason = reason_codes.get(cast(str, item.get("status")))
+        raw_status = item.get("status")
+        expected_reason = (
+            reason_codes.get(raw_status) if isinstance(raw_status, str) else None
+        )
         if (
             expected_reason is None
             or item.get("reason_code") != expected_reason
-            or item.get("prediction_sha256") is not None
+            or "prediction_sha256" not in item
+            or item["prediction_sha256"] is not None
             or not parent_matches
             or any(
                 field not in item or item[field] is not None

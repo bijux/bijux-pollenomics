@@ -644,8 +644,9 @@ evaluation and scientific acceptance were not performed.
 For authenticated conditional pollen intervals, a policy names the protocol's
 interval profile and uncertainty manifest, while each row also retains its own
 engine-result digest. Ledger-bound v2 receipts retain the exact uncertainty
-manifest bytes for each protocol. Reopening verifies their caller-pinned hashes
-and checks each row's key, result and bounds against its retained ledger entry.
+manifest and withheld-prediction manifest bytes for each protocol. Reopening
+verifies their caller-pinned hashes and checks each row's parent identity,
+failure reason, result and bounds against its retained entries.
 Both protocols must use ledger-bound profiles for a v2 product; historical v1
 products with exact interval profile identities remain supported. The embedded
 manifests increase receipt size and bind declarations to bytes; they do not

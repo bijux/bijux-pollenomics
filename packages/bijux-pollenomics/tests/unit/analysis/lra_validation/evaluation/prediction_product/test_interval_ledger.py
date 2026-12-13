@@ -31,6 +31,10 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product imp
 from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
     validate_interval_row,
 )
+from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.parent_provenance import (
+    parent_rows,
+    validate_parent_row,
+)
 from bijux_pollenomics.analysis.lra_validation.evaluation.release import (
     admit_final_evaluation_release,
 )
@@ -119,6 +123,15 @@ def test_replay_binds_failed_prediction_to_supported_parent_status(
         validate_interval_row(
             failed, {key: {**entry, "reason_code": "other"}}, protocol_id=protocol
         )
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(
+            failed, {key: {**entry, "status": []}}, protocol_id=protocol
+        )
+    without_parent = {
+        field: value for field, value in entry.items() if field != "prediction_sha256"
+    }
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(failed, {key: without_parent}, protocol_id=protocol)
     if protocol == "spatial_block":
         opposite = (
             "parent_not_run:fixture"
@@ -131,8 +144,57 @@ def test_replay_binds_failed_prediction_to_supported_parent_status(
             )
 
 
+@pytest.mark.parametrize("protocol", ["grouped_outer", "spatial_block"])
+@pytest.mark.parametrize("status", ["refused", "not_run"])
+def test_parent_witness_binds_exact_failure_reason(
+    tmp_path: Path, protocol: str, status: str
+) -> None:
+    row = fixture._row(
+        "fold",
+        "record",
+        FITTED_METHOD,
+        experiment="all_target_pollen_withheld",
+        target="pollen_composition",
+    )
+    failure = {
+        "fold_id": row.fold_id,
+        "method": row.model_id,
+        "status": status,
+        "reason_code": "actual_reason",
+    }
+    failure["record_ids" if protocol == "grouped_outer" else "record_id"] = (
+        [row.record_id] if protocol == "grouped_outer" else row.record_id
+    )
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    parent = publish_phase(
+        stage,
+        tmp_path / "parent",
+        phase="predictions",
+        profile=FITTED_PROFILE if protocol == "grouped_outer" else BLOCK_PROFILE,
+        scientific={"predictions": [], "failures": [failure]},
+    )
+    witness = (parent.directory / "manifest.json").read_text()
+    retained = parent_rows(
+        witness, expected_sha256=parent.manifest_sha256, protocol_id=protocol
+    )
+    key = (row.fold_id, row.record_id, row.model_id)
+    failed = replace(
+        row, status="prediction_failed", reason=f"parent_{status}:actual_reason"
+    )
+    validate_parent_row(failed, retained, {key: {}})
+    with pytest.raises(ValidationRefusal, match="reason differs"):
+        validate_parent_row(
+            replace(failed, reason=f"parent_{status}:invented"), retained, {key: {}}
+        )
+    with pytest.raises(ValidationRefusal, match="manifest bytes"):
+        parent_rows(
+            witness + " ", expected_sha256=parent.manifest_sha256, protocol_id=protocol
+        )
+
+
 def _candidate(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, grouped_failure: bool = False
 ) -> owner.SixCellPredictionProduct:
     initial = fixture._protocols()
     protocols = []
@@ -148,11 +210,70 @@ def _candidate(
     ):
         combinations = owner._CELLS
         adapted = {key: fixture._rows(protocol, *key) for key in combinations}
+        if grouped_failure and protocol.protocol_id == "grouped_outer":
+            first, *remaining = adapted[combinations[2]]
+            failed = replace(
+                first,
+                status="prediction_failed",
+                prediction=None,
+                reason="parent_refused:actual_reason",
+                prediction_sha256=None,
+                prediction_manifest_json=None,
+                prediction_frozen_at=None,
+                fitted_model_sha256=None,
+                fit_input_ids=(),
+                interval=None,
+                source_model=None,
+            )
+            adapted[combinations[2]] = (failed, *remaining)
         results = []
+        parent_predictions = []
+        parent_failures = []
         result_ids = {}
         for row in adapted[combinations[2]]:
+            if row.status == "prediction_failed":
+                parent_failures.append(
+                    {
+                        "fold_id": row.fold_id,
+                        "record_ids": [row.record_id],
+                        "method": row.model_id,
+                        "status": "refused",
+                        "reason_code": "actual_reason",
+                    }
+                )
+                results.append(
+                    {
+                        "entry": {
+                            "fold_id": row.fold_id,
+                            "record_id": row.record_id,
+                            "method": row.model_id,
+                        },
+                        "status": "not_run",
+                        "reason_code": "observation_generation_interrupted",
+                        "prediction_sha256": None,
+                        "engine_result": None,
+                        "engine_result_sha256": None,
+                        "engine_result_canonical_json": None,
+                    }
+                )
+                continue
             assert row.interval is not None
-            prediction_id = "a" * 64
+            assert row.source_model is not None
+            parent = {
+                "fold_id": row.fold_id,
+                "record_id": row.record_id,
+                "method": row.model_id,
+                "pollen_fraction": dict(row.prediction or ()),
+                (
+                    "model_sha256"
+                    if row.model_id == FITTED_METHOD
+                    else "baseline_model_sha256"
+                ): row.source_model.sha256,
+            }
+            prediction_id = manifest_sha256(parent)
+            parent_predictions.append(
+                {**parent, "prediction_manifest_sha256": prediction_id}
+            )
             result = {
                 "unit": [row.fold_id, row.record_id, row.model_id],
                 "declaration": {
@@ -183,20 +304,30 @@ def _candidate(
                     "engine_result_canonical_json": canonical_json(result),
                 }
             )
+        profile = (
+            FITTED_PROFILE if protocol.protocol_id == "grouped_outer" else BLOCK_PROFILE
+        )
+        parent_stage = tmp_path / f"{protocol.protocol_id}-parent-stage"
+        parent_stage.mkdir()
+        parent_product = publish_phase(
+            parent_stage,
+            tmp_path / f"{protocol.protocol_id}-parent",
+            phase="predictions",
+            profile=profile,
+            scientific={"predictions": parent_predictions, "failures": parent_failures},
+        )
         stage = tmp_path / f"{protocol.protocol_id}-stage"
         stage.mkdir()
         ledger = publish_phase(
             stage,
             tmp_path / protocol.protocol_id,
             phase="observation_uncertainty",
-            profile=FITTED_PROFILE
-            if protocol.protocol_id == "grouped_outer"
-            else BLOCK_PROFILE,
+            profile=profile,
             scientific={
                 "schema_version": "lra-observation-uncertainty.v1"
                 if protocol.protocol_id == "grouped_outer"
                 else "lra-spatial-block-observation-uncertainty.v1",
-                "prediction_manifest_sha256": "1" * 64,
+                "prediction_manifest_sha256": parent_product.manifest_sha256,
                 "uncertainty_scope": "conditional_observation_process_only",
                 "rows": results,
             },
@@ -214,6 +345,9 @@ def _candidate(
         protocols.append(replace(protocol, policy=policy))
         updated = []
         for row in adapted[combinations[2]]:
+            if row.status == "prediction_failed":
+                updated.append(row)
+                continue
             assert row.interval is not None
             interval = replace(
                 row.interval,
@@ -236,7 +370,9 @@ def _candidate(
         locators.append(
             owner.ProtocolProductLocators(
                 other,
-                other,
+                owner.RetainedProductLocator(
+                    parent_product.directory, parent_product.manifest_sha256
+                ),
                 owner.RetainedProductLocator(ledger.directory, ledger.manifest_sha256),
             )
         )
@@ -310,6 +446,33 @@ def test_product_replays_both_ledger_bound_protocols_and_refuses_substitution(
         changed.prediction_manifest_json
     )
     with pytest.raises(ValidationRefusal, match="uncertainty ledger"):
+        owner.SixCellPredictionProduct(
+            canonical_json(payload),
+            manifest_sha256(payload),
+            product.release_admission_sha256,
+            product.scope_sha256,
+            product.protocols,
+            tuple(rows),
+            _factory_token=owner._FACTORY_TOKEN,
+        )
+
+
+def test_product_replay_rejects_rehashed_invented_parent_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product = _candidate(tmp_path, monkeypatch, grouped_failure=True)
+    payload = json.loads(product.canonical_product_json)
+    index = next(
+        i
+        for i, entry in enumerate(payload["rows"])
+        if entry["protocol_id"] == "grouped_outer"
+        and entry["target"] == "pollen_composition"
+        and entry["status"] == "prediction_failed"
+    )
+    rows = list(product.outcome_free_rows)
+    rows[index] = replace(rows[index], reason="parent_refused:invented_reason")
+    payload["rows"][index]["reason"] = rows[index].reason
+    with pytest.raises(ValidationRefusal, match="reason differs"):
         owner.SixCellPredictionProduct(
             canonical_json(payload),
             manifest_sha256(payload),

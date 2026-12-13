@@ -27,6 +27,7 @@ from ..interval_profiles import (
     interval_profile_matches,
 )
 from .interval_provenance import ledger_rows, validate_interval_row
+from .parent_provenance import parent_rows, validate_parent_row
 
 PREDICTION_PRODUCT_PROFILE = "pollenomics-six-cell-prediction-product.v1"
 _LEDGER_BOUND_PROFILE = "pollenomics-six-cell-prediction-product.v2"
@@ -310,6 +311,7 @@ def validate_payload(
         refuse("Prediction product protocols and rows must be arrays")
     expected: list[tuple[str, str, str, str, str, str, str]] = []
     ledgers: dict[str, dict[tuple[str, str, str], dict[str, object]]] = {}
+    parents: dict[str, dict[tuple[str, str, str], dict[str, object]]] = {}
     bound = payload.get("schema_version") == _LEDGER_BOUND_PROFILE
     if len(protocol_rows) != len(_PROTOCOLS):
         refuse("Prediction product protocol matrix is incomplete")
@@ -317,7 +319,11 @@ def validate_payload(
         protocol = protocol_rows[index]
         typed = protocols_by_id[protocol_id]
         if not isinstance(protocol, dict) or frozenset(protocol) != (
-            _PROTOCOL_KEYS | {"conditional_uncertainty_manifest_json"}
+            _PROTOCOL_KEYS
+            | {
+                "conditional_uncertainty_manifest_json",
+                "withheld_predictions_manifest_json",
+            }
             if bound
             else _PROTOCOL_KEYS
         ):
@@ -356,6 +362,11 @@ def validate_payload(
                 expected_parent_sha256=cast(
                     str, identities["withheld_predictions_sha256"]
                 ),
+            )
+            parents[protocol_id] = parent_rows(
+                protocol["withheld_predictions_manifest_json"],
+                expected_sha256=cast(str, identities["withheld_predictions_sha256"]),
+                protocol_id=protocol_id,
             )
         elif common is not None:
             refuse("Ledger-bound interval policy requires a retained witness")
@@ -439,3 +450,4 @@ def validate_payload(
         )
         if bound and receipt["target"] == "pollen_composition":
             validate_interval_row(row, ledgers[protocol_id], protocol_id=protocol_id)
+            validate_parent_row(row, parents[protocol_id], ledgers[protocol_id])
