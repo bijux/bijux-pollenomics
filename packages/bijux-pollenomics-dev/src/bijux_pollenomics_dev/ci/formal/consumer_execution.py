@@ -157,8 +157,8 @@ def _wait(
 def run_sharded_consumers(build: Path) -> None:
     """Collect and run two workers with the same audited proof build.
 
-    The caller must hold the formal gate lock. This explicit path is not used
-    by CI or the default serial consumer stage.
+    The caller must hold the formal gate lock. This explicit path is used by
+    qualification only; the default consumer stage remains serial.
     """
     _require_nonreaping_wait()
     head = _checkout_head()
