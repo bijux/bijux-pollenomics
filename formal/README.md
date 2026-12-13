@@ -698,3 +698,34 @@ interpretation. The Python loader separately binds its one captured table to the
 pinned SHA-256 and checks ordered rows. Sequential capture is not an atomic
 filesystem transaction. Source identity, compiled checker execution and
 scientific interpretation remain distinct claims.
+
+## Joint integer depth gaps
+
+`depth-gap-checker` consumes closed integer-BP bands in declared depth order,
+a schedule, an integer gap and a pair of indices. The audited equivalence proves
+that a schedule exists exactly when every lower-to-later-upper pair bound holds.
+The checked certificate supplies both a feasible schedule and a pair refuting
+the next integer gap. Its theorem establishes maximality for those represented
+bands, conditional on their ordering and input identity. It does not validate
+source chronology, independence of bands, accumulation dynamics, or an event.
+
+The `depthSlope_feasible_iff_bounds` theorem proves that, for a fixed rational
+slope and exactly represented offsets at a common positive scale, the pairwise
+lower and upper slope bounds are equivalent to a shared feasible intercept.
+
+`depth-affine-checker` verifies a supplied nonnegative rational slope and an
+intercept against each represented band. It checks each source depth and slope
+product by integer cross multiplication at a shared positive scale. The audited
+fixed-slope theorem proves that an intercept exists exactly when all adjusted
+lower-to-upper cross-bounds hold. A separate `depth-conflict-checker` verifies a pair of incompatible bounds
+from four source bands and rules out every represented rational slope and
+intercept on those bands. Neither checker authenticates the input source or
+claims that a constant rate is physically or historically correct.
+
+`depth-order-checker` binds an increasing-index chain of strictly separated
+closed bands to a tick set meeting every band. The audited hitting theorem bounds
+any separated subcollection by the tick count; equal chain and tick counts
+therefore certify maximality. A separate theorem equates strict separation of
+valid bands with strict age order under every independent choice from those
+bands. These finite statements do not identify ecological events or authenticate
+the source chronology.

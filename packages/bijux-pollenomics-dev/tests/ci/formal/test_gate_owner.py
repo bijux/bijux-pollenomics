@@ -496,6 +496,11 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     # These are curated imports and pinned inputs used by selected consumers;
     # the list does not claim to model every transitive dependency.
     dependencies = {
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_chronology.py",
+        "docs/report/propagation/source-first-observed/report.json",
+        "data/neotoma/relational/manifest.json",
+        "data/neotoma/relational/surfaces/samples/part-00001.json",
+        "data/neotoma/relational/surfaces/age_claims/part-00001.json",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/observation_sources/reading.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/evaluation/observation_sources/product_validation.py",
         "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/prediction_product/test_product.py",
@@ -556,6 +561,21 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     unrelated = "README.md"
     assert (ROOT / unrelated).is_file()
     assert not any(_matches_workflow_path(pattern, unrelated) for pattern in paths)
+
+
+def test_workflow_routes_depth_chronology_sources() -> None:
+    paths = _workflow_paths()
+    sources = (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_chronology.py",
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py",
+        "docs/report/propagation/source-first-observed/report.json",
+        "data/neotoma/relational/manifest.json",
+        "data/neotoma/relational/surfaces/samples/part-00001.json",
+        "data/neotoma/relational/surfaces/age_claims/part-00001.json",
+    )
+    for source in sources:
+        assert (ROOT / source).is_file()
+        assert any(_matches_workflow_path(pattern, source) for pattern in paths)
 
 
 def test_workflow_routes_selected_consumer_ancestor_fixtures() -> None:

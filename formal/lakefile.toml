@@ -1,5 +1,5 @@
 name = "Pollenomics"
-defaultTargets = ["swedish-vegetation-checker", "native-calendar-order-checker", "propagation-shared-age-checker", "two-taxon-ratio-checker", "krageholm-panel-checker", "two-taxon-relabel-checker", "linear-bracket-checker", "Pollenomics", "pairing-checker", "count-checker", "disposition-checker", "conditional-union-checker", "normalization-checker", "age-window-checker", "sampled-order-checker", "marginal-window-checker", "se-triangle-checker", "directional-cancellation-checker", "weighted-normalization-checker", "finite-panel-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "reveals-finite-direction-checker", "reveals-nearest-even-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-finite-diagonal-checker", "love-finite-covariance-checker", "love-regional-correction-checker", "love-forward-mass-checker"]
+defaultTargets = ["depth-conflict-checker", "depth-order-checker", "depth-affine-checker", "depth-gap-checker", "swedish-vegetation-checker", "native-calendar-order-checker", "propagation-shared-age-checker", "two-taxon-ratio-checker", "krageholm-panel-checker", "two-taxon-relabel-checker", "linear-bracket-checker", "Pollenomics", "pairing-checker", "count-checker", "disposition-checker", "conditional-union-checker", "normalization-checker", "age-window-checker", "sampled-order-checker", "marginal-window-checker", "se-triangle-checker", "directional-cancellation-checker", "weighted-normalization-checker", "finite-panel-normalization-checker", "three-taxon-normalization-checker", "ppe-box-checker", "owner-resampling-checker", "decimal-residual-checker", "reveals-finite-direction-checker", "reveals-nearest-even-checker", "love-equation-checker", "love-ring-gate-checker", "love-conditioning-checker", "love-draw-accounting-checker", "love-covariance-checker", "love-finite-diagonal-checker", "love-finite-covariance-checker", "love-regional-correction-checker", "love-forward-mass-checker"]
 
 [[lean_lib]]
 name = "Pollenomics"
@@ -139,3 +139,19 @@ root = "Pollenomics.Commands.Methods.REVEALS.TwoTaxonResponseRatio"
 [[lean_exe]]
 name = "swedish-vegetation-checker"
 root = "Pollenomics.Commands.Data.SwedishVegetation"
+
+[[lean_exe]]
+name = "depth-gap-checker"
+root = "Pollenomics.Commands.Time.DepthGap"
+
+[[lean_exe]]
+name = "depth-affine-checker"
+root = "Pollenomics.Commands.Time.DepthAffine"
+
+[[lean_exe]]
+name = "depth-order-checker"
+root = "Pollenomics.Commands.Time.DepthOrder"
+
+[[lean_exe]]
+name = "depth-conflict-checker"
+root = "Pollenomics.Commands.Time.DepthConflict"

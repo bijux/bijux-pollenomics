@@ -39,3 +39,7 @@ import Pollenomics.Data.ConditionalUnion
 import Pollenomics.Methods.LOVE.ForwardMass
 import Pollenomics.Time.SampledOrder
 import Pollenomics.Data.Disposition
+
+import Pollenomics.Time.DepthGap
+import Pollenomics.Time.DepthAffine
+import Pollenomics.Time.DepthOrder

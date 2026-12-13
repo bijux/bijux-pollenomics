@@ -1,0 +1,353 @@
+"""Certificates for comparable source age bands, not fitted chronologies."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+from fractions import Fraction
+import hashlib
+from itertools import combinations
+import json
+import math
+from pathlib import Path
+import subprocess
+
+
+@dataclass(frozen=True)
+class Band:
+    """A sample identity and one closed integer-BP band at an exact depth."""
+
+    sample_id: str
+    claim_id: str
+    depth: Fraction
+    lower: int
+    upper: int
+
+
+@dataclass(frozen=True)
+class GapCertificate:
+    """Schedule and violated pair, indexed by increasing depth."""
+
+    gap: int
+    schedule: tuple[int, ...]
+    next_gap_violation: tuple[int, int]
+
+
+@dataclass(frozen=True)
+class SlopeCertificate:
+    """Exact slope bounds and witnesses indexed by increasing depth."""
+
+    lower: Fraction
+    upper: Fraction
+    lower_pair: tuple[int, int] | None
+    upper_pair: tuple[int, int]
+    lower_intercept: Fraction | None
+    upper_intercept: Fraction | None
+
+
+@dataclass(frozen=True)
+class OrderCertificate:
+    """Depth-ordered chain indices and a finite interval hitting set."""
+
+    chain: tuple[int, ...]
+    hitting_ticks: tuple[int, ...]
+    optimality_proved: bool
+
+
+def _ordered(bands: tuple[Band, ...]) -> tuple[Band, ...]:
+    if any(
+        not isinstance(item.sample_id, str)
+        or not item.sample_id
+        or item.sample_id.strip() != item.sample_id
+        or not isinstance(item.claim_id, str)
+        or not item.claim_id
+        or item.claim_id.strip() != item.claim_id
+        or not isinstance(item.depth, Fraction)
+        for item in bands
+    ):
+        raise ValueError("source identities and exact rational depths are required")
+    ordered = tuple(sorted(bands, key=lambda item: item.depth))
+    if (
+        len(ordered) < 2
+        or len({item.sample_id for item in ordered}) != len(ordered)
+        or len({item.claim_id for item in ordered}) != len(ordered)
+    ):
+        raise ValueError(
+            "at least two distinct sample and claim identities are required"
+        )
+    if len({item.depth for item in ordered}) != len(ordered):
+        raise ValueError("tied sample depths require source reconciliation")
+    if any(
+        type(item.lower) is not int
+        or type(item.upper) is not int
+        or item.lower > item.upper
+        for item in ordered
+    ):
+        raise ValueError("closed integer age bands are required")
+    return ordered
+
+
+def gap_certificate(bands: tuple[Band, ...]) -> GapCertificate:
+    """Maximize common nonnegative integer gap on the comparable subsequence."""
+    rows = _ordered(bands)
+    limit, i, j = min(
+        ((rows[j].upper - rows[i].lower) // (j - i), i, j)
+        for i, j in combinations(range(len(rows)), 2)
+    )
+    if limit < 0:
+        raise ValueError("no nondecreasing assignment exists")
+    schedule = [rows[0].lower]
+    for row in rows[1:]:
+        schedule.append(max(row.lower, schedule[-1] + limit))
+    if any(value > row.upper for value, row in zip(schedule, rows, strict=True)):
+        raise ValueError("gap certificate is inconsistent")
+    return GapCertificate(limit, tuple(schedule), (i, j))
+
+
+def check_gap_certificate(
+    bands: tuple[Band, ...], certificate: GapCertificate, checker: Path
+) -> bool:
+    """Check a finite integer certificate with the governed Lean executable.
+
+    The executable proves the represented band/gap result, not source dating
+    validity or the independence of the original uncertainty bands.
+    """
+    rows = _ordered(bands)
+    i, j = certificate.next_gap_violation
+    request = {
+        "bands": [{"lower": row.lower, "upper": row.upper} for row in rows],
+        "ages": list(certificate.schedule),
+        "gap": certificate.gap,
+        "i": i,
+        "j": j,
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-gap checker failed")
+
+
+def slope_certificate(bands: tuple[Band, ...]) -> SlopeCertificate:
+    """Intersect exact pairwise slope bounds and provide endpoint intercepts."""
+    rows = _ordered(bands)
+    lower = Fraction(0)
+    lower_pair = None
+    upper: Fraction | None = None
+    upper_pair = (0, 1)
+    for i, j in combinations(range(len(rows)), 2):
+        a, b = rows[i], rows[j]
+        delta = b.depth - a.depth
+        lo, hi = (
+            Fraction(b.lower - a.upper) / delta,
+            Fraction(b.upper - a.lower) / delta,
+        )
+        if lo > lower:
+            lower, lower_pair = lo, (i, j)
+        if upper is None or hi < upper:
+            upper, upper_pair = hi, (i, j)
+    assert upper is not None
+    if lower > upper:
+        return SlopeCertificate(lower, upper, lower_pair, upper_pair, None, None)
+
+    def intercept(slope: Fraction) -> Fraction:
+        value = max(Fraction(row.lower) - slope * row.depth for row in rows)
+        if any(value + slope * row.depth > row.upper for row in rows):
+            raise ValueError("slope certificate is inconsistent")
+        return value
+
+    return SlopeCertificate(
+        lower, upper, lower_pair, upper_pair, intercept(lower), intercept(upper)
+    )
+
+
+def check_affine_witness(
+    bands: tuple[Band, ...], slope: Fraction, intercept: Fraction, checker: Path
+) -> bool:
+    """Check exact rational source depths, a slope and an intercept in Lean."""
+    rows = _ordered(bands)
+    if not isinstance(slope, Fraction) or not isinstance(intercept, Fraction):
+        raise ValueError("exact rational slope and intercept are required")
+    offsets = [slope * row.depth for row in rows]
+    scale = math.lcm(intercept.denominator, *(value.denominator for value in offsets))
+    request = {
+        "bands": [
+            {
+                "lower": row.lower,
+                "upper": row.upper,
+                "depthNum": row.depth.numerator,
+                "depthDen": row.depth.denominator,
+            }
+            for row in rows
+        ],
+        "offsets": [int(value * scale) for value in offsets],
+        "scale": scale,
+        "slopeNum": slope.numerator,
+        "slopeDen": slope.denominator,
+        "intercept": int(intercept * scale),
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-affine checker failed")
+
+
+def check_slope_conflict(
+    bands: tuple[Band, ...], certificate: SlopeCertificate, checker: Path
+) -> bool:
+    """Certify incompatible pair bounds, conditional on exact source encoding.
+
+    A conflict caused only by the nonnegative-slope boundary has no pairwise
+    lower witness here and is conservatively returned as inconclusive.
+    """
+    rows = _ordered(bands)
+    if certificate.lower_pair is None:
+        return False
+    depth_scale = math.lcm(*(row.depth.denominator for row in rows))
+    i, j = certificate.lower_pair
+    k, upper_right = certificate.upper_pair
+    request = {
+        "bands": [
+            {
+                "lower": row.lower,
+                "upper": row.upper,
+                "depth": int(row.depth * depth_scale),
+                "depthNum": row.depth.numerator,
+                "depthDen": row.depth.denominator,
+            }
+            for row in rows
+        ],
+        "depthScale": depth_scale,
+        "i": i,
+        "j": j,
+        "k": k,
+        "l": upper_right,
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-conflict checker failed")
+
+
+def order_certificate(bands: tuple[Band, ...]) -> OrderCertificate:
+    """Return a maximal depth-ordered separated chain and an interval hitting set."""
+    rows = _ordered(bands)
+    paths: list[tuple[int, ...]] = []
+    for j, row in enumerate(rows):
+        previous = [paths[i] for i in range(j) if rows[i].upper < row.lower]
+        paths.append(max(previous, key=len, default=()) + (j,))
+    chain = max(paths, key=len)
+    ticks: list[int] = []
+    for row in sorted(rows, key=lambda item: item.upper):
+        if not ticks or not row.lower <= ticks[-1] <= row.upper:
+            ticks.append(row.upper)
+    if any(not any(row.lower <= tick <= row.upper for tick in ticks) for row in rows):
+        raise ValueError("hitting certificate is inconsistent")
+    return OrderCertificate(chain, tuple(ticks), len(chain) == len(ticks))
+
+
+def check_order_certificate(
+    bands: tuple[Band, ...], certificate: OrderCertificate, checker: Path
+) -> bool:
+    """Check a represented strict chain and matching hitting upper bound."""
+    rows = _ordered(bands)
+    request = {
+        "bands": [{"lower": row.lower, "upper": row.upper} for row in rows],
+        "indices": list(certificate.chain),
+        "ticks": list(certificate.hitting_ticks),
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-order checker failed")
+
+
+def retained_alternative(
+    raw: bytes, expected_sha256: str, site_id: str
+) -> tuple[tuple[Band, ...], tuple[str, ...]]:
+    """Read one source-bound sensitivity panel; return refused sample IDs separately."""
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("source readiness report digest differs")
+    report = json.loads(raw, parse_float=Decimal)
+    if report.get("schema_version") != "neotoma-source-first-observed-readiness.v1":
+        raise ValueError("source readiness profile differs")
+    sites = [site for site in report["sites"] if site["site_id"] == site_id]
+    if len(sites) != 1:
+        raise ValueError("source site identity is missing or ambiguous")
+    site = sites[0]
+    depths = {
+        sample["sample_id"]: sample["source_depth"]
+        for sample in site["sample_universe"]
+    }
+    if len(depths) != len(site["sample_universe"]):
+        raise ValueError("source sample identities are duplicated")
+    claims = [
+        entry
+        for entry in site["chronology_claim_ledger"]
+        if entry.get("claim") and entry["claim"].get("is_default_chronology") is False
+    ]
+    if len(claims) != len(depths) or {entry["sample_id"] for entry in claims} != set(
+        depths
+    ):
+        raise ValueError("alternative chronology does not cover the source samples")
+    if (
+        len({entry["sample_id"] for entry in claims}) != len(claims)
+        or len({entry["claim"]["chronology_id"] for entry in claims}) != 1
+    ):
+        raise ValueError("alternative chronology identity is ambiguous")
+    bands, refused = [], []
+    for entry in claims:
+        claim, sample = entry["claim"], entry["sample_id"]
+        if claim["comparability_status"] != "comparable":
+            refused.append(sample)
+            continue
+        if entry["status"] != "selected" or entry["selected_claim_ids"] != [
+            claim["chronology_claim_id"]
+        ]:
+            raise ValueError("comparable claim identity is unresolved")
+        depth = depths[sample]
+        if isinstance(depth, bool) or not isinstance(depth, (int, Decimal)):
+            raise ValueError(
+                "source depth is unavailable or not an exact printed number"
+            )
+        bands.append(
+            Band(
+                sample,
+                claim["chronology_claim_id"],
+                Fraction(depth),
+                claim["younger_bp"],
+                claim["older_bp"],
+            )
+        )
+    return _ordered(tuple(bands)), tuple(sorted(refused))
