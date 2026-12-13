@@ -1695,3 +1695,33 @@ def test_sead_compound_period_observations_are_required_and_routed(
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_source_case_coverage_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.analysis.lra.source_cases.test_cover_contract"
+    name = "test_public_source_case_regional_coverage_regression"
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py"
+    required = (module, name)
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/support.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/reading.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/results.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
