@@ -325,15 +325,15 @@ def test_disk_direct_coefficient_respects_radial_bounds() -> None:
     fall, diffusion, turbulence, wind = 4e-16, 0.12, 10.0, 3.0
     coefficient = 4 * fall / (turbulence * wind * math.sqrt(math.pi) * diffusion)
     inner, outer, receiver = 1000.0, 1100.0, 1.0
-    kw = dict(
-        receiver_radius_m=receiver,
-        inner_radius_m=inner,
-        outer_radius_m=outer,
-        fall_speed_m_s=fall,
-        diffusion_coefficient=diffusion,
-        turbulence_parameter=turbulence,
-        wind_speed_m_s=wind,
-    )
+    kw = {
+        "receiver_radius_m": receiver,
+        "inner_radius_m": inner,
+        "outer_radius_m": outer,
+        "fall_speed_m_s": fall,
+        "diffusion_coefficient": diffusion,
+        "turbulence_parameter": turbulence,
+        "wind_speed_m_s": wind,
+    }
     lower = math.exp(-coefficient * (inner + receiver) ** 5) - math.exp(
         -coefficient * (outer - receiver) ** 5
     )
