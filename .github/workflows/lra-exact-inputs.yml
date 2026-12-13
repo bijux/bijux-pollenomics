@@ -73,6 +73,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/radial_refinement.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_direction.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_trajectory_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_scenario_support.py'

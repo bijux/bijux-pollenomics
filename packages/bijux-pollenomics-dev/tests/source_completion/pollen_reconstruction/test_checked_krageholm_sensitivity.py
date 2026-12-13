@@ -18,6 +18,7 @@ from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_supp
     project,
 )
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
+import bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity as sensitivity
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_denominator_sensitivity import (
     PROFILE,
     assess,
@@ -26,6 +27,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.krageholm_den
     requests,
     response_summary,
 )
+import bijux_pollenomics_dev.source_completion.pollen_reconstruction.reveals_direction as direction
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -212,6 +214,12 @@ def test_working_response_ratio_box_matches_reveals_consumer() -> None:
             raw_difference < 0
         )
         classification = scenario["checker"]["classification"]
+        certified = scenario["represented_directions"]
+        assert certified == {
+            "lower": (lower > 0) - (lower < 0),
+            "shared": (shared > 0) - (shared < 0),
+            "upper": (upper > 0) - (upper < 0),
+        }
         if classification == 1:
             assert 0 < lower <= shared <= upper
         elif classification == 2:
@@ -243,4 +251,40 @@ def test_working_response_ratio_box_matches_reveals_consumer() -> None:
             panel_checker=panel,
             relabel_checker=relabel,
             ratio_checker=ratio_checker,
+        )
+
+
+def test_working_profile_refuses_unresolved_represented_direction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, protocol, panel, relabel = inputs()
+    ratio = Path(os.environ["BIJUX_LRA_TWO_TAXON_RATIO_CHECKER"])
+    monkeypatch.setattr(direction, "reveals_cover", lambda *args, **kwargs: [0.5, 0.5])
+    with pytest.raises(ValueError, match="does not retain"):
+        assess_with_response(
+            raw,
+            protocol,
+            (ROOT / PROFILE).read_bytes(),
+            panel_checker=panel,
+            relabel_checker=relabel,
+            ratio_checker=ratio,
+        )
+
+
+def test_working_profile_refuses_checked_scenario_sign_mismatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, protocol, panel, relabel = inputs()
+    ratio = Path(os.environ["BIJUX_LRA_TWO_TAXON_RATIO_CHECKER"])
+    monkeypatch.setattr(
+        sensitivity, "compare_reveals_direction", lambda *args, **kwargs: -1
+    )
+    with pytest.raises(ValueError, match="disagrees with the checked scenario"):
+        assess_with_response(
+            raw,
+            protocol,
+            (ROOT / PROFILE).read_bytes(),
+            panel_checker=panel,
+            relabel_checker=relabel,
+            ratio_checker=ratio,
         )

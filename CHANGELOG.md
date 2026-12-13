@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1446](https://github.com/bijux/bijux-pollenomics/pull/1446) — Krageholm represented directions
+
+- Check REVEALS direction at the shared ratio and scenario endpoints against represented-input exact arithmetic.
+- Part of [#1247](https://github.com/bijux/bijux-pollenomics/issues/1247); interval-wide numerical and physical qualification remain open.
+
 ### [#1445](https://github.com/bijux/bijux-pollenomics/pull/1445) — LandClim window age support
 
 - Screen marked windows against reported modeled-age extrema under an explicit hypothetical convention.
