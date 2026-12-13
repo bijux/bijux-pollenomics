@@ -32,9 +32,9 @@ _PREPARATION_LOCK = RLock()
 
 
 def polygons_from_geometry(geometry: JsonObject) -> tuple[Polygon, ...]:
-    """Return parsed polygons while invalidating entries after source mutation."""
+    """Return independent parsed polygons while tracking source mutations."""
     with _PREPARATION_LOCK:
-        return _cached_polygons_from_geometry(geometry)
+        return deepcopy(_cached_polygons_from_geometry(geometry))
 
 
 def boundary_segments_from_geometry(
@@ -93,9 +93,17 @@ def _prepare_geometry(geometry: JsonObject) -> _PreparedGeometry:
 
 
 def _parse_polygons(geometry_type: object, coordinates: object) -> tuple[Polygon, ...]:
+    polygons: tuple[Polygon, ...]
     if geometry_type == "Polygon":
         polygon = parse_polygon(coordinates)
-        return (polygon,) if polygon is not None else ()
-    if geometry_type == "MultiPolygon":
-        return tuple(parse_multipolygon(coordinates) or ())
-    return ()
+        polygons = (polygon,) if polygon is not None else ()
+    elif geometry_type == "MultiPolygon":
+        polygons = tuple(parse_multipolygon(coordinates) or ())
+    else:
+        return ()
+    # Use the same closing edge for containment and boundary review.
+    for polygon in polygons:
+        for ring in polygon:
+            if ring and ring[0] != ring[-1]:
+                ring.append(ring[0])
+    return polygons
