@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1480](https://github.com/bijux/bijux-pollenomics/pull/1480) — chronology playback identity
+
+- Bind taxon selectors, source layers, atlas receipts, and density bins to their source features for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+- Check charcoal age-model references and refuse contradictory browser date support for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+
 ### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
 
 - Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).
