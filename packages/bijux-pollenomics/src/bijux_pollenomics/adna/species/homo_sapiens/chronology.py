@@ -17,6 +17,8 @@ def merge_duplicate_samples(
     existing: AdnaSampleRecord, sample: AdnaSampleRecord
 ) -> AdnaSampleRecord:
     """Merge duplicate Homo sapiens AADR rows across datasets."""
+    if (existing.latitude, existing.longitude) != (sample.latitude, sample.longitude):
+        raise ValueError("AADR sample has conflicting coordinates")
     if (
         existing.chronology.refusal_reason_code
         and sample.chronology.refusal_reason_code

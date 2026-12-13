@@ -23,6 +23,7 @@ class CountryRecords:
 
     samples: tuple[AdnaSampleRecord, ...]
     dataset_counts: tuple[tuple[str, int], ...]
+    conflicting_ids: tuple[str, ...] = ()
 
 
 EMPTY_COUNTRY_RECORDS = CountryRecords(samples=(), dataset_counts=())
@@ -43,9 +44,10 @@ def load_homo_sapiens_samples(
 ) -> tuple[list[AdnaSampleRecord], Counter[str]]:
     """Filter source rows, reconcile their samples, and count matching source rows.
 
-    Non-time filters define the source population; excluded datasets are not
-    checked. For time queries, any refused date in that population holds the
-    affected sample, and only time-matching rows contribute to returned samples.
+    Non-time filters define the source population for chronology. Coordinate
+    conflicts for a selected genetic ID are checked across the entire captured
+    release, including datasets or countries excluded by the query. For time
+    queries, any refused date in the selected population holds that sample.
     """
     if manifest.species.latin_name != "Homo sapiens":
         raise ValueError(
@@ -60,6 +62,8 @@ def load_homo_sapiens_samples(
         cached_records = country_loader(cache_key).get(
             political_entity.casefold(), EMPTY_COUNTRY_RECORDS
         )
+        if cached_records.conflicting_ids:
+            raise ValueError("AADR selected sample has conflicting coordinates")
         return list(cached_records.samples), Counter(
             dict(cached_records.dataset_counts)
         )
@@ -77,9 +81,13 @@ def load_homo_sapiens_samples(
     )
     matched_counts: dict[str, Counter[str]] = {}
     refused_ids: set[str] = set()
-    for sample in release_loader(cache_key):
+    release = release_loader(cache_key)
+    conflicting_ids = conflicting_location_ids(release)
+    for sample in release:
         if not sample_matcher(sample, selection_query):
             continue
+        if sample.genetic_id in conflicting_ids:
+            raise ValueError("AADR selected sample has conflicting coordinates")
         if has_time_filter and sample.chronology.refusal_reason_code:
             refused_ids.add(sample.genetic_id)
         if not sample_matcher(sample, normalized_query):
@@ -97,6 +105,18 @@ def load_homo_sapiens_samples(
             dataset_counts.update(counts)
     samples.sort(key=sample_sort_key)
     return samples, dataset_counts
+
+
+def conflicting_location_ids(samples: tuple[AdnaSampleRecord, ...]) -> set[str]:
+    """Detect different represented coordinates for each release-level identity."""
+    locations: dict[str, tuple[float, float]] = {}
+    conflicts: set[str] = set()
+    for sample in samples:
+        location = (sample.latitude, sample.longitude)
+        previous = locations.setdefault(sample.genetic_id, location)
+        if previous != location:
+            conflicts.add(sample.genetic_id)
+    return conflicts
 
 
 def single_human_bundle(manifest: AdnaSpeciesRuntimeManifest) -> AdnaSourceBundle:

@@ -44,6 +44,7 @@ from .constants import (
 )
 from .loading import (
     EMPTY_COUNTRY_RECORDS,
+    conflicting_location_ids,
     is_country_only_query,
     sample_sort_key,
 )
@@ -175,13 +176,19 @@ def _cached_country_records(
 ) -> dict[str, _CountryRecords]:
     grouped_samples: dict[str, dict[str, AdnaSampleRecord]] = {}
     grouped_dataset_counts: dict[str, Counter[str]] = {}
-    for sample in _cached_release_samples(cache_key):
+    grouped_conflicts: dict[str, set[str]] = {}
+    release = _cached_release_samples(cache_key)
+    conflicting_ids = conflicting_location_ids(release)
+    for sample in release:
         political_entity = _clean_text(sample.political_entity)
         if not political_entity:
             continue
         country_key = political_entity.casefold()
         grouped_dataset_counts.setdefault(country_key, Counter())
         grouped_samples.setdefault(country_key, {})
+        if sample.genetic_id in conflicting_ids:
+            grouped_conflicts.setdefault(country_key, set()).add(sample.genetic_id)
+            continue
         for dataset_name in sample.datasets:
             grouped_dataset_counts[country_key][dataset_name] += 1
         existing = grouped_samples[country_key].get(sample.genetic_id)
@@ -192,6 +199,7 @@ def _cached_country_records(
         country_key: _CountryRecords(
             samples=tuple(sorted(rows.values(), key=sample_sort_key)),
             dataset_counts=tuple(sorted(grouped_dataset_counts[country_key].items())),
+            conflicting_ids=tuple(sorted(grouped_conflicts.get(country_key, set()))),
         )
         for country_key, rows in grouped_samples.items()
     }
