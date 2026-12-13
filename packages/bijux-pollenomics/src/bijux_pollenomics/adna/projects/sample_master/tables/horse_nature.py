@@ -26,6 +26,12 @@ _NEW_SEQUENCING_PUBLICATIONS = frozenset(
     }
 )
 
+_GINNERUP_SOURCE = (
+    "data/adna/governance/source_library/papers/10.1038-s41586-021-04018-9/"
+    "supplementary/41586_2021_4018_MOESM5_ESM.xlsx"
+)
+_GINNERUP_ROWS = {252: "DJM130x6_Dan_m3011", 253: "DJM613x1_Dan_m2994"}
+
 
 def _source_chronology_posture(
     row: tuple[str, ...], header_map: dict[str, int]
@@ -118,11 +124,22 @@ def _build_horse_nature_rows(
         sample_accession = archive_sample_labels.get(
             _normalize_sample_label(sample_label), ""
         )
+        gps = "" if gps_index is None else _cell_value(row, gps_index)
+        ginnerup_exception = (
+            project.project_accession == "PRJEB44430"
+            and source_path == _GINNERUP_SOURCE
+            and _GINNERUP_ROWS.get(row_number) == sample_label
+            and site_index is not None
+            and _cell_value(row, site_index) == "Ginnerup"
+            and gps == "56.41134 N, 10.74481 N"
+        )
         latitude_text, longitude_text = _parse_gps_coordinate_pair(
-            "" if gps_index is None else _cell_value(row, gps_index)
+            gps, allow_north_longitude=ginnerup_exception
         )
         stable_anchor = sample_accession or sample_label
         excerpt = " | ".join(value for value in row if value)[:300]
+        if ginnerup_exception:
+            excerpt += " | source longitude 10.74481 N retained as positive longitude under the Ginnerup coordinate exception"
         evidence_class, precision = (
             _source_chronology_posture(row, header_map)
             if source_bound_chronology()

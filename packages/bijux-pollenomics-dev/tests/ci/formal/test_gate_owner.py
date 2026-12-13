@@ -1252,3 +1252,43 @@ def test_archive_accession_evidence_is_required_and_routed(tmp_path: Path) -> No
     )
     report.write_text(f"<testsuites><testsuite>{cases}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_source_coordinate_controls_are_required_and_routed(tmp_path: Path) -> None:
+    cases = (
+        (
+            "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.tables.test_horse_coordinate_axis",
+            "test_retained_ginnerup_exception_binds_source_row_and_literal",
+        ),
+        (
+            "packages.bijux-pollenomics.tests.unit.collection.sources.landclim.data.test_coordinate_normalization",
+            "test_retained_marquer_longitude_refuses_mutated_minutes",
+        ),
+    )
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
+        "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/identity.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/tables/horse_nature.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/sites.py",
+        "data/adna/governance/source_library/papers/10.1038-s41586-021-04018-9/supplementary/41586_2021_4018_MOESM5_ESM.xlsx",
+        "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    for module, name in cases:
+        assert (module, name) in gate.REQUIRED_CONSUMER_TESTS
+        assert module.replace(".", "/") + ".py" in gate.CONSUMER_ARGS
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{cases[0][0]}" name="{cases[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, cases)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in cases
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, cases)

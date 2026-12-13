@@ -499,6 +499,12 @@ def parse_coordinate(
         degrees, minutes, seconds = (float(part) for part in parts)
     except ValueError:
         return None
+    if (
+        not all(math.isfinite(part) for part in (degrees, minutes, seconds))
+        or not 0 <= minutes < 60
+        or not 0 <= seconds <= 60
+    ):
+        raise ValueError("LandClim coordinate minutes or seconds are invalid")
     if hemisphere not in {"N", "S", "E", "W"}:
         raise ValueError("LandClim coordinate hemisphere is invalid")
     if (axis == "latitude" and hemisphere not in {"N", "S"}) or (

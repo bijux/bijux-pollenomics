@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1455](https://github.com/bijux/bijux-pollenomics/pull/1455) — directional coordinate admission
+
+- Reject malformed directional coordinates and bind the documented source exception for [#1376](https://github.com/bijux/bijux-pollenomics/issues/1376).
+
 ### [#1454](https://github.com/bijux/bijux-pollenomics/pull/1454) — archive accession families
 
 - Distinguish experiment and run identifiers from GenBank accessions for [#1377](https://github.com/bijux/bijux-pollenomics/issues/1377).

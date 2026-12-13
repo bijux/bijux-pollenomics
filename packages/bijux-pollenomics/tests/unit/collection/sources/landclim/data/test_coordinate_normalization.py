@@ -66,7 +66,10 @@ def test_retained_source_conventions_and_missing_values_stay_unchanged() -> None
     assert parse_coordinate("56.20.56.17N", axis="latitude") is None
 
 
-@pytest.mark.parametrize("invalid", ["10.30.00X", "10.30.0.1E", "10..30.00E"])
+@pytest.mark.parametrize(
+    "invalid",
+    ["10.30.00X", "10.30.0.1E", "10..30.00E", "13.99.59E", "13.45.61E", "13.-1.59E"],
+)
 def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> None:
     from bijux_pollenomics.collection.sources.landclim import sites, time_windows
     from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
@@ -87,6 +90,33 @@ def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> N
     ):
         with pytest.raises(ValueError, match="coordinate"):
             sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {})
+
+
+def test_retained_marquer_longitude_refuses_mutated_minutes() -> None:
+    from hashlib import sha256
+
+    from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
+    from bijux_pollenomics.collection.sources.landclim import sites
+
+    root = Path(__file__).resolve().parents[8]
+    workbook = root / "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx"
+    assert (
+        sha256(workbook.read_bytes()).hexdigest()
+        == "d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05"
+    )
+    rows = read_xlsx_sheet_rows(workbook, "Metadata")
+    targets = [row for row in rows if len(row) > 4 and row[1] == "Bjärsjöholmssjön"]
+    assert len(targets) == 1 and targets[0][4] == "13.45.59E"
+    assert parse_coordinate(targets[0][4], axis="longitude") == pytest.approx(
+        13.766388888888889
+    )
+    targets[0][4] = "13.99.59E"
+    with (
+        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
+        patch.object(sites, "classify_country", return_value="Sweden"),
+        pytest.raises(ValueError, match="coordinate minutes or seconds"),
+    ):
+        sites.marquer_site_records(workbook, (-180, -90, 180, 90), {})
 
 
 @pytest.mark.parametrize("missing", ["", "null", "None"])
