@@ -41,7 +41,7 @@ _BP_SINGLE_RE = re.compile(r"(?<![\w.,+\-−])(?P<mean>[+-]?\d{1,9})\s*BP", re.I
 
 
 _CENSORED_CHRONOLOGY_RE = re.compile(
-    r"(?:<=|>=|<|>|≤|≥)\s*[+-]?\d",
+    r"(?:(?:<=|>=|<|>|≤|≥)\s*|\b(?:older|younger|earlier|later)\s+than\s+|\b(?:before|after)\s+)[+-]?\d",
     re.IGNORECASE,
 )
 
@@ -95,7 +95,17 @@ def normalize_chronology_text(
         )
     # Validate each complete numeric expression before searching for a date;
     # otherwise a suffix of an unsupported form can look like a valid point.
-    for match in _DATED_NUMERIC_EXPRESSION_RE.finditer(text):
+    numeric_claims = tuple(_DATED_NUMERIC_EXPRESSION_RE.finditer(text))
+    if len(numeric_claims) > 1:
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code="source_chronology_numeric_form_unsupported",
+        )
+    for match in numeric_claims:
         expression = match.group("expression").strip()
         pattern = (
             _BP_EXPRESSION_RE

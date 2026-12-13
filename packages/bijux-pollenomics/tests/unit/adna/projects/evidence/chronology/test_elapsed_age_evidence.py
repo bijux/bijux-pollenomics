@@ -193,6 +193,13 @@ def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
         "6000-5700/5600 BCE",
         "source: > 100 BP",
         "source: ≤ -5 BP",
+        "100 BCE to 100 CE",
+        "100 BCE – 100 CE",
+        "100 BCE through 100 CE",
+        "100 BP to 200 BP",
+        "older than 100 BP",
+        "younger than 100 BP",
+        "before 100 BCE",
     ):
         source = _resolve_chronology_source(
             master_row=replace(
