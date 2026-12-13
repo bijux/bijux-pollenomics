@@ -23,6 +23,9 @@ _DOG_ARTICLE = "adna/governance/source_library/papers/10.1038-ncomms16082/articl
 _CAMEL_ARTICLE = (
     "adna/governance/source_library/papers/10.1111-1755-0998.12551/article.html"
 )
+# The article's Palmyra interval is 100 BCE–300 CE. The repository's
+# historical-calendar convention has no year zero and uses 1950 CE as BP zero.
+_PALMYRA_CHRONOLOGY = f"{1950 - 300}-{1949 + 100} BP"
 
 
 def _dog(
@@ -93,7 +96,7 @@ _ARTICLE_SAMPLE_EVIDENCE = {
             "Palm152",
             "Palmyra",
             "Syria",
-            "1650-2050 BP",
+            _PALMYRA_CHRONOLOGY,
             "KU605068 maps to Palm152 from Palmyra, dated by the article to 100 BCE-300 CE.",
         ),
         _camel(
@@ -101,7 +104,7 @@ _ARTICLE_SAMPLE_EVIDENCE = {
             "Palm157",
             "Palmyra",
             "Syria",
-            "1650-2050 BP",
+            _PALMYRA_CHRONOLOGY,
             "KU605069 maps to Palm157 from Palmyra, dated by the article to 100 BCE-300 CE.",
         ),
         _camel(
@@ -109,7 +112,7 @@ _ARTICLE_SAMPLE_EVIDENCE = {
             "Palm171",
             "Palmyra",
             "Syria",
-            "1650-2050 BP",
+            _PALMYRA_CHRONOLOGY,
             "KU605070 maps to Palm171 from Palmyra, dated by the article to 100 BCE-300 CE.",
         ),
         _camel(

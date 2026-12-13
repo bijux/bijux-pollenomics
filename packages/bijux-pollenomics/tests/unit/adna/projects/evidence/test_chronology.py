@@ -370,7 +370,7 @@ class AdnaProjectSampleChronologyUnitTests(unittest.TestCase):
             )
         )
         palm = next(row for row in rows if row.preferred_sample_label == "Palm143_II")
-        self.assertEqual((palm.time_start_bp, palm.time_end_bp), (1650, 2050))
+        self.assertEqual((palm.time_start_bp, palm.time_end_bp), (1650, 2049))
         self.assertEqual(palm.chronology_evidence_class, "archaeological_context_date")
 
     def test_project_context_does_not_become_biological_sample_chronology(

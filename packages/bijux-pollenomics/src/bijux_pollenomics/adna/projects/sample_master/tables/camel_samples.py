@@ -21,7 +21,7 @@ _TABLE_SOURCE = (
     "data/adna/governance/source_library/projects/SRP073444/"
     "paper_table_s1_sample_bridge.csv"
 )
-_TABLE_SHA256 = "7f42433a4a046874217ba6eb9d8d5d31e093c78e3240ce725be65f3b1d619e5d"
+_TABLE_SHA256 = "c9f884a97e306f5be43af187b06a00cbf5a4d0a789d2bcd4f23d169fa9202d14"
 _COLUMNS = (
     "run_accession",
     "study_accession",

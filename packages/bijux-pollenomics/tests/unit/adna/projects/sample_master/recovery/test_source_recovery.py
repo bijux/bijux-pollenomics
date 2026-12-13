@@ -238,7 +238,7 @@ class SourceRecoveryTests(SampleMasterRecoveryTestCase):
         self.assertEqual(palm.preferred_sample_label, "Palm152")
         self.assertEqual(palm.locality_text, "Palmyra")
         self.assertEqual(palm.political_entity, "Syria")
-        self.assertEqual(palm.chronology_text, "1650-2050 BP")
+        self.assertEqual(palm.chronology_text, "1650-2049 BP")
 
         modern = next(row for row in rows if row.archive_native_sample_id == "KU605080")
         self.assertEqual(modern.preferred_sample_label, "Drom820")
