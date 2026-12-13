@@ -6,8 +6,6 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Reconcile normalization and audit test populations with tracked inputs as partial work for [#1412](https://github.com/bijux/bijux-pollenomics/issues/1412); retained public audit products remain open.
 
-
-
 ### [#1476](https://github.com/bijux/bijux-pollenomics/pull/1476) — source-case regional coverage
 
 - Validate regional fraction bounds and distinct pooled identities on source-case readback for [#1373](https://github.com/bijux/bijux-pollenomics/issues/1373).
