@@ -27,10 +27,11 @@ def reconcile_coordinate_claims(
 ) -> tuple[str, str, str]:
     """Select only a source-complete pair compatible with every reported component.
 
-    Withheld claims retain their raw components and source path/locator in the note.
-    Lexical numeric variants compare exactly, without binary floating-point narrowing.
-    A prior withholding note prevents a later merge from silently readmitting a pair;
-    a literal matching that marker also causes conservative withholding.
+    The returned note describes newly withheld raw components and their sources.
+    The caller must also retain each original note verbatim: on regrouping this
+    helper does not repeat earlier notes. Numeric variants compare exactly without
+    binary floating-point narrowing. A prior withholding note prevents later
+    readmission; a literal matching that marker also causes conservative refusal.
     """
     claims = [
         (

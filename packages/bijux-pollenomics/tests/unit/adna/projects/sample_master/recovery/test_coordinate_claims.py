@@ -101,6 +101,7 @@ def test_withheld_claims_cannot_be_promoted_by_regrouping(
     third = _row("59", "17", "row 3")
     regrouped = _public_merge(monkeypatch, tmp_path, [prior, third])
     assert (regrouped.latitude_text, regrouped.longitude_text) == ("", "")
+    assert prior.sample_ambiguity_note in regrouped.sample_ambiguity_note
     for value in ("row 1", "row 2", "row 3"):
         assert value in regrouped.sample_ambiguity_note
     for _ in range(8):
