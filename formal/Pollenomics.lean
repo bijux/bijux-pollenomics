@@ -1,6 +1,8 @@
 import Pollenomics.Data.Pairing
 import Pollenomics.Data.Count
 import Pollenomics.Data.KrageholmPanel
+import Pollenomics.Data.HydeScenarioSupport
+import Pollenomics.Data.HydeTrajectories
 import Pollenomics.Methods.REVEALS.Normalization
 import Pollenomics.Time.AgeWindow
 import Pollenomics.Propagation.SharedAge
