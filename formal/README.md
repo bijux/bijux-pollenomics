@@ -876,3 +876,16 @@ intercepts returned by the maintained slope consumer. The checker admits at
 most 141 rows. Source identity, the selection of comparable claims and exact
 decoding remain host responsibilities. This does not authenticate source dates
 or establish a physical accumulation rate.
+
+
+## Finite common angular masks
+
+The angular-mask checker validates exact common-mass allocations and a dual
+threshold for finite sector coefficients. The audited theorems show that a
+checked allocation maximizes the represented weighted sum against every
+capacity-respecting allocation with the same total, and that negating the
+coefficients gives the minimum. Positive exact mass refinements preserve the
+certificate; the executable admits at most 1,024 sectors. The host supplies
+exact integer scaling, source geometry and combined signed coefficients; no
+common shoreline,
+area-to-transport conversion, continuous-angle or disk-wide claim follows.

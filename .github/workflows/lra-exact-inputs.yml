@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'formal/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/angular_mask.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py'
+      - 'reports/science/pollen-reconstruction/spatial-field-forward/result.json'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/materialization/**'
       - 'packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py'

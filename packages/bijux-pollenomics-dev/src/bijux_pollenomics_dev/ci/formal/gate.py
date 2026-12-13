@@ -36,6 +36,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/AngularMaskScaleAudit.lean",
+        "Pollenomics.AngularMask.scale_certificate",
+        "angular-mask-scale-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMaskMaximumAudit.lean",
+        "Pollenomics.AngularMask.check_optimal",
+        "angular-mask-maximum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMaskMinimumAudit.lean",
+        "Pollenomics.AngularMask.check_minimal",
+        "angular-mask-minimum-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/FiniteMomentAudit.lean",
         "Pollenomics.FiniteMoment.checked_finite_below_95",
         "finite-moment-checked-axioms.txt",
@@ -621,6 +636,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py",
@@ -727,6 +743,25 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "angular-mask-checker",
+        "Pollenomics.Commands.Statistics.AngularMask",
+        "BIJUX_LRA_ANGULAR_MASK_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_boke_four_bearings_and_full_support",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_fractional_cutoff_shared_contrast_and_forgery",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_opposing_taxon_masks_cannot_form_one_common_optimum",
+            ),
+        ),
+    ),
     Checker(
         "finite-moment-checker",
         "Pollenomics.Commands.Time.FiniteMoment",

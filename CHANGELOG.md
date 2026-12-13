@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1450](https://github.com/bijux/bijux-pollenomics/pull/1450) — finite shared angular masks
+
+- Certify finite shared-mask extrema and reject incompatible taxonwise allocations.
+- Part of [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); continuous geometry and physical transport qualification remain open.
+
 ### [#1449](https://github.com/bijux/bijux-pollenomics/pull/1449) — animal locality chronology
 
 - Expose an unpublished locality view using one source-bound chronology policy for samples and aggregation.
