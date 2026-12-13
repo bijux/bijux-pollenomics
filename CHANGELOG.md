@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1447](https://github.com/bijux/bijux-pollenomics/pull/1447) — conditional date moment screens
+
+- Check finite-atom date-field compatibility under explicit variance, orientation and shared-law assumptions.
+- Part of [#1328](https://github.com/bijux/bijux-pollenomics/issues/1328); provider meaning, source rights and scientific admission remain open.
+
 ### [#1446](https://github.com/bijux/bijux-pollenomics/pull/1446) — Krageholm represented directions
 
 - Check REVEALS direction at the shared ratio and scenario endpoints against represented-input exact arithmetic.
