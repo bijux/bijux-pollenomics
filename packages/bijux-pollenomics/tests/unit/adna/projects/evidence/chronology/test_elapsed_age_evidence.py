@@ -148,3 +148,30 @@ def test_public_chronology_rows_keep_parser_refusal_unresolved(
     assert row.chronology_precision_posture == "unresolved"
     assert row.time_start_bp is None and row.time_end_bp is None
     assert reason in row.review_note
+
+
+def test_public_chronology_keeps_slash_century_context(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    master = replace(
+        _master("15/16th centuries"),
+        chronology_evidence_class="archaeological_context_date",
+        chronology_precision_posture="broad_period_only",
+    )
+    monkeypatch.setattr(
+        chronology_rows,
+        "_project_by_accession",
+        lambda _: SimpleNamespace(dating_basis="archaeological_context"),
+    )
+    monkeypatch.setattr(
+        chronology_rows, "build_project_sample_master_rows", lambda *_: (master,)
+    )
+    monkeypatch.setattr(chronology_rows, "resolve_project_site_evidence", lambda _: ())
+    (row,) = chronology_rows.build_project_sample_chronology_rows(
+        tmp_path, "PRJEB31613"
+    )
+    assert row.chronology_text == "15/16th centuries"
+    assert row.chronology_evidence_class == "archaeological_context_date"
+    assert row.chronology_precision_posture == "broad_period_only"
+    assert row.time_start_bp is None and row.time_end_bp is None
+    assert "Chronology parser refusal:" not in row.review_note

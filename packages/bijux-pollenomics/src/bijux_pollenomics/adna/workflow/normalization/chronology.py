@@ -113,8 +113,11 @@ def normalize_chronology_text(
     # Unsupported separators and spaced groups must be refused before either
     # the BP or calendar range parser can match a later numeric fragment.
     if re.search(
-        r"\d\s*[/:^×–—]\s*[+-]?\d|(?<!\d)\d{1,3}(?:\s+\d{3})+(?!\d)|−\s*\d",
+        r"(?:\d\s*[/:^×–—]\s*[+-]?\d+|"
+        r"(?<!\d)\d{1,3}(?:\s+\d{3})+|−\s*\d+)"
+        r"\s*(?:-\s*[+-]?\d+\s*)?(?:±|\+/-|BP\b|(?:cal\s*)?(?:BCE|CE)\b)",
         text,
+        re.IGNORECASE,
     ):
         return AdnaChronology(
             original_text=text,
