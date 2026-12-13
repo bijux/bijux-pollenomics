@@ -810,6 +810,10 @@ def test_publication_replaces_legacy_v5_without_zero_mass_inventory(
                 boundary.pop("invalid_zero_mass_count", None)
 
     _rewrite_publication(destination, downgrade)
+    validated = publication.validate_atlas_media_publication(
+        destination, mp4_probe=_probe
+    )
+    assert validated["schema_version"] == "atlas-media-publication.v5"
     result = _publish(source, destination)
     assert result["schema_version"] == "atlas-media-publication.v6"
 

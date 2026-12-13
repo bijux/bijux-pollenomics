@@ -949,9 +949,17 @@ def validate_atlas_media_publication(
 ) -> dict[str, object]:
     """Validate every contract and media byte in one published website bundle."""
     probe = _resolve_mp4_probe(ffprobe_binary=ffprobe_binary, mp4_probe=mp4_probe)
+    root = _existing_directory(publication_root, label="publication_root")
+    manifest_path = _direct_regular_file(root, "publication-manifest.json")
+    manifest = _load_json_object(
+        manifest_path.read_bytes(), label="publication manifest"
+    )
+    schema = manifest.get("schema_version")
+    if schema not in {PUBLICATION_SCHEMA_VERSION, LEGACY_PUBLICATION_SCHEMA_VERSION_V5}:
+        raise AtlasMediaError("publication schema_version is unsupported")
     return _validate_atlas_media_publication_inventory(
-        publication_root,
-        expected_schema_version=PUBLICATION_SCHEMA_VERSION,
+        root,
+        expected_schema_version=cast(str, schema),
         expected_stories=_EXPECTED_STORIES,
         mp4_probe=probe,
     )
