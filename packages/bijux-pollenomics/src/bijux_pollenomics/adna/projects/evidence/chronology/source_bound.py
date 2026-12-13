@@ -18,10 +18,13 @@ def build_source_bound_chronology_view(
                 output_root, project_accession
             )
         ]
+    if not rows:
+        raise ValueError("source-bound chronology has no recovered sample rows")
     return {
         "schema_version": "animal-project-sample-chronology.v2",
         "chronology_policy": "source-bound-v2",
         "source_authentication": "not_verified",
+        "source_completeness": "not_verified",
         "project_accession": project_accession,
         "row_count": len(rows),
         "rows": rows,
