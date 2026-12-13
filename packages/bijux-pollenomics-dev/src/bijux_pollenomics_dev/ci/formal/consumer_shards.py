@@ -1,0 +1,286 @@
+"""Fail-closed accounting for serial consumer shards.
+
+The caller owns collection, worker execution and audit-receipt validation. This
+module does not run tests, authenticate workers, or enable gate concurrency.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+from pathlib import PurePath, PurePosixPath
+import re
+from xml.etree import ElementTree
+
+
+@dataclass(frozen=True)
+class ConsumerPlan:
+    """Bind a collected test population to a head, receipt and assignment."""
+
+    head: str
+    receipt_sha256: str
+    nodes: tuple[str, ...]
+    required: tuple[str, ...]
+    checkers: tuple[tuple[str, str], ...]
+    assignments: tuple[tuple[str, ...], ...]
+    digest: str
+
+
+@dataclass(frozen=True)
+class ConsumerResult:
+    """One process exit, JUnit document and checker-observer record."""
+
+    shard: int
+    exit_code: int
+    plan_digest: str
+    head: str
+    receipt_sha256: str
+    junit: bytes
+    observed: tuple[tuple[str, str], ...]
+
+
+def _identity(value: str, length: int) -> bool:
+    return (
+        type(value) is str and re.fullmatch(rf"[0-9a-f]{{{length}}}", value) is not None
+    )
+
+
+def _node(value: object) -> bool:
+    if (
+        type(value) is not str
+        or not value
+        or len(value) > 4096
+        or any(ord(char) < 32 or ord(char) == 127 for char in value)
+    ):
+        return False
+    path, delimiter, name = value.partition("::")
+    source = PurePosixPath(path)
+    return (
+        bool(delimiter and name and path.endswith(".py"))
+        and not source.is_absolute()
+        and ".." not in source.parts
+    )
+
+
+def parse_collection(raw: bytes) -> tuple[str, ...]:
+    """Validate the complete collection document emitted by the pytest collector."""
+    if type(raw) is not bytes or len(raw) > 16 * 1024 * 1024:
+        raise ValueError("Collection document is invalid or too large")
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Collection document has duplicate fields")
+            result[key] = value
+        return result
+
+    try:
+        payload = json.loads(raw, object_pairs_hook=unique)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("Collection document is malformed") from error
+    if (
+        type(payload) is not dict
+        or set(payload) != {"schema_version", "nodes"}
+        or payload["schema_version"] != "formal-consumer-collection.v1"
+        or type(payload["nodes"]) is not list
+        or not payload["nodes"]
+        or any(not _node(node) for node in payload["nodes"])
+        or len(set(payload["nodes"])) != len(payload["nodes"])
+    ):
+        raise ValueError("Collection document does not contain unique test nodes")
+    return tuple(payload["nodes"])
+
+
+def _plan_digest(
+    head: str,
+    receipt_sha256: str,
+    nodes: tuple[str, ...],
+    required: tuple[str, ...],
+    checkers: tuple[tuple[str, str], ...],
+    assignments: tuple[tuple[str, ...], ...],
+) -> str:
+    payload = {
+        "schema_version": "formal-consumer-shard-plan.v1",
+        "head": head,
+        "receipt_sha256": receipt_sha256,
+        "nodes": nodes,
+        "required": required,
+        "checkers": checkers,
+        "assignments": assignments,
+    }
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def build_plan(
+    *,
+    head: str,
+    receipt_sha256: str,
+    nodes: tuple[str, ...],
+    required: tuple[str, ...],
+    checkers: tuple[tuple[str, str], ...],
+    shard_count: int,
+) -> ConsumerPlan:
+    """Partition a trusted, complete ordered collection without losing nodes."""
+    if not _identity(head, 40) or not _identity(receipt_sha256, 64):
+        raise ValueError("Invalid checkout or audit receipt identity")
+    if (
+        type(nodes) is not tuple
+        or not nodes
+        or any(not _node(node) for node in nodes)
+        or len(set(nodes)) != len(nodes)
+    ):
+        raise ValueError("Collected test nodes must be nonempty and unique")
+    if (
+        type(required) is not tuple
+        or any(not _node(node) for node in required)
+        or len(set(required)) != len(required)
+        or not set(required) <= set(nodes)
+    ):
+        raise ValueError("Required test nodes must belong to the collection")
+    if type(checkers) is not tuple:
+        raise ValueError("Checker ownership must be an exact tuple")
+    owners: set[str] = set()
+    for pair in checkers:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("Invalid checker ownership entry")
+        node, binary = pair
+        if (
+            not _node(node)
+            or node not in nodes
+            or node not in required
+            or node in owners
+            or type(binary) is not str
+            or not PurePath(binary).is_absolute()
+            or any(ord(char) < 32 or ord(char) == 127 for char in binary)
+        ):
+            raise ValueError(
+                "Checker ownership must identify one selected node and executable"
+            )
+        owners.add(node)
+    if type(shard_count) is not int or not 1 <= shard_count <= min(2, len(nodes)):
+        raise ValueError("Shard count must be one or two nonempty workers")
+    assignments = tuple(nodes[index::shard_count] for index in range(shard_count))
+    digest = _plan_digest(head, receipt_sha256, nodes, required, checkers, assignments)
+    return ConsumerPlan(
+        head, receipt_sha256, nodes, required, checkers, assignments, digest
+    )
+
+
+def _junit_cases(raw: bytes) -> tuple[tuple[str, bool], ...]:
+    """Read test node identities injected as JUnit properties by a collector."""
+    if (
+        type(raw) is not bytes
+        or len(raw) > 16 * 1024 * 1024
+        or b"<!DOCTYPE" in raw.upper()
+    ):
+        raise ValueError("JUnit document is invalid or too large")
+    try:
+        root = ElementTree.fromstring(raw)
+    except ElementTree.ParseError as error:
+        raise ValueError("JUnit document is malformed") from error
+    if root.tag not in {"testsuite", "testsuites"}:
+        raise ValueError("JUnit document root is invalid")
+    for suite in root.iter("testsuite"):
+        entries = list(suite.iter("testcase"))
+        observed_counts = {
+            "tests": len(entries),
+            "failures": sum(case.find("failure") is not None for case in entries),
+            "errors": sum(case.find("error") is not None for case in entries),
+            "skipped": sum(case.find("skipped") is not None for case in entries),
+        }
+        for label, count in observed_counts.items():
+            value = suite.get(label)
+            if value is not None and (
+                not value.isascii() or not value.isdecimal() or int(value) != count
+            ):
+                raise ValueError("JUnit suite summary differs from its test cases")
+    cases = []
+    for case in root.iter("testcase"):
+        if case.get("classname") is None or not case.get("name"):
+            raise ValueError("JUnit case requires a class and name")
+        properties = [
+            item.get("value")
+            for item in case.findall("./properties/property")
+            if item.get("name") == "formal_nodeid"
+        ]
+        if (
+            len(properties) != 1
+            or not isinstance(properties[0], str)
+            or not _node(properties[0])
+        ):
+            raise ValueError("JUnit case requires exactly one collected node identity")
+        nodeid = properties[0]
+        if case.find("failure") is not None or case.find("error") is not None:
+            raise ValueError("Consumer test failed or errored")
+        cases.append((nodeid, case.find("skipped") is not None))
+    return tuple(cases)
+
+
+def validate_results(
+    plan: ConsumerPlan,
+    results: tuple[ConsumerResult, ...],
+    *,
+    head: str,
+    receipt_sha256: str,
+) -> None:
+    """Require exact collection, observations, identities and successful exits.
+
+    A checker observation is one test-call attribution with at least one direct
+    launch, matching the existing observer; it does not count checker executions.
+    """
+    rebuilt = build_plan(
+        head=plan.head,
+        receipt_sha256=plan.receipt_sha256,
+        nodes=plan.nodes,
+        required=plan.required,
+        checkers=plan.checkers,
+        shard_count=len(plan.assignments),
+    )
+    if plan != rebuilt or head != plan.head or receipt_sha256 != plan.receipt_sha256:
+        raise ValueError("Plan, checkout or audit receipt identity differs")
+    if type(results) is not tuple or len(results) != len(plan.assignments):
+        raise ValueError("Every shard requires exactly one result")
+    seen: set[int] = set()
+    for result in results:
+        if type(result) is not ConsumerResult:
+            raise ValueError("Invalid shard result")
+        if (
+            type(result.shard) is not int
+            or result.shard < 0
+            or result.shard >= len(plan.assignments)
+            or result.shard in seen
+        ):
+            raise ValueError("Shard result identity is missing or duplicate")
+        seen.add(result.shard)
+        if (
+            type(result.exit_code) is not int
+            or result.exit_code != 0
+            or result.plan_digest != plan.digest
+            or result.head != plan.head
+            or result.receipt_sha256 != plan.receipt_sha256
+        ):
+            raise ValueError("Shard failed or belongs to a different execution")
+        cases = _junit_cases(result.junit)
+        nodeids = [node for node, _ in cases]
+        if len(nodeids) != len(set(nodeids)) or set(nodeids) != set(
+            plan.assignments[result.shard]
+        ):
+            raise ValueError("JUnit cases do not exactly match the assigned collection")
+        if any(skipped and node in plan.required for node, skipped in cases):
+            raise ValueError("A required consumer was skipped")
+        expected = tuple(pair for pair in plan.checkers if pair[0] in nodeids)
+        if (
+            type(result.observed) is not tuple
+            or any(
+                type(pair) is not tuple
+                or len(pair) != 2
+                or any(type(item) is not str for item in pair)
+                for pair in result.observed
+            )
+            or len(result.observed) != len(expected)
+            or set(result.observed) != set(expected)
+        ):
+            raise ValueError("Checker observations differ from assigned ownership")
