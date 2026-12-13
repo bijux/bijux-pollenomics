@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1526](https://github.com/bijux/bijux-pollenomics/pull/1526) — SEAD request retry ownership
+
+- Bound composed SEAD request retries and retain context failure receipts while advancing [#1497](https://github.com/bijux/bijux-pollenomics/issues/1497).
+
 ### [#1525](https://github.com/bijux/bijux-pollenomics/pull/1525) — animal coordinate pair admission
 
 - Preserve compatible source-complete sample coordinate pairs while advancing [#1489](https://github.com/bijux/bijux-pollenomics/issues/1489).
