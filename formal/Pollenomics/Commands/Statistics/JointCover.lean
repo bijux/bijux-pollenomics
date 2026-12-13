@@ -7,6 +7,7 @@ structure Request where
   lambda : Nat
   scale : Nat
   bound : Nat
+  pure : Nat
   deriving FromJson
 
 def main : IO UInt32 := do
@@ -16,7 +17,7 @@ def main : IO UInt32 := do
     fromJson? json
   match input with
   | .ok request =>
-    if request.cells.length ≤ 1000 && check request.cells request.lambda request.scale request.bound then
+    if request.cells.length ≤ 1000 && check request.cells request.lambda request.scale request.bound && checkPure request.cells request.pure then
       IO.println "accepted"
       return 0
     else

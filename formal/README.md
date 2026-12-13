@@ -795,3 +795,9 @@ The host owns source identity, decimal-to-integer scaling, cell roster, marginal
 maxima and the separate pure-cell bound. OL and AL are nested modeled metrics;
 they must use the same mixture weights. A mixture is a mathematical relaxation,
 not an area-weighted country mean or independent vegetation observation.
+
+
+`joint-cover-checker` also verifies that the declared pure-cell shortfall is
+attained by a represented cell and no represented cell has a lower shortfall.
+This finite exact-integer certificate depends on the host supplying the source
+roster and exact common scaling; it does not establish source validity.

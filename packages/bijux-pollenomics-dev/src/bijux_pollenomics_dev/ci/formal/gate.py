@@ -71,6 +71,11 @@ AUDITS = (
         "spatial-refinement-upper-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/JointCoverPureAudit.lean",
+        "Pollenomics.JointCover.checkPure_minimum",
+        "joint-cover-pure-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/JointCoverWeightedAudit.lean",
         "Pollenomics.JointCover.weighted_lower",
         "joint-cover-weighted-axioms.txt",

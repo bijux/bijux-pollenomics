@@ -89,7 +89,16 @@ def test_compiled_common_weight_checker() -> None:
         "lambda": 1,
         "scale": 2,
         "bound": 4,
+        "pure": 8,
     }
+    wrong_pure = dict(request, pure=7)
+    process = subprocess.run(
+        [str(checker)],
+        input=json.dumps(wrong_pure).encode(),
+        capture_output=True,
+        check=False,
+    )
+    assert (process.returncode, process.stdout) == (1, b"rejected\n")
     entries[0]["second"] = 7
     process = subprocess.run(
         [str(checker)],

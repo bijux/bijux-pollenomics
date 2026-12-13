@@ -151,6 +151,7 @@ def check_certificate(
     ]
     scale = math.lcm(
         certificate.shortfall.denominator,
+        certificate.pure_shortfall.denominator,
         *(v.denominator for pair in deficits for v in pair),
     )
     weight_map = dict(certificate.weights)
@@ -167,6 +168,7 @@ def check_certificate(
         "lambda": certificate.dual.numerator,
         "scale": certificate.dual.denominator,
         "bound": int(certificate.shortfall * scale),
+        "pure": int(certificate.pure_shortfall * scale),
     }
     process = subprocess.run(
         [str(checker)],

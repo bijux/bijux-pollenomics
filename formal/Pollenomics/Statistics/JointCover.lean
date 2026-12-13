@@ -74,4 +74,21 @@ theorem check_optimal (xs other : List Weighted) (lambda scale bound : Nat)
   obtain ⟨y, hy, eq1, eq2⟩ := sameCells x hx
   simpa only [eq1, eq2] using each y hy
 
+
+def pureCertificate (xs : List Weighted) (bound : Nat) : Prop :=
+  (∃ x ∈ xs, max x.first x.second = bound) ∧
+  ∀ x ∈ xs, bound ≤ max x.first x.second
+
+instance (xs : List Weighted) (bound : Nat) : Decidable (pureCertificate xs bound) := by
+  unfold pureCertificate
+  infer_instance
+
+def checkPure (xs : List Weighted) (bound : Nat) : Bool := decide (pureCertificate xs bound)
+
+theorem checkPure_minimum (xs : List Weighted) (bound : Nat)
+    (accepted : checkPure xs bound = true) :
+    (∃ x ∈ xs, max x.first x.second = bound) ∧
+    ∀ x ∈ xs, bound ≤ max x.first x.second := of_decide_eq_true accepted
+
+
 end Pollenomics.JointCover
