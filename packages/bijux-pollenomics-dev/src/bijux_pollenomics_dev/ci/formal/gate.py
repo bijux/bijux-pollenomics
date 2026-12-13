@@ -639,6 +639,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/reporting/adna/test_animal_foundation_outputs/test_readiness_boundaries.py::test_readiness_uses_exact_coverage_and_applicable_blockers",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py::test_public_source_case_regional_coverage_regression",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py::test_retained_v1_rehashed_regional_and_coverage_refusals",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py",
@@ -1413,6 +1414,10 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.test_animal_foundation_outputs.test_readiness_boundaries",
+        "test_readiness_uses_exact_coverage_and_applicable_blockers",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.source_cases.test_cover_contract",
         "test_public_source_case_regional_coverage_regression",

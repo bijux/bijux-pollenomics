@@ -2361,6 +2361,31 @@ def test_source_case_coverage_is_required_and_routed(tmp_path: Path) -> None:
     gate.validate_checker_results(report, required)
 
 
+def test_animal_readiness_is_required_and_routed(tmp_path: Path) -> None:
+    source = "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/foundation_outputs/recovery.py"
+    test = "packages/bijux-pollenomics/tests/unit/reporting/adna/test_animal_foundation_outputs/test_readiness_boundaries.py"
+    name = "test_readiness_uses_exact_coverage_and_applicable_blockers"
+    module = "packages.bijux-pollenomics.tests.unit.reporting.adna.test_animal_foundation_outputs.test_readiness_boundaries"
+    required = ((module, name),)
+    assert f"{test}::{name}" in gate.CONSUMER_ARGS
+    assert required[0] in gate.REQUIRED_CONSUMER_TESTS
+    paths = _workflow_paths()
+    for changed in (source, test):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, required)
+
+
 def test_animal_normalization_counts_are_required_and_routed(tmp_path: Path) -> None:
     prefix = "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization"
     root = "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization"

@@ -162,6 +162,12 @@ def build_animal_sample_database_review(
     mapped_sample_share = (
         round(mapped_sample_count / len(sample_rows), 4) if sample_rows else 0.0
     )
+    meets_nordic_coverage = bool(sample_rows) and 20 * mapped_sample_count >= len(
+        sample_rows
+    )
+    meets_regional_coverage = bool(sample_rows) and 5 * mapped_sample_count >= len(
+        sample_rows
+    )
 
     direct_links = {
         "project_registry": "data/adna/governance/source_library/project_registry.json",
@@ -210,18 +216,21 @@ def build_animal_sample_database_review(
         (
             point_row_count >= 10,
             paper_with_archived_supplement_count >= 5,
-            mapped_sample_share >= 0.05,
+            meets_nordic_coverage,
             normalized_chronology_count >= 100,
             bool(country_payloads),
         )
     )
+    blockers = list(review_payload["blockers"])
+    if not bool(intake_recovery_payload["release_guard"]["passing"]):
+        blockers.append("project_recovery_release_guard_still_failing")
     region_agnostic_contract_ready = all(
         (
             sample_database_claim_supported,
-            not review_payload["blockers"],
+            not blockers,
             point_row_count >= 25,
             paper_with_archived_supplement_count == len(paper_rows),
-            mapped_sample_share >= 0.2,
+            meets_regional_coverage,
         )
     )
     posture_findings = []
@@ -231,15 +240,12 @@ def build_animal_sample_database_review(
         )
     if paper_with_archived_supplement_count < 5:
         posture_findings.append("supplement_backed_paper_coverage_still_too_low")
-    if mapped_sample_share < 0.05:
+    if not meets_nordic_coverage:
         posture_findings.append("mapped_sample_share_still_too_low")
     if normalized_chronology_count < 100:
         posture_findings.append("normalized_chronology_depth_still_too_thin")
     if not bool(intake_recovery_payload["release_guard"]["passing"]):
         posture_findings.append("project_recovery_release_guard_still_failing")
-    blockers = list(review_payload["blockers"])
-    if not bool(intake_recovery_payload["release_guard"]["passing"]):
-        blockers.append("project_recovery_release_guard_still_failing")
     return {
         "schema_version": "animal-sample-database-review.v1",
         "public_posture": "partial_sample_owned_animal_evidence_surface",
