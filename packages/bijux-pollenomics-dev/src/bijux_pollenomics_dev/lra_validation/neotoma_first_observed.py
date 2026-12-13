@@ -309,10 +309,15 @@ def _screen_inventory(
         if row["variable_id"] == variable_id
     }
     ordered = sorted(samples, key=lambda row: -cast(float, row["source_depth"]))
+    sample_ids = {cast(str, row["sample_id"]) for row in ordered}
+    missing_ids = sample_ids - observed.keys()
+    unmatched_ids = observed.keys() - sample_ids
     sample_rows: list[JsonObject] = []
     selected_ages: list[JsonObject] = []
     governed: list[GovernedSample] = []
     blockers: set[str] = set()
+    if unmatched_ids:
+        blockers.add("feature_sample_unmatched")
     if len(observed) != sum(row["variable_id"] == variable_id for row in observations):
         blockers.add("duplicate_feature_sample_observation")
     for position, sample in enumerate(ordered):
@@ -351,6 +356,9 @@ def _screen_inventory(
                 and isinstance(value, (int, float))
                 and not isinstance(value, bool)
                 and value >= 0
+                and observation["source_unit"] == "NISP"
+                and observation["unit_family"] == "count"
+                and observation["source_denominator"] is None
                 and selected["comparability_status"]
                 in {"comparable", "context_only", "unresolved"}
             ):
@@ -421,9 +429,22 @@ def _screen_inventory(
         "threshold_profile_id": "reported_positive_v1",
         "chronology_profile": profile,
         "sample_universe_count": len(ordered),
-        "reported_observation_count": len(observed),
+        "reported_observation_count": len(sample_ids & observed.keys()),
         "governed_sample_inputs_count": len(governed),
-        "complete_sample_observation_coverage": len(observed) == len(ordered),
+        "complete_sample_observation_coverage": (
+            not missing_ids
+            and not unmatched_ids
+            and len(sample_ids) == len(ordered)
+            and "duplicate_feature_sample_observation" not in blockers
+        ),
+        **(
+            {
+                "missing_sample_ids": sorted(missing_ids),
+                "unmatched_observation_sample_ids": sorted(unmatched_ids),
+            }
+            if unmatched_ids
+            else {}
+        ),
         "sample_inventory": sample_rows,
         "blocker_codes": sorted(blockers),
         "estimator_invoked": False,
@@ -433,6 +454,7 @@ def _screen_inventory(
             reason
             for reason in (
                 "feature_sample_unreported",
+                "feature_sample_unmatched",
                 "selected_chronology_not_unique",
                 "selected_chronology_refused",
                 "selected_chronology_not_comparable",
