@@ -9,6 +9,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
     Claim,
+    checked_from_screen,
     diagnostics,
     from_screen,
     retained,
@@ -40,8 +41,27 @@ def test_from_requires_exact_qualifier_and_preserves_negative_bp() -> None:
         "excluded": True,
         "context_only": True,
     }
-    assert from_screen([(0, 4)], "From", 2007)["compatible"] == []
+    no_overlap = from_screen([(0, 4)], "From", 2007)
+    assert no_overlap is not None and no_overlap["compatible"] == []
     assert from_screen([(0, 4)], "Unknown", 2007) is None
+
+
+def test_checked_from_phase_consumer() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_FROM_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD From checker was not selected")
+    checker = Path(selected)
+    for phases, year in (
+        ([(-60, 2)], 2007),
+        ([(82, 83), (105, 107)], 1867),
+        ([], 2007),
+    ):
+        assert checked_from_screen(phases, "From", year, checker) == from_screen(
+            phases, "From", year
+        )
+    assert checked_from_screen([(1, 3)], "Unknown", 2007, checker) is None
+    with pytest.raises(ValueError, match="support phases"):
+        checked_from_screen([(3, 1)], "From", 2007, checker)
 
 
 def test_retained_source_coalescence_splits_attribution_and_from() -> None:
@@ -71,6 +91,12 @@ def test_retained_source_coalescence_splits_attribution_and_from() -> None:
             x["source_site_id"]: x["site_uuid"] for x in csv.DictReader(stream)
         }
     assert sites[by_source["3840"]]["gaps"] == [(84, 104)]
+    checker = os.environ.get("BIJUX_LRA_SEAD_FROM_CHECKER")
+    if checker:
+        phases = sites[by_source["3840"]]["phases"]
+        assert checked_from_screen(phases, "From", 1843, Path(checker)) == from_screen(
+            phases, "From", 1843
+        )
     a = sites[by_source["3946"]]
     key = next(x for x in a["credit"] if x.endswith(":dating_range:74"))
     assert len(a["support"]) == 32 and a["credit"][key] == Fraction(86, 3)

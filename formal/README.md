@@ -804,3 +804,14 @@ roster and exact common scaling; it does not establish source validity. The
 internal checker accepts only canonical compact JSON with exactly one weight per
 cell; unexpected fields and duplicate object keys are refused. Its paired
 Python consumer supplies that encoding.
+
+## Conditional SEAD one-sided support
+
+The SEAD From support lemmas establish the order-reversing AD-to-BP conversion
+and exact intersection of a closed integer phase with the half-line at or below
+the converted bound. The checker validates supplied phase flags; the host owns
+source parsing, phase provenance and aggregation. Inclusive From semantics
+remain a provider-review premise: the result is a conditional exclusion screen,
+not an admitted event or a bounded date. Empty input stays empty and negative
+BP values are not capped. The checker does not prove the coalescing, claim
+withdrawal or allocation algorithms.

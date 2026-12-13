@@ -14,6 +14,7 @@ from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from bijux_pollenomics.collection.sources.sead.evidence.review.interval_sets import (
@@ -118,6 +119,12 @@ def from_screen(
     """Conditional inclusive AD From screen; unsupported qualifiers are withheld."""
     if label != "From" or type(year_ad) is not int:
         return None
+    if any(
+        type(lo) is not int or type(hi) is not int or lo > hi for lo, hi in phases
+    ) or any(
+        right[0] <= left[1] + 1 for left, right in zip(phases, phases[1:], strict=False)
+    ):
+        raise ValueError("SEAD support phases must be sorted, valid and disjoint")
     bound = 1950 - year_ad
     compatible = [(lo, min(hi, bound)) for lo, hi in phases if lo <= bound]
     return {
@@ -128,6 +135,39 @@ def from_screen(
         "excluded": any(hi > bound for lo, hi in phases),
         "context_only": True,
     }
+
+
+def checked_from_screen(
+    phases: list[tuple[int, int]], label: str, year_ad: int, checker: Path
+) -> dict[str, object] | None:
+    """Check represented phase intersections with a caller-trusted Lean build."""
+    result = from_screen(phases, label, year_ad)
+    if result is None:
+        return None
+    bound = 1950 - year_ad
+    request = [
+        {
+            "lo": lo,
+            "hi": hi,
+            "bound": bound,
+            "compatible": lo <= bound,
+            "compatibleHi": min(hi, bound) if lo <= bound else 0,
+            "boundSupported": lo <= bound <= hi,
+            "otherCompatible": lo < bound,
+            "excluded": hi > bound,
+        }
+        for lo, hi in phases
+    ]
+    process = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError("SEAD one-sided phase checker refused")
+    return result
 
 
 def _source(root: Path, path: str) -> bytes:

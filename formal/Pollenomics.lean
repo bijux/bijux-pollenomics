@@ -51,3 +51,5 @@ import Pollenomics.Statistics.SpatialRefinement
 import Pollenomics.Propagation.DeepestDetection
 
 import Pollenomics.Statistics.JointCover
+
+import Pollenomics.Time.SeadFromSupport
