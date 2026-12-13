@@ -43,7 +43,7 @@ def test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary(
                 target,
                 latitude=0.0,
                 longitude=0.0,
-                distance_km=lambda **_: distance,
+                distance_km=lambda _distance=distance, **_: _distance,
                 context_radius_km=20,
             )
             is admitted
