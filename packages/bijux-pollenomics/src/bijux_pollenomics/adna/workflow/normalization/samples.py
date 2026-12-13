@@ -13,6 +13,9 @@ from bijux_pollenomics.adna.domain.models import (
     AdnaSampleIdentity,
     AdnaSampleRecord,
 )
+from bijux_pollenomics.adna.domain.sample_evidence import (
+    RECOVERED_SAMPLE_EVIDENCE_STATUSES,
+)
 
 from ....core.repository import repository_data_root
 from ...projects.evidence.chronology import build_project_sample_chronology_rows
@@ -317,11 +320,6 @@ def _chronology_with_source_mean(
     ):
         raise ValueError("sample-owned chronology mean must lie inside its BP interval")
     return replace(chronology, time_mean_bp=source_mean_bp)
-
-
-RECOVERED_SAMPLE_EVIDENCE_STATUSES = frozenset(
-    {"archive_native", "article_text_extracted", "direct_table_extracted"}
-)
 
 
 def _sample_record_is_admissible(row: AdnaCuratedSampleRow) -> bool:

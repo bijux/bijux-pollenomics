@@ -6,6 +6,9 @@ from dataclasses import replace
 from pathlib import Path
 import re
 
+from bijux_pollenomics.adna.domain.sample_evidence import (
+    RECOVERED_SAMPLE_EVIDENCE_STATUSES,
+)
 from bijux_pollenomics.adna.sources.library import (
     AdnaPaperRegistryRow,
     build_paper_registry,
@@ -86,6 +89,9 @@ def _merge_sample_row_group(
             sample_lineage_excerpt=_join_distinct(row.sample_lineage_excerpt),
         )
     first = group[0]
+    if all(row == first for row in group[1:]):
+        # Repeated identical assertions do not add a resolution decision.
+        return _merge_sample_row_group([first])
     locality_values = {row.locality_text for row in group if row.locality_text}
     chronology_values = {row.chronology_text for row in group if row.chronology_text}
     chronology_mean_values = {
@@ -93,15 +99,35 @@ def _merge_sample_row_group(
         for row in group
         if row.chronology_time_mean_bp is not None
     }
-    ambiguity_note = ""
-    resolution = "final"
-    if (
+    statuses = {row.sample_identity_resolution for row in group}
+    unknown_status = bool(statuses - {"final", "ambiguous", "provisional"})
+    evidence_statuses = {row.sample_evidence_status for row in group}
+    mixed_admission = bool(
+        evidence_statuses & RECOVERED_SAMPLE_EVIDENCE_STATUSES
+    ) and bool(evidence_statuses - RECOVERED_SAMPLE_EVIDENCE_STATUSES)
+    conflict = (
         len(locality_values) > 1
         or len(chronology_values) > 1
         or len(chronology_mean_values) > 1
-    ):
+    )
+    if conflict or unknown_status or mixed_admission or "ambiguous" in statuses:
         resolution = "ambiguous"
-        ambiguity_note = "Multiple source rows appear to reference the same sample label but disagree on locality or chronology fields."
+    elif "provisional" in statuses:
+        resolution = "provisional"
+    else:
+        resolution = "final"
+    notes = [row.sample_ambiguity_note for row in group]
+    if unknown_status:
+        notes.append("A source row has an unrecognized identity-resolution status.")
+    if mixed_admission:
+        notes.append(
+            "Source sample evidence includes both recovered and non-recovered statuses."
+        )
+    if conflict:
+        notes.append(
+            "Multiple source rows appear to reference the same sample label but disagree on locality or chronology fields."
+        )
+    ambiguity_note = _merge_identity_notes(*notes)
     source_native_scientific_names = tuple(
         dict.fromkeys(
             name.strip()
@@ -186,6 +212,11 @@ def _join_distinct(*values: str) -> str:
             if component and component not in seen:
                 seen.append(component)
     return " || ".join(seen)
+
+
+def _merge_identity_notes(*values: str) -> str:
+    """Keep each nonempty input note intact; regrouping may repeat whole notes."""
+    return " || ".join(sorted({value for value in values if value}))
 
 
 def _first_non_empty(*values: str) -> str:
