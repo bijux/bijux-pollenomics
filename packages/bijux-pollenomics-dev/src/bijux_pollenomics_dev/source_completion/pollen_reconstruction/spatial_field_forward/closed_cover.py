@@ -17,6 +17,7 @@ class Interval:
     upper: Fraction
 
     def __post_init__(self) -> None:
+        """Require exact ordered endpoints for the represented interval."""
         if not all(isinstance(value, Fraction) for value in (self.lower, self.upper)):
             raise ValueError("Interval endpoints must be exact fractions")
         if self.lower > self.upper:

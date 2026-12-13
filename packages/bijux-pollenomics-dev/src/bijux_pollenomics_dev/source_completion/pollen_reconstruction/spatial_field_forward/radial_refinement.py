@@ -15,6 +15,7 @@ class RingBound:
     upper: Fraction
 
     def __post_init__(self) -> None:
+        """Require an exact nonnegative mass and ordered unit bounds."""
         if not all(
             isinstance(v, Fraction) for v in (self.mass, self.lower, self.upper)
         ):
