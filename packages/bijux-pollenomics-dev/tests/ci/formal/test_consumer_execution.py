@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -36,6 +37,10 @@ def test_unknown_consumer_option_fails_closed(monkeypatch: pytest.MonkeyPatch) -
         subject._arguments()
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
 def test_failed_process_stops_and_waits_for_sibling() -> None:
     bad = subprocess.Popen(
         [sys.executable, "-c", "raise SystemExit(1)"], start_new_session=True
@@ -48,7 +53,8 @@ def test_failed_process_stops_and_waits_for_sibling() -> None:
             subject._wait([bad, sibling])
         assert bad.poll() is not None and sibling.poll() is not None
     finally:
-        subject._stop([bad, sibling])
+        if bad.poll() is None or sibling.poll() is None:
+            subject._stop([bad, sibling])
 
 
 def test_receipt_is_rechecked_when_worker_execution_fails(
@@ -57,6 +63,7 @@ def test_receipt_is_rechecked_when_worker_execution_fails(
     receipt = tmp_path / ".formal-gate-audits.json"
     receipt.write_bytes(b"audited")
     seen: list[Path] = []
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
     monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
     monkeypatch.setattr(gate, "prepare_consumer_environment", lambda _build: {})
     monkeypatch.setattr(
@@ -77,6 +84,7 @@ def test_receipt_change_refuses_even_after_worker_failure(
 ) -> None:
     receipt = tmp_path / ".formal-gate-audits.json"
     receipt.write_bytes(b"audited")
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
     monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
     monkeypatch.setattr(gate, "prepare_consumer_environment", lambda _build: {})
     monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_args: None)
@@ -90,6 +98,10 @@ def test_receipt_change_refuses_even_after_worker_failure(
         subject.run_sharded_consumers(tmp_path)
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
 @pytest.mark.parametrize("launch_checker", [True, False])
 def test_real_two_worker_execution_with_primary_checker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, launch_checker: bool
@@ -151,8 +163,17 @@ def test_real_two_worker_execution_with_primary_checker(
     build = tmp_path / "build"
     build.mkdir()
     if not launch_checker:
+        stopped: list[int] = []
+        original_stop = subject._stop
+
+        def stop_once(processes: list[subprocess.Popen[bytes]]) -> None:
+            stopped.append(len(processes))
+            original_stop(processes)
+
+        monkeypatch.setattr(subject, "_stop", stop_once)
         with pytest.raises(ValueError, match="worker failed"):
             subject._execute_workers(build, env, HEAD, RECEIPT)
+        assert stopped == [2]
         return
     subject._execute_workers(build, env, HEAD, RECEIPT)
     results = list(build.glob("consumer-shards-*"))
@@ -168,16 +189,30 @@ def test_real_two_worker_execution_with_primary_checker(
     )
 
 
-def test_stop_signals_groups_even_if_leader_has_already_exited(
+def test_stop_never_signals_an_already_reaped_leader(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     process = MagicMock(spec=subprocess.Popen)
     process.pid = 43210
+    process.returncode = 1
+    sent: list[tuple[int, int]] = []
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append((pid, sig)))
+    subject._stop([process])
+    assert sent == []
+    process.wait.assert_not_called()
+
+
+def test_stop_terminates_unreaped_group_before_wait(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    process = MagicMock(spec=subprocess.Popen)
+    process.pid = 43210
+    process.returncode = None
     sent: list[tuple[int, int]] = []
     monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append((pid, sig)))
     subject._stop([process])
     assert sent == [(43210, signal.SIGTERM), (43210, signal.SIGKILL)]
-    assert process.wait.call_count == 2
+    process.wait.assert_called_once_with(timeout=5)
 
 
 def test_checkout_identity_checks_actual_git_state(
@@ -217,6 +252,10 @@ def test_checkout_identity_checks_actual_git_state(
         subject._checkout_head()
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
 def test_worker_deadline_stops_process_group() -> None:
     sleeper = subprocess.Popen(
         [sys.executable, "-c", "import time; time.sleep(30)"],
@@ -227,7 +266,8 @@ def test_worker_deadline_stops_process_group() -> None:
             subject._wait([sleeper], timeout_seconds=0.05)
         assert sleeper.poll() is not None
     finally:
-        subject._stop([sleeper])
+        if sleeper.poll() is None:
+            subject._stop([sleeper])
 
 
 def test_interrupt_waits_for_started_process_groups(
@@ -235,15 +275,23 @@ def test_interrupt_waits_for_started_process_groups(
 ) -> None:
     process = MagicMock(spec=subprocess.Popen)
     process.pid = 43211
-    process.poll.side_effect = KeyboardInterrupt
+    process.returncode = None
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(
+        os, "waitid", MagicMock(side_effect=KeyboardInterrupt), raising=False
+    )
     sent: list[tuple[int, int]] = []
     monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append((pid, sig)))
     with pytest.raises(KeyboardInterrupt):
         subject._wait([process])
     assert sent == [(43211, signal.SIGTERM), (43211, signal.SIGKILL)]
-    assert process.wait.call_count == 2
+    process.wait.assert_called_once_with(timeout=5)
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
 def test_failed_collection_starts_no_workers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -286,3 +334,149 @@ def test_sharded_stage_is_explicit_and_does_not_run_serial_consumer(
     )
     gate.main()
     assert called == [tmp_path]
+
+
+def test_second_worker_launch_failure_cleans_started_group_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+    from typing import Any
+
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    monkeypatch.setattr(gate, "CHECKERS", ())
+    monkeypatch.setattr(gate, "REQUIRED_CONSUMER_TESTS", ())
+    monkeypatch.setattr(subject, "_arguments", lambda: (("test_sample.py",), ()))
+    collector = MagicMock(spec=subprocess.Popen)
+    collector.pid = 43212
+    collector.returncode = None
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(
+        os,
+        "waitid",
+        lambda *_args: SimpleNamespace(si_code=os.CLD_EXITED, si_status=0),
+        raising=False,
+    )
+    worker = MagicMock(spec=subprocess.Popen)
+    worker.pid = 43213
+    worker.returncode = None
+    calls = 0
+
+    def launch(*_args: Any, **kwargs: Any) -> Any:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            target = Path(kwargs["env"]["BIJUX_FORMAL_COLLECTION_PATH"])
+            target.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "formal-consumer-collection.v1",
+                        "nodes": ["test_sample.py::test_a", "test_sample.py::test_b"],
+                    }
+                )
+            )
+            return collector
+        if calls == 2:
+            return worker
+        raise OSError("second worker could not start")
+
+    monkeypatch.setattr(subprocess, "Popen", launch)
+    sent: list[tuple[int, int]] = []
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append((pid, sig)))
+    build = tmp_path / "build"
+    build.mkdir()
+    with pytest.raises(OSError, match="could not start"):
+        subject._execute_workers(build, {}, HEAD, RECEIPT)
+    assert sent == [(43213, signal.SIGTERM), (43213, signal.SIGKILL)]
+    worker.wait.assert_called_once_with(timeout=5)
+
+
+def test_missing_nonreaping_wait_support_refuses_before_any_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delattr(os, "waitid", raising=False)
+    monkeypatch.setattr(
+        subprocess, "Popen", lambda *_args, **_kwargs: pytest.fail("worker started")
+    )
+    with pytest.raises(ValueError, match="nonreaping waitid"):
+        subject._execute_workers(tmp_path, {}, HEAD, RECEIPT)
+    assert not list(tmp_path.iterdir())
+
+
+def test_non_linux_refuses_even_with_waitid(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(os, "waitid", lambda *_args: None, raising=False)
+    monkeypatch.setattr(
+        subprocess, "Popen", lambda *_args, **_kwargs: pytest.fail("worker started")
+    )
+    with pytest.raises(ValueError, match="require Linux"):
+        subject._execute_workers(tmp_path, {}, HEAD, RECEIPT)
+    assert not list(tmp_path.iterdir())
+
+
+def test_stop_reports_signal_failure_after_reaping_all(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    process = MagicMock(spec=subprocess.Popen)
+    process.pid = 43214
+    process.returncode = None
+    sent: list[int] = []
+
+    def fail(_pid: int, sig: int) -> None:
+        sent.append(sig)
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(os, "killpg", fail)
+    with pytest.raises(ValueError, match="could not be stopped"):
+        subject._stop([process])
+    assert sent == [signal.SIGTERM, signal.SIGKILL]
+    process.wait.assert_called_once_with(timeout=5)
+
+
+def test_failure_observation_preserves_leader_ids_until_group_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = MagicMock(spec=subprocess.Popen)
+    first.pid = 43215
+    first.returncode = None
+    second = MagicMock(spec=subprocess.Popen)
+    second.pid = 43216
+    second.returncode = None
+    events: list[tuple[str, int]] = []
+    first.wait.side_effect = lambda **_kwargs: events.append(("wait", first.pid))
+    second.wait.side_effect = lambda **_kwargs: events.append(("wait", second.pid))
+    statuses = iter((SimpleNamespace(si_code=os.CLD_EXITED, si_status=1), None))
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(os, "waitid", lambda *_args: next(statuses), raising=False)
+    monkeypatch.setattr(
+        os, "killpg", lambda pid, sig: events.append((f"signal-{sig}", pid))
+    )
+    with pytest.raises(ValueError, match="worker failed"):
+        subject._wait([first, second])
+    assert events == [
+        (f"signal-{signal.SIGTERM}", 43215),
+        (f"signal-{signal.SIGTERM}", 43216),
+        (f"signal-{signal.SIGKILL}", 43215),
+        (f"signal-{signal.SIGKILL}", 43216),
+        ("wait", 43215),
+        ("wait", 43216),
+    ]
+
+
+def test_external_reap_does_not_signal_reused_group_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    process = MagicMock(spec=subprocess.Popen)
+    process.pid = 43217
+    process.returncode = None
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(
+        os, "waitid", MagicMock(side_effect=ChildProcessError), raising=False
+    )
+    sent: list[int] = []
+    monkeypatch.setattr(os, "killpg", lambda pid, _sig: sent.append(pid))
+    with pytest.raises(ValueError, match="reaped externally"):
+        subject._wait([process])
+    assert process.returncode == 255
+    assert sent == []

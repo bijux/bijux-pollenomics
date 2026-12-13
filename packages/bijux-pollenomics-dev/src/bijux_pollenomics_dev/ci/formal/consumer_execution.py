@@ -7,14 +7,16 @@ scientific inputs have been independently qualified.
 
 from __future__ import annotations
 
-from contextlib import suppress
+from collections.abc import Callable
 import hashlib
 import os
 from pathlib import Path
 import signal
 import subprocess
+import sys
 import tempfile
 import time
+from typing import Protocol, cast
 
 from . import gate
 from .consumer_shards import (
@@ -24,6 +26,11 @@ from .consumer_shards import (
     result_from_observation,
     validate_results,
 )
+
+
+class _WaitStatus(Protocol):
+    si_code: int
+    si_status: int
 
 
 def _nodeid(module: str, name: str) -> str:
@@ -77,33 +84,70 @@ def _python_pytest() -> list[str]:
     return ["uv", "run", "--python", "3.11", "--no-sync", "python", "-m", "pytest"]
 
 
+def _require_nonreaping_wait() -> None:
+    """Refuse platforms without safe nonreaping child-exit observation."""
+    if sys.platform != "linux" or not all(
+        hasattr(os, name)
+        for name in ("waitid", "P_PID", "WEXITED", "WNOHANG", "WNOWAIT", "CLD_EXITED")
+    ):
+        raise ValueError("Consumer shards require Linux nonreaping waitid support")
+
+
 def _stop(processes: list[subprocess.Popen[bytes]]) -> None:
-    """Stop and wait for all groups, including descendants of exited leaders."""
-    for process in processes:
-        with suppress(ProcessLookupError):
-            os.killpg(process.pid, signal.SIGTERM)
-    for process in processes:
-        with suppress(subprocess.TimeoutExpired):
+    """Terminate unreaped process groups before releasing their leader IDs."""
+    active = [process for process in processes if process.returncode is None]
+    failure: OSError | None = None
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for process in active:
+            try:
+                os.killpg(process.pid, sig)
+            except ProcessLookupError:
+                continue
+            except OSError as error:
+                failure = error
+    for process in active:
+        try:
             process.wait(timeout=5)
-    # A failed leader may have left children that ignore TERM.
-    for process in processes:
-        with suppress(ProcessLookupError):
-            os.killpg(process.pid, signal.SIGKILL)
-    for process in processes:
-        process.wait()
+        except subprocess.TimeoutExpired as error:
+            failure = OSError("Formal consumer process did not exit")
+            failure.__cause__ = error
+    if failure is not None:
+        raise ValueError(
+            "Formal consumer process group could not be stopped"
+        ) from failure
 
 
 def _wait(
     processes: list[subprocess.Popen[bytes]], *, timeout_seconds: float = 1200
 ) -> None:
-    """Fail promptly on any worker or deadline and leave no siblings behind."""
+    """Observe exits without reaping leaders until groups are no longer needed."""
+    _require_nonreaping_wait()
+    waitid = cast(Callable[[int, int, int], _WaitStatus | None], os.__dict__["waitid"])
     deadline = time.monotonic() + timeout_seconds
     try:
         while True:
-            states = [process.poll() for process in processes]
-            if any(status is not None and status != 0 for status in states):
+            states = []
+            for process in processes:
+                try:
+                    state = waitid(
+                        os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT
+                    )
+                except ChildProcessError as error:
+                    # Its PID can no longer be safely used as a process-group ID.
+                    process.returncode = 255
+                    raise ValueError(
+                        "Formal consumer worker was reaped externally"
+                    ) from error
+                states.append(state)
+            if any(
+                state is not None
+                and (state.si_code != os.CLD_EXITED or state.si_status != 0)
+                for state in states
+            ):
                 raise ValueError("Formal consumer worker failed")
-            if all(status is not None for status in states):
+            if all(state is not None for state in states):
+                for process in processes:
+                    process.wait()
                 return
             if time.monotonic() >= deadline:
                 raise TimeoutError("Formal consumer worker deadline expired")
@@ -119,6 +163,7 @@ def run_sharded_consumers(build: Path) -> None:
     The caller must hold the formal gate lock. This explicit path is not used
     by CI or the default serial consumer stage.
     """
+    _require_nonreaping_wait()
     head = _checkout_head()
     env = gate.prepare_consumer_environment(build)
     receipt = gate._receipt_path(build, ".formal-gate-audits.json")
@@ -137,6 +182,7 @@ def run_sharded_consumers(build: Path) -> None:
 def _execute_workers(
     build: Path, env: dict[str, str], head: str, receipt_sha256: str
 ) -> None:
+    _require_nonreaping_wait()
     selected, options = _arguments()
     run_root = Path(tempfile.mkdtemp(prefix="consumer-shards-", dir=build))
     print(f"Formal consumer shard evidence: {run_root}", flush=True)
@@ -233,10 +279,12 @@ def _execute_workers(
                     start_new_session=True,
                 )
             )
-        _wait(processes)
     except BaseException:
         _stop(processes)
         raise
+    else:
+        # _wait owns cleanup after all workers have started.
+        _wait(processes)
     finally:
         for log in logs:
             log.close()
