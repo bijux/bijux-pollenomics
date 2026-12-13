@@ -550,6 +550,66 @@ def _validate_saved_fitted_predictions(
             )
 
 
+def _validate_saved_baseline_predictions(
+    saved: dict[str, Any], profiles: dict[str, dict[str, Any]], target_id: str
+) -> None:
+    """Recompute each baseline from its training observations before scoring."""
+    target = profiles[target_id]
+    train = {key: profiles[key] for key in sorted(profiles) if key != target_id}
+    target_coordinate = SiteCoordinate(target["latitude"], target["longitude"])
+    distances = {
+        item["group_id"]: distance_km(
+            SiteCoordinate(item["latitude"], item["longitude"]), target_coordinate
+        )
+        for item in train.values()
+    }
+    fits = {(row["bin_id"], row["method"]): row for row in saved["fit_records"]}
+    for row in saved["predictions"]:
+        method = row["candidate_id"]
+        if method not in BASELINE_METHODS:
+            continue
+        bin_id = str(row["bin_id"])
+        fold = Fold(
+            f"swedish-neotoma-site:{target['site_id']}:bin:{bin_id}",
+            tuple(item["record_id"] for item in train.values()),
+            (target["record_id"],),
+            tuple(item["group_id"] for item in train.values()),
+            (target["group_id"],),
+        )
+        compositions = {
+            item["group_id"]: {
+                taxon: count / sum(item["bins"][bin_id]["counts"].values())
+                for taxon, count in item["bins"][bin_id]["counts"].items()
+            }
+            for item in train.values()
+        }
+        output = predict_spatial_baseline(
+            fold,
+            compositions,
+            method=method,
+            input_ids=fold.train_record_ids,
+            dependency_graph=dict.fromkeys(fold.train_record_ids, ()),
+            distances_km=distances if method != "training_mean" else None,
+            predictor_group_ids=fold.train_group_ids,
+        )
+        fit = fits[(row["bin_id"], method)]
+        if (
+            row.get("target_dataset_id") != target_id
+            or row.get("target_site_id") != target["site_id"]
+            or row.get("target_coordinate_used") != target_coordinate.as_dict()
+            or row.get("target_outcome_input")
+            != "target count profile was not opened by this prediction process"
+            or row.get("training_dataset_ids") != list(train)
+            or row.get("predicted_fractions") != dict(output.fractions)
+            or fit.get("training_dataset_ids") != list(train)
+            or fit.get("training_site_ids")
+            != [item["site_id"] for item in train.values()]
+            or fit.get("training_manifest_sha256") != output.training_manifest_sha256
+            or fit.get("nearest_training_center_km") != min(distances.values())
+        ):
+            raise ValueError("Swedish baseline differs from its training-source replay")
+
+
 def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
     """Publish fixed-method predictions for one withheld Swedish dataset."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -709,6 +769,10 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
 def score(workdir: Path) -> None:
     """Score frozen Swedish predictions on eligible observed pollen."""
     profiles = _load_profiles(workdir)
+    common_bins = set.intersection(*(set(value["bins"]) for value in profiles.values()))
+    if not common_bins:
+        raise ValueError("Swedish prepared profiles have no common bins")
+    expected = {(int(bin_id), method) for bin_id in common_bins for method in METHODS}
     score_rows: list[dict[str, Any]] = []
     prediction_rows: list[dict[str, Any]] = []
     for dataset_id, profile in profiles.items():
@@ -731,7 +795,18 @@ def score(workdir: Path) -> None:
             raise ValueError(
                 "Historical Swedish predictions lack declared training-scale provenance"
             )
+        for field, method_field in (
+            ("fit_records", "method"),
+            ("predictions", "candidate_id"),
+        ):
+            rows = saved[field]
+            keys = [(row["bin_id"], row[method_field]) for row in rows]
+            if len(keys) != len(expected) or set(keys) != expected:
+                raise ValueError(
+                    "Swedish prediction site, bin or method roster differs"
+                )
         _validate_saved_fitted_predictions(saved, profiles, dataset_id)
+        _validate_saved_baseline_predictions(saved, profiles, dataset_id)
         for prediction in saved["predictions"]:
             counts = profile["bins"][str(prediction["bin_id"])]["counts"]
             total = sum(counts.values())

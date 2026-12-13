@@ -144,3 +144,72 @@ def test_scoring_refuses_historical_prediction_without_training_scale_provenance
     with pytest.raises(ValueError, match="Historical Swedish predictions"):
         subject.score(tmp_path)
     assert not (tmp_path / "scores.csv").exists()
+
+
+@pytest.fixture(scope="module")
+def complete_predictions(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    workdir = tmp_path_factory.mktemp("swedish-predictions")
+    (workdir / "prepared").mkdir()
+    for dataset in subject.DATASETS:
+        shutil.copyfile(
+            FAMILY / "prepared" / f"dataset-{dataset}.json",
+            workdir / "prepared" / f"dataset-{dataset}.json",
+        )
+    for dataset in subject.DATASETS:
+        subject.predict(dataset, workdir, FAMILY / "config.json")
+    return workdir
+
+
+@pytest.mark.parametrize(
+    "mutation", ["missing_bin", "duplicate", "baseline", "missing_method"]
+)
+def test_scoring_refuses_incomplete_or_substituted_predictions(
+    tmp_path: Path, complete_predictions: Path, mutation: str
+) -> None:
+    shutil.copytree(complete_predictions / "prepared", tmp_path / "prepared")
+    shutil.copytree(complete_predictions / "predictions", tmp_path / "predictions")
+    path = tmp_path / "predictions/site-13338.json"
+    saved = json.loads(path.read_text())
+    if mutation == "missing_bin":
+        saved["predictions"] = [
+            row for row in saved["predictions"] if row["bin_id"] != 3
+        ]
+        saved["fit_records"] = [
+            row for row in saved["fit_records"] if row["bin_id"] != 3
+        ]
+    elif mutation == "duplicate":
+        saved["predictions"].append(saved["predictions"][0])
+    elif mutation == "missing_method":
+        saved["predictions"] = [
+            row for row in saved["predictions"] if row["candidate_id"] != "nearest_site"
+        ]
+        saved["fit_records"] = [
+            row for row in saved["fit_records"] if row["method"] != "nearest_site"
+        ]
+    else:
+        rows = saved["predictions"]
+        nearest = next(
+            row
+            for row in rows
+            if row["bin_id"] == 3 and row["candidate_id"] == "nearest_site"
+        )
+        baseline = next(
+            row
+            for row in rows
+            if row["bin_id"] == 3 and row["candidate_id"] == "training_mean"
+        )
+        assert baseline["predicted_fractions"] != nearest["predicted_fractions"]
+        baseline["predicted_fractions"] = nearest["predicted_fractions"]
+    path.write_text(json.dumps(saved))
+    with pytest.raises(ValueError, match="roster differs|baseline differs"):
+        subject.score(tmp_path)
+    assert not (tmp_path / "scores.csv").exists()
+
+
+def test_scoring_accepts_complete_source_predictions(
+    tmp_path: Path, complete_predictions: Path
+) -> None:
+    shutil.copytree(complete_predictions / "prepared", tmp_path / "prepared")
+    shutil.copytree(complete_predictions / "predictions", tmp_path / "predictions")
+    subject.score(tmp_path)
+    assert (tmp_path / "scores.csv").exists()
