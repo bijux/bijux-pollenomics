@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 import copy
 from hashlib import sha256
 import json
 import math
+from threading import Event, Lock
 import time
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -138,7 +139,12 @@ def fetch_neotoma_dataset_download_rows(
         [Iterable[int], Iterable[dict[str, object]]], None
     ],
 ) -> list[dict[str, object]]:
-    """Fetch full Neotoma dataset downloads for each matched dataset identifier."""
+    """Fetch each requested dataset with at most one pending window of work.
+
+    Once a failure is observed, remaining unsubmitted datasets are not started.
+    Already-running requests finish; failures in that window report the smallest
+    dataset ID. Successful partial rows are not returned or saved for resume.
+    """
     unique_dataset_ids = sorted(
         {positive_native_id(dataset_id) for dataset_id in dataset_ids}
     )
@@ -147,18 +153,62 @@ def fetch_neotoma_dataset_download_rows(
 
     rows_by_dataset_id: dict[int, list[dict[str, object]]] = {}
     worker_count = min(download_workers, len(unique_dataset_ids))
+    remaining = iter(unique_dataset_ids)
+    failure_observed = Event()
+    submission_lock = Lock()
+
+    def download(dataset_id: int) -> list[dict[str, object]]:
+        try:
+            return fetch_neotoma_dataset_download_row_fn(dataset_id)
+        except BaseException:
+            with submission_lock:
+                failure_observed.set()
+            raise
+
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
-        future_to_dataset_id = {
-            executor.submit(
-                fetch_neotoma_dataset_download_row_fn, dataset_id
-            ): dataset_id
-            for dataset_id in unique_dataset_ids
-        }
-        for future in as_completed(future_to_dataset_id):
-            dataset_id = future_to_dataset_id[future]
-            dataset_rows = future.result()
-            validate_neotoma_download_coverage_fn([dataset_id], dataset_rows)
-            rows_by_dataset_id[dataset_id] = dataset_rows
+        pending: dict[Future[list[dict[str, object]]], int] = {}
+
+        def submit_one() -> bool:
+            with submission_lock:
+                if failure_observed.is_set():
+                    return False
+                dataset_id = next(remaining, None)
+                if dataset_id is None:
+                    return False
+                pending[executor.submit(download, dataset_id)] = dataset_id
+                return True
+
+        def consume(
+            futures: set[Future[list[dict[str, object]]]],
+        ) -> list[tuple[int, Exception]]:
+            failures: list[tuple[int, Exception]] = []
+            for future in sorted(futures, key=pending.__getitem__):
+                dataset_id = pending.pop(future)
+                if future.cancelled():
+                    continue
+                try:
+                    dataset_rows = future.result()
+                    validate_neotoma_download_coverage_fn([dataset_id], dataset_rows)
+                except Exception as error:
+                    failures.append((dataset_id, error))
+                else:
+                    rows_by_dataset_id[dataset_id] = dataset_rows
+            return failures
+
+        for _ in range(worker_count):
+            submit_one()
+        while pending:
+            completed, _ = wait(pending, return_when=FIRST_COMPLETED)
+            failures = consume(completed)
+            if failures:
+                # Running requests cannot be stopped safely; wait for the admitted
+                # window, but do not submit any remaining dataset after refusal.
+                for future in pending:
+                    future.cancel()
+                failures.extend(consume(set(pending)))
+                raise min(failures, key=lambda item: item[0])[1]
+            for _ in completed:
+                submit_one()
 
     rows: list[dict[str, object]] = []
     for dataset_id in unique_dataset_ids:
