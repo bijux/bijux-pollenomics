@@ -284,6 +284,21 @@ AUDITS = (
         "sampled-order-axioms.txt",
     ),
     Audit(
+        "Tests/Time/DepthGapAudit.lean",
+        "Pollenomics.depthGap_feasible_iff_pairs",
+        "depth-gap-feasibility-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/DepthGapCertificateAudit.lean",
+        "Pollenomics.depthGapCheck_sound",
+        "depth-gap-certificate-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/DepthGapMaximumAudit.lean",
+        "Pollenomics.depthGapCheck_maximal",
+        "depth-gap-maximum-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeOverlapAudit.lean",
         "Pollenomics.interval_overlap_iff",
         "age-overlap-axioms.txt",
@@ -413,6 +428,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_counting_coverage.py::test_checked_draw_pairing_at_counting_review",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_depth_gap_certificate_checks_real_consumer",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_native_calendar_order.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_sources/test_sources.py::test_checked_native_row_ownership_at_public_reader",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
@@ -657,6 +673,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_sampled_age_depth",
                 "test_compiled_sampled_order_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "depth-gap-checker",
+        "Pollenomics.Commands.Time.DepthGap",
+        "BIJUX_LRA_DEPTH_GAP_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_chronology",
+                "test_compiled_depth_gap_certificate_checks_real_consumer",
             ),
         ),
     ),

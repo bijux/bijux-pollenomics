@@ -8,6 +8,8 @@ from fractions import Fraction
 import hashlib
 from itertools import combinations
 import json
+from pathlib import Path
+import subprocess
 
 
 @dataclass(frozen=True)
@@ -99,6 +101,37 @@ def gap_certificate(bands: tuple[Band, ...]) -> GapCertificate:
     if any(value > row.upper for value, row in zip(schedule, rows, strict=True)):
         raise ValueError("gap certificate is inconsistent")
     return GapCertificate(limit, tuple(schedule), (i, j))
+
+
+def check_gap_certificate(
+    bands: tuple[Band, ...], certificate: GapCertificate, checker: Path
+) -> bool:
+    """Check a finite integer certificate with the governed Lean executable.
+
+    The executable proves the represented band/gap result, not source dating
+    validity or the independence of the original uncertainty bands.
+    """
+    rows = _ordered(bands)
+    i, j = certificate.next_gap_violation
+    request = {
+        "bands": [{"lower": row.lower, "upper": row.upper} for row in rows],
+        "ages": list(certificate.schedule),
+        "gap": certificate.gap,
+        "i": i,
+        "j": j,
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-gap checker failed")
 
 
 def slope_certificate(bands: tuple[Band, ...]) -> SlopeCertificate:

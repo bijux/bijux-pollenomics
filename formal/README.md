@@ -698,3 +698,13 @@ interpretation. The Python loader separately binds its one captured table to the
 pinned SHA-256 and checks ordered rows. Sequential capture is not an atomic
 filesystem transaction. Source identity, compiled checker execution and
 scientific interpretation remain distinct claims.
+
+## Joint integer depth gaps
+
+`depth-gap-checker` consumes closed integer-BP bands in declared depth order,
+a schedule, an integer gap and a pair of indices. The audited equivalence proves
+that a schedule exists exactly when every lower-to-later-upper pair bound holds.
+The checked certificate supplies both a feasible schedule and a pair refuting
+the next integer gap. Its theorem establishes maximality for those represented
+bands, conditional on their ordering and input identity. It does not validate
+source chronology, independence of bands, accumulation dynamics, or an event.

@@ -1,5 +1,6 @@
 """Certificates over retained comparable source bands and adverse controls."""
 
+from dataclasses import replace
 from fractions import Fraction
 import hashlib
 import itertools
@@ -11,6 +12,7 @@ import pytest
 
 from bijux_pollenomics_dev.lra_validation.depth_chronology import (
     Band,
+    check_gap_certificate,
     gap_certificate,
     order_certificate,
     retained_alternative,
@@ -211,3 +213,25 @@ def test_small_integer_gap_matches_exhaustive_schedules() -> None:
                 gap_certificate(bands)
         else:
             assert gap_certificate(bands).gap == max(feasible)
+
+
+def test_compiled_depth_gap_certificate_checks_real_consumer(source: bytes) -> None:
+    selected = os.environ.get("BIJUX_LRA_DEPTH_GAP_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled depth-gap checker was not selected")
+    checker = Path(selected)
+    for site in ("12", "3009"):
+        bands, _ = retained_alternative(source, REPORT_SHA, f"neotoma:site:{site}")
+        result = gap_certificate(bands)
+        assert check_gap_certificate(bands, result, checker)
+        assert not check_gap_certificate(
+            bands, replace(result, gap=result.gap + 1), checker
+        )
+        bad_schedule = list(result.schedule)
+        bad_schedule[0] = bands[0].lower - 1
+        assert not check_gap_certificate(
+            bands, replace(result, schedule=tuple(bad_schedule)), checker
+        )
+        assert not check_gap_certificate(
+            bands, replace(result, next_gap_violation=(0, 1)), checker
+        )
