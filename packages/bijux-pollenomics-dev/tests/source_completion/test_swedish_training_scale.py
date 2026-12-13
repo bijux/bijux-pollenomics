@@ -128,6 +128,19 @@ def test_prediction_replays_correct_scale_and_refuses_substitution(
         subject._validate_saved_fitted_predictions(changed, profiles, "19913")
 
 
+def test_prediction_refuses_noncanonical_declared_taxa(tmp_path: Path) -> None:
+    config, training = _inputs()
+    config["closed_taxa"].reverse()
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps(config))
+    (tmp_path / "prepared").mkdir()
+    for key, value in training.items():
+        (tmp_path / "prepared" / f"dataset-{key}.json").write_text(json.dumps(value))
+    with pytest.raises(ValueError, match="canonical order"):
+        subject.predict("19913", tmp_path, config_path)
+    assert not (tmp_path / "predictions").exists()
+
+
 def test_scoring_refuses_historical_prediction_without_training_scale_provenance(
     tmp_path: Path,
 ) -> None:
@@ -161,7 +174,18 @@ def complete_predictions(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.mark.parametrize(
-    "mutation", ["missing_bin", "duplicate", "baseline", "missing_method"]
+    "mutation",
+    [
+        "missing_bin",
+        "duplicate",
+        "baseline",
+        "missing_method",
+        "empty_taxa",
+        "absent_taxa",
+        "missing_taxa",
+        "duplicate_taxa",
+        "reordered_taxa",
+    ],
 )
 def test_scoring_refuses_incomplete_or_substituted_predictions(
     tmp_path: Path, complete_predictions: Path, mutation: str
@@ -186,6 +210,18 @@ def test_scoring_refuses_incomplete_or_substituted_predictions(
         saved["fit_records"] = [
             row for row in saved["fit_records"] if row["method"] != "nearest_site"
         ]
+    elif mutation == "empty_taxa":
+        saved["predictions"][0]["taxon_denominator"] = []
+    elif mutation == "absent_taxa":
+        del saved["predictions"][0]["taxon_denominator"]
+    elif mutation == "missing_taxa":
+        saved["predictions"][0]["taxon_denominator"].pop()
+    elif mutation == "duplicate_taxa":
+        saved["predictions"][0]["taxon_denominator"].append(
+            saved["predictions"][0]["taxon_denominator"][0]
+        )
+    elif mutation == "reordered_taxa":
+        saved["predictions"][0]["taxon_denominator"].reverse()
     else:
         rows = saved["predictions"]
         nearest = next(
@@ -201,7 +237,9 @@ def test_scoring_refuses_incomplete_or_substituted_predictions(
         assert baseline["predicted_fractions"] != nearest["predicted_fractions"]
         baseline["predicted_fractions"] = nearest["predicted_fractions"]
     path.write_text(json.dumps(saved))
-    with pytest.raises(ValueError, match="roster differs|baseline differs"):
+    with pytest.raises(
+        ValueError, match="roster differs|baseline differs|taxon denominator differs"
+    ):
         subject.score(tmp_path)
     assert not (tmp_path / "scores.csv").exists()
 

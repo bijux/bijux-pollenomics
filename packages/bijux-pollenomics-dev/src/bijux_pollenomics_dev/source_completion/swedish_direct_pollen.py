@@ -628,6 +628,12 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
     scale, scale_provenance = _training_scale(config, target_dataset_id, train)
     all_bins = {str(value) for value in config["common_age_bin_ids"]}
     taxa = tuple(config["closed_taxa"])
+    if (
+        not taxa
+        or any(not isinstance(taxon, str) for taxon in taxa)
+        or list(taxa) != sorted(set(taxa))
+    ):
+        raise ValueError("Swedish declared taxa must be unique and in canonical order")
     predictions: list[dict[str, Any]] = []
     fit_rows: list[dict[str, Any]] = []
     for bin_id in sorted(all_bins, key=int):
@@ -772,6 +778,16 @@ def score(workdir: Path) -> None:
     common_bins = set.intersection(*(set(value["bins"]) for value in profiles.values()))
     if not common_bins:
         raise ValueError("Swedish prepared profiles have no common bins")
+    reference_counts = next(iter(profiles.values()))["bins"][min(common_bins, key=int)][
+        "counts"
+    ]
+    taxa = sorted(reference_counts)
+    if not taxa or any(
+        sorted(profile["bins"][bin_id]["counts"]) != taxa
+        for profile in profiles.values()
+        for bin_id in common_bins
+    ):
+        raise ValueError("Swedish prepared taxon denominator differs")
     expected = {(int(bin_id), method) for bin_id in common_bins for method in METHODS}
     score_rows: list[dict[str, Any]] = []
     prediction_rows: list[dict[str, Any]] = []
@@ -805,6 +821,8 @@ def score(workdir: Path) -> None:
                 raise ValueError(
                     "Swedish prediction site, bin or method roster differs"
                 )
+        if any(row.get("taxon_denominator") != taxa for row in saved["predictions"]):
+            raise ValueError("Swedish prediction taxon denominator differs")
         _validate_saved_fitted_predictions(saved, profiles, dataset_id)
         _validate_saved_baseline_predictions(saved, profiles, dataset_id)
         for prediction in saved["predictions"]:
