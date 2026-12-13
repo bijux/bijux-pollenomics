@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 from fractions import Fraction
 from numbers import Integral, Real
@@ -139,17 +140,22 @@ def _coordinate_child_seed(seed: Any, identity: tuple[int, int]) -> int:
 def _coordinate_child_seeds(seed: Any, identities: list[tuple[int, int]]) -> list[int]:
     """Refuse duplicate downstream stage seed values before any model runs."""
     seeds = [_coordinate_child_seed(seed, identity) for identity in identities]
-    stage_seeds = [
-        _seed_from_sequence(stage)
-        for child in seeds
-        for stage in np.random.SeedSequence(child).spawn(2)
-    ]
-    if len(set(stage_seeds)) != len(stage_seeds):
-        raise ValidationError(
-            "Coordinate-derived series stage seeds collide",
-            reason_code="series_seed_collision",
-        )
+    _require_distinct_stage_seeds(seeds, profile="Coordinate-derived")
     return seeds
+
+
+def _require_distinct_stage_seeds(seeds: list[int], *, profile: str) -> None:
+    """Check actual paired-stage identifiers before any child can run."""
+    seen: set[int] = set()
+    for child in seeds:
+        for stage in np.random.SeedSequence(child).spawn(2):
+            value = _seed_from_sequence(stage)
+            if value in seen:
+                raise ValidationError(
+                    f"{profile} series stage seeds collide",
+                    reason_code="series_seed_collision",
+                )
+            seen.add(value)
 
 
 def _capture_coordinate_draws(
@@ -282,14 +288,16 @@ def run_lra_series(
         else None
     )
     if series_seed_profile == _COORDINATE_SEED_PROFILE:
-        child_seeds: list[int | None] = list(
+        child_seeds: Sequence[int | None] = list(
             _coordinate_child_seeds(config.seed, local_identities)
         )
     elif config.seed is not None:
-        child_seeds = [
+        positional_seeds = [
             _seed_from_sequence(sequence)
             for sequence in np.random.SeedSequence(config.seed).spawn(len(local))
         ]
+        _require_distinct_stage_seeds(positional_seeds, profile="Positional")
+        child_seeds = positional_seeds
     else:
         child_seeds = [None] * len(local)
     runs: dict[str, LRAResult] = {}

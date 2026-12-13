@@ -636,6 +636,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_collision_free_seed_replays_without_changing_historical_streams",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1379,6 +1381,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_final_stage_collision_refuses_before_any_child",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
         "test_narrow_peatland_uses_resolved_survival_difference",
