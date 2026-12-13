@@ -398,7 +398,9 @@ def test_checked_native_row_ownership_at_public_reader(
 
     for kind in ("vegetation", "pollen"):
 
-        def duplicate(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+        def duplicate(
+            vegetation: dict[str, Any], pollen: dict[str, Any], kind: str = kind
+        ) -> None:
             units = (vegetation if kind == "vegetation" else pollen)["units"]
             units[4]["source_sample_id"] = units[3]["source_sample_id"]
             units[4]["source_row_id"] = units[3]["source_row_id"]
