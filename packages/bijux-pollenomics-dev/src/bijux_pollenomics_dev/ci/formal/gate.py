@@ -638,6 +638,8 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_reveals_column_identity.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_header_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py::test_forward_validates_thin_annulus_relative_to_physical_area",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py::test_forward_refuses_shore_offset_rounded_to_boundary",
     "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
@@ -1368,6 +1370,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_forward",
+        "test_forward_validates_thin_annulus_relative_to_physical_area",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_forward",
+        "test_forward_refuses_shore_offset_rounded_to_boundary",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.spatial.test_representative_geometry_admission",
         "test_multipolygon_ranks_net_planar_area_independent_of_winding[False]",
