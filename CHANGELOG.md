@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1457](https://github.com/bijux/bijux-pollenomics/pull/1457) — REVEALS output column identity
+
+- Refuse coordinate and statistic header collisions before writing REVEALS output for [#1193](https://github.com/bijux/bijux-pollenomics/issues/1193).
+
 ### [#1456](https://github.com/bijux/bijux-pollenomics/pull/1456) — geographic geometry admission
 
 - Validate geometry bounds, boundary ownership and source ring counts before attribution for [#1375](https://github.com/bijux/bijux-pollenomics/issues/1375).
