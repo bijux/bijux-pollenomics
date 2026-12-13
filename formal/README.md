@@ -843,3 +843,13 @@ to exact common-scale integers and checks the actual age-range consumer against
 the pinned retained source; parsing, grouping and numerical encoding remain
 host responsibilities. A display envelope is not continuous occupation,
 source authentication, or an age system conversion.
+
+## Conditional deepest-detection counts
+
+`deepest-cardinality-checker` verifies the finite candidate set under an
+explicit minimum and maximum number of positive unknown cells. The audited
+theorems prove both that every reported outcome is attainable and that every
+completion satisfying those bounds is reported, including no detection. The
+checker admits at most 200 source cells. These are counts of positive cells, not
+NISP grain totals. The caller must independently justify the bounds and source
+identity; no retained Neotoma total or dating/event interpretation is inferred.

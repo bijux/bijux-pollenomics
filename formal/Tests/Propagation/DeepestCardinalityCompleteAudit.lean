@@ -1,0 +1,2 @@
+import Pollenomics.Propagation.DeepestCardinality
+#print axioms Pollenomics.Deepest.checked_completion_reported

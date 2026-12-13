@@ -968,3 +968,15 @@ def test_workflow_routes_optional_neotoma_age_inputs() -> None:
         "data/neotoma/raw/neotoma_pollen_sites.json",
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+
+
+def test_workflow_routes_deepest_cardinality_inputs() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/deepest_pollen.py",
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py",
+        "docs/report/propagation/source-first-observed/report.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
