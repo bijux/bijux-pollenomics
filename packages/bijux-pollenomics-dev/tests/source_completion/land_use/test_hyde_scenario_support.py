@@ -82,6 +82,7 @@ def test_consumer_binds_matching_iso_cells_and_refuses_bad_source(
     checker = tmp_path / "checker"
     checker.write_bytes(b"owned fixture")
     result = support.analyze(root, tmp_path / "report", tmp_path / "csv", checker)
+    assert "redistribution review remains pending" in cast(str, result["rights"])
     row = cast(list[dict[str, Any]], result["rows"])[0]
     assert row["zero_count_lower_bound"] == 1
     assert row["zero_count_posture"] == "ordering_impossible"

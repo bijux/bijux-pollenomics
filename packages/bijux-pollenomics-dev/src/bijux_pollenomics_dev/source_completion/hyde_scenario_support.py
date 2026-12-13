@@ -261,6 +261,7 @@ def analyze(
         "scenarios": list(SCENARIOS),
         "country_total_basis": "Hash-pinned retained source-country totals; grid sums are not recomputed by this consumer.",
         "rows": results,
+        "rights": "Retained source declarations conflict between CC BY-NC 4.0 and CC BY 3.0; redistribution review remains pending.",
         "interpretation": "Exact retained native ISO cells and nonnegative cropland values; zero-count bound is sharp for possible 0/1 supports only. This is not evidence of a provider error, uncertainty interval, independent land-use truth, or validity of retained amounts.",
     }
 
