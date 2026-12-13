@@ -49,6 +49,17 @@ flowchart LR
 | package build and smoke routes | wheel and source distribution build and install under their declared checks | scientific evidence sufficiency |
 | documentation strict build | configured site renders from the revision | deployed Pages identity or claim truth |
 
+The resolver uses a static project version first, then Hatch. If both are
+unavailable, its Git fallback requires the requested project metadata to match
+the captured commit, a clean tracked and untracked tree, and a matching version
+tag pointing at that exact commit. Conflicting or invalid matching tags are
+refused; equivalent tag versions are normalized using PEP 440. This stricter
+fallback does not authenticate ignored files, build artifacts, static metadata
+or Hatch results. If it cannot resolve a version, the resolver returns and its
+CLI prints `0.0.0`; the publication guard explicitly refuses that sentinel.
+Other callers must handle the sentinel themselves. The guard independently
+checks prerelease and local-version permissions.
+
 The configured GitHub artifact build, PyPI publication and GHCR sets contain
 `bijux-pollenomics` and `pollenomics`. The authoritative selection is
 [the generated release configuration](https://github.com/bijux/bijux-pollenomics/blob/main/.github/release.env), consumed
