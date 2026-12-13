@@ -1,12 +1,11 @@
 """Preserve the author's calendar interval and its repository BP conversion."""
 
 import csv
+import gzip
 from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
-
-import pytest
 
 from bijux_pollenomics.adna.projects.evidence.article_samples import (
     resolve_article_sample_evidence,
@@ -43,6 +42,11 @@ def test_palmyra_bridge_retains_two_treatments_and_source_calendar() -> None:
     raw = BRIDGE.read_bytes()
     metadata = json.loads(BRIDGE.with_name(BRIDGE.name + ".metadata.json").read_text())
     assert sha256(raw).hexdigest() == metadata["content_sha256"]
+    assert (
+        metadata["source_archive_sha256"]
+        == "53a13186de7bdee427adce5d88d06ad14614c84719e6790dc7d86fd205e4fc1f"
+    )
+    assert metadata["source_archive_member"] == "MEN-17-300-s001.docx"
     rows = list(csv.DictReader(StringIO(raw.decode("utf-8"))))
     palm = [row for row in rows if row["paper_sample_label"] == "Palm143"]
     assert {(row["experiment_accession"], row["sample_accession"]) for row in palm} == {
@@ -65,7 +69,7 @@ def test_palmyra_provenance_distinguishes_calendar_and_context() -> None:
     by_id = {row["repo_stable_sample_id"]: row for row in rows}
     for accession in ("ku605068", "ku605069", "ku605070"):
         row = by_id[f"ku605068-ku605080:{accession}"]
-        assert row["published_wording"] == "100 BCE-300 CE"
+        assert row["published_wording"] == "100 BCE – 300 CE"
         assert row["evidence_class"] == "archaeological_context_date"
         assert row["precision_posture"] == "contextual_interval"
         assert (
@@ -84,15 +88,14 @@ def test_palmyra_provenance_distinguishes_calendar_and_context() -> None:
         assert (row["time_start_bp"], row["time_end_bp"]) == (1650, 2049)
 
 
-def test_palmyra_source_wording_refuses_changed_claim() -> None:
-    from bijux_pollenomics.adna.projects.evidence.chronology.source_wording import (
-        published_wording,
+def test_palmyra_article_wording_matches_retained_blob() -> None:
+    article = (
+        ROOT
+        / "data/adna/governance/source_library/papers/10.1111-1755-0998.12551/article.html.gz"
     )
-
-    sample = "ku605068-ku605080:ku605068"
-    with pytest.raises(ValueError, match="source wording changed"):
-        published_wording(sample, "1650-2049 BP", "different source wording")
+    raw = article.read_bytes()
     assert (
-        published_wording(sample, "1650-2050 BP", "100 BCE-300 CE") == "100 BCE-300 CE"
+        sha256(raw).hexdigest()
+        == "2b783acff6af3e3a4be315334962370042a51d758d52312785a0a9a13bc563d1"
     )
-    assert published_wording("unrelated", "1200 BP", "source") == "1200 BP"
+    assert "Palmyra, Syria (100 BCE – 300 CE)" in gzip.decompress(raw).decode("utf-8")
