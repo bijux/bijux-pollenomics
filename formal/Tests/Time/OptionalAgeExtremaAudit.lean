@@ -1,0 +1,2 @@
+import Pollenomics.Time.OptionalAgeExtrema
+#print axioms Pollenomics.OptionalAgeExtrema.check_sound

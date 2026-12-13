@@ -831,3 +831,15 @@ remain a provider-review premise: the result is a conditional exclusion screen,
 not an admitted event or a bounded date. Empty input stays empty and negative
 BP values are not capped. The checker does not prove the coalescing, claim
 withdrawal or allocation algorithms.
+
+## Neotoma signed optional age extrema
+
+The optional-age checker validates the represented minimum youngest and maximum
+oldest endpoints within each supplied source-unit group. Missing endpoints remain
+missing, and zero and negative values are ordinary distinct signed values.
+For a represented group containing zero, the youngest is zero exactly when
+no present younger endpoint is negative. The test maps finite binary64 values
+to exact common-scale integers and checks the actual age-range consumer against
+the pinned retained source; parsing, grouping and numerical encoding remain
+host responsibilities. A display envelope is not continuous occupation,
+source authentication, or an age system conversion.

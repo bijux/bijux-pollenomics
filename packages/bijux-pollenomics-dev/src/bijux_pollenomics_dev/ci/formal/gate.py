@@ -36,6 +36,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Time/OptionalAgeExtremaAudit.lean",
+        "Pollenomics.OptionalAgeExtrema.check_sound",
+        "optional-age-extrema-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/OptionalAgeZeroAudit.lean",
+        "Pollenomics.OptionalAgeExtrema.zero_youngest",
+        "optional-age-zero-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestDetectionIndexAudit.lean",
         "Pollenomics.Deepest.possible_index_lt",
         "deepest-detection-index-axioms.txt",
@@ -551,6 +561,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_actual_bokesjon_certificate_with_audited_checker",
@@ -649,6 +660,21 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "optional-age-extrema-checker",
+        "Pollenomics.Commands.Time.OptionalAgeExtrema",
+        "BIJUX_LRA_OPTIONAL_AGE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_optional_age_extrema",
+                "test_signed_optional_extrema_follow_actual_consumer",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_optional_age_extrema",
+                "test_retained_neotoma_source_age_extrema",
+            ),
+        ),
+    ),
     Checker(
         "deepest-detection-checker",
         "Pollenomics.Commands.Propagation.DeepestDetection",

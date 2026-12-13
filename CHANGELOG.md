@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1443](https://github.com/bijux/bijux-pollenomics/pull/1443) — Neotoma signed age extrema
+
+- Certify represented signed and optional age extrema for the retained Neotoma source.
+- Part of [#1201](https://github.com/bijux/bijux-pollenomics/issues/1201); historical map publication qualification remains open.
+
 ### [#1442](https://github.com/bijux/bijux-pollenomics/pull/1442) — Bökesjön certificate dependencies
 
 - Bind declared source, checker and build inputs to a stale-evidence receipt for [#1430](https://github.com/bijux/bijux-pollenomics/issues/1430).
