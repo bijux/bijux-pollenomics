@@ -709,6 +709,10 @@ the next integer gap. Its theorem establishes maximality for those represented
 bands, conditional on their ordering and input identity. It does not validate
 source chronology, independence of bands, accumulation dynamics, or an event.
 
+The `depthSlope_feasible_iff_bounds` theorem proves that, for a fixed rational
+slope and exactly represented offsets at a common positive scale, the pairwise
+lower and upper slope bounds are equivalent to a shared feasible intercept.
+
 `depth-affine-checker` verifies a supplied nonnegative rational slope and an
 intercept against each represented band. It checks each source depth and slope
 product by integer cross multiplication at a shared positive scale. The audited

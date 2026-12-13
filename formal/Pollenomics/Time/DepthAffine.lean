@@ -240,4 +240,83 @@ theorem depthConflictCheck_sound (bands : List DepthConflictBand) (depthScale i 
   exact depthAffine_incompatible_pairs _ _ _ _ _ _ _ _ p q scale c oi oj ok ol
     posQ posScale depth1 depth2 lowerAtJ upperAtI lowerAtK upperAtL offI offJ offK offL conflict
 
+
+theorem cross_inequality (a b c d : Int) : a - b ≤ c - d ↔ a+d ≤ c+b := by
+  constructor <;> intro h <;> simp only [Int.sub_eq_add_neg] at * <;> omega
+
+theorem cross_product_inequality (lo hi di dj p q : Int) :
+    p*(dj-di) ≤ (hi-lo)*q ↔ lo*q + dj*p ≤ hi*q + di*p := by
+  rw [Int.mul_sub, Int.sub_mul, Int.mul_comm p dj, Int.mul_comm p di]
+  constructor <;> intro h <;> simp only [Int.sub_eq_add_neg] at * <;> omega
+
+theorem affine_upper_pair_iff (lo hi di dj p q scale oi oj : Int)
+    (posQ : 0 < q) (posScale : 0 < scale)
+    (offI : oi*q = di*p*scale) (offJ : oj*q = dj*p*scale) :
+    lo*scale - oi ≤ hi*scale - oj ↔ p*(dj-di) ≤ (hi-lo)*q := by
+  rw [cross_inequality]
+  constructor
+  · intro cross
+    have multiplied := Int.mul_le_mul_of_nonneg_right cross (Int.le_of_lt posQ)
+    rw [Int.add_mul, Int.add_mul, offI, offJ] at multiplied
+    have scaled : (lo*q + dj*p)*scale ≤ (hi*q + di*p)*scale := by
+      simp only [Int.add_mul]
+      simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using multiplied
+    have target := Int.le_of_mul_le_mul_right scaled posScale
+    exact (cross_product_inequality lo hi di dj p q).mpr target
+  · intro bound
+    have cross := (cross_product_inequality lo hi di dj p q).mp bound
+    have scaled := Int.mul_le_mul_of_nonneg_right cross (Int.le_of_lt posScale)
+    have multiplied : (lo*scale + oj)*q ≤ (hi*scale + oi)*q := by
+      rw [Int.add_mul, Int.add_mul, offI, offJ]
+      simp only [Int.add_mul] at scaled
+      simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using scaled
+    exact Int.le_of_mul_le_mul_right multiplied posQ
+
+
+theorem reversed_slope_bound (lo hi di dj p q : Int) :
+    p*(di-dj) ≤ (hi-lo)*q ↔ (lo-hi)*q ≤ p*(dj-di) := by
+  rw [Int.mul_sub, Int.sub_mul, Int.sub_mul, Int.mul_sub]
+  constructor <;> intro h <;> simp only [Int.sub_eq_add_neg] at * <;> omega
+
+/-- Exact pairwise bounds on a common rational slope for depth-ordered bands. -/
+def DepthSlopeBounds (lower upper depth : Nat → Int) (p q : Int) (limit : Nat) : Prop :=
+  ∀ i j, i < j → j < limit →
+    (lower j - upper i) * q ≤ p * (depth j - depth i) ∧
+    p * (depth j - depth i) ≤ (upper j - lower i) * q
+
+/-- For any fixed rational slope, pair bounds are equivalent to a shared intercept.
+The offsets use a common positive scale and exactly represent that slope at each depth. -/
+theorem depthSlope_feasible_iff_bounds (lower upper depth offsets : Nat → Int)
+    (p q scale : Int) (limit : Nat) (posQ : 0 < q) (posScale : 0 < scale)
+    (wellFormed : ∀ i, i < limit → lower i ≤ upper i)
+    (offsetExact : ∀ i, i < limit → offsets i * q = depth i * p * scale) :
+    DepthAffineFeasible (fun i => lower i * scale) (fun i => upper i * scale) offsets limit ↔
+      DepthSlopeBounds lower upper depth p q limit := by
+  rw [depthAffine_feasible_iff_pairs]
+  constructor
+  · intro pairs i j hij hj
+    have hi : i < limit := by omega
+    have upperPair := pairs i j hi hj
+    have lowerPair := pairs j i hj hi
+    constructor
+    · have inverse := (affine_upper_pair_iff (lower j) (upper i) (depth j) (depth i) p q scale
+          (offsets j) (offsets i) posQ posScale (offsetExact j hj) (offsetExact i hi)).mp lowerPair
+      exact (reversed_slope_bound (lower j) (upper i) (depth i) (depth j) p q).mp inverse
+    · exact (affine_upper_pair_iff (lower i) (upper j) (depth i) (depth j) p q scale
+          (offsets i) (offsets j) posQ posScale (offsetExact i hi) (offsetExact j hj)).mp upperPair
+  · intro bounds i j hi hj
+    by_cases less : i < j
+    · have upperBound := (bounds i j less hj).2
+      exact (affine_upper_pair_iff (lower i) (upper j) (depth i) (depth j) p q scale
+        (offsets i) (offsets j) posQ posScale (offsetExact i hi) (offsetExact j hj)).mpr upperBound
+    · by_cases greater : j < i
+      · have lowerBound := (bounds j i greater hi).1
+        have inverse := (reversed_slope_bound (lower i) (upper j) (depth j) (depth i) p q).mpr lowerBound
+        exact (affine_upper_pair_iff (lower i) (upper j) (depth i) (depth j) p q scale
+          (offsets i) (offsets j) posQ posScale (offsetExact i hi) (offsetExact j hj)).mpr inverse
+      · have equal : i = j := by omega
+        subst j
+        exact Int.sub_le_sub_right (Int.mul_le_mul_of_nonneg_right (wellFormed i hi) (Int.le_of_lt posScale)) (offsets i)
+
+
 end Pollenomics

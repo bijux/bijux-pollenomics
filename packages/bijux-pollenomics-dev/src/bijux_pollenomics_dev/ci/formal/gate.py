@@ -304,6 +304,11 @@ AUDITS = (
         "depth-affine-feasibility-axioms.txt",
     ),
     Audit(
+        "Tests/Time/DepthSlopeAudit.lean",
+        "Pollenomics.depthSlope_feasible_iff_bounds",
+        "depth-slope-feasibility-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/DepthAffineCertificateAudit.lean",
         "Pollenomics.depthAffineCheck_sound",
         "depth-affine-certificate-axioms.txt",
