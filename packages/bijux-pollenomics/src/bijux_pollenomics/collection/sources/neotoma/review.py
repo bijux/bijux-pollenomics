@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from datetime import date
-import math
 import json
+import math
 from pathlib import Path
 
 from ....core.files import write_json, write_text
@@ -332,9 +332,14 @@ def _review_count(value: object, *, field: str) -> int | None:
         raise ValueError(f"Neotoma {field} must be a nonnegative integer count")
     if isinstance(value, int):
         result = value
-    elif isinstance(value, float) and math.isfinite(value) and value.is_integer():
-        result = int(value)
-    elif isinstance(value, str) and value.isascii() and value.isdecimal():
+    elif (
+        isinstance(value, float)
+        and math.isfinite(value)
+        and value.is_integer()
+        or isinstance(value, str)
+        and value.isascii()
+        and value.isdecimal()
+    ):
         result = int(value)
     else:
         raise ValueError(f"Neotoma {field} must be a nonnegative integer count")
