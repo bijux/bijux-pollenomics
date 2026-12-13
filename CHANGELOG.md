@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Refuse outcome access when the declared cohort review date follows its UTC access day for [#1403](https://github.com/bijux/bijux-pollenomics/issues/1403).
 
+### [#1465](https://github.com/bijux/bijux-pollenomics/pull/1465) — human locality sample ownership
+
+- Require distinct owned human sample identities to match locality totals for [#1238](https://github.com/bijux/bijux-pollenomics/issues/1238).
+
 ### [#1463](https://github.com/bijux/bijux-pollenomics/pull/1463) — Swedish training leverage
 
 - Inspect two-donor ridge leverage in the corrected Swedish model as part of [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388); historical scores and numerical bounds remain open.
