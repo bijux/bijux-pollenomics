@@ -639,6 +639,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_membership_uses_canonical_decimal_bin_boundary",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
@@ -1545,6 +1547,30 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.evidence_richness.test_human_sample_accounting",
         "test_human_locality_sample_accounting_in_public_report",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_namespaced_tokens_stay_distinct_in_every_profile",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_shared_anchor_refuses_incompatible_coordinates",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_shared_anchor_uses_a_complete_source_coordinate_pair",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_partial_coordinate_rows_do_not_invent_a_complete_anchor",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.test_ranking_sensitivity",
+        "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_assignment_confidence",
+        "test_comparison_confidence_is_independent_of_locality_order",
     ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_forward",

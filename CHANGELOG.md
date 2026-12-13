@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1478](https://github.com/bijux/bijux-pollenomics/pull/1478) — locality identity and confidence
+
+- Preserve namespaced fieldwork anchors and refuse conflicting coordinates for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
+- Summarize all country-assignment confidence values in chronology comparisons for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
+
 ### [#1475](https://github.com/bijux/bijux-pollenomics/pull/1475) — native point-age bin membership
 
 - Compare native decimal ages to represented bin boundaries before narrowing for [#1380](https://github.com/bijux/bijux-pollenomics/issues/1380).

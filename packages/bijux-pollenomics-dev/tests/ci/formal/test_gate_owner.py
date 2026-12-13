@@ -1605,6 +1605,57 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
     gate.validate_checker_results(report, (required,))
 
 
+def test_locality_identity_and_chronology_confidence_are_required_and_routed() -> None:
+    ranking = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py"
+    chronology = "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py"
+    assert ranking in gate.CONSUMER_ARGS
+    assert chronology in gate.CONSUMER_ARGS
+    for module, test in (
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_namespaced_tokens_stay_distinct_in_every_profile",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_shared_anchor_refuses_incompatible_coordinates",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_shared_anchor_uses_a_complete_source_coordinate_pair",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_partial_coordinate_rows_do_not_invent_a_complete_anchor",
+        ),
+        (
+            "analysis.fieldwork.test_ranking_sensitivity",
+            "test_tokenless_fallback_anchors_remain_distinct_in_sensitivity",
+        ),
+        (
+            "reporting.adna.public_outputs.test_chronology_assignment_confidence",
+            "test_comparison_confidence_is_independent_of_locality_order",
+        ),
+    ):
+        assert (
+            f"packages.bijux-pollenomics.tests.unit.{module}",
+            test,
+        ) in gate.REQUIRED_CONSUMER_TESTS
+    paths = _workflow_paths()
+    for changed in (
+        ranking,
+        chronology,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/ranking.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/scoring.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/review/fieldwork/candidate_site_packets.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/chronology_comparisons.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/country_outputs/projection/species.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+
+
 def test_chronology_playback_consumers_are_required_and_routed() -> None:
     selections = (
         "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
