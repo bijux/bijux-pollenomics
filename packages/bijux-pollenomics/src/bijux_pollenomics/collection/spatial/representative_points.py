@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from itertools import pairwise
+import math
 
 from ...core.geospatial.geojson import (
     JsonObject,
@@ -20,6 +21,8 @@ def geometry_to_representative_point(
     geometry_type = str(geometry.get("type", "")).strip()
     coordinates = geometry.get("coordinates")
     if coordinates is None:
+        return None
+    if not _complete_positions(coordinates):
         return None
 
     if geometry_type == "Point":
@@ -70,6 +73,24 @@ def flatten_positions(coordinates: object) -> list[tuple[float, float]]:
     return positions
 
 
+def _complete_positions(value: object) -> bool:
+    """Refuse an incomplete coordinate tree before selecting a subset of points."""
+    if not isinstance(value, (list, tuple)) or not value:
+        return False
+    point = parse_position(value)
+    if point is not None:
+        for extra in value[2:]:
+            if isinstance(extra, bool) or not isinstance(extra, (int, float)):
+                return False
+            try:
+                if not math.isfinite(extra):
+                    return False
+            except OverflowError:
+                return False
+        return True
+    return all(_complete_positions(child) for child in value)
+
+
 def polygon_representative_point(polygon: Polygon) -> tuple[float, float] | None:
     """Return a representative point for one polygon using its outer ring centroid when possible."""
     if not polygon:
@@ -100,7 +121,10 @@ def multipolygon_representative_point(
     if not multipolygon:
         return None
     polygon_candidates = [
-        (polygon_area(polygon[0]), polygon)
+        (
+            polygon_area(polygon[0]) - sum(polygon_area(hole) for hole in polygon[1:]),
+            polygon,
+        )
         for polygon in multipolygon
         if polygon and len(polygon[0]) >= 4
     ]

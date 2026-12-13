@@ -303,3 +303,16 @@ def test_collector_refuses_a_membership_ledger_for_other_inputs(
     assert not (
         tmp_path / "derived" / "sweden_archaeology_density_membership.json"
     ).exists()
+
+
+def test_malformed_line_branch_cannot_contribute_density() -> None:
+    inventory = _inventory()
+    inventory["features"][0]["geometry"] = {
+        "type": "LineString",
+        "coordinates": [[18.6, 57.6], [True, 57.6]],
+    }
+    ledger = _membership(inventory, _boundary())
+    record = next(row for row in ledger["records"] if row["native_id"] == "inside-a")
+    assert record["disposition"] == "unusable_geometry"
+    assert record["reason_code"] == "unrepresentable_geometry"
+    assert ledger["counts"]["included"] == 1
