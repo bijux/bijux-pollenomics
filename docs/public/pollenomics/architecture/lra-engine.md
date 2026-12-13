@@ -1066,6 +1066,11 @@ regional or local pollen draws and their contracts in both the base snapshot and
 individual cases. This preserves each declared parameter comparison and the
 retained pooled counts; it does not qualify their scientific provenance.
 
+The source-case reader requires distinct regional and local pooled record
+identities and regional fractions within [0, 1] in both views. Local raw
+cover may remain signed; the reader does not treat source rounding as an exact
+regional sum. This validation applies to both retained product schemas.
+
 Readers retain support for v1 products using
 the original v1 arithmetic. V2 refuses child values whose nonzero source support
 would disappear during decimal or percent-to-fraction conversion. If a nonzero
