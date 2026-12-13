@@ -16,9 +16,9 @@ from bijux_pollenomics_lra.api import (
     ValidationError,
     run_reveals_multisite,
 )
+from bijux_pollenomics_lra.dispersal.publication import publication_deposition
 from bijux_pollenomics_lra.models.publication import SINGLE_SITE_DELTA_PROFILE
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
-from bijux_pollenomics_lra.dispersal.publication import publication_deposition
 
 
 def _single(inputs: MultisiteRevealsInput) -> MultisiteRevealsInput:
