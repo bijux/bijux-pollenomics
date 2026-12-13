@@ -87,18 +87,13 @@ def test_narrow_peatland_uses_resolved_survival_difference(
     assert result.cover.iloc[0, 0] == pytest.approx(float(expected_a), rel=1e-13)
     assert result.cover.iloc[0, 0] < 0.46
 
-    # The default literal archive expression remains separately identifiable.
-    historical = publication_deposition(
-        np.array([0.03, 0.06]), radius, "peatland", 3.0, extent
-    )
-    b = 75.2 * np.array([0.03, 0.06]) / 3.0
-    literal = np.exp(-b * radius**0.125) - np.exp(-b * extent**0.125)
-    np.testing.assert_array_equal(historical, literal)
-
 
 def test_ordinary_peatland_and_unresolved_scale() -> None:
     speeds = np.array([0.03, 0.06])
     ordinary = publication_deposition(speeds, 20.0, "peatland", 3.0, 100_000.0)
+    b = 75.2 * speeds / 3.0
+    literal = np.exp(-b * 20.0**0.125) - np.exp(-b * 100_000.0**0.125)
+    np.testing.assert_array_equal(ordinary, literal)
     stable = publication_deposition(
         speeds, 20.0, "peatland", 3.0, 100_000.0, stable_peatland=True
     )
