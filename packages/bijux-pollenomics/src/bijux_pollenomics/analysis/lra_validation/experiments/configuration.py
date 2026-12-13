@@ -222,6 +222,19 @@ def validate_template(
             "Initial template requires the closed host request fields except site-specific inputs",
         )
     configuration = object_mapping(template.get("configuration"), "configuration")
+    competing_draws = {
+        "joint_ppe_draws",
+        "regional_pollen_draws",
+        "regional_pollen_contract",
+        "local_pollen_draws",
+        "local_pollen_contract",
+    }.intersection(configuration)
+    if competing_draws:
+        raise ValidationRefusal(
+            "invalid_experiment_template",
+            "Deterministic experiments own their pollen and PPE inputs; remove "
+            + ", ".join(sorted(competing_draws)),
+        )
     for method in ("reveals", "love"):
         config = object_mapping(configuration.get(method), method)
         if config.get("stochastic") is not False:
