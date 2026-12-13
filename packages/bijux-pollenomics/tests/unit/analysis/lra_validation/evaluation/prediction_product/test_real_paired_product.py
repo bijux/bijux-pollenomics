@@ -1,4 +1,4 @@
-"""Feed both genuine paired pollen adapters into one prediction product."""
+"""Use real withheld adapters with explicit local-cell failure fixtures."""
 
 from __future__ import annotations
 
@@ -77,6 +77,14 @@ from ..support import policy_payload
 def test_real_paired_adapters_share_one_product(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    for key in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+    ):
+        monkeypatch.setenv(key, "1")
     inputs = tmp_path / "inputs"
     block_request = block_payload(inputs)
     grouped_request = deepcopy(block_request)
