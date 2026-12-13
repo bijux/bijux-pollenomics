@@ -256,7 +256,12 @@ can identify an expected bundle; internal consistency alone does not establish
 authorship or scientific approval.
 
 For a series, the default seeded stream allocation follows input row position
-for historical replay. A host request may opt into
+for historical replay. Before running any child, seeded positional series now
+refuse repeated regional or local stage-seed identifiers; collision-free streams
+keep their historical derivation, and retained products are not rewritten. This
+check does not establish statistical independence. Runs without a parent seed
+retain independently configured stage seeds and are outside this check. A host
+request may opt into
 `configuration.series_seed_profile: coordinate-rational-sha256-v1`; the public
 Python `run_lra_series` entry point accepts the same `series_seed_profile`
 keyword. The profile derives each paired run's entropy from the parent seed and
