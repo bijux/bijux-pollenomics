@@ -27,11 +27,14 @@ def test_audited_comparison_is_explicitly_dispatched() -> None:
     options = config["on"]["workflow_dispatch"]["inputs"]["audited_comparison"]
     assert options["type"] == "boolean" and options["default"] == "false"
     comparison = config["jobs"]["audited-comparison"]
+    qualification_if = config["jobs"]["consumer-shard-qualification"]["if"]
+    admission = qualification_if.removeprefix("${{").removesuffix("}}").strip()
     assert comparison["if"] == (
-        "${{ github.event_name == 'workflow_dispatch' && inputs.audited_comparison }}"
+        "${{ ("
+        + admission
+        + ") && (github.event_name == 'workflow_dispatch' && inputs.audited_comparison) }}"
     )
     assert comparison["needs"] == "consumer-shard-qualification"
-    assert config["jobs"]["consumer-shard-qualification"]["if"] != comparison["if"]
 
 
 def test_original_consumer_selection_options_are_preserved() -> None:

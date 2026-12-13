@@ -83,7 +83,7 @@ jobs:
   audited-comparison:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}audited consumer comparison"
     # Keep the costly experiment opt-in while pull requests run the focused qualification.
-    if: "${{ github.event_name == 'workflow_dispatch' && inputs.audited_comparison }}"
+    if: "${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.audited_comparison) }}"
     needs: consumer-shard-qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 35
