@@ -69,7 +69,8 @@ def _control_support(
         conflict = conflicts.get(control["chronology_control_id"])
         if conflict is None:
             continue
-        variants = conflict.get("detail", {}).get("variants")
+        detail = conflict.get("detail")
+        variants = detail.get("variants") if isinstance(detail, Mapping) else None
         if (
             not isinstance(variants, list)
             or len(variants) < 2

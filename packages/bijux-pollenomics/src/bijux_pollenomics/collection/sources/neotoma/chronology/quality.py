@@ -288,7 +288,7 @@ def assess_neotoma_chronology_quality(
         depths: dict[str, int | float] = {}
         outside_bounds = []
         outside_controls = set()
-        claim_counts: dict[str, int] = defaultdict(int)
+        claim_counts: dict[str, int] = {sample["sample_id"]: 0 for sample, _ in members}
         for sample, claim in members:
             if _sample_owned_claim(claim, sample):
                 claim_counts[sample["sample_id"]] += 1
@@ -366,6 +366,8 @@ def assess_neotoma_chronology_quality(
             order_status = "unavailable_incomplete_source_depth"
         elif not model_valid or not basis_matches:
             order_status = "unavailable_source_chronology_model"
+        elif len(ordered) != len(depths):
+            order_status = "unavailable_incomplete_source_points"
         elif len(ordered) < 2:
             order_status = "unavailable_insufficient_source_points"
         else:
