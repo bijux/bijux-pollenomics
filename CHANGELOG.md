@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1525](https://github.com/bijux/bijux-pollenomics/pull/1525) — animal coordinate pair admission
+
+- Preserve compatible source-complete sample coordinate pairs while advancing [#1489](https://github.com/bijux/bijux-pollenomics/issues/1489).
+
 ### [#1524](https://github.com/bijux/bijux-pollenomics/pull/1524) — bounded Neotoma downloads
 
 - Bound in-flight Neotoma downloads and stop refilling after a fatal refusal for [#1501](https://github.com/bijux/bijux-pollenomics/issues/1501).
