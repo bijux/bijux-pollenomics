@@ -136,3 +136,14 @@ def test_unmatched_sample_and_duplicate_species_scopes_are_refused() -> None:
                 }
             ]
         )
+    payload = {"country": "Sweden", "species_rows": [species], "sample_rows": [species]}
+    with pytest.raises(ValueError, match="missing or duplicated"):
+        _build_country_species_coverage([payload, payload])
+    norway = species | {"country": "Norway"}
+    result = _build_country_species_coverage(
+        [
+            payload,
+            {"country": "Norway", "species_rows": [norway], "sample_rows": [norway]},
+        ]
+    )
+    assert len(cast(list[object], result["rows"])) == 2

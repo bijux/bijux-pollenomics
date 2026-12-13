@@ -37,6 +37,7 @@ def _build_country_species_coverage(
     country_payloads: list[dict[str, object]],
 ) -> dict[str, object]:
     rows: list[dict[str, object]] = []
+    published_keys: set[tuple[str, str, str]] = set()
     for payload in country_payloads:
         species_rows = payload.get("species_rows", [])
         if not isinstance(species_rows, list):
@@ -50,11 +51,17 @@ def _build_country_species_coverage(
                 str(row.get("species_latin_name", "")),
                 str(row.get("animal_scope", "")),
             )
-            if not all(key) or key in known_keys:
+            if (
+                not all(key)
+                or key[0] != str(payload.get("country", ""))
+                or key in known_keys
+                or key in published_keys
+            ):
                 raise ValueError(
                     "Country coverage species identity is missing or duplicated"
                 )
             known_keys.add(key)
+            published_keys.add(key)
         sample_rows = payload.get("sample_rows", [])
         if not isinstance(sample_rows, list):
             raise ValueError("Country coverage sample rows must be a list")
