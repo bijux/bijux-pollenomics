@@ -6,6 +6,22 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
 
+### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
+
+- Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).
+
+### [#1471](https://github.com/bijux/bijux-pollenomics/pull/1471) — propagation threshold and duplicate identity
+
+- Compare represented lags exactly and select equal duplicate event representations deterministically for [#1379](https://github.com/bijux/bijux-pollenomics/issues/1379).
+
+### [#1468](https://github.com/bijux/bijux-pollenomics/pull/1468) — positional series seed collisions
+
+- Refuse duplicate seeded regional or local stage identifiers before series execution for [#1219](https://github.com/bijux/bijux-pollenomics/issues/1219).
+
+### [#1470](https://github.com/bijux/bijux-pollenomics/pull/1470) — peatland survival precision
+
+- Stabilize the scientific single-site peatland survival difference for [#1378](https://github.com/bijux/bijux-pollenomics/issues/1378), retaining historical arithmetic.
+
 ### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
 
 - Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).

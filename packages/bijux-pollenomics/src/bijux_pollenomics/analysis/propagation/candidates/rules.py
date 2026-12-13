@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 from math import isfinite
 
 from ....core.geospatial.distance import GeodesicDistance, wgs84_inverse_geodesic
@@ -99,18 +100,27 @@ def classify_candidate_propagation(
     lag_bounds = directional_lag_bounds(source_interval, target_interval)
     minimum_lag = lag_bounds.minimum_lag_years if lag_bounds is not None else None
     maximum_lag = lag_bounds.maximum_lag_years if lag_bounds is not None else None
+    exact_minimum = exact_maximum = None
+    if source_interval is not None and target_interval is not None:
+        exact_minimum = Fraction.from_float(
+            source_interval.younger_bp
+        ) - Fraction.from_float(target_interval.older_bp)
+        exact_maximum = Fraction.from_float(
+            source_interval.older_bp
+        ) - Fraction.from_float(target_interval.younger_bp)
+    threshold = Fraction(scenario.maximum_lag_years)
 
     if distance_km_unrounded > scenario.maximum_distance_km:
         status = "excluded_spatial"
     elif lag_bounds is None:
         status = "unresolved"
-    elif lag_bounds.maximum_lag_years <= 0:
+    elif exact_maximum is not None and exact_maximum <= 0:
         status = "excluded_temporal_nonpositive"
-    elif lag_bounds.minimum_lag_years <= 0:
+    elif exact_minimum is not None and exact_minimum <= 0:
         status = "indeterminate_order"
-    elif lag_bounds.minimum_lag_years > scenario.maximum_lag_years:
+    elif exact_minimum is not None and exact_minimum > threshold:
         status = "excluded_temporal_too_large"
-    elif lag_bounds.maximum_lag_years <= scenario.maximum_lag_years:
+    elif exact_maximum is not None and exact_maximum <= threshold:
         status = "definite_candidate"
     else:
         status = "possible_candidate"
