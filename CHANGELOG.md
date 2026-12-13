@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1475](https://github.com/bijux/bijux-pollenomics/pull/1475) — native point-age bin membership
+
+- Compare native decimal ages to represented bin boundaries before narrowing for [#1380](https://github.com/bijux/bijux-pollenomics/issues/1380).
+
 ### [#1484](https://github.com/bijux/bijux-pollenomics/pull/1484) — formal audit execution
 
 - Run independent Lean checks in bounded parallel windows and report slow consumer tests while preserving audit receipts.

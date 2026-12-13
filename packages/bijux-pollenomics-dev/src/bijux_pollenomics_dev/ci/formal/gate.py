@@ -639,6 +639,10 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_membership_uses_canonical_decimal_bin_boundary",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_refuses_omitted_adjacent_owner",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_window_uses_exact_decimal_membership",
     "packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py",
     "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
     "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
@@ -1394,6 +1398,22 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_membership_uses_canonical_decimal_bin_boundary",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_window_refuses_omitted_adjacent_owner",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_decimal_upper_edge_and_unrepresentable_values_refuse_safely",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
+        "test_native_point_window_uses_exact_decimal_membership",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.reporting.map_playback.test_source_chronology",
         "test_duplicate_source_level_refused_before_selecting_build[True]",

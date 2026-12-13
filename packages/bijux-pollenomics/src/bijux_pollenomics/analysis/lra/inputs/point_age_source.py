@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, DecimalException
 import hashlib
 import json
 import math
@@ -72,6 +73,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         if hashlib.sha256(raw).hexdigest() != ref["sha256"]:
             raise ValueError("native bytes differ")
         document = json.loads(raw, object_pairs_hook=_unique)
+        exact_document = json.loads(raw, object_pairs_hook=_unique, parse_float=Decimal)
         matches = [
             row["site"]
             for row in document["rows"]
@@ -80,6 +82,13 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         if len(matches) != 1:
             raise ValueError("dataset identity is not unique")
         site = matches[0]
+        exact_matches = [
+            row["site"]
+            for row in exact_document["rows"]
+            if row["site"]["dataset"]["datasetid"] == source["dataset_id"]
+        ]
+        if len(exact_matches) != 1:
+            raise ValueError("exact dataset identity is not unique")
         unit = site["collectionunit"]
         if (
             str(site["siteid"]) != sample["site_id"]
@@ -100,6 +109,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         ):
             raise ValueError("collection unit chronology differs")
         rows = unit["dataset"]["samples"]
+        exact_rows = exact_matches[0]["collectionunit"]["dataset"]["samples"]
         if len(source["taxon_ids"]) != len(payload["taxa"]) or len(
             source["sample_ids"]
         ) != len(sample["age_points_bp"]):
@@ -114,7 +124,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         )
         eligible = []
         seen = set()
-        for owner in rows:
+        for owner, exact_owner in zip(rows, exact_rows, strict=True):
             native_id = owner["sampleid"]
             if (
                 isinstance(native_id, bool)
@@ -123,6 +133,8 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             ):
                 raise ValueError("native sample identities are invalid or duplicated")
             seen.add(native_id)
+            if exact_owner["sampleid"] != native_id:
+                raise ValueError("exact sample identity differs")
             ages = [
                 age
                 for age in owner["ages"]
@@ -137,7 +149,23 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 or not math.isfinite(point)
             ):
                 raise ValueError("point-window cohort has an invalid age")
-            if window["younger_bp"] <= point < window["older_bp"]:
+            exact_ages = [
+                age
+                for age in exact_owner["ages"]
+                if age["chronologyid"] == source["chronology_id"]
+            ]
+            exact_point = exact_ages[0]["age"]
+            if (
+                isinstance(exact_point, bool)
+                or not isinstance(exact_point, (int, Decimal))
+                or not Decimal(exact_point).is_finite()
+            ):
+                raise ValueError("point-window cohort has an invalid exact age")
+            # Use the request number's canonical JSON decimal spelling. The
+            # native source decimal is never narrowed before membership.
+            younger = Decimal(str(window["younger_bp"]))
+            older = Decimal(str(window["older_bp"]))
+            if younger <= Decimal(exact_point) < older:
                 eligible.append(native_id)
         if set(eligible) != set(source["sample_ids"]):
             raise ValueError("native point-window membership differs")
@@ -214,6 +242,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             raise ValueError("native counts or full pollen denominator differ")
     except (
         OSError,
+        DecimalException,
         ValueError,
         KeyError,
         TypeError,
