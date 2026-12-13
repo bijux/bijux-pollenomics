@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
 
+### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
+
+- Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).
+
 ### [#1465](https://github.com/bijux/bijux-pollenomics/pull/1465) — human locality sample ownership
 
 - Require distinct owned human sample identities to match locality totals for [#1238](https://github.com/bijux/bijux-pollenomics/issues/1238).
