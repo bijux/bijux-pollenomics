@@ -241,7 +241,9 @@ def _format_horse_age_text(value: str) -> str:
     return _format_bp_point_text(text)
 
 
-def _parse_gps_coordinate_pair(value: str) -> tuple[str, str]:
+def _parse_gps_coordinate_pair(
+    value: str, *, allow_north_longitude: bool = False
+) -> tuple[str, str]:
     text = value.strip()
     if not text or text == "-":
         return "", ""
@@ -250,11 +252,17 @@ def _parse_gps_coordinate_pair(value: str) -> tuple[str, str]:
         return "", ""
     return (
         _normalize_gps_coordinate_component(parts[0], expected_axis="latitude"),
-        _normalize_gps_coordinate_component(parts[1], expected_axis="longitude"),
+        _normalize_gps_coordinate_component(
+            parts[1],
+            expected_axis="longitude",
+            allow_north_longitude=allow_north_longitude,
+        ),
     )
 
 
-def _normalize_gps_coordinate_component(value: str, *, expected_axis: str) -> str:
+def _normalize_gps_coordinate_component(
+    value: str, *, expected_axis: str, allow_north_longitude: bool = False
+) -> str:
     raw = value.strip()
     if not raw or raw == "-" or raw.upper() == "N/A":
         return ""
@@ -267,11 +275,15 @@ def _normalize_gps_coordinate_component(value: str, *, expected_axis: str) -> st
         return raw
     number = float(match.group("number"))
     hemisphere = (match.group("hemisphere") or "").upper()
+    if (expected_axis == "latitude" and hemisphere in {"E", "W"}) or (
+        expected_axis == "longitude"
+        and hemisphere in {"N", "S"}
+        and not (allow_north_longitude and hemisphere == "N")
+    ):
+        return raw
     if hemisphere in {"S", "W"}:
         number = -abs(number)
     elif hemisphere in {"N", "E"}:
-        number = abs(number)
-    if expected_axis == "longitude" and hemisphere == "N":
         number = abs(number)
     return str(number)
 
