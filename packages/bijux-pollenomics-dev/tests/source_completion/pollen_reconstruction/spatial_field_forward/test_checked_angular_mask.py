@@ -28,15 +28,14 @@ SOURCE = (
 )
 
 
-def _checker() -> Path:
-    value = os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER")
+def _checker(value: str | None) -> Path:
     if value is None:
         pytest.skip("governed angular mask checker was not selected")
     return Path(value)
 
 
 def test_checked_boke_four_bearings_and_full_support() -> None:
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
     raw = SOURCE.read_bytes()
     assert (
         sha256(raw).hexdigest()
@@ -65,7 +64,7 @@ def test_checked_boke_four_bearings_and_full_support() -> None:
 def test_checked_fractional_cutoff_shared_contrast_and_forgery(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
     capacities = (F(1), F(2), F(1))
     scores = (F(-2), F(1), F(1))
     result = checked_mask_extremes(capacities, scores, F(3, 2), checker)
@@ -115,7 +114,7 @@ def test_checked_fractional_cutoff_shared_contrast_and_forgery(
 
 
 def test_opposing_taxon_masks_cannot_form_one_common_optimum() -> None:
-    checker = _checker()
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
     capacities, mass = (F(1), F(1)), F(1)
     first, second = (F(1), F(0)), (F(0), F(1))
     first_only = checked_mask_extremes(capacities, first, mass, checker)
