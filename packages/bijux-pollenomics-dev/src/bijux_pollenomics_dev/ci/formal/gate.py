@@ -638,6 +638,8 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
@@ -1386,6 +1388,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.propagation.network.test_duplicate_numeric_identity",
         "test_equal_numeric_duplicate_representative_is_order_independent",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_narrow_peatland_uses_resolved_survival_difference",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_ordinary_peatland_and_unresolved_scale",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",

@@ -145,6 +145,7 @@ def run_reveals_multisite(
                 str(inputs.basin_type[site_index, time_index]),
                 config.wind_speed_m_s,
                 config.regional_extent_m,
+                stable_peatland=config.profile == SINGLE_SITE_DELTA_PROFILE,
             )
             deposition[site_index, time_index] = k
             if config.profile == SINGLE_SITE_DELTA_PROFILE:

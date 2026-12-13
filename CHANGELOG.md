@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Compare represented lags exactly and select equal duplicate event representations deterministically for [#1379](https://github.com/bijux/bijux-pollenomics/issues/1379).
 
+### [#1470](https://github.com/bijux/bijux-pollenomics/pull/1470) — peatland survival precision
+
+- Stabilize the scientific single-site peatland survival difference for [#1378](https://github.com/bijux/bijux-pollenomics/issues/1378), retaining historical arithmetic.
+
 ### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
 
 - Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
