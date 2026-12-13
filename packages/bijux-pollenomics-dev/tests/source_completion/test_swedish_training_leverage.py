@@ -52,9 +52,7 @@ def test_retained_three_folds_replay_actual_fits(
         data = (FAMILY / "prepared" / f"dataset-{identity}.json").read_bytes()
         assert sha256(data).hexdigest() == hashes[identity]
         (prepared / f"dataset-{identity}.json").write_bytes(data)
-    actual_fit = cast(
-        Callable[..., FittedSpatialModel], getattr(producer, "fit_spatial_model")
-    )
+    actual_fit = cast(Callable[..., FittedSpatialModel], producer.fit_spatial_model)
     fitted: list[FittedSpatialModel] = []
 
     def capture(*args: Any, **kwargs: Any) -> FittedSpatialModel:
