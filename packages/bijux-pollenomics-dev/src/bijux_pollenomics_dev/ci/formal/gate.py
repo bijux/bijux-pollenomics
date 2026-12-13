@@ -756,6 +756,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
                 "test_checked_fractional_cutoff_shared_contrast_and_forgery",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_opposing_taxon_masks_cannot_form_one_common_optimum",
+            ),
         ),
     ),
     Checker(

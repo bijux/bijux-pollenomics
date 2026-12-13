@@ -112,3 +112,27 @@ def test_checked_fractional_cutoff_shared_contrast_and_forgery(
         timeout=30,
     )
     assert (response.returncode, response.stdout) == (1, b"rejected\n")
+
+
+def test_opposing_taxon_masks_cannot_form_one_common_optimum() -> None:
+    checker = _checker()
+    capacities, mass = (F(1), F(1)), F(1)
+    first, second = (F(1), F(0)), (F(0), F(1))
+    first_only = checked_mask_extremes(capacities, first, mass, checker)
+    second_only = checked_mask_extremes(capacities, second, mass, checker)
+    assert first_only.maximum_allocation == (F(1), F(0))
+    assert second_only.maximum_allocation == (F(0), F(1))
+    independently_maximized_sum = first_only.maximum + second_only.maximum
+    combined = tuple(a + b for a, b in zip(first, second, strict=True))
+    shared_sum = checked_mask_extremes(capacities, combined, mass, checker)
+    assert independently_maximized_sum == 2
+    assert shared_sum.minimum == shared_sum.maximum == 1
+
+    # A signed contrast likewise cannot combine maxima from different masks.
+    same_second = checked_mask_extremes(capacities, first, mass, checker)
+    assert same_second.minimum_allocation == (F(0), F(1))
+    independent_contrast = first_only.maximum - same_second.minimum
+    contrast = tuple(a - b for a, b in zip(first, first, strict=True))
+    shared_contrast = checked_mask_extremes(capacities, contrast, mass, checker)
+    assert independent_contrast == 1
+    assert shared_contrast.minimum == shared_contrast.maximum == 0
