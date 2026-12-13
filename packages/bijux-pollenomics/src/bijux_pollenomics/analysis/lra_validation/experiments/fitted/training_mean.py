@@ -20,6 +20,7 @@ from ..configuration import (
 )
 from ..prediction import prepare_target_forward
 from ..reconstruction import FoldFits
+from ..training_mean_arithmetic import exact_training_mean
 from .model import fitted_support
 
 
@@ -38,13 +39,13 @@ def training_mean_model(
         training_groups = training_admission.admitted_group_ids
         ownership = dict(training_admission.record_groups)
         reason = "block_baseline_training_mismatch"
-        schema = "lra-spatial-block-training-mean.v1"
+        schema = "lra-spatial-block-training-mean.v2"
     else:
         training_records = fold.train_record_ids
         training_groups = fold.train_group_ids
         ownership = groups
         reason = "grouped_baseline_training_mismatch"
-        schema = "lra-grouped-outer-training-mean.v1"
+        schema = "lra-grouped-outer-training-mean.v2"
     if any(ownership.get(record) != groups.get(record) for record in training_records):
         raise ValidationRefusal(reason, "Record/group ownership differs")
     support = fitted_support(spec)
@@ -126,8 +127,7 @@ def training_mean_model(
         "scientific_acceptance": "not_evaluated",
     }
     if training_admission is not None:
-        # Preserve the established block wire exactly; grouped folds need no
-        # invented support-buffer admission.
+        # Block models retain their explicit support-buffer admission.
         model["training_admission"] = training_admission.as_dict()
     return model
 
@@ -166,13 +166,7 @@ def predict_training_mean_target(
             reason + "_taxon_mismatch",
             "All admitted training reconstructions require the target taxon denominator",
         )
-    vegetation = closed_composition(
-        {
-            taxon: sum(values[taxon] for values in compositions.values())
-            / len(compositions)
-            for taxon in taxa
-        }
-    )
+    vegetation = exact_training_mean(compositions, taxa)
     forward = cast(ForwardModel, binding.api.forward_deposition)(
         local_cover=tuple(vegetation[taxon] for taxon in taxa),
         regional_deposition=tuple(prepared.regional_deposition),

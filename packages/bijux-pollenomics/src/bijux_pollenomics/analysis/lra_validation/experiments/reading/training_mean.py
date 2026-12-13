@@ -24,6 +24,7 @@ from ..configuration import (
     object_mapping,
 )
 from ..outputs import validate_fitted_preparation
+from ..training_mean_arithmetic import exact_training_mean
 
 
 def _refuse_outcomes(row: dict[str, object]) -> None:
@@ -94,10 +95,10 @@ def validate_training_mean_prediction(
     _refuse_outcomes(row)
     block = admission_payload is not None
     profile = BLOCK_PROFILE if block else FITTED_PROFILE
-    schema = (
-        "lra-spatial-block-training-mean.v1"
+    base_schema = (
+        "lra-spatial-block-training-mean"
         if block
-        else "lra-grouped-outer-training-mean.v1"
+        else "lra-grouped-outer-training-mean"
     )
     reason = "block_baseline" if block else "grouped_baseline"
     inner = object_mapping(row["baseline_model_manifest"], "baseline_model_manifest")
@@ -120,7 +121,7 @@ def validate_training_mean_prediction(
         != row["prediction_manifest_sha256"]
         or row["baseline_model_sha256"] != model_sha256
         or (expected_model_sha256 is not None and model_sha256 != expected_model_sha256)
-        or inner.get("schema_version") != schema
+        or inner.get("schema_version") not in {f"{base_schema}.v1", f"{base_schema}.v2"}
         or inner.get("method") != TRAINING_MEAN_METHOD
         or inner.get("method_kind") != "admitted_reconstruction_training_mean"
         or inner.get("fold") != outer
@@ -273,13 +274,16 @@ def validate_training_mean_prediction(
         raise ValidationRefusal(
             reason + "_taxon_mismatch", "Training denominators differ"
         )
-    expected_vegetation = closed_composition(
-        {
-            taxon: sum(values[taxon] for values in compositions.values())
-            / len(compositions)
-            for taxon in taxa
-        }
-    )
+    if inner["schema_version"] == f"{base_schema}.v2":
+        expected_vegetation = exact_training_mean(compositions, tuple(sorted(taxa)))
+    else:
+        expected_vegetation = closed_composition(
+            {
+                taxon: sum(values[taxon] for values in compositions.values())
+                / len(compositions)
+                for taxon in taxa
+            }
+        )
     if (
         object_mapping(row["vegetation_fraction"], "vegetation_fraction")
         != expected_vegetation

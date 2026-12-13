@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import replace
 import hashlib
 import json
@@ -383,6 +384,41 @@ def test_generated_pair_uses_one_policy_profile(
     for row in adapted:
         validate_row(row, protocol_id="grouped_outer", cell=cell, scope=real_scope)
         validate_interval_row(row, ledger)
+
+
+def test_v1_training_mean_replay_retains_legacy_arithmetic(
+    products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
+) -> None:
+    from bijux_pollenomics.analysis.lra_validation.contracts import manifest_sha256
+    from bijux_pollenomics.analysis.lra_validation.experiments.reading.training_mean import (
+        validate_training_mean_prediction,
+    )
+
+    predictions, _, _ = products
+    _, _, _, rows, _ = read_withheld_predictions(
+        predictions.directory, expected_manifest_sha256=predictions.manifest_sha256
+    )
+    source = deepcopy(
+        next(row for (_, method), row in rows.items() if method == TRAINING_MEAN_METHOD)
+    )
+    model = source["baseline_model_manifest"]
+    model["schema_version"] = "lra-grouped-outer-training-mean.v1"
+    compositions = model["training_compositions"]
+    taxa = set(next(iter(compositions.values())))
+    source["vegetation_fraction"] = {
+        taxon: sum(values[taxon] for values in compositions.values())
+        / len(compositions)
+        for taxon in taxa
+    }
+    source["baseline_model_sha256"] = manifest_sha256(model)
+    source["prediction_manifest_sha256"] = manifest_sha256(
+        {
+            key: value
+            for key, value in source.items()
+            if key != "prediction_manifest_sha256"
+        }
+    )
+    validate_training_mean_prediction(source, source["outer_fold"])
 
 
 def test_training_mean_interval_uses_distinct_authenticated_source(

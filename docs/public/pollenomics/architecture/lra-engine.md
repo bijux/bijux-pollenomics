@@ -651,6 +651,12 @@ products with exact interval profile identities remain supported. The embedded
 manifests increase receipt size and bind declarations to bytes; they do not
 authenticate the scientific truth of those declarations.
 
+New grouped and spatial-block training-mean models use their v2 model schema:
+they average the exact values represented by their binary64 inputs and round
+each result once. The reader retains the original v1 arithmetic for v1 models.
+An old v1 product whose producer and reader summed in different orders can
+still be refused; its missing original order is not reconstructed.
+
 `build_observation_access_plan` derives the next, still value-free boundary from
 that complete prediction product. It removes the model dimension so each
 protocol/cell/fold/record outcome will later be shared identically by the model
