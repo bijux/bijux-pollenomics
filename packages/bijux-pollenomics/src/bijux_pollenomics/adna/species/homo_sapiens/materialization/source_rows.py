@@ -8,7 +8,6 @@ import io
 from pathlib import Path
 
 from ...homo_sapiens_schema import column_index
-
 from .chronology import prepare_aadr_chronology_evidence
 from .coordinates import parse_aadr_coordinates
 from .date_methods import classify_aadr_date_method
