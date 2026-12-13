@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1449](https://github.com/bijux/bijux-pollenomics/pull/1449) — animal locality chronology
+
+- Expose an unpublished locality view using one source-bound chronology policy for samples and aggregation.
+- Part of [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360); retained-population replay and publication remain open.
+
 ### [#1448](https://github.com/bijux/bijux-pollenomics/pull/1448) — depth slope feasibility
 
 - Certify rational slope intervals and a common intercept for represented depth bands in [#1418](https://github.com/bijux/bijux-pollenomics/issues/1418).

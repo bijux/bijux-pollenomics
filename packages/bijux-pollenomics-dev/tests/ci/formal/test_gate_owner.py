@@ -1059,3 +1059,42 @@ def test_workflow_routes_depth_slope_interval_inputs() -> None:
         "docs/report/propagation/source-first-observed/report.json",
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+
+
+def test_source_bound_locality_observation_is_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_source_bound_locality_view",
+        "test_real_sample_builder_and_locality_consumer_share_source_policy",
+    )
+    test_path = "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert test_path in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        test_path,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/chronology_epoch.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/source_bound.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/samples.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/localities.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/evidence/chronology/rows.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/service.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/registry/samples.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" '
+        f'name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
