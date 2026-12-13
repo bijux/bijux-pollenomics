@@ -99,8 +99,19 @@ Norway and Finland were not evaluated for this two-lake question. This is an
 observed-pollen comparison, not an LRA reconstruction.
 
 The maintained [producer](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_lake_trajectory.py)
-pins the two pollen profiles, SEAD discovery surface and LandClim lineage by
-SHA-256. To reproduce the governed JSON and CSV from the repository root:
+records the two pollen profiles, SEAD discovery surface and LandClim lineage by
+SHA-256. Before publishing, it checks the declared dataset, physical site and
+group identities against the named cohort, requires the exact retained pollen
+profiles and lineage bytes, and reconciles each target's site records with the
+reported grid. A changed profile or lineage requires a new review. These checks
+bind retained records; they do not authenticate the underlying observations or
+establish independent model validation.
+
+The retained lineage receipt refers to the earlier LandClim site export. A
+later export changed other site records; its ABB, BUS and BOKE features remain
+identical. The historical receipt has not been rewritten.
+
+To reproduce the governed JSON and CSV from the repository root:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m \
