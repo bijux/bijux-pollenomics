@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_retry_budget_transport.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/evidence/__init__.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/evidence/models.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/evidence/reporting.py'

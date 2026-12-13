@@ -555,6 +555,73 @@ def test_archive_owner_admission_is_required_and_routed(tmp_path: Path) -> None:
     gate.validate_checker_results(report, required)
 
 
+def test_sead_retry_budget_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_retry_budget_transport.py"
+    names = (
+        "test_source_retry_budget_counts_actual_requests_and_backpressure",
+        "test_source_retry_after_and_success_are_not_hidden",
+        "test_full_acquisition_receipt_counts_actual_attempts",
+        "test_certificate_fallback_requires_opt_in_and_uses_outer_budget",
+        "test_public_collection_retries_only_the_declared_actual_requests",
+        "test_full_acquisition_explicit_tls_exception_is_budgeted",
+        "test_exact_range_eof_does_not_retry_http_refusal",
+        "test_retry_after_cap_for_rate_limit_and_service_refusal",
+        "test_one_shot_transport_rejects_invalid_attempt_budgets",
+        "test_injected_callback_without_insecure_keyword_fails_closed",
+        "test_context_transport_certificate_refusal_preserves_actual_receipt",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/http.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/client.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/transport.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/full/retrieval.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/context/workflow.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/context/transport.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/models.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/reporting.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/country_coverage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/models.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/period_coverage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/scenarios.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/surface.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/temporal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/uncertainty.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/contract.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/ownership.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/countries.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/layers.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/posture.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/refusals.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/species.py",
+    ):
+        assert any(
+            _matches_workflow_path(pattern, changed) for pattern in _workflow_paths()
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def test_neotoma_download_window_is_required_and_routed(tmp_path: Path) -> None:
     module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling"
     selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py"
