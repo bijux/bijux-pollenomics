@@ -1557,6 +1557,36 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
     gate.validate_checker_results(report, (required,))
 
 
+def test_workflow_routes_swedish_training_leverage_sources() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_training_leverage.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/test_swedish_training_leverage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/configuration.py",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/config.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-19913.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-53995.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-54001.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/test_swedish_training_leverage.py"
+        in gate.CONSUMER_ARGS
+    )
+    for name in (
+        "test_retained_three_folds_replay_actual_fits",
+        "test_symmetric_midpoint_and_signed_extrapolation",
+    ):
+        assert (
+            "packages.bijux-pollenomics-dev.tests.source_completion.test_swedish_training_leverage",
+            name,
+        ) in gate.REQUIRED_CONSUMER_TESTS
+
+
 def test_cohort_review_access_chronology_is_required_and_routed(tmp_path: Path) -> None:
     required = (
         "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_access.test_access",
