@@ -162,7 +162,9 @@ def run_sharded_consumers(build: Path) -> None:
     """
     _require_nonreaping_wait()
     head = _checkout_head()
-    env = gate.prepare_consumer_environment(build)
+    env = gate.prepare_consumer_environment(
+        build, environment_root=build / "sharded-consumer-environment"
+    )
     receipt = gate._receipt_path(build, ".formal-gate-audits.json")
     gate.validate_audit_receipt(gate.ROOT / "formal", build)
     receipt_sha256 = hashlib.sha256(receipt.read_bytes()).hexdigest()

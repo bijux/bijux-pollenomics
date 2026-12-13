@@ -63,9 +63,15 @@ def test_receipt_is_rechecked_when_worker_execution_fails(
     receipt = tmp_path / ".formal-gate-audits.json"
     receipt.write_bytes(b"audited")
     seen: list[Path] = []
+    environments: list[Path] = []
     monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
     monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
-    monkeypatch.setattr(gate, "prepare_consumer_environment", lambda _build: {})
+
+    def prepare(_build: Path, *, environment_root: Path) -> dict[str, str]:
+        environments.append(environment_root)
+        return {}
+
+    monkeypatch.setattr(gate, "prepare_consumer_environment", prepare)
     monkeypatch.setattr(
         gate, "validate_audit_receipt", lambda _formal, build: seen.append(build)
     )
@@ -77,6 +83,29 @@ def test_receipt_is_rechecked_when_worker_execution_fails(
     with pytest.raises(ValueError, match="worker failed"):
         subject.run_sharded_consumers(tmp_path)
     assert seen == [tmp_path, tmp_path]
+    assert environments == [tmp_path / "sharded-consumer-environment"]
+
+
+def test_sharded_environment_has_separate_owned_python_and_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(gate, "validate_checker_ownership", lambda *_args: None)
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_args: None)
+    monkeypatch.setattr(gate, "CHECKER_ENV", {})
+    monkeypatch.setattr(subprocess, "run", lambda *_args, **_kwargs: None)
+    serial = gate.prepare_consumer_environment(tmp_path)
+    shard_root = tmp_path / "sharded-consumer-environment"
+    sharded = gate.prepare_consumer_environment(tmp_path, environment_root=shard_root)
+    assert serial["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python")
+    assert serial["UV_CACHE_DIR"] == str(tmp_path / "uv-cache")
+    assert sharded["UV_PROJECT_ENVIRONMENT"] == str(shard_root / "python")
+    assert sharded["UV_CACHE_DIR"] == str(shard_root / "uv-cache")
+    with pytest.raises(ValueError, match="owned by the build"):
+        gate.prepare_consumer_environment(tmp_path, environment_root=tmp_path.parent)
+    link = tmp_path / "linked-environment"
+    link.symlink_to(shard_root, target_is_directory=True)
+    with pytest.raises(ValueError, match="owned by the build"):
+        gate.prepare_consumer_environment(tmp_path, environment_root=link)
 
 
 def test_receipt_change_refuses_even_after_worker_failure(
@@ -86,7 +115,9 @@ def test_receipt_change_refuses_even_after_worker_failure(
     receipt.write_bytes(b"audited")
     monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
     monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
-    monkeypatch.setattr(gate, "prepare_consumer_environment", lambda _build: {})
+    monkeypatch.setattr(
+        gate, "prepare_consumer_environment", lambda _build, **_kwargs: {}
+    )
     monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_args: None)
 
     def change(*_args: object) -> None:

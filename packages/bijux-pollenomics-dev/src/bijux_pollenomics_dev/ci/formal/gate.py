@@ -2473,7 +2473,9 @@ def validate_checker_results(
             raise ValueError(f"Required checker test did not pass: {module}::{name}")
 
 
-def prepare_consumer_environment(build: Path) -> dict[str, str]:
+def prepare_consumer_environment(
+    build: Path, *, environment_root: Path | None = None
+) -> dict[str, str]:
     """Validate the audited build and prepare the owned frozen consumer environment."""
     validate_checker_ownership(ROOT, CHECKERS, CONSUMER_ARGS)
     validate_audit_receipt(ROOT / "formal", build)
@@ -2498,16 +2500,21 @@ def prepare_consumer_environment(build: Path) -> dict[str, str]:
         "BIJUX_LRA_REQUIRE_RESAMPLING",
     ):
         env[key] = "1"
+    environment = build if environment_root is None else environment_root
+    if environment != build:
+        if environment.is_symlink() or environment.parent != build:
+            raise ValueError("Formal consumer environment must be owned by the build")
+        environment.mkdir(exist_ok=True)
     for name in ("python", "uv-cache"):
-        destination = build / name
+        destination = environment / name
         if destination.is_symlink() or (
             destination.exists() and not destination.is_dir()
         ):
             raise ValueError(
                 "Formal consumer environment or cache is linked or invalid"
             )
-    env["UV_PROJECT_ENVIRONMENT"] = str(build / "python")
-    env["UV_CACHE_DIR"] = str(build / "uv-cache")
+    env["UV_PROJECT_ENVIRONMENT"] = str(environment / "python")
+    env["UV_CACHE_DIR"] = str(environment / "uv-cache")
     subprocess.run(
         [
             "uv",
