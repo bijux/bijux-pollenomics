@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from .chronology_comparisons import _optional_int
+from .chronology_comparisons import _interval_from_row
 
 
 def _build_first_appearance_by_country(
@@ -72,13 +72,5 @@ def _build_first_appearance_by_country(
 
 
 def _first_signal_bp(row: dict[str, object]) -> int | None:
-    candidates = [
-        value
-        for value in (
-            _optional_int(row.get("time_start_bp")),
-            _optional_int(row.get("time_end_bp")),
-            _optional_int(row.get("time_mean_bp")),
-        )
-        if value is not None
-    ]
-    return max(candidates) if candidates else None
+    interval = _interval_from_row(row)
+    return interval[1] if interval is not None else None

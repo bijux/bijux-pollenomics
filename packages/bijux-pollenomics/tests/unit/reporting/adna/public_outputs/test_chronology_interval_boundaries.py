@@ -1,0 +1,124 @@
+"""Public animal comparisons require actual closed interval endpoints."""
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
+
+import pytest
+
+from bijux_pollenomics.reporting.adna.public_outputs.chronology_comparisons import (
+    _build_animal_human_chronology_overlap,
+    _build_animal_pollen_chronology_overlap,
+)
+from bijux_pollenomics.reporting.adna.public_outputs.first_appearance import (
+    _build_first_appearance_by_country,
+    _first_signal_bp,
+)
+from bijux_pollenomics.reporting.models import CountryReport
+
+
+@pytest.mark.parametrize(
+    ("bounds", "overlap", "noncomparable"),
+    [
+        ((None, None), 0, 1),
+        ((125, None), 0, 1),
+        ((125, 125), 1, 0),
+        ((136, 150), 1, 0),
+    ],
+)
+def test_public_comparisons_require_endpoints_and_include_contact(
+    tmp_path: Path,
+    bounds: tuple[int | None, int | None],
+    overlap: int,
+    noncomparable: int,
+) -> None:
+    row = {
+        "species_latin_name": "Bos taurus",
+        "species_common_name": "cattle",
+        "animal_scope": "domestic",
+        "country_assignment_confidence": "exact_country",
+        "time_start_bp": bounds[0],
+        "time_end_bp": bounds[1],
+        "time_mean_bp": 125,
+    }
+    payload = [{"country": "Sweden", "localities": [row]}]
+    human = SimpleNamespace(time_start_bp=116, time_end_bp=136, time_mean_bp=125)
+    report = cast(CountryReport, SimpleNamespace(country="Sweden", localities=(human,)))
+    (tmp_path / "nordic_pollen_sites.geojson").write_text(
+        json.dumps(
+            {
+                "features": [
+                    {
+                        "properties": {
+                            "country": "Sweden",
+                            "time_start_bp": 116,
+                            "time_end_bp": 136,
+                        }
+                    }
+                ]
+            }
+        )
+    )
+    human_result = _build_animal_human_chronology_overlap(payload, (report,))
+    pollen_result = _build_animal_pollen_chronology_overlap(payload, tmp_path)
+    human_row = cast(list[dict[str, object]], human_result["rows"])[0]
+    pollen_row = cast(list[dict[str, object]], pollen_result["rows"])[0]
+    assert (
+        human_row["overlapping_human_localities"],
+        human_row["noncomparable_human_localities"],
+    ) == (overlap, noncomparable)
+    assert (
+        pollen_row["overlapping_pollen_records"],
+        pollen_row["noncomparable_pollen_records"],
+    ) == (overlap, noncomparable)
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "mean", "expected"),
+    [
+        (2200, 130, 100, None),
+        (-1, 150, 100, None),
+        (None, None, 125, None),
+        (125, None, 125, None),
+        (125, 125, 125, 125),
+        (100, 150, 900, 150),
+    ],
+)
+def test_first_signal_uses_the_admitted_older_endpoint(
+    start: int | None, end: int | None, mean: int | None, expected: int | None
+) -> None:
+    assert (
+        _first_signal_bp(
+            {"time_start_bp": start, "time_end_bp": end, "time_mean_bp": mean}
+        )
+        == expected
+    )
+
+
+def test_first_signal_accounts_for_reversed_and_undated_rows() -> None:
+    base = {
+        "species_latin_name": "Bos taurus",
+        "species_common_name": "cattle",
+        "animal_scope": "domestic",
+        "country_assignment_confidence": "exact_country",
+        "time_label": "source",
+        "project_accession": "project",
+        "locality": "site",
+    }
+    rows = [
+        base | {"time_start_bp": 2200, "time_end_bp": 130},
+        base | {"time_start_bp": None, "time_end_bp": None, "time_mean_bp": 125},
+        base | {"time_start_bp": 100, "time_end_bp": 150},
+    ]
+    result = _build_first_appearance_by_country(
+        [{"country": "Sweden", "localities": rows}]
+    )
+    output = cast(list[dict[str, object]], result["rows"])
+    assert output[0]["first_signal_bp"] == 150
+    assert result["reconciliation"] == {
+        "input_locality_count": 3,
+        "dated_locality_count": 1,
+        "undated_locality_count": 2,
+        "refusal_reason_counts": {"chronology_unavailable": 2},
+    }

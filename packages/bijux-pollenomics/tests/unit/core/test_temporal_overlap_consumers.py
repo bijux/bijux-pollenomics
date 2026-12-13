@@ -101,7 +101,7 @@ def test_overlap_consumers_refuse_missing_and_partial_intervals() -> None:
 
 def test_reporting_interval_normalization_never_repairs_invalid_bounds() -> None:
     assert _normalize_interval(0, 100, 50) == (0, 100)
-    assert _normalize_interval(None, None, 0) == (0, 0)
+    assert _normalize_interval(None, None, 0) is None
     assert _normalize_interval(100, 0, 50) is None
     assert _normalize_interval(0, None, 0) is None
     assert _normalize_interval(-1, 100, 50) is None
