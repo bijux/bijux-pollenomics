@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from inspect import signature
 import re
 import time
 from urllib.error import HTTPError, URLError
@@ -163,7 +164,12 @@ def fetch_sead_chunk(
     request_retries: int,
     request_timeout_seconds: float,
 ) -> object:
-    """Fetch one ranged SEAD chunk with bounded retries for transient transport failures."""
+    """Fetch one ranged chunk with bounded retries for transient failures.
+
+    An injected callback must accept ``insecure=True`` if the explicit TLS
+    fallback is enabled and a certificate verification failure occurs. An
+    incompatible callback fails closed; no unverified request is attempted.
+    """
     insecure_retry = False
     for attempt in range(request_retries):
         try:
@@ -184,9 +190,41 @@ def fetch_sead_chunk(
             if delay is None:
                 raise
             if sead_insecure_tls_retry(exc):
+                if not sead_supports_insecure_retry(
+                    fetch_json_fn,
+                    f"{SEAD_POSTGREST_ROOT}/{table_name}",
+                    params=params,
+                    headers={
+                        "Range-Unit": "items",
+                        "Range": f"{start}-{start + SEAD_LIMIT - 1}",
+                    },
+                    timeout=request_timeout_seconds,
+                ):
+                    exc.add_note(
+                        "SEAD TLS fallback refused: callback does not support insecure keyword"
+                    )
+                    raise
                 insecure_retry = True
             time.sleep(delay)
     raise RuntimeError("SEAD request retries exhausted unexpectedly")
+
+
+def sead_supports_insecure_retry(
+    callback: Callable[..., object],
+    url: str,
+    *,
+    params: object,
+    headers: object,
+    timeout: float,
+) -> bool:
+    """Conservatively check call compatibility, not callback behavior or identity."""
+    try:
+        signature(callback).bind(
+            url, params=params, headers=headers, timeout=timeout, insecure=True
+        )
+    except (TypeError, ValueError):
+        return False
+    return True
 
 
 def sead_insecure_tls_retry(exc: Exception) -> bool:

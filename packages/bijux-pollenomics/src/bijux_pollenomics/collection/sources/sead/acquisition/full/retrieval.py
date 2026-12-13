@@ -12,6 +12,7 @@ from bijux_pollenomics.collection.sources.sead.acquisition.client import (
     sead_insecure_tls_retry,
     sead_retry_delay,
     sead_retryable_error,
+    sead_supports_insecure_retry,
 )
 
 from ..decoding import SeadSourceJsonError, validate_sead_json_value
@@ -57,7 +58,12 @@ def acquire_sead_table(
     clock: Callable[[], datetime] | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> SeadTableAcquisition:
-    """Fetch one ordered table completely or raise with a partial/failed receipt."""
+    """Fetch one ordered table completely or raise with a partial/failed receipt.
+
+    When explicitly enabled TLS fallback follows a certificate failure, an
+    injected callback must accept ``insecure=True``. A callback whose signature
+    cannot accept it is refused before another request and receives a failed receipt.
+    """
     validate_request(
         table=table,
         select=select,
@@ -150,13 +156,33 @@ def acquire_sead_table(
                     break
                 retryable = sead_retryable_error(exc)
                 delay = sead_retry_delay(exc, attempt) if retryable else None
+                fallback = sead_insecure_tls_retry(exc)
+                unsupported = (
+                    fallback
+                    and delay is not None
+                    and attempt < request_retries
+                    and not sead_supports_insecure_retry(
+                        fetch_json_fn,
+                        endpoint,
+                        params=list(params),
+                        headers={"Range-Unit": "items", "Range": range_text},
+                        timeout=request_timeout_seconds,
+                    )
+                )
+                if unsupported:
+                    delay = None
                 failures.append(
                     {
                         "page": page_number,
                         "range": range_text,
                         "attempt": attempt,
                         "error_type": type(exc).__name__,
-                        "message": str(exc),
+                        "message": str(exc)
+                        + (
+                            "; TLS fallback refused: callback does not support insecure keyword"
+                            if unsupported
+                            else ""
+                        ),
                         "retryable": retryable and delay is not None,
                     }
                 )
@@ -164,7 +190,7 @@ def acquire_sead_table(
                     return raise_acquisition_error(
                         **result_arguments(), reason="terminal_request_failure"
                     )
-                if sead_insecure_tls_retry(exc):
+                if fallback:
                     insecure_retry = True
                 sleep_fn(delay)
         if not isinstance(payload, list) or any(

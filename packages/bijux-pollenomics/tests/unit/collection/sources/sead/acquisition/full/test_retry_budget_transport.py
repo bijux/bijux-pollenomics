@@ -282,3 +282,68 @@ def test_one_shot_transport_rejects_invalid_attempt_budgets(
                 max_attempts=invalid,  # type: ignore[arg-type]
             )
     assert calls == []
+
+
+def test_injected_callback_without_insecure_keyword_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[object] = []
+    delays: list[float] = []
+    monkeypatch.setenv(http.INSECURE_TLS_ENV_VAR, "1")
+    monkeypatch.setattr(time, "sleep", delays.append)
+
+    def incapable(
+        url: str,
+        *,
+        params: object,
+        headers: object,
+        timeout: float,
+    ) -> object:
+        calls.append((url, params, headers, timeout))
+        raise URLError(ssl.SSLCertVerificationError("certificate refused"))
+
+    with pytest.raises(URLError) as caught:
+        client.fetch_sead_chunk(
+            "tbl_sites",
+            fetch_json_fn=incapable,
+            params=[("select", "site_id")],
+            start=0,
+            request_retries=2,
+            request_timeout_seconds=1,
+        )
+    assert len(calls) == 1
+    assert delays == []
+    assert any(
+        "callback does not support insecure" in note for note in caught.value.__notes__
+    )
+    calls.clear()
+    delays.clear()
+    with pytest.raises(SeadAcquisitionError) as raised:
+        acquire_sead_table(
+            "tbl_sites",
+            fetch_json_fn=incapable,
+            select="site_id",
+            order_by=("site_id",),
+            country_scope=("SE", "DK", "NO", "FI"),
+            spatial_scope={"bbox": [4, 54, 35, 72]},
+            parent_run_id="test-run",
+            build_id="test-build",
+            request_retries=2,
+            sleep_fn=delays.append,
+        )
+    assert len(calls) == 1
+    assert delays == []
+    receipt = raised.value.result.receipt
+    assert receipt["status"] == "failed"
+    assert receipt["failure_reason"] == "terminal_request_failure"
+    pagination = receipt["pagination"]
+    assert isinstance(pagination, dict)
+    assert pagination["complete"] is False
+    result_fields = receipt["result"]
+    assert isinstance(result_fields, dict)
+    assert result_fields["attempt_count"] == 1
+    failures = receipt["failures"]
+    assert isinstance(failures, list)
+    assert len(failures) == 1
+    assert failures[0]["retryable"] is False
+    assert "callback does not support insecure" in failures[0]["message"]
