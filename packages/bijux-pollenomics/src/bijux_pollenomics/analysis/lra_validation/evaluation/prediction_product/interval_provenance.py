@@ -84,26 +84,42 @@ def validate_interval_row(
     if item is None:
         refuse("Prediction interval has no uncertainty ledger row")
     if row.status != "predicted":
-        statuses = (
-            {"prediction_refused": "parent_refused:", "not_run": "parent_not_run:"}
-            if protocol_id == "grouped_outer"
-            else {
-                "parent_refused": "parent_refused:",
-                "parent_not_run": "parent_not_run:",
+        prefixes: tuple[str, ...]
+        if protocol_id == "grouped_outer":
+            reason_codes = {
+                "prediction_refused": "parent_prediction_not_generated",
+                "not_run": "observation_generation_interrupted",
             }
-        )
-        prefix = statuses.get(cast(str, item.get("status")))
-        expected_parent = "refused" if prefix == "parent_refused:" else "not_run"
+            prefixes = ("parent_refused:", "parent_not_run:")
+            parent_matches = True
+        else:
+            reason_codes = {
+                "parent_refused": "parent_prediction_refused",
+                "parent_not_run": "parent_prediction_not_run",
+            }
+            status = item.get("status")
+            expected_parent = "refused" if status == "parent_refused" else "not_run"
+            prefixes = (f"parent_{expected_parent}:",)
+            parent_matches = item.get("parent_status") == expected_parent
+        expected_reason = reason_codes.get(cast(str, item.get("status")))
         if (
-            prefix is None
+            expected_reason is None
+            or item.get("reason_code") != expected_reason
             or item.get("prediction_sha256") is not None
-            or (
-                protocol_id == "spatial_block"
-                and item.get("parent_status") != expected_parent
+            or not parent_matches
+            or any(
+                field not in item or item[field] is not None
+                for field in (
+                    "engine_result",
+                    "engine_result_sha256",
+                    "engine_result_canonical_json",
+                )
             )
             or not isinstance(row.reason, str)
-            or not row.reason.startswith(prefix)
-            or row.reason == prefix
+            or not any(
+                row.reason.startswith(prefix) and row.reason != prefix
+                for prefix in prefixes
+            )
         ):
             refuse("Failed prediction differs from its uncertainty ledger status")
         return

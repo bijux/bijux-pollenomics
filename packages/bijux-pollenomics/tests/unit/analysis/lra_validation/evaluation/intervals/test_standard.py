@@ -588,10 +588,25 @@ def test_batch_refuses_incomplete_or_parent_mismatched_ledger(
         freeze_authenticated_pollen_rows((failed, *rows[1:]), **common)
 
 
+@pytest.mark.parametrize(
+    ("source_status", "parent_status"),
+    [
+        ("prediction_refused", "refused"),
+        ("prediction_refused", "not_run"),
+        ("not_run", "refused"),
+        ("not_run", "not_run"),
+    ],
+)
 def test_batch_preserves_authenticated_parent_failure_without_values(
     products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
     monkeypatch: pytest.MonkeyPatch,
+    source_status: str,
+    parent_status: str,
 ) -> None:
+    from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
+        validate_interval_row,
+    )
+
     predictions, uncertainty, _ = products
     rows = _complete_rows(predictions)
     plan, parents, retained, statuses = intervals._authenticated_draws(
@@ -603,8 +618,18 @@ def test_batch_preserves_authenticated_parent_failure_without_values(
     key = rows[0].fold_id, rows[0].model_id
     parents = dict(parents)
     parents.pop(key)
-    retained = {**retained, key: {"status": "prediction_refused"}}
-    statuses = {**statuses, key: ("refused", "synthetic_refusal")}
+    source = {
+        "status": source_status,
+        "reason_code": "parent_prediction_not_generated"
+        if source_status == "prediction_refused"
+        else "observation_generation_interrupted",
+        "prediction_sha256": None,
+        "engine_result": None,
+        "engine_result_sha256": None,
+        "engine_result_canonical_json": None,
+    }
+    retained = {**retained, key: source}
+    statuses = {**statuses, key: (parent_status, "synthetic_refusal")}
     monkeypatch.setattr(
         intervals,
         "_authenticated_draws",
@@ -626,7 +651,7 @@ def test_batch_preserves_authenticated_parent_failure_without_values(
             uncertainty=uncertainty.directory,
             expected_uncertainty_manifest_sha256=uncertainty.manifest_sha256,
         )
-    failure = replace(failure, reason="parent_refused:synthetic_refusal")
+    failure = replace(failure, reason=f"parent_{parent_status}:synthetic_refusal")
     frozen = freeze_authenticated_pollen_rows(
         (failure, *rows[1:]),
         predictions=predictions.directory,
@@ -638,6 +663,11 @@ def test_batch_preserves_authenticated_parent_failure_without_values(
     assert frozen[0].prediction is None
     assert frozen[0].source_model is None
     assert all(row.interval is not None for row in frozen[1:])
+    validate_interval_row(
+        frozen[0],
+        {(frozen[0].fold_id, frozen[0].record_id, frozen[0].model_id): source},
+        protocol_id="grouped_outer",
+    )
 
 
 def test_rehashed_wrong_equal_tail_interval_refuses(

@@ -61,7 +61,9 @@ def test_profile_matching_preserves_legacy_and_requires_exact_digest_components(
     ("protocol", "status", "reason"),
     [
         ("grouped_outer", "prediction_refused", "parent_refused:fixture"),
+        ("grouped_outer", "prediction_refused", "parent_not_run:fixture"),
         ("grouped_outer", "not_run", "parent_not_run:fixture"),
+        ("grouped_outer", "not_run", "parent_refused:fixture"),
         ("spatial_block", "parent_refused", "parent_refused:fixture"),
         ("spatial_block", "parent_not_run", "parent_not_run:fixture"),
     ],
@@ -82,6 +84,15 @@ def test_replay_binds_failed_prediction_to_supported_parent_status(
         "status": status,
         "parent_status": "refused" if "refused" in status else "not_run",
         "prediction_sha256": None,
+        "reason_code": {
+            "prediction_refused": "parent_prediction_not_generated",
+            "not_run": "observation_generation_interrupted",
+            "parent_refused": "parent_prediction_refused",
+            "parent_not_run": "parent_prediction_not_run",
+        }[status],
+        "engine_result": None,
+        "engine_result_sha256": None,
+        "engine_result_canonical_json": None,
     }
     validate_interval_row(failed, {key: entry}, protocol_id=protocol)
     with pytest.raises(ValidationRefusal, match="ledger status"):
@@ -100,6 +111,24 @@ def test_replay_binds_failed_prediction_to_supported_parent_status(
             {key: {**entry, "prediction_sha256": "a" * 64}},
             protocol_id=protocol,
         )
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(
+            failed, {key: {**entry, "engine_result": {}}}, protocol_id=protocol
+        )
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(
+            failed, {key: {**entry, "reason_code": "other"}}, protocol_id=protocol
+        )
+    if protocol == "spatial_block":
+        opposite = (
+            "parent_not_run:fixture"
+            if status == "parent_refused"
+            else "parent_refused:fixture"
+        )
+        with pytest.raises(ValidationRefusal, match="ledger status"):
+            validate_interval_row(
+                replace(failed, reason=opposite), {key: entry}, protocol_id=protocol
+            )
 
 
 def _candidate(
