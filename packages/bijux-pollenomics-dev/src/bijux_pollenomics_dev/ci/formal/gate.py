@@ -637,6 +637,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_reveals_column_identity.py",
+    "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_header_identity.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
@@ -1410,6 +1411,10 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-lra.tests.unit.reconstruction.test_reveals_column_identity",
         "test_valid_coordinate_survives_public_write_without_duplicate_columns",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.materialization.test_header_identity",
+        "test_selected_columns_are_unambiguous_in_both_consumers",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.sources.archive.ena.test_fastq_inventory_positions",
