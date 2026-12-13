@@ -2290,11 +2290,14 @@ def test_partial_sead_period_evidence_is_required_and_routed(tmp_path: Path) -> 
 
 def test_source_case_coverage_is_required_and_routed(tmp_path: Path) -> None:
     module = "packages.bijux-pollenomics.tests.unit.analysis.lra.source_cases.test_cover_contract"
-    name = "test_public_source_case_regional_coverage_regression"
+    names = (
+        "test_public_source_case_regional_coverage_regression",
+        "test_retained_v1_rehashed_regional_and_coverage_refusals",
+    )
     selected = "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py"
-    required = (module, name)
-    assert required in gate.REQUIRED_CONSUMER_TESTS
-    assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(f"{selected}::{name}" in gate.CONSUMER_ARGS for name in names)
     paths = _workflow_paths()
     for changed in (
         selected,
@@ -2302,17 +2305,21 @@ def test_source_case_coverage_is_required_and_routed(tmp_path: Path) -> None:
         "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/reading.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/results.py",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/source-cases/manifest.json",
     ):
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
     report = tmp_path / "junit.xml"
-    for body in (
-        "",
-        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
-    ):
-        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
-        with pytest.raises(ValueError, match="checker"):
-            gate.validate_checker_results(report, (required,))
-    report.write_text(
-        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
-    )
-    gate.validate_checker_results(report, (required,))
+    for missing in names:
+        for skipped in (False, True):
+            body = "".join(
+                f'<testcase classname="{module}" name="{name}">'
+                f"{'<skipped/>' if name == missing and skipped else ''}</testcase>"
+                for name in names
+                if name != missing or skipped
+            )
+            report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+            with pytest.raises(ValueError, match="checker"):
+                gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

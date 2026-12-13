@@ -84,6 +84,7 @@ on:
       - 'makes/root.mk'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/source_cases/**'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py'
+      - 'reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/source-cases/manifest.json'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/support.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/**'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py'
