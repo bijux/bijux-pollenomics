@@ -1,6 +1,7 @@
 """Spatial-block vegetation rows retain fitted/baseline causal identities."""
 
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -165,6 +166,44 @@ def test_adapter_freezes_fitted_and_training_mean_vegetation_rows(
         validate_frozen_prediction(row) == "pollenomics-evaluation-prediction.v2"
         for row in rows
     )
+
+
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_lineage_parent_order_is_not_ownership_but_duplicates_refuse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, duplicate: bool
+) -> None:
+    scope = _scope()
+    fold = scope.folds[0]
+    fit = "experiment-fit:" + "3" * 64
+    support = "experiment-support:" + "4" * 64
+    graph = dict(scope.dependency_graph)
+    graph[fit] = ("p1", support)
+    scope = replace(scope, dependency_graph=tuple(graph.items()))
+    parents = {
+        (fold.fold_id, "p2", method): _parent(method) for method in BLOCK_METHODS
+    }
+    fitted = parents[(fold.fold_id, "p2", FITTED_METHOD)]
+    fitted["training_dependency_graph"][fit] = [
+        support,
+        "p1",
+        *(["p1"] if duplicate else []),
+    ]
+    baseline = parents[(fold.fold_id, "p2", BLOCK_BASELINE_METHOD)]
+    baseline["baseline_model_manifest"]["input_lineage"][fit] = ["p1", support]
+    baseline["baseline_model_sha256"] = manifest_sha256(
+        baseline["baseline_model_manifest"]
+    )
+    _install(monkeypatch, parents=parents)
+    if duplicate:
+        with pytest.raises(ValidationRefusal, match="lineage differs"):
+            block_rows.adapt_authenticated_spatial_block_withheld_vegetation_rows(
+                tmp_path / "product", expected_manifest_sha256="a" * 64, scope=scope
+            )
+    else:
+        rows = block_rows.adapt_authenticated_spatial_block_withheld_vegetation_rows(
+            tmp_path / "product", expected_manifest_sha256="a" * 64, scope=scope
+        )
+        assert {row.model_id for row in rows} == set(BLOCK_METHODS)
 
 
 def test_parent_refusal_preserves_denominator_without_values(

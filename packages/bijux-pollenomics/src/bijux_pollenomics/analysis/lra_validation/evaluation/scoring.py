@@ -39,6 +39,7 @@ from .contracts import (
     refuse,
     validate_frozen_prediction,
 )
+from .interval_profiles import interval_profile_matches
 from .scoring_ledger.pairs import (
     assert_final_inputs,
     assert_pair_observations,
@@ -159,9 +160,8 @@ def _interval(
     interval = row.interval
     if interval is None:
         return None
-    if (
-        not isinstance(interval, PredictiveInterval)
-        or interval.profile_id != cell.interval_profile_id
+    if not isinstance(interval, PredictiveInterval) or not interval_profile_matches(
+        interval.profile_id, cell.interval_profile_id
     ):
         refuse("Predictive interval profile differs from frozen acceptance policy")
     if (

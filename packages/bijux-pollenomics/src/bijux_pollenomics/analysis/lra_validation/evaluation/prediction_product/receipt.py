@@ -19,9 +19,18 @@ from ..contracts import (
     refuse,
     validate_frozen_prediction,
 )
+from ..interval_profiles import (
+    AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE,
+    AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE,
+    authenticated_common_profile,
+    interval_profile_matches,
+)
 from ..release import FinalEvaluationProtocol, ProtocolId
+from .interval_provenance import ledger_rows, validate_interval_row
+from .parent_provenance import parent_rows, validate_parent_row
 
 PREDICTION_PRODUCT_PROFILE = "pollenomics-six-cell-prediction-product.v1"
+_LEDGER_BOUND_PROFILE = "pollenomics-six-cell-prediction-product.v2"
 
 _PROTOCOLS: tuple[ProtocolId, ...] = ("grouped_outer", "spatial_block")
 _CELLS = (
@@ -194,7 +203,9 @@ def validate_row(
     if row.target == "pollen_composition":
         if (
             row.interval is None
-            or row.interval.profile_id != cell.interval_profile_id
+            or not interval_profile_matches(
+                row.interval.profile_id, cell.interval_profile_id
+            )
             or row.interval.uncertainty_kind != "predictive_observation"
             or row.interval.propagated_sources != ("observation_process",)
         ):
@@ -285,7 +296,8 @@ def validate_payload(
     protocols_by_id: dict[ProtocolId, FinalEvaluationProtocol],
 ) -> None:
     if frozenset(payload) != _PRODUCT_KEYS or (
-        payload.get("schema_version") != PREDICTION_PRODUCT_PROFILE
+        payload.get("schema_version")
+        not in {PREDICTION_PRODUCT_PROFILE, _LEDGER_BOUND_PROFILE}
         or payload.get("engineering_prediction_product") != "authenticated"
         or payload.get("empirical_evaluation_performed") is not False
         or payload.get("scientific_acceptance") != "not_evaluated"
@@ -298,12 +310,23 @@ def validate_payload(
     if not isinstance(protocol_rows, list) or not isinstance(receipts, list):
         refuse("Prediction product protocols and rows must be arrays")
     expected: list[tuple[str, str, str, str, str, str, str]] = []
+    ledgers: dict[str, dict[tuple[str, str, str], dict[str, object]]] = {}
+    parents: dict[str, dict[tuple[str, str, str], dict[str, object]]] = {}
+    bound = payload.get("schema_version") == _LEDGER_BOUND_PROFILE
     if len(protocol_rows) != len(_PROTOCOLS):
         refuse("Prediction product protocol matrix is incomplete")
     for index, protocol_id in enumerate(_PROTOCOLS):
         protocol = protocol_rows[index]
         typed = protocols_by_id[protocol_id]
-        if not isinstance(protocol, dict) or frozenset(protocol) != _PROTOCOL_KEYS:
+        if not isinstance(protocol, dict) or frozenset(protocol) != (
+            _PROTOCOL_KEYS
+            | {
+                "conditional_uncertainty_manifest_json",
+                "withheld_predictions_manifest_json",
+            }
+            if bound
+            else _PROTOCOL_KEYS
+        ):
             refuse("Prediction product protocol receipt fields differ")
         identities = protocol.get("retained_products")
         cells = protocol.get("cells")
@@ -322,6 +345,31 @@ def validate_payload(
         for value in identities.values():
             digest(value)
         typed_cells = cell_index(typed)
+        pollen_policy = typed_cells[_CELLS[2]].interval_profile_id
+        common = authenticated_common_profile(pollen_policy)
+        if bound:
+            expected_profile = (
+                AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE
+                if protocol_id == "grouped_outer"
+                else AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE
+            )
+            if common is None or common[0] != expected_profile:
+                refuse("Interval policy does not match its protocol")
+            ledgers[protocol_id] = ledger_rows(
+                protocol["conditional_uncertainty_manifest_json"],
+                policy=pollen_policy,
+                expected_sha256=cast(str, identities["conditional_uncertainty_sha256"]),
+                expected_parent_sha256=cast(
+                    str, identities["withheld_predictions_sha256"]
+                ),
+            )
+            parents[protocol_id] = parent_rows(
+                protocol["withheld_predictions_manifest_json"],
+                expected_sha256=cast(str, identities["withheld_predictions_sha256"]),
+                protocol_id=protocol_id,
+            )
+        elif common is not None:
+            refuse("Ledger-bound interval policy requires a retained witness")
         typed_units = units(protocol_id, typed.scope)
         for combination, cell in zip(_CELLS, cells, strict=True):
             if not isinstance(cell, dict) or frozenset(cell) != _CELL_KEYS:
@@ -400,3 +448,6 @@ def validate_payload(
             cell=typed_cell,
             scope=typed_protocol.scope,
         )
+        if bound and receipt["target"] == "pollen_composition":
+            validate_interval_row(row, ledgers[protocol_id], protocol_id=protocol_id)
+            validate_parent_row(row, parents[protocol_id], ledgers[protocol_id])

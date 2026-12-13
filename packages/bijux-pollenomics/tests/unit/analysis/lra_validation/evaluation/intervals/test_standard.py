@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import replace
 import hashlib
 import json
@@ -214,6 +215,213 @@ def test_governed_conditional_interval_is_bound_before_outcomes(
     ]
 
 
+def test_generated_pair_uses_one_policy_profile(
+    products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
+) -> None:
+    from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
+        ledger_rows,
+        validate_interval_row,
+    )
+    from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.receipt import (
+        validate_row,
+    )
+
+    from ..prediction_product.test_product import _protocols
+
+    predictions, uncertainty, fitted = products
+    _, _, folds, rows, _ = read_withheld_predictions(
+        predictions.directory, expected_manifest_sha256=predictions.manifest_sha256
+    )
+    baseline = _evaluation_row(
+        rows[(fitted.fold_id, TRAINING_MEAN_METHOD)], TRAINING_MEAN_METHOD
+    )
+    frozen = (_freeze(products, row=fitted), _freeze(products, row=baseline))
+    protocol = _protocols()[0]
+    scope = replace(protocol.scope, taxa=tuple(sorted(dict(fitted.prediction or ()))))
+    cell = replace(
+        protocol.policy.cells[2],
+        interval_profile_id=f"{AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE}:{uncertainty.manifest_sha256}",
+    )
+    for row in frozen:
+        validate_row(row, protocol_id="grouped_outer", cell=cell, scope=scope)
+    witness = (uncertainty.directory / "manifest.json").read_text()
+    ledger = ledger_rows(
+        witness,
+        policy=cell.interval_profile_id,
+        expected_sha256=uncertainty.manifest_sha256,
+        expected_parent_sha256=predictions.manifest_sha256,
+    )
+    for row in frozen:
+        validate_interval_row(row, ledger, protocol_id="grouped_outer")
+    assert frozen[0].interval is not None and frozen[1].interval is not None
+    assert frozen[0].interval.profile_id != frozen[1].interval.profile_id
+    substituted = replace(
+        frozen[0],
+        interval=replace(
+            frozen[0].interval,
+            profile_id=frozen[1].interval.profile_id,
+            limits=frozen[1].interval.limits,
+        ),
+    )
+    with pytest.raises(ValidationRefusal, match="uncertainty ledger"):
+        validate_interval_row(substituted, ledger, protocol_id="grouped_outer")
+    with pytest.raises(ValidationRefusal, match="manifest bytes"):
+        ledger_rows(
+            witness + " ",
+            policy=cell.interval_profile_id,
+            expected_sha256=uncertainty.manifest_sha256,
+            expected_parent_sha256=predictions.manifest_sha256,
+        )
+    with pytest.raises(ValidationRefusal, match="not UTF-8"):
+        ledger_rows(
+            "\ud800",
+            policy=cell.interval_profile_id,
+            expected_sha256=uncertainty.manifest_sha256,
+            expected_parent_sha256=predictions.manifest_sha256,
+        )
+    with pytest.raises(ValidationRefusal, match="uncertainty manifest fields"):
+        ledger_rows(
+            witness,
+            policy=cell.interval_profile_id,
+            expected_sha256=uncertainty.manifest_sha256,
+            expected_parent_sha256="0" * 64,
+        )
+    from bijux_pollenomics.analysis.lra_validation.contracts import Fold
+    from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
+        EvaluationScope,
+        EvaluationSite,
+        ExternalInput,
+        Support,
+    )
+    from bijux_pollenomics.analysis.lra_validation.evaluation.grouped_products.rows import (
+        adapt_authenticated_grouped_withheld_pollen_rows,
+    )
+
+    parents = list(rows.values())
+    exemplar = {str(parent["record_id"]): parent for parent in parents}
+    graph: dict[str, tuple[str, ...]] = dict.fromkeys(exemplar, ())
+    external: dict[str, ExternalInput] = {}
+    for parent in parents:
+        source = (
+            parent
+            if parent["method"] == FITTED_METHOD
+            else parent["baseline_model_manifest"]
+        )
+        lineage = (
+            source["training_dependency_graph"]
+            if parent["method"] == FITTED_METHOD
+            else source["input_lineage"]
+        )
+        for key, values in lineage.items():
+            normalized = tuple(sorted(values))
+            assert key not in graph or graph[key] == normalized
+            graph[key] = normalized
+        for key in source["training_external_ids"]:
+            role = (
+                "training_derived_product"
+                if key.startswith("experiment-fit:")
+                else "fixed_parameter"
+            )
+            external[key] = ExternalInput(key, role, key.split(":", 1)[1], None)
+    sites = []
+    for record, parent in exemplar.items():
+        geometry = json.loads(
+            (
+                predictions.directory.parent / "inputs" / f"{record}-geometry.json"
+            ).read_text()
+        )
+        support = Support(
+            geometry["latitude"],
+            geometry["longitude"],
+            parent["support"]["local_support_radius_m"],
+            0,
+            5400,
+            5600,
+            parent["target_geometry_sha256"],
+            "EPSG:4326",
+            "BP",
+            "bounded-footprint-radius-v1",
+            "typed-bp-interval-v1",
+        )
+        sites.append(
+            EvaluationSite(
+                record,
+                record,
+                parent["group_id"],
+                record,
+                parent["bin_id"],
+                (),
+                f"vegetation:{record}",
+                f"pollen:{record}",
+                support,
+            )
+        )
+    typed_folds = tuple(
+        Fold(
+            value["fold_id"],
+            tuple(value["train_record_ids"]),
+            tuple(value["test_record_ids"]),
+            tuple(value["train_group_ids"]),
+            tuple(value["test_group_ids"]),
+        )
+        for value in folds.values()
+    )
+    real_scope = EvaluationScope(
+        "synthetic-grouped",
+        tuple(sites),
+        typed_folds,
+        tuple(graph.items()),
+        tuple(sorted(dict(fitted.prediction or ()))),
+        external_inputs=tuple(external.values()),
+    )
+    adapted = adapt_authenticated_grouped_withheld_pollen_rows(
+        predictions.directory,
+        expected_prediction_manifest_sha256=predictions.manifest_sha256,
+        uncertainty=uncertainty.directory,
+        expected_uncertainty_manifest_sha256=uncertainty.manifest_sha256,
+        scope=real_scope,
+    )
+    assert len(adapted) == len(rows)
+    for row in adapted:
+        validate_row(row, protocol_id="grouped_outer", cell=cell, scope=real_scope)
+        validate_interval_row(row, ledger, protocol_id="grouped_outer")
+
+
+def test_v1_training_mean_replay_retains_legacy_arithmetic(
+    products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
+) -> None:
+    from bijux_pollenomics.analysis.lra_validation.contracts import manifest_sha256
+    from bijux_pollenomics.analysis.lra_validation.experiments.reading.training_mean import (
+        validate_training_mean_prediction,
+    )
+
+    predictions, _, _ = products
+    _, _, _, rows, _ = read_withheld_predictions(
+        predictions.directory, expected_manifest_sha256=predictions.manifest_sha256
+    )
+    source = deepcopy(
+        next(row for (_, method), row in rows.items() if method == TRAINING_MEAN_METHOD)
+    )
+    model = source["baseline_model_manifest"]
+    model["schema_version"] = "lra-grouped-outer-training-mean.v1"
+    compositions = model["training_compositions"]
+    taxa = set(next(iter(compositions.values())))
+    source["vegetation_fraction"] = {
+        taxon: sum(values[taxon] for values in compositions.values())
+        / len(compositions)
+        for taxon in taxa
+    }
+    source["baseline_model_sha256"] = manifest_sha256(model)
+    source["prediction_manifest_sha256"] = manifest_sha256(
+        {
+            key: value
+            for key, value in source.items()
+            if key != "prediction_manifest_sha256"
+        }
+    )
+    validate_training_mean_prediction(source, source["outer_fold"])
+
+
 def test_training_mean_interval_uses_distinct_authenticated_source(
     products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
 ) -> None:
@@ -381,10 +589,25 @@ def test_batch_refuses_incomplete_or_parent_mismatched_ledger(
         freeze_authenticated_pollen_rows((failed, *rows[1:]), **common)
 
 
+@pytest.mark.parametrize(
+    ("source_status", "parent_status"),
+    [
+        ("prediction_refused", "refused"),
+        ("prediction_refused", "not_run"),
+        ("not_run", "refused"),
+        ("not_run", "not_run"),
+    ],
+)
 def test_batch_preserves_authenticated_parent_failure_without_values(
     products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
     monkeypatch: pytest.MonkeyPatch,
+    source_status: str,
+    parent_status: str,
 ) -> None:
+    from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
+        validate_interval_row,
+    )
+
     predictions, uncertainty, _ = products
     rows = _complete_rows(predictions)
     plan, parents, retained, statuses = intervals._authenticated_draws(
@@ -396,8 +619,18 @@ def test_batch_preserves_authenticated_parent_failure_without_values(
     key = rows[0].fold_id, rows[0].model_id
     parents = dict(parents)
     parents.pop(key)
-    retained = {**retained, key: {"status": "prediction_refused"}}
-    statuses = {**statuses, key: ("refused", "synthetic_refusal")}
+    source = {
+        "status": source_status,
+        "reason_code": "parent_prediction_not_generated"
+        if source_status == "prediction_refused"
+        else "observation_generation_interrupted",
+        "prediction_sha256": None,
+        "engine_result": None,
+        "engine_result_sha256": None,
+        "engine_result_canonical_json": None,
+    }
+    retained = {**retained, key: source}
+    statuses = {**statuses, key: (parent_status, "synthetic_refusal")}
     monkeypatch.setattr(
         intervals,
         "_authenticated_draws",
@@ -419,7 +652,7 @@ def test_batch_preserves_authenticated_parent_failure_without_values(
             uncertainty=uncertainty.directory,
             expected_uncertainty_manifest_sha256=uncertainty.manifest_sha256,
         )
-    failure = replace(failure, reason="parent_refused:synthetic_refusal")
+    failure = replace(failure, reason=f"parent_{parent_status}:synthetic_refusal")
     frozen = freeze_authenticated_pollen_rows(
         (failure, *rows[1:]),
         predictions=predictions.directory,
@@ -431,6 +664,11 @@ def test_batch_preserves_authenticated_parent_failure_without_values(
     assert frozen[0].prediction is None
     assert frozen[0].source_model is None
     assert all(row.interval is not None for row in frozen[1:])
+    validate_interval_row(
+        frozen[0],
+        {(frozen[0].fold_id, frozen[0].record_id, frozen[0].model_id): source},
+        protocol_id="grouped_outer",
+    )
 
 
 def test_rehashed_wrong_equal_tail_interval_refuses(

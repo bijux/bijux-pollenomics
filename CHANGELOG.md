@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1413](https://github.com/bijux/bijux-pollenomics/pull/1413) — paired interval provenance
+
+- Bind fitted and training-mean intervals and failure reasons to their retained parent and uncertainty manifests; version reproducible training-mean arithmetic.
+- Close [#1390](https://github.com/bijux/bijux-pollenomics/issues/1390); legacy v1 products with lost summation order may still refuse replay.
+
 ### [#1411](https://github.com/bijux/bijux-pollenomics/pull/1411) — source-bound animal chronology
 
 - Add an opt-in chronology view that distinguishes elapsed ages, dated evidence, and mixed locality uncertainty while retaining legacy v1 outputs.

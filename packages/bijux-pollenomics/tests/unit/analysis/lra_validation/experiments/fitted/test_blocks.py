@@ -184,7 +184,7 @@ def test_training_mean_uses_only_admitted_reconstructions_and_has_own_identity(
         "Betula": pytest.approx(0.65),
     }
     model = row["baseline_model_manifest"]
-    assert model["schema_version"] == "lra-spatial-block-training-mean.v1"
+    assert model["schema_version"] == "lra-spatial-block-training-mean.v2"
     assert model["training_admission"] == admission
     assert row["training_admission"] == admission
     excluded = set(outer["train_record_ids"]) - set(
