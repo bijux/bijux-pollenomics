@@ -345,7 +345,7 @@ const MODELED_CONTEXT = {
   quality_class_counts:{high:628,low:940,no_pollen_data:307},
 };
 const sourceWindow={label:'0-100 BP',feature_count:3,no_pollen_data_count:1,
- country_counts:{Sweden:2,Norway:1},country_quality_class_counts:{Sweden:{no_pollen_data:1},Norway:{no_pollen_data:0}}};
+ country_counts:{Sweden:2,Norway:1},country_invalid_zero_mass_counts:{Sweden:0,Norway:0},country_quality_class_counts:{Sweden:{no_pollen_data:1},Norway:{no_pollen_data:0}}};
 const family={key:'source_land_cover_types',label:'Land cover',default_metric_key:'OL',metrics:[{key:'OL'}]};
 const metric={key:'OL',label:'Open land',source_label:'Open land (OL)',definition:'Open land'};
 const sourceFeatures=[
@@ -402,7 +402,11 @@ console.log(JSON.stringify({
         "errors": [{"OL": 0, "Picea": 1}, {"OL": None, "Picea": None}],
         "qualityCounts": {"high": 1, "no_pollen_data": 1},
         "denominator": 2,
-        "selected": {"feature_count": 2, "no_pollen_data_count": 1},
+        "selected": {
+            "feature_count": 2,
+            "no_pollen_data_count": 1,
+            "invalid_zero_mass_count": 0,
+        },
         "captureCountries": ["Sweden"],
         "globalCountsRefused": True,
         "sourceValues": [

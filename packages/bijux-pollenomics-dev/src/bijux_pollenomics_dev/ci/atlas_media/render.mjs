@@ -12,7 +12,7 @@ import { validateSnapshot } from './snapshot_policy.mjs';
 import { normalizeStaticAssetAuthority, validateStaticAssetPayload } from './static_asset_policy.mjs';
 
 const plan = JSON.parse(await readFile(resolve(process.argv[2]), 'utf8'));
-if (plan.schema_version !== 'atlas-media-render-plan.v3') throw new Error('unsupported render plan schema');
+if (plan.schema_version !== 'atlas-media-render-plan.v4') throw new Error('unsupported render plan schema');
 if (plan.frame_hash_contract !== 'python-json-sort-keys-utf8-newline.v1') throw new Error('unsupported frame hash contract');
 const repositoryRoot = resolve(plan.repository_root);
 const artifactRoot = resolve(plan.artifact_root);
@@ -252,6 +252,7 @@ try {
         observation_denominator: snapshot.source_chronology?.facet_observation_denominator ?? null,
         feature_count: snapshot.modeled_context?.feature_count ?? null,
         no_pollen_data_count: frame.no_pollen_data_count ?? null,
+        invalid_zero_mass_count: frame.invalid_zero_mass_count ?? null,
         source_level: snapshot.source_chronology?.level ?? null,
         source_code: snapshot.source_chronology?.source_code ?? null,
         source_taxon: snapshot.source_chronology?.source_taxon ?? null,
@@ -268,6 +269,7 @@ try {
         visible_source_chronology_point_count: snapshot.visible_source_chronology_point_count,
         visible_modeled_context_feature_count: snapshot.visible_modeled_context_feature_count,
         visible_modeled_no_pollen_data_count: snapshot.visible_modeled_no_pollen_data_count,
+        visible_modeled_invalid_zero_mass_count: snapshot.visible_modeled_invalid_zero_mass_count,
         visible_source_node_count: snapshot.source_chronology?.visible_node_count ?? null,
         visible_source_observation_denominator: snapshot.source_chronology?.visible_observation_denominator ?? null,
         capture_layers: snapshot.capture_layers,
@@ -290,6 +292,7 @@ try {
       observation_denominator: story.observation_denominator,
       frame_feature_denominators: story.frame_feature_denominators,
       frame_no_pollen_data_counts: story.frame_no_pollen_data_counts,
+      frame_invalid_zero_mass_counts: story.frame_invalid_zero_mass_counts,
       expected_visible_feature_counts: story.expected_visible_feature_counts,
       expected_visible_site_counts: story.expected_visible_site_counts,
       expected_visible_observation_counts: story.expected_visible_observation_counts,
@@ -315,7 +318,7 @@ try {
   networkRequests.sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
   assertCandidate();
   const receipt = {
-    schema_version: 'atlas-media-capture-receipt.v3',
+    schema_version: 'atlas-media-capture-receipt.v4',
     candidate,
     atlas_identity: atlasIdentity,
     capture_api_version: 'atlas-capture.v1',

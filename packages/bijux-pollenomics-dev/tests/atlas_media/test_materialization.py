@@ -139,6 +139,7 @@ def test_materializer_reconciles_capture_encoding_and_gallery(
                         "metric_family_key": frame.get("metric_family_key"),
                         "metric_key": frame.get("metric_key"),
                         "no_pollen_data_count": frame.get("no_pollen_data_count"),
+                        "invalid_zero_mass_count": frame.get("invalid_zero_mass_count"),
                         "visible_point_count": (
                             source_count
                             if story.evidence_role == "observation_chronology"
@@ -176,6 +177,9 @@ def test_materializer_reconciles_capture_encoding_and_gallery(
                         ),
                         "visible_modeled_no_pollen_data_count": (
                             4 if story.evidence_role == "modeled_context" else None
+                        ),
+                        "visible_modeled_invalid_zero_mass_count": frame.get(
+                            "invalid_zero_mass_count"
                         ),
                         "visible_source_node_count": (
                             source_count
@@ -225,6 +229,9 @@ def test_materializer_reconciles_capture_encoding_and_gallery(
                                 int, frame.get("feature_count") or 0
                             ),
                             modeled_no_pollen_data_count=4,
+                            modeled_invalid_zero_mass_count=cast(
+                                int | None, frame.get("invalid_zero_mass_count")
+                            ),
                             source_window_label=str(
                                 frame.get("source_window_label") or ""
                             ),
@@ -253,6 +260,11 @@ def test_materializer_reconciles_capture_encoding_and_gallery(
                     "frame_no_pollen_data_counts": (
                         list(story.frame_no_pollen_data_counts)
                         if story.frame_no_pollen_data_counts is not None
+                        else None
+                    ),
+                    "frame_invalid_zero_mass_counts": (
+                        list(story.frame_invalid_zero_mass_counts)
+                        if story.frame_invalid_zero_mass_counts is not None
                         else None
                     ),
                     "expected_visible_feature_counts": (
@@ -287,7 +299,7 @@ def test_materializer_reconciles_capture_encoding_and_gallery(
         receipt.write_text(
             json.dumps(
                 {
-                    "schema_version": "atlas-media-capture-receipt.v3",
+                    "schema_version": "atlas-media-capture-receipt.v4",
                     "candidate": media_plan.candidate.as_json(),
                     "capture_api_version": "atlas-capture.v1",
                     "basemap": "none",

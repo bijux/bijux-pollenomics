@@ -24,9 +24,14 @@ def build_modeled_context_storyboards(
     *,
     countries: tuple[str, ...],
 ) -> tuple[PlaybackStory, ...]:
-    """Build one non-interpolated 25-window story for every source metric."""
+    """Build one non-interpolated 25-window story for every source metric.
+
+    Playback requires the v4 source manifest because each frame must bind both
+    no-pollen and zero-source-mass counts. Rebuild an older manifest from the
+    original modeled rows; its missing zero-mass inventory cannot be inferred.
+    """
     if (
-        modeled_manifest.get("schema_version") != "modeled-context-manifest.v3"
+        modeled_manifest.get("schema_version") != "modeled-context-manifest.v4"
         or modeled_manifest.get("status") != "available"
         or modeled_manifest.get("evidence_role") != "context_only"
         or modeled_manifest.get("propagation_use_allowed") is not False
@@ -91,7 +96,9 @@ def _exact_source_frames(
         seen_labels.add(label)
         younger = row.get("time_start_bp")
         older = row.get("time_end_bp")
-        feature_count, no_pollen_data_count = _selected_counts(row, countries)
+        feature_count, no_pollen_data_count, invalid_zero_mass_count = _selected_counts(
+            row, countries
+        )
         frames.append(
             PlaybackFrame(
                 ordinal=ordinal,
@@ -101,6 +108,7 @@ def _exact_source_frames(
                 source_window_label=label,
                 feature_count=feature_count,
                 no_pollen_data_count=no_pollen_data_count,
+                invalid_zero_mass_count=invalid_zero_mass_count,
             )
         )
     if len(frames) != 25:
@@ -117,14 +125,25 @@ def _exact_source_frames(
 
 def _selected_counts(
     row: Mapping[str, object], countries: tuple[str, ...]
-) -> tuple[int, int]:
+) -> tuple[int, int, int]:
     counts = row.get("country_counts")
+    zero_masses = row.get("country_invalid_zero_mass_counts")
     qualities = row.get("country_quality_class_counts")
-    if not isinstance(counts, Mapping) or not isinstance(qualities, Mapping):
+    if (
+        not isinstance(counts, Mapping)
+        or not isinstance(qualities, Mapping)
+        or not isinstance(zero_masses, Mapping)
+    ):
         raise PlaybackContractError("modeled country inventories are unavailable")
-    if set(counts) != set(PLAYBACK_COUNTRY_VOCABULARY) or set(counts) != set(qualities):
+    if (
+        set(counts) != set(PLAYBACK_COUNTRY_VOCABULARY)
+        or set(counts) != set(qualities)
+        or set(counts) != set(zero_masses)
+    ):
         raise PlaybackContractError("modeled country inventories differ")
-    total = no_data = selected_total = selected_no_data = 0
+    total = no_data = zero_mass = selected_total = selected_no_data = (
+        selected_zero_mass
+    ) = 0
     for country, count in counts.items():
         quality = qualities[country]
         if (
@@ -142,16 +161,28 @@ def _selected_counts(
         ):
             raise PlaybackContractError("modeled country inventory is invalid")
         missing = quality["no_pollen_data"]
+        invalid = zero_masses[country]
+        if (
+            isinstance(invalid, bool)
+            or not isinstance(invalid, int)
+            or invalid < 0
+            or invalid + missing > count
+        ):
+            raise PlaybackContractError("modeled zero-mass inventory is invalid")
+        zero_mass += invalid
         total += count
         no_data += missing
         if country in countries:
             selected_total += count
             selected_no_data += missing
+            selected_zero_mass += invalid
     if not set(countries) <= set(counts):
         raise PlaybackContractError("selected modeled country inventory is unavailable")
     if total != row.get("feature_count") or no_data != row.get("no_pollen_data_count"):
         raise PlaybackContractError("modeled country inventories do not reconcile")
-    return selected_total, selected_no_data
+    if zero_mass != row.get("invalid_zero_mass_count"):
+        raise PlaybackContractError("modeled zero-mass inventory does not reconcile")
+    return selected_total, selected_no_data, selected_zero_mass
 
 
 def _source_metrics(value: object) -> tuple[tuple[str, str, str], ...]:

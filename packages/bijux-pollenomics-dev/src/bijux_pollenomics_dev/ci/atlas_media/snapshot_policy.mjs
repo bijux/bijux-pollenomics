@@ -66,7 +66,9 @@ export function validateSnapshot(snapshot, frame, story, atlasIdentity) {
       || visibleObservations !== expectedVisibleObservations
     ) throw new Error('captured source visible-observation accounting differs');
     if (snapshot.visible_modeled_no_pollen_data_count !== null) throw new Error('source frame exposed modeled quality counts');
+    if (snapshot.visible_modeled_invalid_zero_mass_count !== null) throw new Error('source frame exposed modeled zero-mass count');
     if (frame.no_pollen_data_count != null) throw new Error('source frame carries modeled quality denominator');
+    if (frame.invalid_zero_mass_count != null) throw new Error('source frame carries modeled zero-mass denominator');
     if (snapshot.visible_modeled_context_feature_count !== 0) {
       throw new Error('source frame exposed modeled selected-layer visibility');
     }
@@ -83,6 +85,7 @@ export function validateSnapshot(snapshot, frame, story, atlasIdentity) {
     if (snapshot.modeled_context?.no_pollen_data_count !== frame.no_pollen_data_count) {
       throw new Error('captured modeled no-pollen-data denominator differs');
     }
+    if (snapshot.modeled_context?.invalid_zero_mass_count !== frame.invalid_zero_mass_count) throw new Error('captured modeled zero-mass denominator differs');
     if (snapshot.visible_modeled_context_feature_count !== frame.feature_count) {
       throw new Error(
         `captured modeled selected-layer visibility differs: expected ${frame.feature_count}, observed ${snapshot.visible_modeled_context_feature_count}`,
@@ -99,6 +102,12 @@ export function validateSnapshot(snapshot, frame, story, atlasIdentity) {
       || frame.no_pollen_data_count > frame.feature_count
       || snapshot.visible_modeled_no_pollen_data_count !== frame.no_pollen_data_count
     ) throw new Error('captured modeled no-pollen-data count differs');
+    if (
+      !Number.isSafeInteger(frame.invalid_zero_mass_count)
+      || frame.invalid_zero_mass_count < 0
+      || frame.invalid_zero_mass_count + frame.no_pollen_data_count > frame.feature_count
+      || snapshot.visible_modeled_invalid_zero_mass_count !== frame.invalid_zero_mass_count
+    ) throw new Error('captured modeled zero-mass count differs');
     if (snapshot.visible_point_count !== 0) {
       throw new Error(`modeled frame exposed point features: observed ${snapshot.visible_point_count}`);
     }
@@ -173,7 +182,7 @@ function validateCapturePresentation(value, frame, story, snapshot) {
     : 'Published modeled cells are context only, not an observed pollen trajectory · no atlas interpolation, flow, propagation, migration, or causation inference.';
   const expectedKeyLabels = sourceFrame
     ? ['source record', 'records grouped at current zoom', 'country boundary']
-    : ['0–20%', '>20–40%', '>40–60%', '>60–80%', '>80–100%', 'no pollen data · N/A, not 0', 'country boundary'];
+    : ['0–20%', '>20–40%', '>40–60%', '>60–80%', '>80–100%', 'no pollen data or zero total source taxon mass · N/A, not 0', 'country boundary'];
   const expectedCues = sourceFrame
     ? ['point', 'cluster-count', 'line']
     : ['area', 'area', 'area', 'area', 'area', 'area', 'line'];
@@ -187,7 +196,7 @@ function validateCapturePresentation(value, frame, story, snapshot) {
   const visibleSites = snapshot.source_chronology?.visible_site_count;
   const expectedCounts = sourceFrame
     ? `${visibleSites}/${story.site_count} unique source sites · ${snapshot.visible_source_chronology_point_count}/${story.node_count} governed source nodes in this interval · ${visibleObservations}/${story.observation_denominator} contributing observations`
-    : `${frame.feature_count}/${frame.feature_count} published cells visible · ${frame.no_pollen_data_count} explicitly have no pollen data · ${frame.source_window_label}`;
+    : `${frame.feature_count}/${frame.feature_count} published cells visible · ${frame.no_pollen_data_count} explicitly have no pollen data · ${frame.invalid_zero_mass_count} have zero total source taxon mass · ${frame.source_window_label}`;
   if (
     value.schema_version !== 'atlas-capture-presentation.v1'
     || value.null_handling !== 'null_not_zero'

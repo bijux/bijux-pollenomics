@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 import hashlib
 import json
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -114,7 +114,7 @@ def test_complete_inventory_builds_exact_oldest_to_present_contract() -> None:
 
     assert manifest["status"] == "available"
     assert manifest["feature_count"] == 1875
-    assert manifest["schema_version"] == "modeled-context-manifest.v3"
+    assert manifest["schema_version"] == "modeled-context-manifest.v4"
     assert manifest["quality_classes"] == ["high", "low", "no_pollen_data"]
     assert manifest["quality_class_counts"] == {
         "high": 628,
@@ -191,7 +191,7 @@ def test_missing_dataset_is_explicitly_unavailable() -> None:
     manifest = build_modeled_context_manifest([])
 
     assert manifest == {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "unavailable",
         "reason_code": "pangaea_937075_temporal_grid_not_available",
         "evidence_role": "context_only",
@@ -573,3 +573,29 @@ def test_coordinate_integer_overflow_is_a_contract_error() -> None:
     ring = [[0, 0], [10**1000, 0], [10**1000, 1], [0, 1], [0, 0]]
     with pytest.raises(ModeledContextContractError, match="finite number"):
         _geometry_identity({"type": "Polygon", "coordinates": [ring]}, record_id="test")
+
+
+def test_window_zero_mass_inventory_excludes_no_pollen_quality_rows() -> None:
+    layer = _complete_layer()
+    rows = [cast(dict[str, Any], feature["properties"]) for feature in _features(layer)]
+    observed = next(
+        row
+        for row in rows
+        if row["country"] == "Sweden"
+        and row["time_label"] == "350-700 BP"
+        and row["quality_class"] != "no_pollen_data"
+    )
+    absent = next(
+        row
+        for row in rows
+        if row["time_label"] == "350-700 BP"
+        and row["quality_class"] == "no_pollen_data"
+    )
+    for row in (observed, absent):
+        row["reconstruction_values"] = dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0)
+    manifest = build_modeled_context_manifest([layer])
+    windows = cast(list[dict[str, Any]], manifest["windows_oldest_to_present"])
+    window = next(row for row in windows if row["label"] == "350-700 BP")
+    assert window["invalid_zero_mass_count"] == 1
+    assert window["country_invalid_zero_mass_counts"]["Sweden"] == 1
+    assert window["country_invalid_zero_mass_counts"].get(absent["country"], 0) == 0

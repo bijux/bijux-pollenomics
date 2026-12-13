@@ -376,6 +376,13 @@ def _selected_story(
             if evidence_role == "modeled_context"
             else None
         ),
+        frame_invalid_zero_mass_counts=(
+            tuple(
+                _nonnegative_int(frame, "invalid_zero_mass_count") for frame in frames
+            )
+            if evidence_role == "modeled_context"
+            else None
+        ),
         expected_visible_feature_counts=(
             tuple(
                 authority_facet.visible_count(

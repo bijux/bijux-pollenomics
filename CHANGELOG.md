@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1428](https://github.com/bijux/bijux-pollenomics/pull/1428) — modeled atlas capture accounting
+
+- Carry separate no-pollen and zero-mass counts through modeled playback, capture receipts, and publication validation.
+- Close [#1393](https://github.com/bijux/bijux-pollenomics/issues/1393); older publication receipts remain valid, while new captures require the updated source inventory.
+
 ### [#1417](https://github.com/bijux/bijux-pollenomics/pull/1417) — pollen contributor identity
 
 - Bind selected pollen marks to source-node contributor IDs and keep legacy unverified selections unavailable.

@@ -49,6 +49,7 @@ def capture_presentation(
     source_observation_denominator: int = 20,
     modeled_feature_count: int = 75,
     modeled_no_pollen_data_count: int = 4,
+    modeled_invalid_zero_mass_count: int | None = None,
     source_window_label: str = "0-500 BP",
 ) -> dict[str, object]:
     """Return exact, semantics-bearing presentation evidence for one frame."""
@@ -62,7 +63,11 @@ def capture_presentation(
             ">40–60%",
             ">60–80%",
             ">80–100%",
-            "no pollen data · N/A, not 0",
+            (
+                "no pollen data · N/A, not 0"
+                if modeled_invalid_zero_mass_count is None
+                else "no pollen data or zero total source taxon mass · N/A, not 0"
+            ),
             "country boundary",
         ]
     )
@@ -112,7 +117,13 @@ def capture_presentation(
             f"{visible_source_observations}/{source_observation_denominator} contributing observations"
             if source
             else f"{modeled_feature_count}/{modeled_feature_count} published cells visible · "
-            f"{modeled_no_pollen_data_count} explicitly have no pollen data · {source_window_label}"
+            f"{modeled_no_pollen_data_count} explicitly have no pollen data · "
+            + (
+                ""
+                if modeled_invalid_zero_mass_count is None
+                else f"{modeled_invalid_zero_mass_count} have zero total source taxon mass · "
+            )
+            + source_window_label
         ),
         "key_labels": key_labels,
         "key_items": [

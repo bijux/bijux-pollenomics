@@ -244,7 +244,7 @@ def _source_layers() -> list[dict[str, object]]:
 
 def _modeled_manifest() -> dict[str, object]:
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "available",
         "evidence_role": "context_only",
         "propagation_use_allowed": False,
@@ -259,6 +259,22 @@ def _modeled_manifest() -> dict[str, object]:
                 "time_end_bp": older,
                 "feature_count": 75,
                 "no_pollen_data_count": 4,
+                "invalid_zero_mass_count": 0,
+                "country_invalid_zero_mass_counts": dict.fromkeys(
+                    ("Denmark", "Finland", "Norway", "Sweden"), 0
+                ),
+                "country_counts": {
+                    "Denmark": 6,
+                    "Finland": 19,
+                    "Norway": 24,
+                    "Sweden": 26,
+                },
+                "country_quality_class_counts": {
+                    "Denmark": {"high": 5, "low": 0, "no_pollen_data": 1},
+                    "Finland": {"high": 18, "low": 0, "no_pollen_data": 1},
+                    "Norway": {"high": 23, "low": 0, "no_pollen_data": 1},
+                    "Sweden": {"high": 25, "low": 0, "no_pollen_data": 1},
+                },
             }
             for label, younger, older in reversed(PANGAEA_WINDOWS_PRESENT_TO_OLDEST)
         ],

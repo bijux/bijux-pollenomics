@@ -61,6 +61,7 @@ class PlaybackFrame:
     source_window_label: str | None = None
     feature_count: int | None = None
     no_pollen_data_count: int | None = None
+    invalid_zero_mass_count: int | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -106,6 +107,17 @@ class PlaybackFrame:
                 "frame no_pollen_data_count exceeds feature_count"
             )
 
+        if self.invalid_zero_mass_count is not None and (
+            isinstance(self.invalid_zero_mass_count, bool)
+            or not isinstance(self.invalid_zero_mass_count, int)
+            or self.invalid_zero_mass_count < 0
+            or self.feature_count is None
+            or self.no_pollen_data_count is None
+            or self.invalid_zero_mass_count + self.no_pollen_data_count
+            > self.feature_count
+        ):
+            raise PlaybackContractError("invalid zero-mass frame denominator")
+
     def as_dict(self) -> dict[str, object]:
         """Return the stable browser-facing frame representation."""
         payload: dict[str, object] = {
@@ -118,6 +130,8 @@ class PlaybackFrame:
         }
         if self.no_pollen_data_count is not None:
             payload["no_pollen_data_count"] = self.no_pollen_data_count
+        if self.invalid_zero_mass_count is not None:
+            payload["invalid_zero_mass_count"] = self.invalid_zero_mass_count
         return payload
 
 

@@ -20,7 +20,7 @@ from .contracts import (
     PANGAEA_QUALITY_CLASSES,
     PANGAEA_WINDOWS_PRESENT_TO_OLDEST,
 )
-from .metric_families import METRIC_FAMILIES, PANGAEA_METRIC_KEYS
+from .metric_families import EXACT_TAXON_KEYS, METRIC_FAMILIES, PANGAEA_METRIC_KEYS
 from .validation import (
     ModeledContextContractError,
     ValidatedModelRow,
@@ -32,7 +32,7 @@ from .validation import (
 
 def _unavailable(reason_code: str) -> dict[str, object]:
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "unavailable",
         "reason_code": reason_code,
         "evidence_role": "context_only",
@@ -122,6 +122,20 @@ def build_modeled_context_manifest(
         for feature in features
     ]
     _validate_parent_topology(admitted_rows, expected_windows=expected_windows)
+    # The browser nulls source compositions whose exact taxon mass is zero.
+    # Count those source rows independently of the no-pollen quality class.
+    zero_mass_inventory: Counter[tuple[str, str]] = Counter()
+    for feature, row in zip(features, admitted_rows, strict=True):
+        estimates = feature.properties.get("reconstruction_values")
+        if (
+            row.quality_class != "no_pollen_data"
+            and isinstance(estimates, Mapping)
+            and all(
+                type(estimates.get(key)) in (int, float) and estimates[key] == 0
+                for key in EXACT_TAXON_KEYS
+            )
+        ):
+            zero_mass_inventory[(row.time_label, row.country)] += 1
     inventory_counts = Counter((row.time_label, row.country) for row in admitted_rows)
     quality_counts = Counter(row.quality_class for row in admitted_rows)
     window_quality_counts = Counter(
@@ -163,6 +177,14 @@ def build_modeled_context_manifest(
             "time_end_bp": end,
             "feature_count": sum(PANGAEA_COUNTRY_CELL_COUNTS.values()),
             "no_pollen_data_count": window_quality_counts[(label, "no_pollen_data")],
+            "invalid_zero_mass_count": sum(
+                zero_mass_inventory[(label, country)]
+                for country in PANGAEA_COUNTRY_CELL_COUNTS
+            ),
+            "country_invalid_zero_mass_counts": {
+                country: zero_mass_inventory[(label, country)]
+                for country in PANGAEA_COUNTRY_CELL_COUNTS
+            },
             "quality_class_counts": {
                 quality_class: window_quality_counts[(label, quality_class)]
                 for quality_class in PANGAEA_QUALITY_CLASSES
@@ -179,7 +201,7 @@ def build_modeled_context_manifest(
         for label, start, end in reversed(PANGAEA_WINDOWS_PRESENT_TO_OLDEST)
     ]
     return {
-        "schema_version": "modeled-context-manifest.v3",
+        "schema_version": "modeled-context-manifest.v4",
         "status": "available",
         "reason_code": None,
         "layer_key": LANDCLIM_TEMPORAL_LAYER_KEY,

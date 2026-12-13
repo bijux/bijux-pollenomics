@@ -346,6 +346,7 @@ def _story(spec: StorySpec) -> SelectedStory:
                 "source_window_label": "synthetic governed window",
                 "feature_count": 75,
                 "no_pollen_data_count": 4,
+                "invalid_zero_mass_count": 2,
             }
         )
     return SelectedStory(
@@ -357,6 +358,7 @@ def _story(spec: StorySpec) -> SelectedStory:
         selector_family=family,
         frame_feature_denominators=(75,) * frame_count,
         frame_no_pollen_data_counts=(4,) * frame_count,
+        frame_invalid_zero_mass_counts=(2,) * frame_count,
         frames=frames,
     )
 
@@ -409,6 +411,7 @@ def _gallery(tmp_path: Path, *, stories: tuple[StorySpec, ...] = STORIES) -> Pat
                 "png_sha256": poster["sha256"],
                 "byte_count": poster["byte_count"],
                 "no_pollen_data_count": frame.get("no_pollen_data_count"),
+                "invalid_zero_mass_count": frame.get("invalid_zero_mass_count"),
                 "source_preset": frame.get("source_preset"),
                 "source_preset_member_taxon_ids": (
                     list(story.source_preset_member_taxon_ids)
@@ -445,6 +448,9 @@ def _gallery(tmp_path: Path, *, stories: tuple[StorySpec, ...] = STORIES) -> Pat
                 "visible_modeled_no_pollen_data_count": (
                     4 if story.evidence_role == "modeled_context" else None
                 ),
+                "visible_modeled_invalid_zero_mass_count": (
+                    2 if story.evidence_role == "modeled_context" else None
+                ),
                 "visible_source_node_count": (
                     1 if story.evidence_role == "observation_chronology" else None
                 ),
@@ -473,6 +479,9 @@ def _gallery(tmp_path: Path, *, stories: tuple[StorySpec, ...] = STORIES) -> Pat
                     source_observation_denominator=story.observation_denominator or 0,
                     modeled_feature_count=cast(int, frame.get("feature_count") or 0),
                     modeled_no_pollen_data_count=4,
+                    modeled_invalid_zero_mass_count=(
+                        2 if story.evidence_role == "modeled_context" else None
+                    ),
                     source_window_label=str(frame.get("source_window_label") or ""),
                 ),
                 "capture_layout": capture_layout(),
@@ -617,6 +626,9 @@ def _rewrite_as_legacy_v3(root: Path) -> None:
             for asset in story["assets"]
         )
         for story in value["stories"]:
+            story.pop("frame_invalid_zero_mass_counts")
+            for boundary in (story["first_frame"], story["last_frame"]):
+                boundary.pop("invalid_zero_mass_count", None)
             story["title"] = LEGACY_PUBLICATION_STORY_TITLES_V3[story["story_id"]]
             story["interpretation"] = (
                 "Dated source-observation chronology; not movement, migration, "
@@ -672,6 +684,9 @@ def _rewrite_as_pre_v4(
             for asset in story["assets"]
         )
         for story in value["stories"]:
+            story.pop("frame_invalid_zero_mass_counts")
+            for boundary in (story["first_frame"], story["last_frame"]):
+                boundary.pop("invalid_zero_mass_count", None)
             story["title"] = LEGACY_PUBLICATION_STORY_TITLES_V3[story["story_id"]]
             story["interpretation"] = (
                 "Dated source-observation chronology; not movement, migration, "
@@ -753,6 +768,9 @@ def _rewrite_as_legacy_v4(root: Path) -> None:
             for asset in story["assets"]
         )
         for story in value["stories"]:
+            story.pop("frame_invalid_zero_mass_counts")
+            for boundary in (story["first_frame"], story["last_frame"]):
+                boundary.pop("invalid_zero_mass_count", None)
             story["title"] = LEGACY_PUBLICATION_STORY_TITLES_V4[story["story_id"]]
             story["interpretation"] = (
                 "Dated source-observation chronology; not movement, migration, "
@@ -775,6 +793,83 @@ def _rewrite_as_legacy_v4(root: Path) -> None:
         if story_id not in legacy_ids:
             for suffix in (".poster.png", ".mp4"):
                 (root / "media" / f"{story_id}{suffix}").unlink()
+
+
+def test_publication_replaces_legacy_v5_without_zero_mass_inventory(
+    tmp_path: Path,
+) -> None:
+    source = _gallery(tmp_path / "current")
+    destination = tmp_path / "published"
+    _publish(source, destination)
+
+    def downgrade(value: dict[str, Any]) -> None:
+        value["schema_version"] = "atlas-media-publication.v5"
+        for story in value["stories"]:
+            story.pop("frame_invalid_zero_mass_counts")
+            for boundary in (story["first_frame"], story["last_frame"]):
+                boundary.pop("invalid_zero_mass_count", None)
+
+    _rewrite_publication(destination, downgrade)
+    validated = publication.validate_atlas_media_publication(
+        destination, mp4_probe=_probe
+    )
+    assert validated["schema_version"] == "atlas-media-publication.v5"
+    result = _publish(source, destination)
+    assert result["schema_version"] == "atlas-media-publication.v6"
+
+
+def test_publication_rejects_nonstring_schema(tmp_path: Path) -> None:
+    source = _gallery(tmp_path / "current")
+    destination = tmp_path / "published"
+    _publish(source, destination)
+    _rewrite_publication(destination, lambda value: value.update(schema_version=[]))
+    with pytest.raises(AtlasMediaError, match="content identity differs"):
+        publication.validate_atlas_media_publication(destination, mp4_probe=_probe)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        lambda story: story["capture_frames"][0].update(invalid_zero_mass_count=1),
+        lambda story: story["capture_frames"][0].update(no_pollen_data_count=3),
+        lambda story: story["first_frame"].update(invalid_zero_mass_count=1),
+        lambda story: story["last_frame"].update(no_pollen_data_count=3),
+        lambda story: story["first_frame"].update(feature_count=74),
+        lambda story: story.update(frame_invalid_zero_mass_counts=[]),
+    ),
+)
+def test_publication_rejects_rehashed_modeled_count_drift(
+    tmp_path: Path, mutation: Callable[[dict[str, Any]], None]
+) -> None:
+    source = _gallery(tmp_path)
+    _rewrite_gallery(source, lambda value: mutation(value["stories"][-1]))
+    with pytest.raises(AtlasMediaError):
+        _publish(source, tmp_path / "published")
+
+
+@pytest.mark.parametrize(
+    "field", ("invalid_zero_mass_count", "no_pollen_data_count", "feature_count")
+)
+def test_publication_rejects_rehashed_modeled_boundary_drift(
+    tmp_path: Path, field: str
+) -> None:
+    source = _gallery(tmp_path / "source")
+    destination = tmp_path / "published"
+    _publish(source, destination)
+    _rewrite_publication(
+        destination,
+        lambda value: value["stories"][-1]["first_frame"].update(
+            {
+                field: {
+                    "invalid_zero_mass_count": 1,
+                    "no_pollen_data_count": 3,
+                    "feature_count": 74,
+                }[field]
+            }
+        ),
+    )
+    with pytest.raises(AtlasMediaError, match="boundary counts differ"):
+        publication.validate_atlas_media_publication(destination, mp4_probe=_probe)
 
 
 def _file_bytes(root: Path) -> dict[str, bytes]:
