@@ -7,6 +7,8 @@ import hashlib
 import json
 import re
 
+from .decoding import decode_aadr_json
+
 ACCESS_EVIDENCE_SCHEMA = "aadr-selected-file-access-v1"
 SIZE_EVIDENCE_SCHEMA = "aadr-selected-file-size-v1"
 
@@ -23,7 +25,7 @@ def canonical_entry(value: object) -> str:
 
 
 def access_evidence(snapshot: str) -> dict[str, object]:
-    entry = json.loads(snapshot)
+    entry = decode_aadr_json(snapshot, label="selected entry")
     status = (
         "explicit_false"
         if isinstance(entry, dict) and entry.get("restricted") is False

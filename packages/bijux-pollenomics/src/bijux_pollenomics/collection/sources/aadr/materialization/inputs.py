@@ -17,6 +17,7 @@ from bijux_pollenomics.adna.species.homo_sapiens.release_manifest import (
     validate_release_manifest_identity,
 )
 
+from ..decoding import decode_aadr_json
 from .source_rows import load_aadr_source_table
 
 _MANIFEST_NAME = "release_manifest.json"
@@ -174,7 +175,7 @@ def _validate_governed_input_path(
 
 def _decode_manifest(content: bytes) -> dict[str, object]:
     try:
-        payload = json.loads(content)
+        payload = decode_aadr_json(content, label="release manifest")
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError("AADR release manifest must be valid UTF-8 JSON") from exc
     if not isinstance(payload, dict):

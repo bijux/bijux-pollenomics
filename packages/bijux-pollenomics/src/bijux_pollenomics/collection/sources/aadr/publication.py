@@ -16,6 +16,8 @@ from ....core.filesystem.namespaces import validate_regular_namespace
 from ....core.filesystem.recovery_storage import resolve_publication_workspace_parent
 from ....core.filesystem.replacement import publish_owned_replacement
 
+from .decoding import decode_aadr_json
+
 MANIFEST_MAX_BYTES = 16 * 1024 * 1024
 
 
@@ -110,17 +112,7 @@ class ManifestOutput:
 def json_document(raw: bytes) -> Any:
     """Decode one finite JSON document without ambiguous duplicate keys."""
 
-    def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
-        result: dict[str, Any] = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError("AADR release manifest contains a duplicate key")
-            result[key] = value
-        return result
-
-    result = json.loads(raw, object_pairs_hook=pairs)
-    json.dumps(result, allow_nan=False)
-    return result
+    return decode_aadr_json(raw, label="release manifest")
 
 
 def release_namespace(root: Path, names: set[str], max_asset_bytes: int) -> None:
