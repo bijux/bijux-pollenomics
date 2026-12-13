@@ -1555,3 +1555,25 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_workflow_routes_retained_english_distance_order() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_distance_order.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
+        "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py"
+        in gate.CONSUMER_ARGS
+    )
+    for name in (
+        "test_retained_receiver_order",
+        "test_rehashed_gap_in_retained_geometry_is_refused",
+    ):
+        assert (
+            "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
+            name,
+        ) in gate.REQUIRED_CONSUMER_TESTS

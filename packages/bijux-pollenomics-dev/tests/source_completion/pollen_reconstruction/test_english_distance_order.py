@@ -3,7 +3,6 @@
 from fractions import Fraction
 import hashlib
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -13,16 +12,14 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
 )
 
 
+REPORT = (
+    Path(__file__).resolve().parents[5]
+    / "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json"
+)
+
+
 def test_retained_receiver_order() -> None:
-    root = Path(__file__).resolve().parents[5]
-    report = Path(
-        os.environ.get(
-            "BIJUX_ENGLISH_RECEIVER_REPORT",
-            root
-            / "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json",
-        )
-    )
-    result = subject.inspect_report(report)
+    result = subject.inspect_report(REPORT)
     assert result["coefficients"] == 1800
     assert result["comparisons"] == {"ahead": 6315, "tie": 210, "not_ordered": 0}
     contrast = Fraction(result["comersla_first_ring_abies_minus_castanea"])
@@ -53,15 +50,7 @@ def test_changed_source_is_refused(tmp_path: Path) -> None:
 def test_rehashed_gap_in_retained_geometry_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    root = Path(__file__).resolve().parents[5]
-    original = Path(
-        os.environ.get(
-            "BIJUX_ENGLISH_RECEIVER_REPORT",
-            root
-            / "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json",
-        )
-    )
-    report = json.loads(original.read_bytes())
+    report = json.loads(REPORT.read_bytes())
     report["response_tables"]["author:BECKHAM"]["ring_bounds_m"][1][0] = 501
     raw = json.dumps(report).encode()
     changed = tmp_path / "changed.json"
