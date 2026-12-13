@@ -255,7 +255,7 @@ def validate_retained_readiness(repository: Path, report: dict[str, Any]) -> Non
 def validate_readiness_transition(
     reference: dict[str, Any], report: dict[str, Any]
 ) -> None:
-    """Permit exactly the two known metadata digests, never any scientific change."""
+    """Permit named digests and missing IDs derived from the retained inventory."""
     original = copy.deepcopy(reference)
     for site, before, after in EXPECTED_EXPORTS:
         if (
@@ -264,6 +264,26 @@ def validate_readiness_transition(
         ):
             raise ValueError("Readiness export identity differs from named custody")
         original["source_identity"]["export_sha256"][site] = after
+    missing_by_inventory = {
+        inventory["sample_inventory_ref"]: sorted(
+            row["sample_id"] for row in inventory["rows"] if row["observation"] is None
+        )
+        for site in original["sites"]
+        for inventory in site["feature_sample_inventories"]
+    }
+    for index, (before, after) in enumerate(
+        zip(original["attempts"], report["attempts"], strict=True)
+    ):
+        if "missing_sample_ids" in after:
+            missing = missing_by_inventory[before["sample_inventory_ref"]]
+            if not missing:
+                raise ValueError("Readiness missing-sample inventory differs")
+            expanded = {}
+            for key, value in before.items():
+                expanded[key] = value
+                if key == "complete_sample_observation_coverage":
+                    expanded["missing_sample_ids"] = missing
+            original["attempts"][index] = expanded
     if _canonical(original) != _canonical(report):
         raise ValueError(
             "Native readiness science changed outside the two export digests"

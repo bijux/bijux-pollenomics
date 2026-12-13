@@ -53,11 +53,14 @@ def build_source_chronology_storyboards(
     countries: tuple[str, ...],
 ) -> SourceChronologyPlayback:
     """Build identity-bound core, preset, and exact-taxon chronology playback."""
-    layers = {
-        str(layer.get("node_level")): layer
-        for layer in point_layers
-        if layer.get("semantic_role") == "source_chronology_context"
-    }
+    layers: dict[str, Mapping[str, object]] = {}
+    for layer in point_layers:
+        if layer.get("semantic_role") != "source_chronology_context":
+            continue
+        level = str(layer.get("node_level"))
+        if level in layers:
+            raise PlaybackContractError("source chronology node level is duplicated")
+        layers[level] = layer
     required_levels = {
         "source_sample_presence",
         "source_ecological_code",

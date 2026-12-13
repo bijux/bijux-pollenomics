@@ -85,8 +85,9 @@ def test_explicit_empty_population_remains_zero_and_v4() -> None:
 
 def test_legacy_numeric_zero_remains_zero() -> None:
     review = build_neotoma_temporal_review([{"siteid": 1, "sample_count": 0}], [])
-    assert review["schema_version"] == "neotoma-temporal-review.v4"
+    assert review["schema_version"] == "neotoma-temporal-review.v6"
     assert cast(Any, review["rows"])[0]["sample_count"] == 0
+    assert cast(Any, review["rows"])[0]["dataset_count"] is None
 
 
 @pytest.mark.parametrize(

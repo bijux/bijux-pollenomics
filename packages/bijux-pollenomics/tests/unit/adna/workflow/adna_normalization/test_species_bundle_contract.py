@@ -26,9 +26,9 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         self.assertTrue(bundle.study_summaries)
         self.assertTrue(bundle.lineage_records)
         self.assertTrue(bundle.refusals)
-        self.assertEqual(len(bundle.sample_records), 550)
-        self.assertEqual(len(bundle.locality_records), 239)
-        self.assertEqual(len(bundle.coordinate_provenance_records), 208)
+        self.assertEqual(len(bundle.sample_records), 567)
+        self.assertEqual(len(bundle.locality_records), 244)
+        self.assertEqual(len(bundle.coordinate_provenance_records), 213)
         project = next(
             item
             for item in bundle.project_summaries

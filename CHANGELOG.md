@@ -6,6 +6,49 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Refuse outcome access when the declared cohort review date follows its UTC access day for [#1403](https://github.com/bijux/bijux-pollenomics/issues/1403).
 
+### [#1473](https://github.com/bijux/bijux-pollenomics/pull/1473) — complete animal chronology expressions
+
+- Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
+
+### [#1474](https://github.com/bijux/bijux-pollenomics/pull/1474) — animal normalization source counts
+
+- Reconcile normalization and audit test populations with tracked inputs as partial work for [#1412](https://github.com/bijux/bijux-pollenomics/issues/1412); retained public audit products remain open.
+
+### [#1476](https://github.com/bijux/bijux-pollenomics/pull/1476) — source-case regional coverage
+
+- Validate regional fraction bounds and distinct pooled identities on source-case readback for [#1373](https://github.com/bijux/bijux-pollenomics/issues/1373).
+
+### [#1486](https://github.com/bijux/bijux-pollenomics/pull/1486) — SEAD partial relative-period bounds
+
+- Preserve source-owned missing calendar endpoints in site projections while advancing [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481).
+
+### [#1478](https://github.com/bijux/bijux-pollenomics/pull/1478) — locality identity and confidence
+
+- Preserve namespaced fieldwork anchors and refuse conflicting coordinates for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
+- Summarize all country-assignment confidence values in chronology comparisons for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
+
+### [#1475](https://github.com/bijux/bijux-pollenomics/pull/1475) — native point-age bin membership
+
+- Compare native decimal ages to represented bin boundaries before narrowing for [#1380](https://github.com/bijux/bijux-pollenomics/issues/1380).
+
+### [#1484](https://github.com/bijux/bijux-pollenomics/pull/1484) — formal audit execution
+
+- Run independent Lean checks in bounded parallel windows and report slow consumer tests while preserving audit receipts.
+
+### [#1480](https://github.com/bijux/bijux-pollenomics/pull/1480) — chronology playback identity
+
+- Bind taxon selectors, source layers, atlas receipts, and density bins to their source features for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+- Check charcoal age-model references and refuse contradictory browser date support for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+
+### [#1479](https://github.com/bijux/bijux-pollenomics/pull/1479) — Neotoma first-observed source inventory
+
+- Preserve missing and ambiguous source identities and invalid counts as refusals while advancing [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369).
+
+### [#1472](https://github.com/bijux/bijux-pollenomics/pull/1472) — Neotoma temporal review accounting
+
+- Reconcile site populations and distinguish unavailable counts from zero for [#1217](https://github.com/bijux/bijux-pollenomics/issues/1217).
+
+
 ### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
 
 - Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).

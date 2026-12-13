@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import csv
 import unittest
 
 from bijux_pollenomics.adna import build_species_normalization_bundle
@@ -10,7 +11,7 @@ from bijux_pollenomics.adna.projects.evidence.chronology import (
 from bijux_pollenomics.adna.workflow.normalization import (
     RECOVERED_SAMPLE_EVIDENCE_STATUSES,
 )
-from tests.support.repository import REPOSITORY_ROOT
+from bijux_pollenomics.core.repository import repository_data_root
 
 from .marks import GENERATED_ARTIFACTS
 from .support import build_tracked_animal_normalization_bundles
@@ -27,7 +28,27 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         bundles = build_tracked_animal_normalization_bundles()
         samples = [sample for bundle in bundles for sample in bundle.sample_records]
 
-        self.assertEqual(len(samples), 1468)
+        self.assertEqual(len(samples), 1482)
+        for bundle in bundles:
+            species_dir = bundle.species.latin_name.lower().replace(" ", "_")
+            source = (
+                repository_data_root(__file__)
+                / "adna/species"
+                / species_dir
+                / "normalized/sample_records.csv"
+            )
+            with source.open(newline="", encoding="utf-8") as stream:
+                retained = list(csv.DictReader(stream))
+            self.assertCountEqual(
+                [
+                    (sample.identity.stable_token, sample.inclusion_status)
+                    for sample in bundle.sample_records
+                ],
+                [
+                    (row["stable_sample_id"], row["inclusion_status"])
+                    for row in retained
+                ],
+            )
         self.assertEqual(
             sum(
                 1
@@ -35,7 +56,7 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
                 for refusal in bundle.refusals
                 if refusal.record_kind == "sample_record"
             ),
-            25,
+            29,
         )
         camel = next(
             bundle
@@ -71,8 +92,8 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         self.assertEqual(
             Counter(sample.inclusion_status for sample in samples),
             {
-                "site_curated": 1065,
-                "sample_context_blocked": 378,
+                "site_curated": 1078,
+                "sample_context_blocked": 379,
                 "comparator_site_curated": 20,
                 "nordic_lead_site_curated": 5,
             },
@@ -82,7 +103,7 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         )
         self.assertEqual(
             sum(sample.locality is not None for sample in blocked_context),
-            319,
+            320,
         )
         for bundle in bundles:
             payload = bundle.as_dict()
@@ -247,7 +268,7 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         source_means = {
             row.repo_stable_sample_id.rsplit(":", 1)[-1].upper(): row.time_mean_bp
             for row in build_project_sample_chronology_rows(
-                REPOSITORY_ROOT / "data", "PRJEB75467"
+                repository_data_root(__file__), "PRJEB75467"
             )
             if row.time_mean_bp is not None
             and row.sample_identity_resolution == "final"

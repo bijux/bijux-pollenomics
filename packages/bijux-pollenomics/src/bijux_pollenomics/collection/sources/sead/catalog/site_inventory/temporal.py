@@ -40,7 +40,11 @@ def relative_age_bounds_status(bounds: Mapping[str, object]) -> str:
     if has_calendar and has_radiocarbon and any(value is None for value in calendar):
         return "mixed_incomplete_calendar"
     if has_calendar:
-        return "calendar"
+        return (
+            "calendar_partial"
+            if any(value is None for value in calendar)
+            else "calendar"
+        )
     if has_radiocarbon:
         return "radiocarbon_only"
     return "missing"
@@ -261,6 +265,44 @@ def _historical_year_to_bp(year: int, *, era: str) -> int | None:
     if era == "BC" or year < 0:
         return _bce_year_to_bp(abs(year))
     return _ce_year_to_bp(year)
+
+
+def relative_period_source_interval(
+    bounds: Mapping[str, object], status: str, label: str
+) -> tuple[tuple[int, int] | None, str]:
+    """Project only source-supported complete calendar intervals."""
+    if sead_relative_label_has_trailing_marker(label) or status in {
+        "radiocarbon_only",
+        "mixed_incomplete_calendar",
+        "invalid",
+        "negative_calendar_precision_loss",
+    }:
+        return None, "unresolved"
+    if status == "calendar":
+        interval = _normalize_optional_interval(
+            parse_optional_int(bounds.get("cal_age_younger")),
+            parse_optional_int(bounds.get("cal_age_older")),
+        )
+        if interval is not None:
+            return interval, "relative_age_bounds"
+    encoded = _interval_from_relative_age_label(label)
+    if encoded is None:
+        return None, "unresolved"
+    if status == "calendar_partial":
+        # An encoded label can independently provide both endpoints only when
+        # its corresponding known native endpoint agrees exactly.
+        for field, endpoint in (
+            ("cal_age_younger", encoded[0]),
+            ("cal_age_older", encoded[1]),
+        ):
+            value = bounds.get(field)
+            if value is not None:
+                try:
+                    if Decimal(str(value)) != Decimal(endpoint):
+                        return None, "unresolved"
+                except (InvalidOperation, ValueError):
+                    return None, "unresolved"
+    return encoded, "encoded_relative_age_label"
 
 
 def _normalize_optional_interval(

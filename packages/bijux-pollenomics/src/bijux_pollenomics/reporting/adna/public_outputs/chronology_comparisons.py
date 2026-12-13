@@ -9,6 +9,7 @@ from ....core.temporal_semantics import (
     closed_bp_intervals_overlap,
 )
 from ...models import CountryReport
+from ..country_outputs.projection.species import summarize_confidence
 
 
 def _build_animal_human_chronology_overlap(
@@ -64,8 +65,11 @@ def _build_animal_human_chronology_overlap(
                     "overlapping_human_localities": overlapping,
                     "non_overlapping_human_localities": non_overlapping,
                     "noncomparable_human_localities": noncomparable,
-                    "assignment_confidence": str(
-                        species_rows[0]["country_assignment_confidence"]
+                    "assignment_confidence": summarize_confidence(
+                        {
+                            str(row["country_assignment_confidence"])
+                            for row in species_rows
+                        }
                     ),
                     "overlap_status": _overlap_status(
                         overlapping, non_overlapping, noncomparable
@@ -129,8 +133,11 @@ def _build_animal_pollen_chronology_overlap(
                     "overlapping_pollen_records": overlapping,
                     "non_overlapping_pollen_records": non_overlapping,
                     "noncomparable_pollen_records": noncomparable,
-                    "assignment_confidence": str(
-                        species_rows[0]["country_assignment_confidence"]
+                    "assignment_confidence": summarize_confidence(
+                        {
+                            str(row["country_assignment_confidence"])
+                            for row in species_rows
+                        }
                     ),
                     "overlap_status": _overlap_status(
                         overlapping, non_overlapping, noncomparable
