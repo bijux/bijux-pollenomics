@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Compare represented lags exactly and select equal duplicate event representations deterministically for [#1379](https://github.com/bijux/bijux-pollenomics/issues/1379).
 
+### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
+
+- Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).
+
 ### [#1465](https://github.com/bijux/bijux-pollenomics/pull/1465) — human locality sample ownership
 
 - Require distinct owned human sample identities to match locality totals for [#1238](https://github.com/bijux/bijux-pollenomics/issues/1238).
