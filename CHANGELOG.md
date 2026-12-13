@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Refuse outcome access when the declared cohort review date follows its UTC access day for [#1403](https://github.com/bijux/bijux-pollenomics/issues/1403).
 
+### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
+
+- Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).
+
 ### [#1465](https://github.com/bijux/bijux-pollenomics/pull/1465) — human locality sample ownership
 
 - Require distinct owned human sample identities to match locality totals for [#1238](https://github.com/bijux/bijux-pollenomics/issues/1238).
