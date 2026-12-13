@@ -318,17 +318,29 @@ def _is_before_common_era_age_type(age_type_text: str) -> bool:
 
 
 def _normalized_period_label(label: str, description: str) -> str:
+    """Leave multiple recognized period names unresolved, with source text intact."""
     text = " ".join(part for part in (label, description) if part).strip()
-    for pattern, normalized_label in _PERIOD_LABEL_PATTERNS:
-        if pattern.search(text):
-            return normalized_label
-    return "unmapped_period_label"
+    matches = [
+        normalized
+        for pattern, normalized in _PERIOD_LABEL_PATTERNS
+        if pattern.search(text)
+    ]
+    if len(matches) > 1:
+        return "multiple_period_labels_unresolved"
+    return matches[0] if matches else "unmapped_period_label"
 
 
 def _normalized_period_labels(rows: list[dict[str, object]]) -> list[str]:
     labels = []
     for row in rows:
-        label = str(row.get("normalized_period_label", "")).strip()
+        label = clean_optional_text(row.get("normalized_period_label"))
+        original = clean_optional_text(row.get("relative_age_label"))
+        description = clean_optional_text(row.get("relative_age_description"))
+        if (
+            _normalized_period_label(original, description)
+            == "multiple_period_labels_unresolved"
+        ):
+            label = "multiple_period_labels_unresolved"
         if label and label not in labels:
             labels.append(label)
     return labels
