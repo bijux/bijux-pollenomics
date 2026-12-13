@@ -636,6 +636,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_selector_ownership.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
@@ -1361,6 +1362,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.adna.sources.archive.ena.test_fastq_inventory_positions",
         "test_required_fastq_inventory_keeps_positions_and_missingness",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.sources.test_archive_accession_families",
+        "test_retained_experiments_and_runs_preserve_archive_family",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.sources.test_archive_accession_families",
+        "test_reserved_archive_tokens_do_not_become_genbank_ranges",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.aadr.test_json_identity",
