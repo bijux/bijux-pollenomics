@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1524](https://github.com/bijux/bijux-pollenomics/pull/1524) — bounded Neotoma downloads
+
+- Bound in-flight Neotoma downloads and stop refilling after a fatal refusal for [#1501](https://github.com/bijux/bijux-pollenomics/issues/1501).
+
 ### [#1523](https://github.com/bijux/bijux-pollenomics/pull/1523) — release version ownership
 
 - Bind Git fallback versions to the requested committed project and apply PEP 440 publication policy for [#1498](https://github.com/bijux/bijux-pollenomics/issues/1498).
