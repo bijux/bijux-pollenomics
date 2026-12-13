@@ -200,7 +200,15 @@ def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
         "older than 100 BP",
         "younger than 100 BP",
         "before 100 BCE",
+        "100 to 200 BP",
+        "between 100 and 200 BP",
+        "between 100 and 200 BCE",
+        "more than 100 BP",
+        "less than 100 BP",
+        "at least 100 BP",
+        "up to 100 BP",
     ):
+        assert normalize_chronology_text(text).original_text == text
         source = _resolve_chronology_source(
             master_row=replace(
                 _master(text), chronology_evidence_class="direct_radiocarbon_date"

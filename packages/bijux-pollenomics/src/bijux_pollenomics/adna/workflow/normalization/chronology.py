@@ -25,6 +25,10 @@ _DATED_NUMERIC_EXPRESSION_RE = re.compile(
     r"\s*(?P<unit>BP|(?:cal\s*)?(?:BCE|CE))\b",
     re.IGNORECASE,
 )
+_TEXTUAL_DATE_RANGE_RE = re.compile(
+    r"(?<![\w.])[+-]?\d+\s+(?:to|through|and)\s+[+-]?\d+\s*(?:BP|(?:cal\s*)?(?:BCE|CE))\b",
+    re.IGNORECASE,
+)
 _BP_EXPRESSION_RE = re.compile(
     r"(?:-?\d{1,9}\s*-\s*-?\d{1,9}|[+-]?\d{1,9}(?:\s*(?:±|\+/-)\s*\d{1,9})?)"
 )
@@ -41,7 +45,7 @@ _BP_SINGLE_RE = re.compile(r"(?<![\w.,+\-−])(?P<mean>[+-]?\d{1,9})\s*BP", re.I
 
 
 _CENSORED_CHRONOLOGY_RE = re.compile(
-    r"(?:(?:<=|>=|<|>|≤|≥)\s*|\b(?:older|younger|earlier|later)\s+than\s+|\b(?:before|after)\s+)[+-]?\d",
+    r"(?:(?:<=|>=|<|>|≤|≥)\s*|\b(?:older|younger|earlier|later|more|less)\s+than\s+|\b(?:before|after|at\s+least|at\s+most|up\s+to)\s+)[+-]?\d",
     re.IGNORECASE,
 )
 
@@ -96,7 +100,7 @@ def normalize_chronology_text(
     # Validate each complete numeric expression before searching for a date;
     # otherwise a suffix of an unsupported form can look like a valid point.
     numeric_claims = tuple(_DATED_NUMERIC_EXPRESSION_RE.finditer(text))
-    if len(numeric_claims) > 1:
+    if len(numeric_claims) > 1 or _TEXTUAL_DATE_RANGE_RE.search(text):
         return AdnaChronology(
             original_text=text,
             time_start_bp=None,
