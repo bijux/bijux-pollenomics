@@ -1218,7 +1218,6 @@ def test_ena_fastq_observation_is_required_and_routed(tmp_path: Path) -> None:
     gate.validate_checker_results(report, (required,))
 
 
-
 def test_archive_accession_evidence_is_required_and_routed(tmp_path: Path) -> None:
     test_path = "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py"
     module = "packages.bijux-pollenomics.tests.unit.adna.sources.test_archive_accession_families"
