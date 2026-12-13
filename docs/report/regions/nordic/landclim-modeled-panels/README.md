@@ -8,6 +8,25 @@ Each CSV row gives the number of source grid cells, the high/low/no-pollen quali
 
 The 25 windows are discrete published intervals from 11,200–11,700 BP to 0–100 BP. Adjacent windows do not authorize interpolation or propagation. Country groups here use the governed source-grid country labels and the production manifest's country/window quality inventory; they are descriptive model coverage, not a boundary-release decision.
 
+## Jointly attainable modeled maxima
+
+Separate maxima do not necessarily describe a single modeled cell. Among the
+99 country-windows with at least two high- or low-quality, positive-mass
+cells, 77 do not contain a cell attaining both OL and AL maxima. In Finland at
+100–350 BP the marginal maxima are 68.991534% OL and 18.294200% AL; every
+single cell falls short of at least one by 18.294200 percentage points. Even
+allowing a common-weight mixture, the smallest worst shortfall is 9.969114
+points. A mixture of cells 1138 and 1295, with weight 0.455067 on 1138,
+attains approximately 59.022420% OL and 8.325086% AL. In Denmark at
+1200–1700 BP, cell 824 attains both maxima.
+
+These are exact certificates over the printed source-model values, with
+no-pollen and zero-mass rows excluded. Mixtures are an unconstrained
+mathematical relaxation, not area-weighted country means or observations.
+AL is nested within OL and is not added to it. No standard error or independent
+vegetation claim is implied. The separate historical panel CSV and receipt are
+unchanged; their independent maxima alone do not encode joint attainability.
+
 ## Zero-mass-excluded sensitivity
 
 The historical inventory above includes all high- and low-quality source rows,

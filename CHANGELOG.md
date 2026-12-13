@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1440](https://github.com/bijux/bijux-pollenomics/pull/1440) — jointly attainable Nordic cover maxima
+
+- Certify common-weight modeled cover bounds and pure-cell minima; close [#1424](https://github.com/bijux/bijux-pollenomics/issues/1424).
+
 ### [#1439](https://github.com/bijux/bijux-pollenomics/pull/1439) — HYDE scenario support
 
 - Bound cellwise scenario ordering and distinguish named trajectories from switch-limited combinations.
