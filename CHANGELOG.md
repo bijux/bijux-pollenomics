@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1415](https://github.com/bijux/bijux-pollenomics/pull/1415) — Swedish lake comparison identity
+
+- Bind named lake owners and shared-grid counts to captured source bytes before publishing comparisons.
+- Close [#1392](https://github.com/bijux/bijux-pollenomics/issues/1392); source pins identify consumed bytes without authenticating original samples.
+
 ### [#1414](https://github.com/bijux/bijux-pollenomics/pull/1414) — validation pollen ownership
 
 - Refuse paired draw overrides in deterministic experiment templates while preserving standalone paired workflows.
