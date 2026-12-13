@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
 
+### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
+
+- Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
+
 ### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
 
 - Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).

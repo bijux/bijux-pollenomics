@@ -119,6 +119,8 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/chronology/relations.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/sead/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/**'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py'
+      - 'data/sead/raw/nordic_sites.json'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/bp_time.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py'
       - 'data/sead/normalized/chronology_claims.json'
