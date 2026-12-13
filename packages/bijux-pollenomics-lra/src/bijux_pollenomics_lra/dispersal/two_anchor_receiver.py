@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.integrate import IntegrationWarning, quad, quad_vec
 
-from bijux_pollenomics_lra.dispersal.kernels import gpm_values
+from bijux_pollenomics_lra.dispersal.kernels import _gpm_resolved_coefficient
 from bijux_pollenomics_lra.dispersal.receiver_annulus import circular_receiver_annulus
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import finite_number
@@ -178,9 +178,7 @@ def two_anchor_circular_receiver_annulus(
         float,
         (fall_speed_m_s, diffusion_coefficient, turbulence_parameter, wind_speed_m_s),
     )
-    survival = float(gpm_values(1.0, fall, diffusion, turbulence, wind))
-    coefficient = -math.log(survival)
-    power = turbulence / 2
+    coefficient, power = _gpm_resolved_coefficient(fall, diffusion, turbulence, wind)
     largest_inner_error = 0.0
 
     def weight(radius: float) -> NDArray[np.float64]:
@@ -191,9 +189,6 @@ def two_anchor_circular_receiver_annulus(
         with warnings.catch_warnings():
             warnings.simplefilter("error", IntegrationWarning)
             if receiver == 0:
-                coefficient = (4 * fall) / (
-                    turbulence * wind * math.sqrt(math.pi) * diffusion
-                )
                 left, right = coefficient * inner**power, coefficient * outer**power
                 if left >= 745:
                     factors, error = np.zeros(2), 0.0

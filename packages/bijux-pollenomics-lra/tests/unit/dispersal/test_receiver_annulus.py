@@ -313,3 +313,53 @@ def test_point_cancellation_with_underflowing_inner_power() -> None:
     ).factor
     assert expected > 0.0
     assert actual == pytest.approx(expected, rel=3e-14, abs=0.0)
+
+
+def test_disk_direct_coefficient_respects_radial_bounds() -> None:
+    from bijux_pollenomics_lra.dispersal.two_anchor_receiver import (
+        two_anchor_circular_receiver_annulus,
+    )
+
+    # The survival rounded at one metre gives a different coefficient here.
+    # The concentric limits follow from triangle inequality, not quadrature error.
+    fall, diffusion, turbulence, wind = 4e-16, 0.12, 10.0, 3.0
+    coefficient = 4 * fall / (turbulence * wind * math.sqrt(math.pi) * diffusion)
+    inner, outer, receiver = 1000.0, 1100.0, 1.0
+    kw = {
+        "receiver_radius_m": receiver,
+        "inner_radius_m": inner,
+        "outer_radius_m": outer,
+        "fall_speed_m_s": fall,
+        "diffusion_coefficient": diffusion,
+        "turbulence_parameter": turbulence,
+        "wind_speed_m_s": wind,
+    }
+    lower = math.exp(-coefficient * (inner + receiver) ** 5) - math.exp(
+        -coefficient * (outer - receiver) ** 5
+    )
+    upper = math.exp(-coefficient * (inner - receiver) ** 5) - math.exp(
+        -coefficient * (outer + receiver) ** 5
+    )
+    disk = circular_receiver_annulus(**kw)
+    anchored = two_anchor_circular_receiver_annulus(
+        first_anchor_xy_m=(30, 20), second_anchor_xy_m=(-200, 80), **kw
+    )
+    assert lower < disk.factor < upper
+    assert lower < anchored.homogeneous_factor < upper
+    assert sum(anchored.anchor_factors) == pytest.approx(disk.factor, abs=1e-9)
+
+
+def test_disk_refuses_unresolved_coefficient_scaling() -> None:
+    for fall in (1e308, 5e-324):
+        with pytest.raises(
+            ValidationError, match="coefficient is numerically unresolved"
+        ):
+            circular_receiver_annulus(
+                receiver_radius_m=1.0,
+                inner_radius_m=10.0,
+                outer_radius_m=20.0,
+                fall_speed_m_s=fall,
+                diffusion_coefficient=0.12,
+                turbulence_parameter=0.25,
+                wind_speed_m_s=3.0,
+            )

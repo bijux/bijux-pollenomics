@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from importlib.resources import files
 import math
+import sys
 from typing import Final
 
 import numpy as np
@@ -60,6 +61,24 @@ def gpm_values(
         )
     )
     return float(result) if result.ndim == 0 else result
+
+
+def _gpm_resolved_coefficient(
+    fall: float, diffusion: float, turbulence: float, wind: float
+) -> tuple[float, float]:
+    """Compute the represented GPM hazard directly or refuse unresolved scales."""
+    numerator = 4 * fall
+    denominator = turbulence * wind * math.sqrt(math.pi) * diffusion
+    exponent = turbulence / 2
+    if not all(
+        math.isfinite(x) and x >= sys.float_info.min
+        for x in (numerator, denominator, exponent)
+    ):
+        raise ValidationError("GPM coefficient is numerically unresolved")
+    coefficient = numerator / denominator
+    if not math.isfinite(coefficient) or coefficient < sys.float_info.min:
+        raise ValidationError("GPM coefficient is numerically unresolved")
+    return coefficient, exponent
 
 
 @lru_cache(maxsize=256)
