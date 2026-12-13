@@ -670,8 +670,9 @@ replays those fields from embedded canonical source bytes without reopening an
 outcome path. Within each declared source member, a native sample and row pair
 may occur in only one source unit, including missing and refused units. A single
 unit may serve the same observation in multiple protocols. Reopening an older
-completion with repeated native keys now refuses it. These declarations are
-byte-bound, not independent authentication
+completion with repeated native keys now refuses it. An unconsumed access plan
+that pins an earlier reader-code hash must be recreated for the changed reader.
+These declarations are byte-bound, not independent authentication
 of a provider, rights holder or scientific reviewer.
 
 `build_authenticated_observation_product` accepts only a successful typed source

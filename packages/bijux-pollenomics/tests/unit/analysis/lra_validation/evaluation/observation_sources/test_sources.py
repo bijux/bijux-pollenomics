@@ -267,6 +267,32 @@ def test_native_source_row_cannot_name_distinct_observations(
 
 
 @pytest.mark.parametrize("kind", ["vegetation", "pollen"])
+@pytest.mark.parametrize("terminal", ["missing", "refused"])
+def test_unavailable_native_row_cannot_be_aliased(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str, terminal: str
+) -> None:
+    def change(vegetation: dict[str, Any], pollen: dict[str, Any]) -> None:
+        units = (vegetation if kind == "vegetation" else pollen)["units"]
+        index = (0 if terminal == "missing" else 2) if kind == "vegetation" else 1
+        if kind == "pollen" and terminal == "refused":
+            units[index].update(
+                status="refused",
+                reason_code="source_row_refused",
+                values={"a": None, "b": None},
+                counting_effort=None,
+                all_zero_count=False,
+            )
+        units[4]["source_sample_id"] = units[index]["source_sample_id"]
+        units[4]["source_row_id"] = units[index]["source_row_id"]
+
+    start, _, _ = _started(tmp_path, monkeypatch, change)
+    with pytest.raises(ValidationRefusal, match="native source row"):
+        read_observation_source_products(
+            start, completion_destination=tmp_path / "duplicate-unavailable.json"
+        )
+
+
+@pytest.mark.parametrize("kind", ["vegetation", "pollen"])
 @pytest.mark.parametrize("shared_field", ["source_sample_id", "source_row_id"])
 def test_distinct_native_keys_and_cross_protocol_reuse_are_admitted(
     tmp_path: Path,
