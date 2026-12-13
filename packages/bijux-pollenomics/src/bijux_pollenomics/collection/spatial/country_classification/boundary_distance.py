@@ -10,7 +10,7 @@ from ....core.geospatial.geojson import (
     LinearRing,
     Polygon,
 )
-from .topology import boundary_segments_from_geometry, polygons_from_geometry
+from .topology import _polygons_for_reading, boundary_segments_from_geometry
 
 
 def geometry_boundary_distance(
@@ -19,7 +19,7 @@ def geometry_boundary_distance(
     """Return the minimum distance from a point to a polygon or multipolygon boundary."""
     distances = [
         polygon_boundary_distance(longitude, latitude, polygon)
-        for polygon in polygons_from_geometry(geometry)
+        for polygon in _polygons_for_reading(geometry)
     ]
     return min(distances) if distances else math.inf
 

@@ -45,6 +45,12 @@ def boundary_segments_from_geometry(
         return _prepare_geometry(geometry).boundary_segments
 
 
+def _polygons_for_reading(geometry: JsonObject) -> tuple[Polygon, ...]:
+    """Provide internal read-only access without copying large country rings."""
+    with _PREPARATION_LOCK:
+        return _cached_polygons_from_geometry(geometry)
+
+
 def _cached_polygons_from_geometry(geometry: JsonObject) -> tuple[Polygon, ...]:
     return _prepare_geometry(geometry).polygons
 
