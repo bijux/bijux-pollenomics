@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from bijux_pollenomics.adna.projects.evidence.chronology import rows as chronology_rows
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
+from bijux_pollenomics.adna.projects.evidence.chronology import rows as chronology_rows
 from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
     _resolve_chronology_source,
 )
