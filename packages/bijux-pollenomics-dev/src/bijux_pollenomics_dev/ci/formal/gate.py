@@ -685,6 +685,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_archive_ownership.py",
+    "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/recovery/test_coordinate_claims.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
     "packages/bijux-pollenomics/tests/unit/collection/spatial/test_representative_geometry_admission.py",
     "packages/bijux-pollenomics/tests/unit/collection/spatial/country_classification/test_topology_ownership.py",
@@ -1516,6 +1517,22 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership",
         "test_public_horse_builder_refuses_conflicting_archive_owners",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims",
+        "test_public_consumer_withholds_conflicting_coordinate_claims",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims",
+        "test_source_complete_pair_is_required_and_compatible",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims",
+        "test_withheld_claims_cannot_be_promoted_by_regrouping",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims",
+        "test_literal_withholding_marker_is_preserved_and_refuses",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.test_palmyra_calendar",
