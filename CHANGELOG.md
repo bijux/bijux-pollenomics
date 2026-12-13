@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
+
+- Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).
+
 ### [#1471](https://github.com/bijux/bijux-pollenomics/pull/1471) — propagation threshold and duplicate identity
 
 - Compare represented lags exactly and select equal duplicate event representations deterministically for [#1379](https://github.com/bijux/bijux-pollenomics/issues/1379).

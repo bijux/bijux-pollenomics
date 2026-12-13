@@ -640,6 +640,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py",
     "packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py",
     "packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py",
+    "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
@@ -1450,6 +1451,18 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.reporting.map_document.browser_semantics.chronology.test_generic_temporal_identity",
         "test_browser_refuses_flat_dates_that_contradict_declared_support[contradictory-point]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
