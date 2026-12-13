@@ -637,6 +637,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_support.py::test_separation_encloses_represented_residual_in_both_orders",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/test_scoring.py::test_evaluator_refuses_buffer_above_represented_separation",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/test_location_conflicts.py",
@@ -1382,6 +1383,10 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",
         "test_retained_compound_period_records_remain_indivisible",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.evidence_richness.test_human_sample_accounting",
+        "test_human_locality_sample_accounting_in_public_report",
     ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_forward",

@@ -10,6 +10,7 @@ from bijux_pollenomics.adna.domain.locality import (
     mapping_sample_intervals,
 )
 from bijux_pollenomics.adna.domain.models import AdnaLocalitySummary
+from bijux_pollenomics.adna.domain.models.localities import AdnaSampleChronologySupport
 from bijux_pollenomics.collection.contracts.cardinality import require_nonnegative_count
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
@@ -37,6 +38,34 @@ from .models import (
 __all__ = []
 
 
+def _validate_human_sample_ownership(locality: AdnaLocalitySummary) -> None:
+    """Bind every declared source sample and support to its locality total."""
+    identifiers = locality.sample_ids
+    if (
+        not isinstance(identifiers, tuple)
+        or any(
+            not isinstance(item, str) or not item or item != item.strip()
+            for item in identifiers
+        )
+        or len(set(identifiers)) != len(identifiers)
+        or len(identifiers) != locality.sample_count
+    ):
+        raise ValueError(
+            "Human locality sample IDs must be distinct and match sample_count"
+        )
+    seen: set[str] = set()
+    for support in locality.sample_chronologies:
+        if (
+            not isinstance(support, AdnaSampleChronologySupport)
+            or support.sample_id not in identifiers
+            or support.sample_id in seen
+        ):
+            raise ValueError(
+                "Human locality chronology supports require unique owned sample IDs"
+            )
+        seen.add(support.sample_id)
+
+
 def _extract_human_points(localities: Iterable[object]) -> tuple[_PointEvidence, ...]:
     rows: list[_PointEvidence] = []
     for locality in localities:
@@ -49,6 +78,7 @@ def _extract_human_points(localities: Iterable[object]) -> tuple[_PointEvidence,
         if not isinstance(locality, AdnaLocalitySummary):
             continue
         require_nonnegative_count(locality.sample_count, field="sample_count")
+        _validate_human_sample_ownership(locality)
         support_index = {
             support.sample_id: support for support in locality.sample_chronologies
         }
