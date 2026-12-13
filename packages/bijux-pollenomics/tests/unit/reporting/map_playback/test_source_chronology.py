@@ -11,11 +11,17 @@ from bijux_pollenomics.reporting.map_playback import (
     build_exact_taxon_storyboard,
     build_source_chronology_storyboards,
 )
+from bijux_pollenomics.reporting.map_playback.feature_reconciliation import (
+    _compare_feature_aggregate,
+)
 from bijux_pollenomics.reporting.source_chronology.source_label_presets import (
     build_neotoma_source_label_preset_catalog,
 )
 from tests.unit.reporting.map_playback.support import (
     NORDIC_COUNTRIES,
+    _accountability,
+    _reconcile_fixture_density,
+    _source_feature,
     mutable_source_layers,
     source_layers,
 )
@@ -155,6 +161,111 @@ def test_playback_contracts_are_immutable() -> None:
         stories[0].title = "changed"
     with pytest.raises(FrozenInstanceError):
         exact_taxa[0].label = "changed"
+
+
+@pytest.mark.parametrize("prepend", [True, False])
+def test_duplicate_source_level_refused_before_selecting_build(prepend: bool) -> None:
+    layers = mutable_source_layers()
+    duplicate = dict(layers[0])
+    duplicate["build_id"] = "different-build"
+    layers = [duplicate, *layers] if prepend else [*layers, duplicate]
+    with pytest.raises(PlaybackContractError, match="node level is duplicated"):
+        build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+
+
+def test_unrelated_layer_does_not_conflict_with_source_levels() -> None:
+    layers = mutable_source_layers()
+    layers.insert(0, {"semantic_role": "unrelated", "node_level": "source_taxon"})
+    result = build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+    assert result.stories
+
+
+@pytest.mark.parametrize(
+    "field", ["source_taxon_id", "source_reported_name", "feature_key"]
+)
+def test_exact_taxon_feature_identity_must_match_selector(field: str) -> None:
+    layers = mutable_source_layers()
+    features = layers[2]["features"]
+    assert isinstance(features, list) and isinstance(features[0], dict)
+    features[0][field] = 2 if field == "source_taxon_id" else "contradiction"
+    with pytest.raises(PlaybackContractError, match="taxon identity differs"):
+        build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+
+
+def test_exact_taxa_can_share_literal_names_when_ids_differ() -> None:
+    layers = mutable_source_layers()
+    features = layers[2]["features"]
+    facets = layers[2]["facet_metadata"]
+    assert isinstance(features, list) and isinstance(facets, dict)
+    rows = facets["source_taxa"]
+    assert isinstance(rows, list)
+    for index in (0, 1):
+        assert isinstance(features[index], dict) and isinstance(rows[index], dict)
+        features[index]["source_reported_name"] = "Same literal name"
+        rows[index]["label"] = "Same literal name"
+    result = build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+    assert len({item.feature_key for item in result.exact_taxa[:2]}) == 2
+
+
+@pytest.mark.parametrize("level", [0, 1, 2])
+def test_density_refuses_a_missing_interior_feature_contribution(level: int) -> None:
+    layers = mutable_source_layers()
+    facets = layers[level]["facet_metadata"]
+    assert isinstance(facets, dict)
+    if level == 1:
+        rows = facets["source_ecological_codes"]
+        assert isinstance(rows, list) and isinstance(rows[0], dict)
+        facets = rows[0]
+    elif level == 2:
+        rows = facets["source_taxa"]
+        assert isinstance(rows, list) and isinstance(rows[0], dict)
+        facets = rows[0]
+    density = facets["time_density"]
+    assert isinstance(density, dict)
+    bins = density["bins"]
+    assert isinstance(bins, list) and isinstance(bins[4], dict)
+    bins[4]["node_count"] = 0
+    bins[4]["observation_denominator"] = 0
+    with pytest.raises(PlaybackContractError, match="density differs from features"):
+        build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+
+
+@pytest.mark.parametrize(
+    ("left_end", "right_start", "boundary_count"), [(100, 100, 2), (40, 160, 0)]
+)
+def test_density_preserves_closed_edges_and_temporal_gaps(
+    left_end: int, right_start: int, boundary_count: int
+) -> None:
+    features = [
+        _source_feature(
+            node_level="source_taxon",
+            node_id="left",
+            record_id="left",
+            observation_denominator=1,
+            younger_bp=0,
+            older_bp=left_end,
+        ),
+        _source_feature(
+            node_level="source_taxon",
+            node_id="right",
+            record_id="right",
+            observation_denominator=2,
+            younger_bp=right_start,
+            older_bp=200,
+        ),
+    ]
+    row = _accountability(2, 3, 0, 200, site_count=2)
+    _reconcile_fixture_density(row, features)
+    density = row["time_density"]
+    assert isinstance(density, dict)
+    bins = density["bins"]
+    assert (
+        isinstance(bins, list)
+        and isinstance(bins[5], dict)
+        and isinstance(bins[6], dict)
+    )
+    assert bins[5]["node_count"] == bins[6]["node_count"] == boundary_count
+    _compare_feature_aggregate(row, features)
 
 
 @pytest.mark.parametrize(

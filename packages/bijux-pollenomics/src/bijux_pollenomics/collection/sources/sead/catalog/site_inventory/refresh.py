@@ -9,7 +9,6 @@ from .chronology_records import (
     _geochronology_interval,
 )
 from .temporal import (
-    _interval_from_relative_age_label,
     _normalize_optional_interval,
     _normalized_period_label,
     _normalized_period_labels,
@@ -17,6 +16,7 @@ from .temporal import (
     _uncertainty_labels,
     merge_sead_intervals,
     relative_age_bounds_status,
+    relative_period_source_interval,
     require_source_limit_epoch,
     sead_dating_interval,
     sead_dating_uncertainty_reason,
@@ -111,44 +111,50 @@ def refresh_sead_repository_rows(
                 relative_row["normalized_period_label"] = (
                     "multiple_period_labels_unresolved"
                 )
-            trailing_marker = sead_relative_label_has_trailing_marker(label)
             status = relative_row.get("source_age_bounds_status")
             bounds = relative_row.get("source_age_bounds")
             has_source = (
                 "source_age_bounds_status" in relative_row
                 or "source_age_bounds" in relative_row
             )
-            if has_source and (
-                not isinstance(bounds, dict)
-                or relative_age_bounds_status(bounds) != status
-            ):
-                raise ValueError("SEAD relative age bounds status differs from source")
-            unresolved_basis = status in {
-                "radiocarbon_only",
-                "mixed_incomplete_calendar",
-                "invalid",
-                "negative_calendar_precision_loss",
-            }
-            if trailing_marker or unresolved_basis:
-                interval = None
-                relative_row["interval_source"] = "unresolved"
-            elif has_source:
-                assert isinstance(bounds, dict)
-                interval = _normalize_optional_interval(
-                    parse_optional_int(bounds.get("cal_age_younger")),
-                    parse_optional_int(bounds.get("cal_age_older")),
+            if has_source:
+                if not isinstance(bounds, dict):
+                    raise ValueError(
+                        "SEAD relative age bounds status differs from source"
+                    )
+                current_status = relative_age_bounds_status(bounds)
+                if status != current_status and not (
+                    status == "calendar" and current_status == "calendar_partial"
+                ):
+                    raise ValueError(
+                        "SEAD relative age bounds status differs from source"
+                    )
+                relative_row["source_age_bounds_status"] = current_status
+                interval, interval_source = relative_period_source_interval(
+                    bounds, current_status, label
                 )
-                if interval is not None:
-                    relative_row["interval_source"] = "relative_age_bounds"
             else:
-                interval = _normalize_optional_interval(
-                    parse_optional_int(relative_row.get("time_start_bp")),
-                    parse_optional_int(relative_row.get("time_end_bp")),
-                )
-            if interval is None and not trailing_marker and not unresolved_basis:
-                interval = _interval_from_relative_age_label(label)
-                if interval is not None:
-                    relative_row["interval_source"] = "encoded_relative_age_label"
+                # Cached endpoints without native bounds are retained only as
+                # legacy projections; they do not authenticate source support.
+                start = parse_optional_int(relative_row.get("time_start_bp"))
+                end = parse_optional_int(relative_row.get("time_end_bp"))
+                if (
+                    not sead_relative_label_has_trailing_marker(label)
+                    and start is not None
+                    and end is not None
+                ):
+                    interval = _normalize_optional_interval(start, end)
+                    interval_source = (
+                        clean_optional_text(relative_row.get("interval_source"))
+                        or "legacy_unverified"
+                    )
+                elif start is None and end is None:
+                    interval, interval_source = relative_period_source_interval(
+                        {}, "missing", label
+                    )
+                else:
+                    interval, interval_source = None, "unresolved"
+            relative_row["interval_source"] = interval_source
             relative_row["time_start_bp"] = (
                 interval[0] if interval is not None else None
             )

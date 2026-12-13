@@ -325,6 +325,14 @@ conflicts and per-sample refusals. Necessary numeric count eligibility does not
 authorize taxon grouping, PPE, chronology or basin geometry. Source audits remain
 separate products until those scientific requirements have actual evidence.
 
+Native Neotoma point-age membership compares each JSON age's exact decimal
+value against the canonical JSON decimal spelling of the request bin boundaries, including the
+younger boundary and excluding the older boundary. This prevents a decimal
+just outside a bin from entering it through binary floating-point rounding. A
+native point just inside the older edge can still be refused when its represented
+request value rounds to that excluded edge. The check binds the retained source bytes; it does not qualify acquisition,
+chronology uncertainty or physical accuracy.
+
 The SEAD source-admission audit is available through
 `analysis.lra.materialization.sead.audit_sead_lra_source`. It consumes caller-pinned
 full-evidence acquisition identities, the existing normalized bundle and its
@@ -1070,6 +1078,11 @@ The fixed-support source-case profile refuses inherited joint PPE draws and
 regional or local pollen draws and their contracts in both the base snapshot and
 individual cases. This preserves each declared parameter comparison and the
 retained pooled counts; it does not qualify their scientific provenance.
+
+The source-case reader requires distinct regional and local pooled record
+identities and regional fractions within [0, 1] in both views. Local raw
+cover may remain signed; the reader does not treat source rounding as an exact
+regional sum. This validation applies to both retained product schemas.
 
 Readers retain support for v1 products using
 the original v1 arithmetic. V2 refuses child values whose nonzero source support

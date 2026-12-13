@@ -2,7 +2,10 @@
 
 from copy import deepcopy
 import csv
+import hashlib
 from io import StringIO
+import json
+from pathlib import Path
 
 import pytest
 
@@ -69,11 +72,15 @@ def clipped_manifest(tmp_path_factory):
 
 
 def _read_changed(tmp_path, value):
-    value["summaries"] = results.design_summaries(value["cases"], weighted=True)
+    value["summaries"] = results.design_summaries(
+        value["cases"],
+        weighted=value["design_kind"] == "caller_weighted_finite_design",
+        legacy=value["schema_version"] == "lra-source-case-product.v1",
+    )
     value["scientific_content_sha256"] = reading.scientific_identity(value)
     raw = contracts.canonical(value)
     target = tmp_path / "altered-derived-contract"
-    target.mkdir()
+    target.mkdir(parents=True)
     (target / "manifest.json").write_bytes(raw)
     return reading.read_source_lra_cases(
         target, expected_manifest_sha256=contracts.digest(raw)
@@ -178,3 +185,110 @@ assert not any(name == "bijux_pollenomics_lra" or name.startswith("bijux_polleno
         capture_output=True,
         text=True,
     )
+
+
+@pytest.mark.parametrize(
+    "schema", ["lra-source-case-product.v1", "lra-source-case-product.v2"]
+)
+def test_public_reader_checks_regional_bounds_and_pooled_identity(
+    tmp_path, clipped_manifest, schema
+):
+    baseline = deepcopy(clipped_manifest)
+    baseline["schema_version"] = schema
+    assert (
+        _read_changed(tmp_path / "valid", deepcopy(baseline)).manifest()[
+            "schema_version"
+        ]
+        == schema
+    )
+    for damage in (
+        "regional_below_zero",
+        "regional_above_one",
+        "regional_negative_only",
+        "regional_above_only",
+        "duplicate_unequal",
+        "duplicate_equal",
+    ):
+        value = deepcopy(baseline)
+        if damage.startswith("regional_"):
+            for row in value["cases"]:
+                if damage == "regional_below_zero":
+                    row["raw_values"][:2] = [-0.2, 1.2]
+                elif damage == "regional_above_one":
+                    row["raw_values"][:2] = [1.2, -0.2]
+                elif damage == "regional_negative_only":
+                    row["raw_values"][:2] = [-0.2, 0.6]
+                else:
+                    row["raw_values"][:2] = [1.2, 0.6]
+                row["adjusted_values"][:2] = row["raw_values"][:2]
+        else:
+            first, second = value["source_coverage"]
+            second["record_id"] = first["record_id"]
+            if damage == "duplicate_equal":
+                second["modelled_panel_count"] = first["modelled_panel_count"]
+                second["native_full_pollen_N"] = None
+                second["excluded_native_pollen_N"] = None
+        with pytest.raises(LRARefusal):
+            _read_changed(tmp_path / damage, value)
+    valid = deepcopy(baseline)
+    for row in valid["cases"]:
+        row["raw_values"][:2] = [0.0, 1.0]
+        row["adjusted_values"][:2] = [0.0, 1.0]
+    assert (
+        _read_changed(tmp_path / "zero", valid).manifest()["schema_version"] == schema
+    )
+
+
+def test_public_source_case_regional_coverage_regression(tmp_path, clipped_manifest):
+    for schema in ("lra-source-case-product.v1", "lra-source-case-product.v2"):
+        test_public_reader_checks_regional_bounds_and_pooled_identity(
+            tmp_path / schema, clipped_manifest, schema
+        )
+
+
+def test_retained_v1_rehashed_regional_and_coverage_refusals(tmp_path):
+    """Exercise the original v1 public product without modifying its bytes."""
+    source = (
+        Path(__file__).resolve().parents[7]
+        / "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity"
+        / "result/source-cases/manifest.json"
+    )
+    original = source.read_bytes()
+    expected = "4fe9582b664aa6d4e26cd5f0868e788e4f095a96e851bc6126e2ddd65258321e"
+    assert hashlib.sha256(original).hexdigest() == expected
+    try:
+        baseline = json.loads(original)
+        assert baseline["schema_version"] == "lra-source-case-product.v1"
+        assert (
+            reading.read_source_lra_cases(
+                source.parent, expected_manifest_sha256=expected
+            ).manifest()["schema_version"]
+            == baseline["schema_version"]
+        )
+
+        invalid_fractions = deepcopy(baseline)
+        for row in invalid_fractions["cases"]:
+            regional = [
+                index
+                for index, coordinate in enumerate(row["coordinates"])
+                if coordinate["role"] == "regional"
+            ]
+            assert len(regional) == 2
+            for index, value in zip(regional, (-0.2, 1.2), strict=True):
+                row["raw_values"][index] = value
+                row["adjusted_values"][index] = value
+        with pytest.raises(LRARefusal, match="Regional fractions must lie within"):
+            _read_changed(tmp_path / "invalid-fractions", invalid_fractions)
+
+        for equal_totals in (False, True):
+            duplicate = deepcopy(baseline)
+            first, second = duplicate["source_coverage"]
+            second["record_id"] = first["record_id"]
+            if equal_totals:
+                second["modelled_panel_count"] = first["modelled_panel_count"]
+                second["native_full_pollen_N"] = None
+                second["excluded_native_pollen_N"] = None
+            with pytest.raises(LRARefusal, match="record identities must be distinct"):
+                _read_changed(tmp_path / f"duplicate-{equal_totals}", duplicate)
+    finally:
+        assert source.read_bytes() == original

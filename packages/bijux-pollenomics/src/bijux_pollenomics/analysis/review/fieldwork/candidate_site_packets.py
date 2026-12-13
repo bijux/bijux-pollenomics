@@ -33,6 +33,8 @@ def write_candidate_sites_csv(path: Path, scores: list[CandidateSiteScore]) -> N
             fieldnames=[
                 "locality",
                 "locality_token",
+                "locality_namespace",
+                "locality_group_key",
                 "profile_name",
                 "ranking_status",
                 "total_score",
@@ -60,6 +62,8 @@ def write_candidate_sites_csv(path: Path, scores: list[CandidateSiteScore]) -> N
                 {
                     "locality": score.locality,
                     "locality_token": score.locality_token,
+                    "locality_namespace": score.locality_namespace,
+                    "locality_group_key": json.dumps(score.locality_group_key),
                     "profile_name": score.profile_name,
                     "ranking_status": score.ranking_status,
                     "total_score": score.total_score,
@@ -145,6 +149,8 @@ def build_candidate_sites_json_payload(
             {
                 "locality": score.locality,
                 "locality_token": score.locality_token,
+                "locality_namespace": score.locality_namespace,
+                "locality_group_key": list(score.locality_group_key),
                 "ranking_status": score.ranking_status,
                 "total_score": score.total_score,
                 "score_families": {

@@ -6706,6 +6706,14 @@ __URL_STATE_CONTROLLER__
           const declaredStart = finiteTimeValue(semantics.time_start_bp), declaredEnd = finiteTimeValue(semantics.time_end_bp);
           if (declaredStart === null || declaredEnd === null || declaredStart > declaredEnd) return {status:'refused',window:null};
         }
+        const supportStart = semantics?.time_start_bp, supportEnd = semantics?.time_end_bp;
+        const hasSupport = supportStart != null || supportEnd != null;
+        if (hasSupport) {
+          const lower = finiteTimeValue(supportStart), upper = finiteTimeValue(supportEnd);
+          if (lower === null || upper === null || lower > upper) return {status:'refused',window:null};
+          if ((feature.time_start_bp != null || feature.time_end_bp != null)
+              && (finiteTimeValue(feature.time_start_bp) !== lower || finiteTimeValue(feature.time_end_bp) !== upper)) return {status:'refused',window:null};
+        }
         const startDeclared = Object.prototype.hasOwnProperty.call(feature, 'time_start_bp');
         const endDeclared = Object.prototype.hasOwnProperty.call(feature, 'time_end_bp');
         if (startDeclared || endDeclared) {
@@ -6732,6 +6740,7 @@ __URL_STATE_CONTROLLER__
           if (rawValue === null || rawValue === undefined) continue;
           const value = finiteTimeValue(rawValue);
           if (value === null) return { status: 'refused', window: null };
+          if (hasSupport && (value < finiteTimeValue(supportStart) || value > finiteTimeValue(supportEnd))) return {status:'refused',window:null};
           if (sequenceCoverage) {
             const declaredStart = semantics.time_start_bp, declaredEnd = semantics.time_end_bp;
             if (declaredStart != null || declaredEnd != null) {
