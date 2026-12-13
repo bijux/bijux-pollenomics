@@ -955,11 +955,14 @@ def validate_atlas_media_publication(
         manifest_path.read_bytes(), label="publication manifest"
     )
     schema = manifest.get("schema_version")
-    if schema not in {PUBLICATION_SCHEMA_VERSION, LEGACY_PUBLICATION_SCHEMA_VERSION_V5}:
-        raise AtlasMediaError("publication schema_version is unsupported")
+    if not isinstance(schema, str) or schema not in {
+        PUBLICATION_SCHEMA_VERSION,
+        LEGACY_PUBLICATION_SCHEMA_VERSION_V5,
+    }:
+        raise AtlasMediaError("publication content identity differs")
     return _validate_atlas_media_publication_inventory(
         root,
-        expected_schema_version=cast(str, schema),
+        expected_schema_version=schema,
         expected_stories=_EXPECTED_STORIES,
         mp4_probe=probe,
     )

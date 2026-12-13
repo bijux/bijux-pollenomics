@@ -818,6 +818,15 @@ def test_publication_replaces_legacy_v5_without_zero_mass_inventory(
     assert result["schema_version"] == "atlas-media-publication.v6"
 
 
+def test_publication_rejects_nonstring_schema(tmp_path: Path) -> None:
+    source = _gallery(tmp_path / "current")
+    destination = tmp_path / "published"
+    _publish(source, destination)
+    _rewrite_publication(destination, lambda value: value.update(schema_version=[]))
+    with pytest.raises(AtlasMediaError, match="content identity differs"):
+        publication.validate_atlas_media_publication(destination, mp4_probe=_probe)
+
+
 def _file_bytes(root: Path) -> dict[str, bytes]:
     return {
         path.relative_to(root).as_posix(): path.read_bytes()
