@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -274,7 +275,7 @@ def test_compiled_affine_endpoint_witnesses_use_exact_source_depths(
         "intercept": 0,
     }
 
-    def check(payload: dict) -> bool:
+    def check(payload: dict[str, Any]) -> bool:
         output = subprocess.run(
             [str(checker)],
             input=json.dumps(payload).encode(),
