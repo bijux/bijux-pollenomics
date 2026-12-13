@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1473](https://github.com/bijux/bijux-pollenomics/pull/1473) — complete animal chronology expressions
+
+- Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
+
 ### [#1463](https://github.com/bijux/bijux-pollenomics/pull/1463) — Swedish training leverage
 
 - Inspect two-donor ridge leverage in the corrected Swedish model as part of [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388); historical scores and numerical bounds remain open.
