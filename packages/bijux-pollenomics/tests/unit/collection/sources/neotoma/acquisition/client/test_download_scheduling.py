@@ -33,7 +33,8 @@ def test_serial_failure_does_not_submit_later_work(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(collection, "NEOTOMA_DOWNLOAD_WORKERS", 1)
-    for failure_id in (1, 4):
+
+    def run_failure(failure_id: int) -> None:
         started: list[int] = []
 
         def fetch(dataset_id: int) -> list[dict[str, object]]:
@@ -46,6 +47,9 @@ def test_serial_failure_does_not_submit_later_work(
         with pytest.raises(ValueError, match=f"failed dataset {failure_id}"):
             collection.fetch_neotoma_dataset_download_rows(range(1, 21))
         assert started == list(range(1, failure_id + 1))
+
+    for failure_id in (1, 4):
+        run_failure(failure_id)
 
 
 def test_inflight_requests_finish_without_starting_later_work(
