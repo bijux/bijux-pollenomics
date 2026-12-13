@@ -6,6 +6,9 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Stabilize the scientific single-site peatland survival difference for [#1378](https://github.com/bijux/bijux-pollenomics/issues/1378), retaining historical arithmetic.
 
+### [#1465](https://github.com/bijux/bijux-pollenomics/pull/1465) — human locality sample ownership
+
+- Require distinct owned human sample identities to match locality totals for [#1238](https://github.com/bijux/bijux-pollenomics/issues/1238).
 
 ### [#1463](https://github.com/bijux/bijux-pollenomics/pull/1463) — Swedish training leverage
 
