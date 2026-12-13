@@ -21,7 +21,7 @@ from ...projects.evidence.chronology import AdnaProjectSampleChronologyRow
 from ...projects.registry.samples import AdnaCuratedSampleRow
 
 _DATED_NUMERIC_EXPRESSION_RE = re.compile(
-    r"(?<!\d)(?P<expression>[+\-−]?\s*\d(?:[^\w()\[\]{}]|[\d_eE])*)"
+    r"(?<!\d)(?P<expression>[+\-−]?\s*\d(?:[^\w]|[\d_eE])*)"
     r"\s*(?P<unit>BP|(?:cal\s*)?(?:BCE|CE))\b",
     re.IGNORECASE,
 )

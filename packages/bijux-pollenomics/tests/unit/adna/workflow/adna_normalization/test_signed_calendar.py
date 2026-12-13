@@ -68,6 +68,7 @@ def test_primary_cat_calendar_endpoints_survive_without_probability_inference() 
         ("-50-10 BP", (-50, 10), ""),
         ("5500 BP", (5500, 5500), ""),
         ("+123 BP", (123, 123), ""),
+        ("(123 BP)", (123, 123), ""),
     ],
 )
 def test_source_bp_parsing_does_not_discard_a_negative_sign(
@@ -173,6 +174,12 @@ def test_unparsed_uncertainty_is_not_misread_as_a_point(source_text: str) -> Non
         "sample1.5 BP",
         "+1-+2 BP",
         "1-+2 BP",
+        "(1)-2 BP",
+        "(1)-2 BCE",
+        "100(200 BP",
+        "100[200 BP",
+        "100{200 BP",
+        "100 (200 BP)",
     ],
 )
 def test_unsupported_numeric_forms_never_become_partial_dates(source_text: str) -> None:
