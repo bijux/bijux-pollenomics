@@ -204,6 +204,14 @@ def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
         "between 100 and 200 BP",
         "between 100 and 200 BCE",
         "100 or 200 BCE",
+        "100 to about 200 BP",
+        "100 to ca. 200 BP",
+        "from 100 until 200 BP",
+        "between 100 years and 200 BP",
+        "100 - ca. 200 BP",
+        "at least approximately 100 BP",
+        "over 100 BP",
+        "under 100 BP",
         "more than 100 BP",
         "less than 100 BP",
         "at least 100 BP",
@@ -219,5 +227,10 @@ def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
         )
         assert (source.time_start_bp, source.time_end_bp) == (None, None)
         assert source.chronology_evidence_class == "unresolved"
+    for text in ("about 100 BP", "ca. -100 BP", "source: approximately 100 BP"):
+        parsed = normalize_chronology_text(text)
+        assert (parsed.time_start_bp, parsed.time_end_bp) == (
+            (-100, -100) if "-100" in text else (100, 100)
+        )
     interval = normalize_chronology_text("1000-500 BCE")
     assert (interval.time_start_bp, interval.time_end_bp) == (2449, 2949)

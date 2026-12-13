@@ -25,10 +25,12 @@ _DATED_NUMERIC_EXPRESSION_RE = re.compile(
     r"\s*(?P<unit>BP|(?:cal\s*)?(?:BCE|CE))\b",
     re.IGNORECASE,
 )
-_TEXTUAL_DATE_RANGE_RE = re.compile(
-    r"(?<![\w.])[+-]?\d+\s+(?:to|through|and|or)\s+[+-]?\d+\s*(?:BP|(?:cal\s*)?(?:BCE|CE))\b",
+_DATE_PREFIX_RE = re.compile(
+    r"\s*(?:(?:source|date|dated|age|chronology)\s*:\s*)?"
+    r"(?:(?:ca\.?|circa|about|approx\.?|approximately)\s*)?[([]?\s*",
     re.IGNORECASE,
 )
+_DATE_SUFFIX_RE = re.compile(r"\s*[)\]]?\s*")
 _BP_EXPRESSION_RE = re.compile(
     r"(?:-?\d{1,9}\s*-\s*-?\d{1,9}|[+-]?\d{1,9}(?:\s*(?:±|\+/-)\s*\d{1,9})?)"
 )
@@ -97,10 +99,25 @@ def normalize_chronology_text(
             dating_basis=basis,
             refusal_reason_code="source_age_epoch_or_scale_unresolved",
         )
+    if _CENSORED_CHRONOLOGY_RE.search(text):
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code="source_chronology_censored_unparsed",
+        )
     # Validate each complete numeric expression before searching for a date;
     # otherwise a suffix of an unsupported form can look like a valid point.
     numeric_claims = tuple(_DATED_NUMERIC_EXPRESSION_RE.finditer(text))
-    if len(numeric_claims) > 1 or _TEXTUAL_DATE_RANGE_RE.search(text):
+    if len(numeric_claims) > 1 or (
+        numeric_claims
+        and (
+            not _DATE_PREFIX_RE.fullmatch(text[: numeric_claims[0].start()])
+            or not _DATE_SUFFIX_RE.fullmatch(text[numeric_claims[0].end() :])
+        )
+    ):
         return AdnaChronology(
             original_text=text,
             time_start_bp=None,
@@ -131,15 +148,6 @@ def normalize_chronology_text(
             time_mean_bp=None,
             dating_basis=basis,
             refusal_reason_code=reason,
-        )
-    if _CENSORED_CHRONOLOGY_RE.search(text):
-        return AdnaChronology(
-            original_text=text,
-            time_start_bp=None,
-            time_end_bp=None,
-            time_mean_bp=None,
-            dating_basis=basis,
-            refusal_reason_code="source_chronology_censored_unparsed",
         )
     if bp_window := parse_bp_window_label(text):
         return AdnaChronology(
