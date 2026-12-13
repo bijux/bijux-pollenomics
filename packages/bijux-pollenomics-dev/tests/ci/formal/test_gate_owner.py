@@ -667,6 +667,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         checker.write_text("checker")
         checker.chmod(0o755)
     seen: list[dict[str, str]] = []
+    commands: list[list[str]] = []
 
     def fake_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         env = kwargs["env"]
@@ -674,6 +675,7 @@ def test_consumer_stage_uses_its_own_python_and_cache(
         seen.append(env)
         command = args[0]
         assert isinstance(command, list)
+        commands.append(command)
         for item in command:
             if isinstance(item, str) and item.startswith("--junitxml="):
                 report = Path(item.split("=", 1)[1])
@@ -689,6 +691,9 @@ def test_consumer_stage_uses_its_own_python_and_cache(
     monkeypatch.setattr(subprocess, "run", fake_run)
     gate.run_consumers(tmp_path)
     assert len(seen) == 3
+    pytest_command = commands[-1]
+    assert "--durations=20" in pytest_command
+    assert all(item in pytest_command for item in gate.CONSUMER_ARGS)
     assert all(
         env["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "python") for env in seen
     )
@@ -1867,3 +1872,165 @@ def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> Non
     )
     report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_audits_run_in_bounded_parallel_and_validate_all_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    audits = (
+        gate.Audit("Tests/First.lean", "Example.first", "first.txt"),
+        gate.Audit("Tests/Second.lean", "Example.second", "second.txt"),
+        gate.Audit("Tests/Third.lean", "Example.third", "third.txt"),
+        gate.Audit("Tests/Fourth.lean", "Example.fourth", "fourth.txt"),
+    )
+    monkeypatch.setattr(gate, "AUDITS", audits)
+    monkeypatch.setattr(gate, "validate_audits", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    barrier = threading.Barrier(2, timeout=5)
+    calls: list[str] = []
+    lock = threading.Lock()
+    active = 0
+    peak = 0
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        nonlocal active, peak
+        path = command[-1]
+        with lock:
+            calls.append(path)
+            active += 1
+            peak = max(peak, active)
+        barrier.wait()
+        with lock:
+            active -= 1
+        theorem = next(item.theorem for item in audits if item.path == path)
+        return subprocess.CompletedProcess(
+            command, 0, f"'{theorem}' does not depend on any axioms\n", ""
+        )
+
+    for name in (
+        "Pollenomics/Data/Pairing.lean",
+        "Tests/Data/PairingAudit.lean",
+        ".lake/build/bin/pairing-checker",
+        ".formal-gate-build.json",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture")
+    monkeypatch.setattr(subprocess, "run", run)
+    gate.run_audits(tmp_path, tmp_path)
+    assert set(calls) == {item.path for item in audits}
+    assert peak == 2
+    assert '"status": "passed"' in (tmp_path / ".formal-gate-audits.json").read_text()
+    logs = next(tmp_path.glob("axiom-audits-*"))
+    assert {path.name for path in logs.iterdir()} == {item.log for item in audits}
+    for item in audits:
+        assert item.theorem in (logs / item.log).read_text()
+
+
+def test_failed_parallel_audit_cannot_leave_a_passed_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    audits = (
+        gate.Audit("Tests/First.lean", "Example.first", "first.txt"),
+        gate.Audit("Tests/Second.lean", "Example.second", "second.txt"),
+    )
+    monkeypatch.setattr(gate, "AUDITS", audits)
+    monkeypatch.setattr(gate, "validate_audits", lambda *args: None)
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *args: None)
+    receipt = tmp_path / ".formal-gate-audits.json"
+    receipt.write_text('{"status":"passed"}')
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        if command[-1] == audits[0].path:
+            raise subprocess.CalledProcessError(1, command)
+        return subprocess.CompletedProcess(command, 0, "unused", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError):
+        gate.run_audits(tmp_path, tmp_path)
+    assert '"running"' in receipt.read_text()
+
+
+def test_parallel_lean_batch_associates_results_with_source_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    second_finished = threading.Event()
+    consumed: list[tuple[str, str]] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        source = command[-1]
+        if source == "first.lean":
+            assert second_finished.wait(timeout=5)
+        else:
+            second_finished.set()
+        return subprocess.CompletedProcess(command, 0, source, "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    gate._run_lean_batch(
+        tmp_path,
+        ("first.lean", "second.lean"),
+        (),
+        lambda source, result: consumed.append((source, result.stdout)),
+    )
+    assert consumed == [("first.lean", "first.lean"), ("second.lean", "second.lean")]
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_later_lean_failure_stops_new_work_and_waits_for_running_process(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, interrupted: bool
+) -> None:
+    import threading
+
+    first_started = threading.Event()
+    release_first = threading.Event()
+    second_failed = threading.Event()
+    finished = threading.Event()
+    calls: list[str] = []
+    errors: list[BaseException] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        source = command[-1]
+        calls.append(source)
+        if source == "first.lean":
+            first_started.set()
+            assert release_first.wait(timeout=5)
+            return subprocess.CompletedProcess(command, 0, "", "")
+        if source == "second.lean":
+            assert first_started.wait(timeout=5)
+            second_failed.set()
+            if interrupted:
+                raise KeyboardInterrupt()
+            raise subprocess.CalledProcessError(1, command)
+        pytest.fail("a later window must not start after a failure")
+
+    def execute() -> None:
+        try:
+            gate._run_lean_batch(
+                tmp_path,
+                ("first.lean", "second.lean", "third.lean"),
+                (),
+                lambda _source, _result: None,
+            )
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            finished.set()
+
+    monkeypatch.setattr(subprocess, "run", run)
+    thread = threading.Thread(target=execute)
+    thread.start()
+    try:
+        assert second_failed.wait(timeout=5)
+        assert not finished.is_set()
+        assert set(calls) == {"first.lean", "second.lean"}
+    finally:
+        release_first.set()
+        thread.join(timeout=5)
+    assert finished.is_set()
+    expected = KeyboardInterrupt if interrupted else subprocess.CalledProcessError
+    assert len(errors) == 1 and isinstance(errors[0], expected)
+    assert set(calls) == {"first.lean", "second.lean"}
