@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1474](https://github.com/bijux/bijux-pollenomics/pull/1474) — animal normalization source counts
+
+- Reconcile normalization and audit test populations with tracked inputs as partial work for [#1412](https://github.com/bijux/bijux-pollenomics/issues/1412); retained public audit products remain open.
+
 ### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
 
 - Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).
