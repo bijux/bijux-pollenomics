@@ -637,6 +637,8 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_access/test_access.py::test_review_calendar_day_must_not_follow_utc_access_start",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
@@ -1381,6 +1383,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra_validation.evaluation.observation_access.test_access",
         "test_review_calendar_day_must_not_follow_utc_access_start",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_narrow_peatland_uses_resolved_survival_difference",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_ordinary_peatland_and_unresolved_scale",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",
