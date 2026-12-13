@@ -29,12 +29,20 @@ def _deduplicate_events(
             by_id[event.event_id] = event
         elif existing == event:
             duplicate_count += 1
+            # Equal numeric values can have distinct JSON spellings; retain the
+            # same actual input representative regardless of input order.
+            if _event_encoding(event) < _event_encoding(existing):
+                by_id[event.event_id] = event
         else:
             raise EventValidationError(
                 "invalid_event_schema",
                 f"conflicting records share event_id {event.event_id}",
             )
     return tuple(by_id[key] for key in sorted(by_id)), duplicate_count
+
+
+def _event_encoding(event: PhenomenonEvent) -> str:
+    return json.dumps(event._identity_dict(), sort_keys=True, separators=(",", ":"))
 
 
 def _event_manifest_digest(events: Sequence[PhenomenonEvent]) -> str:
