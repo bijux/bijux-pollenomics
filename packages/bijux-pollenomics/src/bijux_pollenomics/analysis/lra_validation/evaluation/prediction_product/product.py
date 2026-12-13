@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 from typing import cast
 
 from ...contracts import canonical_json, manifest_sha256
+from ...experiments.outputs import read_experiment_product
 from ..block_local_rows import adapt_authenticated_spatial_block_local_vegetation_rows
 from ..block_products.rows import (
     adapt_authenticated_spatial_block_withheld_pollen_rows,
@@ -19,6 +21,7 @@ from ..grouped_products.rows import (
     adapt_authenticated_grouped_withheld_pollen_rows,
     adapt_authenticated_grouped_withheld_vegetation_rows,
 )
+from ..interval_profiles import authenticated_common_profile
 from ..release import (
     FinalEvaluationProtocol,
     FinalEvaluationReleaseAdmission,
@@ -27,6 +30,7 @@ from ..release import (
 )
 from .receipt import (
     _CELLS,
+    _LEDGER_BOUND_PROFILE,
     _PROTOCOLS,
     cell_index,
     cell_payload,
@@ -244,6 +248,15 @@ def build_six_cell_prediction_product(
         refuse("Prediction products require the fixed typed locator schema")
     indexed = protocol_index(protocols)
     ordered_protocols = tuple(indexed[key] for key in _PROTOCOLS)
+    ledger_bound = tuple(
+        authenticated_common_profile(
+            cell_index(protocol)[_CELLS[2]].interval_profile_id
+        )
+        is not None
+        for protocol in ordered_protocols
+    )
+    if any(ledger_bound) and not all(ledger_bound):
+        refuse("Both protocols require ledger-bound interval profiles")
     regenerated = admit_final_evaluation_release(ordered_protocols)
     if regenerated != release_admission:
         refuse("Release admission differs from regenerated protocol bytes")
@@ -273,20 +286,34 @@ def build_six_cell_prediction_product(
             for row in ordered:
                 receipt_rows.append(row_receipt(protocol_id, cell.cell_id, row))
                 frozen_rows.append(row)
-        protocol_payloads.append(
-            {
-                "protocol_id": protocol_id,
-                "scope_split_sha256": protocol.scope.split_sha256,
-                "split_manifest_sha256": protocol.split_manifest_sha256,
-                "policy_sha256": protocol.policy.policy_sha256,
-                "retained_products": (
-                    selected_locators._authenticated_identities_after_adapter_reads()
-                ),
-                "cells": cell_payloads,
-            }
-        )
+        protocol_payload: dict[str, object] = {
+            "protocol_id": protocol_id,
+            "scope_split_sha256": protocol.scope.split_sha256,
+            "split_manifest_sha256": protocol.split_manifest_sha256,
+            "policy_sha256": protocol.policy.policy_sha256,
+            "retained_products": (
+                selected_locators._authenticated_identities_after_adapter_reads()
+            ),
+            "cells": cell_payloads,
+        }
+        if all(ledger_bound):
+            locator = selected_locators.conditional_uncertainty
+            read_experiment_product(
+                locator.path, expected_manifest_sha256=locator.expected_manifest_sha256
+            )
+            try:
+                content = (locator.path / "manifest.json").read_bytes()
+                manifest_text = content.decode("utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                refuse(f"Cannot retain uncertainty manifest witness: {exc}")
+            if hashlib.sha256(content).hexdigest() != locator.expected_manifest_sha256:
+                refuse("Uncertainty manifest changed during witness capture")
+            protocol_payload["conditional_uncertainty_manifest_json"] = manifest_text
+        protocol_payloads.append(protocol_payload)
     payload = {
-        "schema_version": PREDICTION_PRODUCT_PROFILE,
+        "schema_version": _LEDGER_BOUND_PROFILE
+        if all(ledger_bound)
+        else PREDICTION_PRODUCT_PROFILE,
         "engineering_prediction_product": "authenticated",
         "empirical_evaluation_performed": False,
         "scientific_acceptance": "not_evaluated",

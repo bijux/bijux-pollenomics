@@ -36,9 +36,7 @@ from ..contracts import (
     refuse,
 )
 
-AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE = (
-    "pollenomics-authenticated-spatial-block-conditional-observation.v1"
-)
+from ..interval_profiles import AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE
 
 _BLOCK_UNCERTAINTY_PAYLOAD_FIELDS = {
     "schema_version",

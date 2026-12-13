@@ -35,9 +35,7 @@ from ..contracts import (
     refuse,
 )
 
-AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE = (
-    "pollenomics-authenticated-conditional-predictive-observation.v1"
-)
+from ..interval_profiles import AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE
 
 
 def _authenticated_draws(

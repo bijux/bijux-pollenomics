@@ -641,6 +641,16 @@ a separate governed producer, and caller-built row tuples remain outside this
 release-product boundary. The receipt explicitly records that empirical
 evaluation and scientific acceptance were not performed.
 
+For authenticated conditional pollen intervals, a policy names the protocol's
+interval profile and uncertainty manifest, while each row also retains its own
+engine-result digest. Ledger-bound v2 receipts retain the exact uncertainty
+manifest bytes for each protocol. Reopening verifies their caller-pinned hashes
+and checks each row's key, result and bounds against its retained ledger entry.
+Both protocols must use ledger-bound profiles for a v2 product; historical v1
+products with exact interval profile identities remain supported. The embedded
+manifests increase receipt size and bind declarations to bytes; they do not
+authenticate the scientific truth of those declarations.
+
 `build_observation_access_plan` derives the next, still value-free boundary from
 that complete prediction product. It removes the model dimension so each
 protocol/cell/fold/record outcome will later be shared identically by the model
