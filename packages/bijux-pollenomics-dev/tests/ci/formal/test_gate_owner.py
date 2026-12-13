@@ -957,3 +957,14 @@ def test_workflow_routes_sead_from_support_inputs() -> None:
         "docs/report/source-relations/sead/chronology-claim-review/claims.csv",
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+
+
+def test_workflow_routes_optional_neotoma_age_inputs() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/site_spans.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/text.py",
+        "data/neotoma/raw/neotoma_pollen_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
