@@ -3,6 +3,17 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/source_chronology/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_playback/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/temporal_admission.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/map_playback/test_source_chronology.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/map_playback/support.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_validation.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/source_chronology/test_charcoal.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/source_chronology/support.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/chronology/test_generic_temporal_identity.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/support.py'
       - 'formal/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/accessions.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/api.py'
@@ -62,6 +73,9 @@ on:
       - 'packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_project_locality_chronology.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/domain/test_adna_temporal_query.py'
       - 'makes/root.mk'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/**'
+      - 'packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py'
+      - 'packages/bijux-pollenomics/tests/unit/analysis/lra/support.py'
       - 'configs/pytest.ini'
       - 'pyproject.toml'
       - 'packages/*/pyproject.toml'
@@ -71,6 +85,9 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/site_spans.py'
       - 'data/neotoma/raw/neotoma_pollen_sites.json'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py'
+      - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/deepest_pollen.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py'
@@ -99,6 +116,19 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py'
       - 'docs/report/propagation/source-first-observed/report.json'
       - 'data/neotoma/relational/manifest.json'
+      - 'data/neotoma/relational/**'
+      - 'data/neotoma/source-selection-reference/**'
+      - 'data/atlas/source-view-capture/capture.json'
+      - 'data/atlas/source-view-capture/products/atlas/source-export/downloads/**'
+      - 'data/atlas/sample-chronology-source-view-capture/capture.json'
+      - 'data/atlas/sample-chronology-source-view-capture/observations/source-export/**'
+      - 'docs/report/atlas/source-export/downloads/neotoma-site-12.pollen-series.json'
+      - 'docs/report/atlas/source-export/downloads/neotoma-site-3009.pollen-series.json'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/event_estimation.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/neotoma_first_observed.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/propagation/neotoma_exports.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_chronology_order.py'
       - 'data/neotoma/relational/surfaces/samples/part-00001.json'
       - 'data/neotoma/relational/surfaces/age_claims/part-00001.json'
       - 'data/neotoma/relational/surfaces/observations/**'
@@ -255,6 +285,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false

@@ -6,6 +6,7 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import cast
 
@@ -293,6 +294,15 @@ def _compact_observation(observation: JsonObject | None) -> JsonObject | None:
     return {field: observation[field] for field in fields}
 
 
+def _valid_native_count(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value) and value > 0 and value == int(value)
+    except (OverflowError, ValueError):
+        return False
+
+
 def _screen_inventory(
     site: str,
     variable: JsonObject,
@@ -303,25 +313,33 @@ def _screen_inventory(
     source_snapshot_id: str,
 ) -> JsonObject:
     variable_id = cast(str, variable["variable_id"])
-    observed = {
-        cast(str, row["sample_id"]): row
-        for row in observations
-        if row["variable_id"] == variable_id
-    }
+    observed: dict[str, list[JsonObject]] = defaultdict(list)
+    for row in observations:
+        if row["variable_id"] == variable_id:
+            observed[cast(str, row["sample_id"])].append(row)
     ordered = sorted(samples, key=lambda row: -cast(float, row["source_depth"]))
+    sample_id_counts = Counter(cast(str, row["sample_id"]) for row in ordered)
+    sample_ids = set(sample_id_counts)
+    missing_ids = sample_ids - observed.keys()
+    unmatched_ids = observed.keys() - sample_ids
     sample_rows: list[JsonObject] = []
     selected_ages: list[JsonObject] = []
     governed: list[GovernedSample] = []
     blockers: set[str] = set()
-    if len(observed) != sum(row["variable_id"] == variable_id for row in observations):
+    if any(count != 1 for count in sample_id_counts.values()):
+        blockers.add("duplicate_source_sample_identity")
+    if unmatched_ids:
+        blockers.add("feature_sample_unmatched")
+    if any(len(rows) != 1 for rows in observed.values()):
         blockers.add("duplicate_feature_sample_observation")
     for position, sample in enumerate(ordered):
         sample_id = cast(str, sample["sample_id"])
-        observation = observed.get(sample_id)
+        matches = observed.get(sample_id, [])
+        observation = matches[0] if len(matches) == 1 else None
         age = _age_profile(chronologies.get(sample_id, []), profile)
         selected_ages.append(age)
         selected = cast(JsonObject, age.get("claim", {}))
-        if observation is None:
+        if not matches:
             blockers.add("feature_sample_unreported")
         if age["status"] != "selected":
             blockers.add(cast(str, age["reason_code"]))
@@ -339,18 +357,15 @@ def _screen_inventory(
             if observation["source_denominator"] is not None:
                 blockers.add("unexpected_native_denominator")
             value = observation["source_value"]
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or value <= 0
-            ):
+            if not _valid_native_count(value):
                 blockers.add("native_positive_value_invalid")
             if (
                 age["status"] == "selected"
-                and value is not None
-                and isinstance(value, (int, float))
-                and not isinstance(value, bool)
-                and value >= 0
+                and _valid_native_count(value)
+                and observation["source_unit"] == "NISP"
+                and observation["unit_family"] == "count"
+                and observation["source_denominator"] is None
+                and sample_id_counts[sample_id] == 1
                 and selected["comparability_status"]
                 in {"comparable", "context_only", "unresolved"}
             ):
@@ -367,7 +382,7 @@ def _screen_inventory(
                         sequence_position=position,
                         value=cast(float, value),
                         measure_kind="count",
-                        source_unit=cast(str, observation["source_unit"]),
+                        source_unit=observation["source_unit"],
                         measurement_semantics_id="neotoma-native-NISP-count",
                         chronology_claim_id=cast(str, selected["chronology_claim_id"]),
                         comparability_status=status,
@@ -387,6 +402,15 @@ def _screen_inventory(
             {
                 "sample_id": sample_id,
                 "observation": _compact_observation(observation),
+                **(
+                    {
+                        "ambiguous_observations": [
+                            _compact_observation(row) for row in matches
+                        ]
+                    }
+                    if len(matches) > 1
+                    else {}
+                ),
             }
         )
     for older_age, younger_age in zip(selected_ages, selected_ages[1:], strict=False):
@@ -421,9 +445,22 @@ def _screen_inventory(
         "threshold_profile_id": "reported_positive_v1",
         "chronology_profile": profile,
         "sample_universe_count": len(ordered),
-        "reported_observation_count": len(observed),
+        "reported_observation_count": len(sample_ids & observed.keys()),
         "governed_sample_inputs_count": len(governed),
-        "complete_sample_observation_coverage": len(observed) == len(ordered),
+        "complete_sample_observation_coverage": (
+            not missing_ids
+            and not unmatched_ids
+            and len(sample_ids) == len(ordered)
+            and "duplicate_feature_sample_observation" not in blockers
+        ),
+        **({"missing_sample_ids": sorted(missing_ids)} if missing_ids else {}),
+        **(
+            {
+                "unmatched_observation_sample_ids": sorted(unmatched_ids),
+            }
+            if unmatched_ids
+            else {}
+        ),
         "sample_inventory": sample_rows,
         "blocker_codes": sorted(blockers),
         "estimator_invoked": False,
@@ -433,6 +470,9 @@ def _screen_inventory(
             reason
             for reason in (
                 "feature_sample_unreported",
+                "feature_sample_unmatched",
+                "duplicate_source_sample_identity",
+                "duplicate_feature_sample_observation",
                 "selected_chronology_not_unique",
                 "selected_chronology_refused",
                 "selected_chronology_not_comparable",
