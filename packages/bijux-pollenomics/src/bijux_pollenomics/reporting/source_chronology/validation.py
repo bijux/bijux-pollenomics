@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Collection, Mapping
 from math import isfinite
 
@@ -10,7 +11,7 @@ from bijux_pollenomics.analysis.propagation.source_chronology import (
     SourceNodeDerivationResult,
 )
 
-from .facets import build_facet_metadata
+from .facets import COUNTRY_NAMES, build_facet_metadata
 from .features import build_atlas_feature, canonical_neotoma_site_record_id
 from .models import SourceChronologyAtlasProjection
 
@@ -78,6 +79,28 @@ def validate_source_chronology_atlas_projection(
     if observed_nodes != set(expected_nodes):
         raise ValueError("source chronology atlas node denominator does not reconcile")
     reconciliation = projection.reconciliation
+    level_counts = Counter(node.node_level for node in result.nodes)
+    country_counts = Counter(COUNTRY_NAMES[node.country_code] for node in result.nodes)
+    expected_receipt = {
+        "schema_version": "neotoma-source-chronology-atlas-reconciliation.v2",
+        "status": "reconciled",
+        "source_snapshot_id": result.context.source_snapshot_id,
+        "build_id": result.context.build_id,
+        "result_digest": result.result_digest,
+        "input_observation_denominator": result.reconciliation.input_observation_row_count,
+        "eligible_observation_denominator": result.reconciliation.eligible_observation_count,
+        "refused_observation_count": result.reconciliation.refused_observation_count,
+        "facet_refusal_count": len(result.facet_refusals),
+        "layer_counts": dict(sorted(level_counts.items())),
+        "country_counts": {
+            country: country_counts[country] for country in COUNTRY_NAMES.values()
+        },
+        "edge_count": 0,
+        "temporal_direction": "oldest_to_present",
+        "interval_semantics": "[younger_bp, older_bp]",
+    }
+    if any(reconciliation.get(key) != value for key, value in expected_receipt.items()):
+        raise ValueError("source chronology reconciliation receipt changed")
     if reconciliation.get("source_node_count") != len(result.nodes):
         raise ValueError("source chronology reconciliation node count changed")
     if reconciliation.get("layer_feature_count") != len(result.nodes):

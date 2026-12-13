@@ -224,6 +224,14 @@ def _selected_age(
         model.get("source_chronology_id"), model.get("source_chronology_id")
     ):
         return None, "refused_unidentified_source_chronology"
+    # Older claims can lack a retained payload; when present, it must bind the
+    # native model rather than relying on the projected relationship alone.
+    if "source_payload" in claim:
+        payload = claim["source_payload"]
+        if not isinstance(payload, Mapping) or not source_reference_matches(
+            model.get("source_chronology_id"), payload.get("chronologyid")
+        ):
+            return None, "refused_source_chronology_reference_mismatch"
     if not _same_fields(
         observation,
         model,
