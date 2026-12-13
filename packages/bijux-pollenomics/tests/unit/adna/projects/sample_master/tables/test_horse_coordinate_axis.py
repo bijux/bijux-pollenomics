@@ -14,8 +14,8 @@ from bijux_pollenomics.adna.projects.sample_master.models import (
     AdnaProjectSampleMasterRow,
 )
 from bijux_pollenomics.adna.projects.sample_master.tables.horse_nature import (
-    _build_horse_nature_rows,
     _GINNERUP_SOURCE,
+    _build_horse_nature_rows,
 )
 from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
     _read_xlsx_rows,
