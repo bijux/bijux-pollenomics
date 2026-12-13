@@ -78,9 +78,16 @@ class ContextCollector:
         batch: tuple[int, ...],
         seen: set[int],
         endpoint: str,
-        **kwargs: object,
+        *,
+        params: Sequence[tuple[str, str]],
+        headers: dict[str, str],
+        timeout: float,
     ) -> object:
-        rows = self.transport.fetch(endpoint, **kwargs)  # type: ignore[arg-type]
+        # Context transport has no TLS relaxation capability; expose its exact
+        # signature so the acquisition owner can refuse an unsupported retry.
+        rows = self.transport.fetch(
+            endpoint, params=params, headers=headers, timeout=timeout
+        )
         if not isinstance(rows, list):
             raise ValueError("Context source page is not an array")
         selected = {site.site_id: site.site_uuid for site in self.sites}

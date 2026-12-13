@@ -347,3 +347,62 @@ def test_injected_callback_without_insecure_keyword_fails_closed(
     assert len(failures) == 1
     assert failures[0]["retryable"] is False
     assert "callback does not support insecure" in failures[0]["message"]
+
+
+def test_context_transport_certificate_refusal_preserves_actual_receipt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.acquisition.context import (
+        SeadContextSite,
+        workflow,
+    )
+
+    monkeypatch.setenv(http.INSECURE_TLS_ENV_VAR, "1")
+    calls: list[object] = []
+
+    def opener(*args: object, **kwargs: object) -> Any:
+        calls.append((args, kwargs))
+        raise URLError(ssl.SSLCertVerificationError("certificate refused"))
+
+    # The actual context path uses one request; the second run challenges a
+    # widened outer budget without changing the context transport's policy.
+    real_acquire = acquire_sead_table
+
+    def check(retries: int) -> None:
+        calls.clear()
+
+        def acquire(table: str, **kwargs: Any) -> Any:
+            kwargs["request_retries"] = retries
+            return real_acquire(table, **kwargs)
+
+        monkeypatch.setattr(workflow, "acquire_sead_table", acquire)
+        collector = workflow.ContextCollector(
+            sites=(
+                SeadContextSite(2, "c3e38c42-36ad-40dd-8958-436ad141d108", "review"),
+            ),
+            run_id="context-test",
+            parent_run_id="parent-test",
+            build_id="build-test",
+            opener=opener,
+        )
+        with pytest.raises(SeadAcquisitionError):
+            collector.acquire()
+        assert len(calls) == 1
+        assert collector.transport.request_count == 1
+        assert len(collector.query_receipts) == 1
+        receipt = collector.query_receipts[0]
+        assert receipt["status"] == "failed"
+        pagination = receipt["pagination"]
+        assert isinstance(pagination, dict)
+        assert pagination["complete"] is False
+        result = receipt["result"]
+        assert isinstance(result, dict)
+        assert result["attempt_count"] == 1
+        failures = receipt["failures"]
+        assert isinstance(failures, list)
+        if retries == 2:
+            assert failures[0]["retryable"] is False
+            assert "callback does not support insecure" in failures[0]["message"]
+
+    for retries in (1, 2):
+        check(retries)
