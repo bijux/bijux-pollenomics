@@ -45,3 +45,10 @@ chronology claim. Newly projected site semantics apply the same rule to retained
 rows with older single-period labels. Existing published products are unchanged
 until regenerated, and consumers of the normalized-label vocabulary must accept
 this additional value.
+
+The Sweden land-use synthesis tests context proximity using valid, unrounded
+source coordinates and an inclusive 20 km Haversine distance. Display formatting
+occurs separately. Coordinate uncertainty is not folded into this point-distance
+decision; callers must retain and assess that source metadata independently. The
+spherical calculation and floating-point boundary are not a certified geodesic
+error bound, and previously rounded source coordinates cannot be recovered.
