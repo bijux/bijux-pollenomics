@@ -41,7 +41,7 @@ _BP_SINGLE_RE = re.compile(r"(?<![\w.,+\-−])(?P<mean>[+-]?\d{1,9})\s*BP", re.I
 
 
 _CENSORED_CHRONOLOGY_RE = re.compile(
-    r"^\s*(?:<=|>=|<|>|≤|≥)\s*-?\d",
+    r"(?:<=|>=|<|>|≤|≥)\s*[+-]?\d",
     re.IGNORECASE,
 )
 
@@ -125,6 +125,7 @@ def normalize_chronology_text(
             time_end_bp=None,
             time_mean_bp=None,
             dating_basis=basis,
+            refusal_reason_code="source_chronology_censored_unparsed",
         )
     if bp_window := parse_bp_window_label(text):
         return AdnaChronology(

@@ -39,6 +39,7 @@ _PARSER_REFUSALS = frozenset(
         "source_chronology_numeric_width_unsupported",
         "source_chronology_numeric_form_unsupported",
         "source_chronology_uncertainty_unparsed",
+        "source_chronology_censored_unparsed",
     }
 )
 

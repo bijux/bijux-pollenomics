@@ -175,3 +175,33 @@ def test_public_chronology_keeps_slash_century_context(
     assert row.chronology_precision_posture == "broad_period_only"
     assert row.time_start_bp is None and row.time_end_bp is None
     assert "Chronology parser refusal:" not in row.review_note
+
+
+def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
+    from bijux_pollenomics.adna.workflow.normalization.chronology import (
+        normalize_chronology_text,
+    )
+
+    for text, expected in (("123456 BP", 123456), ("-123456 BP", -123456), ("0 BP", 0)):
+        parsed = normalize_chronology_text(text)
+        assert (parsed.time_start_bp, parsed.time_end_bp) == (expected, expected)
+    for text in (
+        "100,000 BP",
+        "42.5 BP",
+        "1000–500 BCE",
+        "100 BCE - 100 CE",
+        "6000-5700/5600 BCE",
+        "source: > 100 BP",
+        "source: ≤ -5 BP",
+    ):
+        source = _resolve_chronology_source(
+            master_row=replace(
+                _master(text), chronology_evidence_class="direct_radiocarbon_date"
+            ),
+            site_row=None,
+            dating_basis="mixed_radiocarbon_and_archaeological_context",
+        )
+        assert (source.time_start_bp, source.time_end_bp) == (None, None)
+        assert source.chronology_evidence_class == "unresolved"
+    interval = normalize_chronology_text("1000-500 BCE")
+    assert (interval.time_start_bp, interval.time_end_bp) == (2449, 2949)
