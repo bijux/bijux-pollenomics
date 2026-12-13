@@ -34,7 +34,6 @@ from ..contracts import (
     freeze_evaluation_prediction,
     refuse,
 )
-
 from ..interval_profiles import AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE
 
 

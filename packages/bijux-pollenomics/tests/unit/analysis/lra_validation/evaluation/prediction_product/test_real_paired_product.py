@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from dataclasses import replace
-import json
 from pathlib import Path
 from typing import Any
 
@@ -32,8 +32,8 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
     freeze_evaluation_prediction,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.interval_profiles import (
-    AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE,
     AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE,
+    AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.policy import (
     validate_evaluation_policy,
@@ -48,8 +48,8 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.release import (
 from bijux_pollenomics.analysis.lra_validation.experiments import (
     prepare_fitted_spatial_predictions,
     prepare_spatial_block_predictions,
-    read_withheld_predictions,
     read_spatial_block_predictions,
+    read_withheld_predictions,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     FITTED_METHOD,
@@ -69,6 +69,7 @@ from bijux_pollenomics.analysis.lra_validation.observation_uncertainty.block_con
 from bijux_pollenomics.analysis.lra_validation.observation_uncertainty.block_workflow import (
     generate_block_pollen_observation_uncertainty,
 )
+
 from ...experiments.fitted.test_admission import block_payload
 from ..intervals.test_standard import _store_effort
 from ..support import policy_payload
@@ -171,7 +172,7 @@ def test_real_paired_adapters_share_one_product(
     parents = list(grouped_rows.values()) + list(block_rows.values())
     exemplar = {str(parent["record_id"]): parent for parent in parents}
     assert len(exemplar) == len(block_request["sites"])
-    graph: dict[str, tuple[str, ...]] = {record: () for record in exemplar}
+    graph: dict[str, tuple[str, ...]] = dict.fromkeys(exemplar, ())
     externals: dict[str, ExternalInput] = {}
     for parent in parents:
         source = (

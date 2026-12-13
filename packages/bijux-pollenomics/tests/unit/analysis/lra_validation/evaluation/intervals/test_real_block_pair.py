@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -23,12 +23,12 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.intervals.spatial_bloc
     AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE,
     freeze_authenticated_block_pollen_interval,
 )
-from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.receipt import (
-    validate_row,
-)
 from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
     ledger_rows,
     validate_interval_row,
+)
+from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.receipt import (
+    validate_row,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments import (
     prepare_spatial_block_predictions,
@@ -45,6 +45,7 @@ from bijux_pollenomics.analysis.lra_validation.observation_uncertainty.block_con
 from bijux_pollenomics.analysis.lra_validation.observation_uncertainty.block_workflow import (
     generate_block_pollen_observation_uncertainty,
 )
+
 from ...experiments.fitted.test_admission import block_payload
 from ..prediction_product.test_product import _protocols
 from .test_standard import _evaluation_row, _store_effort
@@ -172,7 +173,7 @@ def test_real_block_pair_has_one_policy_and_individual_ledger_rows(
                 support,
             )
         )
-    graph = {record: () for record in group_by_record}
+    graph = dict.fromkeys(group_by_record, ())
     external = {}
     for parent in rows.values():
         source = (

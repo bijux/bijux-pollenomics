@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -38,12 +38,12 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.par
 from bijux_pollenomics.analysis.lra_validation.evaluation.release import (
     admit_final_evaluation_release,
 )
-from bijux_pollenomics.analysis.lra_validation.experiments.outputs import publish_phase
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     BLOCK_PROFILE,
     FITTED_METHOD,
     FITTED_PROFILE,
 )
+from bijux_pollenomics.analysis.lra_validation.experiments.outputs import publish_phase
 
 from . import test_product as fixture
 

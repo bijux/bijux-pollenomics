@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
-from dataclasses import replace
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
+from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
 from typing import Any, TypedDict, cast
 from unittest.mock import Mock, patch
 
@@ -218,13 +218,14 @@ def test_governed_conditional_interval_is_bound_before_outcomes(
 def test_generated_pair_uses_one_policy_profile(
     products: tuple[ExperimentProduct, ExperimentProduct, EvaluationRow],
 ) -> None:
-    from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.receipt import (
-        validate_row,
-    )
     from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
         ledger_rows,
         validate_interval_row,
     )
+    from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.receipt import (
+        validate_row,
+    )
+
     from ..prediction_product.test_product import _protocols
 
     predictions, uncertainty, fitted = products
@@ -298,7 +299,7 @@ def test_generated_pair_uses_one_policy_profile(
 
     parents = list(rows.values())
     exemplar = {str(parent["record_id"]): parent for parent in parents}
-    graph: dict[str, tuple[str, ...]] = {record: () for record in exemplar}
+    graph: dict[str, tuple[str, ...]] = dict.fromkeys(exemplar, ())
     external: dict[str, ExternalInput] = {}
     for parent in parents:
         source = (

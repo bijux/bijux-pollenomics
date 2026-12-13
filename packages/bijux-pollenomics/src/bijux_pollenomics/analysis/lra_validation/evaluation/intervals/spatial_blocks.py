@@ -35,7 +35,6 @@ from ..contracts import (
     freeze_evaluation_prediction,
     refuse,
 )
-
 from ..interval_profiles import AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE
 
 _BLOCK_UNCERTAINTY_PAYLOAD_FIELDS = {

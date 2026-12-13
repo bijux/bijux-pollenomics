@@ -19,13 +19,13 @@ from ..contracts import (
     refuse,
     validate_frozen_prediction,
 )
-from ..release import FinalEvaluationProtocol, ProtocolId
 from ..interval_profiles import (
     AUTHENTICATED_BLOCK_CONDITIONAL_INTERVAL_PROFILE,
     AUTHENTICATED_CONDITIONAL_INTERVAL_PROFILE,
     authenticated_common_profile,
     interval_profile_matches,
 )
+from ..release import FinalEvaluationProtocol, ProtocolId
 from .interval_provenance import ledger_rows, validate_interval_row
 from .parent_provenance import parent_rows, validate_parent_row
 

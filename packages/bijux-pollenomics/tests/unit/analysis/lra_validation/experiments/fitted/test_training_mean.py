@@ -12,12 +12,12 @@ from bijux_pollenomics.analysis.lra_validation.experiments.configuration import 
     TRAINING_MEAN_METHOD,
     FittedSpatialExperimentSpec,
 )
-from bijux_pollenomics.analysis.lra_validation.experiments.training_mean_arithmetic import (
-    exact_training_mean,
-)
 from bijux_pollenomics.analysis.lra_validation.experiments.fitted.training_mean import (
     predict_training_mean_target,
     training_mean_model,
+)
+from bijux_pollenomics.analysis.lra_validation.experiments.training_mean_arithmetic import (
+    exact_training_mean,
 )
 
 from .test_model import fitted_fixture, payload
