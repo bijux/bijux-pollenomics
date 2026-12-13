@@ -175,6 +175,33 @@ def test_unrelated_layer_does_not_conflict_with_source_levels() -> None:
 
 
 @pytest.mark.parametrize(
+    "field", ["source_taxon_id", "source_reported_name", "feature_key"]
+)
+def test_exact_taxon_feature_identity_must_match_selector(field: str) -> None:
+    layers = mutable_source_layers()
+    features = layers[2]["features"]
+    assert isinstance(features, list) and isinstance(features[0], dict)
+    features[0][field] = 2 if field == "source_taxon_id" else "contradiction"
+    with pytest.raises(PlaybackContractError, match="taxon identity differs"):
+        build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+
+
+def test_exact_taxa_can_share_literal_names_when_ids_differ() -> None:
+    layers = mutable_source_layers()
+    features = layers[2]["features"]
+    facets = layers[2]["facet_metadata"]
+    assert isinstance(features, list) and isinstance(facets, dict)
+    rows = facets["source_taxa"]
+    assert isinstance(rows, list)
+    for index in (0, 1):
+        assert isinstance(features[index], dict) and isinstance(rows[index], dict)
+        features[index]["source_reported_name"] = "Same literal name"
+        rows[index]["label"] = "Same literal name"
+    result = build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
+    assert len({item.feature_key for item in result.exact_taxa[:2]}) == 2
+
+
+@pytest.mark.parametrize(
     "mutation", ["promoted", "edge", "reversed_interval", "density_drift"]
 )
 def test_unsupported_source_semantics_fail_closed(mutation: str) -> None:
