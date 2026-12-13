@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
+import posixpath
 import re
 from typing import cast
 from zipfile import ZipFile
@@ -73,11 +74,18 @@ def _read_sheet_rows(
 
     worksheet = ET.fromstring(workbook.read(target))
     rows: list[list[str]] = []
+    seen_cells: set[tuple[int, int]] = set()
     for row in worksheet.findall("main:sheetData/main:row", SPREADSHEET_NS):
         row_values: list[str] = []
         for cell in row.findall("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             column_index = column_index_from_reference(reference)
+            match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
+            if match is not None:
+                position = (int(match.group(2)), column_index)
+                if position in seen_cells:
+                    raise ValueError(f"Repeated worksheet cell address: {reference}")
+                seen_cells.add(position)
             while len(row_values) <= column_index:
                 row_values.append("")
             row_values[column_index] = cell_value(cell, shared_strings)
@@ -119,7 +127,11 @@ def load_sheet_targets(workbook: ZipFile) -> dict[str, str]:
         relationship_id = sheet.attrib.get(RELATIONSHIP_ATTRIBUTE, "")
         target = relationship_targets.get(relationship_id, "")
         if name and target:
-            targets[name] = f"xl/{target}"
+            targets[name] = posixpath.normpath(
+                target.lstrip("/")
+                if target.startswith("/")
+                else posixpath.join("xl", target)
+            )
     return targets
 
 
