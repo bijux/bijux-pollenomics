@@ -20,6 +20,17 @@ from ....core.bp_time import (
 from ...projects.evidence.chronology import AdnaProjectSampleChronologyRow
 from ...projects.registry.samples import AdnaCuratedSampleRow
 
+_DATED_NUMERIC_EXPRESSION_RE = re.compile(
+    r"(?<!\d)(?P<expression>[+\-−]?\s*\d(?:[^\w()\[\]{}]|[\d_eE])*)"
+    r"\s*(?P<unit>BP|(?:cal\s*)?(?:BCE|CE))\b",
+    re.IGNORECASE,
+)
+_BP_EXPRESSION_RE = re.compile(
+    r"[+-]?\d{1,9}(?:\s*-\s*[+-]?\d{1,9}|\s*(?:±|\+/-)\s*\d{1,9})?"
+)
+_CALENDAR_EXPRESSION_RE = re.compile(r"\d{1,9}(?:\s*-\s*\d{1,9})?")
+
+
 _BP_MEAN_STDDEV_RE = re.compile(
     r"(?<![\w.,+\-−])(?P<mean>[+-]?\d{1,9})\s*(?:±|\+/-)\s*(?P<stddev>\d{1,9})\s*BP",
     re.IGNORECASE,
@@ -82,50 +93,30 @@ def normalize_chronology_text(
             dating_basis=basis,
             refusal_reason_code="source_age_epoch_or_scale_unresolved",
         )
-    # Keep numeric parsing bounded before any search can match a suffix or
-    # the shared BP-window parser converts an integer through binary64.
-    if re.search(r"\d{10,}", text):
-        return AdnaChronology(
-            original_text=text,
-            time_start_bp=None,
-            time_end_bp=None,
-            time_mean_bp=None,
-            dating_basis=basis,
-            refusal_reason_code="source_chronology_numeric_width_unsupported",
+    # Validate each complete numeric expression before searching for a date;
+    # otherwise a suffix of an unsupported form can look like a valid point.
+    for match in _DATED_NUMERIC_EXPRESSION_RE.finditer(text):
+        expression = match.group("expression").strip()
+        pattern = (
+            _BP_EXPRESSION_RE
+            if match.group("unit").casefold() == "bp"
+            else _CALENDAR_EXPRESSION_RE
         )
-    numeric_tokens = re.finditer(
-        r"(?<![\w])(?P<number>[+-]?\d[\d,._]*(?:[eE][+-]?\d+)?)"
-        r"(?=\s*(?:±|\+/-|BP\b|(?:cal\s*)?(?:BCE|CE)\b|-\s*[+-]?\d))",
-        text,
-        re.IGNORECASE,
-    )
-    if any(
-        not re.fullmatch(r"[+-]?\d+", item.group("number")) for item in numeric_tokens
-    ):
+        if pattern.fullmatch(expression):
+            continue
+        if re.search(r"\d{10,}", expression):
+            reason = "source_chronology_numeric_width_unsupported"
+        elif re.search(r"(?:±|\+/-)\s*-\d", expression):
+            reason = "source_chronology_uncertainty_unparsed"
+        else:
+            reason = "source_chronology_numeric_form_unsupported"
         return AdnaChronology(
             original_text=text,
             time_start_bp=None,
             time_end_bp=None,
             time_mean_bp=None,
             dating_basis=basis,
-            refusal_reason_code="source_chronology_numeric_form_unsupported",
-        )
-    # Unsupported separators and spaced groups must be refused before either
-    # the BP or calendar range parser can match a later numeric fragment.
-    if re.search(
-        r"(?:\d\s*[/:^×–—]\s*[+-]?\d+|"
-        r"(?<!\d)\d{1,3}(?:\s+\d{3})+|−\s*\d+)"
-        r"\s*(?:-\s*[+-]?\d+\s*)?(?:±|\+/-|BP\b|(?:cal\s*)?(?:BCE|CE)\b)",
-        text,
-        re.IGNORECASE,
-    ):
-        return AdnaChronology(
-            original_text=text,
-            time_start_bp=None,
-            time_end_bp=None,
-            time_mean_bp=None,
-            dating_basis=basis,
-            refusal_reason_code="source_chronology_numeric_form_unsupported",
+            refusal_reason_code=reason,
         )
     if _CENSORED_CHRONOLOGY_RE.search(text):
         return AdnaChronology(
@@ -168,38 +159,6 @@ def normalize_chronology_text(
             time_end_bp=interval[1],
             time_mean_bp=midpoint_bp_year(interval[0], interval[1]),
             dating_basis=basis,
-        )
-    if re.search(
-        r"(?<![\w.])-\s*\d+\s*(?:-\s*\d+\s*)?(?:cal\s*)?(?:BCE|CE)\b",
-        text,
-        re.IGNORECASE,
-    ):
-        return AdnaChronology(
-            original_text=text,
-            time_start_bp=None,
-            time_end_bp=None,
-            time_mean_bp=None,
-            dating_basis=basis,
-            refusal_reason_code="source_chronology_numeric_form_unsupported",
-        )
-    # Do not reinterpret unsupported sign, fraction, or grouped-number
-    # spellings as a later integer point. Parsed ranges above stay supported.
-    unsupported_numeric_form = (
-        r"−\s*\d",
-        r"(?<![\w\d/])[+-]\s+\d+\s*(?:±|\+/-|BP\b|(?:cal\s*)?(?:BCE|CE)\b)",
-        r"\d\s*/\s*\d+\s*(?:±|\+/-|BP\b)",
-        r"(?<!\d)\d{1,3}(?:\s+\d{3})+\s*(?:±|\+/-|BP\b)",
-    )
-    if any(
-        re.search(pattern, text, re.IGNORECASE) for pattern in unsupported_numeric_form
-    ):
-        return AdnaChronology(
-            original_text=text,
-            time_start_bp=None,
-            time_end_bp=None,
-            time_mean_bp=None,
-            dating_basis=basis,
-            refusal_reason_code="source_chronology_numeric_form_unsupported",
         )
     if mean_match := _BP_MEAN_STDDEV_RE.search(text):
         mean_bp = int(mean_match.group("mean"))
