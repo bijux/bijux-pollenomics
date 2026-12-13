@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Compare represented lags exactly and select equal duplicate event representations deterministically for [#1379](https://github.com/bijux/bijux-pollenomics/issues/1379).
 
+### [#1463](https://github.com/bijux/bijux-pollenomics/pull/1463) — Swedish training leverage
+
+- Inspect two-donor ridge leverage in the corrected Swedish model as part of [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388); historical scores and numerical bounds remain open.
+
 ### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
 
 - Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
