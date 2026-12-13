@@ -64,6 +64,7 @@ def test_primary_cat_calendar_endpoints_survive_without_probability_inference() 
         ("-5 ± 2 BP", (-5, -5), "2"),
         ("-5 +/- 2 BP", (-5, -5), "2"),
         ("-64--5 BP", (-64, -5), ""),
+        ("100 - -200 BP", (-200, 100), ""),
         ("-50-10 BP", (-50, 10), ""),
         ("5500 BP", (5500, 5500), ""),
     ],
@@ -144,6 +145,15 @@ def test_unparsed_uncertainty_is_not_misread_as_a_point(source_text: str) -> Non
         "-1-2 BCE",
         "-1 - 2 BCE",
         "1.5-2 BCE",
+        "−123 BP",
+        "- 123 BP",
+        "1/2 BP",
+        "1 000 BP",
+        "100 -- 200 BP",
+        "1 000 ± 2 BP",
+        "1/2 ± 2 BP",
+        "- 123 ± 2 BP",
+        "−123 ± 2 BP",
     ],
 )
 def test_unsupported_numeric_forms_never_become_partial_dates(source_text: str) -> None:
