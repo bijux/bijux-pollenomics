@@ -638,6 +638,7 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_named_export_custody_preserves_refusals_without_event_promotion",
+    "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
@@ -1392,6 +1393,18 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed",
         "test_named_export_custody_preserves_refusals_without_event_promotion",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
