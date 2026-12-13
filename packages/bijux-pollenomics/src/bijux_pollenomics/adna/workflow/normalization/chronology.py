@@ -26,7 +26,7 @@ _DATED_NUMERIC_EXPRESSION_RE = re.compile(
     re.IGNORECASE,
 )
 _BP_EXPRESSION_RE = re.compile(
-    r"[+-]?\d{1,9}(?:\s*-\s*[+-]?\d{1,9}|\s*(?:±|\+/-)\s*\d{1,9})?"
+    r"(?:-?\d{1,9}\s*-\s*-?\d{1,9}|[+-]?\d{1,9}(?:\s*(?:±|\+/-)\s*\d{1,9})?)"
 )
 _CALENDAR_EXPRESSION_RE = re.compile(r"\d{1,9}(?:\s*-\s*\d{1,9})?")
 
