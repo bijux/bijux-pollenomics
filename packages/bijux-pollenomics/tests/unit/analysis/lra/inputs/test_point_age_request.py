@@ -514,3 +514,31 @@ def test_rehashed_native_source_cannot_hide_changed_support(
     with pytest.raises(LRARefusal) as error:
         validate_request(request, input_root=tmp_path)
     assert error.value.reason_code == "invalid_point_source"
+
+
+def test_native_point_window_uses_exact_decimal_membership(tmp_path: Path) -> None:
+    for token, included in (
+        ("5399.9999999999999", False),
+        ("5400", True),
+        ("5600", False),
+    ):
+        request = source_request(tmp_path)
+        path = tmp_path / "raw_snapshot.txt"
+        raw = path.read_bytes().replace(b'"age": 5410', b'"age": ' + token.encode(), 1)
+        path.write_bytes(raw)
+        request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+        sample = request["regional"]["samples"][0]
+        sample["age_points_bp"][0] = float(token)
+        if not included:
+            with pytest.raises(LRARefusal) as error:
+                validate_request(request, input_root=tmp_path)
+            assert error.value.reason_code == (
+                "invalid_point_source"
+                if token == "5399.9999999999999"
+                else "sample_outside_declared_bin"
+            )
+            sample["age_points_bp"] = [5590]
+            sample["counts"] = [30, 20]
+            sample["native_source"]["sample_ids"] = [12]
+            sample["native_source"]["full_pollen_nisp"] = 60
+        assert validate_request(request, input_root=tmp_path).payload() == request
