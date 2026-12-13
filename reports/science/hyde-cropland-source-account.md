@@ -20,7 +20,31 @@ grid cells to countries.
 We keep the lower and upper **scenario** columns as modeled alternatives, not
 confidence limits. At 2000 CE, their four-country source totals bracket the
 corresponding base totals; we do not infer that ordering for every native grid
-cell or year. The release's README describes `cropland_c.txt` as country total
+cell or year. A source-bound check of the retained native ISO mask and all 21
+scenario grids now finds that the 28 country-year totals are ordered, but six
+country-years have zero counts that make cellwise lower ≤ base ≤ upper
+impossible. Their minimum numbers of violations are Denmark 2000: 1 and 2025:
+2; Finland 2000: 2; Norway 1900: 2 and 2000: 159; and Sweden 2000: 3. These
+are lower bounds, not estimates of provider error or probability intervals.
+The actual retained decimal cells contain 1,858 violations across all 28
+country-years; a zero-count bound of zero alone is inconclusive. The
+[support consumer](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_scenario_support.py)
+checks exact source hashes and calls a trusted compiled proof checker; checker
+binary custody and decimal decoding remain the caller's responsibility. The
+sharpness construction uses hypothetical 0/1 supports, not the source's
+retained amounts.
+
+The [trajectory consumer](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_trajectory_sensitivity.py)
+keeps each named seven-label path distinct from hypothetical yearwise scenario
+switches. All three Danish named paths have zero strict declines; at most one
+switch allows one decline and at most two allow two. Swedish lower, base and
+upper paths have two, two and three declines; reaching four requires at least
+two switches. An exact checker and an independent enumeration of 2,187 paths
+per country establish these represented-table results; they do not imply
+scenario probabilities, interpolation, or independent land-use truth. The
+existing historical JSON and CSV reports are unchanged by these checks.
+
+The release's README describes `cropland_c.txt` as country total
 cropland area in km² and identifies `cropland<yr>.asc` as area in km² per cell.
 The [provider's HYDE dataset page](https://landuse.sites.uu.nl/datasets/)
 identifies HYDE 3.5 as its 2025 release and reports 5 arc minute resolution.

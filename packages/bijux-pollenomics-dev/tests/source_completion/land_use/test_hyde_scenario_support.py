@@ -6,6 +6,7 @@ from copy import deepcopy
 from decimal import Decimal
 import hashlib
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 from typing import Any, cast
@@ -76,19 +77,31 @@ def test_consumer_binds_matching_iso_cells_and_refuses_bad_source(
     monkeypatch.setattr(support, "_header", lambda _: None)
     monkeypatch.setattr(support, "_read_reference", lambda *_: (hashes, reference))
     requests: list[dict[str, Any]] = []
-    monkeypatch.setattr(
-        support, "_check", lambda _checker, request: requests.append(request)
-    )
+    executables: list[Path] = []
+
+    def record_check(executable: Path, request: dict[str, object]) -> None:
+        executables.append(executable)
+        requests.append(request)
+
+    monkeypatch.setattr(support, "_check", record_check)
     checker = tmp_path / "checker"
     checker.write_bytes(b"owned fixture")
     result = support.analyze(root, tmp_path / "report", tmp_path / "csv", checker)
     assert "redistribution review remains pending" in cast(str, result["rights"])
+    assert "does not authenticate" in cast(str, result["checker_custody"])
     row = cast(list[dict[str, Any]], result["rows"])[0]
     assert row["zero_count_lower_bound"] == 1
     assert row["zero_count_posture"] == "ordering_impossible"
     assert row["observed_order_violations"] == 2
     assert row["country_totals_ordered"] is False
+    assert executables == [checker.resolve()]
     assert requests[0]["points"] == [{"l": 1, "b": 0, "u": 0}, {"l": 0, "b": 1, "u": 0}]
+    assert (
+        row["checker_request_sha256"]
+        == hashlib.sha256(
+            (json.dumps(requests[0], separators=(",", ":")) + "\n").encode()
+        ).hexdigest()
+    )
     reference["SE", 2000, "upper"]["zero_cropland_cells"] = "1"
     with pytest.raises(ValueError, match="country grid counts differ"):
         support.analyze(root, tmp_path / "report", tmp_path / "csv", checker)

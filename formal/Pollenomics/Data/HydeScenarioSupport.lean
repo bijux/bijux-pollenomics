@@ -151,3 +151,49 @@ theorem sharp (n a b c : Nat) (ha : a ≤ n) (hb : b ≤ n) (hc : c ≤ n) :
   · rw [witness_masks, witness_actual]
     simpa [Nat.min_eq_right ha, Nat.min_eq_right hb, Nat.min_eq_right hc] using canonical_counts n a b c
 end Pollenomics.HydeScenarioSupport
+
+namespace Pollenomics.HydeScenarioSupport
+
+structure OrderedPoint (α : Type) where
+  lower : α
+  base : α
+  upper : α
+
+variable {α : Type} [OfNat α 0] [DecidableEq α] [LT α] [DecidableRel (fun a b : α => a < b)]
+
+def orderedMask (x : OrderedPoint α) : Cell :=
+  ⟨decide (x.lower = 0), decide (x.base = 0), decide (x.upper = 0)⟩
+def orderedViolation (x : OrderedPoint α) : Bool :=
+  decide (x.base < x.lower ∨ x.upper < x.base)
+
+theorem ordered_support_implies_violation (x : OrderedPoint α)
+    (lowerPositive : x.lower ≠ 0 → 0 < x.lower)
+    (basePositive : x.base ≠ 0 → 0 < x.base)
+    (h : supportViolation (orderedMask x) = true) : orderedViolation x = true := by
+  by_cases hl : x.lower = 0 <;> by_cases hb : x.base = 0 <;> by_cases hu : x.upper = 0 <;>
+    simp [supportViolation, orderedMask, orderedViolation, hl, hb, hu] at h ⊢
+  all_goals first | exact lowerPositive hl | exact basePositive hb | exact Or.inl (lowerPositive hl) | exact Or.inr (basePositive hb)
+
+
+theorem ordered_support_le_actual (xs : List (OrderedPoint α))
+    (positive : ∀ x ∈ xs, (x.lower ≠ 0 → 0 < x.lower) ∧ (x.base ≠ 0 → 0 < x.base)) :
+    violations (xs.map orderedMask) ≤ (xs.filter orderedViolation).length := by
+  induction xs with
+  | nil => simp [violations]
+  | cons x xs ih =>
+    have hp := positive x (by simp)
+    have h := ordered_support_implies_violation x hp.1 hp.2
+    have ht : ∀ y ∈ xs, (y.lower ≠ 0 → 0 < y.lower) ∧ (y.base ≠ 0 → 0 < y.base) := by
+      intro y hy
+      exact positive y (by simp [hy])
+    have bound := ih ht
+    simp only [List.map_cons, violations, List.filter_cons] at *
+    split <;> split <;> simp_all <;> omega
+
+/-- All supplied values have the nonnegative-zero property; no linear-order axiom is assumed. -/
+theorem ordered_numeric_bound (xs : List (OrderedPoint α))
+    (positive : ∀ x ∈ xs, (x.lower ≠ 0 → 0 < x.lower) ∧ (x.base ≠ 0 → 0 < x.base)) :
+    zeroBound (lowerZeros (xs.map orderedMask)) (baseZeros (xs.map orderedMask))
+      (upperZeros (xs.map orderedMask)) ≤ (xs.filter orderedViolation).length := by
+  exact Nat.le_trans (bound_sound (xs.map orderedMask)) (ordered_support_le_actual xs positive)
+end Pollenomics.HydeScenarioSupport

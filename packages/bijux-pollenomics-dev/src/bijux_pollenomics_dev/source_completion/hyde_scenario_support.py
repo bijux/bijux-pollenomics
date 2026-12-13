@@ -148,6 +148,7 @@ def analyze(
     root = source_root.resolve()
     if checker.is_symlink() or not checker.is_file():
         raise ValueError("Lean checker must be a regular file")
+    checker = checker.resolve(strict=True)
     checker_sha256 = hashlib.sha256(checker.read_bytes()).hexdigest()
     hashes, rows = _read_reference(report_path, csv_path)
     archive = _source_bytes(root, GENERAL, hashes)
@@ -248,6 +249,9 @@ def analyze(
                     if lower_bound
                     else "inconclusive",
                     "observed_order_violations": found["violations"],
+                    "checker_request_sha256": hashlib.sha256(
+                        (json.dumps(request, separators=(",", ":")) + "\n").encode()
+                    ).hexdigest(),
                 }
             )
     if hashlib.sha256(checker.read_bytes()).hexdigest() != checker_sha256:
@@ -258,8 +262,10 @@ def analyze(
         "source_report_sha256": RETAINED_GRID_REPORT_SHA256,
         "source_archive_sha256": used_hashes,
         "checker_sha256": checker_sha256,
+        "checker_custody": "The caller must supply a verified checker build; its digest alone does not authenticate it.",
         "scenarios": list(SCENARIOS),
         "country_total_basis": "Hash-pinned retained source-country totals; grid sums are not recomputed by this consumer.",
+        "numeric_encoding": "Each decimal triple is scaled exactly to nonnegative integers using the least common multiple of its reduced denominators.",
         "rows": results,
         "rights": "Retained source declarations conflict between CC BY-NC 4.0 and CC BY 3.0; redistribution review remains pending.",
         "interpretation": "Exact retained native ISO cells and nonnegative cropland values; zero-count bound is sharp for possible 0/1 supports only. This is not evidence of a provider error, uncertainty interval, independent land-use truth, or validity of retained amounts.",

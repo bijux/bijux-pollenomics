@@ -2,17 +2,35 @@
 
 The HYDE scenario-support checker proves a lower bound on cells that cannot
 satisfy lower ≤ base ≤ upper from the three zero counts, and constructs nested
-0/1 supports that attain the bound for arbitrary feasible counts. A source
+0/1 supports that attain the bound for arbitrary feasible counts. The bound
+also holds for any represented type with decidable equality and comparison
+whose nonzero lower and base values are strictly positive, including
+nonnegative values in an ordered domain. A source
 consumer reads the pinned ISO mask and scenario grids, converts each exact
 decimal triple to nonnegative integers with a shared scale, and submits the
 resulting cells and observed counts to the checker. Python performs source
 identity, grid alignment and decimal encoding; Lean does not authenticate
-those inputs. The sharpness witness does not claim that the retained values
+those inputs. The caller must supply a trusted checker build; its recorded
+hash alone does not authenticate its origin. The sharpness witness does not
+claim that the retained values
 attain the bound. A zero bound is inconclusive even if observed values reveal
 violations. These results do not establish a provider error, field truth or
 probability interval. The executable reads unbounded JSON before enforcing
 its 12,000-cell cap and is intended for trusted local fixtures, not an
 untrusted-input service.
+
+The HYDE trajectory theorem proves that a recurrence over any finite list of
+scenario identifiers and a decidable comparison returns a feasible traceback
+whose strict-fall count is at least that of every feasible history with the
+same final scenario and switch budget. Rows and traces in the theorem are
+newest first. Its value
+lookup is total, with zero as a fallback; the source checker refuses incomplete
+rows before calling it. The executable accepts the retained three-scenario,
+seven-year profile, and the host binds and exactly scales the source decimals
+and independently enumerates all 2,187 paths per country. The theorem does not
+authenticate the supplied table or checker binary, infer probability or
+interpolation, or establish field truth. The executable reads JSON before
+checking its shape and is for trusted local fixtures only.
 
 The native-calendar-order checker verifies a represented, closed pair of CE,
 BCE or calibrated-BP endpoints under a positive common scale. Its arithmetic
