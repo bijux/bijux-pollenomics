@@ -781,6 +781,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_normalized_evidence.py::AdnaNormalizationUnitTests::test_normalized_animal_samples_are_final_non_pollen_evidence",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_species_bundle_contract.py::AdnaNormalizationUnitTests::test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+    "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py::test_complete_date_tokens_and_censored_claims_preserve_evidence",
 )
 
 
@@ -1751,6 +1752,10 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_species_bundle_contract.AdnaNormalizationUnitTests",
         "test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.chronology.test_elapsed_age_evidence",
+        "test_complete_date_tokens_and_censored_claims_preserve_evidence",
     ),
 )
 

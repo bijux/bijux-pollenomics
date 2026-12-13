@@ -20,37 +20,56 @@ from ....core.bp_time import (
 from ...projects.evidence.chronology import AdnaProjectSampleChronologyRow
 from ...projects.registry.samples import AdnaCuratedSampleRow
 
+_DATED_NUMERIC_EXPRESSION_RE = re.compile(
+    r"(?<!\d)(?P<expression>[+\-−]?\s*\d(?:[^\w]|[\d_eE])*)"
+    r"\s*(?P<unit>BP|(?:cal\s*)?(?:BCE|CE))\b",
+    re.IGNORECASE,
+)
+_DATE_PREFIX_RE = re.compile(
+    r"\s*(?:(?:source|date|dated|age|chronology)\s*:\s*)?"
+    r"(?:(?:ca\.?|circa|about|approx\.?|approximately)\s*)?[([]?\s*",
+    re.IGNORECASE,
+)
+_DATE_SUFFIX_RE = re.compile(r"\s*[)\]]?\s*")
+_BP_EXPRESSION_RE = re.compile(
+    r"(?:-?\d{1,9}\s*-\s*-?\d{1,9}|[+-]?\d{1,9}(?:\s*(?:±|\+/-)\s*\d{1,9})?)"
+)
+_CALENDAR_EXPRESSION_RE = re.compile(r"\d{1,9}(?:\s*-\s*\d{1,9})?")
+
+
 _BP_MEAN_STDDEV_RE = re.compile(
-    r"(?P<mean>-?\d{1,5})\s*(?:±|\+/-)\s*(?P<stddev>\d{1,4})\s*BP",
+    r"(?<![\w.,+\-−])(?P<mean>[+-]?\d{1,9})\s*(?:±|\+/-)\s*(?P<stddev>\d{1,9})\s*BP",
     re.IGNORECASE,
 )
 
 
-_BP_SINGLE_RE = re.compile(r"(?P<mean>-?\d{1,5})\s*BP", re.IGNORECASE)
+_BP_SINGLE_RE = re.compile(r"(?<![\w.,+\-−])(?P<mean>[+-]?\d{1,9})\s*BP", re.IGNORECASE)
 
 
 _CENSORED_CHRONOLOGY_RE = re.compile(
-    r"^\s*(?:<=|>=|<|>|≤|≥)\s*-?\d",
+    r"(?:(?:<=|>=|<|>|≤|≥)\s*|\b(?:older|younger|earlier|later|more|less)\s+than\s+|\b(?:before|after|at\s+least|at\s+most|up\s+to)\s+)[+-]?\d",
     re.IGNORECASE,
 )
 
 
 _BCE_RANGE_RE = re.compile(
-    r"(?P<start>\d{1,5})\s*-\s*(?P<end>\d{1,5})\s*(?:cal\s*)?BCE",
+    r"(?<![\w.,+\-−])(?P<start>\d{1,9})\s*-\s*(?P<end>\d{1,9})\s*(?:cal\s*)?BCE",
     re.IGNORECASE,
 )
 
 
-_BCE_SINGLE_RE = re.compile(r"(?P<year>\d{1,5})\s*(?:cal\s*)?BCE", re.IGNORECASE)
+_BCE_SINGLE_RE = re.compile(
+    r"(?<![\w.,+\-−])(?P<year>\d{1,9})\s*(?:cal\s*)?BCE", re.IGNORECASE
+)
 
 
 _CE_RANGE_RE = re.compile(
-    r"(?P<start>\d{1,4})\s*-\s*(?P<end>\d{1,4})\s*CE",
+    r"(?<![\w.,+\-−])(?P<start>\d{1,9})\s*-\s*(?P<end>\d{1,9})\s*CE",
     re.IGNORECASE,
 )
 
 
-_CE_SINGLE_RE = re.compile(r"(?P<year>\d{1,4})\s*CE", re.IGNORECASE)
+_CE_SINGLE_RE = re.compile(r"(?<![\w.,+\-−])(?P<year>\d{1,9})\s*CE", re.IGNORECASE)
 
 
 def normalize_chronology_text(
@@ -87,6 +106,48 @@ def normalize_chronology_text(
             time_end_bp=None,
             time_mean_bp=None,
             dating_basis=basis,
+            refusal_reason_code="source_chronology_censored_unparsed",
+        )
+    # Validate each complete numeric expression before searching for a date;
+    # otherwise a suffix of an unsupported form can look like a valid point.
+    numeric_claims = tuple(_DATED_NUMERIC_EXPRESSION_RE.finditer(text))
+    if len(numeric_claims) > 1 or (
+        numeric_claims
+        and (
+            not _DATE_PREFIX_RE.fullmatch(text[: numeric_claims[0].start()])
+            or not _DATE_SUFFIX_RE.fullmatch(text[numeric_claims[0].end() :])
+        )
+    ):
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code="source_chronology_numeric_form_unsupported",
+        )
+    for match in numeric_claims:
+        expression = match.group("expression").strip()
+        pattern = (
+            _BP_EXPRESSION_RE
+            if match.group("unit").casefold() == "bp"
+            else _CALENDAR_EXPRESSION_RE
+        )
+        if pattern.fullmatch(expression):
+            continue
+        if re.search(r"\d{10,}", expression):
+            reason = "source_chronology_numeric_width_unsupported"
+        elif re.search(r"(?:±|\+/-)\s*-\d", expression):
+            reason = "source_chronology_uncertainty_unparsed"
+        else:
+            reason = "source_chronology_numeric_form_unsupported"
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+            dating_basis=basis,
+            refusal_reason_code=reason,
         )
     if bp_window := parse_bp_window_label(text):
         return AdnaChronology(
@@ -122,6 +183,17 @@ def normalize_chronology_text(
             time_mean_bp=midpoint_bp_year(interval[0], interval[1]),
             dating_basis=basis,
         )
+    if mean_match := _BP_MEAN_STDDEV_RE.search(text):
+        mean_bp = int(mean_match.group("mean"))
+        stddev_bp = mean_match.group("stddev")
+        return AdnaChronology(
+            original_text=text,
+            time_start_bp=mean_bp,
+            time_end_bp=mean_bp,
+            time_mean_bp=mean_bp,
+            date_stddev_bp=stddev_bp,
+            dating_basis=basis,
+        )
     if bce_single := _BCE_SINGLE_RE.search(text):
         year_bp = _bce_to_bp(int(bce_single.group("year")))
         return AdnaChronology(
@@ -140,16 +212,14 @@ def normalize_chronology_text(
             time_mean_bp=year_bp,
             dating_basis=basis,
         )
-    if mean_match := _BP_MEAN_STDDEV_RE.search(text):
-        mean_bp = int(mean_match.group("mean"))
-        stddev_bp = mean_match.group("stddev")
+    if ("±" in text or "+/-" in text) and re.search(r"\bBP\b", text, re.IGNORECASE):
         return AdnaChronology(
             original_text=text,
-            time_start_bp=mean_bp,
-            time_end_bp=mean_bp,
-            time_mean_bp=mean_bp,
-            date_stddev_bp=stddev_bp,
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
             dating_basis=basis,
+            refusal_reason_code="source_chronology_uncertainty_unparsed",
         )
     if point_match := _BP_SINGLE_RE.search(text):
         mean_bp = int(point_match.group("mean"))

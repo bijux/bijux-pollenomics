@@ -82,6 +82,8 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/evidence/chronology/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/registry/samples.py'
+      - 'packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py'
+      - 'packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_signed_calendar.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_project_locality_chronology.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/domain/test_adna_temporal_query.py'

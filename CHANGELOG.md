@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1473](https://github.com/bijux/bijux-pollenomics/pull/1473) — complete animal chronology expressions
+
+- Preserve complete signed date tokens and refuse ambiguous or censored point interpretations for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410) and [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
+
 ### [#1474](https://github.com/bijux/bijux-pollenomics/pull/1474) — animal normalization source counts
 
 - Reconcile normalization and audit test populations with tracked inputs as partial work for [#1412](https://github.com/bijux/bijux-pollenomics/issues/1412); retained public audit products remain open.

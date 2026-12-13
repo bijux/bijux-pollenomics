@@ -64,8 +64,11 @@ def test_primary_cat_calendar_endpoints_survive_without_probability_inference() 
         ("-5 ± 2 BP", (-5, -5), "2"),
         ("-5 +/- 2 BP", (-5, -5), "2"),
         ("-64--5 BP", (-64, -5), ""),
+        ("100 - -200 BP", (-200, 100), ""),
         ("-50-10 BP", (-50, 10), ""),
         ("5500 BP", (5500, 5500), ""),
+        ("+123 BP", (123, 123), ""),
+        ("(123 BP)", (123, 123), ""),
     ],
 )
 def test_source_bp_parsing_does_not_discard_a_negative_sign(
@@ -77,6 +80,115 @@ def test_source_bp_parsing_does_not_discard_a_negative_sign(
     assert (chronology.time_start_bp, chronology.time_end_bp) == expected
     assert chronology.date_stddev_bp == stddev
     assert chronology.dating_basis == "source_bp_unknown_age_scale"
+
+
+@pytest.mark.parametrize(
+    ("source_text", "expected", "stddev"),
+    [
+        ("123456 BP", (123456, 123456), ""),
+        ("-123456 BP", (-123456, -123456), ""),
+        ("123456 ± 123456 BP", (123456, 123456), "123456"),
+        ("-123456 +/- 123456 BP", (-123456, -123456), "123456"),
+        ("-123456--123455 BP", (-123456, -123455), ""),
+        ("123456 BCE", (125405, 125405), ""),
+        ("123456 CE", (-121506, -121506), ""),
+    ],
+)
+def test_wide_source_numbers_are_not_truncated(
+    source_text: str, expected: tuple[int, int], stddev: str
+) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert (chronology.time_start_bp, chronology.time_end_bp) == expected
+    assert chronology.date_stddev_bp == stddev
+
+
+@pytest.mark.parametrize(
+    "source_text",
+    [
+        "1234567890 BP",
+        "-1234567890 BP",
+        "1 ± 1234567890 BP",
+        "1234567890 ± 1 BP",
+        "1234567890-1234567891 BP",
+        "1234567890 BCE",
+        "1234567890 CE",
+    ],
+)
+def test_unsupported_width_does_not_fall_through_to_a_partial_match(
+    source_text: str,
+) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert chronology.original_text == source_text
+    assert chronology.time_start_bp is None
+    assert chronology.time_end_bp is None
+    assert chronology.time_mean_bp is None
+    assert (
+        chronology.refusal_reason_code == "source_chronology_numeric_width_unsupported"
+    )
+
+
+@pytest.mark.parametrize("source_text", ["100 ± -2 BP", "100 +/- -2 BP"])
+def test_unparsed_uncertainty_is_not_misread_as_a_point(source_text: str) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert chronology.time_start_bp is None
+    assert chronology.time_end_bp is None
+    assert chronology.refusal_reason_code == "source_chronology_uncertainty_unparsed"
+
+
+@pytest.mark.parametrize(
+    "source_text",
+    [
+        "1.5 BP",
+        "-1.5 BP",
+        "1.5 ± 2 BP",
+        "100,000 BP",
+        "12e3 BP",
+        "-123456 BCE",
+        "-1-2 BCE",
+        "-1 - 2 BCE",
+        "1.5-2 BCE",
+        "−123 BP",
+        "- 123 BP",
+        "1/2 BP",
+        "1 000 BP",
+        "100 -- 200 BP",
+        "1 000 ± 2 BP",
+        "1/2 ± 2 BP",
+        "- 123 ± 2 BP",
+        "−123 ± 2 BP",
+        "1/2-100 BCE",
+        "1/2-100 CE",
+        "1 000-2000 BCE",
+        "10^3 BP",
+        "1:2 BP",
+        "10×3 BP",
+        "100–200 BP",
+        "100–200 BCE",
+        "6000-5700/5600 BCE",
+        "100 0000 BP",
+        "100 2000 BCE",
+        "5⁄2 BP",
+        "100〜200 BP",
+        "123'456 BP",
+        "sample1/2 BP",
+        "sample1.5 BP",
+        "+1-+2 BP",
+        "1-+2 BP",
+        "(1)-2 BP",
+        "(1)-2 BCE",
+        "100(200 BP",
+        "100[200 BP",
+        "100{200 BP",
+        "100 (200 BP)",
+    ],
+)
+def test_unsupported_numeric_forms_never_become_partial_dates(source_text: str) -> None:
+    chronology = normalize_chronology_text(source_text)
+    assert chronology.time_start_bp is None
+    assert chronology.time_end_bp is None
+    assert (
+        chronology.refusal_reason_code == "source_chronology_numeric_form_unsupported"
+    )
 
 
 def test_cat_signed_point_roundtrip_remains_negative() -> None:
