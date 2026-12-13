@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import tomllib
 
+from packaging.version import InvalidVersion, Version
+
 from .distribution_archives import (
     assert_distribution_archive,
 )
@@ -113,14 +115,16 @@ def assert_publishable_version(
     allow_local_version: bool = False,
 ) -> None:
     """Reject prerelease and local-only versions unless explicitly allowed."""
-    lowered = version.lower()
-    prerelease_markers = (".dev", "a", "b", "rc")
-    if not allow_prerelease and any(marker in lowered for marker in prerelease_markers):
+    try:
+        parsed = Version(version)
+    except InvalidVersion as error:
+        raise ValueError(f"invalid package version: {version}") from error
+    if not allow_prerelease and parsed.is_prerelease:
         raise ValueError(
             f"{version} is a prerelease version; create the release tag or set "
             "PUBLISH_ALLOW_PRERELEASE=1 for an intentional prerelease publish"
         )
-    if not allow_local_version and ("+" in version or "dirty" in lowered):
+    if not allow_local_version and parsed.local is not None:
         raise ValueError(
             f"{version} includes a local build marker; clean the checkout or set "
             "PUBLISH_ALLOW_LOCAL_VERSION=1 for an intentional local publish"
