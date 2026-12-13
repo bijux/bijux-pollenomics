@@ -1,11 +1,10 @@
 """Check the two-donor identity against the actual current Swedish producer."""
 
-from collections.abc import Callable
 from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
 
@@ -52,7 +51,7 @@ def test_retained_three_folds_replay_actual_fits(
         data = (FAMILY / "prepared" / f"dataset-{identity}.json").read_bytes()
         assert sha256(data).hexdigest() == hashes[identity]
         (prepared / f"dataset-{identity}.json").write_bytes(data)
-    actual_fit = cast(Callable[..., FittedSpatialModel], producer.fit_spatial_model)
+    actual_fit = fit_spatial_model
     fitted: list[FittedSpatialModel] = []
 
     def capture(*args: Any, **kwargs: Any) -> FittedSpatialModel:
