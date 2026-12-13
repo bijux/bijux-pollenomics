@@ -47,11 +47,13 @@ def decode_sead_json(raw: str | bytes) -> object:
 
 
 def validate_sead_json_value(value: object) -> None:
-    """Refuse non-JSON values from an already-decoded injected source.
+    """Require finite JSON serializability for an already-decoded source.
 
     A decoded object cannot prove that its original bytes had unique members.
     """
     try:
         json.dumps(value, allow_nan=False)
     except (TypeError, ValueError, OverflowError, RecursionError) as error:
-        raise SeadSourceJsonError("SEAD source value is not finite JSON") from error
+        raise SeadSourceJsonError(
+            "SEAD source value cannot be serialized as finite JSON"
+        ) from error
