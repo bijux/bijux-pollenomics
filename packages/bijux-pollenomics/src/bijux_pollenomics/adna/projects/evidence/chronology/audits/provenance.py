@@ -93,6 +93,8 @@ def _build_sample_chronology_provenance_rows(
                     "published_wording": published_wording(
                         row.repo_stable_sample_id,
                         row.chronology_text,
+                        row.time_start_bp,
+                        row.time_end_bp,
                     ),
                     "source_wording_excerpt": row.chronology_provenance_text,
                     "provenance_surface": row.chronology_provenance_path,

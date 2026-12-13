@@ -53,6 +53,8 @@ def _temporal_semantics_for_chronology_row(
         published_wording(
             row.repo_stable_sample_id,
             row.chronology_text,
+            row.time_start_bp,
+            row.time_end_bp,
         )
         if row.chronology_text
         else ""

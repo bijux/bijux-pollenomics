@@ -1,11 +1,14 @@
 """Preserve the author's calendar interval and its repository BP conversion."""
 
 import csv
+from dataclasses import replace
 import gzip
 from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
+
+import pytest
 
 from bijux_pollenomics.adna.projects.evidence.article_samples import (
     resolve_article_sample_evidence,
@@ -99,3 +102,31 @@ def test_palmyra_article_wording_matches_retained_blob() -> None:
         == "2b783acff6af3e3a4be315334962370042a51d758d52312785a0a9a13bc563d1"
     )
     assert "Palmyra, Syria (100 BCE – 300 CE)" in gzip.decompress(raw).decode("utf-8")
+
+
+def test_palmyra_wording_refuses_an_unmatched_conversion() -> None:
+    from bijux_pollenomics.adna.projects.evidence.chronology.source_wording import (
+        published_wording,
+    )
+
+    with pytest.raises(ValueError, match="converted interval"):
+        published_wording("ku605068-ku605080:ku605068", "1650-2050 BP", 1650, 2050)
+    assert published_wording("unrelated", "1200 BP", 1200, 1200) == "1200 BP"
+
+
+def test_palmyra_consumer_refuses_a_changed_source_conversion() -> None:
+    from bijux_pollenomics.adna.projects.evidence.chronology import (
+        build_project_sample_chronology_rows,
+    )
+    from bijux_pollenomics.adna.projects.evidence.chronology.semantics import (
+        _temporal_semantics_for_chronology_row,
+    )
+
+    rows = build_project_sample_chronology_rows(ROOT / "data", "KU605068-KU605080")
+    row = next(r for r in rows if r.repo_stable_sample_id.endswith(":ku605068"))
+    with pytest.raises(ValueError, match="converted interval"):
+        _temporal_semantics_for_chronology_row(
+            replace(row, chronology_text="1650-2050 BP")
+        )
+    with pytest.raises(ValueError, match="converted interval"):
+        _temporal_semantics_for_chronology_row(replace(row, time_end_bp=2050))

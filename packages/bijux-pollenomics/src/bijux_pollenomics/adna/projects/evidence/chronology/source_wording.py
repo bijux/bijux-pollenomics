@@ -10,6 +10,13 @@ _PALMYRA_CALENDAR_WORDING = {
 }
 
 
-def published_wording(sample_id: str, normalized: str) -> str:
+def published_wording(
+    sample_id: str, normalized: str, start_bp: int | None, end_bp: int | None
+) -> str:
     """Select curated source wording; this does not authenticate source files."""
-    return _PALMYRA_CALENDAR_WORDING.get(sample_id, normalized)
+    calendar = _PALMYRA_CALENDAR_WORDING.get(sample_id)
+    if calendar is None:
+        return normalized
+    if normalized != "1650-2049 BP" or (start_bp, end_bp) != (1650, 2049):
+        raise ValueError("Palmyra converted interval does not match its curated source")
+    return calendar
