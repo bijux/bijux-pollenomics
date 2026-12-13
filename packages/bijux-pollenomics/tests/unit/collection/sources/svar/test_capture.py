@@ -139,3 +139,33 @@ def test_duplicated_source_identity_element_refuses() -> None:
 def test_world_cylindrical_response_is_not_silently_reinterpreted() -> None:
     with pytest.raises(ValueError, match="unsupported_or_missing_crs"):
         validate_page(page(("one",), crs="EPSG:3786"), matched=1, expected=1)
+
+
+@pytest.mark.parametrize("declared", ["5", "3", "-1", "4.0", "", "9" * 40])
+def test_page_refuses_contradictory_or_malformed_position_count(declared: str) -> None:
+    payload = page(("x",)).replace(
+        b'<gml:posList srsDimension="2">',
+        f'<gml:posList srsDimension="2" count="{declared}">'.encode(),
+    )
+    with pytest.raises(ValueError, match="svar_position_count_mismatch"):
+        validate_page(payload, matched=1, expected=1)
+
+
+def test_page_accepts_matching_or_omitted_position_count() -> None:
+    payload = page(("x",))
+    assert validate_page(payload, matched=1, expected=1) == ("x",)
+    counted = payload.replace(
+        b'<gml:posList srsDimension="2">',
+        b'<gml:posList srsDimension="2" count="4">',
+    )
+    assert validate_page(counted, matched=1, expected=1) == ("x",)
+
+
+def test_one_inconsistent_ring_refuses_the_entire_page() -> None:
+    mixed = page(("x", "y")).replace(
+        b'<gml:posList srsDimension="2">',
+        b'<gml:posList srsDimension="2" count="5">',
+        1,
+    )
+    with pytest.raises(ValueError, match="svar_position_count_mismatch"):
+        validate_page(mixed, matched=2, expected=2)
