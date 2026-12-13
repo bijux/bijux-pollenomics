@@ -46,6 +46,7 @@ jobs:
             -o cache_dir=artifacts/shard-qualification-cache \
             --basetemp=artifacts/shard-qualification-tests \
             --junitxml=artifacts/shard-qualification.xml \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_comparison.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_shards.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_observation.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_execution.py
@@ -71,3 +72,85 @@ jobs:
           )
           validate_checker_results(Path("artifacts/shard-qualification.xml"), tuple((module, name) for name in names))
           PY
+
+  audited-comparison:
+    needs: consumer-shard-qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare exact official Lean distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          mkdir -p artifacts/lean-toolchain artifacts/shard-comparison-evidence
+          python3 -m bijux_pollenomics_dev.ci.formal.gate prepare --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+          archive=artifacts/lean-toolchain/lean.tar.zst
+          curl --fail --location --retry 2 --max-filesize 521000000 \
+            https://github.com/leanprover/lean4/releases/download/v4.28.0/lean-4.28.0-linux.tar.zst \
+            --output "$archive"
+          test "$(wc -c < "$archive")" -eq 520948633
+          echo 'ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd  artifacts/lean-toolchain/lean.tar.zst' | sha256sum --check
+          tar --zstd -xf "$archive" -C artifacts/lean-toolchain
+          echo "$GITHUB_WORKSPACE/artifacts/lean-toolchain/lean-4.28.0-linux/bin" >> "$GITHUB_PATH"
+          git rev-parse HEAD > artifacts/shard-comparison-evidence/checkout.txt
+          sha256sum uv.lock > artifacts/shard-comparison-evidence/lock.sha256
+          uname -srm > artifacts/shard-comparison-evidence/runner.txt
+      - name: Build and independently recheck the proof environment
+        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/build.time python3 -m bijux_pollenomics_dev.ci.formal.gate build --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+      - name: Check intended statements and transitive axioms
+        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/audits.time python3 -m bijux_pollenomics_dev.ci.formal.gate audits --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: Run unchanged serial consumer gate
+        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/serial.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+      - name: Run experimental consumer shards against the same audited build
+        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/sharded.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+      - name: Compare full serial and shard observations
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          serial=(artifacts/lra-input-proof/consumer-tests-*/checker-results.xml)
+          plans=(artifacts/lra-input-proof/consumer-shards-*/plan.json)
+          test "${#serial[@]}" -eq 1
+          test "${#plans[@]}" -eq 1
+          shard_root="$(dirname "${plans[0]}")"
+          python3 -m bijux_pollenomics_dev.ci.formal.consumer_comparison \
+            --plan "${plans[0]}" --serial "${serial[0]}" \
+            --shard "$shard_root/worker-0/junit.xml" \
+            --shard "$shard_root/worker-1/junit.xml" \
+            > artifacts/shard-comparison-evidence/coverage.json
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          {
+            printf '%s  serial-junit\n' "$(sha256sum "${serial[0]}" | cut -d' ' -f1)"
+            printf '%s  shard-plan\n' "$(sha256sum "${plans[0]}" | cut -d' ' -f1)"
+            for n in 0 1; do
+              printf '%s  shard-%s-junit\n' "$(sha256sum "$shard_root/worker-$n/junit.xml" | cut -d' ' -f1)" "$n"
+              printf '%s  shard-%s-observation\n' "$(sha256sum "$shard_root/worker-$n/observation.json" | cut -d' ' -f1)" "$n"
+            done
+            printf '%s  build-receipt\n' "$(sha256sum artifacts/lra-input-proof/.formal-gate-build.json | cut -d' ' -f1)"
+            printf '%s  audit-receipt\n' "$(sha256sum artifacts/lra-input-proof/.formal-gate-audits.json | cut -d' ' -f1)"
+          } > artifacts/shard-comparison-evidence/input-identities.sha256
+          sed -i '/Command being timed/d' artifacts/shard-comparison-evidence/*.time
+          (cd artifacts/shard-comparison-evidence && sha256sum * > SHA256SUMS)
+      - name: Retain comparison evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-consumer-shard-comparison
+          path: artifacts/shard-comparison-evidence/
+          if-no-files-found: error
+          retention-days: 7
