@@ -15,7 +15,9 @@ from bijux_pollenomics_dev.ci.formal.consumer_shards import (
     ConsumerPlan,
     ConsumerResult,
     build_plan,
+    encode_plan,
     parse_collection,
+    parse_plan,
     validate_results,
 )
 
@@ -411,3 +413,18 @@ def test_real_collection_and_two_worker_junit_cover_same_nodes(tmp_path: Path) -
             )
         )
     validate_results(p, tuple(worker_results), head=HEAD, receipt_sha256=RECEIPT)
+
+
+def test_serialized_plan_rejects_changed_assignment_and_duplicate_fields() -> None:
+    p = plan()
+    raw = encode_plan(p)
+    assert parse_plan(raw) == p
+    payload = json.loads(raw)
+    payload["assignments"][0], payload["assignments"][1] = (
+        payload["assignments"][1],
+        payload["assignments"][0],
+    )
+    with pytest.raises(ValueError, match="assignment"):
+        parse_plan(json.dumps(payload).encode())
+    with pytest.raises(ValueError, match="duplicate"):
+        parse_plan(raw[:-1] + b',"head":"' + HEAD.encode() + b'"}')

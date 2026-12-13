@@ -169,6 +169,85 @@ def build_plan(
     )
 
 
+def encode_plan(plan: ConsumerPlan) -> bytes:
+    """Serialize a plan including the independently recomputable digest."""
+    rebuilt = build_plan(
+        head=plan.head,
+        receipt_sha256=plan.receipt_sha256,
+        nodes=plan.nodes,
+        required=plan.required,
+        checkers=plan.checkers,
+        shard_count=len(plan.assignments),
+    )
+    if rebuilt != plan:
+        raise ValueError("Cannot encode an inconsistent shard plan")
+    payload = {
+        "schema_version": "formal-consumer-shard-plan.v1",
+        "head": plan.head,
+        "receipt_sha256": plan.receipt_sha256,
+        "nodes": plan.nodes,
+        "required": plan.required,
+        "checkers": plan.checkers,
+        "assignments": plan.assignments,
+        "digest": plan.digest,
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+
+
+def parse_plan(raw: bytes) -> ConsumerPlan:
+    """Reconstruct and independently validate a serialized shard plan."""
+    if type(raw) is not bytes or len(raw) > 16 * 1024 * 1024:
+        raise ValueError("Shard plan is invalid or too large")
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Shard plan has duplicate fields")
+            result[key] = value
+        return result
+
+    try:
+        payload = json.loads(raw, object_pairs_hook=unique)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("Shard plan is malformed") from error
+    if (
+        type(payload) is not dict
+        or set(payload)
+        != {
+            "schema_version",
+            "head",
+            "receipt_sha256",
+            "nodes",
+            "required",
+            "checkers",
+            "assignments",
+            "digest",
+        }
+        or payload["schema_version"] != "formal-consumer-shard-plan.v1"
+        or type(payload["nodes"]) is not list
+        or type(payload["required"]) is not list
+        or type(payload["checkers"]) is not list
+        or type(payload["assignments"]) is not list
+        or any(type(pair) is not list or len(pair) != 2 for pair in payload["checkers"])
+        or any(type(shard) is not list for shard in payload["assignments"])
+    ):
+        raise ValueError("Shard plan has an invalid structure")
+    plan = build_plan(
+        head=payload["head"],
+        receipt_sha256=payload["receipt_sha256"],
+        nodes=tuple(payload["nodes"]),
+        required=tuple(payload["required"]),
+        checkers=tuple(tuple(pair) for pair in payload["checkers"]),
+        shard_count=len(payload["assignments"]),
+    )
+    if payload["digest"] != plan.digest or payload["assignments"] != [
+        list(shard) for shard in plan.assignments
+    ]:
+        raise ValueError("Shard plan digest or assignment differs")
+    return plan
+
+
 def _junit_cases(raw: bytes) -> tuple[tuple[str, bool], ...]:
     """Read test node identities injected as JUnit properties by a collector."""
     if (
@@ -284,3 +363,64 @@ def validate_results(
             or set(result.observed) != set(expected)
         ):
             raise ValueError("Checker observations differ from assigned ownership")
+
+
+def result_from_observation(
+    *,
+    plan: ConsumerPlan,
+    shard: int,
+    exit_code: int,
+    junit: bytes,
+    raw: bytes,
+) -> ConsumerResult:
+    """Decode one worker observation without trusting its execution metadata."""
+    if type(raw) is not bytes or len(raw) > 16 * 1024 * 1024:
+        raise ValueError("Consumer observation is invalid or too large")
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Consumer observation has duplicate fields")
+            result[key] = value
+        return result
+
+    try:
+        payload = json.loads(raw, object_pairs_hook=unique)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("Consumer observation is malformed") from error
+    if (
+        type(payload) is not dict
+        or set(payload)
+        != {
+            "schema_version",
+            "plan_digest",
+            "head",
+            "receipt_sha256",
+            "shard",
+            "observed",
+        }
+        or payload["schema_version"] != "formal-consumer-observation.v1"
+        or payload["plan_digest"] != plan.digest
+        or payload["head"] != plan.head
+        or payload["receipt_sha256"] != plan.receipt_sha256
+        or type(payload["shard"]) is not int
+        or payload["shard"] != shard
+        or type(payload["observed"]) is not list
+        or any(
+            type(pair) is not list
+            or len(pair) != 2
+            or any(type(item) is not str for item in pair)
+            for pair in payload["observed"]
+        )
+    ):
+        raise ValueError("Consumer observation has invalid execution identity")
+    return ConsumerResult(
+        shard=shard,
+        exit_code=exit_code,
+        plan_digest=plan.digest,
+        head=plan.head,
+        receipt_sha256=plan.receipt_sha256,
+        junit=junit,
+        observed=tuple(tuple(pair) for pair in payload["observed"]),
+    )
