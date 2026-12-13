@@ -333,3 +333,17 @@ def test_matching_complete_encoded_label_supplies_source_supported_interval():
         "interval_source": "encoded_relative_age_label",
     }
     assert site_changes[0]["revised"] == [700, 750]
+
+
+def test_public_builder_refuses_unadmitted_source(tmp_path):
+    from bijux_pollenomics.collection.sources.sead.evidence.partial_period_reconciliation import (
+        build_partial_period_reconciliation,
+    )
+
+    with pytest.raises(ValueError, match="governed SEAD admission"):
+        build_partial_period_reconciliation(
+            tmp_path,
+            tmp_path,
+            lineage_sha256="0" * 64,
+            cache_sha256="0" * 64,
+        )
