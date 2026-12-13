@@ -6,6 +6,14 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Check 6,525 finite recorded-decimal coefficient comparisons as partial evidence for [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034).
 
+### [#1468](https://github.com/bijux/bijux-pollenomics/pull/1468) — positional series seed collisions
+
+- Refuse duplicate seeded regional or local stage identifiers before series execution for [#1219](https://github.com/bijux/bijux-pollenomics/issues/1219).
+
+### [#1470](https://github.com/bijux/bijux-pollenomics/pull/1470) — peatland survival precision
+
+- Stabilize the scientific single-site peatland survival difference for [#1378](https://github.com/bijux/bijux-pollenomics/issues/1378), retaining historical arithmetic.
+
 ### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
 
 - Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
