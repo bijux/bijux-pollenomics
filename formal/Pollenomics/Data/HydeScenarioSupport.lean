@@ -25,7 +25,15 @@ theorem support_bounds (xs : List Cell) :
     cases c with
     | mk l b u =>
       cases l <;> cases b <;> cases u <;>
-        simp [lowerZeros, baseZeros, upperZeros, violations, supportViolation] at * <;> omega
+        simp only [lowerZeros, baseZeros, upperZeros, violations, supportViolation,
+          List.filter_cons, Bool.not_false, Bool.not_true, Bool.false_and, Bool.true_and,
+          Bool.false_or, Bool.true_or, Bool.false_eq_true, ite_true, ite_false,
+          List.length_cons] at *
+      all_goals
+        rcases ih with ⟨h1, h2, h3⟩
+        constructor
+        · omega
+        · constructor <;> omega
 
 def nestedSupport (n a b c : Nat) : List Cell :=
   (List.range n).map (fun i => ⟨i < a, i < b, i < c⟩)
@@ -110,7 +118,12 @@ theorem canonical_counts (n a b c : Nat) :
     rw [canonical_succ]
     simp only [lowerZeros, baseZeros, upperZeros, violations, List.filter_append, List.length_append] at *
     by_cases ha : n < a <;> by_cases hb : n < b <;> by_cases hc : n < c <;>
-      simp [ha, hb, hc, supportViolation, zeroBound, min_next, min_current] at ih ⊢ <;> omega
+      simp [ha, hb, hc, supportViolation, zeroBound, min_next, min_current,
+        -List.filter_eq_nil_iff] at ih ⊢
+    all_goals
+      rcases ih with ⟨h1, h2, h3, h4⟩
+      refine ⟨h1, h2, h3, ?_⟩
+      first | exact h4 | omega
 
 def witnessPoint (x : Cell) : Point := ⟨if x.l then 0 else 1, if x.b then 0 else 1, if x.u then 0 else 1⟩
 theorem mask_witness (x : Cell) : zeroMask (witnessPoint x) = x := by
