@@ -138,6 +138,7 @@ def _build_country_species_coverage(
             rows.append(
                 {
                     **row,
+                    "country": scope_key[0],
                     "sample_row_count": sample_counts.get(scope_key, 0),
                     "direct_coordinate_sample_count": direct_counts.get(scope_key, 0),
                     "geocoded_coordinate_sample_count": geocoded_counts.get(

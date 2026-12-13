@@ -115,6 +115,15 @@ def test_one_scope_keeps_its_sample_total() -> None:
     assert rows[0]["sample_row_count"] == 1
 
 
+def test_country_payload_supplies_missing_row_country() -> None:
+    row = {"species_latin_name": "Bos taurus", "animal_scope": "domestic"}
+    result = _build_country_species_coverage(
+        [{"country": "Sweden", "species_rows": [row], "sample_rows": [row]}]
+    )
+    rows = cast(list[dict[str, object]], result["rows"])
+    assert (rows[0]["country"], rows[0]["sample_row_count"]) == ("Sweden", 1)
+
+
 def test_unmatched_sample_and_duplicate_species_scopes_are_refused() -> None:
     species = {
         "country": "Sweden",
