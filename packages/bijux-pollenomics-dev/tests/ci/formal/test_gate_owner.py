@@ -1762,12 +1762,15 @@ def test_sead_compound_period_observations_are_required_and_routed(
     gate.validate_checker_results(report, required)
 
 
-def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
-    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
-    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
+def test_worksheet_identity_observations_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py"
     names = (
-        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
-        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
     )
     required = tuple((module, name) for name in names)
     assert selected in gate.CONSUMER_ARGS
@@ -1775,9 +1778,9 @@ def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> Non
     paths = _workflow_paths()
     for changed in (
         selected,
-        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py",
-        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
-        "data/neotoma/raw/neotoma_pollen_sites.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/quality.py",
+        "packages/bijux-pollenomics/tests/support/workbooks.py",
     ):
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
     report = tmp_path / "junit.xml"
@@ -1788,10 +1791,8 @@ def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> Non
         report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
         with pytest.raises(ValueError, match="checker"):
             gate.validate_checker_results(report, required)
-    entries = "".join(
-        f'<testcase classname="{module}" name="{name}"/>' for name in names
-    )
-    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
 
 
@@ -1833,3 +1834,36 @@ def test_propagation_identity_boundaries_are_required_and_routed(
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, cases)
+
+
+def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
+    names = (
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
+        "data/neotoma/raw/neotoma_pollen_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for name in names
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
