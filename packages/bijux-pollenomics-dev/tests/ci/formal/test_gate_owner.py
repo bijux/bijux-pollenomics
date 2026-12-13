@@ -1292,3 +1292,48 @@ def test_source_coordinate_controls_are_required_and_routed(tmp_path: Path) -> N
     )
     report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
     gate.validate_checker_results(report, cases)
+
+
+def test_geographic_geometry_observations_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    roots = (
+        "packages/bijux-pollenomics/tests/unit/collection/spatial/test_representative_geometry_admission.py",
+        "packages/bijux-pollenomics/tests/unit/collection/spatial/country_classification/test_topology_ownership.py",
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/country/test_site_geometry.py",
+        "packages/bijux-pollenomics/tests/unit/collection/sources/raa/test_density_accounting.py",
+        "packages/bijux-pollenomics/tests/unit/collection/sources/svar/test_capture.py",
+    )
+    changed = (
+        *roots,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/representative_points.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/country_classification/topology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/country/site_geometry.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/raa/density_membership.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/svar/replay.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/geojson.py",
+    )
+    paths = _workflow_paths()
+    assert all(path in gate.CONSUMER_ARGS for path in roots)
+    assert all(
+        any(_matches_workflow_path(pattern, path) for pattern in paths)
+        for path in changed
+    )
+    modules = tuple(path.removesuffix(".py").replace("/", ".") for path in roots)
+    required = tuple(
+        case for case in gate.REQUIRED_CONSUMER_TESTS if case[0] in modules
+    )
+    assert len(required) == 9
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0][0]}" name="{required[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in required
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

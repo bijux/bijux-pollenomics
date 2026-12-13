@@ -639,6 +639,11 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_coordinate_axis.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/landclim/data/test_coordinate_normalization.py",
+    "packages/bijux-pollenomics/tests/unit/collection/spatial/test_representative_geometry_admission.py",
+    "packages/bijux-pollenomics/tests/unit/collection/spatial/country_classification/test_topology_ownership.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/country/test_site_geometry.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/raa/test_density_accounting.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/svar/test_capture.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_selector_ownership.py",
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
@@ -1361,6 +1366,42 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.spatial.test_representative_geometry_admission",
+        "test_multipolygon_ranks_net_planar_area_independent_of_winding[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.spatial.test_representative_geometry_admission",
+        "test_multipolygon_ranks_net_planar_area_independent_of_winding[True]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.raa.test_density_accounting",
+        "test_malformed_line_branch_cannot_contribute_density",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.country.test_site_geometry",
+        "test_out_of_range_vertex_cannot_be_hidden_by_polygon_center[90.00000000000000001]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.country.test_site_geometry",
+        "test_pole_boundary_and_extra_ordinates_remain_admissible",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.spatial.country_classification.test_topology_ownership",
+        "test_open_and_closed_country_rings_use_same_boundary[point0]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.spatial.country_classification.test_topology_ownership",
+        "test_mutating_returned_rings_cannot_mutate_cache_but_source_edit_invalidates",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.svar.test_capture",
+        "test_one_inconsistent_ring_refuses_the_entire_page",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.svar.test_capture",
+        "test_page_accepts_matching_or_omitted_position_count",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.sources.archive.ena.test_fastq_inventory_positions",
         "test_required_fastq_inventory_keeps_positions_and_missingness",
