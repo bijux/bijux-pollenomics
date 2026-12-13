@@ -15,7 +15,6 @@ from ....core.filesystem import BoundedInputTree, DirectoryAnchor, OwnedTreeWrit
 from ....core.filesystem.namespaces import validate_regular_namespace
 from ....core.filesystem.recovery_storage import resolve_publication_workspace_parent
 from ....core.filesystem.replacement import publish_owned_replacement
-
 from .decoding import decode_aadr_json
 
 MANIFEST_MAX_BYTES = 16 * 1024 * 1024

@@ -114,11 +114,13 @@ def test_selected_entry_refuses_duplicate_before_canonical_evidence(raw: str) ->
 
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
 def test_acquisition_rejects_nonfinite_json(literal: str) -> None:
-    with patch.object(
-        aadr, "fetch_text", return_value='{"data":[],"extra":' + literal + "}"
+    with (
+        patch.object(
+            aadr, "fetch_text", return_value='{"data":[],"extra":' + literal + "}"
+        ),
+        pytest.raises(ValueError, match="Out of range"),
     ):
-        with pytest.raises(ValueError, match="Out of range"):
-            aadr.fetch_release_history_metadata()
+        aadr.fetch_release_history_metadata()
 
 
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
