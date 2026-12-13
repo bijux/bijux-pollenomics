@@ -47,7 +47,8 @@ The synthesis retains the source codes rather than inventing new categories:
 
 | Displayed field | Governed source value | Meaning |
 | --- | --- | --- |
-| forest | `ET + ST` | evergreen-tree plus summer-green-tree cover |
+| source tree and tall-shrub proxy | `ET + ST` | published evergreen and summer-green plant-functional types, including tall shrubs |
+| operational tree-assigned proxy | 14 assigned taxa | three conifer and eleven broadleaved-tree taxa; an analytical grouping |
 | open land | `OL` | total open-land cover |
 | grassland | `GL` | grassland and herb plant-functional type |
 | agricultural land | `AL` | agricultural-land/cereal plant-functional type |
@@ -57,6 +58,18 @@ The synthesis retains the source codes rather than inventing new categories:
 `Cerealia.t`, `Secale`, and `AL` are valuable land-use indicators, but none is
 an observed field boundary or proof that cultivation occurred at the named
 target. They describe the containing model cell for one published time window.
+
+The operational tree-assigned group contains conifers `Abies.alba`, `Picea`,
+and `Pinus`, and broadleaved taxa `Alnus.glutinosa`, `Betula`,
+`Carpinus.betulus`, `Carpinus.orientalis`, `Castanea`, `Fagus.sylvatica`,
+`Fraxinus`, `Quercus.deciduous`, `Quercus.evergreen`, `Tilia`, and `Ulmus`.
+It excludes operational shrub and heath assignments such as `Corylus.avellana`,
+`Juniperus`, and `Salix`. This is a declared convention, not an authenticated
+source botanical classification. Neither proxy directly measures local forest.
+The historical `forest_cover` field retains the source `ET + ST` value; it is
+not a shrub-exclusive tree estimate. The retained historical JSON and CSV do
+not include the operational tree-assigned sum; the values below are calculated
+from the retained source taxa for the named cell and windows.
 
 The v2 JSON and CSV retain the legacy field names `cereal_type_pollen_cover`
 and `rye_pollen_cover`. Both hold reconstructed vegetation cover percentages,
@@ -88,7 +101,8 @@ For the 100–350 BP window around Finjasjön, the published model cell reports:
 
 | Measure | Percentage cover |
 | --- | ---: |
-| forest | 29.224 |
+| source tree and tall-shrub proxy (`ET + ST`) | 29.224 |
+| operational tree-assigned proxy | 26.357 |
 | open land | 70.776 |
 | agricultural land | 22.139 |
 | Cerealia-type vegetation cover | 1.319 |
@@ -100,10 +114,26 @@ open/agricultural cover and time-compatible archaeology context coexist in the
 declared cell and window. It is not evidence that those seven sites caused the
 vegetation estimate or cultivated the shore of Finjasjön.
 
-Now compare 0–100 BP: forest is 44.300, open land 55.700, agricultural land
+Now compare 0–100 BP: `ET + ST` is 44.300, tree-assigned is 41.732, open land 55.700, agricultural land
 5.950, Cerealia-type vegetation cover 2.131, and rye vegetation cover 3.819.
 The change is a model comparison between two published windows. Explaining why
 it changed requires additional historical and ecological evidence.
+
+Definition can change the direction of a comparison. For grid 779 from
+10,200–10,700 to 9,700–10,200 BP, the retained displayed `ET + ST` values
+increase by 21.577192 percentage points while the tree-assigned sum decreases
+by approximately 16.627538 points. Source-precision and displayed differences
+are checked separately. Among 48 distinct adjacent transitions across grids 779
+and 829, 17 have opposite signs; among 45 high/high-quality pairs, 15 do. The
+57 opposite target transitions count repeated targets within the same grids and
+must not be treated as 57 independent grid transitions. These comparisons do
+not establish local forest change or causation.
+
+The finite checker verifies the supplied target-to-grid joins, distinct window
+roster, sign counts, high-quality subset and named source and displayed deltas.
+It is conditional on the decoded retained source values and the stated taxon
+assignment; it does not authenticate those inputs or establish ecological
+causation.
 
 ## What Counts As Temporal Agreement
 
@@ -141,7 +171,7 @@ not proposed coring coordinates.
 ## How To Explore The Time Series
 
 1. Choose one target and one BP window.
-2. Read forest and open land first; they partition the modeled land-cover
+2. Read the source `ET + ST` tree-and-tall-shrub proxy and open land first; they partition the modeled land-cover
    surface and should total approximately 100 percent.
 3. Read `AL`, `Cerealia.t`, and `Secale` as related but non-interchangeable
    modeled indicators.

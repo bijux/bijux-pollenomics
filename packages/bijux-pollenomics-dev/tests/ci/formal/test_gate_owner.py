@@ -443,6 +443,21 @@ def _matches_workflow_path(pattern: str, changed: str) -> bool:
     return re.fullmatch(expression, changed) is not None
 
 
+def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/synthesis.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/outputs.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py",
+        "packages/bijux-pollenomics/tests/support/repository.py",
+        "docs/public/nordic-atlas/southern-sweden-land-use/index.md",
+        "docs/report/countries/sweden/sweden_land_use_synthesis_v66.json",
+        "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+
+
 def test_workflow_routes_filesystem_dependencies_of_real_lra_consumers() -> None:
     paths = _workflow_paths()
     assert _matches_workflow_path("one/*/three.py", "one/two/three.py")

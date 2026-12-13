@@ -13,6 +13,7 @@ from .quality import (
     unavailable_cereal_explanation,
 )
 from .targets import bind_named_registry_rows
+from .vegetation import LAND_COVER_RULE, vegetation_proxy_fields
 
 
 def build_synthesis(
@@ -139,6 +140,10 @@ def build_synthesis(
                     "quality_class": quality_class,
                     "landclim_value_posture": value_posture,
                     "forest_cover": forest_cover,
+                    **vegetation_proxy_fields(
+                        properties.get("reconstruction_values"),
+                        available=value_posture == AVAILABLE_POSTURE,
+                    ),
                     "evergreen_tree_cover": evergreen,
                     "summergreen_tree_cover": summergreen,
                     "open_land_cover": admitted_modeled_values["OL"],
@@ -182,12 +187,7 @@ def build_synthesis(
         ),
         "time_row_count": len(rows),
         "methodology": {
-            "land_cover_rule": (
-                "Forest is published ET plus ST cover; OL is open, GL is grassland, "
-                "and AL is agricultural percentage cover. Source no-pollen and "
-                "zero-taxon-mass rows retain their windows and quality, while their "
-                "modeled cover values are unavailable."
-            ),
+            "land_cover_rule": LAND_COVER_RULE,
             "cereal_rule": (
                 "High- and low-quality rows retain published Cerealia.t and Secale "
                 "pollen-based reconstructed vegetation cover in percent; "

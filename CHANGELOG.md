@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1432](https://github.com/bijux/bijux-pollenomics/pull/1432) — Swedish vegetation proxy definitions
+
+- Name tree and woodland proxies separately and check retained grid/window directions against their source definitions.
+- Part of [#1263](https://github.com/bijux/bijux-pollenomics/issues/1263); historical exports, source rights, and full producer custody remain open.
+
 ### [#1429](https://github.com/bijux/bijux-pollenomics/pull/1429) — counting coverage custody
 
 - Verify draw and marginal rosters, interval outcomes, and zero predicates against the retained counting experiment.

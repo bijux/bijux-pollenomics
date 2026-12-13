@@ -22,6 +22,10 @@ def test_cereal_column_labels_name_reconstructed_cover() -> None:
     markdown = render_sweden_land_use_synthesis_markdown(representative_payload())
     assert "Cerealia-type vegetation cover (%)" in markdown
     assert "Rye vegetation cover (%)" in markdown
+    assert "Source ET + ST (%)" in markdown
+    assert "Tree-assigned (%)" in markdown
+    assert "tall-shrub" in markdown
+    assert "not an authenticated source botanical classification" in markdown
     assert "Cerealia-type pollen | Rye pollen" not in markdown
 
 
@@ -53,8 +57,8 @@ def test_serialized_output_bytes_match_the_documented_contract(tmp_path: Path) -
         428,
     )
     assert (_digest(markdown_path), len(markdown_path.read_bytes())) == (
-        "e46e102bf56446d0c1422d83ef46a88956d988d6536438a712a626b7e70154f4",
-        2167,
+        "27f45300ca7aa95c6f3cfe2abc97cd5f3cfcfb7f530d473ee09df532d62fa7fc",
+        2688,
     )
 
 

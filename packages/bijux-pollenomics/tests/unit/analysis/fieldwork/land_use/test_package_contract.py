@@ -66,6 +66,7 @@ def test_land_use_package_has_small_intent_owned_modules() -> None:
         "synthesis.py",
         "targets.py",
         "temporal.py",
+        "vegetation.py",
     }
     assert (
         max(
