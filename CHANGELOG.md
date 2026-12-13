@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1494](https://github.com/bijux/bijux-pollenomics/pull/1494) — source-bound SEAD period reconciliation
+
+- Reconcile retained partial-period claims and site projections without inventing missing endpoints while advancing [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481).
+
 ### [#1467](https://github.com/bijux/bijux-pollenomics/pull/1467) — recorded dispersal distance ordering
 
 - Check 6,525 finite recorded-decimal coefficient comparisons as partial evidence for [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034).

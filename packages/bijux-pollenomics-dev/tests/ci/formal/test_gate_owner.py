@@ -2455,3 +2455,70 @@ def test_workflow_routes_retained_english_distance_order() -> None:
             "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
             name,
         ) in gate.REQUIRED_CONSUMER_TESTS
+
+
+def test_sead_reconciliation_is_required_and_source_routed(tmp_path: Path) -> None:
+    base = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/"
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.sead.evidence."
+    cases = (
+        (
+            module + "test_partial_period_reconciliation",
+            "test_partial_period_changes_only_derived_values_without_mutation",
+        ),
+        (
+            module + "test_partial_period_reconciliation",
+            "test_public_builder_refuses_unadmitted_source",
+        ),
+        (
+            module + "test_partial_period_reconciliation",
+            "test_public_builder_binds_lineage_cache_admission_and_source_tables",
+        ),
+        (
+            module + "test_partial_period_reconciliation_retained",
+            "test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
+        ),
+    )
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in cases)
+    assert base + "test_partial_period_reconciliation.py" in gate.CONSUMER_ARGS
+    assert (
+        base + "test_partial_period_reconciliation_retained.py::" + cases[3][1]
+        in gate.CONSUMER_ARGS
+    )
+    paths = _workflow_paths()
+    source = "data/sead/raw/acquisitions/sead-live-d1fd2058913372eda1c12e526e0eb7c8a6cec415e9f9e9b5b92b8896597b35ac/payloads/"
+    for changed in (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/partial_period_reconciliation.py",
+        base + "test_partial_period_reconciliation.py",
+        base + "test_partial_period_reconciliation_retained.py",
+        "data/sead/raw/nordic_sites.json",
+        "data/sead/normalized/chronology_claims.json",
+        "data/sead/normalized/nordic_environmental_sites.geojson",
+        "data/sead/normalized/source_lineage.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/repository.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/sead.py",
+        *(
+            source + "tbl_" + name + ".json"
+            for name in (
+                "sites",
+                "relative_ages",
+                "relative_dates",
+                "analysis_entities",
+                "physical_samples",
+                "sample_groups",
+            )
+        ),
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{cases[3][0]}" name="{cases[3][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, cases)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in cases
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, cases)

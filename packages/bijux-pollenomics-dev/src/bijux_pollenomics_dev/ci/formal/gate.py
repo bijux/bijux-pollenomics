@@ -784,6 +784,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py::test_complete_date_tokens_and_censored_claims_preserve_evidence",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_access/test_access.py::test_review_calendar_day_must_not_follow_utc_access_start",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation_retained.py::test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
 )
 
 
@@ -1770,6 +1772,22 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
         "test_rehashed_gap_in_retained_geometry_is_refused",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.evidence.test_partial_period_reconciliation",
+        "test_partial_period_changes_only_derived_values_without_mutation",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.evidence.test_partial_period_reconciliation",
+        "test_public_builder_refuses_unadmitted_source",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.evidence.test_partial_period_reconciliation",
+        "test_public_builder_binds_lineage_cache_admission_and_source_tables",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.evidence.test_partial_period_reconciliation_retained",
+        "test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
     ),
 )
 
