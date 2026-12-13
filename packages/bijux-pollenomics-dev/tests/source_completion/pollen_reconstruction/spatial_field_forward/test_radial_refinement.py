@@ -99,3 +99,29 @@ def test_mass_mismatch_refused_even_if_narrower() -> None:
         refine_ring(parent, (first, RingBound(F(1, 2), F(1, 2), F(3, 5))))
     with pytest.raises(ValueError, match="contained"):
         refine_ring(parent, (first, RingBound(F(3, 5), F(0), F(1, 2))))
+
+
+def test_checked_mass_preserving_refinement() -> None:
+    import os
+
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.radial_refinement import (
+        checked_refine_ring,
+    )
+
+    checker = os.environ.get("BIJUX_LRA_SPATIAL_REFINEMENT_CHECKER")
+    if checker is None:
+        pytest.skip("Compiled spatial refinement checker was not selected")
+    parent = RingBound(F(1), F(1, 4), F(3, 4))
+    children = (
+        RingBound(F(2, 5), F(2, 5), F(1, 2)),
+        RingBound(F(3, 5), F(1, 2), F(3, 5)),
+    )
+    assert checked_refine_ring(parent, children, checker) == refine_ring(
+        parent, children
+    )
+    with pytest.raises(ValueError, match="checker refused"):
+        checked_refine_ring(parent, (children[0],), checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        checked_refine_ring(
+            parent, (children[0], RingBound(F(3, 5), F(0), F(3, 5))), checker
+        )

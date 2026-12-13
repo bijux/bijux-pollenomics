@@ -902,3 +902,12 @@ def test_required_checker_results_reject_skipped_missing_or_wrong_owner(
         '<testsuites><testsuite><testcase classname="expected" name="one"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (("expected", "one"),))
+
+
+def test_workflow_routes_spatial_refinement_boundary() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/radial_refinement.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py",
+    ):
+        assert path in paths

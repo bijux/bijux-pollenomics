@@ -45,3 +45,40 @@ def refine_ring(
     lower = sum((child.mass * child.lower for child in children), Fraction(0))
     upper = sum((child.mass * child.upper for child in children), Fraction(0))
     return lower, upper
+
+
+def checked_refine_ring(
+    parent: RingBound, children: tuple[RingBound, ...], checker: str
+) -> tuple[Fraction, Fraction]:
+    """Check the exact scaled split with Lean before returning Python bounds."""
+    import json
+    import math
+    import subprocess
+
+    rings = (parent, *children)
+    mass_scale = math.lcm(*(ring.mass.denominator for ring in rings))
+    bound_scale = math.lcm(
+        *(value.denominator for ring in rings for value in (ring.lower, ring.upper))
+    )
+
+    def encode(ring: RingBound) -> dict[str, int]:
+        return {
+            "mass": int(ring.mass * mass_scale),
+            "lower": int(ring.lower * bound_scale),
+            "upper": int(ring.upper * bound_scale),
+        }
+
+    request = {
+        "parent": encode(parent),
+        "children": [encode(ring) for ring in children],
+    }
+    result = subprocess.run(
+        [checker],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    if (result.returncode, result.stdout) != (0, b"accepted\n"):
+        raise ValueError("Formal split checker refused the scaled ring data")
+    return refine_ring(parent, children)
