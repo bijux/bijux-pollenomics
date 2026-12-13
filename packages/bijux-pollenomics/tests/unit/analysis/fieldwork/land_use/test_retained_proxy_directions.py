@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
+import csv
 from decimal import Decimal, localcontext
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -250,6 +252,48 @@ def test_checked_retained_proxy_join_and_quality_counts() -> None:
         "Tilia",
         "Ulmus",
     )
+    pft_path = (
+        REPOSITORY_ROOT / "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv"
+    )
+    pft_bytes = pft_path.read_bytes()
+    assert hashlib.sha256(pft_bytes).hexdigest() == (
+        "32eac151566b41c186745dd077fabcddde06f64f9a3a2056699e88dbabd76d4d"
+    )
+    source_groups = {}
+    source_lct = source_pft = ""
+    for row in csv.DictReader(io.StringIO(pft_bytes.decode("utf-8"), newline="")):
+        source_lct = row["Land-cover types (LCTs)"] or source_lct
+        source_pft = row["PFT"] or source_pft
+        taxon = row["Plant taxa/Pollen-morphological types"]
+        assert taxon not in source_groups
+        source_groups[taxon] = (source_lct, source_pft)
+    for name in (
+        "Picea abies",
+        "Abies alba",
+        "Pinus sylvestris",
+        "Quercus evergreen t.",
+    ):
+        assert source_groups[name][0] == "Evergreen trees (ET)"
+    for name in (
+        "Alnus glutinosa",
+        "Betula",
+        "Carpinus betulus",
+        "Carpinus orientalis",
+        "Castanea sativa",
+        "Fagus sylvatica",
+        "Fraxinus",
+        "Quercus deciduous t.",
+        "Tilia",
+        "Ulmus",
+    ):
+        assert source_groups[name][0] == "Summer-green trees (ST)"
+    assert source_groups["Juniperus communis"] == ("Evergreen trees (ET)", "TSE")
+    assert source_groups["Ericaceae**"] == ("Evergreen trees (ET)", "MTSE")
+    assert source_groups["Buxus sempervirens"] == ("Evergreen trees (ET)", "MTSE")
+    assert source_groups["Salix"] == ("Summer-green trees (ST)", "TSD")
+    assert source_groups["Corylus avellana"] == ("Summer-green trees (ST)", "TBS")
+    assert source_groups["Phillyrea"] == ("Evergreen trees (ET)", "MTBE")
+    assert source_groups["Pistacia"] == ("Evergreen trees (ET)", "MTBE")
     product_path = (
         REPOSITORY_ROOT
         / "docs/report/countries/sweden/sweden_land_use_synthesis_v66.json"
