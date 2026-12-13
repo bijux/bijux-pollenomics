@@ -2541,6 +2541,9 @@ def test_neotoma_chronology_ownership_is_required_and_routed(tmp_path: Path) -> 
     for changed in (
         selected,
         "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/quality_source.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/identifiers.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/diagnostics.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/quality.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/source_support.py",
     ):
