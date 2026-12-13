@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1451](https://github.com/bijux/bijux-pollenomics/pull/1451) — AADR JSON member identity
+
+- Reject ambiguous duplicate JSON members in acquisition metadata and release evidence for [#1437](https://github.com/bijux/bijux-pollenomics/issues/1437).
+
 ### [#1450](https://github.com/bijux/bijux-pollenomics/pull/1450) — finite shared angular masks
 
 - Certify finite shared-mask extrema and reject incompatible taxonwise allocations.
