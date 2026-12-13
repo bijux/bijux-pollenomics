@@ -28,12 +28,16 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.policy import (
 from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product import (
     product as owner,
 )
+from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product.interval_provenance import (
+    validate_interval_row,
+)
 from bijux_pollenomics.analysis.lra_validation.evaluation.release import (
     admit_final_evaluation_release,
 )
 from bijux_pollenomics.analysis.lra_validation.experiments.outputs import publish_phase
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     BLOCK_PROFILE,
+    FITTED_METHOD,
     FITTED_PROFILE,
 )
 
@@ -51,6 +55,51 @@ def test_profile_matching_preserves_legacy_and_requires_exact_digest_components(
     assert not interval_profile_matches(f"{common}:{'B' * 64}", common)
     assert not interval_profile_matches(f"{common}:{'b' * 64}:extra", common)
     assert not interval_profile_matches(None, common)
+
+
+@pytest.mark.parametrize(
+    ("protocol", "status", "reason"),
+    [
+        ("grouped_outer", "prediction_refused", "parent_refused:fixture"),
+        ("grouped_outer", "not_run", "parent_not_run:fixture"),
+        ("spatial_block", "parent_refused", "parent_refused:fixture"),
+        ("spatial_block", "parent_not_run", "parent_not_run:fixture"),
+    ],
+)
+def test_replay_binds_failed_prediction_to_supported_parent_status(
+    protocol: str, status: str, reason: str
+) -> None:
+    row = fixture._row(
+        "fold",
+        "record",
+        FITTED_METHOD,
+        experiment="all_target_pollen_withheld",
+        target="pollen_composition",
+    )
+    failed = replace(row, status="prediction_failed", reason=reason)
+    key = (row.fold_id, row.record_id, row.model_id)
+    entry = {
+        "status": status,
+        "parent_status": "refused" if "refused" in status else "not_run",
+        "prediction_sha256": None,
+    }
+    validate_interval_row(failed, {key: entry}, protocol_id=protocol)
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(
+            failed, {key: {"status": "sampler_refused"}}, protocol_id=protocol
+        )
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(
+            replace(failed, reason="parent_refused:"),
+            {key: entry},
+            protocol_id=protocol,
+        )
+    with pytest.raises(ValidationRefusal, match="ledger status"):
+        validate_interval_row(
+            failed,
+            {key: {**entry, "prediction_sha256": "a" * 64}},
+            protocol_id=protocol,
+        )
 
 
 def _candidate(

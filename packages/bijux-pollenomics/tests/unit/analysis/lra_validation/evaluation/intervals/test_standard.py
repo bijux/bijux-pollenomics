@@ -251,7 +251,7 @@ def test_generated_pair_uses_one_policy_profile(
         expected_parent_sha256=predictions.manifest_sha256,
     )
     for row in frozen:
-        validate_interval_row(row, ledger)
+        validate_interval_row(row, ledger, protocol_id="grouped_outer")
     assert frozen[0].interval is not None and frozen[1].interval is not None
     assert frozen[0].interval.profile_id != frozen[1].interval.profile_id
     substituted = replace(
@@ -263,7 +263,7 @@ def test_generated_pair_uses_one_policy_profile(
         ),
     )
     with pytest.raises(ValidationRefusal, match="uncertainty ledger"):
-        validate_interval_row(substituted, ledger)
+        validate_interval_row(substituted, ledger, protocol_id="grouped_outer")
     with pytest.raises(ValidationRefusal, match="manifest bytes"):
         ledger_rows(
             witness + " ",
@@ -383,7 +383,7 @@ def test_generated_pair_uses_one_policy_profile(
     assert len(adapted) == len(rows)
     for row in adapted:
         validate_row(row, protocol_id="grouped_outer", cell=cell, scope=real_scope)
-        validate_interval_row(row, ledger)
+        validate_interval_row(row, ledger, protocol_id="grouped_outer")
 
 
 def test_v1_training_mean_replay_retains_legacy_arithmetic(

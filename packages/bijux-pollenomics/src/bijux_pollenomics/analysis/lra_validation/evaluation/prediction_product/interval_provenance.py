@@ -72,15 +72,40 @@ def ledger_rows(
 
 
 def validate_interval_row(
-    row: EvaluationRow, ledger: dict[tuple[str, str, str], dict[str, object]]
+    row: EvaluationRow,
+    ledger: dict[tuple[str, str, str], dict[str, object]],
+    *,
+    protocol_id: str,
 ) -> None:
     """Require the exact unit, result identity and interval values from the ledger."""
+    if protocol_id not in {"grouped_outer", "spatial_block"}:
+        refuse("Unsupported interval ledger protocol")
     item = ledger.get((row.fold_id, row.record_id, row.model_id))
     if item is None:
         refuse("Prediction interval has no uncertainty ledger row")
     if row.status != "predicted":
-        if item.get("status") == "generated":
-            refuse("Failed prediction contradicts a generated uncertainty row")
+        statuses = (
+            {"prediction_refused": "parent_refused:", "not_run": "parent_not_run:"}
+            if protocol_id == "grouped_outer"
+            else {
+                "parent_refused": "parent_refused:",
+                "parent_not_run": "parent_not_run:",
+            }
+        )
+        prefix = statuses.get(cast(str, item.get("status")))
+        expected_parent = "refused" if prefix == "parent_refused:" else "not_run"
+        if (
+            prefix is None
+            or item.get("prediction_sha256") is not None
+            or (
+                protocol_id == "spatial_block"
+                and item.get("parent_status") != expected_parent
+            )
+            or not isinstance(row.reason, str)
+            or not row.reason.startswith(prefix)
+            or row.reason == prefix
+        ):
+            refuse("Failed prediction differs from its uncertainty ledger status")
         return
     if item.get("status") != "generated" or row.interval is None:
         refuse("Prediction interval has no generated uncertainty ledger row")

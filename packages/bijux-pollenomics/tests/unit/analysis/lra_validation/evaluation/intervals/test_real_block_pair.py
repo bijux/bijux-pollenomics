@@ -132,7 +132,7 @@ def test_real_block_pair_has_one_policy_and_individual_ledger_rows(
     )
     for row in frozen:
         validate_row(row, protocol_id="spatial_block", cell=cell, scope=scope)
-        validate_interval_row(row, ledger)
+        validate_interval_row(row, ledger, protocol_id="spatial_block")
     assert frozen[0].interval.profile_id != frozen[1].interval.profile_id
 
     # Derive the reader's frozen scope from the controlled fixture's exact
@@ -224,4 +224,4 @@ def test_real_block_pair_has_one_policy_and_individual_ledger_rows(
     assert len(adapted) == len(rows)
     for row in adapted:
         validate_row(row, protocol_id="spatial_block", cell=cell, scope=real_scope)
-        validate_interval_row(row, ledger)
+        validate_interval_row(row, ledger, protocol_id="spatial_block")

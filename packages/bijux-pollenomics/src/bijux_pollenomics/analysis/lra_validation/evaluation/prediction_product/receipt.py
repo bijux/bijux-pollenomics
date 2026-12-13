@@ -438,4 +438,4 @@ def validate_payload(
             scope=typed_protocol.scope,
         )
         if bound and receipt["target"] == "pollen_composition":
-            validate_interval_row(row, ledgers[protocol_id])
+            validate_interval_row(row, ledgers[protocol_id], protocol_id=protocol_id)
