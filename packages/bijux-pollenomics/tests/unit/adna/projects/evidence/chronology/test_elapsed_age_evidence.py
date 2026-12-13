@@ -203,6 +203,7 @@ def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
         "100 to 200 BP",
         "between 100 and 200 BP",
         "between 100 and 200 BCE",
+        "100 or 200 BCE",
         "more than 100 BP",
         "less than 100 BP",
         "at least 100 BP",

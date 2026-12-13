@@ -26,7 +26,7 @@ _DATED_NUMERIC_EXPRESSION_RE = re.compile(
     re.IGNORECASE,
 )
 _TEXTUAL_DATE_RANGE_RE = re.compile(
-    r"(?<![\w.])[+-]?\d+\s+(?:to|through|and)\s+[+-]?\d+\s*(?:BP|(?:cal\s*)?(?:BCE|CE))\b",
+    r"(?<![\w.])[+-]?\d+\s+(?:to|through|and|or)\s+[+-]?\d+\s*(?:BP|(?:cal\s*)?(?:BCE|CE))\b",
     re.IGNORECASE,
 )
 _BP_EXPRESSION_RE = re.compile(
