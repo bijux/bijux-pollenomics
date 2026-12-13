@@ -1009,3 +1009,28 @@ def test_workflow_routes_reveals_represented_direction_inputs() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_required_reveals_rounding_tie_rejects_skip_or_absence(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_reveals_direction_resolution",
+        "test_guard_refuses_unrounded_extreme_ratio_tie",
+    )
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py"
+        in gate.CONSUMER_ARGS
+    )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" '
+        f'name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))

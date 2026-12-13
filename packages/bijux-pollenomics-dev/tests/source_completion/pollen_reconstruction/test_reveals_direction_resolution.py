@@ -44,10 +44,7 @@ def test_represented_consumer_direction_and_genuine_tie() -> None:
     )
 
 
-@pytest.mark.parametrize("ratio,digits", [(1e-300, None), (1e-300, 3), (1e300, 3)])
-def test_pointwise_guard_refuses_actual_rounding_tie_with_exact_strict_direction(
-    ratio: float, digits: int | None
-) -> None:
+def _assert_guard_refuses_rounding_tie(ratio: float, digits: int | None) -> None:
     ppe = (ratio, 1.0)
     assert exact_difference(ratio) > 0
     first = reveals_cover(YOUNGER, ppe, KERNEL, round_digits=digits)[0]
@@ -58,6 +55,18 @@ def test_pointwise_guard_refuses_actual_rounding_tie_with_exact_strict_direction
             YOUNGER, OLDER, ppe, ppe, KERNEL, KERNEL, round_digits=digits
         )
     assert raised.value.reason_code == "unresolved_reveals_direction"
+
+
+def test_guard_refuses_unrounded_extreme_ratio_tie() -> None:
+    """Require the real binary64 loss control as a gate observation."""
+    _assert_guard_refuses_rounding_tie(1e-300, None)
+
+
+@pytest.mark.parametrize("ratio,digits", [(1e-300, 3), (1e300, 3)])
+def test_pointwise_guard_refuses_actual_rounding_tie_with_exact_strict_direction(
+    ratio: float, digits: int | None
+) -> None:
+    _assert_guard_refuses_rounding_tie(ratio, digits)
 
 
 def test_unrounded_large_ratio_can_preserve_direction() -> None:

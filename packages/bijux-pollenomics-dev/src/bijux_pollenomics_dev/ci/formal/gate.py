@@ -1256,6 +1256,10 @@ CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
     (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_reveals_direction_resolution",
+        "test_guard_refuses_unrounded_extreme_ratio_tie",
+    ),
+    (
         "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
         "test_native_source_inventory_matches_readiness",
     ),
