@@ -36,3 +36,12 @@ source fields rather than trusting nested provenance as permission. Each boundar
 retains its literal input; repeated transport can retain earlier provenance inside
 that input. Physical source attachment identity remains in its separate
 traceability receipt.
+
+SEAD source rows whose label or description matches multiple period categories use
+`multiple_period_labels_unresolved`; the original label remains available. This
+signals ambiguity without treating the named terms as independently dated events
+or deciding which are endpoints. Each native relative-date row remains one
+chronology claim. Newly projected site semantics apply the same rule to retained
+rows with older single-period labels. Existing published products are unchanged
+until regenerated, and consumers of the normalized-label vocabulary must accept
+this additional value.

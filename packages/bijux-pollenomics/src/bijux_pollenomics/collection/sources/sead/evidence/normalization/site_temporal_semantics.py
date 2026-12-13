@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from ......core.bp_time import build_bp_interval_label, mean_bp_year_from_interval
 from ......core.temporal_semantics import build_temporal_semantics
 from ......core.text import clean_optional_text
+from ...catalog.site_inventory.temporal import _normalized_period_labels
 
 
 def build_sead_temporal_semantics(
@@ -19,9 +20,11 @@ def build_sead_temporal_semantics(
         row.get("relative_period_rows"),
         "relative_age_label",
     )
-    normalized_labels = string_values_from_temporal_rows(
-        row.get("relative_period_rows"),
-        "normalized_period_label",
+    period_rows = row.get("relative_period_rows")
+    normalized_labels = _normalized_period_labels(
+        [item for item in period_rows if isinstance(item, dict)]
+        if isinstance(period_rows, list)
+        else []
     )
     uncertainty_notes = collect_uncertainty_notes(row)
     has_period_rows = bool(original_labels)
