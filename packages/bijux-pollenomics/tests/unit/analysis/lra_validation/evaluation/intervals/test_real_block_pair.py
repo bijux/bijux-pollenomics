@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.evaluation.block_products.rows import (
     adapt_authenticated_spatial_block_withheld_pollen_rows,
@@ -50,7 +52,16 @@ from .test_standard import _evaluation_row, _store_effort
 
 def test_real_block_pair_has_one_policy_and_individual_ledger_rows(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    for key in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+    ):
+        monkeypatch.setenv(key, "1")
     inputs = tmp_path / "inputs"
     request = block_payload(inputs)
     predictions = prepare_spatial_block_predictions(
