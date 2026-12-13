@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1470](https://github.com/bijux/bijux-pollenomics/pull/1470) — peatland survival precision
+
+- Stabilize the scientific single-site peatland survival difference for [#1378](https://github.com/bijux/bijux-pollenomics/issues/1378), retaining historical arithmetic.
+
 ### [#1462](https://github.com/bijux/bijux-pollenomics/pull/1462) — AADR cross-panel location identity
 
 - Refuse conflicting selected sample coordinates across captured panels for [#1240](https://github.com/bijux/bijux-pollenomics/issues/1240).
