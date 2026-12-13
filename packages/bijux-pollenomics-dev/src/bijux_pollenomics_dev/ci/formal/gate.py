@@ -2473,8 +2473,10 @@ def validate_checker_results(
             raise ValueError(f"Required checker test did not pass: {module}::{name}")
 
 
-def run_consumers(build: Path) -> None:
-    """Run the existing scientific consumer selection with same-build checkers."""
+def prepare_consumer_environment(
+    build: Path, *, environment_root: Path | None = None
+) -> dict[str, str]:
+    """Validate the audited build and prepare the owned frozen consumer environment."""
     validate_checker_ownership(ROOT, CHECKERS, CONSUMER_ARGS)
     validate_audit_receipt(ROOT / "formal", build)
     env = {
@@ -2498,16 +2500,21 @@ def run_consumers(build: Path) -> None:
         "BIJUX_LRA_REQUIRE_RESAMPLING",
     ):
         env[key] = "1"
+    environment = build if environment_root is None else environment_root
+    if environment != build:
+        if environment.is_symlink() or environment.parent != build:
+            raise ValueError("Formal consumer environment must be owned by the build")
+        environment.mkdir(exist_ok=True)
     for name in ("python", "uv-cache"):
-        destination = build / name
+        destination = environment / name
         if destination.is_symlink() or (
             destination.exists() and not destination.is_dir()
         ):
             raise ValueError(
                 "Formal consumer environment or cache is linked or invalid"
             )
-    env["UV_PROJECT_ENVIRONMENT"] = str(build / "python")
-    env["UV_CACHE_DIR"] = str(build / "uv-cache")
+    env["UV_PROJECT_ENVIRONMENT"] = str(environment / "python")
+    env["UV_CACHE_DIR"] = str(environment / "uv-cache")
     subprocess.run(
         [
             "uv",
@@ -2541,6 +2548,12 @@ def run_consumers(build: Path) -> None:
         env=env,
         check=True,
     )
+    return env
+
+
+def run_consumers(build: Path) -> None:
+    """Run the existing scientific consumer selection with same-build checkers."""
+    env = prepare_consumer_environment(build)
     pytest_root = Path(tempfile.mkdtemp(prefix="consumer-tests-", dir=build))
     report = pytest_root / "checker-results.xml"
     subprocess.run(
@@ -2573,7 +2586,16 @@ def main() -> None:
     """Run the requested formal verification stage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "stage", choices=("prepare", "build", "lint", "audits", "consumers", "check")
+        "stage",
+        choices=(
+            "prepare",
+            "build",
+            "lint",
+            "audits",
+            "consumers",
+            "consumers-sharded",
+            "check",
+        ),
     )
     parser.add_argument("--build-root", type=Path)
     args = parser.parse_args()
@@ -2610,6 +2632,14 @@ def main() -> None:
             run_audit_stage(build)
         if args.stage in ("check", "consumers"):
             run_consumers(build)
+        if args.stage == "consumers-sharded":
+            from .consumer_execution import run_sharded_consumers
+
+            print(
+                "Experimental shard evidence does not replace the serial gate.",
+                flush=True,
+            )
+            run_sharded_consumers(build)
 
 
 if __name__ == "__main__":
