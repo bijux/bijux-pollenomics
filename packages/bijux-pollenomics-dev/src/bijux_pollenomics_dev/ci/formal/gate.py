@@ -36,6 +36,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Propagation/DeepestDetectionIndexAudit.lean",
+        "Pollenomics.Deepest.possible_index_lt",
+        "deepest-detection-index-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestDetectionAudit.lean",
+        "Pollenomics.Deepest.exact_possibilities",
+        "deepest-detection-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestDetectionCheckAudit.lean",
+        "Pollenomics.Deepest.check_sound",
+        "deepest-detection-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SpatialRefinementNestingAudit.lean",
         "Pollenomics.SpatialRefinement.check_nests",
         "spatial-refinement-nesting-axioms.txt",
@@ -466,6 +481,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
@@ -555,6 +571,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "deepest-detection-checker",
+        "Pollenomics.Commands.Propagation.DeepestDetection",
+        "BIJUX_LRA_DEEPEST_DETECTION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
+                "test_checked_retained_and_adverse_completions",
+            ),
+        ),
+    ),
     Checker(
         "spatial-refinement-checker",
         "Pollenomics.Commands.Statistics.SpatialRefinement",

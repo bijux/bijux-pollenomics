@@ -97,3 +97,88 @@ def test_later_unknown_and_leading_resolution() -> None:
         deepest_possibilities((None,), minimum_unknown_positives=2)
     with pytest.raises(ValueError, match="States"):
         deepest_possibilities((0,))  # type: ignore[arg-type]
+
+
+def test_checked_retained_and_adverse_completions() -> None:
+    import os
+    import subprocess
+
+    from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
+        checked_deepest_possibilities,
+    )
+
+    checker = os.environ.get("BIJUX_LRA_DEEPEST_DETECTION_CHECKER")
+    if checker is None:
+        pytest.skip("Compiled deepest-detection checker was not selected")
+    raw = REPORT.read_bytes()
+    source = json.loads(raw)
+    retained = retained_depth_diagnostics(raw, SHA)
+    for site in source["sites"]:
+        for inventory in site["feature_sample_inventories"]:
+            states = tuple(
+                None
+                if row["observation"] is None
+                else row["observation"]["source_value"] > 0
+                for row in inventory["rows"]
+            )
+            assert (
+                checked_deepest_possibilities(states, checker)
+                == retained[site["site_id"]][inventory["variable_id"]]
+            )
+    for states in ((None, False, None, True, None), (False, False), (None, None), ()):
+        assert checked_deepest_possibilities(states, checker) == deepest_possibilities(
+            states
+        )
+    request = {"values": [0, 1, 2], "expected": [2]}
+    rejected = subprocess.run(
+        [checker],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
+    request = {"values": [3], "expected": [0]}
+    rejected = subprocess.run(
+        [checker],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
+
+
+def test_rehashed_source_corruption_cannot_bypass_axis_or_refusals() -> None:
+    from copy import deepcopy
+    from hashlib import sha256
+
+    report = json.loads(REPORT.read_bytes())
+
+    def rejected(corrupt: dict[str, object], reason: str) -> None:
+        raw = json.dumps(corrupt).encode()
+        with pytest.raises(ValueError, match=reason):
+            retained_depth_diagnostics(raw, sha256(raw).hexdigest())
+
+    duplicate = deepcopy(report)
+    duplicate["sites"][0]["sample_universe"][0]["source_depth"] = duplicate["sites"][0][
+        "sample_universe"
+    ][1]["source_depth"]
+    rejected(duplicate, "depths must be unique")
+    missing = deepcopy(report)
+    missing["sites"][0]["feature_sample_inventories"][0]["rows"].pop()
+    rejected(missing, "depth axis")
+    dropped = deepcopy(report)
+    dropped["attempts"].pop()
+    rejected(dropped, "attempt roster")
+    promoted = deepcopy(report)
+    promoted["attempts"][0]["status"] = "accepted"
+    rejected(promoted, "refusals")
+    invalid = deepcopy(report)
+    row = next(
+        row
+        for row in invalid["sites"][0]["feature_sample_inventories"][0]["rows"]
+        if row["observation"] is not None
+    )
+    row["observation"]["source_value"] = -1
+    rejected(invalid, "count ownership or value")

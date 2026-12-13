@@ -45,3 +45,5 @@ import Pollenomics.Time.DepthAffine
 import Pollenomics.Time.DepthOrder
 
 import Pollenomics.Statistics.SpatialRefinement
+
+import Pollenomics.Propagation.DeepestDetection

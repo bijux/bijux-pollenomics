@@ -911,3 +911,13 @@ def test_workflow_routes_spatial_refinement_boundary() -> None:
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py",
     ):
         assert path in paths
+
+
+def test_workflow_routes_deepest_pollen_boundary() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/deepest_pollen.py",
+        "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py",
+        "docs/report/propagation/source-first-observed/report.json",
+    ):
+        assert path in paths

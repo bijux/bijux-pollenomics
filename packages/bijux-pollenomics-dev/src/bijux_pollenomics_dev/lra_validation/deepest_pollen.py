@@ -154,3 +154,30 @@ def retained_depth_diagnostics(
             "Readiness attempt roster does not match the source inventories"
         )
     return results
+
+
+def checked_deepest_possibilities(
+    states: tuple[bool | None, ...], checker: str
+) -> DeepestPossibilities:
+    """Require the governed checker to accept unrestricted completion results.
+
+    Caller-supplied cardinality constraints are not covered by this checker.
+    The checker establishes finite combinatorics conditional on decoded states;
+    source identity and chronology are separate obligations.
+    """
+    import subprocess
+
+    result = deepest_possibilities(states)
+    values = [0 if value is None else 2 if value else 1 for value in states]
+    expected = [*result.positions, *([len(states)] if result.no_detection else [])]
+    request = {"values": values, "expected": expected}
+    process = subprocess.run(
+        [checker],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError("Formal deepest-detection checker refused the decoded series")
+    return result
