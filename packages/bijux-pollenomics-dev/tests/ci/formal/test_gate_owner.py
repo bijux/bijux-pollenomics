@@ -2584,3 +2584,31 @@ def test_neotoma_chronology_ownership_is_required_and_routed(tmp_path: Path) -> 
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_animal_scope_and_chronology_consumers_are_required_and_routed() -> None:
+    selections = (
+        "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_country_scope_counts.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_interval_boundaries.py",
+    )
+    assert set(selections).issubset(gate.CONSUMER_ARGS)
+    names = {
+        "test_sample_counts_do_not_cross_species_scope_or_country",
+        "test_one_scope_keeps_its_sample_total",
+        "test_public_comparisons_require_endpoints_and_include_contact[mean-only]",
+        "test_public_comparisons_require_endpoints_and_include_contact[partial]",
+        "test_public_comparisons_require_endpoints_and_include_contact[explicit-point]",
+        "test_public_comparisons_require_endpoints_and_include_contact[endpoint-contact]",
+        "test_first_signal_accounts_for_reversed_and_undated_rows",
+    }
+    assert names.issubset({name for _, name in gate.REQUIRED_CONSUMER_TESTS})
+    paths = _workflow_paths()
+    for changed in (
+        *selections,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/country_coverage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/chronology_comparisons.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/first_appearance.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

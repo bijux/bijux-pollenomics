@@ -788,6 +788,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation_retained.py::test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
     "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/test_quality.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_country_scope_counts.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_interval_boundaries.py",
 )
 
 
@@ -1814,6 +1816,34 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality",
         "test_malformed_control_conflict_detail_withholds_envelope",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_country_scope_counts",
+        "test_sample_counts_do_not_cross_species_scope_or_country",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_country_scope_counts",
+        "test_one_scope_keeps_its_sample_total",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_interval_boundaries",
+        "test_public_comparisons_require_endpoints_and_include_contact[mean-only]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_interval_boundaries",
+        "test_public_comparisons_require_endpoints_and_include_contact[partial]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_interval_boundaries",
+        "test_public_comparisons_require_endpoints_and_include_contact[explicit-point]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_interval_boundaries",
+        "test_public_comparisons_require_endpoints_and_include_contact[endpoint-contact]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.reporting.adna.public_outputs.test_chronology_interval_boundaries",
+        "test_first_signal_accounts_for_reversed_and_undated_rows",
     ),
 )
 

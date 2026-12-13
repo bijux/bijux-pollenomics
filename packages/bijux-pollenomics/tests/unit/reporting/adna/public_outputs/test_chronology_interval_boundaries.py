@@ -21,10 +21,10 @@ from bijux_pollenomics.reporting.models import CountryReport
 @pytest.mark.parametrize(
     ("bounds", "overlap", "noncomparable"),
     [
-        ((None, None), 0, 1),
-        ((125, None), 0, 1),
-        ((125, 125), 1, 0),
-        ((136, 150), 1, 0),
+        pytest.param((None, None), 0, 1, id="mean-only"),
+        pytest.param((125, None), 0, 1, id="partial"),
+        pytest.param((125, 125), 1, 0, id="explicit-point"),
+        pytest.param((136, 150), 1, 0, id="endpoint-contact"),
     ],
 )
 def test_public_comparisons_require_endpoints_and_include_contact(

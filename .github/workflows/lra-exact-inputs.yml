@@ -3,6 +3,10 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/country_coverage.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/public_outputs/first_appearance.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_country_scope_counts.py'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_interval_boundaries.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/chronology.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/identifiers.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/diagnostics.py'
