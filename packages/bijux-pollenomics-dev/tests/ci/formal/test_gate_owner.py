@@ -2522,3 +2522,37 @@ def test_sead_reconciliation_is_required_and_source_routed(tmp_path: Path) -> No
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, cases)
+
+
+def test_neotoma_chronology_ownership_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.chronology.test_quality"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/test_quality.py"
+    names = (
+        "test_owned_reversal_survives_foreign_dataset_claim",
+        "test_owned_competing_claims_withhold_point_order",
+        "test_missing_source_point_withholds_order_instead_of_skipping_sample",
+        "test_control_conflict_without_alternative_withholds_envelope",
+        "test_malformed_control_conflict_detail_withholds_envelope",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/chronology/quality_source.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/quality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/source_support.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
