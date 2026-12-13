@@ -493,6 +493,7 @@ def test_archive_owner_admission_is_required_and_routed(tmp_path: Path) -> None:
         "test_public_master_requires_rectangular_project_owned_rows",
         "test_filename_owner_sets_refuse_conflicts_in_both_orders",
         "test_public_horse_builder_refuses_conflicting_archive_owners",
+        "test_ncbi_fallback_remains_experiment_only_and_unverified",
     )
     required = tuple((module, name) for name in names)
     assert selected in gate.CONSUMER_ARGS

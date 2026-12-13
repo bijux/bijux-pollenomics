@@ -1478,6 +1478,10 @@ REQUIRED_CONSUMER_TESTS = (
     ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership",
+        "test_ncbi_fallback_remains_experiment_only_and_unverified",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.recovery.test_archive_ownership",
         "test_public_master_requires_rectangular_project_owned_rows",
     ),
     (

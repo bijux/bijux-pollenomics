@@ -42,6 +42,7 @@ def read_archive_project_samples(
     """Read supported captures; project-scoped TSVs require exact native ownership.
 
     Cross-namespace aliases and capture provenance are not inferred from a path.
+    The NCBI HTML fallback identifies experiments and does not validate study ownership.
     """
     archive_text = read_source_artifact_text(
         Path(archive_path), encoding="utf-8", errors="ignore"

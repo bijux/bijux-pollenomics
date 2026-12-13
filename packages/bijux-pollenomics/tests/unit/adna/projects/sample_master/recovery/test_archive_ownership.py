@@ -103,3 +103,14 @@ def test_public_horse_builder_refuses_conflicting_archive_owners(
         _archive(tmp_path, project, header + rows)
         with pytest.raises(ValueError, match="SAMEA1.*SAMEA2"):
             build_project_sample_master_rows(tmp_path, project)
+
+
+def test_ncbi_fallback_remains_experiment_only_and_unverified(tmp_path: Path) -> None:
+    project = "PRJEB30282"
+    _archive(tmp_path, project, '<a href="/sra/SRX123[accn]">Example</a>')
+    rows = build_project_sample_master_rows(tmp_path, project)
+    assert len(rows) == 1
+    assert rows[0].archive_native_experiment_id == "SRX123"
+    assert rows[0].archive_native_sample_id == ""
+    assert rows[0].source_native_identity_kind == "sequencing_experiment_accession"
+    assert rows[0].sample_identity_resolution == "provisional"
