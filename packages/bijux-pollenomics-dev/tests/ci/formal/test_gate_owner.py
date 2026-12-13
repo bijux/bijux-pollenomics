@@ -1555,3 +1555,35 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_scientific_peatland_survival_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication"
+    path = "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py"
+    names = (
+        "test_narrow_peatland_uses_resolved_survival_difference",
+        "test_ordinary_peatland_and_unresolved_scale",
+    )
+    paths = _workflow_paths()
+    for changed in (
+        path,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/multisite.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    for name in names:
+        assert (module, name) in gate.REQUIRED_CONSUMER_TESTS
+        assert f"{path}::{name}" in gate.CONSUMER_ARGS
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(
+                report, tuple((module, name) for name in names)
+            )
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, tuple((module, name) for name in names))
