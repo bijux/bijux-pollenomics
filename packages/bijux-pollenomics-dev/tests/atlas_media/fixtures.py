@@ -259,6 +259,10 @@ def _modeled_manifest() -> dict[str, object]:
                 "time_end_bp": older,
                 "feature_count": 75,
                 "no_pollen_data_count": 4,
+                "invalid_zero_mass_count": 0,
+                "country_invalid_zero_mass_counts": dict.fromkeys(
+                    ("Denmark", "Finland", "Norway", "Sweden"), 0
+                ),
                 "country_counts": {
                     "Denmark": 6,
                     "Finland": 19,

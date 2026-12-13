@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import replace
 import hashlib
+from typing import Any, cast
 
 import pytest
 
@@ -185,3 +186,31 @@ def test_manifest_rejects_post_build_preset_accountability_tampering() -> None:
             version="v66",
             countries=NORDIC_COUNTRIES,
         )
+
+
+def test_modeled_zero_mass_frame_count_is_country_bound_and_disjoint() -> None:
+    manifest = modeled_manifest()
+    windows = manifest["windows_oldest_to_present"]
+    assert isinstance(windows, list)
+    for window in windows:
+        window["invalid_zero_mass_count"] = 2
+        window["country_invalid_zero_mass_counts"]["Sweden"] = 1
+        window["country_invalid_zero_mass_counts"]["Finland"] = 1
+    sweden = build_modeled_context_storyboards(manifest, countries=("Sweden",))[0]
+    nordic = build_modeled_context_storyboards(manifest, countries=NORDIC_COUNTRIES)[0]
+    assert sweden.frames[0].invalid_zero_mass_count == 1
+    assert nordic.frames[0].invalid_zero_mass_count == 2
+    assert nordic.frames[0].as_dict()["invalid_zero_mass_count"] == 2
+    broken = cast(dict[str, Any], deepcopy(manifest))
+    broken["windows_oldest_to_present"][0]["invalid_zero_mass_count"] = 1
+    with pytest.raises(
+        PlaybackContractError, match="zero-mass inventory does not reconcile"
+    ):
+        build_modeled_context_storyboards(broken, countries=NORDIC_COUNTRIES)
+    broken = cast(dict[str, Any], deepcopy(manifest))
+    broken["windows_oldest_to_present"][0]["country_invalid_zero_mass_counts"][
+        "Sweden"
+    ] = 23
+    broken["windows_oldest_to_present"][0]["invalid_zero_mass_count"] = 24
+    with pytest.raises(PlaybackContractError, match="zero-mass inventory is invalid"):
+        build_modeled_context_storyboards(broken, countries=NORDIC_COUNTRIES)
