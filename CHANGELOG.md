@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1454](https://github.com/bijux/bijux-pollenomics/pull/1454) — archive accession families
+
+- Distinguish experiment and run identifiers from GenBank accessions for [#1377](https://github.com/bijux/bijux-pollenomics/issues/1377).
+
 ### [#1453](https://github.com/bijux/bijux-pollenomics/pull/1453) — ENA FASTQ inventory positions
 
 - Reject ambiguous FASTQ file and size positions while preserving unknown and zero sizes for [#1435](https://github.com/bijux/bijux-pollenomics/issues/1435).
