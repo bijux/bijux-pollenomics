@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1461](https://github.com/bijux/bijux-pollenomics/pull/1461) — spatial separation rounding
+
+- Make represented holdout separation symmetric and conservatively rounded for [#1244](https://github.com/bijux/bijux-pollenomics/issues/1244).
+
 ### [#1460](https://github.com/bijux/bijux-pollenomics/pull/1460) — GPM disk coefficient
 
 - Compute the represented disk response coefficient directly and refuse unresolved scales for [#1243](https://github.com/bijux/bijux-pollenomics/issues/1243).
