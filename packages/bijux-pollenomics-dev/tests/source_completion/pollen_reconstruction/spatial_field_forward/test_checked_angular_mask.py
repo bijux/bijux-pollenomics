@@ -1,0 +1,114 @@
+"""Prove actual finite-sector mask extremes through the governed checker."""
+
+from dataclasses import replace
+from fractions import Fraction as F
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
+    angular_mask,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_mask import (
+    checked_mask_extremes,
+    mask_extremes,
+)
+
+ROOT = next(
+    parent
+    for parent in Path(__file__).resolve().parents
+    if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+)
+SOURCE = (
+    ROOT / "reports/science/pollen-reconstruction/spatial-field-forward/result.json"
+)
+
+
+def _checker() -> Path:
+    value = os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER")
+    if value is None:
+        pytest.skip("governed angular mask checker was not selected")
+    return Path(value)
+
+
+def test_checked_boke_four_bearings_and_full_support() -> None:
+    checker = _checker()
+    raw = SOURCE.read_bytes()
+    assert (
+        sha256(raw).hexdigest()
+        == "012b5fdaa1a918c8a88858ada5b8d1f2a09cd512cb3e27ef513aeb52cb063e69"
+    )
+    geometry = next(
+        row
+        for row in json.loads(raw, parse_float=F)["geometry"]
+        if row["core"] == "BOKE" and row["taxon"] == "Betula"
+    )
+    assert geometry["anchor_order"] == ["BUS", "SOLSOE83"]
+    first, second = geometry["anchor_xy_m"]
+    weights = []
+    for x, y in ((100000, 0), (0, 100000), (-100000, 0), (0, -100000)):
+        da = (x - first[0]) ** 2 + (y - first[1]) ** 2
+        db = (x - second[0]) ** 2 + (y - second[1]) ** 2
+        weights.append(db / (da + db))
+    half = checked_mask_extremes((F(1),) * 4, tuple(weights), F(2), checker)
+    full = checked_mask_extremes((F(1),) * 4, tuple(weights), F(4), checker)
+    assert float(full.minimum) == pytest.approx(0.879422, abs=0.0000005)
+    assert full.minimum == full.maximum == sum(weights) / 4
+    assert float(half.minimum) == pytest.approx(0.808698, abs=0.0000005)
+    assert float(half.maximum) == pytest.approx(0.950146, abs=0.0000005)
+
+
+def test_checked_fractional_cutoff_shared_contrast_and_forgery(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checker = _checker()
+    capacities = (F(1), F(2), F(1))
+    scores = (F(-2), F(1), F(1))
+    result = checked_mask_extremes(capacities, scores, F(3, 2), checker)
+    assert (result.minimum, result.maximum) == (F(-1), F(1))
+    assert result == mask_extremes(capacities, scores, F(3, 2))
+    for amount in (F(1, 2), F(1), F(2), F(3), F(4)):
+        assert checked_mask_extremes(
+            capacities, scores, amount, checker
+        ) == mask_extremes(capacities, scores, amount)
+    with pytest.raises(ValueError, match="checker refused"):
+        checked_mask_extremes((F(0),) * 1024 + (F(1),), (F(0),) * 1025, F(1), checker)
+    # One combined contrast has one mask, unlike incompatible independent masks.
+    assert checked_mask_extremes((F(1), F(1)), (F(0), F(0)), F(1), checker).maximum == 0
+    monkeypatch.setattr(
+        angular_mask, "mask_extremes", lambda *_: replace(result, maximum=F(99))
+    )
+    with pytest.raises(ValueError, match="differs"):
+        checked_mask_extremes(capacities, scores, F(3, 2), checker)
+    fake = replace(result, maximum_allocation=(F(0), F(2), F(-1, 2)))
+    # Equal coefficients hide this infeasible negative mass in the mean.
+    monkeypatch.setattr(angular_mask, "mask_extremes", lambda *_: fake)
+    with pytest.raises(ValueError, match="checker refused"):
+        checked_mask_extremes(capacities, scores, F(3, 2), checker)
+    valid = {
+        "sectors": [
+            {"capacity": 1, "coefficient": 0, "selected": 0},
+            {"capacity": 1, "coefficient": 1, "selected": 1},
+        ],
+        "mass": 1,
+        "threshold": 1,
+    }
+    bad = {
+        **valid,
+        "sectors": [
+            {"capacity": 1, "coefficient": 0, "selected": 1},
+            {"capacity": 1, "coefficient": 1, "selected": 0},
+        ],
+    }
+    response = subprocess.run(
+        [str(checker)],
+        input=json.dumps([valid, bad]).encode(),
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert (response.returncode, response.stdout) == (1, b"rejected\n")
