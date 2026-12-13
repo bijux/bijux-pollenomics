@@ -1555,3 +1555,40 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_fieldwork_human_sample_accounting_is_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.evidence_richness.test_human_sample_accounting",
+        "test_human_locality_sample_accounting_in_public_report",
+    )
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/temporal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/scoring.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/service/orchestration.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/models/localities.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/ranking_examples.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
