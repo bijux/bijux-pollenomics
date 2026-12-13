@@ -1,0 +1,2 @@
+import Pollenomics.Propagation.DeepestDetection
+#print axioms Pollenomics.Deepest.exact_possibilities

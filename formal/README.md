@@ -741,3 +741,14 @@ The host supplies the exact scaling and must separately establish that each
 interval encloses its radial field and that the input masses are exact. This
 does not certify quadrature error, continuous angular monotonicity or a real
 shoreline.
+
+## Deepest detection under independent missing cells
+
+`deepest-detection-checker` checks the unrestricted binary-completion result
+for a deepest-first sequence of reported positives, reported zeros and unknown
+cells. The audited theorem proves that its candidate list is exactly the set of
+first detections attainable by finite independent completions; a separate
+index theorem distinguishes a real sample index from the no-detection sentinel.
+The host supplies source identity, ordering and input states. This result is a
+conditional depth statistic, not a dated or accepted ecological event. Optional
+external cardinality constraints in the host are outside this checker theorem.

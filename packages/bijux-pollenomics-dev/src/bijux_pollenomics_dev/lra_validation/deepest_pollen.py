@@ -1,0 +1,200 @@
+"""Conditional deepest-detection possibilities for incomplete source series."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import hashlib
+import json
+import math
+from typing import Any
+
+
+@dataclass(frozen=True)
+class DeepestPossibilities:
+    """Attainable sample indices, plus a possible no-detection outcome."""
+
+    positions: tuple[int, ...]
+    no_detection: bool
+    first_reported_positive: int | None
+    earlier_unknowns: tuple[int, ...]
+    sample_ids: tuple[str, ...] | None = None
+
+    @property
+    def candidate_sample_ids(self) -> tuple[str, ...] | None:
+        """Return source identities when the depth axis is attached."""
+        if self.sample_ids is None:
+            return None
+        return tuple(self.sample_ids[index] for index in self.positions)
+
+    @property
+    def earlier_unknown_sample_ids(self) -> tuple[str, ...] | None:
+        """Return unresolved cells that precede the first reported positive."""
+        if self.sample_ids is None:
+            return None
+        return tuple(self.sample_ids[index] for index in self.earlier_unknowns)
+
+
+def deepest_possibilities(
+    states: tuple[bool | None, ...],
+    *,
+    minimum_unknown_positives: int = 0,
+    maximum_unknown_positives: int | None = None,
+) -> DeepestPossibilities:
+    """Find attainable first positives in deepest-first binary completions.
+
+    Null cells are independently completable absent explicit caller-provided
+    bounds on the number of positive nulls. Those cardinality bounds must come
+    from an admissible external constraint; they are not inferred from NISP
+    totals or a detection limit. A detected depth is not a dated event.
+    """
+    if any(value is not None and type(value) is not bool for value in states):
+        raise ValueError("States must be observed positive, observed zero or unknown")
+    unknowns = states.count(None)
+    maximum = (
+        unknowns if maximum_unknown_positives is None else maximum_unknown_positives
+    )
+    if (
+        type(minimum_unknown_positives) is not int
+        or type(maximum) is not int
+        or not 0 <= minimum_unknown_positives <= maximum <= unknowns
+    ):
+        raise ValueError("Unknown-positive cardinality bounds are invalid")
+    first = next((i for i, value in enumerate(states) if value is True), None)
+    limit = len(states) if first is None else first
+    candidates = []
+    for i, value in enumerate(states[:limit]):
+        if value is None:
+            later_unknown = states[i + 1 :].count(None)
+            if max(minimum_unknown_positives, 1) <= min(maximum, 1 + later_unknown):
+                candidates.append(i)
+    if first is not None:
+        later_unknown = states[first + 1 :].count(None)
+        if minimum_unknown_positives <= min(maximum, later_unknown):
+            candidates.append(first)
+    no_detection = first is None and minimum_unknown_positives == 0
+    return DeepestPossibilities(
+        positions=tuple(candidates),
+        no_detection=no_detection,
+        first_reported_positive=first,
+        earlier_unknowns=tuple(i for i in range(limit) if states[i] is None),
+    )
+
+
+def retained_depth_diagnostics(
+    raw: bytes, expected_sha256: str
+) -> dict[str, dict[str, DeepestPossibilities]]:
+    """Consume a hash-bound readiness report without promoting any refusal."""
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("Readiness source identity differs")
+    report: dict[str, Any] = json.loads(raw)
+    if report.get("schema_version") != "neotoma-source-first-observed-readiness.v1":
+        raise ValueError("Unexpected readiness source schema")
+    attempts = report["attempts"]
+    if any(
+        row["status"] != "refused"
+        or row["event"] is not None
+        or row["estimator_invoked"] is not False
+        for row in attempts
+    ):
+        raise ValueError("Readiness refusals are not preserved")
+    results: dict[str, dict[str, DeepestPossibilities]] = {}
+    for site in report["sites"]:
+        site_id = site["site_id"]
+        if site_id in results:
+            raise ValueError("Duplicate site identity")
+        samples = site["sample_universe"]
+        ids = [row["sample_id"] for row in samples]
+        depths = [row["source_depth"] for row in samples]
+        if (
+            len(set(ids)) != len(ids)
+            or any(
+                isinstance(d, bool)
+                or not isinstance(d, (int, float))
+                or not math.isfinite(d)
+                for d in depths
+            )
+            or len(set(depths)) != len(depths)
+        ):
+            raise ValueError("Sample identities and finite depths must be unique")
+        ordered = [
+            row["sample_id"]
+            for row in sorted(
+                samples, key=lambda row: row["source_depth"], reverse=True
+            )
+        ]
+        outcomes: dict[str, DeepestPossibilities] = {}
+        for inventory in site["feature_sample_inventories"]:
+            variable = inventory["variable_id"]
+            if variable in outcomes:
+                raise ValueError("Duplicate variable inventory")
+            rows = inventory["rows"]
+            if [row["sample_id"] for row in rows] != ordered:
+                raise ValueError("Inventory rows do not match the unique depth axis")
+            states: list[bool | None] = []
+            for row in rows:
+                observation = row["observation"]
+                if observation is None:
+                    states.append(None)
+                    continue
+                count = observation["source_value"]
+                if (
+                    observation["sample_id"] != row["sample_id"]
+                    or observation["variable_id"] != variable
+                    or observation["source_unit"] != "NISP"
+                    or observation["unit_family"] != "count"
+                    or type(count) is not int
+                    or count < 0
+                ):
+                    raise ValueError(
+                        "Native pollen count ownership or value is invalid"
+                    )
+                states.append(count > 0)
+            outcomes[variable] = replace(
+                deepest_possibilities(tuple(states)), sample_ids=tuple(ordered)
+            )
+        results[site_id] = outcomes
+    expected_attempts = {
+        (site, variable, profile)
+        for site, variables in results.items()
+        for variable in variables
+        for profile in ("native_default", "named_calibrated_alternative")
+    }
+    attempt_keys = [
+        (row["site_id"], row["variable_id"], row["chronology_profile"])
+        for row in attempts
+    ]
+    if (
+        len(attempt_keys) != len(set(attempt_keys))
+        or set(attempt_keys) != expected_attempts
+    ):
+        raise ValueError(
+            "Readiness attempt roster does not match the source inventories"
+        )
+    return results
+
+
+def checked_deepest_possibilities(
+    states: tuple[bool | None, ...], checker: str
+) -> DeepestPossibilities:
+    """Require the governed checker to accept unrestricted completion results.
+
+    Caller-supplied cardinality constraints are not covered by this checker.
+    The checker establishes finite combinatorics conditional on decoded states;
+    source identity and chronology are separate obligations.
+    """
+    import subprocess
+
+    result = deepest_possibilities(states)
+    values = [0 if value is None else 2 if value else 1 for value in states]
+    expected = [*result.positions, *([len(states)] if result.no_detection else [])]
+    request = {"values": values, "expected": expected}
+    process = subprocess.run(
+        [checker],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError("Formal deepest-detection checker refused the decoded series")
+    return result

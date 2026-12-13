@@ -36,6 +36,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Propagation/DeepestDetectionIndexAudit.lean",
+        "Pollenomics.Deepest.possible_index_lt",
+        "deepest-detection-index-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestDetectionAudit.lean",
+        "Pollenomics.Deepest.exact_possibilities",
+        "deepest-detection-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestDetectionCheckAudit.lean",
+        "Pollenomics.Deepest.check_sound",
+        "deepest-detection-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SpatialRefinementNestingAudit.lean",
         "Pollenomics.SpatialRefinement.check_nests",
         "spatial-refinement-nesting-axioms.txt",
@@ -466,6 +481,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
@@ -555,6 +572,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "deepest-detection-checker",
+        "Pollenomics.Commands.Propagation.DeepestDetection",
+        "BIJUX_LRA_DEEPEST_DETECTION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
+                "test_checked_retained_and_adverse_completions",
+            ),
+        ),
+    ),
     Checker(
         "spatial-refinement-checker",
         "Pollenomics.Commands.Statistics.SpatialRefinement",
@@ -1005,6 +1033,10 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
+        "test_native_source_inventory_matches_readiness",
+    ),
     *REQUIRED_CHECKER_TESTS,
     (
         "packages.bijux-pollenomics-lra.tests.unit.provenance.test_extended_scalar_identity",
