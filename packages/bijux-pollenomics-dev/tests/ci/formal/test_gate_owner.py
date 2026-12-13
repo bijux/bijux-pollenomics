@@ -1658,3 +1658,48 @@ def test_fieldwork_distance_precision_is_required_and_routed(tmp_path: Path) -> 
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_animal_normalization_counts_are_required_and_routed(tmp_path: Path) -> None:
+    prefix = "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization"
+    root = "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization"
+    cases = (
+        (
+            "test_normalized_evidence",
+            "test_normalized_animal_samples_are_final_non_pollen_evidence",
+        ),
+        (
+            "test_species_bundle_contract",
+            "test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+        ),
+    )
+    required = tuple(
+        (f"{prefix}.{file}.AdnaNormalizationUnitTests", name) for file, name in cases
+    )
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert all(
+        f"{root}/{file}.py::AdnaNormalizationUnitTests::{name}" in gate.CONSUMER_ARGS
+        for file, name in cases
+    )
+    paths = _workflow_paths()
+    for changed in (
+        f"{root}/test_normalized_evidence.py",
+        f"{root}/test_species_bundle_contract.py",
+        f"{root}/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/chronology.py",
+        "data/adna/species/equus_caballus/normalized/sample_records.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0][0]}" name="{required[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for module, name in required
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

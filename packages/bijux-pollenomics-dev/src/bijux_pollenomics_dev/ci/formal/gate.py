@@ -636,6 +636,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_normalized_evidence.py::AdnaNormalizationUnitTests::test_normalized_animal_samples_are_final_non_pollen_evidence",
+    "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_species_bundle_contract.py::AdnaNormalizationUnitTests::test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_support.py::test_separation_encloses_represented_residual_in_both_orders",
@@ -1376,6 +1378,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_normalized_evidence.AdnaNormalizationUnitTests",
+        "test_normalized_animal_samples_are_final_non_pollen_evidence",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_species_bundle_contract.AdnaNormalizationUnitTests",
+        "test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_distance_precision",
         "test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary",
