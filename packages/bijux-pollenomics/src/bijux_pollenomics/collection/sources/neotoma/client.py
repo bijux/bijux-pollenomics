@@ -141,9 +141,11 @@ def fetch_neotoma_dataset_download_rows(
 ) -> list[dict[str, object]]:
     """Fetch each requested dataset with at most one pending window of work.
 
-    Once a failure is observed, remaining unsubmitted datasets are not started.
-    Already-running requests finish; failures in that window report the smallest
-    dataset ID. Successful partial rows are not returned or saved for resume.
+    Once a failure is observed or signaled, remaining datasets are not submitted.
+    A submission already holding the lock may precede a worker failure signal.
+    Already-running requests finish; ordinary failures in the admitted window
+    report the smallest dataset ID. Partial rows are neither returned nor saved
+    for resume.
     """
     unique_dataset_ids = sorted(
         {positive_native_id(dataset_id) for dataset_id in dataset_ids}

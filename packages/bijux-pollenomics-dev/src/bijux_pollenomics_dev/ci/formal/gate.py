@@ -639,6 +639,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution_retained.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/test_palmyra_calendar.py",
@@ -1424,6 +1425,30 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
+        "test_successful_batch_preserves_sorted_exact_coverage",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
+        "test_serial_failure_does_not_submit_later_work",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
+        "test_inflight_requests_finish_without_starting_later_work",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
+        "test_inflight_failures_report_smallest_admitted_dataset",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
+        "test_coverage_refusal_stops_serial_batch",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
+        "test_finished_failure_stops_refill_before_other_completion_is_consumed",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
         "test_exact_duplicate_preserves_source_identity_and_admission[ambiguous]",

@@ -520,6 +520,64 @@ def test_archive_owner_admission_is_required_and_routed(tmp_path: Path) -> None:
     gate.validate_checker_results(report, required)
 
 
+def test_neotoma_download_window_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py"
+    names = (
+        "test_successful_batch_preserves_sorted_exact_coverage",
+        "test_serial_failure_does_not_submit_later_work",
+        "test_inflight_requests_finish_without_starting_later_work",
+        "test_inflight_failures_report_smallest_admitted_dataset",
+        "test_coverage_refusal_stops_serial_batch",
+        "test_finished_failure_stops_refill_before_other_completion_is_consumed",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/client.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/collection.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/models.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/reporting.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/country_coverage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/models.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/period_coverage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/scenarios.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/surface.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/temporal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/scientific_review/uncertainty.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/contract.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/ownership.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/countries.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/layers.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/posture.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/refusals.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/surfaces/species.py",
+    ):
+        assert any(
+            _matches_workflow_path(pattern, changed) for pattern in _workflow_paths()
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
+
+
 def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
     paths = _workflow_paths()
     for changed in (

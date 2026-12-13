@@ -29,24 +29,23 @@ def test_successful_batch_preserves_sorted_exact_coverage(
     assert collection.extract_neotoma_download_dataset_ids(rows) == [1, 2, 3, 4]
 
 
-@pytest.mark.parametrize("failure_id", [1, 4])
 def test_serial_failure_does_not_submit_later_work(
     monkeypatch: pytest.MonkeyPatch,
-    failure_id: int,
 ) -> None:
     monkeypatch.setattr(collection, "NEOTOMA_DOWNLOAD_WORKERS", 1)
-    started: list[int] = []
+    for failure_id in (1, 4):
+        started: list[int] = []
 
-    def fetch(dataset_id: int) -> list[dict[str, object]]:
-        started.append(dataset_id)
-        if dataset_id == failure_id:
-            raise ValueError(f"failed dataset {dataset_id}")
-        return _row(dataset_id)
+        def fetch(dataset_id: int) -> list[dict[str, object]]:
+            started.append(dataset_id)
+            if dataset_id == failure_id:
+                raise ValueError(f"failed dataset {dataset_id}")
+            return _row(dataset_id)
 
-    monkeypatch.setattr(collection, "fetch_neotoma_dataset_download_row", fetch)
-    with pytest.raises(ValueError, match=f"failed dataset {failure_id}"):
-        collection.fetch_neotoma_dataset_download_rows(range(1, 21))
-    assert started == list(range(1, failure_id + 1))
+        monkeypatch.setattr(collection, "fetch_neotoma_dataset_download_row", fetch)
+        with pytest.raises(ValueError, match=f"failed dataset {failure_id}"):
+            collection.fetch_neotoma_dataset_download_rows(range(1, 21))
+        assert started == list(range(1, failure_id + 1))
 
 
 def test_inflight_requests_finish_without_starting_later_work(
