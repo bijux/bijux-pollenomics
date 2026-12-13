@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - 'formal/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/accessions.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/api.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/__init__.py'
+      - 'packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py'
+      - 'data/adna/governance/source_library/projects/SRP073444/sample_locality_evidence.csv'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/archive/ena/**'
       - 'packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_selector_ownership.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py'

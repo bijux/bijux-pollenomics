@@ -1216,3 +1216,40 @@ def test_ena_fastq_observation_is_required_and_routed(tmp_path: Path) -> None:
         f'name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+
+def test_archive_accession_evidence_is_required_and_routed(tmp_path: Path) -> None:
+    test_path = "packages/bijux-pollenomics/tests/unit/adna/sources/test_archive_accession_families.py"
+    module = "packages.bijux-pollenomics.tests.unit.adna.sources.test_archive_accession_families"
+    required = tuple(
+        (module, name)
+        for name in (
+            "test_retained_experiments_and_runs_preserve_archive_family",
+            "test_reserved_archive_tokens_do_not_become_genbank_ranges",
+        )
+    )
+    assert test_path in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        test_path,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/accessions.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/api.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/__init__.py",
+        "data/adna/governance/source_library/projects/SRP073444/sample_locality_evidence.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{required[0][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    cases = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for _, name in required
+    )
+    report.write_text(f"<testsuites><testsuite>{cases}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
