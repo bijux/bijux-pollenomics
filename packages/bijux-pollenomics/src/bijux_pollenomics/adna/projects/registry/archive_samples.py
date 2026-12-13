@@ -36,12 +36,17 @@ class AdnaArchiveProjectSample:
 
 def read_archive_project_samples(
     archive_path: Path,
+    *,
+    expected_project: str | None = None,
 ) -> tuple[AdnaArchiveProjectSample, ...]:
-    """Read supported ENA TSV or NCBI SRA-result captures without inference."""
+    """Read supported captures; project-scoped TSVs require exact native ownership.
+
+    Cross-namespace aliases and capture provenance are not inferred from a path.
+    """
     archive_text = read_source_artifact_text(
         Path(archive_path), encoding="utf-8", errors="ignore"
     )
-    tsv_rows = _read_ena_tsv_samples(archive_text)
+    tsv_rows = _read_ena_tsv_samples(archive_text, expected_project=expected_project)
     if tsv_rows:
         return tsv_rows
     return _read_ncbi_sra_experiments(archive_text)
@@ -49,23 +54,39 @@ def read_archive_project_samples(
 
 def _read_ena_tsv_samples(
     archive_text: str,
+    *,
+    expected_project: str | None = None,
 ) -> tuple[AdnaArchiveProjectSample, ...]:
     lines = archive_text.splitlines()
     if not lines:
         return ()
     header = lines[0].split("\t")
     if "sample_accession" not in header:
+        if expected_project is not None and "\t" in lines[0]:
+            raise ValueError("archive TSV lacks sample_accession")
         return ()
+    if len(header) != len(set(header)):
+        raise ValueError("archive TSV contains duplicate column names")
+    study_index = (
+        header.index("study_accession") if "study_accession" in header else None
+    )
+    if expected_project is not None and study_index is None:
+        raise ValueError("archive TSV lacks native study ownership")
     sample_index = header.index("sample_accession")
     tax_id_index = header.index("tax_id") if "tax_id" in header else None
     scientific_name_index = (
         header.index("scientific_name") if "scientific_name" in header else None
     )
     grouped: dict[str, set[tuple[str, str]]] = {}
-    for line in lines[1:]:
+    for row_number, line in enumerate(lines[1:], start=2):
         fields = line.split("\t")
-        if len(fields) <= sample_index:
-            continue
+        if len(fields) != len(header):
+            raise ValueError(f"archive TSV row {row_number} has incorrect field count")
+        if expected_project is not None and study_index is not None:
+            if fields[study_index].strip() != expected_project:
+                raise ValueError(
+                    f"archive TSV row {row_number} has unverified study ownership"
+                )
         accession = fields[sample_index].strip()
         if not accession:
             continue

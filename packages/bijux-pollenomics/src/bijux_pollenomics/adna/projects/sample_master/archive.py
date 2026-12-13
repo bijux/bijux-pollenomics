@@ -9,6 +9,7 @@ from bijux_pollenomics.adna.projects.evidence.article_samples import (
     resolve_article_sample_evidence,
 )
 from bijux_pollenomics.adna.projects.registry.archive_samples import (
+    _read_ena_tsv_samples,
     read_archive_project_samples,
 )
 from bijux_pollenomics.adna.sources.archive import (
@@ -173,7 +174,9 @@ def _project_scope_archive_sample_rows(
     )
     if not archive_path.is_file():
         return ()
-    archive_samples = read_archive_project_samples(archive_path)
+    archive_samples = read_archive_project_samples(
+        archive_path, expected_project=project.project_accession
+    )
     if project.project_accession == "PRJNA705960":
         validate_galician_archive_samples(archive_samples)
     rows = []
@@ -259,7 +262,9 @@ def _project_scope_archive_sample_accessions(
         return ()
     return tuple(
         row.archive_native_sample_id
-        for row in read_archive_project_samples(archive_path)
+        for row in read_archive_project_samples(
+            archive_path, expected_project=project_accession
+        )
     )
 
 
@@ -273,11 +278,13 @@ def _build_archive_sample_accession_lookup(
     )
     if not archive_path.is_file():
         return {}
-    rows = read_source_artifact_text(
+    archive_text = read_source_artifact_text(
         archive_path,
         encoding="utf-8",
         errors="ignore",
-    ).splitlines()
+    )
+    _read_ena_tsv_samples(archive_text, expected_project=project_accession)
+    rows = archive_text.splitlines()
     if not rows:
         return {}
     header = rows[0].split("\t")
@@ -286,7 +293,7 @@ def _build_archive_sample_accession_lookup(
         submitted_index = header.index("submitted_ftp")
     except ValueError:
         return {}
-    lookup: dict[str, str] = {}
+    owners: dict[str, set[str]] = {}
     for row in rows[1:]:
         fields = row.split("\t")
         if len(fields) <= max(sample_index, submitted_index):
@@ -299,6 +306,11 @@ def _build_archive_sample_accession_lookup(
             sample_label = re.sub(r"\.fastq\.gz$", "", basename, flags=re.IGNORECASE)
             sample_label = re.sub(r"_(?:E\d+|i\d+).*?$", "", sample_label)
             normalized = _normalize_sample_label(sample_label)
-            if normalized and normalized not in lookup:
-                lookup[normalized] = sample_accession
-    return lookup
+            if normalized and sample_accession:
+                owners.setdefault(normalized, set()).add(sample_accession)
+    conflicts = {
+        label: sorted(values) for label, values in owners.items() if len(values) > 1
+    }
+    if conflicts:
+        raise ValueError(f"archive filename ownership is ambiguous: {conflicts}")
+    return {label: next(iter(values)) for label, values in owners.items()}

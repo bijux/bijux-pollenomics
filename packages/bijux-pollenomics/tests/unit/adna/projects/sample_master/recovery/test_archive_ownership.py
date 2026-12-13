@@ -1,0 +1,105 @@
+"""Archive row shape and source owner admission through the sample master."""
+
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics.adna.projects.sample_master.archive import (
+    _build_archive_sample_accession_lookup,
+)
+from bijux_pollenomics.adna.projects.sample_master.service import (
+    build_project_sample_master_rows,
+)
+
+
+def _archive(root: Path, project: str, text: str) -> None:
+    path = (
+        root
+        / "adna/governance/source_library/projects"
+        / project
+        / "archive_metadata.html"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def test_public_master_requires_rectangular_project_owned_rows(tmp_path: Path) -> None:
+    project = "PRJEB30282"
+    header = "study_accession\tsample_accession\ttax_id\tscientific_name\n"
+    _archive(tmp_path, project, header + f"{project}\tSAMEA1\t\t\n")
+    rows = build_project_sample_master_rows(tmp_path, project)
+    assert len(rows) == 1
+    assert rows[0].archive_native_sample_id == "SAMEA1"
+    assert rows[0].sample_identity_resolution == "final"
+    for source in (
+        "study_accession\tsample_accession\tsample_accession\n"
+        f"{project}\tSAMEA1\tSAMEA2\n",
+        header + f"{project}\tSAMEA1\n",
+        header + "PRJEB999999\tSAMEA1\t\t\n",
+        "sample_accession\ttax_id\nSAMEA1\t\n",
+    ):
+        _archive(tmp_path, project, source)
+        with pytest.raises(ValueError):
+            build_project_sample_master_rows(tmp_path, project)
+
+
+def test_filename_owner_sets_refuse_conflicts_in_both_orders(tmp_path: Path) -> None:
+    project = "PRJEB44430"
+    header = "study_accession\tsample_accession\tsubmitted_ftp\n"
+    first = f"{project}\tSAMEA1\tftp://example.org/Alpha_E1.fastq.gz\n"
+    duplicate = f"{project}\tSAMEA1\tftp://example.org/Alpha_i2.fastq.gz\n"
+    second = f"{project}\tSAMEA2\tftp://example.org/Alpha_E2.fastq.gz\n"
+    _archive(tmp_path, project, header + first + duplicate)
+    assert _build_archive_sample_accession_lookup(tmp_path, project) == {
+        "alpha": "SAMEA1"
+    }
+    for rows in (first + second, second + first):
+        _archive(tmp_path, project, header + rows)
+        with pytest.raises(ValueError, match="SAMEA1.*SAMEA2"):
+            _build_archive_sample_accession_lookup(tmp_path, project)
+
+
+def test_public_horse_builder_refuses_conflicting_archive_owners(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna.projects.sample_master import species_supplements
+
+    project = "PRJEB44430"
+    workbook = tmp_path / "supplementary/41586_2021_4018_MOESM5_ESM.xlsx"
+    workbook.parent.mkdir(parents=True)
+    workbook.touch()
+    monkeypatch.setattr(
+        species_supplements,
+        "_paper_row_by_project",
+        lambda *_: SimpleNamespace(
+            expected_supplementary_artifacts=(
+                "data/supplementary/41586_2021_4018_MOESM5_ESM.xlsx",
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        species_supplements,
+        "_read_xlsx_rows",
+        lambda *_, **__: (
+            (),
+            (),
+            (),
+            (),
+            ("SampleName", "Publication"),
+            ("Alpha", "this study"),
+        ),
+    )
+    header = "study_accession\tsample_accession\tsubmitted_ftp\n"
+    first = f"{project}\tSAMEA1\tftp://example.org/Alpha_E1.fastq.gz\n"
+    second = f"{project}\tSAMEA2\tftp://example.org/Alpha_E2.fastq.gz\n"
+    _archive(tmp_path, project, header + first + first)
+    result = build_project_sample_master_rows(tmp_path, project)
+    assert len(result) == 1
+    assert result[0].archive_native_sample_id == "SAMEA1"
+    assert result[0].sample_identity_resolution == "final"
+    for rows in (first + second, second + first):
+        _archive(tmp_path, project, header + rows)
+        with pytest.raises(ValueError, match="SAMEA1.*SAMEA2"):
+            build_project_sample_master_rows(tmp_path, project)
