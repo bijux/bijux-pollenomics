@@ -586,6 +586,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
@@ -920,6 +921,14 @@ CHECKERS = (
         "Pollenomics.Commands.Time.MarginalWindow",
         "BIJUX_LRA_MARGINAL_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.landclim.test_window_age_support",
+                "test_conditional_window_extrema_and_boundary_controls",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.landclim.test_window_age_support",
+                "test_retained_source_window_age_support",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_marginal_membership",
                 "test_krag_native_marginal_membership_shadow",

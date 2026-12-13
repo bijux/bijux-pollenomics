@@ -980,3 +980,19 @@ def test_workflow_routes_deepest_cardinality_inputs() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_workflow_routes_landclim_window_age_inputs() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/window_age_support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/window_evidence.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py",
+        "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        "data/landclim/provenance/landclim-raw-predecessor.json",
+        "data/landclim/normalized/nordic_pollen_site_sequences.geojson",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
