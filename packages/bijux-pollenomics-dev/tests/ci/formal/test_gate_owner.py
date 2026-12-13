@@ -1555,3 +1555,39 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
         f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
     )
     gate.validate_checker_results(report, (required,))
+
+
+def test_fieldwork_distance_precision_is_required_and_routed(tmp_path: Path) -> None:
+    required = (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_distance_precision",
+        "test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary",
+    )
+    selected = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py"
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/context.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/spatial.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/synthesis.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/country_classification/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/models/localities.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[0]}" name="{required[1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{required[0]}" name="{required[1]}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
