@@ -638,6 +638,13 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_normalized_evidence.py::AdnaNormalizationUnitTests::test_normalized_animal_samples_are_final_non_pollen_evidence",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_species_bundle_contract.py::AdnaNormalizationUnitTests::test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+    "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_distance_precision.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_human_sample_accounting.py",
@@ -1386,6 +1393,42 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_species_bundle_contract.AdnaNormalizationUnitTests",
         "test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_absolute_and_relative_worksheet_targets_match_across_entry_points",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_duplicate_cell_in_either_order[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
+        "test_landclim_quality_refuses_cell_address_from_another_row[False]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.propagation.candidates.test_exact_lag_threshold",
+        "test_represented_lag_compares_before_rounded_subtraction",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.propagation.network.test_duplicate_numeric_identity",
+        "test_equal_numeric_duplicate_representative_is_order_independent",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_final_stage_collision_refuses_before_any_child",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_collision_free_seed_replays_without_changing_historical_streams",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_narrow_peatland_uses_resolved_survival_difference",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
+        "test_ordinary_peatland_and_unresolved_scale",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods",
