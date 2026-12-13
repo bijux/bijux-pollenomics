@@ -2,10 +2,11 @@
 
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
-from bijux_pollenomics_dev.release import version_resolver
+from bijux_pollenomics_dev.release import publication_guard, version_resolver
 from bijux_pollenomics_dev.release.publication_guard import assert_publishable_version
 
 
@@ -86,6 +87,21 @@ def test_fallback_rejects_ambiguous_and_invalid_exact_tags(
     _git(project.parent, "tag", "vnot-a-version")
     with pytest.raises(ValueError, match="invalid version tag"):
         version_resolver.resolve_version(project, "example")
+
+
+def test_publication_guard_refuses_unresolved_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _repository(tmp_path / "repo", "v1.2.3")
+    _git(project.parent, "tag", "-d", "v1.2.3")
+    monkeypatch.setattr(version_resolver, "_resolve_hatch_version", lambda _: None)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["publication_guard", "--pyproject", str(project), "--package-name", "example"],
+    )
+    with pytest.raises(SystemExit, match="unable to resolve package version"):
+        publication_guard.main()
 
 
 def test_fallback_normalizes_a_tag_and_rejects_untracked_nested_project(

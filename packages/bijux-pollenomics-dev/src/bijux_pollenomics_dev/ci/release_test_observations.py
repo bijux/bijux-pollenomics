@@ -8,6 +8,7 @@ _MODULE = "packages.bijux-pollenomics-dev.tests.test_release_version_ownership"
 _OWNERSHIP_TESTS = (
     "test_fallback_binds_requested_tree_and_exact_revision",
     "test_fallback_rejects_ambiguous_and_invalid_exact_tags",
+    "test_publication_guard_refuses_unresolved_fallback",
     "test_fallback_normalizes_a_tag_and_rejects_untracked_nested_project",
     "test_prereleases_use_pep440_semantics[1.2.3rc1]",
     "test_prereleases_use_pep440_semantics[1.2.3.dev1]",
