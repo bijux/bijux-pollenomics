@@ -4,7 +4,7 @@ from dataclasses import replace
 from decimal import Decimal, localcontext
 import json
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
