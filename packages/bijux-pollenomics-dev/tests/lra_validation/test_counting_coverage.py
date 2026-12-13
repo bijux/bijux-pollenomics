@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -240,3 +241,154 @@ def test_review_refuses_consistently_relabelled_outcome_and_summary(
     ):
         _review(tmp_path, retained_counting_review)
     assert not (tmp_path / "artifacts/review.json").exists()
+
+
+def _recalculate_case_report(
+    products: Path, rows: list[dict[str, str]]
+) -> tuple[int, int]:
+    path = products / "report.json"
+    report = json.loads(path.read_text())
+    case = report["cases"][0]
+    first_metric = case["metrics"][0]
+    original_covered = first_metric["covered"]
+    for metric in case["metrics"]:
+        selected = [
+            row
+            for row in rows
+            if row["case"] == case["case"]["name"] and row["taxon"] == metric["taxon"]
+        ]
+        n = len(selected)
+        values = [float(row["cover"]) for row in selected]
+        truth = float(selected[0]["truth"])
+        mean = math.fsum(values) / n
+        covered = sum(row["truth_covered"] == "True" for row in selected)
+        coverage = covered / n
+        metric.update(
+            covered=covered,
+            coverage=coverage,
+            coverage_monte_carlo_standard_error=math.sqrt(
+                coverage * (1 - coverage) / n
+            ),
+            bias=mean - truth,
+            rmse=math.sqrt(math.fsum((value - truth) ** 2 for value in values) / n),
+            empirical_variance=math.fsum((value - mean) ** 2 for value in values)
+            / (n - 1),
+            mean_plugin_counting_variance=math.fsum(
+                float(row["counting_variance"]) for row in selected
+            )
+            / n,
+            zero_pooled_count_replicates=sum(
+                row["zero_pooled_count"] == "True" for row in selected
+            ),
+            zero_standard_error_replicates=sum(
+                row["zero_standard_error"] == "True" for row in selected
+            ),
+        )
+    path.write_text(json.dumps(report))
+    return original_covered, first_metric["covered"]
+
+
+def test_review_refuses_coherent_replacement_of_retained_miss(
+    tmp_path: Path, retained_counting_review: tuple[Path, Path]
+) -> None:
+    protocol_path, products = retained_counting_review
+    protocol = json.loads(protocol_path.read_text())
+    case, taxon = protocol["cases"][0]["name"], protocol["taxon_axis"][0]
+    fields, rows = _read_rows(products)
+    target = next(
+        row["replicate"]
+        for row in rows
+        if row["case"] == case
+        and row["taxon"] == taxon
+        and row["truth_covered"] == "False"
+    )
+    donor = next(
+        row["replicate"]
+        for row in rows
+        if row["case"] == case
+        and row["taxon"] == taxon
+        and row["truth_covered"] == "True"
+    )
+    lookup = {
+        (row["replicate"], row["taxon"]): row for row in rows if row["case"] == case
+    }
+    for name in protocol["taxon_axis"]:
+        lookup[(target, name)].update(
+            {
+                k: v
+                for k, v in lookup[(donor, name)].items()
+                if k not in {"case", "replicate", "taxon"}
+            }
+        )
+    _write_rows(products, fields, rows)
+    draw_path = products / "actual-multinomial-draws.jsonl"
+    draws = [json.loads(line) for line in draw_path.read_text().splitlines()]
+    target_draw = next(
+        row for row in draws if row["case"] == case and str(row["replicate"]) == target
+    )
+    donor_draw = next(
+        row for row in draws if row["case"] == case and str(row["replicate"]) == donor
+    )
+    target_draw["site_counts"] = donor_draw["site_counts"]
+    draw_path.write_text(
+        "".join(json.dumps(row, sort_keys=True) + "\n" for row in draws)
+    )
+    assert _recalculate_case_report(products, rows) == (956, 957)
+    with pytest.raises(
+        ValueError, match="draw source differs from the retained historical packet"
+    ):
+        _review(tmp_path, retained_counting_review)
+    assert not (tmp_path / "artifacts/review.json").exists()
+
+
+def test_review_distinguishes_positive_count_from_zero_variance(
+    tmp_path: Path, retained_counting_review: tuple[Path, Path]
+) -> None:
+    protocol_path, products = retained_counting_review
+    protocol = json.loads(protocol_path.read_text())
+    case, first_taxon = protocol["cases"][0]["name"], protocol["taxon_axis"][0]
+    draw_path = products / "actual-multinomial-draws.jsonl"
+    draws = [json.loads(line) for line in draw_path.read_text().splitlines()]
+    draw = next(row for row in draws if row["case"] == case and row["replicate"] == 0)
+    draw["site_counts"] = [
+        [n] + [0] * (len(protocol["taxon_axis"]) - 1)
+        for n in protocol["fixed_panel_totals"]
+    ]
+    draw_path.write_text(
+        "".join(json.dumps(row, sort_keys=True) + "\n" for row in draws)
+    )
+    fields, rows = _read_rows(products)
+    for row in rows:
+        if row["case"] == case and row["replicate"] == "0":
+            first = row["taxon"] == first_taxon
+            row.update(
+                cover=str(int(first)),
+                counting_variance="0.0",
+                standard_error="0.0",
+                unclipped_wald_lower=str(float(first)),
+                unclipped_wald_upper=str(float(first)),
+                truth_covered="False",
+                pooled_count=str(sum(protocol["fixed_panel_totals"]) if first else 0),
+                zero_pooled_count=str(not first),
+                zero_standard_error="True",
+            )
+    _write_rows(products, fields, rows)
+    _recalculate_case_report(products, rows)
+    # Reaching the final historical-draw refusal confirms the scalar review admitted
+    # both the positive-count/zero-variance and zero-count/zero-variance rows.
+    with pytest.raises(
+        ValueError, match="draw source differs from the retained historical packet"
+    ):
+        _review(tmp_path, retained_counting_review)
+    assert not (tmp_path / "artifacts/review.json").exists()
+    positive = next(
+        row
+        for row in rows
+        if row["case"] == case
+        and row["replicate"] == "0"
+        and row["taxon"] == first_taxon
+    )
+    positive["zero_pooled_count"] = "True"
+    _write_rows(products, fields, rows)
+    with pytest.raises(ValueError, match="Zero pooled count flag differs"):
+        _review(tmp_path, retained_counting_review)

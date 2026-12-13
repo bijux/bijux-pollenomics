@@ -13,6 +13,9 @@ from typing import Any
 
 _WALD_Z = 1.959963984540054
 _PROTOCOL_SHA256 = "8c3b4cd0349f17d63e02d9713b841d35cff280d69aa5442f0ec6b3ea84aed22e"
+_RETAINED_DRAWS_SHA256 = (
+    "a1702023111a8c25d7da90d57992870d2f7fdb1e480bc811930b71c1765e58e3"
+)
 
 
 def _require(condition: bool, message: str) -> None:
@@ -317,6 +320,10 @@ def verify_counting_coverage(
             for p in paths
         },
         "Counting review sources changed during verification",
+    )
+    _require(
+        pins["products/actual-multinomial-draws.jsonl"] == _RETAINED_DRAWS_SHA256,
+        "Counting review draw source differs from the retained historical packet",
     )
     result = {
         "native_exit": 0,
