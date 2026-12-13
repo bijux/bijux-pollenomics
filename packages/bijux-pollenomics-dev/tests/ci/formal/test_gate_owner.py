@@ -1877,3 +1877,36 @@ def test_propagation_identity_boundaries_are_required_and_routed(
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, cases)
+
+
+def test_neotoma_review_accounting_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py"
+    names = (
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
+    )
+    required = tuple((module, name) for name in names)
+    assert selected in gate.CONSUMER_ARGS
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/conftest.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/review.py",
+        "data/neotoma/raw/neotoma_pollen_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    entries = "".join(
+        f'<testcase classname="{module}" name="{name}"/>' for name in names
+    )
+    report.write_text(f"<testsuites><testsuite>{entries}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

@@ -638,6 +638,7 @@ AUDITS = (
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_first_observed.py::test_named_export_custody_preserves_refusals_without_event_promotion",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_review_population_accounting.py",
     "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_exact_lag_threshold.py",
     "packages/bijux-pollenomics/tests/unit/analysis/propagation/network/test_duplicate_numeric_identity.py",
@@ -1393,6 +1394,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_first_observed",
         "test_named_export_custody_preserves_refusals_without_event_promotion",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting",
+        "test_review_population_is_exhaustive_and_counts_distinguish_unavailable",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.workflow.test_review_population_accounting",
+        "test_review_renderer_retains_legacy_v4_and_v5_contracts",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
