@@ -188,6 +188,11 @@ def test_literal_names_do_not_create_measurement_context_ambiguity(
     _, tabs, _, _ = projected(tmp_path, "name")
     tabs = decoded(tabs)
     signal = feature(tabs, taxon=1947)
+    signal["observation_denominator"] = 2
+    table = tabs["pollen_composition"]
+    signal["contributor_identity"]["observation_ids"] = [
+        row[table["fields"].index("observation_id")] for row in table["records"]
+    ]
     result = observe_signal(tabs, signal)["data"]
     assert result["status"] == "matched"
     assert len(result["groupKeys"]) == 2

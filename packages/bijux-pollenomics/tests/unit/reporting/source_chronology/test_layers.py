@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import base64
+from copy import deepcopy
 from dataclasses import replace
+import gzip
+import json
+from pathlib import Path
 from typing import cast
 
 import pytest
@@ -65,6 +70,66 @@ def test_three_intent_owned_layers_preserve_source_semantics() -> None:
     assert atlas.reconciliation["chronology_selection_posture_counts"] == {
         "selected_source_default": 1
     }
+
+
+def test_feature_contributor_identity_binds_source_nodes_and_legacy_replays() -> None:
+    result, atlas = projection()
+    nodes = {node.node_id: node for node in result.nodes}
+    for layer in atlas.point_layers:
+        for feature in cast(list[dict[str, object]], layer["features"]):
+            node = nodes[str(feature["node_id"])]
+            assert feature["contributor_identity"] == {
+                "profile": "source-observation-ids.v1",
+                "observation_ids": list(node.observation_ids),
+            }
+    legacy = deepcopy(atlas)
+    for layer in legacy.point_layers:
+        for feature in cast(list[dict[str, object]], layer["features"]):
+            feature.pop("contributor_identity")
+    validate_source_chronology_atlas_projection(
+        result, legacy, detail_record_ids={DETAIL_ID}
+    )
+    damaged = deepcopy(atlas)
+    cast(list[dict[str, object]], damaged.point_layers[0]["features"])[0][
+        "contributor_identity"
+    ] = {"profile": "source-observation-ids.v1", "observation_ids": ["substituted"]}
+    with pytest.raises(ValueError, match="feature semantics changed"):
+        validate_source_chronology_atlas_projection(
+            result, damaged, detail_record_ids={DETAIL_ID}
+        )
+
+
+def test_static_atlas_transport_preserves_contributor_identity(tmp_path: Path) -> None:
+    from bijux_pollenomics.reporting.map_document.static_assets import (
+        validate_static_atlas_assets,
+        write_static_atlas_assets,
+    )
+
+    result, atlas = projection()
+    assets = write_static_atlas_assets(
+        tmp_path,
+        slug="source",
+        version="test",
+        point_layers=atlas.point_layers,
+        polygon_layers=[],
+    )
+    validate_static_atlas_assets(assets)
+    decoded = []
+    for path in assets.asset_paths:
+        if ".atlas-nodes." not in path.name:
+            continue
+        script = path.read_text()
+        envelope = json.loads(script.split(".push(", 1)[1][:-3])
+        payload = json.loads(
+            gzip.decompress(base64.b64decode(envelope["payload_gzip_base64"]))
+        )
+        decoded.extend(payload["features"])
+    nodes = {node.node_id: node for node in result.nodes}
+    assert len(decoded) == len(nodes)
+    for feature in decoded:
+        assert feature["contributor_identity"]["observation_ids"] == list(
+            nodes[feature["node_id"]].observation_ids
+        )
 
 
 def test_selector_facets_carry_exact_node_and_observation_denominators() -> None:

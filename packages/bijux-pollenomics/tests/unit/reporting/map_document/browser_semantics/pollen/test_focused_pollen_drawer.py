@@ -344,6 +344,10 @@ def test_unresolved_source_match_requires_manual_anchor(
             source_taxon_id=51,
             source_context="different preparation",
         )
+        signal["observation_denominator"] = 2
+        signal["contributor_identity"]["observation_ids"].append(
+            "other-context-observation"
+        )
     output = observe(
         tabs,
         [signal],

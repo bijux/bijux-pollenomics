@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1417](https://github.com/bijux/bijux-pollenomics/pull/1417) — pollen contributor identity
+
+- Bind selected pollen marks to source-node contributor IDs and keep legacy unverified selections unavailable.
+- Close [#1394](https://github.com/bijux/bijux-pollenomics/issues/1394); the rebuilt atlas remains within its asset limits with reduced chunk headroom.
+
 ### [#1416](https://github.com/bijux/bijux-pollenomics/pull/1416) — Swedish spatial training scale
 
 - Bind spatial scales and scored prediction rosters to outer-training inputs, and refuse stale or incomplete products.

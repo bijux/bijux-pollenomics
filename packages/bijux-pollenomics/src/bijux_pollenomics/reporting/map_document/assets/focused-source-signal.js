@@ -33,19 +33,34 @@ function pollenFocusedSignalData(tabs, signal) {
     || !(taxonMode && ids.length && code === null && ((Number.isSafeInteger(taxon) && taxon >= 0) || text(taxon))
       || codeMode && !ids.length && taxon === null && text(code) && code === text(code))) return empty('unavailable','Selected source facet fields are incomplete or contradictory.');
   const requestedIds = new Set(ids);
+  if (!Object.hasOwn(signal,'contributor_identity'))
+    return empty('unavailable','This retained feature does not carry contributor identities; no source marks are selected.');
+  let contributorIds = null;
+  if (Object.hasOwn(signal,'contributor_identity')) {
+    const witness = signal.contributor_identity;
+    if (!witness || witness.profile !== 'source-observation-ids.v1' || !Array.isArray(witness.observation_ids)
+      || witness.observation_ids.length !== signal.observation_denominator
+      || witness.observation_ids.some(id => !text(id) || text(id) !== id)
+      || new Set(witness.observation_ids).size !== witness.observation_ids.length)
+      return empty('unavailable','The selected node contributor identity is invalid.');
+    contributorIds = new Set(witness.observation_ids);
+  }
   try {
     const native = pollenObservationDiagramData(tabs);
     if (native.status !== 'available') return empty('unavailable','Native observation tables are unavailable.');
     const variables = pollenDepthTableRows(tabs.pollen_composition.variables,['variable_id','source_semantics']);
-    const raw = pollenDepthTableRows(tabs.pollen_composition,['observation_id','sample_id','variable_id','source_taxon_id','source_unit','source_ecological_group','source_element_type','source_value','detection_status']);
+    const raw = pollenDepthTableRows(tabs.pollen_composition,['observation_id','sample_id','variable_id','source_taxon_id','source_unit','source_ecological_group','source_element','source_element_type','source_value','detection_status']);
     const samples = pollenDepthTableRows(tabs.samples?.samples,['sample_id']);
     const index = (rows,field) => { const result=new Map(); for(const row of rows){if(!result.has(row[field]))result.set(row[field],[]);result.get(row[field]).push(row);}return result; };
     const byVariable=index(variables,'variable_id'),byObservation=index(raw,'observation_id'),bySample=index(samples,'sample_id');
     const basis = new Map(), ambiguous = new Set();
     for (const row of raw) {
       if (row.sample_id !== signal.source_record_id || row.source_unit !== signal.source_unit || (taxonMode && !requestedIds.has(row.variable_id))) continue;
+      if (contributorIds !== null && !contributorIds.has(row.observation_id)) continue;
       if (text(row.source_element_type) !== 'pollen' || text(row.detection_status) !== 'reported_value'
         || !pollenDepthFinite(row.source_value) || row.source_value <= 0) continue;
+      const element = text(row.source_element);
+      if (element !== null && element.toLowerCase() !== 'pollen') continue;
       const matches = byVariable.get(row.variable_id) || [];
       let matchBasis = '';
       if (taxonMode) {
@@ -70,15 +85,23 @@ function pollenFocusedSignalData(tabs, signal) {
     }
     const matches = native.groups.map(group => ({groupKey:group.key,observationIds:group.rows.filter(row => basis.has(row.observation.observation_id)).map(row => row.observation.observation_id)})).filter(match => match.observationIds.length);
     const groupKeys = matches.map(match => match.groupKey), groupKeySet = new Set(groupKeys), observationIds = matches.flatMap(match => match.observationIds);
+    if (!Number.isSafeInteger(signal.observation_denominator) || signal.observation_denominator < 1)
+      return empty('unavailable','The selected node has no valid contributor count.');
+    if (new Set(observationIds).size !== observationIds.length || observationIds.length > signal.observation_denominator)
+      return empty('unavailable','Native drawable contributors do not agree with the selected node count; no source marks are selected.');
     const matchedGroups = native.groups.filter(group => groupKeySet.has(group.key));
     const matchedVariables = new Set(matchedGroups.map(group => group.identity[2]));
     const unmatchedVariableIds = ids.filter(id => !matchedVariables.has(id));
     const matchBasisCounts = {};
     for (const id of observationIds) { const value=basis.get(id); matchBasisCounts[value]=(matchBasisCounts[value] || 0)+1; }
     const status = !matches.length ? ambiguous.size ? 'ambiguous' : 'unmatched'
-      : ambiguous.size || unmatchedVariableIds.length ? 'partial' : 'matched';
+      : ambiguous.size || unmatchedVariableIds.length || observationIds.length !== signal.observation_denominator ? 'partial' : 'matched';
     const contexts = new Set(matchedGroups.map(group => JSON.stringify(group.identity.filter((_,index) => index !== 2 && index !== 3 && index !== 14))));
-    return {status,reason:'',groupKeys,matches,observationIds,unmatchedVariableIds,ambiguousObservationIds:[...ambiguous],matchBasisCounts,
+    const reason = observationIds.length !== signal.observation_denominator
+      ? 'Drawable matches do not cover the selected node contributor count.'
+      : contributorIds !== null ? 'Drawable observations match the selected node contributor identities.'
+      : 'Matching counts do not authenticate individual contributor identities.';
+    return {status,reason,groupKeys,matches,observationIds,unmatchedVariableIds,ambiguousObservationIds:[...ambiguous],matchBasisCounts,
       defaultAnchorKey:status === 'matched' && contexts.size === 1 ? groupKeys[0] : null,
       anchorStatus:contexts.size > 1 ? 'ambiguous_measurement_context' : contexts.size === 1 ? 'compatible' : 'unavailable'};
   } catch (error) {

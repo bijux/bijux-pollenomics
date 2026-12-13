@@ -67,6 +67,10 @@ def feature(
         }
         for index, value in enumerate(native_ids)
     ]
+    if level == "source_ecological_code" and len(native_ids) == 1:
+        rows["observations"].append(
+            {**rows["observations"][0], "observation_id": "selected-source:other"}
+        )
     rows["variables"] = [{**variable, "variable_id": value} for value in native_ids]
     result = derive_neotoma_source_chronology_nodes(
         **rows,
@@ -77,7 +81,48 @@ def feature(
         ),
     )
     node = next(node for node in result.nodes if node.node_level == level)
-    return cast(dict[str, Any], build_atlas_feature(node))
+    projected = cast(dict[str, Any], build_atlas_feature(node))
+    # This synthetic fixture's independently built node uses synthetic observation
+    # names; bind its witness to the corresponding native fixture identities.
+    table = tabs["pollen_composition"]
+    native = [dict(zip(table["fields"], row, strict=False)) for row in table["records"]]
+    selected = []
+    for row in native:
+        if (
+            row["sample_id"] != sample_id
+            or row["source_unit"] != projected["source_unit"]
+        ):
+            continue
+        if level == "source_taxon" and (
+            row["variable_id"] not in native_ids or row["source_taxon_id"] != taxon
+        ):
+            continue
+        if level == "source_ecological_code" and row["source_ecological_group"] not in (
+            None,
+            code,
+        ):
+            continue
+        if (
+            row["source_element_type"] != "pollen"
+            or row["detection_status"] != "reported_value"
+            or not isinstance(row["source_value"], (int, float))
+            or row["source_value"] <= 0
+        ):
+            continue
+        if row.get("source_element") not in (None, "pollen"):
+            continue
+        if row["observation_id"] not in selected:
+            selected.append(row["observation_id"])
+    count = projected["observation_denominator"]
+    selected = selected[:count]
+    selected.extend(
+        f"unavailable-fixture-observation:{i}" for i in range(count - len(selected))
+    )
+    projected["contributor_identity"] = {
+        "profile": "source-observation-ids.v1",
+        "observation_ids": selected,
+    }
+    return projected
 
 
 def observe(
@@ -508,6 +553,8 @@ def test_clicked_sample_limits_exact_marks_without_hiding_other_native_rows(
     assert "other-sample-observation" not in result["data"]["observationIds"]
     assert result["unchanged"] is True
     signal["source_record_id"] = "other-source-sample"
+    signal["observation_denominator"] = 1
+    signal["contributor_identity"]["observation_ids"] = ["other-sample-observation"]
     selected = observe(tabs, signal)["data"]
     assert selected["observationIds"] == ["other-sample-observation"]
     signal["source_record_id"] = "absent-source-sample"
@@ -535,6 +582,163 @@ def test_only_positive_pollen_node_members_receive_selected_marks(
     assert output["data"]["status"] == "matched"
     assert "not-a-source-node-member" not in output["data"]["observationIds"]
     assert output["unchanged"] is True
+
+
+@pytest.mark.parametrize("level", ["source_taxon", "source_ecological_code"])
+def test_seed_with_pollen_element_type_is_not_selected(
+    tabs: dict[str, Any], level: str
+) -> None:
+    add_row(tabs["pollen_composition"], observation_id="seed", source_element="seed")
+    output = observe(tabs, feature(tabs, taxon=50, level=level))
+    assert output["data"]["status"] == "matched"
+    assert "seed" not in output["data"]["observationIds"]
+    assert any(
+        row[tabs["pollen_composition"]["fields"].index("observation_id")] == "seed"
+        for row in tabs["pollen_composition"]["records"]
+    )
+
+
+@pytest.mark.parametrize("level", ["source_taxon", "source_ecological_code"])
+def test_extra_matching_detail_cannot_exceed_node_contributor_count(
+    tabs: dict[str, Any], level: str
+) -> None:
+    signal = feature(tabs, taxon=50, level=level)
+    assert observe(tabs, signal)["data"]["status"] == "matched"
+    add_row(tabs["pollen_composition"], observation_id="extra-observation")
+    output = observe(tabs, signal)
+    assert output["data"]["status"] == "matched"
+    assert "extra-observation" not in output["data"]["observationIds"]
+    assert output["unchanged"]
+
+
+@pytest.mark.parametrize("value", [None, 0, -1, 1.5, "1", True])
+def test_invalid_contributor_count_cannot_select_marks(
+    tabs: dict[str, Any], value: object
+) -> None:
+    signal = feature(tabs, taxon=50)
+    signal["observation_denominator"] = value
+    result = observe(tabs, signal)["data"]
+    assert result["status"] == "unavailable" and not result["observationIds"]
+
+
+def test_insufficient_drawable_matches_are_partial_and_count_agreement_is_qualified(
+    tabs: dict[str, Any],
+) -> None:
+    signal = feature(tabs, taxon=50)
+    result = observe(tabs, signal)["data"]
+    assert result["status"] == "matched"
+    assert "contributor identities" in result["reason"]
+    signal["observation_denominator"] = 2
+    signal["contributor_identity"]["observation_ids"].append("missing-observation")
+    result = observe(tabs, signal)["data"]
+    assert result["status"] == "partial" and result["defaultAnchorKey"] is None
+    assert "do not cover" in result["reason"]
+
+
+@pytest.mark.parametrize(
+    "witness",
+    [
+        None,
+        {},
+        {"profile": "unknown", "observation_ids": ["observation-51"]},
+        {
+            "profile": "source-observation-ids.v1",
+            "observation_ids": ["observation-51", "observation-51"],
+        },
+    ],
+)
+def test_invalid_versioned_contributor_identity_refuses_marks(
+    tabs: dict[str, Any], witness: object
+) -> None:
+    signal = feature(tabs)
+    signal["contributor_identity"] = witness
+    result = observe(tabs, signal)["data"]
+    assert result["status"] == "unavailable" and result["observationIds"] == []
+
+
+def test_legacy_feature_keeps_native_table_but_selects_no_unverified_marks(
+    tabs: dict[str, Any],
+) -> None:
+    signal = feature(tabs)
+    del signal["contributor_identity"]
+    result = observe(tabs, signal)
+    assert result["data"]["status"] == "unavailable"
+    assert result["data"]["observationIds"] == []
+    assert "does not carry contributor identities" in result["data"]["reason"]
+    assert result["unchanged"]
+
+
+@pytest.mark.parametrize("level", ["source_taxon", "source_ecological_code"])
+def test_materialized_mixed_specimen_selects_only_pollen(
+    tmp_path: Path, level: str
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.reporting.map_document.evidence_projection import neotoma
+    from tests.support.neotoma import country_decisions, download_row
+
+    source: Any = download_row()
+    data = source["site"]["collectionunit"]["dataset"]["samples"][0]["datum"]
+    data[0]["value"] = 3
+    data.append({**data[0], "element": "seed"})
+    snapshot = build_neotoma_relational_snapshot(
+        [source],
+        source_snapshot_id="sha256:" + "c" * 64,
+        build_id="sha256:" + "b" * 64,
+        country_by_site_id=country_decisions([source]),
+    )
+    (tmp_path / "neotoma").mkdir()
+    materialize_neotoma_relational_snapshot(
+        tmp_path / "neotoma" / "relational", snapshot
+    )
+    records, _, _ = neotoma._project_neotoma(
+        tmp_path, {"features": [{"evidence_row_id": "20"}]}
+    )
+    tabs = decoded(cast(dict[str, Any], records[0]["tabs"]))
+    derived = derive_neotoma_source_chronology_nodes(
+        observations=snapshot["observations"],
+        samples=snapshot["samples"],
+        sites=snapshot["sites"],
+        variables=snapshot["variables"],
+        chronologies=snapshot["age_claims"],
+        context=SourceNodeContext(
+            config_digest=SOURCE_NODE_CONFIG_DIGEST,
+            source_snapshot_id="sha256:" + "c" * 64,
+            build_id="sha256:" + "b" * 64,
+        ),
+    )
+    node = next(item for item in derived.nodes if item.node_level == level)
+    signal = build_atlas_feature(node)
+    output = observe(tabs, signal)["data"]
+    assert signal["observation_denominator"] == 1
+    assert output["status"] == "matched"
+    assert output["observationIds"] == list(node.observation_ids)
+    raw = tabs["pollen_composition"]
+    assert "seed" in [
+        row[raw["fields"].index("source_element")] for row in raw["records"]
+    ]
+    pollen = next(
+        row
+        for row in raw["records"]
+        if row[raw["fields"].index("observation_id")] == node.observation_ids[0]
+    )
+    extra = deepcopy(pollen)
+    extra[raw["fields"].index("observation_id")] = "extra-detail-observation"
+    raw["records"].append(extra)
+    raw["record_count"] += 1
+    divergence = observe(tabs, signal)["data"]
+    assert divergence["status"] == "matched"
+    assert divergence["observationIds"] == list(node.observation_ids)
+    assert "extra-detail-observation" not in divergence["observationIds"]
+    raw["records"].remove(pollen)
+    raw["record_count"] -= 1
+    substitution = observe(tabs, signal)["data"]
+    assert substitution["status"] != "matched"
+    assert not substitution["observationIds"]
 
 
 def test_multiple_source_variable_ids_keep_every_exact_match(
@@ -598,7 +802,10 @@ def test_unique_variable_literal_code_matches_the_existing_source_enrichment(
         "raw_source_code": 1,
     }
     set_cell(table, "source_ecological_group", "TRSH")
-    authoritative = observe(tabs, feature(tabs, level="source_ecological_code"))["data"]
+    signal = feature(tabs, level="source_ecological_code")
+    signal["observation_denominator"] = 1
+    signal["contributor_identity"]["observation_ids"] = ["observation-51"]
+    authoritative = observe(tabs, signal)["data"]
     assert authoritative["observationIds"] == ["observation-51"]
 
 
@@ -658,7 +865,13 @@ def test_incompatible_matching_contexts_never_choose_an_arbitrary_anchor(
     row[table["fields"].index("source_context")] = {"preparation": "other"}
     table["records"].append(row)
     table["record_count"] += 1
-    result = observe(tabs, feature(tabs))
+    signal = feature(tabs)
+    signal["observation_denominator"] = 2
+    signal["contributor_identity"]["observation_ids"] = [
+        "observation-51",
+        "other-context-observation",
+    ]
+    result = observe(tabs, signal)
     assert (
         result["data"]["status"] == "matched" and len(result["data"]["groupKeys"]) == 2
     )
