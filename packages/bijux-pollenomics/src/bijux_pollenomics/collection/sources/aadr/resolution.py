@@ -6,6 +6,7 @@ import re
 
 from ....core.geospatial.geojson import as_mapping
 from .constants import AADR_DATAVERSE_PERSISTENT_ID, AADR_DATAVERSE_VERSIONS_URL
+from .decoding import decode_aadr_json
 from .models import AadrAnnoFile, AadrReleaseResolution
 
 CANONICAL_AADR_DATASETS = frozenset({"1240k", "ho"})
@@ -210,12 +211,13 @@ def fetch_release_history_metadata(
     fetch_text_fn: Callable[..., str],
 ) -> dict[str, object]:
     """Fetch the Dataverse release history for the public AADR dataset."""
-    payload = json.loads(
+    payload = decode_aadr_json(
         fetch_text_fn(
             AADR_DATAVERSE_VERSIONS_URL,
             headers={"User-Agent": "Mozilla/5.0"},
             insecure=False,
-        )
+        ),
+        label="release metadata",
     )
     mapping = as_mapping(payload)
     if mapping is None:

@@ -637,6 +637,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/aadr/test_json_identity.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py",
@@ -1355,6 +1356,10 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.aadr.test_json_identity",
+        "test_required_json_admission_refuses_ambiguous_and_nonfinite",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.workflow.adna_normalization.test_source_bound_locality_view",
         "test_real_sample_builder_and_locality_consumer_share_source_policy",
