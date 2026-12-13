@@ -32,6 +32,7 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/__init__.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/loading.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/chronology.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/coordinates.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/map_snapshot.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/release.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/text.py'

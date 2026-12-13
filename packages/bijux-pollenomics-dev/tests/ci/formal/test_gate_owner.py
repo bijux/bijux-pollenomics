@@ -1532,6 +1532,7 @@ def test_aadr_location_conflicts_are_required_and_routed(tmp_path: Path) -> None
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/__init__.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/loading.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/coordinates.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/map_snapshot.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/runtime.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/models/samples.py",
