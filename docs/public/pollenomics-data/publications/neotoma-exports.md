@@ -18,6 +18,12 @@ site-level age envelope into sample-event chronology.
 
 ## Current Governed Surface
 
+New Neotoma temporal reviews refuse duplicate source or projected site IDs and
+projected IDs absent from the source population. Version 6 retains unavailable
+dataset, sample and compact chronology counts as unavailable instead of reporting
+them as zero. Existing version 4 and 5 reviews remain readable. The retained
+review below has not been regenerated.
+
 The retained review covers **200 source sites**. Country attribution projects
 193 into the Nordic point layer and excludes 7 pending review. Among the 193
 projected sites, the temporal postures are:

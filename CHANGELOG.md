@@ -6,6 +6,37 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Validate regional fraction bounds and distinct pooled identities on source-case readback for [#1373](https://github.com/bijux/bijux-pollenomics/issues/1373).
 
+### [#1486](https://github.com/bijux/bijux-pollenomics/pull/1486) — SEAD partial relative-period bounds
+
+- Preserve source-owned missing calendar endpoints in site projections while advancing [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481).
+
+### [#1478](https://github.com/bijux/bijux-pollenomics/pull/1478) — locality identity and confidence
+
+- Preserve namespaced fieldwork anchors and refuse conflicting coordinates for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
+- Summarize all country-assignment confidence values in chronology comparisons for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
+
+### [#1475](https://github.com/bijux/bijux-pollenomics/pull/1475) — native point-age bin membership
+
+- Compare native decimal ages to represented bin boundaries before narrowing for [#1380](https://github.com/bijux/bijux-pollenomics/issues/1380).
+
+### [#1484](https://github.com/bijux/bijux-pollenomics/pull/1484) — formal audit execution
+
+- Run independent Lean checks in bounded parallel windows and report slow consumer tests while preserving audit receipts.
+
+### [#1480](https://github.com/bijux/bijux-pollenomics/pull/1480) — chronology playback identity
+
+- Bind taxon selectors, source layers, atlas receipts, and density bins to their source features for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+- Check charcoal age-model references and refuse contradictory browser date support for [#1374](https://github.com/bijux/bijux-pollenomics/issues/1374).
+
+### [#1479](https://github.com/bijux/bijux-pollenomics/pull/1479) — Neotoma first-observed source inventory
+
+- Preserve missing and ambiguous source identities and invalid counts as refusals while advancing [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369).
+
+### [#1472](https://github.com/bijux/bijux-pollenomics/pull/1472) — Neotoma temporal review accounting
+
+- Reconcile site populations and distinguish unavailable counts from zero for [#1217](https://github.com/bijux/bijux-pollenomics/issues/1217).
+
+
 ### [#1477](https://github.com/bijux/bijux-pollenomics/pull/1477) — worksheet identity
 
 - Resolve worksheet targets and reject competing cell addresses for [#1370](https://github.com/bijux/bijux-pollenomics/issues/1370).
