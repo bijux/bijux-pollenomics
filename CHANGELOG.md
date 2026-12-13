@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1486](https://github.com/bijux/bijux-pollenomics/pull/1486) — SEAD partial relative-period bounds
+
+- Preserve source-owned missing calendar endpoints in site projections while advancing [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481).
+
 ### [#1478](https://github.com/bijux/bijux-pollenomics/pull/1478) — locality identity and confidence
 
 - Preserve namespaced fieldwork anchors and refuse conflicting coordinates for [#1372](https://github.com/bijux/bijux-pollenomics/issues/1372).
