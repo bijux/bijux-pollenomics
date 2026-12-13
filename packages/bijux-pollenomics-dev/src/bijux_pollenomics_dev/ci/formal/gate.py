@@ -36,6 +36,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/SwedishVegetationAudit.lean",
+        "Pollenomics.SwedishVegetation.sound",
+        "swedish-vegetation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/SwedishVegetationRoundingAudit.lean",
+        "Pollenomics.SwedishVegetation.preserveOrder",
+        "swedish-vegetation-rounding-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/TwoTaxonRatioCheckedUpAudit.lean",
         "Pollenomics.TwoTaxonResponseRatio.checked_up",
         "two-taxon-ratio-checked-up-axioms.txt",
@@ -386,6 +396,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
@@ -469,6 +480,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "swedish-vegetation-checker",
+        "Pollenomics.Commands.Data.SwedishVegetation",
+        "BIJUX_LRA_SWEDISH_VEGETATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
+                "test_checked_retained_proxy_join_and_quality_counts",
+            ),
+        ),
+    ),
     Checker(
         "two-taxon-ratio-checker",
         "Pollenomics.Commands.Methods.REVEALS.TwoTaxonResponseRatio",

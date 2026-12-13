@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
+from decimal import Decimal, localcontext
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import pytest
@@ -225,3 +228,163 @@ def test_reassigning_a_shrub_changes_the_operational_direction() -> None:
     after["Corylus.avellana"] = 0.0
     _, reassigned = vegetation_proxy_values(after, available=True)
     assert reassigned is not None and _sign(reassigned - assigned_old) == "positive"
+
+
+def test_checked_retained_proxy_join_and_quality_counts() -> None:
+    checker = os.environ.get("BIJUX_LRA_SWEDISH_VEGETATION_CHECKER")
+    if checker is None:
+        pytest.skip("Compiled Swedish vegetation checker was not selected")
+    assert TREE_ASSIGNED_TAXA == (
+        "Abies.alba",
+        "Picea",
+        "Pinus",
+        "Alnus.glutinosa",
+        "Betula",
+        "Carpinus.betulus",
+        "Carpinus.orientalis",
+        "Castanea",
+        "Fagus.sylvatica",
+        "Fraxinus",
+        "Quercus.deciduous",
+        "Quercus.evergreen",
+        "Tilia",
+        "Ulmus",
+    )
+    product_path = (
+        REPOSITORY_ROOT
+        / "docs/report/countries/sweden/sweden_land_use_synthesis_v66.json"
+    )
+    source_path = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    product_raw, source_raw = product_path.read_bytes(), source_path.read_bytes()
+    assert (
+        hashlib.sha256(product_raw).hexdigest()
+        == "c9aa7a1a57aabd0673c4411677da29b8add4a8d604c5db30aab6003a2a4d0380"
+    )
+    assert (
+        hashlib.sha256(source_raw).hexdigest()
+        == "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e"
+    )
+    rows = json.loads(product_raw, parse_float=Decimal)["rows"]
+    features = json.loads(source_raw, parse_float=Decimal)["features"]
+    source = {item["properties"]["record_id"]: item["properties"] for item in features}
+    assert len(source) == len(features)
+    targets = [
+        "Bjäresjösjön",
+        "Gullåkra",
+        "Havgårdssjön",
+        "Vesums mossar",
+        "Östra Ringsjön",
+        "Finjasjön",
+    ]
+    target_ids = {name: index for index, name in enumerate(targets)}
+    starts = sorted(
+        {start for _, start, _ in PANGAEA_WINDOWS_PRESENT_TO_OLDEST}, reverse=True
+    )
+    window_ends = {start: end for _, start, end in PANGAEA_WINDOWS_PRESENT_TO_OLDEST}
+    assert len(starts) == 25
+    slots = {start: index for index, start in enumerate(starts)}
+    scale = 10**25
+
+    def exact(value: Decimal | int) -> int:
+        with localcontext() as context:
+            context.prec = 80
+            scaled = Decimal(value) * scale
+        assert scaled == scaled.to_integral_value() and scaled >= 0
+        return int(scaled)
+
+    by_key: dict[tuple[int, int], dict[str, Any]] = {}
+    row_witnesses = []
+    for row in rows:
+        cell = source[row["landclim_record_id"]]
+        grid, slot = int(row["landclim_grid_record_id"]), slots[row["time_start_bp"]]
+        assert str(grid) == cell["parent_grid_record_id"]
+        assert (row["time_start_bp"], row["time_end_bp"]) == (
+            cell["time_start_bp"],
+            cell["time_end_bp"],
+        )
+        assert cell["time_end_bp"] == window_ends[cell["time_start_bp"]]
+        assert row["quality_class"] == cell["quality_class"] in {"high", "low"}
+        values = cell["reconstruction_values"]
+        native_values = {key: float(value) for key, value in values.items()}
+        production_source, production_tree = vegetation_proxy_values(
+            native_values, available=True
+        )
+        assert production_source == pytest.approx(
+            float(values["ET"]) + float(values["ST"]), rel=0, abs=1e-12
+        )
+        assert production_tree == pytest.approx(
+            sum(float(values[taxon]) for taxon in TREE_ASSIGNED_TAXA), rel=0, abs=1e-12
+        )
+        witness = {
+            "grid": grid,
+            "slot": slot,
+            "source": exact(values["ET"]) + exact(values["ST"]),
+            "tree": sum(exact(values[t]) for t in TREE_ASSIGNED_TAXA),
+            "displayed": exact(row["forest_cover"]),
+            "high": cell["quality_class"] == "high",
+        }
+        key = (grid, slot)
+        if key in by_key:
+            assert by_key[key] == witness
+        by_key[key] = witness
+        row_witnesses.append(
+            {
+                "target": target_ids[row["target_name"]],
+                "grid": grid,
+                "slot": slot,
+                "displayed": exact(row["forest_cover"]),
+            }
+        )
+    request = {
+        "cells": [by_key[key] for key in sorted(by_key)],
+        "rows": sorted(row_witnesses, key=lambda row: (row["target"], row["slot"])),
+    }
+    page = (
+        REPOSITORY_ROOT / "docs/public/nordic-atlas/southern-sweden-land-use/index.md"
+    ).read_text(encoding="utf-8")
+    caption = " ".join(page.split())
+    old, new = request["cells"][2:4]
+    source_change = Decimal(new["displayed"] - old["displayed"]) / scale
+    tree_change = Decimal(old["tree"] - new["tree"]) / scale
+    assert f"increase by {source_change:.6f} percentage points" in caption
+    assert f"by approximately {tree_change:.6f} points" in caption
+    assert "17 have opposite signs; among 45 high/high-quality pairs, 15 do" in caption
+    assert "57 opposite target transitions" in caption
+    assert "must not be treated as 57 independent grid transitions" in caption
+
+    def checked(value: dict[str, Any], accepted: bool) -> None:
+        result = subprocess.run(
+            [checker],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+        assert (result.returncode, result.stdout) == (
+            (0, b"accepted\n") if accepted else (1, b"rejected\n")
+        )
+
+    checked(request, True)
+    repeated = deepcopy(request)
+    repeated["rows"][1] = deepcopy(repeated["rows"][0])
+    checked(repeated, False)
+    absent = deepcopy(request)
+    absent["cells"].pop()
+    checked(absent, False)
+    changed_join = deepcopy(request)
+    changed_join["rows"][0]["displayed"] += 1
+    checked(changed_join, False)
+    changed_quality = deepcopy(request)
+    changed_quality["cells"][0]["high"] = not changed_quality["cells"][0]["high"]
+    checked(changed_quality, False)
+    tie = deepcopy(request)
+    tie["cells"][1]["tree"] = tie["cells"][0]["tree"]
+    checked(tie, False)
+    changed_definition = deepcopy(request)
+    changed_definition["cells"][3]["tree"] += exact(
+        source["937075:779:9700-10200-bp"]["reconstruction_values"]["Corylus.avellana"]
+    )
+    checked(changed_definition, False)

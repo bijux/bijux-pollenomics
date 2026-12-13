@@ -129,6 +129,12 @@ and 829, 17 have opposite signs; among 45 high/high-quality pairs, 15 do. The
 must not be treated as 57 independent grid transitions. These comparisons do
 not establish local forest change or causation.
 
+The finite checker verifies the supplied target-to-grid joins, distinct window
+roster, sign counts, high-quality subset and named source and displayed deltas.
+It is conditional on the decoded retained source values and the stated taxon
+assignment; it does not authenticate those inputs or establish ecological
+causation.
+
 ## What Counts As Temporal Agreement
 
 Two intervals overlap when they share at least one BP year. For a LandClim
