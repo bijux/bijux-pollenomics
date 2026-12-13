@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Check 6,525 finite recorded-decimal coefficient comparisons as partial evidence for [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034).
 
+### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
+
+- Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
+
 ### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
 
 - Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).

@@ -11,6 +11,7 @@ from .chronology_records import (
 from .temporal import (
     _interval_from_relative_age_label,
     _normalize_optional_interval,
+    _normalized_period_label,
     _normalized_period_labels,
     _relative_interval_from_range,
     _uncertainty_labels,
@@ -100,6 +101,16 @@ def refresh_sead_repository_rows(
         contextual_intervals: list[tuple[int, int]] = []
         for relative_row in relative_rows:
             label = clean_optional_text(relative_row.get("relative_age_label"))
+            description = clean_optional_text(
+                relative_row.get("relative_age_description")
+            )
+            if (
+                _normalized_period_label(label, description)
+                == "multiple_period_labels_unresolved"
+            ):
+                relative_row["normalized_period_label"] = (
+                    "multiple_period_labels_unresolved"
+                )
             trailing_marker = sead_relative_label_has_trailing_marker(label)
             status = relative_row.get("source_age_bounds_status")
             bounds = relative_row.get("source_age_bounds")

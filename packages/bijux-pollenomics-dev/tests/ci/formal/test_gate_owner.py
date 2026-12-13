@@ -1680,3 +1680,40 @@ def test_workflow_routes_retained_english_distance_order() -> None:
             "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_distance_order",
             name,
         ) in gate.REQUIRED_CONSUMER_TESTS
+
+
+def test_sead_compound_period_observations_are_required_and_routed(
+    tmp_path: Path,
+) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.collection.sources.sead.catalog.site_inventory.test_compound_periods"
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py"
+    names = (
+        "test_compound_period_claims_remain_single_and_unresolved_in_consumers",
+        "test_retained_compound_period_records_remain_indivisible",
+    )
+    required = tuple((module, name) for name in names)
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert selected in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/catalog/site_inventory/temporal.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/catalog/site_inventory/refresh.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/normalization/site_temporal_semantics.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/normalization/chronology_claims.py",
+        "data/sead/raw/nordic_sites.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{names[0]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)
