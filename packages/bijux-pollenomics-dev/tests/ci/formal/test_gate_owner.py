@@ -2698,3 +2698,76 @@ def test_sead_source_json_admission_is_required_and_routed(tmp_path: Path) -> No
     body = "".join(f'<testcase classname="{module}" name="{name}"/>' for name in names)
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+def test_animal_identity_obligations_are_required_and_routed(tmp_path: Path) -> None:
+    base = "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/"
+    module = "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution"
+    names = (
+        "test_exact_duplicate_preserves_source_identity_and_admission[ambiguous]",
+        "test_exact_duplicate_preserves_source_identity_and_admission[provisional]",
+        "test_exact_duplicate_preserves_source_identity_and_admission[final]",
+        "test_unresolved_identity_survives_final_row_permutation_and_regrouping",
+        "test_provisional_obligation_survives_compatible_final_row",
+        "test_compatible_final_sources_remain_final_and_conflicts_refuse",
+        "test_unknown_identity_status_remains_unadmitted_and_notes_are_preserved",
+        "test_mixed_admission_evidence_cannot_be_promoted_by_source_order",
+        "test_distinct_recovered_evidence_can_remain_final_in_either_order",
+        "test_sample_merger_and_normalizer_share_recovered_evidence_policy",
+        "test_distinct_ambiguity_notes_survive_permutations_and_regrouping",
+        "test_literal_note_delimiters_are_preserved_as_source_text",
+    )
+    required = tuple((module, name) for name in names) + (
+        (
+            module + "_retained",
+            "test_retained_ambiguous_rows_do_not_gain_normalized_admission",
+        ),
+    )
+    assert all(item in gate.REQUIRED_CONSUMER_TESTS for item in required)
+    assert base + "test_identity_resolution.py" in gate.CONSUMER_ARGS
+    assert base + "test_identity_resolution_retained.py" in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    prefix = "packages/bijux-pollenomics/src/bijux_pollenomics/"
+    for changed in (
+        base + "test_identity_resolution.py",
+        base + "test_identity_resolution_retained.py",
+        prefix + "adna/domain/sample_evidence.py",
+        prefix + "adna/projects/sample_master/identity.py",
+        prefix + "adna/workflow/normalization/samples.py",
+        prefix + "adna/projects/registry/samples.py",
+        prefix + "adna/projects/registry/localities.py",
+        prefix + "adna/projects/evidence/sites.py",
+        prefix + "adna/projects/evidence/coordinates.py",
+        prefix + "core/repository.py",
+        *(
+            prefix + path
+            for path in (
+                "__init__.py",
+                "core/__init__.py",
+                "core/chronology/__init__.py",
+                "core/chronology/source_metadata.py",
+                "core/errors/__init__.py",
+                "core/errors/cleanup.py",
+                "core/files.py",
+                "core/geospatial/__init__.py",
+                "core/tabular.py",
+                "core/xml_security.py",
+            )
+        ),
+        "data/adna/governance/source_library/projects/PRJEB90141/native_sample_context.json",
+        "data/adna/governance/source_library/projects/SRP073444/paper_table_s1_sample_bridge.csv",
+        "data/adna/governance/source_library/papers/10.1093-gbe-evaf181/supplementary/GBE_Supplementary_Tables_S1-18_Goat_imputation.xlsx",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{required[-1][0]}" name="{required[-1][1]}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, required)
+    body = "".join(
+        f'<testcase classname="{name}" name="{case}"/>' for name, case in required
+    )
+    report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    gate.validate_checker_results(report, required)

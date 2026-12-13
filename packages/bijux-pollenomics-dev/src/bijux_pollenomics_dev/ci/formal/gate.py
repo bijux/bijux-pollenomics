@@ -639,6 +639,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution.py",
+    "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution_retained.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/test_palmyra_calendar.py",
     "packages/bijux-pollenomics/tests/unit/reporting/adna/test_animal_foundation_outputs/test_readiness_boundaries.py::test_readiness_uses_exact_coverage_and_applicable_blockers",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py::test_public_source_case_regional_coverage_regression",
@@ -1418,6 +1420,58 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_exact_duplicate_preserves_source_identity_and_admission[ambiguous]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_exact_duplicate_preserves_source_identity_and_admission[provisional]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_exact_duplicate_preserves_source_identity_and_admission[final]",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_unresolved_identity_survives_final_row_permutation_and_regrouping",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_provisional_obligation_survives_compatible_final_row",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_compatible_final_sources_remain_final_and_conflicts_refuse",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_unknown_identity_status_remains_unadmitted_and_notes_are_preserved",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_mixed_admission_evidence_cannot_be_promoted_by_source_order",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_distinct_recovered_evidence_can_remain_final_in_either_order",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_sample_merger_and_normalizer_share_recovered_evidence_policy",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_distinct_ambiguity_notes_survive_permutations_and_regrouping",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
+        "test_literal_note_delimiters_are_preserved_as_source_text",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution_retained",
+        "test_retained_ambiguous_rows_do_not_gain_normalized_admission",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.test_palmyra_calendar",
         "test_palmyra_article_dates_use_both_calendar_endpoints",

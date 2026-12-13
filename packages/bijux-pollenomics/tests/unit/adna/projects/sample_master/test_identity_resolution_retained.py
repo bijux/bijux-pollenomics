@@ -1,28 +1,16 @@
 """Replay duplicate ambiguity against retained source-owned sample rows."""
 
 from hashlib import sha256
-import os
-from pathlib import Path
 
-from bijux_pollenomics.adna.projects.evidence import coordinates, sites
-from bijux_pollenomics.adna.projects.registry import localities as registry_localities
-from bijux_pollenomics.adna.projects.registry import samples as registry_samples
 from bijux_pollenomics.adna.projects.sample_master import service as master
 from bijux_pollenomics.adna.workflow.normalization import (
     build_species_normalization_bundle,
-)
-from bijux_pollenomics.adna.workflow.normalization import (
-    localities as locality_normalization,
-)
-from bijux_pollenomics.adna.workflow.normalization import (
-    samples as sample_normalization,
 )
 from bijux_pollenomics.core.repository import repository_data_root
 
 
 def test_retained_ambiguous_rows_do_not_gain_normalized_admission(monkeypatch):
-    selected = os.environ.get("BIJUX_ANIMAL_IDENTITY_DATA_ROOT")
-    data = Path(selected) if selected else repository_data_root(__file__)
+    data = repository_data_root(__file__)
     if not data.is_absolute():
         raise ValueError("Animal identity data root must be absolute")
     pins = {
@@ -35,15 +23,6 @@ def test_retained_ambiguous_rows_do_not_gain_normalized_admission(monkeypatch):
     }
     for path, expected in pins.items():
         assert sha256((data / path).read_bytes()).hexdigest() == expected
-    for module in (
-        registry_samples,
-        registry_localities,
-        coordinates,
-        sites,
-        sample_normalization,
-        locality_normalization,
-    ):
-        monkeypatch.setattr(module, "_default_data_root", lambda: data)
     original_adapter = master._project_specific_sample_rows
     for species, project_id, sample_id, expected_count in (
         ("goat", "PRJEB90141", "prjeb90141:samea4453841", 0),
@@ -58,7 +37,14 @@ def test_retained_ambiguous_rows_do_not_gain_normalized_admission(monkeypatch):
         assert original.sample_identity_resolution == "ambiguous"
         assert original.sample_ambiguity_note
 
-        def repeat(output_root, species_definition, project):
+        def repeat(
+            output_root,
+            species_definition,
+            project,
+            *,
+            project_id=project_id,
+            sample_id=sample_id,
+        ):
             rows = original_adapter(output_root, species_definition, project)
             if project.project_accession != project_id:
                 return rows
