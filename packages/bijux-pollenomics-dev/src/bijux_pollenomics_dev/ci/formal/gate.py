@@ -309,6 +309,21 @@ AUDITS = (
         "depth-affine-certificate-axioms.txt",
     ),
     Audit(
+        "Tests/Time/DepthOrderBoundAudit.lean",
+        "Pollenomics.separated_chain_hitting_bound",
+        "depth-order-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/DepthOrderCertificateAudit.lean",
+        "Pollenomics.chronOrderCheck_sound",
+        "depth-order-certificate-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/DepthOrderSeparationAudit.lean",
+        "Pollenomics.chron_separation_iff_all_choices",
+        "depth-order-separation-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeOverlapAudit.lean",
         "Pollenomics.interval_overlap_iff",
         "age-overlap-axioms.txt",
@@ -440,6 +455,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_counting_coverage.py::test_checked_draw_pairing_at_counting_review",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_depth_gap_certificate_checks_real_consumer",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_affine_endpoint_witnesses_use_exact_source_depths",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_depth_order_certifies_real_chains_and_rejects_touching",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_native_calendar_order.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_sources/test_sources.py::test_checked_native_row_ownership_at_public_reader",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
@@ -706,6 +722,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_chronology",
                 "test_compiled_affine_endpoint_witnesses_use_exact_source_depths",
+            ),
+        ),
+    ),
+    Checker(
+        "depth-order-checker",
+        "Pollenomics.Commands.Time.DepthOrder",
+        "BIJUX_LRA_DEPTH_ORDER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_chronology",
+                "test_compiled_depth_order_certifies_real_chains_and_rejects_touching",
             ),
         ),
     ),

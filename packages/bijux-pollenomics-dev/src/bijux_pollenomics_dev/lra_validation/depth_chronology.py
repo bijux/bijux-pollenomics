@@ -224,6 +224,30 @@ def order_certificate(bands: tuple[Band, ...]) -> OrderCertificate:
     return OrderCertificate(chain, tuple(ticks), len(chain) == len(ticks))
 
 
+def check_order_certificate(
+    bands: tuple[Band, ...], certificate: OrderCertificate, checker: Path
+) -> bool:
+    """Check a represented strict chain and matching hitting upper bound."""
+    rows = _ordered(bands)
+    request = {
+        "bands": [{"lower": row.lower, "upper": row.upper} for row in rows],
+        "indices": list(certificate.chain),
+        "ticks": list(certificate.hitting_ticks),
+    }
+    result = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (result.returncode, result.stdout) == (0, b"accepted\n"):
+        return True
+    if (result.returncode, result.stdout) == (1, b"rejected\n"):
+        return False
+    raise ValueError("governed depth-order checker failed")
+
+
 def retained_alternative(
     raw: bytes, expected_sha256: str, site_id: str
 ) -> tuple[tuple[Band, ...], tuple[str, ...]]:

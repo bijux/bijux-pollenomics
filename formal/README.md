@@ -716,3 +716,11 @@ fixed-slope theorem proves that an intercept exists exactly when all adjusted
 lower-to-upper cross-bounds hold. The checker does not prove that a slope lies
 outside a globally optimal interval, or that a constant accumulation rate is
 physically or historically correct.
+
+`depth-order-checker` binds an increasing-index chain of strictly separated
+closed bands to a tick set meeting every band. The audited hitting theorem bounds
+any separated subcollection by the tick count; equal chain and tick counts
+therefore certify maximality. A separate theorem equates strict separation of
+valid bands with strict age order under every independent choice from those
+bands. These finite statements do not identify ecological events or authenticate
+the source chronology.

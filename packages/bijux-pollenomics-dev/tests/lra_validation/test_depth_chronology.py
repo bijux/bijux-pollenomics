@@ -13,8 +13,10 @@ import pytest
 
 from bijux_pollenomics_dev.lra_validation.depth_chronology import (
     Band,
+    OrderCertificate,
     check_affine_witness,
     check_gap_certificate,
+    check_order_certificate,
     gap_certificate,
     order_certificate,
     retained_alternative,
@@ -288,3 +290,24 @@ def test_compiled_affine_endpoint_witnesses_use_exact_source_depths(
     assert check(request)
     request["offsets"] = [0, 0]
     assert not check(request)
+
+
+def test_compiled_depth_order_certifies_real_chains_and_rejects_touching(
+    source: bytes,
+) -> None:
+    selected = os.environ.get("BIJUX_LRA_DEPTH_ORDER_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled depth-order checker was not selected")
+    checker = Path(selected)
+    for site, expected in (("12", 15), ("3009", 6)):
+        bands, _ = retained_alternative(source, REPORT_SHA, f"neotoma:site:{site}")
+        result = order_certificate(bands)
+        assert len(result.chain) == len(result.hitting_ticks) == expected
+        assert check_order_certificate(bands, result, checker)
+        i, j = result.chain[:2]
+        touching = list(bands)
+        touching[j] = replace(touching[j], lower=bands[i].upper)
+        assert not check_order_certificate(tuple(touching), result, checker)
+    reversed_bands = (_band(0, 5, 6), _band(1, 0, 1))
+    reversed_chain = OrderCertificate((0, 1), (0, 5), True)
+    assert not check_order_certificate(reversed_bands, reversed_chain, checker)
