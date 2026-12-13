@@ -639,6 +639,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py::test_public_source_case_regional_coverage_regression",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/source_cases/test_cover_contract.py::test_retained_v1_rehashed_regional_and_coverage_refusals",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/test_ranking_sensitivity.py",
     "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py::test_native_point_membership_uses_canonical_decimal_bin_boundary",
@@ -1403,6 +1405,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.source_cases.test_cover_contract",
+        "test_public_source_case_regional_coverage_regression",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.lra.source_cases.test_cover_contract",
+        "test_retained_v1_rehashed_regional_and_coverage_refusals",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.analysis.lra.inputs.test_point_age_request",
         "test_native_point_membership_uses_canonical_decimal_bin_boundary",

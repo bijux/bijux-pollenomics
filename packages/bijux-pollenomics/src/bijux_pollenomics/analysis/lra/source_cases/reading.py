@@ -38,6 +38,7 @@ def _coverage(value: object) -> None:
     if not isinstance(value, list) or len(value) != 2:
         refuse("Require both fixed pooled support roles")
     roles = []
+    record_ids = []
     for entry in value:
         row = fields(
             entry,
@@ -54,6 +55,7 @@ def _coverage(value: object) -> None:
             },
         )
         roles.append(row["role"])
+        record_ids.append(row["record_id"])
         if (
             not isinstance(row["record_id"], str)
             or not row["record_id"]
@@ -85,6 +87,8 @@ def _coverage(value: object) -> None:
             reference(row["native_lineage_ref"])
     if sorted(roles) != ["local", "regional"]:
         refuse("Pooled support roles must be unique")
+    if len(set(record_ids)) != len(record_ids):
+        refuse("Pooled support record identities must be distinct")
 
 
 def _finite(value: object) -> bool:
@@ -151,6 +155,8 @@ def _cover_relation(row: dict[str, Any]) -> None:
         if coordinate["role"] == "regional":
             if raw[index] != adjusted[index]:
                 refuse("Regional values must remain identical across estimands")
+            if not 0 <= raw[index] <= 1:
+                refuse("Regional fractions must lie within the unit interval")
         else:
             groups.setdefault(coordinate["ring_mean_m"], []).append(index)
     for indices in groups.values():

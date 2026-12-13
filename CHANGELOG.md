@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1476](https://github.com/bijux/bijux-pollenomics/pull/1476) — source-case regional coverage
+
+- Validate regional fraction bounds and distinct pooled identities on source-case readback for [#1373](https://github.com/bijux/bijux-pollenomics/issues/1373).
+
 ### [#1486](https://github.com/bijux/bijux-pollenomics/pull/1486) — SEAD partial relative-period bounds
 
 - Preserve source-owned missing calendar endpoints in site projections while advancing [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481).
