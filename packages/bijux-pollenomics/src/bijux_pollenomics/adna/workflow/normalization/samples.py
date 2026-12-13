@@ -16,6 +16,7 @@ from bijux_pollenomics.adna.domain.models import (
 
 from ....core.repository import repository_data_root
 from ...projects.evidence.chronology import build_project_sample_chronology_rows
+from ...projects.evidence.chronology.source_wording import published_wording
 from ...projects.registry.samples import (
     AdnaCuratedSampleRow,
     build_species_curated_sample_rows,
@@ -82,6 +83,16 @@ def _build_sample_records(
         chronology_row = chronology_index.get(row.project_accession, {}).get(
             row.stable_sample_id
         )
+        source_chronology_text = (
+            published_wording(
+                chronology_row.repo_stable_sample_id,
+                chronology_row.chronology_text,
+                chronology_row.time_start_bp,
+                chronology_row.time_end_bp,
+            )
+            if chronology_row is not None
+            else row.chronology_text
+        )
         coordinate_resolution = normalize_coordinate_resolution(
             latitude_text=row.latitude_text,
             longitude_text=row.longitude_text,
@@ -95,11 +106,7 @@ def _build_sample_records(
                 chronology_row.time_end_bp
                 if chronology_row is not None
                 else row.time_end_bp,
-                original_text=(
-                    chronology_row.chronology_text
-                    if chronology_row is not None
-                    else row.chronology_text
-                ),
+                original_text=source_chronology_text,
                 dating_basis=chronology_row.dating_basis
                 if chronology_row is not None
                 else row.dating_basis,
@@ -198,7 +205,12 @@ def _build_sample_records(
                 ),
                 publication=row.publication,
                 year_first_published=row.publication_year,
-                full_date=row.chronology_text,
+                full_date=(
+                    source_chronology_text
+                    if chronology_row is not None
+                    and source_chronology_text != chronology_row.chronology_text
+                    else row.chronology_text
+                ),
                 chronology=chronology,
                 data_type=row.data_type,
                 molecular_sex="",

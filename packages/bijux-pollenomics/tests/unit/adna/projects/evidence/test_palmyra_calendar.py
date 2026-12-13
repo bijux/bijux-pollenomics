@@ -144,3 +144,29 @@ def test_palmyra_consumer_refuses_missing_text_with_numeric_bounds() -> None:
     row = next(r for r in rows if r.repo_stable_sample_id.endswith(":ku605068"))
     with pytest.raises(ValueError, match="converted interval"):
         _temporal_semantics_for_chronology_row(replace(row, chronology_text=""))
+
+
+def test_normalized_camel_samples_preserve_source_calendar_without_widening_roster() -> (
+    None
+):
+    from bijux_pollenomics.adna.workflow.normalization import (
+        build_species_normalization_bundle,
+    )
+
+    bundle = build_species_normalization_bundle("Camelus dromedarius")
+    rows = {
+        row.archive_native_sample_id: row
+        for row in bundle.sample_records
+        if row.archive_native_sample_id in {"KU605068", "KU605069", "KU605070"}
+    }
+    assert set(rows) == {"KU605068", "KU605069", "KU605070"}
+    for row in rows.values():
+        assert row.full_date == "100 BCE – 300 CE"
+        assert row.chronology.original_text == "100 BCE – 300 CE"
+        assert (row.chronology.time_start_bp, row.chronology.time_end_bp) == (
+            1650,
+            2049,
+        )
+        assert row.chronology.precision_posture == "contextual_interval"
+    admitted = {row.archive_native_sample_id for row in bundle.sample_records}
+    assert not admitted.intersection({"SAMN04631877", "SAMN04631967"})
