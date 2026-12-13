@@ -637,6 +637,8 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/collection/intake/test_worksheet_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_final_stage_collision_refuses_before_any_child",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_series_coordinate_seed.py::test_positional_collision_free_seed_replays_without_changing_historical_streams",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_narrow_peatland_uses_resolved_survival_difference",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_single_site_delta_publication.py::test_ordinary_peatland_and_unresolved_scale",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py",
@@ -1391,6 +1393,14 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.collection.intake.test_worksheet_identity",
         "test_landclim_quality_refuses_cell_address_from_another_row[False]",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_final_stage_collision_refuses_before_any_child",
+    ),
+    (
+        "packages.bijux-pollenomics-lra.tests.unit.workflows.test_series_coordinate_seed",
+        "test_positional_collision_free_seed_replays_without_changing_historical_streams",
     ),
     (
         "packages.bijux-pollenomics-lra.tests.unit.workflows.test_single_site_delta_publication",
