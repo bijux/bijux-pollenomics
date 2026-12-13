@@ -996,3 +996,16 @@ def test_workflow_routes_landclim_window_age_inputs() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_workflow_routes_reveals_represented_direction_inputs() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_direction.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/krageholm_denominator_sensitivity.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

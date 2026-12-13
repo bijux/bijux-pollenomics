@@ -15,6 +15,9 @@ from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_supp
     project,
 )
 from bijux_pollenomics_dev.essd_reproduction.physical_forward.inputs import decode
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.reveals_direction import (
+    compare_reveals_direction,
+)
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
 
 PROFILE = Path(
@@ -172,8 +175,10 @@ def _response_sensitivity(
     """Check ±10% rational response ratios for the pinned working profile.
 
     Profile and source identity, binary64 kernel values and the executable
-    are caller-trusted. This scenario gives no uncertainty probability and
-    does not establish physical support or error bounds for the kernel.
+    are caller-trusted. Pointwise represented inputs at both extremes and the
+    shared ratio are checked against actual REVEALS output. This does not bound
+    binary64 error between those points, establish physical support or kernel
+    accuracy, or assign probability to the scenario.
     """
     if hashlib.sha256(profile_bytes).hexdigest() != PROFILE_SHA256:
         raise ValueError("Working response profile differs from its declared source")
@@ -201,6 +206,8 @@ def _response_sensitivity(
     if any(not (0 < x < float("inf")) for x in effective):
         raise ValueError("Working response factors must be finite and positive")
     baseline = Fraction.from_float(effective[0]) / Fraction.from_float(effective[1])
+    ppe = (float(parameters[0]["ppe"]), float(parameters[1]["ppe"]))
+    kernels = (deposition[0], deposition[1])
     profiles = []
     for pair in result["comparisons"]:
         source = pair["checker"]
@@ -226,9 +233,35 @@ def _response_sensitivity(
             "classification": classification,
         }
         _run_checker(ratio_checker, payload)
+        younger, older = (a, b), (c, d)
+        directions = {}
+        for name, young_scale, old_scale in (
+            ("lower", 1.1, 0.9),
+            ("shared", 1.0, 1.0),
+            ("upper", 0.9, 1.1),
+        ):
+            directions[name] = compare_reveals_direction(
+                younger,
+                older,
+                (ppe[0] * young_scale, ppe[1]),
+                (ppe[0] * old_scale, ppe[1]),
+                kernels,
+                kernels,
+            )
+        expected_shared = _sign(ad - cb)
+        expected_endpoints = {1: (1, 1), 2: (-1, -1), 3: (-1, 1)}
+        if directions["shared"] != expected_shared or (
+            classification in expected_endpoints
+            and (directions["lower"], directions["upper"])
+            != expected_endpoints[classification]
+        ):
+            raise ValueError(
+                "Represented REVEALS direction disagrees with the checked scenario"
+            )
         profiles.append(
             {
                 "checker": payload,
+                "represented_directions": directions,
                 "younger_window": pair["younger_window"],
                 "older_window": pair["older_window"],
             }

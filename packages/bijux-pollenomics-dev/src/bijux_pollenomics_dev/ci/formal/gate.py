@@ -587,6 +587,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
@@ -811,6 +812,14 @@ CHECKERS = (
         "Pollenomics.Commands.Methods.REVEALS.TwoTaxonResponseRatio",
         "BIJUX_LRA_TWO_TAXON_RATIO_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_working_profile_refuses_unresolved_represented_direction",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_working_profile_refuses_checked_scenario_sign_mismatch",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
                 "test_working_response_ratio_box_matches_reveals_consumer",
