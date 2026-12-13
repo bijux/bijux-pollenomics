@@ -25,6 +25,22 @@ unchanged. The view does not authenticate source dates or publish new map data.
 It changes orientation only and does not revalidate a retained claim's earlier
 chronology-admission status; use the v4 source-limit product for that policy.
 
+## Relative-period calendar endpoints
+
+A source-backed relative period with only one native calendar endpoint does not
+by itself define a closed interval. The site inventory retains the original
+endpoint fields and reports partial calendar support. A complete encoded
+calendar label can supply both bounds only when every known native calendar
+endpoint agrees exactly with the encoded bound. Relative periods remain
+contextual evidence, not independent sample dates.
+
+Older cached site rows may contain projected intervals but omit the native
+endpoint fields. Refresh preserves their existing two-ended projections for
+compatibility; those cached values do not authenticate native bounds. In
+particular, previously stored single-year projections can remain visible until
+a source-bound reconciliation is performed. This policy does not regenerate
+historical exports or infer a missing endpoint's meaning.
+
 ## Unresolved source context API
 
 The site-inventory API reader requires filtered query projections to be `*` or

@@ -235,10 +235,15 @@ def test_closed_or_ambiguous_labels_and_other_numeric_rows_keep_existing_semanti
         _row("CAL_1950_AD", 0, 0)["time_start_bp"],
         _row("CAL_1950_AD", 0, 0)["time_end_bp"],
     ) == (0, 0)
+    # The label encodes 1225 BCE, which conflicts with the known 725 BP bound.
     assert (
         _row("CAL_-1225_AD", 725, None)["time_start_bp"],
         _row("CAL_-1225_AD", 725, None)["time_end_bp"],
-    ) == (725, 725)
+    ) == (None, None)
+    assert (
+        _row("CAL_-1225_AD", 3174, None)["time_start_bp"],
+        _row("CAL_-1225_AD", 3174, None)["time_end_bp"],
+    ) == (3174, 3174)
     open_row = _row("CAL_1175_AD-", None, 775)
     site = {
         "site_id": 4570,
@@ -355,3 +360,48 @@ def test_retained_site_inventory_links_relative_date_to_site() -> None:
     )
     assert period["relative_age_label"] == "CAL_1175_AD-"
     assert period["uncertainty_label"] == "From"
+
+
+def test_partial_calendar_bounds_survive_public_source_population() -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.service import (
+        populate_sead_site_inventory_from_reader,
+    )
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.source_data.table_readers import (
+        MappingSeadTableReader,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+    from tests.unit.collection.sources.sead.evidence.test_native_rows import _tables
+
+    tables = _tables()
+    tables["tbl_relative_ages"][0].update(
+        relative_age_name="Quaternary",
+        cal_age_younger=None,
+        cal_age_older=2700000,
+    )
+    before = deepcopy(tables)
+    sites: list[dict[str, Any]] = deepcopy(tables["tbl_sites"])
+    populate_sead_site_inventory_from_reader(
+        sites, reader=MappingSeadTableReader(tables)
+    )
+    period = sites[0]["relative_period_rows"][0]
+    assert period["source_age_bounds_status"] == "calendar_partial"
+    assert period["source_age_bounds"]["cal_age_younger"] is None
+    assert period["source_age_bounds"]["cal_age_older"] == 2700000
+    assert (period["time_start_bp"], period["time_end_bp"]) == (None, None)
+    assert (
+        sites[0]["contextual_time_start_bp"],
+        sites[0]["contextual_time_end_bp"],
+    ) == (None, None)
+    claim = next(
+        item
+        for item in normalize_sead_chronology_claims(
+            sites, provenance_record_id="fixture", build_id="fixture"
+        )
+        if item["claim_type"] == "relative_period"
+    )
+    assert claim["source_record_id"] == str(period["relative_date_id"])
+    assert claim["source_age_value"]["source_age_bounds"] == period["source_age_bounds"]
+    assert claim["comparability_status"] == "context_only"
+    assert tables == before
