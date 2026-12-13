@@ -45,7 +45,7 @@ def test_actual_locality_consumer_keeps_sample_policy_and_restores_legacy(
         ),
         *legacy_samples[1:],
     )
-    project = getattr(localities, "build_species_archive_projects")("Ovis aries")[0]
+    project = localities.build_species_archive_projects("Ovis aries")[0]
     observed: list[tuple[str, bool]] = []
 
     def sample_records(*_args: object) -> tuple[Any, tuple[()]]:
@@ -163,7 +163,7 @@ def test_real_sample_builder_and_locality_consumer_share_source_policy(
 
     # The fixture configures the real locality producer's nonchronology inputs.
     _construct(monkeypatch, _samples())
-    project = getattr(localities, "build_species_archive_projects")("Ovis aries")[0]
+    project = localities.build_species_archive_projects("Ovis aries")[0]
     source_rows = []
     for key in ("young", "old"):
         values: dict[str, Any] = {
