@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from bijux_pollenomics.core.http import TEXT_MAX_BYTES, fetch_text
+from bijux_pollenomics.core.http import TEXT_MAX_BYTES, fetch_text_once
 
 from .decoding import SeadSourceJsonError, decode_sead_json
 
@@ -20,7 +20,7 @@ def fetch_json(
 ) -> object:
     """Fetch through the existing bounded transport and retain request context."""
     try:
-        raw = fetch_text(
+        raw = fetch_text_once(
             url,
             params=cast(dict[str, str] | None, params),
             headers=headers,

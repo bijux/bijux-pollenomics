@@ -640,6 +640,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_retry_budget_transport.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution_retained.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/test_palmyra_calendar.py",
@@ -1449,6 +1450,50 @@ REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
         "test_finished_failure_stops_refill_before_other_completion_is_consumed",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_context_transport_certificate_refusal_preserves_actual_receipt",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_source_retry_budget_counts_actual_requests_and_backpressure",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_source_retry_after_and_success_are_not_hidden",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_full_acquisition_receipt_counts_actual_attempts",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_certificate_fallback_requires_opt_in_and_uses_outer_budget",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_public_collection_retries_only_the_declared_actual_requests",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_full_acquisition_explicit_tls_exception_is_budgeted",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_exact_range_eof_does_not_retry_http_refusal",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_retry_after_cap_for_rate_limit_and_service_refusal",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_one_shot_transport_rejects_invalid_attempt_budgets",
+    ),
+    (
+        "packages.bijux-pollenomics.tests.unit.collection.sources.sead.acquisition.full.test_retry_budget_transport",
+        "test_injected_callback_without_insecure_keyword_fails_closed",
     ),
     (
         "packages.bijux-pollenomics.tests.unit.adna.projects.sample_master.test_identity_resolution",
