@@ -1585,3 +1585,32 @@ def test_workflow_routes_swedish_training_leverage_sources() -> None:
             "packages.bijux-pollenomics-dev.tests.source_completion.test_swedish_training_leverage",
             name,
         ) in gate.REQUIRED_CONSUMER_TESTS
+
+
+def test_complete_animal_chronology_is_required_and_routed(tmp_path: Path) -> None:
+    module = "packages.bijux-pollenomics.tests.unit.adna.projects.evidence.chronology.test_elapsed_age_evidence"
+    name = "test_complete_date_tokens_and_censored_claims_preserve_evidence"
+    selected = "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py"
+    required = (module, name)
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert f"{selected}::{name}" in gate.CONSUMER_ARGS
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_signed_calendar.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/chronology.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/evidence/chronology/resolution.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    report = tmp_path / "junit.xml"
+    for body in (
+        "",
+        f'<testcase classname="{module}" name="{name}"><skipped/></testcase>',
+    ):
+        report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+        with pytest.raises(ValueError, match="checker"):
+            gate.validate_checker_results(report, (required,))
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" name="{name}"/></testsuite></testsuites>'
+    )
+    gate.validate_checker_results(report, (required,))
