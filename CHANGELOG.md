@@ -6,6 +6,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Compare native decimal ages to represented bin boundaries before narrowing for [#1380](https://github.com/bijux/bijux-pollenomics/issues/1380).
 
+### [#1466](https://github.com/bijux/bijux-pollenomics/pull/1466) — SEAD compound period claims
+
+- Preserve multi-period source claims as unresolved rather than selecting only one period for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
+
 ### [#1464](https://github.com/bijux/bijux-pollenomics/pull/1464) — fieldwork proximity precision
 
 - Evaluate fieldwork proximity using unrounded valid coordinates for [#1223](https://github.com/bijux/bijux-pollenomics/issues/1223).
