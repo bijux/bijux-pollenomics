@@ -18,7 +18,7 @@ def moments(rows: tuple[tuple[F, F, F], ...]) -> tuple[F, F, F]:
     return a, b, xy - a * b
 
 
-def test_attaining_laws_and_all_intermediate_values() -> None:
+def test_attaining_laws_and_convex_mixtures() -> None:
     for a, b in product((F(0), F(1, 5), F(1, 2), F(1)), repeat=2):
         s = a + b
         if not 0 < s <= 1:
