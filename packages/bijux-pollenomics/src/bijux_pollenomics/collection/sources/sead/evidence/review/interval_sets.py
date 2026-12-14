@@ -47,10 +47,18 @@ def _document(
 
 def coalesce_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
     """Union only overlapping or adjacent closed integer intervals; retain gaps."""
-    phases: list[tuple[int, int]] = []
-    for younger, older in sorted(intervals):
-        if younger < 0 or older < younger:
+    validated = []
+    for younger, older in intervals:
+        if (
+            type(younger) is not int
+            or type(older) is not int
+            or younger < 0
+            or older < younger
+        ):
             raise ValueError("SEAD eligible interval has invalid BP bounds")
+        validated.append((younger, older))
+    phases: list[tuple[int, int]] = []
+    for younger, older in sorted(validated):
         if phases and younger <= phases[-1][1] + 1:
             phases[-1] = (phases[-1][0], max(phases[-1][1], older))
         else:
@@ -155,15 +163,21 @@ def build_sead_interval_set_review(
             or site_uuid not in sites_by_uuid
             or semantics.get("source_family") != "sead"
             or semantics.get("precision_posture") != "linked_record_interval"
+            or any(type(value) is not int for value in bounds)
+            or any(
+                type(semantics.get(key)) is not int
+                for key in ("time_start_bp", "time_end_bp")
+            )
             or semantics.get("time_start_bp") != bounds[0]
             or semantics.get("time_end_bp") != bounds[1]
             or not isinstance(identifiers, list)
             or not identifiers
             or not isinstance(native_ids, list)
             or len(identifiers) != len(native_ids)
+            or type(props.get("record_count")) is not int
+            or type(semantics.get("source_record_count")) is not int
             or len(identifiers) != props["record_count"]
             or len(identifiers) != semantics.get("source_record_count")
-            or not all(isinstance(value, int) for value in bounds)
         ):
             raise ValueError(
                 f"SEAD record interval identity changed: {props.get('record_id')}"
@@ -212,7 +226,9 @@ def build_sead_interval_set_review(
             for left, right in zip(phases, phases[1:], strict=False)
         ]
         display = (site["time_start_bp"], site["time_end_bp"])
-        if all(isinstance(value, int) for value in display):
+        if any(value is not None and type(value) is not int for value in display):
+            raise ValueError(f"SEAD display interval has invalid BP types: {site_uuid}")
+        if all(type(value) is int for value in display):
             sites_with_display_envelope += 1
             if phases and display != (phases[0][0], phases[-1][1]):
                 display_bounds_differ += 1
