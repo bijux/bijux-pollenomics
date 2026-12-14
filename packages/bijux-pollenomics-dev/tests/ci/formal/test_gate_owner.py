@@ -422,6 +422,11 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "packages/bijux-pollenomics-dev/tests/ci/formal/test_checkout_transport.py"
         in gate.CONSUMER_ARGS
     )
+    for path in (
+        "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_shards.py",
+        "packages/bijux-pollenomics-dev/tests/ci/formal/test_gate_sharding.py",
+    ):
+        assert path in gate.CONSUMER_ARGS
     workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
     for route in (
         "formal/**",
@@ -466,7 +471,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "formal.audit_bundle --build-root" in build_commands
     assert build_commands.count("--exclude=.lake/build/lib/lean/libleanshared.so") == 2
     assert "gate restore-transferred-runtime --build-root" in audit_commands
-    assert "gate axioms-transferred --build-root" in audit_commands
+    assert "gate axioms-shard-transferred --shard" in audit_commands
     assert "--audit-manifest" in audit_commands
     assert "gate consumer-distributed --build-root" in worker_commands
     assert "--shard-count 6" in worker_commands
