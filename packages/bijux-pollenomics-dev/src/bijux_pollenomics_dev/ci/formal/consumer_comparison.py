@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import re
 from xml.etree import ElementTree
 
 from .consumer_shards import (
@@ -72,17 +74,87 @@ def compare_results(
     return {"test_count": len(serial_cases), "skipped_count": sum(observed.values())}
 
 
+def _elapsed(case: ElementTree.Element) -> str:
+    """Read a finite nonnegative JUnit duration without rounding it."""
+    value = case.get("time")
+    if (
+        value is None
+        or len(value) > 40
+        or re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value, flags=re.ASCII) is None
+    ):
+        raise ValueError("JUnit case duration is missing or invalid")
+    return value
+
+
+def compare_timings(
+    plan: ConsumerPlan, serial: bytes, shards: tuple[bytes, ...]
+) -> tuple[dict[str, int], dict[str, object]]:
+    """Report per-node durations only after the full comparison has passed.
+
+    JUnit case time includes pytest setup and teardown; worker times overlap and
+    must not be summed as elapsed workflow time. Timings are observations, not
+    proof of checker validity or estimates of future runner performance.
+    """
+    coverage = compare_results(plan, serial, shards)
+    serial_cases = list(ElementTree.fromstring(serial).iter("testcase"))
+    serial_times = {
+        node: _elapsed(case)
+        for node, case in zip(plan.nodes, serial_cases, strict=True)
+    }
+    skipped = {
+        node: case.find("skipped") is not None
+        for node, case in zip(plan.nodes, serial_cases, strict=True)
+    }
+    shard_times: dict[str, tuple[int, str]] = {}
+    for index, raw in enumerate(shards):
+        for case in ElementTree.fromstring(raw).iter("testcase"):
+            node = next(
+                item.get("value")
+                for item in case.findall("./properties/property")
+                if item.get("name") == "formal_nodeid"
+            )
+            if node is None:
+                raise ValueError("Shard case has no collected node identity")
+            shard_times[node] = (index, _elapsed(case))
+    identities = {
+        node: hashlib.sha256(node.encode("utf-8")).hexdigest() for node in plan.nodes
+    }
+    if len(set(identities.values())) != len(plan.nodes):
+        raise ValueError("Collected test identity digests are not unique")
+    cases = [
+        {
+            "node_sha256": identities[node],
+            "skipped": skipped[node],
+            "serial_seconds": serial_times[node],
+            "shard": shard_times[node][0],
+            "sharded_seconds": shard_times[node][1],
+        }
+        for node in plan.nodes
+    ]
+    return coverage, {
+        "schema_version": "formal-consumer-timings.v1",
+        "head": plan.head,
+        "plan_digest": plan.digest,
+        "cases": cases,
+    }
+
+
 def main() -> None:
     """Compare serial and sharded consumer results from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", required=True, type=Path)
     parser.add_argument("--serial", required=True, type=Path)
     parser.add_argument("--shard", required=True, type=Path, action="append")
+    parser.add_argument("--timings", type=Path)
     args = parser.parse_args()
     plan = parse_plan(args.plan.read_bytes())
-    comparison = compare_results(
-        plan, args.serial.read_bytes(), tuple(path.read_bytes() for path in args.shard)
-    )
+    serial = args.serial.read_bytes()
+    shards = tuple(path.read_bytes() for path in args.shard)
+    if args.timings is None:
+        comparison = compare_results(plan, serial, shards)
+    else:
+        comparison, timings = compare_timings(plan, serial, shards)
+        args.timings.write_text(json.dumps(timings, sort_keys=True) + "\n")
     print(json.dumps(comparison, sort_keys=True))
 
 

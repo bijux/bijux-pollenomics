@@ -69,6 +69,13 @@ def test_comparison_supports_both_orders_without_repeating_a_consumer() -> None:
             else ["consumers", "consumers-sharded"]
         )
     assert len(selected) == 4
+    for stage in ("consumers", "consumers-sharded"):
+        variants = [
+            {key: value for key, value in step.items() if key not in {"name", "if"}}
+            for step in selected
+            if step["run"].split("gate ", 1)[1].split()[0] == stage
+        ]
+        assert len(variants) == 2 and variants[0] == variants[1]
 
 
 def test_original_consumer_selection_options_are_preserved() -> None:
