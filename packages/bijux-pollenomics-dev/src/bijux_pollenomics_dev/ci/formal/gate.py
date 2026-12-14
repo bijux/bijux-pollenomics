@@ -225,6 +225,16 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/FiniteDrawVarianceBoundAudit.lean",
+        "Pollenomics.FiniteDrawVariance.centered_variance_bound",
+        "finite-draw-variance-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/FiniteDrawVarianceWitnessAudit.lean",
+        "Pollenomics.FiniteDrawVariance.extremal_centered_attains",
+        "finite-draw-variance-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/CompositionMomentsWitnessAudit.lean",
         "Pollenomics.CompositionMoments.five_taxon_no_finite_witness",
         "composition-moments-witness-axioms.txt",
