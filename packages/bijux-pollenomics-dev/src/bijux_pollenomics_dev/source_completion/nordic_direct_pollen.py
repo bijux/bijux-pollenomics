@@ -712,7 +712,11 @@ def _coordinate(payload: dict[str, Any]) -> SiteCoordinate:
 
 
 def predict_country(workdir: Path, country: str) -> None:
-    """Publish fixed-method predictions for one excluded Nordic country."""
+    """Write fixed-method predictions and baseline contributors for one country.
+
+    Contributor weights describe the represented baseline calculation, not
+    ecological influence. Ridge predictions do not claim a mixture witness.
+    """
     if country not in COUNTRIES:
         raise ValueError(f"unsupported held-out country: {country}")
     inputs = workdir / "inputs"
@@ -778,6 +782,11 @@ def predict_country(workdir: Path, country: str) -> None:
             if any(not math.isfinite(value) for value in distances.values()):
                 raise ValueError("a spatial baseline distance is not finite")
             fold_predictions: dict[str, dict[str, float]] = {}
+            baseline_support: dict[str, dict[str, Any]] = {}
+            sites_by_group = {
+                profile["group_id"]: profile["site_id"]
+                for profile in bin_training.values()
+            }
             for method in BASELINE_METHODS:
                 estimate = predict_spatial_baseline(
                     fold,
@@ -789,6 +798,24 @@ def predict_country(workdir: Path, country: str) -> None:
                     predictor_group_ids=group_ids,
                 )
                 fold_predictions[method] = dict(estimate.fractions)
+                compositions_by_group = dict(estimate.selected_compositions)
+                if estimate.weight_sum is None:
+                    raise ValueError("baseline contributor weights are unavailable")
+                baseline_support[method] = {
+                    "training_manifest_sha256": estimate.training_manifest_sha256,
+                    "weight_sum": estimate.weight_sum,
+                    "distance_used_in_prediction": method != "training_mean",
+                    "contributors": [
+                        {
+                            "group_id": group,
+                            "site_id": sites_by_group[group],
+                            "distance_km": distances[group],
+                            "unnormalized_weight": weight,
+                            "closed_composition": dict(compositions_by_group[group]),
+                        }
+                        for group, weight in estimate.selected_weights
+                    ],
+                }
             scale = median(distances.values())
             if not scale > 0:
                 refused.append(
@@ -840,6 +867,11 @@ def predict_country(workdir: Path, country: str) -> None:
                         "training_group_ids": sorted(groups),
                         "target_coordinate_input": target["coordinate"],
                         "target_pollen_counts_read": False,
+                        **(
+                            {"baseline_contributors": baseline_support[output_method]}
+                            if output_method in baseline_support
+                            else {}
+                        ),
                     }
                 )
     prediction_path = workdir / f"predictions-{country}.json"
