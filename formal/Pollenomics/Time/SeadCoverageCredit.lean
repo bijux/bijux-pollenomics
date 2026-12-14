@@ -216,4 +216,101 @@ theorem sourceCreditCheck_unique (roster : List (Nat × Nat × Nat)) (phases : L
     weight (denom / (supporterIds roster tick).length) denom base.1 row.1 row.2.1 row.2.2
     off symmetric conserved
 
+theorem credit_membership_equiv (a b : Nat) (rows : List (List Nat × Nat))
+    (same : ∀ row ∈ rows, a ∈ row.1 ↔ b ∈ row.1) :
+    claimCredit a rows = claimCredit b rows := by
+  unfold claimCredit
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro row member
+  by_cases ha : a ∈ row.1
+  · have hb := (same row member).mp ha
+    simp [ha, hb]
+  · have hb : b ∉ row.1 := fun h => ha ((same row member).mpr h)
+    simp [ha, hb]
+
+theorem supporter_membership (roster : List (Nat × Nat × Nat)) (tick id : Nat) :
+    id ∈ supporterIds roster tick ↔ ∃ c ∈ roster, c.1 = id ∧ c.2.1 ≤ tick ∧ tick ≤ c.2.2 := by
+  simp only [supporterIds, List.mem_filterMap]
+  constructor
+  · rintro ⟨c, hc, h⟩
+    by_cases bounds : c.2.1 ≤ tick ∧ tick ≤ c.2.2
+    · simp [bounds] at h
+      exact ⟨c, hc, h, bounds.1, bounds.2⟩
+    · simp [bounds] at h
+  · rintro ⟨c, hc, eq, lo, hi⟩
+    exact ⟨c, hc, by simp [lo, hi, eq]⟩
+
+
+theorem roster_unique (roster : List (Nat × Nat × Nat))
+    (distinct : (roster.map (fun c => c.1)).Nodup)
+    (a b : Nat × Nat × Nat) (ha : a ∈ roster) (hb : b ∈ roster)
+    (same : a.1 = b.1) : a = b := by
+  induction roster with
+  | nil => simp at ha
+  | cons head tail ih =>
+    simp only [List.map_cons, List.nodup_cons] at distinct
+    simp only [List.mem_cons] at ha hb
+    rcases ha with rfl | ha
+    · rcases hb with rfl | hb
+      · rfl
+      · have h : a.1 ∈ tail.map (fun c => c.1) := by
+          apply List.mem_map.mpr
+          exact ⟨b, hb, same.symm⟩
+        exact False.elim (distinct.1 h)
+    · rcases hb with rfl | hb
+      · have h : b.1 ∈ tail.map (fun c => c.1) := by
+          apply List.mem_map.mpr
+          exact ⟨a, ha, same⟩
+        exact False.elim (distinct.1 h)
+      · exact ih distinct.2 ha hb
+
+
+theorem coextensive_support (roster : List (Nat × Nat × Nat))
+    (distinct : (roster.map (fun c => c.1)).Nodup)
+    (a b : Nat × Nat × Nat) (ha : a ∈ roster) (hb : b ∈ roster)
+    (same : a.2 = b.2) (tick : Nat) :
+    a.1 ∈ supporterIds roster tick ↔ b.1 ∈ supporterIds roster tick := by
+  rw [supporter_membership, supporter_membership]
+  constructor
+  · rintro ⟨c, hc, key, lo, hi⟩
+    have eq : c = a := roster_unique roster distinct c a hc ha key
+    subst c
+    refine ⟨b, hb, rfl, ?_, ?_⟩
+    · simpa [same] using lo
+    · simpa [same] using hi
+  · rintro ⟨c, hc, key, lo, hi⟩
+    have eq : c = b := roster_unique roster distinct c b hc hb key
+    subst c
+    refine ⟨a, ha, rfl, ?_, ?_⟩
+    · simpa [same] using lo
+    · simpa [same] using hi
+
+theorem coextensive_credit (roster : List (Nat × Nat × Nat)) (phases : List (Nat × Nat))
+    (denom : Nat) (distinct : (roster.map (fun c => c.1)).Nodup)
+    (a b : Nat × Nat × Nat) (ha : a ∈ roster) (hb : b ∈ roster)
+    (same : a.2 = b.2) :
+    claimCredit a.1 (coverageRows roster phases denom) =
+    claimCredit b.1 (coverageRows roster phases denom) := by
+  apply credit_membership_equiv
+  intro row member
+  simp only [coverageRows, List.mem_map] at member
+  obtain ⟨tick, _, rfl⟩ := member
+  exact coextensive_support roster distinct a b ha hb same tick
+
+
+theorem sourceCreditCheck_coextensive (roster : List (Nat × Nat × Nat)) (phases : List (Nat × Nat))
+    (denom : Nat) (reported : List Nat)
+    (accepted : sourceCreditCheck roster phases denom reported = true)
+    (a b : Nat × Nat × Nat) (ha : a ∈ roster) (hb : b ∈ roster)
+    (same : a.2 = b.2) :
+    claimCredit a.1 (coverageRows roster phases denom) =
+    claimCredit b.1 (coverageRows roster phases denom) := by
+  have creditAccepted : creditCheck (roster.map (fun c => c.1))
+      (coverageRows roster phases denom) denom reported = true := by
+    simp only [sourceCreditCheck, Bool.and_eq_true] at accepted
+    exact accepted.2
+  have distinct := (creditCheck_sound _ _ _ _ creditAccepted).1
+  exact coextensive_credit roster phases denom distinct a b ha hb same
+
 end Pollenomics.SeadCoverageCredit

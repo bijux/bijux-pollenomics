@@ -86,3 +86,70 @@ def test_checked_retained_coverage_credits() -> None:
                 checker,
                 "checker refused",
             )
+
+
+def test_feature_partition_preserves_source_claim_credit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regroup one retained feature while preserving every source claim."""
+    import copy
+    import json
+
+    from bijux_pollenomics_dev.source_completion.sead import temporal_support
+
+    root = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    path = "data/sead/normalized/nordic_temporal_evidence.geojson"
+    read_source = temporal_support._source
+    source = json.loads(read_source(root, path))
+    index = next(
+        i
+        for i, feature in enumerate(source["features"])
+        if feature["properties"]["record_count"] > 1
+    )
+    original = source["features"][index]
+    ids = original["properties"]["temporal_semantics"]["chronology_claim_ids"]
+    children = []
+    for part in (ids[:1], ids[1:]):
+        child = copy.deepcopy(original)
+        child["properties"]["temporal_semantics"]["chronology_claim_ids"] = part
+        child["properties"]["record_count"] = len(part)
+        children.append(child)
+    baseline = temporal_support.retained(root)
+    source["features"][index : index + 1] = children
+
+    def transformed_source(base: Path, name: str) -> bytes:
+        if name == path:
+            return json.dumps(source).encode()
+        return read_source(base, name)
+
+    monkeypatch.setattr(temporal_support, "_source", transformed_source)
+    regrouped = temporal_support.retained(root)
+    site = original["properties"]["site_uuid"]
+    assert regrouped["sites"][site] == baseline["sites"][site]
+    assert regrouped["eligible_claim_count"] == baseline["eligible_claim_count"]
+    assert regrouped["feature_count"] == baseline["feature_count"] + 1
+    credits = baseline["sites"][site]["credit"]
+    original_total = sum((credits[identity] for identity in ids), Fraction())
+    children_total = sum(
+        (
+            sum(
+                (
+                    credits[identity]
+                    for identity in child["properties"]["temporal_semantics"][
+                        "chronology_claim_ids"
+                    ]
+                ),
+                Fraction(),
+            )
+            for child in children
+        ),
+        Fraction(),
+    )
+    assert children_total == original_total
+    children[1]["properties"]["temporal_semantics"]["chronology_claim_ids"][0] = ids[0]
+    with pytest.raises(ValueError, match="Source claim ownership or bounds differ"):
+        temporal_support.retained(root)
