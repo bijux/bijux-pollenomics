@@ -825,6 +825,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_retry_budget_transport.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution.py",

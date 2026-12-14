@@ -414,6 +414,10 @@ def test_gate_refuses_a_missing_build_proof(tmp_path: Path) -> None:
 
 
 def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
+    assert (
+        "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py"
+        in gate.CONSUMER_ARGS
+    )
     workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
     for route in (
         "formal/**",
