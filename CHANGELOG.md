@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1690](https://github.com/bijux/bijux-pollenomics/pull/1690) — asymmetric angular capacity stability
+
+- Bound checked finite angular maxima and minima separately by added and removed capacity when total capacity changes, with sharp checker controls.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420) and [#1421](https://github.com/bijux/bijux-pollenomics/issues/1421); continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1689](https://github.com/bijux/bijux-pollenomics/pull/1689) — checked angular capacity stability
 
 - Prove the capacity-distance bound for checked finite angular maxima and minima on matched equal-total sectors, with retained BÖKE and sharp two-sector controls.
