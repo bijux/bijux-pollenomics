@@ -205,6 +205,16 @@ AUDITS = (
         "sead-from-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadCoverageCreditAudit.lean",
+        "Pollenomics.SeadCoverageCredit.sourceCreditCheck_sound",
+        "sead-coverage-credit-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadCoverageCreditUniqueAudit.lean",
+        "Pollenomics.SeadCoverageCredit.sourceCreditCheck_unique",
+        "sead-coverage-credit-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadPhaseUniquenessAudit.lean",
         "Pollenomics.SeadPhaseUniqueness.uniqueCheck_sound",
         "sead-phase-uniqueness-axioms.txt",
@@ -786,6 +796,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py::test_checked_retained_coverage_credits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -1030,6 +1041,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-coverage-credit-checker",
+        "Pollenomics.Commands.Time.SeadCoverageCredit",
+        "BIJUX_LRA_SEAD_COVERAGE_CREDIT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_credit",
+                "test_checked_retained_coverage_credits",
             ),
         ),
     ),
