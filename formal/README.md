@@ -936,6 +936,16 @@ These are pointwise results: separate witnesses need not form one withdrawal
 that removes every vulnerable year. They do not establish source authenticity,
 continuous occupation, a hiatus or scientific admission.
 
+`sead-phase-split-checker` checks each retained phase against the same source
+interval inventory and determines whether a joint claim withdrawal can leave
+surviving supported years on both sides of a missing interior year. When this
+is possible, the audited theorem proves both an attaining withdrawal and a
+lower bound on the number of claims required; when it is impossible, a second
+theorem rules out every withdrawal. The host binds the integer identifiers to
+distinct source claims and preserves the complete phase roster. A missing year
+means loss of represented record support, not an inferred settlement hiatus,
+continuous occupation or scientific admission of a date.
+
 ## Conditional SEAD one-sided support
 
 The SEAD From support lemmas establish the order-reversing AD-to-BP conversion

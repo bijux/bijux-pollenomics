@@ -210,6 +210,16 @@ AUDITS = (
         "sead-intervals-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadPhaseSplitAudit.lean",
+        "Pollenomics.SeadPhaseSplit.sourceSplitCheck_sound",
+        "sead-phase-split-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadPhaseNoSplitAudit.lean",
+        "Pollenomics.SeadPhaseSplit.sourceNoSplitCheck_sound",
+        "sead-phase-no-split-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadClaimWithdrawalAudit.lean",
         "Pollenomics.SeadClaimWithdrawal.resilienceCheck_sound",
         "sead-claim-withdrawal-axioms.txt",
@@ -759,6 +769,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_gap_cardinality",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -1003,6 +1014,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-phase-split-checker",
+        "Pollenomics.Commands.Time.SeadPhaseSplit",
+        "BIJUX_LRA_SEAD_PHASE_SPLIT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_phase_split",
+                "test_checked_retained_phase_splits",
             ),
         ),
     ),
