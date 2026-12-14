@@ -285,6 +285,31 @@ AUDITS = (
         "conditional-union-intersection-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/PairwiseCovarianceBoundAudit.lean",
+        "Pollenomics.PairwiseCovariance.covariance_envelope",
+        "pairwise-covariance-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/PairwiseCovarianceZeroAudit.lean",
+        "Pollenomics.PairwiseCovariance.zero_mean_joint",
+        "pairwise-covariance-zero-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/PairwiseCovarianceEndpointAudit.lean",
+        "Pollenomics.PairwiseCovariance.endpoints_attain",
+        "pairwise-covariance-endpoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/PairwiseCovarianceAdmissionAudit.lean",
+        "Pollenomics.PairwiseCovariance.lower_admissible",
+        "pairwise-covariance-admission-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/PairwiseCovarianceUpperAdmissionAudit.lean",
+        "Pollenomics.PairwiseCovariance.upper_admissible",
+        "pairwise-covariance-upper-admission-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FiniteDrawVarianceBoundAudit.lean",
         "Pollenomics.FiniteDrawVariance.centered_variance_bound",
         "finite-draw-variance-bound-axioms.txt",
@@ -986,6 +1011,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_nearest_even.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_finite_direction.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_finite_draw_variance.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_pairwise_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py",

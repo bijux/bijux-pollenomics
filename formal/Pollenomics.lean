@@ -84,3 +84,4 @@ import Pollenomics.Statistics.AngularInterval
 import Pollenomics.Statistics.CompositionMoments
 import Pollenomics.Statistics.CompositionMomentEnvelopes
 import Pollenomics.Statistics.FiniteDrawVariance
+import Pollenomics.Statistics.PairwiseCovariance

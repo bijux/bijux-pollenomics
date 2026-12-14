@@ -1071,6 +1071,16 @@ Exact consumer controls include a two-sector counterexample and retained BÖKE
 bearings, where averaging collapses a strictly wider feasible range. These are
 finite-model statements, not a continuous-field or ecological validation.
 
+For a finite weighted simplex law, `PairwiseCovariance` bounds the covariance
+of two nonnegative components by their means. Its integer-scaled numerator
+statement covers nonzero combined mean; a separate theorem covers zero means.
+Two admitted finite laws attain the respective endpoints. Normalizing requires
+positive total weight and coordinate scale, and the range is a two-component
+projection: fixed additional moments can narrow it, and independent pairwise
+bounds do not establish a jointly realizable covariance matrix. An exact
+consumer control shows that Gram-length feasibility alone does not imply the
+simplex bound; it does not interpret archived uncertainty as population SD.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
