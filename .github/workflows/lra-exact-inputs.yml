@@ -291,6 +291,8 @@ on:
       - 'docs/report/countries/sweden/sweden_land_use_synthesis_v66.json'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_finite_direction.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/radial_refinement.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/radial_order.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_order.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py'

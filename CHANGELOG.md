@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1750](https://github.com/bijux/bijux-pollenomics/pull/1750) — exact radial ratio order
+
+- Prove derivative-free radial ratio order for supplied exact roots and verify the returned rational ratios through Lean.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); coordinate-to-root certification, irrational roots and general real-valued monotonicity remain open.
+
 ### [#1748](https://github.com/bijux/bijux-pollenomics/pull/1748) — certified radial refinement totals
 
 - Check the exact returned weighted endpoints against the Lean refinement certificate and reject changed or unrepresentable totals.

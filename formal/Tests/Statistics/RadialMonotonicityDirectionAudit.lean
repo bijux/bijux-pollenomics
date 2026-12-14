@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.RadialMonotonicity
+#print axioms Pollenomics.RadialMonotonicity.checked_anchor_direction
