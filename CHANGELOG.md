@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1673](https://github.com/bijux/bijux-pollenomics/pull/1673) — normalized angular response bounds
+
+- Certify upper and lower shared-mask response bounds with positive denominators and an attaining residual certificate.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); a direct Lean rational-division bridge and source-derived second response remain open.
+
 ### [#1672](https://github.com/bijux/bijux-pollenomics/pull/1672) — angular coefficient sensitivity
 
 - Bound finite-mask value changes and certified maximum and minimum allocation regret under an explicit coefficient error.
