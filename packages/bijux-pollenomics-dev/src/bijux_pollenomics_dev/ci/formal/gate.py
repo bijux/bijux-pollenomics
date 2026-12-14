@@ -205,6 +205,11 @@ AUDITS = (
         "sead-from-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadIntervalsAudit.lean",
+        "Pollenomics.SeadIntervals.phasesCheck_sound",
+        "sead-intervals-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/SwedishVegetationAudit.lean",
         "Pollenomics.SwedishVegetation.sound",
         "swedish-vegetation-axioms.txt",
@@ -730,6 +735,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_interval_coalescence",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -963,6 +969,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_retained_source_coalescence_splits_attribution_and_from",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-intervals-checker",
+        "Pollenomics.Commands.Time.SeadIntervals",
+        "BIJUX_LRA_SEAD_INTERVALS_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
+                "test_checked_retained_interval_coalescence",
             ),
         ),
     ),

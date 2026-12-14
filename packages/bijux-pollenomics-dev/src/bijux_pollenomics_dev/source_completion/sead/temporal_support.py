@@ -219,6 +219,36 @@ def checked_from_screens(
     return results
 
 
+def check_interval_sets(
+    inputs: list[tuple[list[tuple[int, int]], list[tuple[int, int]]]], checker: Path
+) -> None:
+    """Check native coalesced phases against sorted, represented source bounds."""
+    if not inputs:
+        raise ValueError("SEAD interval checking requires a nonempty site roster")
+    request = []
+    for intervals, phases in inputs:
+        for group in (intervals, phases):
+            if not isinstance(group, list) or any(
+                not isinstance(pair, tuple)
+                or len(pair) != 2
+                or any(type(value) is not int for value in pair)
+                or pair[0] < 0
+                or pair[0] > pair[1]
+                for pair in group
+            ):
+                raise ValueError("SEAD interval bounds must be valid integer BP pairs")
+        request.append({"intervals": sorted(intervals), "phases": phases})
+    process = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError("SEAD interval checker refused native phases")
+
+
 def _source(root: Path, path: str) -> bytes:
     data = (root / path).read_bytes()
     if sha256(data).hexdigest() != SOURCE_HASHES[path]:
@@ -226,8 +256,8 @@ def _source(root: Path, path: str) -> bytes:
     return data
 
 
-def retained(root: Path) -> dict[str, Any]:
-    """Bind full retained feature and review inventories before computing diagnostics."""
+def retained(root: Path, *, interval_checker: Path | None = None) -> dict[str, Any]:
+    """Bind retained inventories and optionally check phases with a trusted checker."""
     import io
 
     blobs = {path: _source(root, path) for path in SOURCE_HASHES}
@@ -308,6 +338,17 @@ def retained(root: Path) -> dict[str, Any]:
         != SOURCE_HASHES["data/sead/normalized/nordic_temporal_evidence.geojson"]
     ):
         raise ValueError("Native review temporal source differs")
+    if interval_checker is not None:
+        check_interval_sets(
+            [
+                (
+                    [(claim.start, claim.end) for claim in grouped[site]],
+                    computed[site]["phases"],
+                )
+                for site in sorted(sites_by_uuid)
+            ],
+            interval_checker,
+        )
     one_sided = []
     from_inputs = []
     from_claim_ids = []
@@ -340,4 +381,5 @@ def retained(root: Path) -> dict[str, Any]:
         "from_claim_ids": from_claim_ids,
         "site_source_ids": site_source_ids,
         "feature_count": len(temporal["features"]),
+        "eligible_claim_count": len(seen),
     }

@@ -2,6 +2,7 @@
 
 import csv
 from fractions import Fraction
+import json
 import os
 from pathlib import Path
 
@@ -9,12 +10,67 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
     Claim,
+    check_interval_sets,
     checked_from_screen,
     checked_from_screens,
     diagnostics,
     from_screen,
     retained,
 )
+
+
+def test_interval_checker_rejects_invalid_rosters_before_execution() -> None:
+    absent = Path("no-checker")
+    with pytest.raises(ValueError, match="nonempty site roster"):
+        check_interval_sets([], absent)
+    for intervals in ([(True, 3)], [(-1, 3)], [(3, 2)], [(1.0, 3)]):
+        with pytest.raises(ValueError, match="valid integer BP pairs"):
+            check_interval_sets([(intervals, [])], absent)  # type: ignore[list-item]
+
+
+def test_checked_retained_interval_coalescence() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_INTERVALS_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD interval checker was not selected")
+    checker = Path(selected)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    result = retained(root, interval_checker=checker)
+    assert result["feature_count"] == 7244
+    assert result["eligible_claim_count"] == 13170
+    assert len(result["sites"]) == 2069
+    site = next(
+        key for key, value in result["site_source_ids"].items() if value == "3840"
+    )
+    assert result["sites"][site]["gaps"] == [(84, 104)]
+    features = json.loads(
+        (root / "data/sead/normalized/nordic_temporal_evidence.geojson").read_bytes()
+    )["features"]
+    retained_intervals = [
+        (properties["time_start_bp"], properties["time_end_bp"])
+        for feature in features
+        if (properties := feature["properties"])["site_uuid"] == site
+    ]
+    phases = result["sites"][site]["phases"]
+    check_interval_sets([(retained_intervals, phases)], checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        check_interval_sets(
+            [(retained_intervals, [(phases[0][0], phases[-1][1])])], checker
+        )
+    intervals = [(105, 107), (83, 83), (82, 82)]
+    check_interval_sets([(intervals, [(82, 83), (105, 107)]), ([], [])], checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        check_interval_sets([(intervals, [(82, 107)])], checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        check_interval_sets([(intervals, [(82, 83), (83, 83), (105, 107)])], checker)
+    with pytest.raises(ValueError, match="nonempty site roster"):
+        check_interval_sets([], checker)
+    with pytest.raises(ValueError, match="valid integer BP pairs"):
+        check_interval_sets([([(True, 3)], [(1, 3)])], checker)
 
 
 def test_disjoint_support_splits_and_equal_attribution() -> None:

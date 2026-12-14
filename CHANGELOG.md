@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1626](https://github.com/bijux/bijux-pollenomics/pull/1626) — SEAD interval support checks
+
+- Check retained SEAD claim phases with a Lean theorem for discrete window support and separated phases.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); uniqueness, gap cardinalities and other scientific obligations remain open.
+
 ### [#1620](https://github.com/bijux/bijux-pollenomics/pull/1620) — distributed exact-input verification
 
 - Run six consumer shards against the same audited proof build, with a fail-closed aggregate bound to its receipt and the complete test roster.
