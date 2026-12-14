@@ -429,7 +429,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         r"(build|audits|consumers(?:-sharded)?)\s+--build-root",
         workflow,
     )
-    assert stages == ["build", "audits", "consumers-sharded"]
+    assert stages == ["build", "audits", "consumers"]
     config = yaml.load(workflow, Loader=yaml.BaseLoader)
     commands = [step.get("run", "") for step in config["jobs"]["exact-inputs"]["steps"]]
     measured = [

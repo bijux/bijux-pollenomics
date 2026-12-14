@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#1599](https://github.com/bijux/bijux-pollenomics/pull/1599) — formal gate resource measurements
 
-- Record hosted proof-build, audit and consumer resource measurements and support reversing the same-build consumer comparison order.
+- Restore the hosted serial consumer route pending qualification, record proof-build, audit and consumer resource measurements, and support reversing the same-build comparison order.
 - Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the distributed gate and its timing target remain open.
 
 ### [#1598](https://github.com/bijux/bijux-pollenomics/pull/1598) — parallel formal consumer checks
