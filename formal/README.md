@@ -1112,6 +1112,17 @@ consumer controls include retained BÖKE geometry with a synthetic complementary
 response. These finite certificates do not establish source-derived joint taxa,
 a complete decision procedure, or a Python-to-Lean refinement.
 
+`AngularOptimalFace` characterizes every same-mass feasible competitor that
+matches a checked finite maximum: sectors above its threshold are full, those
+below are empty, and the tied sectors may share the residual mass. The proof
+uses the same ordered sectors and exact integer mass scale as `AngularMask`.
+If all cutoff-tied sectors have zero capacity, it also proves the selected
+allocation is unique among equal-score feasible competitors. This is a
+sufficient uniqueness condition; nonzero tied capacity does not by itself
+prove non-uniqueness. Exact consumer controls exercise ties, zero capacities,
+full mass and retained BÖKE bearings. Per-sector attainable ranges, continuous
+geometry and Python-to-Lean refinement remain open.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
