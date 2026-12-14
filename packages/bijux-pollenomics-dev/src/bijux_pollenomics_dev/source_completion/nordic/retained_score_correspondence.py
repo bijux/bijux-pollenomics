@@ -27,6 +27,10 @@ PRODUCTS = (
     "site-scores.csv",
     "training-sources.csv",
 )
+RETAINED_CONTRIBUTOR_SECTION = (
+    "The country prediction JSON files contain captured contributor records for 0 of 4629 baseline predictions. Where present, each record retains selected group and site IDs, the represented unnormalized coefficients and their denominator, the closed input compositions, and the target distances. A zero coefficient remains visible even when a selected weight underflows. Training-mean distances are contextual and were not used in its calculation.\n\n"
+    "These are computational contributors to the represented pollen baseline, not causal ecological influence or an effective sample size. Their presence alone is not an independent reconstruction or numerical error bound. The ridge model is not described as a weighted mixture. Historical prediction files may predate contributor capture."
+)
 
 
 def _hash(path: Path) -> str:
@@ -123,9 +127,7 @@ def qualify(
     if (
         not separator
         or prefix + "Site-macro scores " + suffix != previous_report
-        or "captured contributor records for 0 of 4629 baseline predictions"
-        not in section
-        or "not an independent reconstruction or numerical error bound" not in section
+        or section != RETAINED_CONTRIBUTOR_SECTION
     ):
         raise ValueError("Candidate reader differs beyond the contributor section")
     if old_manifest["results_sha256"] != _hash(

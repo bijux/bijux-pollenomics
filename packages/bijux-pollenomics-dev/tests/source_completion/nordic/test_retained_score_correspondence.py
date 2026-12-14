@@ -10,6 +10,7 @@ from bijux_pollenomics_dev.source_completion.nordic.retained_score_correspondenc
     HISTORICAL,
     PRODUCER,
     PRODUCTS,
+    RETAINED_CONTRIBUTOR_SECTION,
     qualify,
 )
 
@@ -36,9 +37,7 @@ def test_correspondence_rejects_changed_products_and_source(tmp_path: Path) -> N
     old_report = "# synthetic report\n\nSite-macro scores are synthetic.\n"
     new_report = old_report.replace(
         "Site-macro scores ",
-        "## Baseline contributors\n\n"
-        "captured contributor records for 0 of 4629 baseline predictions\n\n"
-        "not an independent reconstruction or numerical error bound\n\n"
+        f"## Baseline contributors\n\n{RETAINED_CONTRIBUTOR_SECTION}\n\n"
         "Site-macro scores ",
     )
     (previous / "RESULTS.md").write_text(old_report)
@@ -100,4 +99,16 @@ def test_correspondence_rejects_changed_products_and_source(tmp_path: Path) -> N
     (candidate / "scores.csv").write_bytes((previous / "scores.csv").read_bytes())
     input_file.write_text("altered input")
     with pytest.raises(ValueError, match="training or metadata identity"):
+        qualify(repository, old_source, prepared, previous, candidate)
+    input_file.write_text("selected input")
+    (candidate / "RESULTS.md").write_text(
+        new_report.replace(
+            "Historical prediction files",
+            "Unverified claim. Historical prediction files",
+        )
+    )
+    (candidate / "manifest.json").write_text(
+        json.dumps({**common, "results_sha256": digest(candidate / "RESULTS.md")})
+    )
+    with pytest.raises(ValueError, match="Candidate reader differs"):
         qualify(repository, old_source, prepared, previous, candidate)

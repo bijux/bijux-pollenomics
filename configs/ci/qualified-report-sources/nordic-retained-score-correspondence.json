@@ -1,7 +1,7 @@
 {
   "candidate_producer_sha256": "db17f1e839ee28fd7bac8d8f03ef5c5b6addff0587731677265c6bb681d2317c",
   "candidate_reader_sha256": "c2d1566b418b6f7fa8bc24a0103e59ebdffcad453083724a38bcaf33688a22a5",
-  "comparison_generator_sha256": "072febd9fc36bf0006216a8d414a676555cb019683d68c39db56b138f661d316",
+  "comparison_generator_sha256": "84f91e34463feb6e2fba413fe1a03aebbf51e8e30b0a2649b70a3f272b372faa",
   "comparison_runtime": {
     "machine": "arm64",
     "numpy": "2.4.6",
