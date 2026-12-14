@@ -418,6 +418,10 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py"
         in gate.CONSUMER_ARGS
     )
+    assert (
+        "packages/bijux-pollenomics-dev/tests/ci/formal/test_checkout_transport.py"
+        in gate.CONSUMER_ARGS
+    )
     workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
     for route in (
         "formal/**",
@@ -517,6 +521,9 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         if step.get("uses", "").startswith("actions/checkout@")
     )
     assert "sparse-checkout" not in worker_checkout.get("with", {})
+    for checkout in (reference_checkout, worker_checkout):
+        assert checkout["env"]["GIT_HTTP_LOW_SPEED_LIMIT"] == "1024"
+        assert checkout["env"]["GIT_HTTP_LOW_SPEED_TIME"] == "30"
     consumer_action = yaml.load(
         (ROOT / ".github/actions/formal-consumer-environment/action.yml").read_text(),
         Loader=yaml.BaseLoader,
