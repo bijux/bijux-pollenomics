@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1686](https://github.com/bijux/bijux-pollenomics/pull/1686) — angular retained-mass response bounds
+
+- Certify monotonic upper and lower normalized angular responses across positive ordered retained masses and check retained BÖKE inputs.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); the full piecewise envelope, continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1685](https://github.com/bijux/bijux-pollenomics/pull/1685) — parallel formal audits
 
 - Run source lint and axiom audits concurrently against the verified proof bundle, publishing the audit receipt only after both succeed.
