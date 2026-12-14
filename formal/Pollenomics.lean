@@ -53,6 +53,7 @@ import Pollenomics.Statistics.SpatialRefinement
 import Pollenomics.Statistics.RadialMonotonicity
 import Pollenomics.Statistics.RadialRootEnclosure
 import Pollenomics.Statistics.RadialRootSeparation
+import Pollenomics.Statistics.RadialAnchorGeometry
 
 import Pollenomics.Propagation.DeepestDetection
 

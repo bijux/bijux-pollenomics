@@ -1238,3 +1238,10 @@ rational values inside the brackets, including approximations that are not exact
 roots; overlapping bounds are inconclusive and refused. Arbitrary-real root
 interpretation and the connection to anchor geometry remain outside this finite
 certificate.
+
+The radial anchor-geometry checker derives the dot product and squared offset
+from integer-scaled planar coordinates, then verifies separated ratio bounds.
+The proof orders all positive rational values within the checked brackets and
+tracks the sign of the coordinate-derived contrast. Captured BÖKE, BUS and
+SOLSOE83 coordinates are exercised after source digest verification. The
+real-root interpretation, projection and field formula remain premises.
