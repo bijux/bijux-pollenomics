@@ -26,7 +26,7 @@ def test_failure_diagnostics_are_bounded_and_tolerate_missing_logs(
 ) -> None:
     log = tmp_path / "pytest.log"
     log.write_bytes(b"old-marker" + b"x" * 17000 + b"failure-marker\xff")
-    subject._report_failure_logs((log, tmp_path / "missing.log"))
+    subject._report_logs((log, tmp_path / "missing.log"))
     output = capsys.readouterr().out
     assert "old-marker" not in output
     assert "failure-marker\ufffd" in output
@@ -241,6 +241,7 @@ def test_real_two_worker_execution_with_primary_checker(
         assert "Formal consumer log worker-" in capsys.readouterr().out
         return
     subject._execute_workers(build, env, HEAD, RECEIPT)
+    assert "Formal consumer log worker-" in capsys.readouterr().out
     results = list(build.glob("consumer-shards-*"))
     assert len(results) == 1
     plan = parse_plan((results[0] / "plan.json").read_bytes())

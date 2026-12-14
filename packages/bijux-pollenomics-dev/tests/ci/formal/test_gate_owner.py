@@ -424,8 +424,12 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     ):
         assert f"'{route}'" in workflow
     assert "  exact-inputs:" in workflow
-    for stage in ("build", "audits", "consumers"):
-        assert f"bijux_pollenomics_dev.ci.formal.gate {stage}" in workflow
+    stages = re.findall(
+        r"bijux_pollenomics_dev\.ci\.formal\.gate "
+        r"(build|audits|consumers(?:-sharded)?)\s+--build-root",
+        workflow,
+    )
+    assert stages == ["build", "audits", "consumers-sharded"]
 
 
 def _workflow_paths() -> list[str]:

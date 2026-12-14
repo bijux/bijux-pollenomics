@@ -2847,10 +2847,7 @@ def main() -> None:
         if args.stage == "consumers-sharded":
             from .consumer_execution import run_sharded_consumers
 
-            print(
-                "Experimental shard evidence does not replace the serial gate.",
-                flush=True,
-            )
+            print("Running isolated formal consumer workers.", flush=True)
             run_sharded_consumers(build)
 
 

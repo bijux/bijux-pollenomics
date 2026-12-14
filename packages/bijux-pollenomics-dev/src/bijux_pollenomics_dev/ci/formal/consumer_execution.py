@@ -1,8 +1,7 @@
-"""Explicit opt-in orchestration of serial formal-consumer processes.
+"""Run isolated serial formal-consumer processes against one audited build.
 
-The default formal gate remains serial. This path must not be used as a
-replacement for the full gate until its mixed-process behavior and real
-scientific inputs have been independently qualified.
+The Linux exact-input workflow uses two workers; the local full gate retains
+the serial consumer stage. The comparison workflow can exercise both paths.
 """
 
 from __future__ import annotations
@@ -81,7 +80,7 @@ def _python_pytest() -> list[str]:
     return ["uv", "run", "--python", "3.11", "--no-sync", "python", "-m", "pytest"]
 
 
-def _report_failure_logs(paths: tuple[Path, ...]) -> None:
+def _report_logs(paths: tuple[Path, ...]) -> None:
     """Show bounded worker diagnostics without replacing the original failure."""
     for path in paths:
         try:
@@ -174,8 +173,8 @@ def _wait(
 def run_sharded_consumers(build: Path) -> None:
     """Collect and run two workers with the same audited proof build.
 
-    The caller must hold the formal gate lock. This explicit path is used by
-    qualification only; the default consumer stage remains serial.
+    The caller must hold the formal gate lock. The default local consumer
+    stage remains serial and is available for comparison and rollback.
     """
     _require_nonreaping_wait()
     head = _checkout_head()
@@ -234,7 +233,7 @@ def _execute_workers(
             _wait([collector], timeout_seconds=300)
         except BaseException:
             log.flush()
-            _report_failure_logs((run_root / "collection.log",))
+            _report_logs((run_root / "collection.log",))
             raise
     nodes = parse_collection(collection.read_bytes())
     required = tuple(
@@ -311,7 +310,7 @@ def _execute_workers(
         except BaseException:
             for log in logs:
                 log.flush()
-            _report_failure_logs(tuple(path.parent / "pytest.log" for path, _ in paths))
+            _report_logs(tuple(path.parent / "pytest.log" for path, _ in paths))
             raise
     finally:
         for log in logs:
@@ -327,3 +326,4 @@ def _execute_workers(
         for index, process in enumerate(processes)
     )
     validate_results(plan, results, head=head, receipt_sha256=receipt_sha256)
+    _report_logs(tuple(path.parent / "pytest.log" for path, _ in paths))
