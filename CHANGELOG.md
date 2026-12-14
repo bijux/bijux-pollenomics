@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1703](https://github.com/bijux/bijux-pollenomics/pull/1703) — certified two-taxon closed-cover responses
+
+- Prove exact closed-cover positivity, identity, weight bounds and uniqueness, and check the Fraction consumer against the governed executable.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); physical source interpretation, endpoint sharpness, minimax and Python refinement remain open.
+
 ### [#1702](https://github.com/bijux/bijux-pollenomics/pull/1702) — partitioned formal proof audits
 
 - Partition strict source and named-axiom checks, publishing the audit receipt only after complete same-run shard coverage agrees.
