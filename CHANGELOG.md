@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1676](https://github.com/bijux/bijux-pollenomics/pull/1676) — angular optimal allocations
+
+- Characterize all equal-score feasible angular allocations for a checked threshold optimum and certify a tied alternative.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); per-sector attainable ranges and continuous geometry remain open.
+
 ### [#1675](https://github.com/bijux/bijux-pollenomics/pull/1675) — joint angular response certificates
 
 - Check common-mask allocations and certify strict joint-response exclusions using a signed separating contrast.
