@@ -946,6 +946,16 @@ distinct source claims and preserves the complete phase roster. A missing year
 means loss of represented record support, not an inferred settlement hiatus,
 continuous occupation or scientific admission of a date.
 
+`sead-single-split-checker` checks the complete classification of source claims
+whose individual withdrawal splits each retained phase. Its audited theorem
+states that a selected claim is exactly the sole supporter of an interior year
+with surviving support on both sides, and checks that no source claim is omitted
+or invented. The host binds integer IDs to distinct source claims and recomputes
+the reported remaining-year counts; the theorem does not prove those counts.
+Deleting a whole phase or an exposed endpoint alone is not a split. This remains
+a statement about recorded integer BP support, not a settlement hiatus or
+scientific admission of any source date.
+
 ## Conditional SEAD one-sided support
 
 The SEAD From support lemmas establish the order-reversing AD-to-BP conversion

@@ -17,6 +17,7 @@ def site_support(
     cover_checker: Path | None = None,
     withdrawal_checker: Path | None = None,
     split_checker: Path | None = None,
+    single_split_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
@@ -28,11 +29,13 @@ def site_support(
             cover_checker=cover_checker,
             withdrawal_checker=withdrawal_checker,
             split_checker=split_checker,
+            single_split_checker=single_split_checker,
             withdrawal_budgets=withdrawal_budgets,
         )
         if cover_checker is not None
         or withdrawal_checker is not None
         or split_checker is not None
+        or single_split_checker is not None
         else retained(repository)
     )
     matches = [
@@ -93,6 +96,7 @@ def site_support(
                 if cover_checker is not None
                 or withdrawal_checker is not None
                 or split_checker is not None
+                or single_split_checker is not None
                 else "No Lean checker was invoked."
             )
         ),
@@ -134,6 +138,11 @@ def site_support(
                 result["phases"], source["phase_splits"][site], strict=True
             )
         ]
+    if single_split_checker is not None:
+        account["single_claim_split_check"] = {
+            "status": "checked",
+            "scope": "all retained source claims and phases; loss of support is not a hiatus",
+        }
     return account
 
 
@@ -157,6 +166,11 @@ def main() -> None:
     parser.add_argument(
         "--phase-split-checker", type=Path, help="Trusted Lean phase-split executable"
     )
+    parser.add_argument(
+        "--single-split-checker",
+        type=Path,
+        help="Trusted Lean single-claim split executable",
+    )
     args = parser.parse_args()
     if args.withdrawal_budget and args.withdrawal_checker is None:
         parser.error("--withdrawal-budget requires --withdrawal-checker")
@@ -168,6 +182,7 @@ def main() -> None:
                 cover_checker=args.claim_cover_checker,
                 withdrawal_checker=args.withdrawal_checker,
                 split_checker=args.phase_split_checker,
+                single_split_checker=args.single_split_checker,
                 withdrawal_budgets=tuple(args.withdrawal_budget or [1]),
             ),
             indent=2,

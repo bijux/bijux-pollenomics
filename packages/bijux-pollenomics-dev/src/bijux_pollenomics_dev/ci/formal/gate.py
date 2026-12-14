@@ -210,6 +210,16 @@ AUDITS = (
         "sead-intervals-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadSingleSplitAudit.lean",
+        "Pollenomics.SeadSingleSplit.singleRosterCheck_sole",
+        "sead-single-split-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadSingleSplitRosterAudit.lean",
+        "Pollenomics.SeadSingleSplit.singleRosterCheck_sound",
+        "sead-single-split-roster-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadPhaseSplitAudit.lean",
         "Pollenomics.SeadPhaseSplit.sourceSplitCheck_sound",
         "sead-phase-split-axioms.txt",
@@ -770,6 +780,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -1014,6 +1025,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-single-split-checker",
+        "Pollenomics.Commands.Time.SeadSingleSplit",
+        "BIJUX_LRA_SEAD_SINGLE_SPLIT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_single_split",
+                "test_checked_retained_single_splits",
             ),
         ),
     ),

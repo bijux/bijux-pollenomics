@@ -60,6 +60,7 @@ import Pollenomics.Time.SeadGapCardinality
 import Pollenomics.Time.SeadClaimCover
 import Pollenomics.Time.SeadClaimWithdrawal
 import Pollenomics.Time.SeadPhaseSplit
+import Pollenomics.Time.SeadSingleSplit
 
 import Pollenomics.Time.OptionalAgeExtrema
 
