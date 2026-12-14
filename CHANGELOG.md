@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1702](https://github.com/bijux/bijux-pollenomics/pull/1702) — partitioned formal proof audits
+
+- Partition strict source and named-axiom checks, publishing the audit receipt only after complete same-run shard coverage agrees.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted critical-path timing and runner cost remain to be measured.
+
 ### [#1701](https://github.com/bijux/bijux-pollenomics/pull/1701) — grouped angular mass coverage
 
 - Prove attained child-sector maxima and minima for every positive feasible integer-scaled mass on strictly ordered, capacity-conserving groups.
