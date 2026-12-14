@@ -412,11 +412,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   proof-lint:
-    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof source lint"
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof source lint ${{ matrix.shard }}"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     needs: proof-build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -442,13 +446,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate lint-transferred --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --audit-manifest "$GITHUB_WORKSPACE/artifacts/formal-audit-proof-download/manifest.json"
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate lint-shard-transferred --shard ${{ matrix.shard }} --shard-count 2 --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --audit-manifest "$GITHUB_WORKSPACE/artifacts/formal-audit-proof-download/manifest.json"
+          mkdir -p artifacts/formal-source-export
+          cp artifacts/lra-input-proof/.formal-gate-build.json artifacts/formal-source-export/build.json
+          cp artifacts/lra-input-proof/.formal-gate-lint.json artifacts/formal-source-export/shard.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-source-candidate-${{ matrix.shard }}
+          path: artifacts/formal-source-export/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
   proof-axioms:
-    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof axiom audit"
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof axiom audit ${{ matrix.shard }}"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     needs: proof-build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -474,14 +492,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate axioms-transferred --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --audit-manifest "$GITHUB_WORKSPACE/artifacts/formal-audit-proof-download/manifest.json"
-          mkdir -p artifacts/formal-audit-export
-          cp artifacts/lra-input-proof/.formal-gate-build.json artifacts/formal-audit-export/build.json
-          cp artifacts/lra-input-proof/.formal-gate-axioms.json artifacts/formal-audit-export/audit.json
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate axioms-shard-transferred --shard ${{ matrix.shard }} --shard-count 2 --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --audit-manifest "$GITHUB_WORKSPACE/artifacts/formal-audit-proof-download/manifest.json"
+          mkdir -p artifacts/formal-axiom-export
+          cp artifacts/lra-input-proof/.formal-gate-build.json artifacts/formal-axiom-export/build.json
+          cp artifacts/lra-input-proof/.formal-gate-axioms.json artifacts/formal-axiom-export/shard.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: formal-axiom-candidate
-          path: artifacts/formal-audit-export/
+          name: formal-axiom-candidate-${{ matrix.shard }}
+          path: artifacts/formal-axiom-export/
           overwrite: true
           if-no-files-found: error
           retention-days: 7
@@ -492,10 +510,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            formal
+            packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: formal-axiom-candidate
-          path: artifacts/formal-audit-export
+          pattern: formal-*-candidate-*
+          path: artifacts/formal-audit-shards
+      - name: Verify complete same-run audit coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/formal-audit-export
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.audit_shards --input-root artifacts/formal-audit-shards --output-root artifacts/formal-audit-export
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: formal-audit

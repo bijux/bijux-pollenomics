@@ -1096,6 +1096,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_costs.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_checkout_transport.py",
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_shards.py",
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_gate_sharding.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_retry_budget_transport.py",
     "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_identity_resolution.py",
@@ -3058,9 +3060,12 @@ def run_axiom_stage(
     *,
     receipt_validator: Callable[[Path, Path], None] | None = None,
     candidate: bool = False,
+    shard: int | None = None,
 ) -> None:
-    """Check the validator and all named axioms before recording their result."""
+    """Check the validator and named axioms before recording their result."""
     invalidate_audit_receipt(build)
+    if shard is not None and not candidate:
+        raise ValueError("A partial axiom audit cannot publish a complete receipt")
     if candidate:
         _receipt_path(build, ".formal-gate-axioms.json").write_text(
             '{"status":"running"}', encoding="utf-8"
@@ -3074,7 +3079,11 @@ def run_axiom_stage(
     )
     if candidate:
         run_audits(
-            ROOT / "formal", build, receipt_validator=receipt_validator, candidate=True
+            ROOT / "formal",
+            build,
+            receipt_validator=receipt_validator,
+            candidate=True,
+            shard=shard,
         )
     elif receipt_validator is None:
         run_audits(ROOT / "formal", build)
@@ -3170,6 +3179,7 @@ def run_lint(
     include_audits: bool = True,
     *,
     receipt_validator: Callable[[Path, Path], None] | None = None,
+    shard: int | None = None,
 ) -> None:
     """Strictly elaborate authored sources against the verified build."""
     validator = receipt_validator or validate_build_receipt
@@ -3203,6 +3213,15 @@ def run_lint(
         for source in sources
         if include_audits or source.relative_to(build).as_posix() not in audit_paths
     )
+
+    if shard is not None:
+        if include_audits:
+            raise ValueError(
+                "Sharded source lint requires the named audits to be separate"
+            )
+        from .audit_shards import SHARD_COUNT, partition
+
+        selected = partition(selected, shard, SHARD_COUNT)
 
     def emit(_source: str, result: subprocess.CompletedProcess[str]) -> None:
         print(result.stdout, end="", flush=True)
@@ -3310,8 +3329,9 @@ def run_audits(
     *,
     receipt_validator: Callable[[Path, Path], None] | None = None,
     candidate: bool = False,
+    shard: int | None = None,
 ) -> None:
-    """Elaborate every intended statement and reject unexpected axioms."""
+    """Elaborate intended statements and reject unexpected axioms."""
     invalidate_audit_receipt(build)
     if candidate:
         _receipt_path(build, ".formal-gate-axioms.json").write_text(
@@ -3323,7 +3343,18 @@ def run_audits(
     validate_audits(build, AUDITS)
     logs = Path(tempfile.mkdtemp(prefix="axiom-audits-", dir=build))
     print(f"Formal audit logs: {logs}", flush=True)
-    audits = {item.path: item for item in AUDITS}
+    selected_audits: tuple[Audit, ...] = AUDITS
+    if shard is not None:
+        if not candidate:
+            raise ValueError("A partial axiom audit cannot publish a complete receipt")
+        from .audit_shards import SHARD_COUNT, axiom_keys, partition
+
+        keys = axiom_keys(tuple((item.path, item.theorem, item.log) for item in AUDITS))
+        chosen = set(partition(keys, shard, SHARD_COUNT))
+        selected_audits = tuple(
+            item for item, key in zip(AUDITS, keys, strict=True) if key in chosen
+        )
+    audits = {item.path: item for item in selected_audits}
 
     def validate(source: str, result: subprocess.CompletedProcess[str]) -> None:
         item = audits[source]
@@ -3334,7 +3365,7 @@ def run_audits(
         (logs / item.log).write_text(result.stdout, encoding="utf-8")
 
     _run_lean_batch(
-        build, tuple(item.path for item in AUDITS), LEAN_STRICT_FLAGS, validate
+        build, tuple(item.path for item in selected_audits), LEAN_STRICT_FLAGS, validate
     )
     for relative in (
         "Pollenomics/Data/Pairing.lean",
@@ -3350,16 +3381,34 @@ def run_audits(
     receipt_name = (
         ".formal-gate-axioms.json" if candidate else ".formal-gate-audits.json"
     )
-    _receipt_path(build, receipt_name).write_text(
-        json.dumps(
-            {
-                "build_receipt": _digest_file(build / ".formal-gate-build.json"),
-                "status": "passed",
-            },
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
+    if shard is None:
+        _receipt_path(build, receipt_name).write_text(
+            json.dumps(
+                {
+                    "build_receipt": _digest_file(build / ".formal-gate-build.json"),
+                    "status": "passed",
+                },
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+    else:
+        from .audit_bundle import _run_identity
+        from .audit_shards import SHARD_COUNT, axiom_keys
+        from .audit_shards import candidate as shard_candidate
+
+        head, run = _run_identity()
+        keys = axiom_keys(tuple((item.path, item.theorem, item.log) for item in AUDITS))
+        data = shard_candidate(
+            (build / ".formal-gate-build.json").read_bytes(),
+            keys,
+            shard,
+            SHARD_COUNT,
+            kind="axioms",
+            head=head,
+            run=run,
+        )
+        _receipt_path(build, receipt_name).write_bytes(data)
 
 
 def validate_checker_results(
@@ -3523,6 +3572,8 @@ def main() -> None:
             "audits-transferred",
             "lint-transferred",
             "axioms-transferred",
+            "lint-shard-transferred",
+            "axioms-shard-transferred",
             "restore-transferred-runtime",
             "consumers",
             "consumers-sharded",
@@ -3544,6 +3595,11 @@ def main() -> None:
     if args.stage == "consumer-distributed":
         if args.shard is None or args.shard_count is None:
             parser.error("consumer-distributed requires --shard and --shard-count")
+    elif args.stage in ("lint-shard-transferred", "axioms-shard-transferred"):
+        if args.shard is None or args.shard_count != 2 or not 0 <= args.shard < 2:
+            parser.error(
+                "formal audit shards require --shard 0 or 1 and --shard-count 2"
+            )
     elif args.stage == "consumer-reference":
         if args.shard is not None or args.shard_count is None:
             parser.error("consumer-reference requires only --shard-count")
@@ -3552,7 +3608,14 @@ def main() -> None:
             "shard arguments apply only to distributed consumers or their reference"
         )
     if (
-        args.stage in ("audits-transferred", "lint-transferred", "axioms-transferred")
+        args.stage
+        in (
+            "audits-transferred",
+            "lint-transferred",
+            "axioms-transferred",
+            "lint-shard-transferred",
+            "axioms-shard-transferred",
+        )
         and args.audit_manifest is None
     ):
         parser.error("transferred verification requires --audit-manifest")
@@ -3560,6 +3623,8 @@ def main() -> None:
         "audits-transferred",
         "lint-transferred",
         "axioms-transferred",
+        "lint-shard-transferred",
+        "axioms-shard-transferred",
         "restore-transferred-runtime",
     ):
         parser.error("--audit-manifest applies only to transferred audit inputs")
@@ -3600,6 +3665,8 @@ def main() -> None:
             "audits-transferred",
             "lint-transferred",
             "axioms-transferred",
+            "lint-shard-transferred",
+            "axioms-shard-transferred",
         ):
             from .audit_bundle import _run_identity, validate_subset
 
@@ -3624,9 +3691,44 @@ def main() -> None:
                     False,
                     receipt_validator=validate_transferred,
                 )
-            elif args.stage == "axioms-transferred":
+            elif args.stage == "lint-shard-transferred":
+                from .audit_shards import SHARD_COUNT, source_keys
+                from .audit_shards import candidate as shard_candidate
+
+                if args.shard is None:
+                    raise ValueError("Source audit shard is missing")
+                receipt = _receipt_path(build, ".formal-gate-lint.json")
+                receipt.write_text('{"status":"running"}', encoding="utf-8")
+                invalidate_audit_receipt(build)
+                run_lint(
+                    ROOT / "formal",
+                    build,
+                    False,
+                    receipt_validator=validate_transferred,
+                    shard=args.shard,
+                )
+                keys = source_keys(build, tuple(item.path for item in AUDITS))
+                if _run_identity() != (head, run):
+                    raise ValueError("Source audit checkout identity changed")
+                receipt.write_bytes(
+                    shard_candidate(
+                        (build / ".formal-gate-build.json").read_bytes(),
+                        keys,
+                        args.shard,
+                        SHARD_COUNT,
+                        kind="sources",
+                        head=head,
+                        run=run,
+                    )
+                )
+            elif args.stage in ("axioms-transferred", "axioms-shard-transferred"):
                 run_axiom_stage(
-                    build, receipt_validator=validate_transferred, candidate=True
+                    build,
+                    receipt_validator=validate_transferred,
+                    candidate=True,
+                    shard=args.shard
+                    if args.stage == "axioms-shard-transferred"
+                    else None,
                 )
             else:
                 run_audit_stage(build, receipt_validator=validate_transferred)

@@ -68,9 +68,25 @@ def test_workflow_publishes_audit_only_after_both_checks() -> None:
     assert "audited-proof" in jobs["exact-inputs"]["needs"]
     lint = "\n".join(step.get("run", "") for step in jobs["proof-lint"]["steps"])
     axioms = "\n".join(step.get("run", "") for step in jobs["proof-axioms"]["steps"])
-    assert "gate lint-transferred" in lint
-    assert "gate axioms-transferred" in axioms
+    assert "gate lint-shard-transferred" in lint
+    assert "gate axioms-shard-transferred" in axioms
     assert "--audit-manifest" in lint and "--audit-manifest" in axioms
+    for name in ("proof-lint", "proof-axioms"):
+        assert jobs[name]["strategy"]["fail-fast"] == "false"
+        assert jobs[name]["strategy"]["matrix"]["shard"] == ["0", "1"]
+    assert "--shard-count 2" in lint and "--shard-count 2" in axioms
+    for name, prefix in (
+        ("proof-lint", "formal-source-candidate-"),
+        ("proof-axioms", "formal-axiom-candidate-"),
+    ):
+        steps = jobs[name]["steps"]
+        assert all(step.get("continue-on-error", "false") == "false" for step in steps)
+        assert any(
+            step.get("with", {}).get("name") == prefix + "${{ matrix.shard }}"
+            for step in steps
+        )
+    join = "\n".join(step.get("run", "") for step in jobs["audited-proof"]["steps"])
+    assert "bijux_pollenomics_dev.ci.formal.audit_shards" in join
     assert all(
         step.get("with", {}).get("name") != "formal-audit"
         for step in jobs["proof-axioms"]["steps"]
