@@ -146,6 +146,15 @@ covariance is positive semidefinite. These are synthetic conditional statements,
 not an archived LandClim observation; lifting them to arbitrary real-valued probability laws is not part
 of the checked claim.
 
+The [envelope proof](../../../../formal/Pollenomics/Statistics/CompositionMomentEnvelopes.lean)
+keeps separate allowances for the moment entries. Under fixed total moment
+mass and a positive numerator scale, a finite nonnegative integer-scaled
+witness in a uniform entrywise box must have tolerance at least one quarter
+of that scale. An exact 10-atom simplex example attains that boundary, retains
+component means of 1/5 and has maximum normalized second-moment error `1/220`
+from the synthetic matrix. This concerns the declared second-moment box; it is not a covariance
+rounding envelope or a proof for arbitrary real-valued laws.
+
 The [maintained consumer](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/archive.py)
 ran at Git revision `dd3766f1699cbdf198a6f12e631ed47e7314da84` in 4.078 seconds,
 checking the existing three raw input identities before and after execution.

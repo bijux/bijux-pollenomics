@@ -205,6 +205,26 @@ AUDITS = (
         "sead-from-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/CompositionMomentEnvelopeMassAudit.lean",
+        "Pollenomics.CompositionMomentEnvelopes.momentMass_fixed_total",
+        "composition-envelope-mass-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/CompositionMomentEnvelopeBudgetAudit.lean",
+        "Pollenomics.CompositionMomentEnvelopes.horn_error_budget",
+        "composition-envelope-budget-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/CompositionMomentEnvelopeClosureAudit.lean",
+        "Pollenomics.CompositionMomentEnvelopes.closed_horn_error_radius",
+        "composition-envelope-closure-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/CompositionMomentEnvelopeBoundaryAudit.lean",
+        "Pollenomics.CompositionMomentEnvelopes.closed_boundary_witness",
+        "composition-envelope-boundary-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/CompositionMomentsWitnessAudit.lean",
         "Pollenomics.CompositionMoments.five_taxon_no_finite_witness",
         "composition-moments-witness-axioms.txt",
