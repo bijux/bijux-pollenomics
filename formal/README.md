@@ -1,5 +1,30 @@
 # Formal proof workspace
 
+The cross-core order checker accepts a common strict ordering and a set of
+vertex-disjoint reversals between two supplied point-age orderings. Its theorem
+shows that each reversal forces a distinct omission and that a common ordering
+attaining this bound is largest among represented samples. The retained Neotoma
+consumer binds the supplied sample IDs, core labels and ages to the pinned
+[ABBO and DALMUT join](../docs/report/source-relations/neotoma/legacyage-chronology/sample-depth-join.csv),
+then checks its 140-sample ordering and 38 disjoint reversals. Tied point ages
+are refused. The join has 56 strict reversals among 7,597 cross-core pairs;
+the disjoint 38 provide the exclusion bound. The common ordering checks pairs
+within each core as well as pairs across cores. The theorem does not authenticate
+the source, the Python encoding or the caller-supplied checker. It neither proves a
+posterior chronology nor recommends excluding observations. The checker reads
+JSON before enforcing its 200-row and 100-pair limits and is intended for
+trusted local inputs.
+
+With the developer package installed and a trusted checker built from this
+workspace, print the retained sample IDs and signed reversal gaps with:
+
+```sh
+python -m bijux_pollenomics_dev.lra_validation.cross_core_order "$REPOSITORY_ROOT" "$CHECKER_PATH"
+```
+
+A checker hash or successful return does not authenticate the executable's
+origin.
+
 The HYDE scenario-support checker proves a lower bound on cells that cannot
 satisfy lower ≤ base ≤ upper from the three zero counts, and constructs nested
 0/1 supports that attain the bound for arbitrary feasible counts. The bound
