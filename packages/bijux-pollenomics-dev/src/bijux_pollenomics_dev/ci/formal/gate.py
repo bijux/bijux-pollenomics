@@ -225,6 +225,26 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularPartitionExpansionAudit.lean",
+        "Pollenomics.AngularPartition.expansion_witness",
+        "angular-partition-expansion-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularPartitionAggregationAudit.lean",
+        "Pollenomics.AngularPartition.aggregate_plan",
+        "angular-partition-aggregation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularPartitionChildBridgeAudit.lean",
+        "Pollenomics.AngularPartition.child_angular_equivalence",
+        "angular-partition-child-bridge-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularPartitionParentBridgeAudit.lean",
+        "Pollenomics.AngularPartition.parent_angular_equivalence",
+        "angular-partition-parent-bridge-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/ConditionalUnionAttainmentAudit.lean",
         "Pollenomics.ConditionalUnionSharp.checked_row_attains",
         "conditional-union-attainment-axioms.txt",
@@ -928,6 +948,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_finite_panel_normalization.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",

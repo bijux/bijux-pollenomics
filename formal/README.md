@@ -1052,6 +1052,16 @@ exact integer scaling, source geometry and combined signed coefficients; no
 common shoreline,
 area-to-transport conversion, continuous-angle or disk-wide claim follows.
 
+A capacity-conserving split into children with the same signed coefficient
+preserves the finite mask's attainable selected masses and scores. The
+`AngularPartition` theorems construct child allocations from feasible parents,
+aggregate arbitrary feasible child plans, and connect both sides to the
+`AngularMask` mass and score definitions. Integer masses represent finite exact
+rational inputs under a shared scale; equal coefficients and capacity sums are
+premises. Exact consumer controls cover partial selections, zero capacities,
+repeated coefficients and a duplicated-capacity counterexample. This does not
+establish a continuous field approximation or a Python-to-Lean refinement.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
