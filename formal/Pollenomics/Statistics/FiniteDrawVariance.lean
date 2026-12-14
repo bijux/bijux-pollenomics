@@ -183,7 +183,8 @@ theorem extremal_bounded (d remainder : Int) (ones zeros : Nat)
     exact ⟨Int.le_refl 0, hd⟩
 
 /-- The centered numerator is `n * sum(x²) - sum(x)²`. Divide by `n²*d²`
-for population variance or by `n*(n-1)*d²` for sample variance when `n > 1`. -/
+for population variance when `n > 0`, or by `n*(n-1)*d²` for sample variance
+when `n > 1`. -/
 theorem centered_variance_bound (d : Int) (xs : List Int) (hd : 0 < d)
     (bounded : ∀ x ∈ xs, 0 ≤ x ∧ x ≤ d) :
     (xs.length : Int) * squareSum xs - xs.sum * xs.sum ≤
