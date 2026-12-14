@@ -379,7 +379,7 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/formal-audit-proof-export
           PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.audit_bundle --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --manifest artifacts/formal-audit-proof-export/manifest.json
-          tar -C artifacts/lra-input-proof -cf - .lake/build/lib/lean .lake/build/bin/pairing-checker .formal-gate-build.json | zstd -3 -T1 -o artifacts/formal-audit-proof-export/proof.tar.zst
+          tar -C artifacts/lra-input-proof --exclude=.lake/build/lib/lean/libleanshared.so -cf - .lake/build/lib/lean .lake/build/bin/pairing-checker .formal-gate-build.json | zstd -3 -T1 -o artifacts/formal-audit-proof-export/proof.tar.zst
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: formal-audit-proof
@@ -393,7 +393,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/formal-proof-export
-          tar -C artifacts/lra-input-proof -cf - .lake/build .formal-gate-build.json | /usr/bin/time -v zstd -3 --long=31 -T1 -o artifacts/formal-proof-export/proof.tar.zst
+          tar -C artifacts/lra-input-proof --exclude=.lake/build/lib/lean/libleanshared.so -cf - .lake/build .formal-gate-build.json | /usr/bin/time -v zstd -3 --long=31 -T1 -o artifacts/formal-proof-export/proof.tar.zst
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: formal-proof
@@ -428,6 +428,7 @@ jobs:
         run: |
           set -euo pipefail
           zstd -d --stdout artifacts/formal-audit-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate restore-transferred-runtime --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --audit-manifest "$GITHUB_WORKSPACE/artifacts/formal-audit-proof-download/manifest.json"
       - name: Check intended statements and transitive axioms
         shell: bash
         run: |

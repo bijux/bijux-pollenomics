@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1668](https://github.com/bijux/bijux-pollenomics/pull/1668) — formal proof transfer
+
+- Reconstruct the pinned Lean runtime at each receiver and validate the original proof or same-run audit receipt, reducing transferred proof data.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted duration targets remain to be established.
+
 ### [#1657](https://github.com/bijux/bijux-pollenomics/pull/1657) — heterogeneous angular coarsening
 
 - Bound finite shared-mass scores under coefficient intervals, characterize endpoint equality and certify the proportional-selection identity.
