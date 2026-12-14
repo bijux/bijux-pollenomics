@@ -225,6 +225,21 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularRatioUpperAudit.lean",
+        "Pollenomics.AngularRatio.certified_ratio_upper",
+        "angular-ratio-upper-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularRatioLowerAudit.lean",
+        "Pollenomics.AngularRatio.certified_ratio_lower",
+        "angular-ratio-lower-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularRatioWitnessAudit.lean",
+        "Pollenomics.AngularRatio.three_sector_ratio_witness",
+        "angular-ratio-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularRobustnessRegretAudit.lean",
         "Pollenomics.AngularRobustness.certified_regret",
         "angular-robustness-regret-axioms.txt",
@@ -1026,6 +1041,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_coarsening.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_robustness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_ratio.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",

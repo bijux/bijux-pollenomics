@@ -107,6 +107,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_coarsening.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_robustness.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_ratio.py'
       - 'reports/science/pollen-reconstruction/spatial-field-forward/result.json'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/aadr/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/homo_sapiens/release_manifest.py'
