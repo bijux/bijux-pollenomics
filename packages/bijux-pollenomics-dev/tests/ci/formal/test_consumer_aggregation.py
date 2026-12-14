@@ -20,12 +20,14 @@ NODES = ("one.py::test_first", "two.py::test_second")
 CHECKERS = ((NODES[0], "/proof/checker"),)
 
 
-def evidence() -> tuple[bytes, tuple[tuple[bytes, bytes, bytes], ...]]:
+def evidence(
+    required: tuple[str, ...] = NODES,
+) -> tuple[bytes, tuple[tuple[bytes, bytes, bytes], ...]]:
     plan = build_plan(
         head=HEAD,
         receipt_sha256=DIGEST,
         nodes=NODES,
-        required=NODES,
+        required=required,
         checkers=CHECKERS,
         shard_count=2,
     )
@@ -56,7 +58,11 @@ def evidence() -> tuple[bytes, tuple[tuple[bytes, bytes, bytes], ...]]:
 def test_all_shards_are_bound_to_the_audited_build() -> None:
     audit, shards = evidence()
     validate_distributed_results(
-        head=HEAD, build_receipt=BUILD, audit_receipt=audit, shards=shards
+        head=HEAD,
+        build_receipt=BUILD,
+        audit_receipt=audit,
+        reference_plan=shards[0][0],
+        shards=shards,
     )
 
 
@@ -100,5 +106,74 @@ def test_distributed_evidence_fails_closed(change: str) -> None:
         ).encode()
     with pytest.raises(ValueError):
         validate_distributed_results(
-            head=head, build_receipt=build, audit_receipt=audit, shards=shards
+            head=head,
+            build_receipt=build,
+            audit_receipt=audit,
+            reference_plan=shards[0][0],
+            shards=shards,
+        )
+
+
+def test_unexpected_nonchecker_skip_fails_aggregation() -> None:
+    audit, shards = evidence(required=(NODES[0],))
+    suite = ElementTree.fromstring(shards[1][1])
+    ElementTree.SubElement(
+        suite[0], "skipped", {"type": "pytest.skip", "message": "source missing"}
+    )
+    changed = (shards[0], (shards[1][0], ElementTree.tostring(suite), shards[1][2]))
+    with pytest.raises(ValueError, match="Undeclared consumer skip"):
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=shards[0][0],
+            shards=changed,
+        )
+
+
+def test_common_shortened_worker_collection_fails_reference_comparison() -> None:
+    audit, shards = evidence()
+    full = build_plan(
+        head=HEAD,
+        receipt_sha256=DIGEST,
+        nodes=NODES + ("three.py::test_source_case",),
+        required=NODES,
+        checkers=CHECKERS,
+        shard_count=2,
+    )
+    with pytest.raises(ValueError, match="full-checkout reference"):
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=encode_plan(full),
+            shards=shards,
+        )
+    with pytest.raises(ValueError):
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=b"",
+            shards=shards,
+        )
+
+
+def test_reference_rejects_changed_checker_ownership() -> None:
+    audit, shards = evidence()
+    reference = build_plan(
+        head=HEAD,
+        receipt_sha256=DIGEST,
+        nodes=NODES,
+        required=NODES,
+        checkers=((NODES[0], "/different/checker"),),
+        shard_count=2,
+    )
+    with pytest.raises(ValueError, match="full-checkout reference"):
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=encode_plan(reference),
+            shards=shards,
         )

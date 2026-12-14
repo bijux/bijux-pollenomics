@@ -3093,6 +3093,7 @@ def main() -> None:
             "consumers",
             "consumers-sharded",
             "consumer-distributed",
+            "consumer-reference",
             "check",
         ),
     )
@@ -3109,8 +3110,13 @@ def main() -> None:
     if args.stage == "consumer-distributed":
         if args.shard is None or args.shard_count is None:
             parser.error("consumer-distributed requires --shard and --shard-count")
+    elif args.stage == "consumer-reference":
+        if args.shard is not None or args.shard_count is None:
+            parser.error("consumer-reference requires only --shard-count")
     elif args.shard is not None or args.shard_count is not None:
-        parser.error("shard arguments apply only to consumer-distributed")
+        parser.error(
+            "shard arguments apply only to distributed consumers or their reference"
+        )
     if (args.stage == "audits-transferred") != (args.audit_manifest is not None):
         parser.error("audits-transferred requires --audit-manifest")
     if args.stage == "prepare":
@@ -3171,6 +3177,13 @@ def main() -> None:
                 run_sharded_consumers(build)
             else:
                 run_sharded_consumers(build, worker_count=args.workers)
+        if args.stage == "consumer-reference":
+            from .consumer_execution import run_reference_plan
+
+            if args.shard_count is None:
+                raise ValueError("Reference shard count is missing")
+            print("Collecting the audited full-checkout reference plan.", flush=True)
+            run_reference_plan(build, count=args.shard_count)
         if args.stage == "consumer-distributed":
             from .consumer_execution import run_distributed_consumer
 

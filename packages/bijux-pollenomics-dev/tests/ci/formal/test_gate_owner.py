@@ -423,12 +423,19 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "packages/*/pyproject.toml",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**",
         ".github/actions/formal-proof-build/**",
+        ".github/actions/formal-consumer-environment/**",
     ):
         assert f"'{route}'" in workflow
     config = yaml.load(workflow, Loader=yaml.BaseLoader)
     jobs = config["jobs"]
     aggregate = jobs["exact-inputs"]
-    assert aggregate["needs"] == ["proof-build", "audited-proof", "consumer-shards"]
+    assert aggregate["needs"] == [
+        "proof-build",
+        "audited-proof",
+        "reference-collection",
+        "consumer-shards",
+    ]
+    assert jobs["reference-collection"]["needs"] == "proof-build"
     assert jobs["audited-proof"]["needs"] == "proof-build"
     assert jobs["consumer-shards"]["needs"] == "proof-build"
     assert "always()" in aggregate["if"]
@@ -457,6 +464,10 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     )
     assert 'test "$BUILD_RESULT" = success' in aggregate_commands
     assert 'test "$AUDIT_RESULT" = success' in aggregate_commands
+    assert 'test "$REFERENCE_RESULT" = success' in aggregate_commands
+    assert (
+        "--reference artifacts/formal-results/reference/plan.json" in aggregate_commands
+    )
     assert 'test "$CONSUMER_RESULT" = success' in aggregate_commands
     assert "bijux_pollenomics_dev.ci.formal.consumer_aggregation" in aggregate_commands
     proof_action = yaml.load(
@@ -472,25 +483,61 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd"
         in proof_commands
     )
-    for name in ("proof-build", "audited-proof", "consumer-shards"):
+    for name in ("proof-build", "audited-proof"):
         assert any(
             step.get("uses") == "./.github/actions/formal-proof-build"
             for step in jobs[name]["steps"]
         )
-    worker_prepare = next(
+    for name in ("reference-collection", "consumer-shards"):
+        assert any(
+            step.get("uses") == "./.github/actions/formal-consumer-environment"
+            for step in jobs[name]["steps"]
+        )
+    reference_steps = jobs["reference-collection"]["steps"]
+    reference_checkout = next(
+        step
+        for step in reference_steps
+        if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert "sparse-checkout" not in reference_checkout.get("with", {})
+    reference_commands = "\n".join(step.get("run", "") for step in reference_steps)
+    assert "gate consumer-reference --build-root" in reference_commands
+    assert "--shard-count 6" in reference_commands
+    worker_checkout = next(
         step
         for step in jobs["consumer-shards"]["steps"]
+        if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert "sparse-checkout" not in worker_checkout.get("with", {})
+    consumer_action = yaml.load(
+        (ROOT / ".github/actions/formal-consumer-environment/action.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    prepare = next(
+        step
+        for step in consumer_action["runs"]["steps"]
         if step.get("uses") == "./.github/actions/formal-proof-build"
     )
-    assert worker_prepare["with"]["rebuild"] == "false"
-    assert "zstd -d --long=31 --stdout" in worker_commands
+    assert prepare["with"]["rebuild"] == "false"
+    consumer_commands = "\n".join(
+        step.get("run", "") for step in consumer_action["runs"]["steps"]
+    )
+    assert "zstd -d --long=31 --stdout" in consumer_commands
     assert "zstd -3 --long=31" in build_commands
     assert "formal-proof-export/proof.tar.zst" in build_commands
-    assert 'gh run download "$GITHUB_RUN_ID"' in worker_commands
-    assert "cmp artifacts/formal-audit-download/build.json" in worker_commands
+    assert 'gh run download "$GITHUB_RUN_ID"' in consumer_commands
+    assert "cmp artifacts/formal-audit-download/build.json" in consumer_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
     assert inputs["failure_control"]["default"] == "false"
+    assert inputs["reference_failure_control"]["default"] == "false"
     assert inputs["serial_reference"]["default"] == "false"
+    reference_control = next(
+        step
+        for step in reference_steps
+        if step.get("name") == "Exercise reference failure handling"
+    )
+    assert "inputs.reference_failure_control" in reference_control["if"]
+    assert reference_control["run"] == "exit 1"
     control = next(
         step
         for step in jobs["consumer-shards"]["steps"]
@@ -518,13 +565,13 @@ def _workflow_paths() -> list[str]:
 def test_distributed_worker_requires_matching_audit_artifact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
 ) -> None:
-    workflow = yaml.load(
-        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+    action = yaml.load(
+        (ROOT / ".github/actions/formal-consumer-environment/action.yml").read_text(),
         Loader=yaml.BaseLoader,
     )
     step = next(
         item
-        for item in workflow["jobs"]["consumer-shards"]["steps"]
+        for item in action["runs"]["steps"]
         if item.get("name") == "Wait for the independently completed audit"
     )
     script = step["run"]

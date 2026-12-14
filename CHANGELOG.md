@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1653](https://github.com/bijux/bijux-pollenomics/pull/1653) — formal consumer coverage
+
+- Compare every formal consumer shard against an independently collected full-checkout plan and reject undeclared skips.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); workers retain full checkouts after a slower sparse-checkout trial, and the performance target remains open.
+
 ### [#1652](https://github.com/bijux/bijux-pollenomics/pull/1652) — closed moment uncertainty
 
 - Prove asymmetric and closed-mass error bounds for the synthetic five-taxon moment example, with an exact finite witness attaining the uniform threshold.

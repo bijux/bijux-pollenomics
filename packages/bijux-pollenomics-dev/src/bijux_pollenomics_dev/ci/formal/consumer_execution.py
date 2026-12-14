@@ -320,13 +320,44 @@ def _start_worker(
     return process, log, junit, observation
 
 
+def _require_full_checkout() -> None:
+    """Reject sparse or hidden tracked files in the reference collection."""
+    result = subprocess.run(
+        ["git", "ls-files", "-v", "-z"],
+        cwd=gate.ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout
+    entries = result.split(b"\0")
+    if (
+        len(entries) < 2
+        or entries[-1] != b""
+        or any(len(entry) < 3 or entry[:2] != b"H " for entry in entries[:-1])
+    ):
+        raise ValueError("Reference collection requires a full visible checkout")
+
+
+def run_reference_plan(build: Path, *, count: int) -> Path:
+    """Collect the complete population in an independently full checkout."""
+    if type(count) is not int or not 1 <= count <= MAX_CONSUMER_SHARDS:
+        raise ValueError("Invalid distributed consumer count")
+    return _run_distributed(build, shard=None, count=count)
+
+
 def run_distributed_consumer(build: Path, *, shard: int, count: int) -> Path:
     """Run one shard against an audited build; aggregate validation is required."""
     if type(count) is not int or not 1 <= count <= MAX_CONSUMER_SHARDS:
         raise ValueError("Invalid distributed consumer count")
     if type(shard) is not int or not 0 <= shard < count:
         raise ValueError("Invalid distributed consumer shard")
+    return _run_distributed(build, shard=shard, count=count)
+
+
+def _run_distributed(build: Path, *, shard: int | None, count: int) -> Path:
+    """Bind both reference collection and workers to the same audited build."""
     _require_nonreaping_wait()
+    if shard is None:
+        _require_full_checkout()
     head = _checkout_head()
     gate.validate_audit_receipt(gate.ROOT / "formal", build)
     receipt = gate._receipt_path(build, ".formal-gate-build.json")
@@ -336,29 +367,32 @@ def run_distributed_consumer(build: Path, *, shard: int, count: int) -> Path:
     env = gate.prepare_consumer_environment(
         build, environment_root=build / "distributed-environment"
     )
-    run_root = build / "distributed-consumer"
+    run_root = build / (
+        "reference-consumer" if shard is None else "distributed-consumer"
+    )
     run_root.mkdir()
     try:
         plan, plan_file = _collect_plan(run_root, env, head, receipt_sha256, count)
-        _, options = _arguments()
-        process, log, junit, observation = _start_worker(
-            run_root, env, options, plan_file, shard, plan.assignments[shard]
-        )
-        try:
-            _wait([process])
-        except BaseException:
-            log.flush()
-            _report_logs((run_root / f"worker-{shard}" / "pytest.log",))
-            raise
-        finally:
-            log.close()
-        result_from_observation(
-            plan=plan,
-            shard=shard,
-            exit_code=process.returncode,
-            junit=junit.read_bytes(),
-            raw=observation.read_bytes(),
-        )
+        if shard is not None:
+            _, options = _arguments()
+            process, log, junit, observation = _start_worker(
+                run_root, env, options, plan_file, shard, plan.assignments[shard]
+            )
+            try:
+                _wait([process])
+            except BaseException:
+                log.flush()
+                _report_logs((run_root / f"worker-{shard}" / "pytest.log",))
+                raise
+            finally:
+                log.close()
+            result_from_observation(
+                plan=plan,
+                shard=shard,
+                exit_code=process.returncode,
+                junit=junit.read_bytes(),
+                raw=observation.read_bytes(),
+            )
     finally:
         gate.validate_audit_receipt(gate.ROOT / "formal", build)
         if hashlib.sha256(receipt.read_bytes()).hexdigest() != receipt_sha256:
@@ -367,6 +401,8 @@ def run_distributed_consumer(build: Path, *, shard: int, count: int) -> Path:
             raise ValueError("Formal audit receipt changed during execution")
         if _checkout_head() != head:
             raise ValueError("Formal consumer checkout changed during execution")
+        if shard is None:
+            _require_full_checkout()
     return run_root
 
 
