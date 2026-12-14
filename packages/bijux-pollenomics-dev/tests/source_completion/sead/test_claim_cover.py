@@ -87,7 +87,7 @@ def test_checked_retained_claim_covers() -> None:
     account = site_support(root, "3840", cover_checker=checker)
     assert account["minimum_claim_cover"]["witnesses_bp"] == [82, 83, 105, 106, 107]
     assert len(account["minimum_claim_cover"]["claim_ids"]) == 5
-    assert "uses the supplied Lean checker" in account["limitations"]
+    assert "use the supplied Lean checker" in account["limitations"]
     claims = (Claim("a", 1, 3), Claim("b", 2, 5), Claim("c", 5, 7))
     check_claim_covers(
         [(claims, minimum_cover(claims)), ((), minimum_cover(()))], checker

@@ -301,6 +301,8 @@ def retained(
     interval_checker: Path | None = None,
     gap_checker: Path | None = None,
     cover_checker: Path | None = None,
+    withdrawal_checker: Path | None = None,
+    withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Bind retained inventories and optionally check them with trusted checkers."""
     import io
@@ -430,6 +432,22 @@ def retained(
                 sorted(sites_by_uuid), cover_inputs, strict=True
             )
         }
+    withdrawals = {}
+    if withdrawal_checker is not None:
+        from bijux_pollenomics_dev.source_completion.sead.claim_withdrawal import (
+            check_withdrawals,
+        )
+
+        ordered_sites = sorted(sites_by_uuid)
+        checked = check_withdrawals(
+            [
+                (tuple(grouped[site]), computed[site]["support"])
+                for site in ordered_sites
+            ],
+            withdrawal_budgets,
+            withdrawal_checker,
+        )
+        withdrawals = dict(zip(ordered_sites, checked, strict=True))
     one_sided = []
     from_inputs = []
     from_claim_ids = []
@@ -458,6 +476,7 @@ def retained(
     return {
         "sites": computed,
         "claim_covers": claim_covers,
+        "pointwise_withdrawals": withdrawals,
         "from": one_sided,
         "from_inputs": from_inputs,
         "from_claim_ids": from_claim_ids,

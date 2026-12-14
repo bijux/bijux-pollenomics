@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1629](https://github.com/bijux/bijux-pollenomics/pull/1629) — SEAD claim withdrawal support
+
+- Check which supported integer BP years survive a bounded number of source-claim withdrawals, with a separate source-ID witness for each vulnerable year.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); pointwise witnesses do not establish a single joint withdrawal or source admission.
+
 ### [#1628](https://github.com/bijux/bijux-pollenomics/pull/1628) — SEAD minimum claim covers
 
 - Check minimum source-claim covers and their witness years against the retained discrete support, preserving selected source identities in the site reader.

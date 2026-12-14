@@ -210,6 +210,16 @@ AUDITS = (
         "sead-intervals-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadClaimWithdrawalAudit.lean",
+        "Pollenomics.SeadClaimWithdrawal.resilienceCheck_sound",
+        "sead-claim-withdrawal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadClaimWithdrawalWitnessAudit.lean",
+        "Pollenomics.SeadClaimWithdrawal.resilienceCheck_vulnerable_witness",
+        "sead-claim-withdrawal-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadClaimCoverAudit.lean",
         "Pollenomics.SeadClaimCover.coverCheck_sound",
         "sead-claim-cover-axioms.txt",
@@ -748,6 +758,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_interval_coalescence",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_gap_cardinality",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -992,6 +1003,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-claim-withdrawal-checker",
+        "Pollenomics.Commands.Time.SeadClaimWithdrawal",
+        "BIJUX_LRA_SEAD_CLAIM_WITHDRAWAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_claim_withdrawal",
+                "test_checked_retained_withdrawal_support",
             ),
         ),
     ),

@@ -925,6 +925,17 @@ trusted checker is supplied. This is a minimum count for the represented
 integer support, not a unique cover, independent evidence, occupation, or
 proof that the underlying dates are scientifically admissible.
 
+`sead-claim-withdrawal-checker` verifies whether each supplied integer BP year
+survives every withdrawal of at most the stated number of distinct supporting
+claims. Its audited equivalence compares that budget with the number of
+supporter IDs; for a vulnerable year a second theorem supplies the supporter
+set itself as a bounded removal witness. The host binds those IDs and interval
+bounds to the complete retained source roster. The site reader can show robust
+and vulnerable phases and a separate claim-ID witness for each vulnerable year.
+These are pointwise results: separate witnesses need not form one withdrawal
+that removes every vulnerable year. They do not establish source authenticity,
+continuous occupation, a hiatus or scientific admission.
+
 ## Conditional SEAD one-sided support
 
 The SEAD From support lemmas establish the order-reversing AD-to-BP conversion
