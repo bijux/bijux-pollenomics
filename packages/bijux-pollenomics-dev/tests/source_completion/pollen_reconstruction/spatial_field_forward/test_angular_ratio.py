@@ -16,15 +16,15 @@ def test_numerator_maximum_need_not_maximize_ratio() -> None:
     capacity = (F(1),) * 3
     a, b = (F(9), F(4), F(1)), (F(9), F(1), F(9))
     numerator = mask_extremes(capacity, a, F(1))
-    assert numerator.maximum_allocation == (1, 0, 0)
+    assert numerator.maximum_allocation == (F(1), F(0), F(0))
     assert a[0] / (a[0] + b[0]) == F(1, 2)
     upper_residual = tuple(5 * x - 4 * (x + y) for x, y in zip(a, b, strict=True))
     upper = mask_extremes(capacity, upper_residual, F(1))
-    assert upper.maximum == 0 and upper.maximum_allocation == (0, 1, 0)
+    assert upper.maximum == 0 and upper.maximum_allocation == (F(0), F(1), F(0))
     assert a[1] / (a[1] + b[1]) == F(4, 5)
     lower_residual = tuple(10 * x - (x + y) for x, y in zip(a, b, strict=True))
     lower = mask_extremes(capacity, lower_residual, F(1))
-    assert lower.minimum == 0 and lower.minimum_allocation == (0, 0, 1)
+    assert lower.minimum == 0 and lower.minimum_allocation == (F(0), F(0), F(1))
     assert a[2] / (a[2] + b[2]) == F(1, 10)
 
 
