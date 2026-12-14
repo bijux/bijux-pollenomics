@@ -296,7 +296,11 @@ def _source(root: Path, path: str) -> bytes:
 
 
 def retained(
-    root: Path, *, interval_checker: Path | None = None, gap_checker: Path | None = None
+    root: Path,
+    *,
+    interval_checker: Path | None = None,
+    gap_checker: Path | None = None,
+    cover_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Bind retained inventories and optionally check them with trusted checkers."""
     import io
@@ -401,6 +405,31 @@ def retained(
                 (phases, site_result["gaps"], len(site_result["support"]), gaps, hull)
             )
         check_gap_cardinalities(checks, gap_checker)
+    claim_covers = {}
+    if cover_checker is not None:
+        from bijux_pollenomics_dev.source_completion.sead.claim_cover import (
+            check_claim_covers,
+            minimum_cover,
+        )
+
+        cover_inputs = [
+            (tuple(grouped[site]), minimum_cover(tuple(grouped[site])))
+            for site in sorted(sites_by_uuid)
+        ]
+        if any(
+            list(cover.phases) != computed[site]["phases"]
+            for site, (_, cover) in zip(
+                sorted(sites_by_uuid), cover_inputs, strict=True
+            )
+        ):
+            raise ValueError("Claim cover phases differ from retained support")
+        check_claim_covers(cover_inputs, cover_checker)
+        claim_covers = {
+            site: cover
+            for site, (_, cover) in zip(
+                sorted(sites_by_uuid), cover_inputs, strict=True
+            )
+        }
     one_sided = []
     from_inputs = []
     from_claim_ids = []
@@ -428,6 +457,7 @@ def retained(
         from_claim_ids.append(row["chronology_claim_id"])
     return {
         "sites": computed,
+        "claim_covers": claim_covers,
         "from": one_sided,
         "from_inputs": from_inputs,
         "from_claim_ids": from_claim_ids,
