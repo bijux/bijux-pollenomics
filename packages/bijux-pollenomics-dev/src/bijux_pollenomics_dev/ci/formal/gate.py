@@ -2710,6 +2710,13 @@ def prepare_consumer_environment(
     """Validate the audited build and prepare the owned frozen consumer environment."""
     validate_checker_ownership(ROOT, CHECKERS, CONSUMER_ARGS)
     validate_audit_receipt(ROOT / "formal", build)
+    return _consumer_environment(build, environment_root=environment_root)
+
+
+def _consumer_environment(
+    build: Path, *, environment_root: Path | None = None
+) -> dict[str, str]:
+    """Prepare an environment after the caller validates its proof build."""
     env = {
         key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")
     }
@@ -2825,6 +2832,7 @@ def main() -> None:
             "audits",
             "consumers",
             "consumers-sharded",
+            "consumer-provisional",
             "check",
         ),
     )
@@ -2832,9 +2840,16 @@ def main() -> None:
     parser.add_argument(
         "--workers", type=int, choices=range(2, MAX_EXPERIMENTAL_WORKERS + 1)
     )
+    parser.add_argument("--shard", type=int)
+    parser.add_argument("--shard-count", type=int)
     args = parser.parse_args()
     if args.workers is not None and args.stage != "consumers-sharded":
         parser.error("--workers applies only to experimental sharded consumers")
+    if args.stage == "consumer-provisional":
+        if args.shard is None or args.shard_count is None:
+            parser.error("consumer-provisional requires --shard and --shard-count")
+    elif args.shard is not None or args.shard_count is not None:
+        parser.error("shard arguments apply only to consumer-provisional")
     if args.stage == "prepare":
         if args.build_root is None:
             raise ValueError("Prepare requires an explicit new build root")
@@ -2876,6 +2891,16 @@ def main() -> None:
                 run_sharded_consumers(build)
             else:
                 run_sharded_consumers(build, worker_count=args.workers)
+        if args.stage == "consumer-provisional":
+            from .consumer_execution import run_provisional_consumer
+
+            if args.shard is None or args.shard_count is None:
+                raise ValueError("Provisional shard identity is missing")
+            print(
+                "Running a provisional consumer; aggregate audit is required.",
+                flush=True,
+            )
+            run_provisional_consumer(build, shard=args.shard, count=args.shard_count)
 
 
 if __name__ == "__main__":

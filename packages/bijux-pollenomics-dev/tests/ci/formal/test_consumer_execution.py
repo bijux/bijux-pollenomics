@@ -201,6 +201,8 @@ def _exercise_real_worker_execution(
     launch_checker: bool,
     capsys: pytest.CaptureFixture[str],
     worker_count: int,
+    *,
+    provisional: bool = False,
 ) -> None:
     test_root = tmp_path / "tests"
     test_root.mkdir()
@@ -262,6 +264,22 @@ def _exercise_real_worker_execution(
     env = dict(os.environ, BIJUX_FIXTURE_CHECKER=binary)
     build = tmp_path / "build"
     build.mkdir()
+    if provisional:
+        (build / ".formal-gate-build.json").write_bytes(b"rechecked build")
+        monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
+        monkeypatch.setattr(gate, "validate_checker_ownership", lambda *_args: None)
+        monkeypatch.setattr(gate, "validate_build_receipt", lambda *_args: None)
+        monkeypatch.setattr(
+            gate, "_consumer_environment", lambda *_args, **_kwargs: env
+        )
+        if launch_checker:
+            result = subject.run_provisional_consumer(build, shard=0, count=2)
+            assert (result / "worker-0/observation.json").is_file()
+            assert (result / "worker-0/junit.xml").is_file()
+        else:
+            with pytest.raises(ValueError, match="worker failed"):
+                subject.run_provisional_consumer(build, shard=0, count=2)
+        return
     if not launch_checker:
         stopped: list[int] = []
         original_stop = subject._stop
@@ -307,6 +325,22 @@ def test_real_two_worker_execution_with_primary_checker(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     _exercise_real_worker_execution(tmp_path, monkeypatch, launch_checker, capsys, 2)
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
+@pytest.mark.parametrize("launch_checker", [True, False])
+def test_real_provisional_consumer_requires_checker_launch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    launch_checker: bool,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _exercise_real_worker_execution(
+        tmp_path, monkeypatch, launch_checker, capsys, 2, provisional=True
+    )
 
 
 @pytest.mark.skipif(

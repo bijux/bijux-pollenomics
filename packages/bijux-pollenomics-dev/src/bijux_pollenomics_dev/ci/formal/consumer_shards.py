@@ -150,7 +150,7 @@ def build_plan(
 ) -> ConsumerPlan:
     """Partition a trusted, complete ordered collection without losing nodes."""
     if not _identity(head, 40) or not _identity(receipt_sha256, 64):
-        raise ValueError("Invalid checkout or audit receipt identity")
+        raise ValueError("Invalid checkout or proof receipt identity")
     if (
         type(nodes) is not tuple
         or not nodes
@@ -352,7 +352,7 @@ def validate_results(
         shard_count=len(plan.assignments),
     )
     if plan != rebuilt or head != plan.head or receipt_sha256 != plan.receipt_sha256:
-        raise ValueError("Plan, checkout or audit receipt identity differs")
+        raise ValueError("Plan, checkout or proof receipt identity differs")
     if type(results) is not tuple or len(results) != len(plan.assignments):
         raise ValueError("Every shard requires exactly one result")
     seen: set[int] = set()
