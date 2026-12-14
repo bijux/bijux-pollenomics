@@ -210,6 +210,11 @@ AUDITS = (
         "sead-coverage-bounds-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadCoverageCoextensiveAudit.lean",
+        "Pollenomics.SeadCoverageCredit.sourceCreditCheck_coextensive",
+        "sead-coverage-coextensive-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadCoverageCreditAudit.lean",
         "Pollenomics.SeadCoverageCredit.sourceCreditCheck_sound",
         "sead-coverage-credit-axioms.txt",
