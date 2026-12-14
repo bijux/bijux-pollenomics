@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialRootSeparationBracketOrderAudit.lean",
+        "Pollenomics.RadialRootEnclosure.checkComparisonCandidate_bracket_order",
+        "radial-root-separation-bracket-order-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialRootSeparationOutputsAudit.lean",
         "Pollenomics.RadialRootEnclosure.checkComparisonCandidate_outputs",
         "radial-root-separation-outputs-axioms.txt",

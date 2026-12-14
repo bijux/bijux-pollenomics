@@ -8,6 +8,9 @@ import subprocess
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.radial_root_enclosure import (
+    checked_radial_root_enclosure,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.radial_root_separation import (
     checked_separated_ratio_bounds,
 )
@@ -31,6 +34,21 @@ def test_checked_separated_radial_bounds() -> None:
             )
             == expected
         )
+    # These rational values lie inside the brackets; they are not claimed as exact roots.
+    for u1, u2, first_root, second_root in (
+        (1, 2, F(283, 200), F(447, 200)),
+        (-2, -1, F(447, 200), F(283, 200)),
+        (-4, 4, F(1001, 200), F(1001, 200)),
+    ):
+        k = 9 if u1 == -4 else 1
+        first = checked_radial_root_enclosure(u1, k, 100, root_checker)
+        second = checked_radial_root_enclosure(u2, k, 100, root_checker)
+        assert first.lower_fraction <= first_root < first.upper_fraction
+        assert second.lower_fraction <= second_root < second.upper_fraction
+        upper, lower = checked_separated_ratio_bounds(
+            u1, u2, k, 100, root_checker, order_checker
+        )
+        assert F(u1, 1) / first_root <= upper < lower <= F(u2, 1) / second_root
     with pytest.raises(ValueError, match="do not certify"):
         checked_separated_ratio_bounds(1, 2, 1, 1, root_checker, order_checker)
     valid = {

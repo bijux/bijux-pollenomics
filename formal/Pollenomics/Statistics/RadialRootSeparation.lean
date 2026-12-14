@@ -24,12 +24,10 @@ theorem lower_positive (u k scale lower upper : Int)
 def upperDenominator (u lower upper : Int) : Int := if 0 ≤ u then lower else upper
 def lowerDenominator (u lower upper : Int) : Int := if 0 ≤ u then upper else lower
 
-/-- Every represented rational root respects the signed upper ratio bound. -/
-theorem upper_ratio_bound (u k scale lower upper num den : Int)
-    (accepted : check u k scale lower upper = true) (num0 : 0 ≤ num) (den0 : 0 < den)
-    (root_square : num*num = (u*u+k)*(den*den)) :
+/-- Every positive rational inside a bracket respects the signed upper ratio bound. -/
+theorem bracket_upper_bound (u scale lower upper num den : Int)
+    (bounds : lower*den ≤ num*scale ∧ num*scale < upper*den) :
     (u*den)*upperDenominator u lower upper ≤ (u*scale)*num := by
-  have bounds := rational_root_in_bracket u k scale lower upper num den accepted num0 den0 root_square
   by_cases sign : 0 ≤ u
   · simp only [upperDenominator, if_pos sign]
     calc
@@ -43,12 +41,10 @@ theorem upper_ratio_bound (u k scale lower upper num den : Int)
       _ ≤ u*(num*scale) := factor
       _ = (u*scale)*num := by ac_rfl
 
-/-- Every represented rational root respects the signed lower ratio bound. -/
-theorem lower_ratio_bound (u k scale lower upper num den : Int)
-    (accepted : check u k scale lower upper = true) (num0 : 0 ≤ num) (den0 : 0 < den)
-    (root_square : num*num = (u*u+k)*(den*den)) :
+/-- Every positive rational inside a bracket respects the signed lower ratio bound. -/
+theorem bracket_lower_bound (u scale lower upper num den : Int)
+    (bounds : lower*den ≤ num*scale ∧ num*scale < upper*den) :
     (u*scale)*num ≤ (u*den)*lowerDenominator u lower upper := by
-  have bounds := rational_root_in_bracket u k scale lower upper num den accepted num0 den0 root_square
   by_cases sign : 0 ≤ u
   · simp only [lowerDenominator, if_pos sign]
     have factor := Int.mul_le_mul_of_nonneg_left (show num*scale ≤ upper*den by omega) sign
@@ -62,6 +58,22 @@ theorem lower_ratio_bound (u k scale lower upper num den : Int)
       (u*scale)*num = u*(num*scale) := by ac_rfl
       _ ≤ u*(lower*den) := factor
       _ = (u*den)*lower := by ac_rfl
+
+/-- Every represented rational root respects the signed upper ratio bound. -/
+theorem upper_ratio_bound (u k scale lower upper num den : Int)
+    (accepted : check u k scale lower upper = true) (num0 : 0 ≤ num) (den0 : 0 < den)
+    (root_square : num*num = (u*u+k)*(den*den)) :
+    (u*den)*upperDenominator u lower upper ≤ (u*scale)*num := by
+  exact bracket_upper_bound u scale lower upper num den
+    (rational_root_in_bracket u k scale lower upper num den accepted num0 den0 root_square)
+
+/-- Every represented rational root respects the signed lower ratio bound. -/
+theorem lower_ratio_bound (u k scale lower upper num den : Int)
+    (accepted : check u k scale lower upper = true) (num0 : 0 ≤ num) (den0 : 0 < den)
+    (root_square : num*num = (u*u+k)*(den*den)) :
+    (u*scale)*num ≤ (u*den)*lowerDenominator u lower upper := by
+  exact bracket_lower_bound u scale lower upper num den
+    (rational_root_in_bracket u k scale lower upper num den accepted num0 den0 root_square)
 
 /-- Cross-product comparison is transitive across positive denominators. -/
 theorem ratio_le_lt_trans (a b c d e f : Int) (b0 : 0 < b) (d0 : 0 < d) (f0 : 0 < f)
@@ -91,12 +103,12 @@ theorem ratio_lt_le_trans (a b c d e f : Int) (b0 : 0 < b) (d0 : 0 < d) (f0 : 0 
   have compared : (a*f)*d < (e*b)*d := by omega
   exact Int.lt_of_mul_lt_mul_right compared (by omega)
 
-/-- Separated interval bounds order every pair of represented positive rational roots. -/
-theorem separated_ratio_order (u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2 : Int)
+/-- Separated checked intervals order bracketed integer representations with positive numerators. -/
+theorem separated_bracket_order (u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2 : Int)
     (first : check u1 k scale lo1 hi1 = true) (second : check u2 k scale lo2 hi2 = true)
-    (n10 : 0 < n1) (d10 : 0 < d1) (n20 : 0 < n2) (d20 : 0 < d2)
-    (root1 : n1*n1 = (u1*u1+k)*(d1*d1))
-    (root2 : n2*n2 = (u2*u2+k)*(d2*d2))
+    (n10 : 0 < n1) (n20 : 0 < n2)
+    (bounds1 : lo1*d1 ≤ n1*scale ∧ n1*scale < hi1*d1)
+    (bounds2 : lo2*d2 ≤ n2*scale ∧ n2*scale < hi2*d2)
     (separated : u1*lowerDenominator u2 lo2 hi2 < u2*upperDenominator u1 lo1 hi1) :
     (u1*d1)*n2 < (u2*d2)*n1 := by
   have scale0 := (check_sound u1 k scale lo1 hi1 first).2.1
@@ -108,8 +120,8 @@ theorem separated_ratio_order (u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2 : Int)
     by_cases sign : 0 ≤ u1 <;> simp only [upperDenominator, sign, if_true, if_false] <;> omega
   have lower0 : 0 < lowerDenominator u2 lo2 hi2 := by
     by_cases sign : 0 ≤ u2 <;> simp only [lowerDenominator, sign, if_true, if_false] <;> omega
-  have upper := upper_ratio_bound u1 k scale lo1 hi1 n1 d1 first (by omega) d10 root1
-  have lower := lower_ratio_bound u2 k scale lo2 hi2 n2 d2 second (by omega) d20 root2
+  have upper := bracket_upper_bound u1 scale lo1 hi1 n1 d1 bounds1
+  have lower := bracket_lower_bound u2 scale lo2 hi2 n2 d2 bounds2
   have separated_scaled := Int.mul_lt_mul_of_pos_left separated scale0
   have sep : (u1*scale)*lowerDenominator u2 lo2 hi2 <
       (u2*scale)*upperDenominator u1 lo1 hi1 := by
@@ -121,6 +133,18 @@ theorem separated_ratio_order (u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2 : Int)
     (u2*scale) (lowerDenominator u2 lo2 hi2) n10 upper0 lower0 upper sep
   exact ratio_lt_le_trans (u1*d1) n1 (u2*scale) (lowerDenominator u2 lo2 hi2)
     (u2*d2) n2 n10 lower0 n20 middle lower
+
+/-- Separated interval bounds order every pair of represented positive rational roots. -/
+theorem separated_ratio_order (u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2 : Int)
+    (first : check u1 k scale lo1 hi1 = true) (second : check u2 k scale lo2 hi2 = true)
+    (n10 : 0 < n1) (d10 : 0 < d1) (n20 : 0 < n2) (d20 : 0 < d2)
+    (root1 : n1*n1 = (u1*u1+k)*(d1*d1))
+    (root2 : n2*n2 = (u2*u2+k)*(d2*d2))
+    (separated : u1*lowerDenominator u2 lo2 hi2 < u2*upperDenominator u1 lo1 hi1) :
+    (u1*d1)*n2 < (u2*d2)*n1 := by
+  exact separated_bracket_order u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2 first second n10 n20
+    (rational_root_in_bracket u1 k scale lo1 hi1 n1 d1 first (by omega) d10 root1)
+    (rational_root_in_bracket u2 k scale lo2 hi2 n2 d2 second (by omega) d20 root2) separated
 
 /-- Verify two same-scale brackets and strict separation of their ratio bounds. -/
 def checkComparison (u1 u2 k scale lo1 hi1 lo2 hi2 : Int) : Bool :=
@@ -167,5 +191,35 @@ theorem checkComparisonCandidate_outputs (u1 u2 k scale lo1 hi1 lo2 hi2 un ud ln
     ln*lowerDenominator u2 lo2 hi2 = ld*(u2*scale) ∧ un*ld < ln*ud := by
   simp only [checkComparisonCandidate, Bool.and_eq_true, decide_eq_true_eq] at accepted
   exact accepted.2
+
+/-- Accepted separated bounds order every positive rational pair inside the brackets. -/
+theorem checkComparisonCandidate_bracket_order
+    (u1 u2 k scale lo1 hi1 lo2 hi2 un ud ln ld n1 d1 n2 d2 : Int)
+    (accepted : checkComparisonCandidate u1 u2 k scale lo1 hi1 lo2 hi2 un ud ln ld = true)
+    (n10 : 0 < n1) (n20 : 0 < n2)
+    (bounds1 : lo1*d1 ≤ n1*scale ∧ n1*scale < hi1*d1)
+    (bounds2 : lo2*d2 ≤ n2*scale ∧ n2*scale < hi2*d2) :
+    0 < d1 ∧ 0 < d2 ∧ (u1*d1)*n2 < (u2*d2)*n1 := by
+  simp only [checkComparisonCandidate, checkComparison, Bool.and_eq_true, decide_eq_true_eq] at accepted
+  rcases accepted with ⟨⟨⟨first, second⟩, separated⟩, _, _, _, _, _⟩
+  have scale0 := (check_sound u1 k scale lo1 hi1 first).2.1
+  have hi1def := (check_sound u1 k scale lo1 hi1 first).2.2.2.1
+  have hi2def := (check_sound u2 k scale lo2 hi2 second).2.2.2.1
+  have hi10 : 0 < hi1 := by have h := lower_positive u1 k scale lo1 hi1 first; omega
+  have hi20 : 0 < hi2 := by have h := lower_positive u2 k scale lo2 hi2 second; omega
+  have d10 : 0 < d1 := by
+    by_cases positive : 0 < d1
+    · exact positive
+    · have product := Int.mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ hi1 by omega) (show d1 ≤ 0 by omega)
+      have left := Int.mul_pos n10 scale0
+      omega
+  have d20 : 0 < d2 := by
+    by_cases positive : 0 < d2
+    · exact positive
+    · have product := Int.mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ hi2 by omega) (show d2 ≤ 0 by omega)
+      have left := Int.mul_pos n20 scale0
+      omega
+  exact ⟨d10, d20, separated_bracket_order u1 u2 k scale lo1 hi1 lo2 hi2 n1 d1 n2 d2
+    first second n10 n20 bounds1 bounds2 separated⟩
 
 end Pollenomics.RadialRootEnclosure

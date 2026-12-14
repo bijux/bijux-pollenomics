@@ -1234,6 +1234,7 @@ enclosures to establish order for irrational roots.
 The radial-root separation checker compares signed ratio bounds derived from
 two checked same-scale square brackets and validates the returned rational
 bounds. When these bounds separate, its theorem orders all represented positive
-rational exact root pairs; overlapping bounds are inconclusive and refused.
-Arbitrary-real root interpretation and the connection to anchor geometry
-remain outside this finite certificate.
+rational values inside the brackets, including approximations that are not exact
+roots; overlapping bounds are inconclusive and refused. Arbitrary-real root
+interpretation and the connection to anchor geometry remain outside this finite
+certificate.
