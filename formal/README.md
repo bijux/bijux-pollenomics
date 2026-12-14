@@ -965,8 +965,12 @@ per-year shares are unique among nonnegative allocations encoded with that
 same denominator when off-support credit is zero, supporter shares are equal,
 and the per-year total is one. The host binds source IDs and exact fractions;
 this does not establish uniqueness for arbitrary real-valued allocations,
-source authenticity, event probability or dating precision. Exclusive-year
-bounds and grouped-source attribution require separate checks.
+source authenticity, event probability or dating precision. The tagged bounds
+mode checks each claim's exclusive-year lower bound and supported-year upper
+bound for arbitrary nonnegative per-year allocations in the same denominator.
+It constructs an attaining allocation for each bound and claim separately;
+those witnesses need not be simultaneous across claims. Grouped-source
+attribution remains a separate question.
 
 ## Conditional SEAD one-sided support
 

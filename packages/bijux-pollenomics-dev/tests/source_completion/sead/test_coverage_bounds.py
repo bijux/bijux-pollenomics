@@ -1,0 +1,92 @@
+"""Check sharp per-year source-support attribution bounds."""
+
+from fractions import Fraction
+from itertools import product
+import os
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
+    CoverageAccount,
+    check_coverage_bounds,
+    check_coverage_credits,
+)
+from bijux_pollenomics_dev.source_completion.sead.site_support import site_support
+from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
+    Claim,
+    _check_interval_batch,
+    diagnostics,
+    retained,
+)
+
+
+def test_small_allocation_extrema_are_attainable() -> None:
+    # A is the only supporter in year 2; both claims support year 1.
+    totals = [
+        a_year_one + 2
+        for a_year_one, b_year_one in product(range(3), repeat=2)
+        if a_year_one + b_year_one == 2
+    ]
+    assert (min(totals), max(totals)) == (2, 4)
+    claims = (Claim("a", 1, 2), Claim("b", 1, 1))
+    native = diagnostics(claims)
+    assert native["exclusive"] == {"a": 1, "b": 0}
+    assert native["credit"] == {"a": Fraction(3, 2), "b": Fraction(1, 2)}
+    with pytest.raises(ValueError, match="nonempty site roster"):
+        check_coverage_bounds([], Path("absent"))
+
+
+def test_checked_retained_coverage_bounds() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_COVERAGE_CREDIT_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD coverage checker was not selected")
+    checker = Path(selected)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    result = retained(root, bounds_checker=checker)
+    assert result["coverage_credit_checked"] is True
+    assert result["eligible_claim_count"] == 13170
+    assert len(result["coverage_bounds"]) == 2069
+    assert sum(len(site) for site in result["coverage_bounds"].values()) == 13170
+    account = site_support(root, "3946", bounds_checker=checker)
+    assert account["covered_integer_years"] == 32
+    claim = next(
+        row
+        for row in account["coverage_credit_bounds"]
+        if row["claim_id"].endswith(":dating_range:74")
+    )
+    assert (claim["minimum_exclusive_years"], claim["maximum_supported_years"]) == (
+        28,
+        30,
+    )
+    assert "not probability" in claim["scope"]
+    claims = (Claim("a", 1, 2), Claim("b", 1, 1))
+    native = diagnostics(claims)
+    sample = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    check_coverage_credits([sample], checker)
+    assert check_coverage_bounds([sample], checker) == [{"a": (1, 2), "b": (0, 1)}]
+    base = {
+        "roster": [(0, (1, 2)), (1, (1, 2))],
+        "phases": [(1, 2)],
+        "denom": 2,
+        "reported": [2, 2],
+        "lower": [0, 0],
+        "upper": [2, 2],
+    }
+    for payload in (
+        {"mode": "bounds", "requests": [{**base, "upper": [1, 2]}]},
+        {
+            "mode": "bounds",
+            "requests": [{key: value for key, value in base.items() if key != "upper"}],
+        },
+        {"mode": "unknown", "requests": [base]},
+    ):
+        with pytest.raises(ValueError, match="checker refused"):
+            _check_interval_batch(payload, checker, "checker refused")

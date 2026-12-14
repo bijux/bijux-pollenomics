@@ -205,6 +205,11 @@ AUDITS = (
         "sead-from-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadCoverageBoundsAudit.lean",
+        "Pollenomics.SeadCoverageBounds.sourceBoundsCheck_sound",
+        "sead-coverage-bounds-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadCoverageCreditAudit.lean",
         "Pollenomics.SeadCoverageCredit.sourceCreditCheck_sound",
         "sead-coverage-credit-axioms.txt",
@@ -797,6 +802,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py::test_checked_retained_coverage_credits",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_bounds.py::test_checked_retained_coverage_bounds",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -1052,6 +1058,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_credit",
                 "test_checked_retained_coverage_credits",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_bounds",
+                "test_checked_retained_coverage_bounds",
             ),
         ),
     ),
