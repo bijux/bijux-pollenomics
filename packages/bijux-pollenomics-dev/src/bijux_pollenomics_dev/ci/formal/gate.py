@@ -225,6 +225,31 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularIntervalOuterAudit.lean",
+        "Pollenomics.AngularInterval.coarse_outer_bound",
+        "angular-interval-outer-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularIntervalProportionalAudit.lean",
+        "Pollenomics.AngularInterval.proportional_coarsening",
+        "angular-interval-proportional-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularIntervalLowerEndpointAudit.lean",
+        "Pollenomics.AngularInterval.lower_endpoint_exact_iff",
+        "angular-interval-lower-endpoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularIntervalUpperEndpointAudit.lean",
+        "Pollenomics.AngularInterval.upper_endpoint_exact_iff",
+        "angular-interval-upper-endpoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularIntervalBridgeAudit.lean",
+        "Pollenomics.AngularInterval.angular_mass_and_score",
+        "angular-interval-bridge-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularPartitionExpansionAudit.lean",
         "Pollenomics.AngularPartition.expansion_witness",
         "angular-partition-expansion-axioms.txt",
@@ -948,6 +973,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_finite_panel_normalization.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_coarsening.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
