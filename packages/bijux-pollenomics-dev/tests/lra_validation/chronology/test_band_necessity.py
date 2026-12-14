@@ -107,6 +107,46 @@ def test_missing_comparable_age_metadata_is_refused(field: str) -> None:
         )
 
 
+def test_malformed_chronology_identity_is_refused() -> None:
+    report = json.loads((ROOT / SOURCE_PATH).read_bytes())
+    site = next(
+        item for item in report["sites"] if item["site_id"] == "neotoma:site:12"
+    )
+    entry = next(
+        item
+        for item in site["chronology_claim_ledger"]
+        if item.get("claim") and item["claim"].get("is_default_chronology") is False
+    )
+    entry["claim"]["chronology_id"] = []
+    raw = json.dumps(report).encode()
+    with pytest.raises(ValueError, match="chronology identity is missing or ambiguous"):
+        retained_alternative_evidence(
+            raw, hashlib.sha256(raw).hexdigest(), "neotoma:site:12"
+        )
+
+
+@pytest.mark.parametrize("owner", ["roster", "claim"])
+def test_malformed_sample_identity_is_refused(owner: str) -> None:
+    report = json.loads((ROOT / SOURCE_PATH).read_bytes())
+    site = next(
+        item for item in report["sites"] if item["site_id"] == "neotoma:site:12"
+    )
+    if owner == "roster":
+        site["sample_universe"][0]["sample_id"] = []
+    else:
+        entry = next(
+            item
+            for item in site["chronology_claim_ledger"]
+            if item.get("claim") and item["claim"].get("is_default_chronology") is False
+        )
+        entry["sample_id"] = []
+    raw = json.dumps(report).encode()
+    with pytest.raises(ValueError, match="sample identities are invalid"):
+        retained_alternative_evidence(
+            raw, hashlib.sha256(raw).hexdigest(), "neotoma:site:12"
+        )
+
+
 def test_compiled_necessity_checker_binds_retained_sites_and_refuses_mutations() -> (
     None
 ):

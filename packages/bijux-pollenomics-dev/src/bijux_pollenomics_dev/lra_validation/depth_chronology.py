@@ -66,14 +66,14 @@ class OrderCertificate:
     optimality_proved: bool
 
 
+def _source_identifier(value: object) -> bool:
+    return isinstance(value, str) and bool(value) and value.strip() == value
+
+
 def _ordered(bands: tuple[Band, ...]) -> tuple[Band, ...]:
     if any(
-        not isinstance(item.sample_id, str)
-        or not item.sample_id
-        or item.sample_id.strip() != item.sample_id
-        or not isinstance(item.claim_id, str)
-        or not item.claim_id
-        or item.claim_id.strip() != item.claim_id
+        not _source_identifier(item.sample_id)
+        or not _source_identifier(item.claim_id)
         or not isinstance(item.depth, Fraction)
         for item in bands
     ):
@@ -321,15 +321,12 @@ def retained_alternative_evidence(
     units = tuple(
         sample.get("collection_unit_id") for sample in site["sample_universe"]
     )
-    if (
-        any(
-            not isinstance(unit, str) or not unit or unit.strip() != unit
-            for unit in units
-        )
-        or len(set(units)) != 1
-    ):
+    if any(not _source_identifier(unit) for unit in units) or len(set(units)) != 1:
         raise ValueError("alternative chronology needs one identified collection unit")
     collection_unit_id = units[0]
+    sample_ids = tuple(sample.get("sample_id") for sample in site["sample_universe"])
+    if any(not _source_identifier(sample_id) for sample_id in sample_ids):
+        raise ValueError("source sample identities are invalid")
     depths = {
         sample["sample_id"]: sample["source_depth"]
         for sample in site["sample_universe"]
@@ -341,22 +338,20 @@ def retained_alternative_evidence(
         for entry in site["chronology_claim_ledger"]
         if entry.get("claim") and entry["claim"].get("is_default_chronology") is False
     ]
+    if any(not _source_identifier(entry.get("sample_id")) for entry in claims):
+        raise ValueError("alternative chronology sample identities are invalid")
     if len(claims) != len(depths) or {entry["sample_id"] for entry in claims} != set(
         depths
     ):
         raise ValueError("alternative chronology does not cover the source samples")
+    chronology_ids = tuple(entry["claim"].get("chronology_id") for entry in claims)
     if (
         len({entry["sample_id"] for entry in claims}) != len(claims)
-        or len({entry["claim"]["chronology_id"] for entry in claims}) != 1
+        or any(not _source_identifier(value) for value in chronology_ids)
+        or len(set(chronology_ids)) != 1
     ):
-        raise ValueError("alternative chronology identity is ambiguous")
-    chronology_id = claims[0]["claim"]["chronology_id"]
-    if (
-        not isinstance(chronology_id, str)
-        or not chronology_id
-        or chronology_id.strip() != chronology_id
-    ):
-        raise ValueError("alternative chronology identity is invalid")
+        raise ValueError("alternative chronology identity is missing or ambiguous")
+    chronology_id = chronology_ids[0]
     bands, refused = [], []
     age_types: set[str] = set()
     age_units: set[str] = set()
