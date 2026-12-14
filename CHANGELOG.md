@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1697](https://github.com/bijux/bijux-pollenomics/pull/1697) — angular cutoff coverage
+
+- Prove threshold-checked maximum and minimum allocations exist for every positive feasible mass on strictly ordered finite sectors.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); composing equal-coefficient grouping with sector identity, continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1696](https://github.com/bijux/bijux-pollenomics/pull/1696) — checked angular mass score curves
 
 - Expose exact finite minimum and maximum score curves, group tied breakpoints and check segment points with the governed angular mask checker.
