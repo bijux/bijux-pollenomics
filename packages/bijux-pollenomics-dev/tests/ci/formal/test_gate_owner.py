@@ -446,7 +446,9 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         step.get("run", "") for step in jobs["consumer-shards"]["steps"]
     )
     aggregate_commands = "\n".join(step.get("run", "") for step in aggregate["steps"])
-    assert "gate audits --build-root" in audit_commands
+    assert "formal.audit_bundle --build-root" in build_commands
+    assert "gate audits-transferred --build-root" in audit_commands
+    assert "--audit-manifest" in audit_commands
     assert "gate consumer-distributed --build-root" in worker_commands
     assert "--shard-count 6" in worker_commands
     assert (
