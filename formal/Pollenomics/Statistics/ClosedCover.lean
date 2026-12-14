@@ -137,4 +137,89 @@ theorem check_sound (d x y h g : Int) (accepted : check d x y h g = true) :
   · rename_i hg
     exact weight_bounds_reversed d x y h g x0 xd y0 yd (by omega) (by omega) (by omega)
 
+/-- The executable accepts the returned fractions only when their exact
+cross products agree with the responses and the denominators are positive. -/
+def check_candidate (d x y h g cn cd wn wd : Int) : Bool :=
+  check d x y h g && decide (0 < cd ∧ 0 < wd ∧
+    cn * (responseA d x y h + responseB d x y g) = cd * responseA d x y h ∧
+    wn * (responseA d x y h + responseB d x y g) = wd * numerator d y h g)
+
+theorem check_candidate_sound (d x y h g cn cd wn wd : Int)
+    (accepted : check_candidate d x y h g cn cd wn wd = true) :
+    check d x y h g = true ∧ 0 < cd ∧ 0 < wd ∧
+    cn * (responseA d x y h + responseB d x y g) = cd * responseA d x y h ∧
+    wn * (responseA d x y h + responseB d x y g) = wd * numerator d y h g := by
+  simpa only [check_candidate, Bool.and_eq_true, decide_eq_true_eq] using accepted
+
+/-- Accepted rational output fractions satisfy the geometric identity. -/
+theorem checked_candidate_identity (d x y h g cn cd wn wd : Int)
+    (accepted : check_candidate d x y h g cn cd wn wd = true) :
+    d*cn*wd = y*cd*wd + wn*cd*(x-y) := by
+  have candidate := check_candidate_sound d x y h g cn cd wn wd accepted
+  have positive := (check_sound d x y h g candidate.1).1
+  have ca := candidate.2.2.2.1
+  have wa := candidate.2.2.2.2
+  apply Int.eq_of_mul_eq_mul_right (show responseA d x y h + responseB d x y g ≠ 0 by omega)
+  calc
+    (d*cn*wd) * (responseA d x y h + responseB d x y g) =
+      (d*wd) * (cn * (responseA d x y h + responseB d x y g)) := by ac_rfl
+    _ = (d*wd) * (cd * responseA d x y h) := by rw [ca]
+    _ = (cd*wd) * (d * responseA d x y h) := by ac_rfl
+    _ = (cd*wd) * (y * (responseA d x y h + responseB d x y g) +
+        numerator d y h g * (x-y)) := by rw [cover_identity]
+    _ = (y*cd*wd) * (responseA d x y h + responseB d x y g) +
+        (cd*(x-y)) * (wd * numerator d y h g) := by
+          rw [Int.mul_add]
+          congr 1 <;> ac_rfl
+    _ = (y*cd*wd) * (responseA d x y h + responseB d x y g) +
+        (cd*(x-y)) * (wn * (responseA d x y h + responseB d x y g)) := by rw [wa]
+    _ = (y*cd*wd + wn*cd*(x-y)) * (responseA d x y h + responseB d x y g) := by
+          rw [Int.add_mul]
+          congr 1 <;> ac_rfl
+
+/-- An accepted rational weight lies between ordered anchor shares. -/
+theorem checked_candidate_weight_bounds (d x y h g cn cd wn wd : Int)
+    (accepted : check_candidate d x y h g cn cd wn wd = true) (ordered : h ≤ g) :
+    h*wd ≤ d*wn ∧ d*wn ≤ g*wd := by
+  have candidate := check_candidate_sound d x y h g cn cd wn wd accepted
+  have positive := (check_sound d x y h g candidate.1).1
+  have bounds := (check_sound d x y h g candidate.1).2.2
+  rw [if_pos ordered] at bounds
+  have wa := candidate.2.2.2.2
+  have wd0 : 0 ≤ wd := by omega
+  constructor
+  · apply Int.le_of_mul_le_mul_right (a := responseA d x y h + responseB d x y g) (h := positive)
+    calc
+      (h*wd) * (responseA d x y h + responseB d x y g) =
+          wd * (h * (responseA d x y h + responseB d x y g)) := by ac_rfl
+      _ ≤ wd * (d * numerator d y h g) := Int.mul_le_mul_of_nonneg_left bounds.1 wd0
+      _ = d * (wd * numerator d y h g) := by ac_rfl
+      _ = d * (wn * (responseA d x y h + responseB d x y g)) := by rw [wa]
+      _ = (d*wn) * (responseA d x y h + responseB d x y g) := by ac_rfl
+  · apply Int.le_of_mul_le_mul_right (a := responseA d x y h + responseB d x y g) (h := positive)
+    calc
+      (d*wn) * (responseA d x y h + responseB d x y g) =
+          d * (wn * (responseA d x y h + responseB d x y g)) := by ac_rfl
+      _ = d * (wd * numerator d y h g) := by rw [wa]
+      _ = wd * (d * numerator d y h g) := by ac_rfl
+      _ ≤ wd * (g * (responseA d x y h + responseB d x y g)) :=
+        Int.mul_le_mul_of_nonneg_left bounds.2 wd0
+      _ = (g*wd) * (responseA d x y h + responseB d x y g) := by ac_rfl
+
+/-- Every rational weight satisfying the cross-multiplied identity agrees with
+the selected weight. A nonzero denominator is a premise of its interpretation. -/
+theorem rational_weight_unique (d x y h g num den : Int) (distinct : x ≠ y)
+    (equivalent : d * responseA d x y h * den =
+      y * (responseA d x y h + responseB d x y g) * den +
+        num * (responseA d x y h + responseB d x y g) * (x-y)) :
+    num * (responseA d x y h + responseB d x y g) = numerator d y h g * den := by
+  have original := congrArg (fun value : Int => value * den) (cover_identity d x y h g)
+  simp only [Int.add_mul] at original
+  have equality := equivalent.symm.trans original
+  have cancel := Int.add_left_cancel equality
+  have reordered : (num * (responseA d x y h + responseB d x y g)) * (x-y) =
+      (numerator d y h g * den) * (x-y) := by
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using cancel
+  exact Int.eq_of_mul_eq_mul_right (by omega) reordered
+
 end Pollenomics.ClosedCover

@@ -40,6 +40,26 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ClosedCoverCandidateSoundAudit.lean",
+        "Pollenomics.ClosedCover.check_candidate_sound",
+        "closed-cover-check-candidate-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverCandidateIdentityAudit.lean",
+        "Pollenomics.ClosedCover.checked_candidate_identity",
+        "closed-cover-checked-candidate-identity-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverCandidateBoundsAudit.lean",
+        "Pollenomics.ClosedCover.checked_candidate_weight_bounds",
+        "closed-cover-checked-candidate-weight-bounds-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverRationalUniqueAudit.lean",
+        "Pollenomics.ClosedCover.rational_weight_unique",
+        "closed-cover-rational-weight-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ClosedCoverCheckedMidpointAudit.lean",
         "Pollenomics.ClosedCover.checked_midpoint_radius",
         "closed-cover-checked-midpoint-axioms.txt",
@@ -1370,6 +1390,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
                 "test_checked_distinct_cover_approaches",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
+                "test_checker_refuses_changed_output_fractions",
             ),
         ),
     ),

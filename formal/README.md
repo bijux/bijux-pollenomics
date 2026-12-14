@@ -1189,3 +1189,11 @@ ordered shares within `1/n`; the formulas retain exact positive denominators.
 The midpoint bound and endpoint radius comparison apply to weight error per
 unit anchor contrast. The limit argument is represented by its finite error
 bounds and integer arithmetic, rather than an analytic supremum theorem.
+
+The closed-cover executable checks the numerator and positive denominator of
+each returned fraction against the exact responses. Its soundness theorem
+connects those fractions to the geometric identity, and for ordered shares
+bounds the returned weight by cross multiplication. A separate theorem proves
+uniqueness for any candidate numerator and denominator satisfying that identity
+when the two covers differ. Interpretation of a rational candidate requires a
+nonzero denominator; source provenance and Python refinement remain premises.

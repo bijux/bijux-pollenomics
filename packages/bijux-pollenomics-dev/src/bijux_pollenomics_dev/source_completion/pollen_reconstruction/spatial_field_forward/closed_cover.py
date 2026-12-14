@@ -131,7 +131,19 @@ def checked_equivalent_cover(
         raise ValueError("Closed-cover output differs from its exact responses")
     process = subprocess.run(
         [str(checker)],
-        input=json.dumps({"d": scale, "x": sx, "y": sy, "h": sh, "g": sg}).encode(),
+        input=json.dumps(
+            {
+                "d": scale,
+                "x": sx,
+                "y": sy,
+                "h": sh,
+                "g": sg,
+                "cover_num": result[0].numerator,
+                "cover_den": result[0].denominator,
+                "weight_num": result[1].numerator,
+                "weight_den": result[1].denominator,
+            }
+        ).encode(),
         capture_output=True,
         check=False,
         timeout=60,

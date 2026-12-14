@@ -42,6 +42,12 @@ def test_checked_closed_cover(monkeypatch: pytest.MonkeyPatch) -> None:
             value, weight = checked_equivalent_cover(x, y, h0, g0, checker)
             assert value == y + weight * (x - y)
             assert min(h0, g0) <= weight <= max(h0, g0)
+    valid_fractions = {
+        "cover_num": 7,
+        "cover_den": 17,
+        "weight_num": 8,
+        "weight_den": 17,
+    }
     for invalid in (
         {"d": 1, "x": 0, "y": 0, "h": 0, "g": 1},
         {"d": 0, "x": 0, "y": 0, "h": 0, "g": 0},
@@ -49,7 +55,7 @@ def test_checked_closed_cover(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         result = subprocess.run(
             [str(checker)],
-            input=json.dumps(invalid).encode(),
+            input=json.dumps(valid_fractions | invalid).encode(),
             capture_output=True,
             check=False,
         )
@@ -95,3 +101,40 @@ def test_checked_distinct_cover_approaches() -> None:
             assert abs(high_weight - midpoint) <= (g - h) / 2
             if n == 10000:
                 assert max(abs(low_weight - h), abs(high_weight - h)) > (g - h) / 2
+
+
+def test_checker_refuses_changed_output_fractions() -> None:
+    executable = os.environ.get("BIJUX_LRA_CLOSED_COVER_CHECKER")
+    if executable is None:
+        pytest.skip("governed closed-cover checker was not selected")
+    request = {
+        "d": 6,
+        "x": 3,
+        "y": 2,
+        "h": 2,
+        "g": 4,
+        "cover_num": 7,
+        "cover_den": 17,
+        "weight_num": 8,
+        "weight_den": 17,
+    }
+
+    def call(payload: dict[str, int]) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [executable],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            check=False,
+        )
+        return result.returncode, result.stdout
+
+    assert call(request) == (0, b"accepted\n")
+    for changed in (
+        {"cover_num": 8},
+        {"cover_den": 0},
+        {"weight_num": 7},
+        {"weight_den": -17},
+        {"x": 4},
+    ):
+        status, output = call(request | changed)
+        assert status != 0 and output == b"rejected\n"

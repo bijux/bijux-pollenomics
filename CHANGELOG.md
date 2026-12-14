@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1716](https://github.com/bijux/bijux-pollenomics/pull/1716) — certified closed-cover output fractions
+
+- Verify returned cover and weight fractions in Lean, prove their identity and ordered bounds, and establish arbitrary-denominator candidate uniqueness.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); source interpretation, analytic supremum and full Python refinement remain open.
+
 ### [#1710](https://github.com/bijux/bijux-pollenomics/pull/1710) — closed-cover endpoint approaches
 
 - Prove finite error bounds for distinct rational covers approaching the endpoint weights, and bound the checked midpoint weight.
