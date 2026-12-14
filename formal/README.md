@@ -895,6 +895,20 @@ internal checker accepts only canonical compact JSON with exactly one weight per
 cell; unexpected fields and duplicate object keys are refused. Its paired
 Python consumer supplies that encoding.
 
+## SEAD discrete interval support
+
+`sead-intervals-checker` checks proposed phases against the coalescing fold for
+sorted, valid, nonnegative integer BP intervals. The audited theorem states
+that accepted phases preserve support in every closed integer window and that
+their reverse accumulator contains valid phases separated by positive gaps.
+The retained-source consumer can invoke the checker on its actual claim bounds
+and computed phases; the host remains responsible for source identity,
+sorting, JSON decoding and passing the intended checker executable. The test
+checks all retained sites and refuses a hull that fills the gap at site 3840.
+The theorem does not establish uniqueness of every equivalent phase family,
+gap cardinalities, continuous occupation, source authenticity or scientific
+admission.
+
 ## Conditional SEAD one-sided support
 
 The SEAD From support lemmas establish the order-reversing AD-to-BP conversion
