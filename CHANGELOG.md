@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1627](https://github.com/bijux/bijux-pollenomics/pull/1627) — SEAD gap cardinality checks
+
+- Check retained SEAD gap endpoints and the counts of supported, gap and enclosing-span years with an audited Lean theorem.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); phase-family uniqueness and other scientific obligations remain open.
+
 ### [#1626](https://github.com/bijux/bijux-pollenomics/pull/1626) — SEAD interval support checks
 
 - Check retained SEAD claim phases with a Lean theorem for discrete window support and separated phases.
