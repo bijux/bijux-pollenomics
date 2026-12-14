@@ -2319,11 +2319,12 @@ def _tree_digest(root: Path) -> str:
 
 
 def _shared_runtime_name() -> str:
-    if sys.platform == "linux":
-        return "libleanshared.so"
-    if sys.platform == "darwin":
-        return "libleanshared.dylib"
-    raise ValueError("Formal checker runtime is unsupported on this platform")
+    name = {"linux": "libleanshared.so", "darwin": "libleanshared.dylib"}.get(
+        sys.platform
+    )
+    if name is None:
+        raise ValueError("Formal checker runtime is unsupported on this platform")
+    return name
 
 
 def toolchain_identity(build: Path) -> dict[str, object]:
