@@ -225,6 +225,26 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularSectorRangeAudit.lean",
+        "Pollenomics.AngularSectorRange.attainable_iff_range",
+        "angular-sector-range-range-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularSectorRangeEndpointAudit.lean",
+        "Pollenomics.AngularSectorRange.endpoint_attainment",
+        "angular-sector-range-endpoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularSectorRangeScoreAudit.lean",
+        "Pollenomics.AngularSectorRange.range_witness_preserves_score",
+        "angular-sector-range-score-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularSectorRangeCapacityAudit.lean",
+        "Pollenomics.AngularSectorRange.over_capacity_refused",
+        "angular-sector-range-capacity-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularOptimalFaceAudit.lean",
         "Pollenomics.AngularOptimalFace.checked_optimal_face",
         "angular-optimal-face-face-axioms.txt",
@@ -1085,6 +1105,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_ratio.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_joint.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_optimal_face.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_range.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",

@@ -1123,6 +1123,16 @@ prove non-uniqueness. Exact consumer controls exercise ties, zero capacities,
 full mass and retained BÖKE bearings. Per-sector attainable ranges, continuous
 geometry and Python-to-Lean refinement remain open.
 
+`AngularSectorRange` gives the exact integer selection interval for one sector
+within a fixed-mass group of equal-coefficient sectors: the lower endpoint is
+the mass left after all other capacities are filled, and the upper endpoint is
+the smaller of the sector capacity and group mass. It constructs bounded
+allocations for every integer value in that interval and proves they preserve
+the group score; mass exceeding total capacity is impossible. Integer masses represent finite rational choices under a
+shared scale. The caller must identify the tied group and its residual mass;
+this theorem does not derive that grouping from an angular-mask certificate or
+establish continuous geometry or Python-to-Lean refinement.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
