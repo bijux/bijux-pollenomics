@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1699](https://github.com/bijux/bijux-pollenomics/pull/1699) — grouped angular extrema
+
+- Prove that checked grouped-sector extrema are attained on the supplied child axis and bound every feasible child plan at the same mass.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); grouped certificates, physical sector identity and Python-to-Lean refinement remain premises or open work.
+
 ### [#1698](https://github.com/bijux/bijux-pollenomics/pull/1698) — formal checkout stall recovery
 
 - Bound stalled Git HTTP transfers during reference and consumer checkouts so the pinned action can retry a failed fetch.

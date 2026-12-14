@@ -260,6 +260,26 @@ AUDITS = (
         "angular-capacity-repair-bounded-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularGroupedMaximumBoundAudit.lean",
+        "Pollenomics.AngularGroupedOptimum.checked_maximum_child_plan",
+        "angular-grouped-maximum-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularGroupedMinimumBoundAudit.lean",
+        "Pollenomics.AngularGroupedOptimum.checked_minimum_child_plan",
+        "angular-grouped-minimum-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularGroupedMaximumWitnessAudit.lean",
+        "Pollenomics.AngularGroupedOptimum.checked_maximum_child_witness",
+        "angular-grouped-maximum-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularGroupedMinimumWitnessAudit.lean",
+        "Pollenomics.AngularGroupedOptimum.checked_minimum_child_witness",
+        "angular-grouped-minimum-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMaximumCutoffCoverageAudit.lean",
         "Pollenomics.AngularCutoffCoverage.checked_maximum_cutoff_coverage",
         "angular-maximum-cutoff-coverage-axioms.txt",
