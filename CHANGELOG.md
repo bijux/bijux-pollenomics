@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1685](https://github.com/bijux/bijux-pollenomics/pull/1685) — parallel formal audits
+
+- Run source lint and axiom audits concurrently against the verified proof bundle, publishing the audit receipt only after both succeed.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted timing and the three-minute target remain to be verified.
+
 ### [#1677](https://github.com/bijux/bijux-pollenomics/pull/1677) — tied angular sector ranges
 
 - Construct the exact attainable selection interval for a sector in an equal-coefficient group and reject excess group mass.

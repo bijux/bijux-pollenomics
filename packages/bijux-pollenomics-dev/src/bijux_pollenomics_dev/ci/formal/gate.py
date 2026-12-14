@@ -950,6 +950,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_partition.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_costs.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py",
@@ -2886,6 +2887,21 @@ def run_audit_stage(
         run_lint(ROOT / "formal", build, False)
     else:
         run_lint(ROOT / "formal", build, False, receipt_validator=receipt_validator)
+    run_axiom_stage(build, receipt_validator=receipt_validator)
+
+
+def run_axiom_stage(
+    build: Path,
+    *,
+    receipt_validator: Callable[[Path, Path], None] | None = None,
+    candidate: bool = False,
+) -> None:
+    """Check the validator and all named axioms before recording their result."""
+    invalidate_audit_receipt(build)
+    if candidate:
+        _receipt_path(build, ".formal-gate-axioms.json").write_text(
+            '{"status":"running"}', encoding="utf-8"
+        )
     subprocess.run(
         [
             sys.executable,
@@ -2893,7 +2909,11 @@ def run_audit_stage(
         ],
         check=True,
     )
-    if receipt_validator is None:
+    if candidate:
+        run_audits(
+            ROOT / "formal", build, receipt_validator=receipt_validator, candidate=True
+        )
+    elif receipt_validator is None:
         run_audits(ROOT / "formal", build)
     else:
         run_audits(ROOT / "formal", build, receipt_validator=receipt_validator)
@@ -3126,13 +3146,18 @@ def run_audits(
     build: Path,
     *,
     receipt_validator: Callable[[Path, Path], None] | None = None,
+    candidate: bool = False,
 ) -> None:
     """Elaborate every intended statement and reject unexpected axioms."""
+    invalidate_audit_receipt(build)
+    if candidate:
+        _receipt_path(build, ".formal-gate-axioms.json").write_text(
+            '{"status":"running"}', encoding="utf-8"
+        )
     validator = receipt_validator or validate_build_receipt
     validator(formal, build)
     validate_audits(formal, AUDITS)
     validate_audits(build, AUDITS)
-    invalidate_audit_receipt(build)
     logs = Path(tempfile.mkdtemp(prefix="axiom-audits-", dir=build))
     print(f"Formal audit logs: {logs}", flush=True)
     audits = {item.path: item for item in AUDITS}
@@ -3159,7 +3184,10 @@ def run_audits(
                 digest.update(block)
         print(f"{digest.hexdigest()}  {relative}")
     validator(formal, build)
-    _receipt_path(build, ".formal-gate-audits.json").write_text(
+    receipt_name = (
+        ".formal-gate-axioms.json" if candidate else ".formal-gate-audits.json"
+    )
+    _receipt_path(build, receipt_name).write_text(
         json.dumps(
             {
                 "build_receipt": _digest_file(build / ".formal-gate-build.json"),
@@ -3330,6 +3358,8 @@ def main() -> None:
             "lint",
             "audits",
             "audits-transferred",
+            "lint-transferred",
+            "axioms-transferred",
             "restore-transferred-runtime",
             "consumers",
             "consumers-sharded",
@@ -3358,10 +3388,15 @@ def main() -> None:
         parser.error(
             "shard arguments apply only to distributed consumers or their reference"
         )
-    if args.stage == "audits-transferred" and args.audit_manifest is None:
-        parser.error("audits-transferred requires --audit-manifest")
+    if (
+        args.stage in ("audits-transferred", "lint-transferred", "axioms-transferred")
+        and args.audit_manifest is None
+    ):
+        parser.error("transferred verification requires --audit-manifest")
     if args.audit_manifest is not None and args.stage not in (
         "audits-transferred",
+        "lint-transferred",
+        "axioms-transferred",
         "restore-transferred-runtime",
     ):
         parser.error("--audit-manifest applies only to transferred audit inputs")
@@ -3398,7 +3433,11 @@ def main() -> None:
             run_audit_stage(build)
         if args.stage == "restore-transferred-runtime":
             restore_transferred_runtime(ROOT / "formal", build, args.audit_manifest)
-        if args.stage == "audits-transferred":
+        if args.stage in (
+            "audits-transferred",
+            "lint-transferred",
+            "axioms-transferred",
+        ):
             from .audit_bundle import _run_identity, validate_subset
 
             if args.audit_manifest is None:
@@ -3414,7 +3453,20 @@ def main() -> None:
                     raise ValueError("Transferred audit manifest changed")
                 validate_subset(formal, candidate, manifest, head=head, run=run)
 
-            run_audit_stage(build, receipt_validator=validate_transferred)
+            if args.stage == "lint-transferred":
+                invalidate_audit_receipt(build)
+                run_lint(
+                    ROOT / "formal",
+                    build,
+                    False,
+                    receipt_validator=validate_transferred,
+                )
+            elif args.stage == "axioms-transferred":
+                run_axiom_stage(
+                    build, receipt_validator=validate_transferred, candidate=True
+                )
+            else:
+                run_audit_stage(build, receipt_validator=validate_transferred)
         if args.stage in ("check", "consumers"):
             run_consumers(build)
         if args.stage == "consumers-sharded":
