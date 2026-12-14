@@ -60,6 +60,27 @@ The [governed Nordic edge ledger](../governed-edge-ledger/README.md) retains the
 keeps the two-site source denominator separate from four-country reporting
 topology.
 
+## Which missing observations can change the deepest detection?
+
+With the repository's development package and source data available, run from
+the repository root:
+
+```sh
+python -m bijux_pollenomics_dev.lra_validation.deepest_pollen .
+```
+
+The JSON identifies each native variable, its attainable deepest sample IDs
+and source depths, the first reported positive, and earlier unknown sample IDs
+that can change that result. It also reports when no detection is possible.
+These are conditional possibilities under independent binary completions of
+unreported cells in descending source-depth order. They are not probabilities,
+dated events, accepted taxon mappings, or evidence of ecological absence.
+The diagnostic does not assert a unit for the retained source-depth values.
+The command reconstructs the source roster through the native readiness
+producer and compares it with retained custody; it does not promote any of the
+256 existing readiness refusals. It does not execute a Lean checker or establish
+original source authenticity or independent scientific review.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
