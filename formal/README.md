@@ -19,7 +19,7 @@ With the developer package installed and a trusted checker built from this
 workspace, print the retained sample IDs and signed reversal gaps with:
 
 ```sh
-python -m bijux_pollenomics_dev.lra_validation.cross_core_order "$REPOSITORY_ROOT" "$CHECKER_PATH"
+python -m bijux_pollenomics_dev.lra_validation.chronology.cross_core_order "$REPOSITORY_ROOT" "$CHECKER_PATH"
 ```
 
 A checker hash or successful return does not authenticate the executable's

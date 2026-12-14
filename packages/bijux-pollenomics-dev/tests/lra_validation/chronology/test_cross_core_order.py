@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bijux_pollenomics_dev.lra_validation.cross_core_order import (
+from bijux_pollenomics_dev.lra_validation.chronology.cross_core_order import (
     SOURCE_PATH,
     SampleOrder,
     check_order_witness,
