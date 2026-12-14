@@ -141,12 +141,13 @@ def test_checked_refinement_refuses_changed_totals(
         pytest.skip("Compiled spatial refinement checker was not selected")
     import subprocess
 
+    encoded_children = [
+        {"mass": 4, "lower": 1, "upper": 2},
+        {"mass": 6, "lower": 2, "upper": 3},
+    ]
     request = {
         "parent": {"mass": 10, "lower": 1, "upper": 3},
-        "children": [
-            {"mass": 4, "lower": 1, "upper": 2},
-            {"mass": 6, "lower": 2, "upper": 3},
-        ],
+        "children": encoded_children,
         "lower": 16,
         "upper": 26,
     }
@@ -154,7 +155,7 @@ def test_checked_refinement_refuses_changed_totals(
         {},
         {"lower": 17},
         {"upper": 25},
-        {"children": request["children"][:1]},
+        {"children": encoded_children[:1]},
     ):
         process = subprocess.run(
             [checker],
