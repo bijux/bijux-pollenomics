@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1654](https://github.com/bijux/bijux-pollenomics/pull/1654) — finite-draw variance
+
+- Prove the sharp remainder-sensitive variance bound and attaining constructions for equally weighted rational draws, with exact source and boundary controls.
+- Advance [#1297](https://github.com/bijux/bijux-pollenomics/issues/1297) and [#1064](https://github.com/bijux/bijux-pollenomics/issues/1064); archived uncertainty semantics and a Python-to-Lean refinement remain open.
+
 ### [#1653](https://github.com/bijux/bijux-pollenomics/pull/1653) — formal consumer coverage
 
 - Compare every formal consumer shard against an independently collected full-checkout plan and reject undeclared skips.

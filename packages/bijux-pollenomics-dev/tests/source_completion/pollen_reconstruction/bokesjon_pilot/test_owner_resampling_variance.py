@@ -103,4 +103,13 @@ def test_bokesjon_variance_is_serialized_from_public_source(
     variance = sum(((value - mean) ** 2 for value in ordered), Fraction()) / 27
     law = saved["owner_resampling"]
     assert Fraction(law["population_variance_betula_percent_squared"]) == variance
+    # The 27 ordered draws are equally weighted; distinct multiset rows are not.
+    normalized = [value / 100 for value in ordered]
+    assert len(normalized) == 27 and all(0 <= value <= 1 for value in normalized)
+    normalized_mean = sum(normalized, Fraction()) / 27
+    total = 27 * normalized_mean
+    whole = total.numerator // total.denominator
+    remainder = total - whole
+    sharp = (whole + remainder**2) / 27 - normalized_mean**2
+    assert variance / 10_000 <= sharp < normalized_mean * (1 - normalized_mean)
     assert "same-core" in law["scope"]

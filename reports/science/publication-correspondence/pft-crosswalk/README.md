@@ -82,6 +82,26 @@ each observed mean-addend group, but it neither identifies that covariance
 nor reproduces the published delta-method computation. The author/archive
 version and `ISTS` classification questions remain open.
 
+## A finite-draw variance limit
+
+For `n ≥ 1` equally weighted rational draws in `[0, 1]` with mean `μ`, write
+`nμ = k + r`, with integer `k` and `0 ≤ r < 1`. Their population variance is
+at most `(k + r²) / n − μ²`. For `n > 1`, the corresponding Bessel-corrected sample
+variance bound is `n / (n − 1)` times this quantity. The bound is attained by
+`k` ones, an interior value `r` when needed, and zeros; the all-ones case is
+an endpoint. For example, three draws with mean `1/2` have maximum population
+variance `1/6`, strictly below the general bounded-law cap `1/4`.
+
+The [formal result](../../../../formal/Pollenomics/Statistics/FiniteDrawVariance.lean)
+proves the integer-scaled bound and attaining constructions for a common
+positive denominator. It concerns equally weighted finite draws; arbitrary
+weighted laws can exceed this finite-draw bound. The source-bound Bökesjön
+owner-resampling test checks it on all 27 equally weighted ordered draws, not
+the ten unequally weighted multiset rows. That exact arithmetic check is not a
+machine-checked refinement from the Python consumer to Lean. The PFT archive
+does not establish a shared draw count or identify its reported uncertainty as
+such a variance, so the bound is not applied to the archived estimates.
+
 ## Can the groups share one closed-total covariance?
 
 We extended the local checks to ask whether **one real positive semidefinite

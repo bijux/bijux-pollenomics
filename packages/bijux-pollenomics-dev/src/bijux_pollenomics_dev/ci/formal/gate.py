@@ -225,6 +225,16 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/FiniteDrawVarianceBoundAudit.lean",
+        "Pollenomics.FiniteDrawVariance.centered_variance_bound",
+        "finite-draw-variance-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/FiniteDrawVarianceWitnessAudit.lean",
+        "Pollenomics.FiniteDrawVariance.extremal_centered_attains",
+        "finite-draw-variance-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/CompositionMomentsWitnessAudit.lean",
         "Pollenomics.CompositionMoments.five_taxon_no_finite_witness",
         "composition-moments-witness-axioms.txt",
@@ -911,6 +921,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_nearest_even.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_finite_direction.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_finite_draw_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py",
