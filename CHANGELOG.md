@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1632](https://github.com/bijux/bijux-pollenomics/pull/1632) — SEAD phase uniqueness
+
+- Prove that sorted valid phases with positive gaps uniquely represent the retained integer-year support, and strengthen the existing interval checker.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); source authenticity and the other scientific obligations remain open.
+
 ### [#1631](https://github.com/bijux/bijux-pollenomics/pull/1631) — SEAD single-claim split classification
 
 - Check the complete source-claim classification for individual withdrawals that split retained phases, with the sole-interior-support equivalence.
