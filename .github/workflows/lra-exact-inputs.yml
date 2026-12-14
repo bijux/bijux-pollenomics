@@ -379,6 +379,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - name: Exercise actual LRA inputs with the checkers built in this job
+      - name: Exercise actual LRA inputs in isolated consumer workers
         run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumers --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
