@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1670](https://github.com/bijux/bijux-pollenomics/pull/1670) — simplex pairwise covariance
+
+- Bound finite weighted simplex covariance using both means, handle the zero case, and construct admissible endpoint laws.
+- Advance [#1297](https://github.com/bijux/bijux-pollenomics/issues/1297); joint moment realizability, archive uncertainty semantics and Python-to-Lean refinement remain open.
+
 ### [#1668](https://github.com/bijux/bijux-pollenomics/pull/1668) — formal proof transfer
 
 - Reconstruct the pinned Lean runtime at each receiver and validate the original proof or same-run audit receipt, reducing transferred proof data.
