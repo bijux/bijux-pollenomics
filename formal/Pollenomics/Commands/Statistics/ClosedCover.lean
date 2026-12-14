@@ -9,6 +9,10 @@ structure Request where
   y : Int
   h : Int
   g : Int
+  cover_num : Int
+  cover_den : Int
+  weight_num : Int
+  weight_den : Int
   deriving FromJson
 
 def main : IO UInt32 := do
@@ -18,7 +22,8 @@ def main : IO UInt32 := do
     fromJson? json
   match input with
   | .ok request =>
-    if check request.d request.x request.y request.h request.g then
+    if check_candidate request.d request.x request.y request.h request.g
+        request.cover_num request.cover_den request.weight_num request.weight_den then
       IO.println "accepted"
       return 0
     else
