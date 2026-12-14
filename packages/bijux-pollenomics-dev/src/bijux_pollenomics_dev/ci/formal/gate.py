@@ -225,6 +225,21 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularOptimalFaceAudit.lean",
+        "Pollenomics.AngularOptimalFace.checked_optimal_face",
+        "angular-optimal-face-face-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularOptimalFaceUniqueAudit.lean",
+        "Pollenomics.AngularOptimalFace.zero_cutoff_capacity_unique",
+        "angular-optimal-face-unique-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularOptimalFaceTieAudit.lean",
+        "Pollenomics.AngularOptimalFace.tied_allocation_witness",
+        "angular-optimal-face-tie-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularJointPrimalAudit.lean",
         "Pollenomics.AngularJoint.primal_check_sound",
         "angular-joint-primal-axioms.txt",
@@ -1069,6 +1084,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_robustness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_ratio.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_joint.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_optimal_face.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
