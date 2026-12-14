@@ -79,4 +79,22 @@ theorem check_nests (parent : Ring) (children : List Ring)
     simpa only [List.map_map, Function.comp_def, masses] using result
 
 
+/-- The executable checks the actual lower and upper weighted totals. -/
+def checkCandidate (parent : Ring) (children : List Ring) (lower upper : Nat) : Bool :=
+  check parent children && decide
+    (lower = (children.map (fun c => c.mass * c.lower)).sum ∧
+     upper = (children.map (fun c => c.mass * c.upper)).sum)
+
+/-- Accepted totals are exactly the finite sums and nest in the parent. -/
+theorem checkCandidate_sound (parent : Ring) (children : List Ring) (lower upper : Nat)
+    (accepted : checkCandidate parent children lower upper = true) :
+    lower = (children.map (fun c => c.mass * c.lower)).sum ∧
+    upper = (children.map (fun c => c.mass * c.upper)).sum ∧
+    parent.mass * parent.lower ≤ lower ∧ upper ≤ parent.mass * parent.upper := by
+  simp only [checkCandidate, Bool.and_eq_true, decide_eq_true_eq] at accepted
+  rcases accepted with ⟨valid, low, high⟩
+  refine ⟨low, high, ?_⟩
+  rw [low, high]
+  exact check_nests parent children valid
+
 end Pollenomics.SpatialRefinement

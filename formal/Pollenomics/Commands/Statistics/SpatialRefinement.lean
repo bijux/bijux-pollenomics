@@ -4,6 +4,8 @@ open Lean Pollenomics.SpatialRefinement
 structure Request where
   parent : Ring
   children : List Ring
+  lower : Nat
+  upper : Nat
   deriving FromJson
 
 def main : IO UInt32 := do
@@ -13,7 +15,7 @@ def main : IO UInt32 := do
     fromJson? json
   match decoded with
   | .ok request =>
-    if check request.parent request.children then
+    if checkCandidate request.parent request.children request.lower request.upper then
       IO.println "accepted"
       return 0
     else

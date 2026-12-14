@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1748](https://github.com/bijux/bijux-pollenomics/pull/1748) — certified radial refinement totals
+
+- Check the exact returned weighted endpoints against the Lean refinement certificate and reject changed or unrepresentable totals.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); physical masses, field enclosures and continuous angular monotonicity remain premises or open work.
+
 ### [#1739](https://github.com/bijux/bijux-pollenomics/pull/1739) — rational closed-cover minimax witnesses
 
 - Prove explicit rational endpoint-tolerance and minimax counterexamples whose returned fractions pass the formal checker.

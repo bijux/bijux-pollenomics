@@ -56,6 +56,7 @@ def checked_refine_ring(
     import math
     import subprocess
 
+    result = refine_ring(parent, children)
     rings = (parent, *children)
     mass_scale = math.lcm(*(ring.mass.denominator for ring in rings))
     bound_scale = math.lcm(
@@ -69,17 +70,26 @@ def checked_refine_ring(
             "upper": int(ring.upper * bound_scale),
         }
 
+    output_scale = mass_scale * bound_scale
+    if (
+        len(result) != 2
+        or any(not isinstance(value, Fraction) for value in result)
+        or any((value * output_scale).denominator != 1 for value in result)
+    ):
+        raise ValueError("Refined totals do not use the exact input scales")
     request = {
         "parent": encode(parent),
         "children": [encode(ring) for ring in children],
+        "lower": int(result[0] * output_scale),
+        "upper": int(result[1] * output_scale),
     }
-    result = subprocess.run(
+    process = subprocess.run(
         [checker],
         input=json.dumps(request).encode(),
         capture_output=True,
         timeout=60,
         check=False,
     )
-    if (result.returncode, result.stdout) != (0, b"accepted\n"):
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
         raise ValueError("Formal split checker refused the scaled ring data")
-    return refine_ring(parent, children)
+    return result

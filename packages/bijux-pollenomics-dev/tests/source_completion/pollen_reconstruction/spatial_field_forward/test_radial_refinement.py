@@ -119,9 +119,65 @@ def test_checked_mass_preserving_refinement() -> None:
     assert checked_refine_ring(parent, children, checker) == refine_ring(
         parent, children
     )
-    with pytest.raises(ValueError, match="checker refused"):
+    with pytest.raises(ValueError, match="masses"):
         checked_refine_ring(parent, (children[0],), checker)
-    with pytest.raises(ValueError, match="checker refused"):
+    with pytest.raises(ValueError, match="contained"):
         checked_refine_ring(
             parent, (children[0], RingBound(F(3, 5), F(0), F(3, 5))), checker
         )
+
+
+def test_checked_refinement_refuses_changed_totals(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import os
+
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
+        radial_refinement,
+    )
+
+    checker = os.environ.get("BIJUX_LRA_SPATIAL_REFINEMENT_CHECKER")
+    if checker is None:
+        pytest.skip("Compiled spatial refinement checker was not selected")
+    import subprocess
+
+    encoded_children = [
+        {"mass": 4, "lower": 1, "upper": 2},
+        {"mass": 6, "lower": 2, "upper": 3},
+    ]
+    request = {
+        "parent": {"mass": 10, "lower": 1, "upper": 3},
+        "children": encoded_children,
+        "lower": 16,
+        "upper": 26,
+    }
+    for changed in (
+        {},
+        {"lower": 17},
+        {"upper": 25},
+        {"children": encoded_children[:1]},
+    ):
+        process = subprocess.run(
+            [checker],
+            input=json.dumps(request | changed).encode(),
+            capture_output=True,
+            check=False,
+        )
+        assert (process.returncode, process.stdout) == (
+            (0, b"accepted\n") if not changed else (1, b"rejected\n")
+        )
+    parent = RingBound(F(1), F(1, 4), F(3, 4))
+    children = (
+        RingBound(F(2, 5), F(2, 5), F(1, 2)),
+        RingBound(F(3, 5), F(1, 2), F(3, 5)),
+    )
+    monkeypatch.setattr(
+        radial_refinement, "refine_ring", lambda *_: (F(47, 100), F(14, 25))
+    )
+    with pytest.raises(ValueError, match="checker refused"):
+        radial_refinement.checked_refine_ring(parent, children, checker)
+    monkeypatch.setattr(
+        radial_refinement, "refine_ring", lambda *_: (F(1, 101), F(14, 25))
+    )
+    with pytest.raises(ValueError, match="exact input scales"):
+        radial_refinement.checked_refine_ring(parent, children, checker)
