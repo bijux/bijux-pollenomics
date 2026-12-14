@@ -899,8 +899,9 @@ Python consumer supplies that encoding.
 
 `sead-intervals-checker` checks proposed phases against the coalescing fold for
 sorted, valid, nonnegative integer BP intervals. The audited theorem states
-that accepted phases preserve support in every closed integer window and that
-their reverse accumulator contains valid phases separated by positive gaps.
+that accepted phases preserve support in every closed integer window, are
+sorted and valid with positive gaps, and are the unique sorted valid family
+with positive gaps having the same discrete support.
 The retained-source consumer can invoke the checker on its actual claim bounds
 and computed phases; the host remains responsible for source identity,
 sorting, JSON decoding and passing the intended checker executable. The test
@@ -911,8 +912,7 @@ audited theorem constructs duplicate-free integer-label lists for support and
 gaps and proves their lengths add to the span. The retained-source consumer
 can run both checkers on the same site roster. The host remains responsible
 for source parsing, finite input encoding and checker selection. Neither theorem
-establishes uniqueness of every equivalent phase family, continuous occupation,
-source authenticity or scientific admission.
+establishes continuous occupation, source authenticity or scientific admission.
 
 `sead-claim-cover-checker` checks a selected subfamily against the original
 interval roster and coalesced phases. Distinct witness ticks are each supported

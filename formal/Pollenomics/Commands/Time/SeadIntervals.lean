@@ -1,7 +1,7 @@
-import Pollenomics.Time.SeadIntervals
+import Pollenomics.Time.SeadPhaseUniqueness
 
 open Lean
-open Pollenomics.SeadIntervals
+open Pollenomics.SeadPhaseUniqueness
 
 structure IntervalRequest where
   intervals : List (Nat × Nat)
@@ -15,7 +15,7 @@ def main : IO UInt32 := do
     fromJson? json
   match input with
   | .ok requests =>
-    if requests.all (fun request => phasesCheck request.intervals request.phases) then
+    if requests.all (fun request => uniqueCheck request.intervals request.phases) then
       IO.println "accepted"
       return 0
     else

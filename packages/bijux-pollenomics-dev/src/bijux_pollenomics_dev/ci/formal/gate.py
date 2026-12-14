@@ -205,6 +205,11 @@ AUDITS = (
         "sead-from-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadPhaseUniquenessAudit.lean",
+        "Pollenomics.SeadPhaseUniqueness.uniqueCheck_sound",
+        "sead-phase-uniqueness-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadIntervalsAudit.lean",
         "Pollenomics.SeadIntervals.phasesCheck_sound",
         "sead-intervals-axioms.txt",

@@ -113,6 +113,10 @@ def test_checked_retained_interval_coalescence() -> None:
     with pytest.raises(ValueError, match="checker refused"):
         check_interval_sets([(intervals, [(82, 107)])], checker)
     with pytest.raises(ValueError, match="checker refused"):
+        check_interval_sets([([(1, 1), (2, 2)], [(1, 1), (2, 2)])], checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        check_interval_sets([(intervals, [(105, 107), (82, 83)])], checker)
+    with pytest.raises(ValueError, match="checker refused"):
         check_interval_sets([(intervals, [(82, 83), (83, 83), (105, 107)])], checker)
     with pytest.raises(ValueError, match="nonempty site roster"):
         check_interval_sets([], checker)
