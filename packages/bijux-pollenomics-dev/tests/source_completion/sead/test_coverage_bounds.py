@@ -72,7 +72,7 @@ def test_checked_retained_coverage_bounds() -> None:
     )
     check_coverage_credits([sample], checker)
     assert check_coverage_bounds([sample], checker) == [{"a": (1, 2), "b": (0, 1)}]
-    base = {
+    base: dict[str, object] = {
         "roster": [(0, (1, 2)), (1, (1, 2))],
         "phases": [(1, 2)],
         "denom": 2,
@@ -80,13 +80,14 @@ def test_checked_retained_coverage_bounds() -> None:
         "lower": [0, 0],
         "upper": [2, 2],
     }
-    for payload in (
+    payloads: tuple[dict[str, object], ...] = (
         {"mode": "bounds", "requests": [{**base, "upper": [1, 2]}]},
         {
             "mode": "bounds",
             "requests": [{key: value for key, value in base.items() if key != "upper"}],
         },
         {"mode": "unknown", "requests": [base]},
-    ):
+    )
+    for payload in payloads:
         with pytest.raises(ValueError, match="checker refused"):
             _check_interval_batch(payload, checker, "checker refused")
