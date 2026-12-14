@@ -836,6 +836,31 @@ def test_workflow_routes_depth_chronology_sources() -> None:
         assert any(_matches_workflow_path(pattern, source) for pattern in paths)
 
 
+def test_necessity_checker_has_a_required_source_bound_consumer() -> None:
+    module = "packages.bijux-pollenomics-dev.tests.lra_validation.chronology.test_band_necessity"
+    name = "test_compiled_necessity_checker_binds_retained_sites_and_refuses_mutations"
+    matches = [
+        item for item in gate.CHECKERS if item.binary == "depth-necessity-checker"
+    ]
+    assert len(matches) == 1
+    assert matches[0].tests == ((module, name),)
+    assert (module, name) in gate.REQUIRED_CONSUMER_TESTS
+    assert any(
+        audit.path == "Tests/Time/DepthNecessityAudit.lean"
+        and audit.theorem == "Pollenomics.bandNecessityCheck_sound"
+        for audit in gate.AUDITS
+    )
+    for source in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology/band_necessity.py",
+        "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_band_necessity.py",
+        "docs/report/propagation/source-first-observed/report.json",
+    ):
+        assert (ROOT / source).is_file()
+        assert any(
+            _matches_workflow_path(pattern, source) for pattern in _workflow_paths()
+        )
+
+
 def test_workflow_routes_selected_consumer_ancestor_fixtures() -> None:
     paths = _workflow_paths()
     selected = [

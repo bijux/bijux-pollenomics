@@ -46,6 +46,7 @@ import Pollenomics.Time.DepthGap
 import Pollenomics.Time.DepthAffine
 import Pollenomics.Time.DepthOrder
 import Pollenomics.Time.CrossCoreOrder
+import Pollenomics.Time.DepthNecessity
 
 import Pollenomics.Statistics.SpatialRefinement
 
