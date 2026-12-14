@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1652](https://github.com/bijux/bijux-pollenomics/pull/1652) — closed moment uncertainty
+
+- Prove asymmetric and closed-mass error bounds for the synthetic five-taxon moment example, with an exact finite witness attaining the uniform threshold.
+- Advance [#1297](https://github.com/bijux/bijux-pollenomics/issues/1297); arbitrary real-valued laws and archive covariance rounding semantics remain open.
+
 ### [#1651](https://github.com/bijux/bijux-pollenomics/pull/1651) — five-taxon moment exclusion
 
 - Prove that a synthetic five-taxon moment matrix has no finite nonnegative integer-weighted, integer-scaled witness, and certify its centered covariance on integer directions.
