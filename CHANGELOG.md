@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1604](https://github.com/bijux/bijux-pollenomics/pull/1604) — SEAD integer interval metadata
+
+- Refuse boolean and non-integer claim bounds, record bounds and counts while preserving missing site-display bounds.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); the retained report and site inventory remain unchanged, and broader formal interval obligations stay open.
+
 ### [#1603](https://github.com/bijux/bijux-pollenomics/pull/1603) — formal consumer worker qualification
 
 - Allow the opt-in same-build comparison to qualify three or four isolated workers, with exact coverage, ownership and failure controls.
