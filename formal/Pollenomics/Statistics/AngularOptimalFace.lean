@@ -15,7 +15,7 @@ def competitorFace (x : Choice) (threshold : Int) : Prop :=
   (threshold < x.sector.coefficient → x.other = x.sector.capacity) ∧
   (x.sector.coefficient < threshold → x.other = 0)
 
-theorem term_nonnegative (x : Choice) (threshold : Int) (premise : thresholdFeasible x threshold) :
+theorem sector_advantage_nonnegative (x : Choice) (threshold : Int) (premise : thresholdFeasible x threshold) :
     0 ≤ sectorAdvantage x threshold :=
   sector_nonnegative x threshold premise.1 premise.2.1 premise.2.2
 
@@ -30,7 +30,7 @@ theorem zero_advantage_each (xs : List Choice) (threshold : Int)
     have tail : ∀ y ∈ xs, thresholdFeasible y threshold := by
       intro y hy
       exact each y (by simp [hy])
-    have headNonnegative := term_nonnegative x threshold hx
+    have headNonnegative := sector_advantage_nonnegative x threshold hx
     have tailNonnegative := advantage_nonnegative xs threshold tail
     have split : sectorAdvantage x threshold + advantage xs threshold = 0 := by
       simpa only [advantage, sectorAdvantage, List.map_cons, List.sum_cons] using zero
@@ -42,7 +42,7 @@ theorem zero_advantage_each (xs : List Choice) (threshold : Int)
     · exact headZero
     · exact ih tail tailZero y h
 
-theorem zero_term_face (x : Choice) (threshold : Int)
+theorem zero_sector_advantage_implies_face (x : Choice) (threshold : Int)
     (premise : thresholdFeasible x threshold) (zero : sectorAdvantage x threshold = 0) :
     competitorFace x threshold := by
   have product := Int.mul_eq_zero.mp zero
@@ -58,7 +58,7 @@ theorem zero_term_face (x : Choice) (threshold : Int)
     · omega
     · omega
 
-theorem face_term_zero (x : Choice) (threshold : Int)
+theorem face_implies_zero_sector_advantage (x : Choice) (threshold : Int)
     (premise : thresholdFeasible x threshold) (face : competitorFace x threshold) :
     sectorAdvantage x threshold = 0 := by
   by_cases high : threshold < x.sector.coefficient
@@ -82,7 +82,7 @@ theorem face_advantage_zero (xs : List Choice) (threshold : Int)
     have tail : ∀ y ∈ xs, thresholdFeasible y threshold ∧ competitorFace y threshold := by
       intro y hy
       exact each y (by simp [hy])
-    have head := face_term_zero x threshold hx.1 hx.2
+    have head := face_implies_zero_sector_advantage x threshold hx.1 hx.2
     have rest := ih tail
     simp only [advantage, sectorAdvantage, List.map_cons, List.sum_cons] at head rest ⊢
     omega
@@ -99,7 +99,7 @@ theorem equal_score_iff_face (xs : List Choice) (threshold : Int)
     have zero : advantage xs threshold = 0 := by rw [equalMass] at identity; simp only [Int.sub_self, Int.mul_zero, Int.sub_zero] at identity; omega
     have terms := zero_advantage_each xs threshold each zero
     intro x member
-    exact zero_term_face x threshold (each x member) (terms x member)
+    exact zero_sector_advantage_implies_face x threshold (each x member) (terms x member)
   · intro face
     have zero := face_advantage_zero xs threshold (by
       intro x member

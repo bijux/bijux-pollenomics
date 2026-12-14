@@ -11,7 +11,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field
 )
 
 
-def test_tied_and_unique_optimal_faces_include_all_allocations() -> None:
+def test_grid_allocations_match_tied_and_unique_faces() -> None:
     grid = (F(0), F(1, 2), F(1))
     for capacities in ((F(1), F(1), F(1)), (F(1), F(0), F(1))):
         for coefficients in ((F(2), F(2), F(0)), (F(2), F(1), F(-1))):
