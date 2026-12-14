@@ -428,6 +428,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     jobs = config["jobs"]
     aggregate = jobs["exact-inputs"]
     assert aggregate["needs"] == ["audited-proof", "consumer-shards"]
+    assert jobs["consumer-shards"]["needs"] == "audited-proof"
     assert "always()" in aggregate["if"]
     assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
     assert jobs["consumer-shards"]["strategy"]["matrix"]["shard"] == [
@@ -441,7 +442,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     )
     aggregate_commands = "\n".join(step.get("run", "") for step in aggregate["steps"])
     assert "gate audits --build-root" in audit_commands
-    assert "gate consumer-provisional --build-root" in worker_commands
+    assert "gate consumer-distributed --build-root" in worker_commands
     assert "--shard-count 6" in worker_commands
     assert (
         "needs.audited-proof.result" in workflow
@@ -468,6 +469,14 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
             step.get("uses") == "./.github/actions/formal-proof-build"
             for step in jobs[name]["steps"]
         )
+    worker_prepare = next(
+        step
+        for step in jobs["consumer-shards"]["steps"]
+        if step.get("uses") == "./.github/actions/formal-proof-build"
+    )
+    assert worker_prepare["with"]["rebuild"] == "false"
+    assert "zstd -d --stdout" in worker_commands
+    assert "formal-proof-export/proof.tar.zst" in audit_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
     assert inputs["failure_control"]["default"] == "false"
     assert inputs["serial_reference"]["default"] == "false"
