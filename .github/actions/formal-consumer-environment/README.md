@@ -7,3 +7,5 @@ The exact-input workflow collects one plan from a full checkout and runs six con
 The plan comparison detects changes in test collection, and the skip policy rejects newly skipped tests. These checks do not prove that a passing test exercised every intended source; retain source-specific missing-input controls. Workers use full checkouts: a hosted trial of a sparse checkout took longer, and one run cannot establish a general speedup.
 
 The `failure_control` and `reference_failure_control` workflow inputs deliberately fail a worker or reference job to exercise the aggregate; they default to false.
+
+Proof transfers omit the Lean shared runtime, which each job restores from its independently downloaded, checksum-verified pinned toolchain. Reconstruction requires the original toolchain identity and validates the complete build receipt; the audit subset also remains bound to its same-run manifest. An unexpected runtime or a receipt mismatch fails the job.

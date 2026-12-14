@@ -2661,6 +2661,39 @@ def _install_shared_runtime(build: Path, toolchain: dict[str, object]) -> None:
         raise ValueError("Lean shared runtime copy differs from the toolchain")
 
 
+def restore_transferred_runtime(
+    formal: Path, build: Path, audit_manifest: Path | None = None
+) -> None:
+    """Reconstruct the omitted runtime, then validate the complete transfer."""
+    receipt = _receipt_path(build, ".formal-gate-build.json")
+    try:
+        original = json.loads(receipt.read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError("Transferred build receipt is missing or invalid") from error
+    selected = toolchain_identity(build)
+    if type(original) is not dict or original.get("toolchain") != selected:
+        raise ValueError(
+            "Transferred build toolchain differs from the selected toolchain"
+        )
+    _validate_lake_tree(build)
+    runtime = build / ".lake/build/lib/lean" / _shared_runtime_name()
+    if runtime.is_symlink() or runtime.exists():
+        raise ValueError("Transferred bundle must omit the shared runtime")
+    _install_shared_runtime(build, selected)
+    if audit_manifest is None:
+        validate_build_receipt(formal, build)
+    else:
+        from .audit_bundle import _run_identity, validate_subset
+
+        if audit_manifest.is_symlink() or not audit_manifest.is_file():
+            raise ValueError("Transferred audit manifest must be a regular file")
+        manifest = audit_manifest.read_bytes()
+        head, run = _run_identity()
+        validate_subset(formal, build, manifest, head=head, run=run)
+        if audit_manifest.read_bytes() != manifest:
+            raise ValueError("Transferred audit manifest changed")
+
+
 def _validate_lake_tree(build: Path) -> None:
     """Refuse linked or special Lake-owned paths before invoking Lake."""
     lake = build / ".lake"
@@ -3164,6 +3197,7 @@ def main() -> None:
             "lint",
             "audits",
             "audits-transferred",
+            "restore-transferred-runtime",
             "consumers",
             "consumers-sharded",
             "consumer-distributed",
@@ -3191,8 +3225,13 @@ def main() -> None:
         parser.error(
             "shard arguments apply only to distributed consumers or their reference"
         )
-    if (args.stage == "audits-transferred") != (args.audit_manifest is not None):
+    if args.stage == "audits-transferred" and args.audit_manifest is None:
         parser.error("audits-transferred requires --audit-manifest")
+    if args.audit_manifest is not None and args.stage not in (
+        "audits-transferred",
+        "restore-transferred-runtime",
+    ):
+        parser.error("--audit-manifest applies only to transferred audit inputs")
     if args.stage == "prepare":
         if args.build_root is None:
             raise ValueError("Prepare requires an explicit new build root")
@@ -3224,6 +3263,8 @@ def main() -> None:
             run_lint(ROOT / "formal", build)
         if args.stage in ("check", "audits"):
             run_audit_stage(build)
+        if args.stage == "restore-transferred-runtime":
+            restore_transferred_runtime(ROOT / "formal", build, args.audit_manifest)
         if args.stage == "audits-transferred":
             from .audit_bundle import _run_identity, validate_subset
 

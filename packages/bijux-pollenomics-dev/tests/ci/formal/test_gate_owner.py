@@ -454,6 +454,8 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     )
     aggregate_commands = "\n".join(step.get("run", "") for step in aggregate["steps"])
     assert "formal.audit_bundle --build-root" in build_commands
+    assert build_commands.count("--exclude=.lake/build/lib/lean/libleanshared.so") == 2
+    assert "gate restore-transferred-runtime --build-root" in audit_commands
     assert "gate audits-transferred --build-root" in audit_commands
     assert "--audit-manifest" in audit_commands
     assert "gate consumer-distributed --build-root" in worker_commands
@@ -523,6 +525,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         step.get("run", "") for step in consumer_action["runs"]["steps"]
     )
     assert "zstd -d --long=31 --stdout" in consumer_commands
+    assert "gate restore-transferred-runtime --build-root" in consumer_commands
     assert "zstd -3 --long=31" in build_commands
     assert "formal-proof-export/proof.tar.zst" in build_commands
     assert 'gh run download "$GITHUB_RUN_ID"' in consumer_commands
