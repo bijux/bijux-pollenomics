@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1566](https://github.com/bijux/bijux-pollenomics/pull/1566) — source-bound deepest detection candidates
+
+- Expose attainable source-depth candidates and unresolved sample identities through the native Neotoma readiness workflow while preserving its refusals.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); the diagnostic does not invoke a formal checker or establish dated ecological events.
+
 ### [#1526](https://github.com/bijux/bijux-pollenomics/pull/1526) — SEAD request retry ownership
 
 - Bound composed SEAD request retries and retain context failure receipts while advancing [#1497](https://github.com/bijux/bijux-pollenomics/issues/1497).

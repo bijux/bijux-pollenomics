@@ -6,7 +6,8 @@ from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
-from typing import Any
+from pathlib import Path
+from typing import Any, cast
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,13 @@ def retained_depth_diagnostics(
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("Readiness source identity differs")
     report: dict[str, Any] = json.loads(raw)
+    return _depth_diagnostics(report)
+
+
+def _depth_diagnostics(
+    report: dict[str, Any],
+) -> dict[str, dict[str, DeepestPossibilities]]:
+    """Calculate conditional outcomes from an already selected readiness report."""
     if report.get("schema_version") != "neotoma-source-first-observed-readiness.v1":
         raise ValueError("Unexpected readiness source schema")
     attempts = report["attempts"]
@@ -173,6 +181,76 @@ def retained_depth_diagnostics(
     return results
 
 
+def source_depth_report(repository: Path) -> dict[str, Any]:
+    """Reconstruct the named source roster and expose the conditional depth results.
+
+    Source identity and export custody are checked by the existing readiness
+    producer. The additional retained-custody comparison binds its complete
+    result to the independently retained report. Neither establishes ecological
+    absence, an accepted taxon mapping, or a dated first-observed event.
+    """
+    from bijux_pollenomics_dev.lra_validation.neotoma_first_observed import (
+        build_neotoma_first_observed,
+    )
+    from bijux_pollenomics_dev.source_completion.propagation.neotoma_exports import (
+        validate_retained_readiness,
+    )
+
+    readiness = cast(dict[str, Any], build_neotoma_first_observed(repository))
+    validate_retained_readiness(repository, readiness)
+    results = _depth_diagnostics(readiness)
+    sites = []
+    for site in readiness["sites"]:
+        names = {
+            attempt["variable_id"]: attempt["source_reported_name"]
+            for attempt in readiness["attempts"]
+            if attempt["site_id"] == site["site_id"]
+        }
+        depths = {
+            sample["sample_id"]: sample["source_depth"]
+            for sample in site["sample_universe"]
+        }
+        variables = []
+        for variable, result in results[site["site_id"]].items():
+            candidates = result.candidate_sample_ids
+            if candidates is None or result.sample_ids is None:
+                raise ValueError("Source sample identities are unavailable")
+            variables.append(
+                {
+                    "variable_id": variable,
+                    "source_reported_name": names[variable],
+                    "candidate_samples": [
+                        {"sample_id": sample, "source_depth": depths[sample]}
+                        for sample in candidates
+                    ],
+                    "no_detection_possible": result.no_detection,
+                    "earlier_unknown_sample_ids": result.earlier_unknown_sample_ids,
+                    "first_reported_positive_sample_id": (
+                        None
+                        if result.first_reported_positive is None
+                        else result.sample_ids[result.first_reported_positive]
+                    ),
+                }
+            )
+        sites.append({"site_id": site["site_id"], "variables": variables})
+    return {
+        "source_identity": readiness["source_identity"],
+        "assumptions": "Independent binary completion of unreported cells in descending source-depth order; no detection is an additional outcome where attainable.",
+        "limitations": "Conditional depth diagnostic only; source depth units are not asserted, the 256 source-readiness refusals remain, no Lean checker is invoked, and no dated event, taxonomic admission or ecological absence is inferred.",
+        "sites": sites,
+    }
+
+
+def main() -> None:
+    """Write the reconstructed source-bound depth diagnostic as JSON to stdout."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repository", type=Path, help="Pollenomics repository root")
+    args = parser.parse_args()
+    print(json.dumps(source_depth_report(args.repository.resolve()), indent=2))
+
+
 def checked_deepest_possibilities(
     states: tuple[bool | None, ...], checker: str
 ) -> DeepestPossibilities:
@@ -248,3 +326,7 @@ def checked_bounded_deepest_possibilities(
             "Formal bounded deepest-detection checker refused the decoded series"
         )
     return result
+
+
+if __name__ == "__main__":
+    main()

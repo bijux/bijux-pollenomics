@@ -3,12 +3,14 @@
 from itertools import product
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
 from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
     deepest_possibilities,
     retained_depth_diagnostics,
+    source_depth_report,
 )
 
 ROOT = next(
@@ -18,6 +20,52 @@ ROOT = next(
 )
 REPORT = ROOT / "docs/report/propagation/source-first-observed/report.json"
 SHA = "9d399326f4c9a476df31a062a7f97aeb9f97570dbbf0477449e29d840c75cb45"
+
+
+def test_source_depth_report_exposes_the_complete_retained_cohort() -> None:
+    report = source_depth_report(ROOT)
+    sites = {site["site_id"]: site["variables"] for site in report["sites"]}
+    assert [(site, len(sites[f"neotoma:site:{site}"])) for site in ("12", "3009")] == [
+        ("12", 58),
+        ("3009", 70),
+    ]
+    assert [
+        sum(len(row["candidate_samples"]) for row in sites[f"neotoma:site:{site}"])
+        for site in ("12", "3009")
+    ] == [1854, 658]
+    epilobium = next(
+        row
+        for row in sites["neotoma:site:12"]
+        if row["source_reported_name"] == "Epilobium"
+    )
+    assert len(epilobium["candidate_samples"]) == 134
+    assert (
+        epilobium["candidate_samples"][0]["sample_id"]
+        in epilobium["earlier_unknown_sample_ids"]
+    )
+    assert "256 source-readiness refusals remain" in report["limitations"]
+
+
+def test_source_depth_report_refuses_a_missing_variable_and_its_attempts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import neotoma_first_observed
+
+    readiness = cast(
+        dict[str, Any], neotoma_first_observed.build_neotoma_first_observed(ROOT)
+    )
+    site = readiness["sites"][0]
+    variable = site["feature_sample_inventories"].pop()["variable_id"]
+    readiness["attempts"] = [
+        row
+        for row in readiness["attempts"]
+        if (row["site_id"], row["variable_id"]) != (site["site_id"], variable)
+    ]
+    monkeypatch.setattr(
+        neotoma_first_observed, "build_neotoma_first_observed", lambda _root: readiness
+    )
+    with pytest.raises(ValueError):
+        source_depth_report(ROOT)
 
 
 def test_retained_deepest_candidates_and_refusals() -> None:
