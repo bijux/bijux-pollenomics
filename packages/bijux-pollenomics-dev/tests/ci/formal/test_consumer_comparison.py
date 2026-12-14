@@ -174,3 +174,40 @@ def test_timing_command_does_not_publish_a_failed_comparison(
         main()
     assert not timing_path.exists()
     assert capsys.readouterr().out == ""
+
+
+def test_four_worker_comparison_rejects_missing_or_duplicate_results() -> None:
+    nodes = tuple(f"tests/a.py::test_{index}" for index in range(5))
+    plan = build_plan(
+        head="a" * 40,
+        receipt_sha256="b" * 64,
+        nodes=nodes,
+        required=(nodes[0],),
+        checkers=(),
+        shard_count=4,
+    )
+    serial = ElementTree.Element("testsuite")
+    shards = [ElementTree.Element("testsuite") for _ in plan.assignments]
+    for index, node in enumerate(nodes):
+        ElementTree.SubElement(
+            serial, "testcase", classname="tests.a", name=f"test_{index}", time="1.000"
+        )
+        case = ElementTree.SubElement(
+            shards[index % 4],
+            "testcase",
+            classname="tests.a",
+            name=f"test_{index}",
+            time="0.500",
+        )
+        properties = ElementTree.SubElement(case, "properties")
+        ElementTree.SubElement(properties, "property", name="formal_nodeid", value=node)
+    raw_serial = ElementTree.tostring(serial)
+    raw_shards = tuple(ElementTree.tostring(shard) for shard in shards)
+    coverage, timings = compare_timings(plan, raw_serial, raw_shards)
+    assert coverage == {"test_count": 5, "skipped_count": 0}
+    cases = timings["cases"]
+    assert isinstance(cases, list) and len(cases) == 5
+    with pytest.raises(ValueError, match="count"):
+        compare_timings(plan, raw_serial, raw_shards[:-1])
+    with pytest.raises(ValueError, match="assignment"):
+        compare_timings(plan, raw_serial, (*raw_shards[:-1], raw_shards[0]))

@@ -15,7 +15,10 @@ import yaml
 
 from bijux_pollenomics_dev.ci.formal import consumer_execution as subject
 from bijux_pollenomics_dev.ci.formal import gate
-from bijux_pollenomics_dev.ci.formal.consumer_shards import parse_plan
+from bijux_pollenomics_dev.ci.formal.consumer_shards import (
+    MAX_EXPERIMENTAL_WORKERS,
+    parse_plan,
+)
 
 HEAD = "a" * 40
 RECEIPT = "b" * 64
@@ -55,6 +58,11 @@ def test_comparison_supports_both_orders_without_repeating_a_consumer() -> None:
     config = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
     ordering = config["on"]["workflow_dispatch"]["inputs"]["sharded_first"]
     assert ordering["type"] == "boolean" and ordering["default"] == "false"
+    workers = config["on"]["workflow_dispatch"]["inputs"]["worker_count"]
+    assert workers["type"] == "choice" and workers["default"] == "2"
+    assert workers["options"] == [
+        str(count) for count in range(2, MAX_EXPERIMENTAL_WORKERS + 1)
+    ]
     steps = config["jobs"]["audited-comparison"]["steps"]
     selected = [step for step in steps if "gate consumers" in step.get("run", "")]
     for first in (False, True):
@@ -187,16 +195,12 @@ def test_receipt_change_refuses_even_after_worker_failure(
         subject.run_sharded_consumers(tmp_path)
 
 
-@pytest.mark.skipif(
-    sys.platform != "linux" or not hasattr(os, "waitid"),
-    reason="Linux nonreaping waitid unavailable",
-)
-@pytest.mark.parametrize("launch_checker", [True, False])
-def test_real_two_worker_execution_with_primary_checker(
+def _exercise_real_worker_execution(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     launch_checker: bool,
     capsys: pytest.CaptureFixture[str],
+    worker_count: int,
 ) -> None:
     test_root = tmp_path / "tests"
     test_root.mkdir()
@@ -211,6 +215,10 @@ def test_real_two_worker_execution_with_primary_checker(
         "def test_checker():\n"
         f"    {call}\n"
         "def test_other(): assert True\n"
+        + "".join(
+            f"def test_extra_{index}(): assert True\n"
+            for index in range(worker_count - 2)
+        )
     )
     binary = str(Path(sys.executable).resolve())
     monkeypatch.setattr(
@@ -264,11 +272,11 @@ def test_real_two_worker_execution_with_primary_checker(
 
         monkeypatch.setattr(subject, "_stop", stop_once)
         with pytest.raises(ValueError, match="worker failed"):
-            subject._execute_workers(build, env, HEAD, RECEIPT)
-        assert stopped == [2]
+            subject._execute_workers(build, env, HEAD, RECEIPT, worker_count)
+        assert stopped == [worker_count]
         assert "Formal consumer log worker-" in capsys.readouterr().out
         return
-    subject._execute_workers(build, env, HEAD, RECEIPT)
+    subject._execute_workers(build, env, HEAD, RECEIPT, worker_count)
     assert "Formal consumer log worker-" in capsys.readouterr().out
     results = list(build.glob("consumer-shards-*"))
     assert len(results) == 1
@@ -276,10 +284,46 @@ def test_real_two_worker_execution_with_primary_checker(
     assert plan.nodes == (
         "tests/test_sample.py::test_checker",
         "tests/test_sample.py::test_other",
+        *(
+            f"tests/test_sample.py::test_extra_{index}"
+            for index in range(worker_count - 2)
+        ),
     )
     assert all(
         (results[0] / f"worker-{index}/observation.json").is_file()
-        for index in range(2)
+        for index in range(worker_count)
+    )
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
+@pytest.mark.parametrize("launch_checker", [True, False])
+def test_real_two_worker_execution_with_primary_checker(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    launch_checker: bool,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _exercise_real_worker_execution(tmp_path, monkeypatch, launch_checker, capsys, 2)
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
+@pytest.mark.parametrize("worker_count", [3, 4])
+@pytest.mark.parametrize("launch_checker", [True, False])
+def test_real_additional_workers_check_ownership_and_stop_siblings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    launch_checker: bool,
+    worker_count: int,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _exercise_real_worker_execution(
+        tmp_path, monkeypatch, launch_checker, capsys, worker_count
     )
 
 
@@ -429,6 +473,48 @@ def test_sharded_stage_is_explicit_and_does_not_run_serial_consumer(
     )
     gate.main()
     assert called == [tmp_path]
+
+
+def test_worker_option_is_bounded_and_only_allowed_for_sharded_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    called: list[tuple[Path, int]] = []
+    monkeypatch.setattr(gate, "_owned_root", lambda path: path)
+    monkeypatch.setattr(
+        subject,
+        "run_sharded_consumers",
+        lambda path, *, worker_count: called.append((path, worker_count)),
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "formal-gate",
+            "consumers-sharded",
+            "--build-root",
+            str(tmp_path),
+            "--workers",
+            "4",
+        ],
+    )
+    gate.main()
+    assert called == [(tmp_path, 4)]
+    for arguments in (
+        ["consumers", "--workers", "3"],
+        ["consumers-sharded", "--workers", "5"],
+        ["consumers-sharded", "--workers", "1"],
+    ):
+        monkeypatch.setattr(sys, "argv", ["formal-gate", *arguments])
+        with pytest.raises(SystemExit):
+            gate.main()
+
+
+@pytest.mark.parametrize("count", (True, 0, 1, 5, -1))
+def test_invalid_experimental_worker_count_refuses_before_execution(
+    tmp_path: Path, count: int
+) -> None:
+    with pytest.raises(ValueError, match="worker count"):
+        subject.run_sharded_consumers(tmp_path, worker_count=count)
 
 
 def test_second_worker_launch_failure_cleans_started_group_once(

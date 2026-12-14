@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1603](https://github.com/bijux/bijux-pollenomics/pull/1603) — formal consumer worker qualification
+
+- Allow the opt-in same-build comparison to qualify three or four isolated workers, with exact coverage, ownership and failure controls.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); production remains serial and distributed-gate timing criteria remain open.
+
 ### [#1602](https://github.com/bijux/bijux-pollenomics/pull/1602) — formal consumer timing evidence
 
 - Record per-test serial and shard timings only after the compared populations and skip dispositions match, and guard both execution orders against command drift.

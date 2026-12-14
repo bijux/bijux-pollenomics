@@ -13,6 +13,8 @@ from pathlib import PurePath, PurePosixPath
 import re
 from xml.etree import ElementTree
 
+MAX_EXPERIMENTAL_WORKERS = 4
+
 
 @dataclass(frozen=True)
 class ConsumerPlan:
@@ -182,8 +184,10 @@ def build_plan(
                 "Checker ownership must identify one selected node and executable"
             )
         owners.add(node)
-    if type(shard_count) is not int or not 1 <= shard_count <= min(2, len(nodes)):
-        raise ValueError("Shard count must be one or two nonempty workers")
+    if type(shard_count) is not int or not 1 <= shard_count <= min(
+        MAX_EXPERIMENTAL_WORKERS, len(nodes)
+    ):
+        raise ValueError("Shard count exceeds the supported nonempty workers")
     assignments = tuple(nodes[index::shard_count] for index in range(shard_count))
     digest = _plan_digest(head, receipt_sha256, nodes, required, checkers, assignments)
     return ConsumerPlan(
