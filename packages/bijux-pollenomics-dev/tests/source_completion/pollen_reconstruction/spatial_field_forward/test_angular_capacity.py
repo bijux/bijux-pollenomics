@@ -44,6 +44,20 @@ def test_exhaustive_equal_total_repair_obeys_half_distance_bound() -> None:
                     abs(a - b) for a, b in zip(original, changed, strict=True)
                 )
                 assert 2 * result.moved <= distance
+                coefficients = (F(-3), F(1, 2), F(4))
+                score_change = sum(
+                    (
+                        (after - before) * coefficient
+                        for before, after, coefficient in zip(
+                            selected, result.allocation, coefficients, strict=True
+                        )
+                    ),
+                    F(),
+                )
+                assert (
+                    2 * abs(score_change)
+                    <= (max(coefficients) - min(coefficients)) * distance
+                )
                 assert (
                     sum(
                         abs(a - b)

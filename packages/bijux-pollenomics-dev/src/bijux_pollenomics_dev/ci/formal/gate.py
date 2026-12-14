@@ -225,6 +225,11 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularCapacityScoreAudit.lean",
+        "Pollenomics.AngularCapacityScore.capacity_repair_score_bound",
+        "angular-capacity-score-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularCapacityRepairFeasibleAudit.lean",
         "Pollenomics.AngularCapacityRepair.repair_exists",
         "angular-capacity-repair-feasible-axioms.txt",
