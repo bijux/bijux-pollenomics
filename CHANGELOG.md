@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1630](https://github.com/bijux/bijux-pollenomics/pull/1630) — SEAD minimum phase splits
+
+- Check minimum joint source-claim withdrawals that split retained support phases and identify phases that no withdrawal can split.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); lost record support does not establish a settlement hiatus or source admission.
+
 ### [#1629](https://github.com/bijux/bijux-pollenomics/pull/1629) — SEAD claim withdrawal support
 
 - Check which supported integer BP years survive a bounded number of source-claim withdrawals, with a separate source-ID witness for each vulnerable year.

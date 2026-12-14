@@ -16,6 +16,7 @@ def site_support(
     *,
     cover_checker: Path | None = None,
     withdrawal_checker: Path | None = None,
+    split_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
@@ -26,9 +27,12 @@ def site_support(
             repository,
             cover_checker=cover_checker,
             withdrawal_checker=withdrawal_checker,
+            split_checker=split_checker,
             withdrawal_budgets=withdrawal_budgets,
         )
-        if cover_checker is not None or withdrawal_checker is not None
+        if cover_checker is not None
+        or withdrawal_checker is not None
+        or split_checker is not None
         else retained(repository)
     )
     matches = [
@@ -86,7 +90,9 @@ def site_support(
             "independent review. "
             + (
                 "Selected claim diagnostics use the supplied Lean checker."
-                if cover_checker is not None or withdrawal_checker is not None
+                if cover_checker is not None
+                or withdrawal_checker is not None
+                or split_checker is not None
                 else "No Lean checker was invoked."
             )
         ),
@@ -112,6 +118,22 @@ def site_support(
             }
             for item in source["pointwise_withdrawals"][site]
         ]
+    if split_checker is not None:
+        account["minimum_phase_splits"] = [
+            {
+                "phase_bp": phase,
+                "status": "split_possible" if split else "no_split_possible",
+                "minimum_claim_count": len(split.removed_claim_ids) if split else None,
+                "withdraw_claim_ids": split.removed_claim_ids if split else (),
+                "surviving_left_year_bp": split.left_year_bp if split else None,
+                "missing_year_bp": split.missing_year_bp if split else None,
+                "surviving_right_year_bp": split.right_year_bp if split else None,
+                "scope": "joint claim withdrawal from recorded support, not a hiatus",
+            }
+            for phase, split in zip(
+                result["phases"], source["phase_splits"][site], strict=True
+            )
+        ]
     return account
 
 
@@ -132,6 +154,9 @@ def main() -> None:
         action="append",
         help="Maximum claim withdrawals; may be repeated",
     )
+    parser.add_argument(
+        "--phase-split-checker", type=Path, help="Trusted Lean phase-split executable"
+    )
     args = parser.parse_args()
     if args.withdrawal_budget and args.withdrawal_checker is None:
         parser.error("--withdrawal-budget requires --withdrawal-checker")
@@ -142,6 +167,7 @@ def main() -> None:
                 args.source_site_id,
                 cover_checker=args.claim_cover_checker,
                 withdrawal_checker=args.withdrawal_checker,
+                split_checker=args.phase_split_checker,
                 withdrawal_budgets=tuple(args.withdrawal_budget or [1]),
             ),
             indent=2,
