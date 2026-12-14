@@ -475,7 +475,8 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         if step.get("uses") == "./.github/actions/formal-proof-build"
     )
     assert worker_prepare["with"]["rebuild"] == "false"
-    assert "zstd -d --stdout" in worker_commands
+    assert "zstd -d --long=31 --stdout" in worker_commands
+    assert "zstd -3 --long=31" in audit_commands
     assert "formal-proof-export/proof.tar.zst" in audit_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
     assert inputs["failure_control"]["default"] == "false"

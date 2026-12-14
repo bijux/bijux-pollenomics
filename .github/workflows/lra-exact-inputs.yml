@@ -373,8 +373,12 @@ jobs:
           mkdir -p artifacts/formal-audit-export
           cp artifacts/lra-input-proof/.formal-gate-build.json artifacts/formal-audit-export/build.json
           cp artifacts/lra-input-proof/.formal-gate-audits.json artifacts/formal-audit-export/audit.json
+      - name: Package the audited proof build
+        shell: bash
+        run: |
+          set -euo pipefail
           mkdir -p artifacts/formal-proof-export
-          tar -C artifacts/lra-input-proof -cf - .lake/build .formal-gate-build.json .formal-gate-audits.json | zstd -1 --long=27 -T1 -o artifacts/formal-proof-export/proof.tar.zst
+          tar -C artifacts/lra-input-proof -cf - .lake/build .formal-gate-build.json .formal-gate-audits.json | /usr/bin/time -v zstd -3 --long=31 -T1 -o artifacts/formal-proof-export/proof.tar.zst
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: formal-proof
@@ -411,7 +415,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          zstd -d --stdout artifacts/formal-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
+          /usr/bin/time -v zstd -d --long=31 --stdout artifacts/formal-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
       - name: Exercise aggregate failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}
         shell: bash
