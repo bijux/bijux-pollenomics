@@ -440,7 +440,9 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "consumer-shards",
     ]
     assert jobs["reference-collection"]["needs"] == "proof-build"
-    assert jobs["audited-proof"]["needs"] == "proof-build"
+    assert jobs["audited-proof"]["needs"] == ["proof-lint", "proof-axioms"]
+    assert jobs["proof-lint"]["needs"] == "proof-build"
+    assert jobs["proof-axioms"]["needs"] == "proof-build"
     assert jobs["consumer-shards"]["needs"] == "proof-build"
     assert "always()" in aggregate["if"]
     assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
@@ -448,7 +450,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         str(n) for n in range(6)
     ]
     audit_commands = "\n".join(
-        step.get("run", "") for step in jobs["audited-proof"]["steps"]
+        step.get("run", "") for step in jobs["proof-axioms"]["steps"]
     )
     build_commands = "\n".join(
         step.get("run", "") for step in jobs["proof-build"]["steps"]
@@ -460,7 +462,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "formal.audit_bundle --build-root" in build_commands
     assert build_commands.count("--exclude=.lake/build/lib/lean/libleanshared.so") == 2
     assert "gate restore-transferred-runtime --build-root" in audit_commands
-    assert "gate audits-transferred --build-root" in audit_commands
+    assert "gate axioms-transferred --build-root" in audit_commands
     assert "--audit-manifest" in audit_commands
     assert "gate consumer-distributed --build-root" in worker_commands
     assert "--shard-count 6" in worker_commands
@@ -489,7 +491,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd"
         in proof_commands
     )
-    for name in ("proof-build", "audited-proof"):
+    for name in ("proof-build", "proof-lint", "proof-axioms"):
         assert any(
             step.get("uses") == "./.github/actions/formal-proof-build"
             for step in jobs[name]["steps"]
