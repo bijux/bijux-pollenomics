@@ -24,6 +24,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_mass import (
     checked_mass_envelope,
+    checked_mass_score_curves,
 )
 
 ROOT = next(
@@ -79,6 +80,16 @@ def test_checked_boke_four_bearings_and_full_support() -> None:
     assert envelope.minimum == envelope.at_minimum_mass.minimum
     assert envelope.maximum == envelope.at_minimum_mass.maximum
     assert envelope.minimum <= full.minimum == full.maximum <= envelope.maximum
+    curves = checked_mass_score_curves((F(1),) * 4, tuple(weights), checker)
+    for segments, expected in (
+        (curves.minimum, half.minimum),
+        (curves.maximum, half.maximum),
+    ):
+        segment = next(
+            item for item in segments if item.lower_mass <= 2 <= item.upper_mass
+        )
+        assert segment.score_at(F(2)) == 2 * expected
+        assert segments[-1].score_at(F(4)) == 4 * full.minimum
     distance = sum(
         abs(a - b) for a, b in zip((F(1),) * 4, changed_capacity, strict=True)
     )
@@ -273,3 +284,53 @@ def test_checked_mass_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(angular_mass, "checked_mask_extremes", lambda *_: next(calls))
     with pytest.raises(ValueError, match="response envelope"):
         checked_mass_envelope(capacities, scores, F(1, 2), F(3), checker)
+
+
+def test_checked_mass_score_curves(monkeypatch: pytest.MonkeyPatch) -> None:
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
+    capacities = (F(1), F(0), F(2), F(1))
+    scores = (F(3), F(100), F(2), F(-1))
+    curves = checked_mass_score_curves(capacities, scores, checker)
+    assert curves.total_mass == 4
+    assert [(s.lower_mass, s.upper_mass, s.slope) for s in curves.maximum] == [
+        (F(0), F(1), F(3)),
+        (F(1), F(3), F(2)),
+        (F(3), F(4), F(-1)),
+    ]
+    assert [s.slope for s in curves.minimum] == [F(-1), F(2), F(3)]
+    for segments, direction in (
+        (curves.minimum, "minimum"),
+        (curves.maximum, "maximum"),
+    ):
+        assert segments[0].score_at(F(0)) == 0
+        for left, right in zip(segments, segments[1:], strict=False):
+            assert left.upper_mass == right.lower_mass
+            assert left.score_at(left.upper_mass) == right.score_at(right.lower_mass)
+        for mass in (F(1, 3), F(5, 2), F(7, 2), F(4)):
+            segment = next(s for s in segments if s.lower_mass <= mass <= s.upper_mass)
+            checked = checked_mask_extremes(capacities, scores, mass, checker)
+            assert segment.score_at(mass) == mass * getattr(checked, direction)
+    tied = checked_mass_score_curves((F(1), F(1), F(1)), (F(2), F(2), F(0)), checker)
+    assert [(s.upper_mass, s.slope) for s in tied.maximum] == [
+        (F(2), F(2)),
+        (F(3), F(0)),
+    ]
+    with pytest.raises(ValueError, match="outside"):
+        curves.maximum[0].score_at(F(2))
+    with pytest.raises(ValueError, match="exact fractions"):
+        checked_mass_score_curves((1,), (F(1),), checker)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        checked_mass_score_curves((F(0),), (F(1),), checker)
+    with pytest.raises(ValueError):
+        checked_mass_score_curves((F(1), F(1)), (F(1),), checker)
+    original = angular_mass._score_segments
+
+    def forged(
+        *args: object, **kwargs: object
+    ) -> tuple[angular_mass.MassScoreSegment, ...]:
+        result = original(*args, **kwargs)  # type: ignore[arg-type]
+        return (replace(result[0], intercept=result[0].intercept + 1), *result[1:])
+
+    monkeypatch.setattr(angular_mass, "_score_segments", forged)
+    with pytest.raises(ValueError, match="affine segment"):
+        checked_mass_score_curves(capacities, scores, checker)
