@@ -512,6 +512,16 @@ AUDITS = (
         "depth-conflict-axioms.txt",
     ),
     Audit(
+        "Tests/Time/CrossCoreOrderBoundAudit.lean",
+        "Pollenomics.crossOrder_exclusion_bound",
+        "cross-core-order-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/CrossCoreOrderAudit.lean",
+        "Pollenomics.crossOrderCheck_sound",
+        "cross-core-order-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/DepthOrderBoundAudit.lean",
         "Pollenomics.separated_chain_hitting_bound",
         "depth-order-bound-axioms.txt",
@@ -738,6 +748,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_affine_endpoint_witnesses_use_exact_source_depths",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_affine_conflict_rejects_every_scaled_rational_slope",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_depth_order_certifies_real_chains_and_rejects_touching",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_cross_core_order.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_native_calendar_order.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_sources/test_sources.py::test_checked_native_row_ownership_at_public_reader",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
@@ -1199,6 +1210,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_chronology",
                 "test_compiled_affine_conflict_rejects_every_scaled_rational_slope",
+            ),
+        ),
+    ),
+    Checker(
+        "cross-core-order-checker",
+        "Pollenomics.Commands.Time.CrossCoreOrder",
+        "BIJUX_LRA_CROSS_CORE_ORDER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.chronology.test_cross_core_order",
+                "test_compiled_order_checker_binds_retained_witness_and_rejects_mutations",
             ),
         ),
     ),

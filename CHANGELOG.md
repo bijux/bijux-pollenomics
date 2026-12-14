@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1582](https://github.com/bijux/bijux-pollenomics/pull/1582) — cross-core chronology ordering certificate
+
+- Certify the largest common point-age ordering for the retained ABBO and DALMUT samples and expose the disjoint reversals and signed gaps.
+- Address [#1553](https://github.com/bijux/bijux-pollenomics/issues/1553); the result is conditional on the supplied ages and does not authenticate their sources or recommend excluding samples.
+
 ### [#1568](https://github.com/bijux/bijux-pollenomics/pull/1568) — retained SEAD site temporal support
 
 - Expose source-site support phases, gaps, claim contributions and conditional one-sided dating screens.

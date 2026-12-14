@@ -1203,6 +1203,26 @@ def test_workflow_routes_sead_from_support_inputs() -> None:
         assert any(_matches_workflow_path(pattern, path) for pattern in paths)
 
 
+def test_cross_core_order_routes_source_and_requires_checker() -> None:
+    paths = _workflow_paths()
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology/cross_core_order.py",
+        "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_cross_core_order.py",
+        "docs/report/source-relations/neotoma/legacyage-chronology/sample-depth-join.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+    required = (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.chronology.test_cross_core_order",
+        "test_compiled_order_checker_binds_retained_witness_and_rejects_mutations",
+    )
+    assert required in gate.REQUIRED_CHECKER_TESTS
+    assert required in gate.REQUIRED_CONSUMER_TESTS
+    assert (
+        "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_cross_core_order.py"
+        in gate.CONSUMER_ARGS
+    )
+
+
 def test_sead_site_reader_checks_are_required(tmp_path: Path) -> None:
     path = "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py"
     module = (
