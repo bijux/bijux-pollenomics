@@ -157,6 +157,7 @@ jobs:
             --plan "${plans[0]}" --serial "${serial[0]}" \
             --shard "$shard_root/worker-0/junit.xml" \
             --shard "$shard_root/worker-1/junit.xml" \
+            --timings artifacts/shard-comparison-evidence/timings.json \
             > artifacts/shard-comparison-evidence/coverage.json
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"

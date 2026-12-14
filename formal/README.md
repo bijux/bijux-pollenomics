@@ -956,6 +956,14 @@ combined peak of concurrent workers.
 For a local serial run, use `make lean-check` in a complete checkout with the
 pinned Lean toolchain. The opt-in comparison workflow runs both routes against
 one audited build and checks their test and skip dispositions.
+After that comparison passes, its evidence includes per-node serial and shard
+JUnit durations, the shard assignment and skip disposition, bound to the
+collected plan and checkout. Node identities are SHA-256 digests of collected
+pytest node IDs; a matching collection is needed to identify each test. JUnit
+durations include pytest setup and teardown; concurrent worker durations cannot
+be summed to obtain wall time.
+These measurements do not predict runtimes on other runners or authenticate
+the scientific inputs.
 Its `sharded_first` dispatch input reverses the execution order; use both orders
 on the same revision to assess order effects. Separate hosted runs still differ
 in runner conditions and are not a controlled cold-cache benchmark.
