@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1693](https://github.com/bijux/bijux-pollenomics/pull/1693) — angular retained-mass response shape
+
+- Certify concavity, convexity and shared-cutoff affine score segments for checked finite angular masks, with retained BÖKE and exact checker controls.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); complete breakpoint coverage, continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1690](https://github.com/bijux/bijux-pollenomics/pull/1690) — asymmetric angular capacity stability
 
 - Bound checked finite angular maxima and minima separately by added and removed capacity when total capacity changes, with sharp checker controls.
