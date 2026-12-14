@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1651](https://github.com/bijux/bijux-pollenomics/pull/1651) — five-taxon moment exclusion
+
+- Prove that a synthetic five-taxon moment matrix has no finite nonnegative integer-weighted, integer-scaled witness, and certify its centered covariance on integer directions.
+- Add independent exact-rational matrix controls and advance [#1297](https://github.com/bijux/bijux-pollenomics/issues/1297); arbitrary real-valued laws and archive uncertainty semantics remain open.
+
 ### [#1645](https://github.com/bijux/bijux-pollenomics/pull/1645) — SEAD coextensive claim credit
 
 - Prove equal coverage credit for coextensive claims in an accepted source account, and verify that splitting a retained feature preserves individual and grouped credit.
