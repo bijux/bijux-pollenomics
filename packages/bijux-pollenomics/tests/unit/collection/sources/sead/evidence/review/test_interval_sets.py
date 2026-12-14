@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 from typing import Any
@@ -255,6 +256,16 @@ def test_source_review_accepts_integer_and_missing_display_bounds(
 
 def test_actual_pinned_site_retains_disjoint_phases_and_all_claims() -> None:
     report, rows = build_sead_interval_set_review(ROOT / "data")
+    retained = ROOT / "docs/report/source-relations/sead/interval-sets"
+    retained_report = json.loads((retained / "report.json").read_bytes())
+    retained_report.pop("site_review_csv")
+    assert json.loads(json.dumps(report)) == retained_report
+    with (retained / "sites.csv").open(newline="") as stream:
+        retained_rows = list(csv.DictReader(stream))
+    assert retained_rows == [
+        {key: "" if value is None else str(value) for key, value in row.items()}
+        for row in rows
+    ]
     denominators = report["denominators"]
     assert denominators["native_reviewed_claims"] == 25_109
     assert denominators["eligible_record_claims"] == 13_170
