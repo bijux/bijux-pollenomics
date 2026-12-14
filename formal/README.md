@@ -1172,3 +1172,13 @@ Its `worker_count` input selects the experimental process count. The evidence
 records that count, `nproc`, a memory snapshot and available root cgroup limits.
 Those snapshots may not describe the job's own cgroup and do not measure the
 combined peak resident set of all workers.
+
+The closed-cover checker accepts exact integer-scaled complementary covers and
+strictly interior taxon-specific anchor shares. Its soundness theorem proves a
+positive total response, the equivalent-cover identity, and bounds on the
+cover-dependent weight for either ordering of the shares. A separate theorem
+establishes uniqueness of that weight when the two anchor covers differ. The
+fraction consumer compares its result with the exact scaled responses before
+calling the checker. Source coefficient identity, the physical interpretation
+of shares, and refinement of the Python adapter remain caller obligations;
+the theorem does not prove interval attainability or a continuous model.

@@ -40,6 +40,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ClosedCoverSoundAudit.lean",
+        "Pollenomics.ClosedCover.check_sound",
+        "closed-cover-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverUniqueAudit.lean",
+        "Pollenomics.ClosedCover.weight_unique",
+        "closed-cover-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMaskScaleAudit.lean",
         "Pollenomics.AngularMask.scale_certificate",
         "angular-mask-scale-axioms.txt",
@@ -1090,6 +1100,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_closed_cover.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_closed_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_capacity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_mask.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_partition.py",
@@ -1296,6 +1308,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "closed-cover-checker",
+        "Pollenomics.Commands.Statistics.ClosedCover",
+        "BIJUX_LRA_CLOSED_COVER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
+                "test_checked_closed_cover",
+            ),
+        ),
+    ),
     Checker(
         "angular-mask-checker",
         "Pollenomics.Commands.Statistics.AngularMask",
