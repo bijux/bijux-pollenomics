@@ -289,8 +289,14 @@ def retained(root: Path) -> dict[str, Any]:
     }:
         raise ValueError("Eligible claim roster differs")
     computed = {site: diagnostics(tuple(grouped[site])) for site in sites_by_uuid}
-    if len(site_rows) != len(computed):
-        raise ValueError("Site inventory cardinality differs")
+    site_source_ids = {row["site_uuid"]: row["source_site_id"] for row in site_rows}
+    if (
+        len(site_source_ids) != len(site_rows)
+        or set(site_source_ids) != set(computed)
+        or len(set(site_source_ids.values())) != len(site_rows)
+        or any(not source_id for source_id in site_source_ids.values())
+    ):
+        raise ValueError("Site inventory identities differ")
     for row in site_rows:
         actual = computed[row["site_uuid"]]
         if [list(x) for x in actual["phases"]] != json.loads(row["phases_json"]) or [
@@ -304,6 +310,7 @@ def retained(root: Path) -> dict[str, Any]:
         raise ValueError("Native review temporal source differs")
     one_sided = []
     from_inputs = []
+    from_claim_ids = []
     for row in claim_rows:
         if (
             row["uncertainty_label"] != "From"
@@ -325,9 +332,12 @@ def retained(root: Path) -> dict[str, Any]:
         decision = from_screen(*item)
         from_inputs.append(item)
         one_sided.append(decision)
+        from_claim_ids.append(row["chronology_claim_id"])
     return {
         "sites": computed,
         "from": one_sided,
         "from_inputs": from_inputs,
+        "from_claim_ids": from_claim_ids,
+        "site_source_ids": site_source_ids,
         "feature_count": len(temporal["features"]),
     }

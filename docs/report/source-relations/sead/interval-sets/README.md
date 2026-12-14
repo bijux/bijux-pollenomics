@@ -31,6 +31,25 @@ selection, first-observed events, or propagation. Fieldwork ranking currently
 loads the site layer for SEAD context, so it cannot claim record-level SEAD
 temporal support until a governed record-interval join is added.
 
+## Inspect a retained site
+
+With the repository's development package and retained source files available,
+run the following from the repository root, replacing `3840` with the exact
+SEAD source site identifier:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.sead.site_support . 3840
+```
+
+The JSON lists disjoint phases and gaps, claim-level equal coverage credits,
+individual withdrawals that split a phase, and any conditional one-sided
+screens with their source claim IDs. Equal credit is an accounting convention,
+not dating precision or event probability. A split is a change to displayed
+record support, not evidence of a settlement hiatus. One-sided screens remain
+conditional on provider interpretation and cannot admit a bounded date. The
+command checks the retained input identities but does not invoke a Lean checker
+or establish source authenticity or independent scientific review.
+
 ## Reproduce
 
 From the repository root, choose an absent output directory under `artifacts/`:
