@@ -220,6 +220,7 @@ def _exercise_real_worker_execution(
     worker_count: int,
     *,
     distributed: bool = False,
+    reference: bool = False,
 ) -> None:
     test_root = tmp_path / "tests"
     test_root.mkdir()
@@ -281,7 +282,7 @@ def _exercise_real_worker_execution(
     env = dict(os.environ, BIJUX_FIXTURE_CHECKER=binary)
     build = tmp_path / "build"
     build.mkdir()
-    if distributed:
+    if distributed or reference:
         (build / ".formal-gate-build.json").write_bytes(b"rechecked build")
         (build / ".formal-gate-audits.json").write_bytes(b"completed audit")
         monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
@@ -290,6 +291,17 @@ def _exercise_real_worker_execution(
         monkeypatch.setattr(
             gate, "prepare_consumer_environment", lambda *_args, **_kwargs: env
         )
+        if reference:
+            monkeypatch.setattr(subject, "_require_full_checkout", lambda: None)
+            result = subject.run_reference_plan(build, count=2)
+            plan = parse_plan((result / "plan.json").read_bytes())
+            assert plan.nodes == (
+                "tests/test_sample.py::test_checker",
+                "tests/test_sample.py::test_other",
+            )
+            assert plan.required == plan.nodes
+            assert not (result / "worker-0").exists()
+            return
         if launch_checker:
             result = subject.run_distributed_consumer(build, shard=0, count=2)
             assert (result / "worker-0/observation.json").is_file()
@@ -328,6 +340,18 @@ def _exercise_real_worker_execution(
     assert all(
         (results[0] / f"worker-{index}/observation.json").is_file()
         for index in range(worker_count)
+    )
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux" or not hasattr(os, "waitid"),
+    reason="Linux nonreaping waitid unavailable",
+)
+def test_real_reference_collection_uses_the_worker_plan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _exercise_real_worker_execution(
+        tmp_path, monkeypatch, True, capsys, 2, reference=True
     )
 
 
@@ -713,3 +737,109 @@ def test_external_reap_does_not_signal_reused_group_id(
         subject._wait([process])
     assert process.returncode == 255
     assert sent == []
+
+
+def test_reference_checkout_rejects_hidden_index_entries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, capture_output=True, check=True)
+
+    git("init", "-q")
+    (tmp_path / "tracked.txt").write_text("source")
+    git("add", "tracked.txt")
+    git(
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-qm",
+        "fixture",
+    )
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    subject._require_full_checkout()
+    git("update-index", "--skip-worktree", "tracked.txt")
+    with pytest.raises(ValueError, match="full visible checkout"):
+        subject._require_full_checkout()
+    git("update-index", "--no-skip-worktree", "tracked.txt")
+    git("update-index", "--assume-unchanged", "tracked.txt")
+    with pytest.raises(ValueError, match="full visible checkout"):
+        subject._require_full_checkout()
+
+
+def test_reference_collection_rechecks_receipts_and_never_starts_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / ".formal-gate-build.json").write_bytes(b"build")
+    (tmp_path / ".formal-gate-audits.json").write_bytes(b"audit")
+    checks: list[str] = []
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
+    monkeypatch.setattr(
+        subject, "_require_full_checkout", lambda: checks.append("full")
+    )
+    monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
+    monkeypatch.setattr(
+        gate, "validate_audit_receipt", lambda *_: checks.append("audit")
+    )
+    monkeypatch.setattr(gate, "prepare_consumer_environment", lambda *_a, **_k: {})
+    monkeypatch.setattr(
+        subject, "_start_worker", lambda *_a: pytest.fail("worker started")
+    )
+
+    def collect(root: Path, *_args: object) -> tuple[None, Path]:
+        plan = root / "plan.json"
+        plan.write_bytes(b"reference")
+        return None, plan
+
+    monkeypatch.setattr(subject, "_collect_plan", collect)
+    result = subject.run_reference_plan(tmp_path, count=2)
+    assert (result / "plan.json").read_bytes() == b"reference"
+    assert checks == ["full", "audit", "audit", "full"]
+    with pytest.raises(ValueError, match="count"):
+        subject.run_reference_plan(tmp_path, count=0)
+
+
+def test_reference_collection_refuses_changed_audit_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / ".formal-gate-build.json").write_bytes(b"build")
+    receipt = tmp_path / ".formal-gate-audits.json"
+    receipt.write_bytes(b"audit")
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
+    monkeypatch.setattr(subject, "_require_full_checkout", lambda: None)
+    monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_: None)
+    monkeypatch.setattr(gate, "prepare_consumer_environment", lambda *_a, **_k: {})
+
+    def mutate(root: Path, *_args: object) -> tuple[None, Path]:
+        receipt.write_bytes(b"changed")
+        return None, root / "plan.json"
+
+    monkeypatch.setattr(subject, "_collect_plan", mutate)
+    with pytest.raises(ValueError, match="audit receipt changed"):
+        subject.run_reference_plan(tmp_path, count=2)
+
+
+def test_reference_collection_rechecks_full_checkout_after_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / ".formal-gate-build.json").write_bytes(b"build")
+    (tmp_path / ".formal-gate-audits.json").write_bytes(b"audit")
+    calls: list[bool] = []
+
+    def full_checkout() -> None:
+        calls.append(True)
+        if len(calls) == 2:
+            raise ValueError("checkout became sparse")
+
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
+    monkeypatch.setattr(subject, "_require_full_checkout", full_checkout)
+    monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_: None)
+    monkeypatch.setattr(gate, "prepare_consumer_environment", lambda *_a, **_k: {})
+    monkeypatch.setattr(
+        subject, "_collect_plan", lambda root, *_a: (None, root / "plan.json")
+    )
+    with pytest.raises(ValueError, match="checkout became sparse"):
+        subject.run_reference_plan(tmp_path, count=2)

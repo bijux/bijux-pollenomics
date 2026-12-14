@@ -338,10 +338,15 @@ on:
       - 'uv.lock'
       - '.github/workflows/lra-exact-inputs.yml'
       - '.github/actions/formal-proof-build/**'
+      - '.github/actions/formal-consumer-environment/**'
   workflow_dispatch:
     inputs:
       failure_control:
         description: Deliberately fail one consumer to check the aggregate
+        type: boolean
+        default: false
+      reference_failure_control:
+        description: Deliberately fail the full-checkout reference collection
         type: boolean
         default: false
       serial_reference:
@@ -436,6 +441,31 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 7
+  reference-collection:
+    needs: proof-build
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal full-checkout collection"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Exercise reference failure handling
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reference_failure_control }}
+        shell: bash
+        run: exit 1
+      - uses: ./.github/actions/formal-consumer-environment
+      - name: Collect the full-checkout reference plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-reference --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard-count 6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-reference-plan
+          path: artifacts/lra-input-proof/reference-consumer/plan.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
   consumer-shards:
     needs: proof-build
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal consumer shard ${{ matrix.shard }}"
@@ -448,47 +478,19 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: ./.github/actions/formal-proof-build
         with:
-          rebuild: 'false'
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: formal-proof
-          path: artifacts/formal-proof-download
-      - name: Restore the audited proof build
-        shell: bash
-        run: |
-          set -euo pipefail
-          /usr/bin/time -v zstd -d --long=31 --stdout artifacts/formal-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/source-custody/neotoma/
+            !/data/neotoma/ancillary-resources/
+            !/data/method-certification/love-objective-parity-source-capture/
+            !/data/publication-replay/landclim-author-example-capture/
+      - uses: ./.github/actions/formal-consumer-environment
       - name: Exercise aggregate failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}
         shell: bash
         run: exit 1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '22'
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          enable-cache: false
-      - name: Wait for the independently completed audit
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          deadline=$((SECONDS + 180))
-          until timeout 20s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name formal-audit --dir artifacts/formal-audit-download > artifacts/formal-audit-download.log 2>&1; do
-            if (( SECONDS >= deadline )); then
-              cat artifacts/formal-audit-download.log
-              exit 1
-            fi
-            sleep 5
-          done
-          cmp artifacts/formal-audit-download/build.json artifacts/lra-input-proof/.formal-gate-build.json
-          cp artifacts/formal-audit-download/audit.json artifacts/lra-input-proof/.formal-gate-audits.json
       - name: Exercise assigned real inputs against the rechecked build
         shell: bash
         env:
@@ -511,7 +513,7 @@ jobs:
   exact-inputs:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}exact inputs"
     if: "${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (always()) }}"
-    needs: [proof-build, audited-proof, consumer-shards]
+    needs: [proof-build, audited-proof, reference-collection, consumer-shards]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -521,7 +523,8 @@ jobs:
           BUILD_RESULT: ${{ needs.proof-build.result }}
           AUDIT_RESULT: ${{ needs.audited-proof.result }}
           CONSUMER_RESULT: ${{ needs.consumer-shards.result }}
-        run: test "$BUILD_RESULT" = success && test "$AUDIT_RESULT" = success && test "$CONSUMER_RESULT" = success
+          REFERENCE_RESULT: ${{ needs.reference-collection.result }}
+        run: test "$BUILD_RESULT" = success && test "$AUDIT_RESULT" = success && test "$CONSUMER_RESULT" = success && test "$REFERENCE_RESULT" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           sparse-checkout: packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
@@ -529,6 +532,10 @@ jobs:
         with:
           name: formal-audit
           path: artifacts/formal-results/audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-reference-plan
+          path: artifacts/formal-results/reference
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: formal-consumer-*
@@ -541,7 +548,7 @@ jobs:
           for n in 0 1 2 3 4 5; do
             shards+=(--shard "artifacts/formal-results/formal-consumer-$n")
           done
-          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_aggregation --head "$GITHUB_SHA" --audit artifacts/formal-results/audit "${shards[@]}"
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_aggregation --head "$GITHUB_SHA" --audit artifacts/formal-results/audit --reference artifacts/formal-results/reference/plan.json "${shards[@]}"
   serial-reference:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal serial reference"
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.serial_reference) }}

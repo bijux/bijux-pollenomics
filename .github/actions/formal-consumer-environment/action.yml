@@ -1,0 +1,42 @@
+name: Prepare audited formal consumer environment
+description: Restore the same-run proof and await its independent audit.
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/formal-proof-build
+      with:
+        rebuild: 'false'
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      with:
+        name: formal-proof
+        path: artifacts/formal-proof-download
+    - name: Restore the audited proof build
+      shell: bash
+      run: |
+        set -euo pipefail
+        /usr/bin/time -v zstd -d --long=31 --stdout artifacts/formal-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      with:
+        node-version: '22'
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+      with:
+        enable-cache: false
+    - name: Wait for the independently completed audit
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        deadline=$((SECONDS + 180))
+        until timeout 20s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name formal-audit --dir artifacts/formal-audit-download > artifacts/formal-audit-download.log 2>&1; do
+          if (( SECONDS >= deadline )); then
+            cat artifacts/formal-audit-download.log
+            exit 1
+          fi
+          sleep 5
+        done
+        cmp artifacts/formal-audit-download/build.json artifacts/lra-input-proof/.formal-gate-build.json
+        cp artifacts/formal-audit-download/audit.json artifacts/lra-input-proof/.formal-gate-audits.json

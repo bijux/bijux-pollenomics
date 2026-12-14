@@ -21,6 +21,7 @@ def validate_distributed_results(
     head: str,
     build_receipt: bytes,
     audit_receipt: bytes,
+    reference_plan: bytes,
     shards: tuple[tuple[bytes, bytes, bytes], ...],
 ) -> None:
     """Require one complete plan and result per shard for the audited build."""
@@ -46,6 +47,8 @@ def validate_distributed_results(
         raise ValueError("Distributed consumer results are missing")
     plans = tuple(parse_plan(item[0]) for item in shards)
     plan = plans[0]
+    if parse_plan(reference_plan) != plan:
+        raise ValueError("Worker collection differs from the full-checkout reference")
     if any(candidate != plan for candidate in plans) or len(shards) != len(
         plan.assignments
     ):
@@ -66,6 +69,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--head", required=True)
     parser.add_argument("--audit", type=Path, required=True)
+    parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--shard", type=Path, action="append", required=True)
     args = parser.parse_args()
     shards = tuple(
@@ -80,6 +84,7 @@ def main() -> None:
         head=args.head,
         build_receipt=(args.audit / "build.json").read_bytes(),
         audit_receipt=(args.audit / "audit.json").read_bytes(),
+        reference_plan=args.reference.read_bytes(),
         shards=shards,
     )
     print(
