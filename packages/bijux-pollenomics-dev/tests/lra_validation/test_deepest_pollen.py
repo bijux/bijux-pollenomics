@@ -3,6 +3,7 @@
 from itertools import product
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -50,7 +51,9 @@ def test_source_depth_report_refuses_a_missing_variable_and_its_attempts(
 ) -> None:
     from bijux_pollenomics_dev.lra_validation import neotoma_first_observed
 
-    readiness = neotoma_first_observed.build_neotoma_first_observed(ROOT)
+    readiness = cast(
+        dict[str, Any], neotoma_first_observed.build_neotoma_first_observed(ROOT)
+    )
     site = readiness["sites"][0]
     variable = site["feature_sample_inventories"].pop()["variable_id"]
     readiness["attempts"] = [
