@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1657](https://github.com/bijux/bijux-pollenomics/pull/1657) — heterogeneous angular coarsening
+
+- Bound finite shared-mass scores under coefficient intervals, characterize endpoint equality and certify the proportional-selection identity.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); source and counterexample controls do not establish continuous geometry or Python-to-Lean refinement.
+
 ### [#1656](https://github.com/bijux/bijux-pollenomics/pull/1656) — angular sector partitions
 
 - Certify capacity-conserving sector splits in both allocation directions and connect their mass and score to the existing angular-mask model.
