@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1631](https://github.com/bijux/bijux-pollenomics/pull/1631) — SEAD single-claim split classification
+
+- Check the complete source-claim classification for individual withdrawals that split retained phases, with the sole-interior-support equivalence.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); remaining-year counts remain host-computed and loss of support is not a hiatus.
+
 ### [#1630](https://github.com/bijux/bijux-pollenomics/pull/1630) — SEAD minimum phase splits
 
 - Check minimum joint source-claim withdrawals that split retained support phases and identify phases that no withdrawal can split.
