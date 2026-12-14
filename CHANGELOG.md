@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1696](https://github.com/bijux/bijux-pollenomics/pull/1696) — checked angular mass score curves
+
+- Expose exact finite minimum and maximum score curves, group tied breakpoints and check segment points with the governed angular mask checker.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1695](https://github.com/bijux/bijux-pollenomics/pull/1695) — checked angular mass envelopes
 
 - Construct checked minimum cutoff segments and expose sharp finite response bounds over a closed positive retained-mass interval.
