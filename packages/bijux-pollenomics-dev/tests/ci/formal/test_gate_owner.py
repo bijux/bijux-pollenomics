@@ -1190,7 +1190,9 @@ def test_workflow_routes_sead_from_support_inputs() -> None:
     paths = _workflow_paths()
     for path in (
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/temporal_support.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/site_support.py",
         "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/review/interval_sets.py",
         "data/sead/normalized/nordic_temporal_evidence.geojson",
         "data/sead/normalized/nordic_environmental_sites.geojson",
@@ -1199,6 +1201,27 @@ def test_workflow_routes_sead_from_support_inputs() -> None:
         "docs/report/source-relations/sead/chronology-claim-review/claims.csv",
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths)
+
+
+def test_sead_site_reader_checks_are_required(tmp_path: Path) -> None:
+    path = "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py"
+    module = (
+        "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support"
+    )
+    names = (
+        "test_retained_site_gap_and_claim_credit",
+        "test_claim_identity_is_preserved_for_conditional_screens",
+        "test_equal_size_site_inventory_cannot_hide_a_substituted_owner",
+    )
+    assert path in gate.CONSUMER_ARGS
+    assert all((module, name) in gate.REQUIRED_CONSUMER_TESTS for name in names)
+    report = tmp_path / "junit.xml"
+    report.write_text(
+        f'<testsuites><testsuite><testcase classname="{module}" '
+        f'name="{names[0]}"><skipped/></testcase></testsuite></testsuites>'
+    )
+    with pytest.raises(ValueError, match="checker"):
+        gate.validate_checker_results(report, ((module, names[0]),))
 
 
 def test_workflow_routes_optional_neotoma_age_inputs() -> None:

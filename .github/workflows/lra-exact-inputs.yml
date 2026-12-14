@@ -178,6 +178,7 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py'
       - 'data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/temporal_support.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/site_support.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/review/interval_sets.py'
       - 'data/sead/normalized/nordic_temporal_evidence.geojson'
