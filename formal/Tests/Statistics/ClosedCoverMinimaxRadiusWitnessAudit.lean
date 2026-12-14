@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.ClosedCoverMinimax
+#print axioms Pollenomics.ClosedCover.strict_radius_has_witness
