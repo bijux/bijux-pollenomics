@@ -18,21 +18,21 @@ theorem square_nonnegative (x : Int) : 0 ≤ x*x := by
   · exact Int.mul_nonneg h h
   · exact Int.mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
 
-theorem identity (a b x y d : Int) :
+theorem simplex_gap_decomposition (a b x y d : Int) :
     (b*b*x+a*a*y)*d-(a+b)*(a+b)*x*y =
       (b*x-a*y)*(b*x-a*y)+(b*b*x+a*a*y)*(d-x-y) := by
   simp only [Int.mul_add, Int.add_mul, Int.mul_sub, Int.sub_mul]
   simp only [Int.mul_comm, Int.mul_left_comm]
   omega
 
-theorem pointwise (a b x y d : Int)
+theorem pointwise_simplex_bound (a b x y d : Int)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : x+y ≤ d) :
     (a+b)*(a+b)*x*y ≤ (b*b*x+a*a*y)*d := by
   have square := square_nonnegative (b*x-a*y)
   have coefficients : 0 ≤ b*b*x+a*a*y := Int.add_nonneg
     (Int.mul_nonneg (square_nonnegative b) hx) (Int.mul_nonneg (square_nonnegative a) hy)
   have remainder := Int.mul_nonneg coefficients (show 0 ≤ d-x-y by omega)
-  have eq := identity a b x y d
+  have eq := simplex_gap_decomposition a b x y d
   omega
 
 theorem weighted_bound (rows : List Draw) (a b d : Int)
@@ -45,7 +45,7 @@ theorem weighted_bound (rows : List Draw) (a b d : Int)
     have sv : ∀ t ∈ rs, 0 ≤ t.weight ∧ 0 ≤ t.x ∧ 0 ≤ t.y ∧ t.x+t.y ≤ d := by
       intro t ht
       exact valid t (by simp [ht])
-    have p := Int.mul_le_mul_of_nonneg_left (pointwise a b r.x r.y d rv.2.1 rv.2.2.1 rv.2.2.2) rv.1
+    have p := Int.mul_le_mul_of_nonneg_left (pointwise_simplex_bound a b r.x r.y d rv.2.1 rv.2.2.1 rv.2.2.2) rv.1
     have q := ih sv
     simp only [sumX, sumY, sumXY, List.map_cons, List.sum_cons] at q ⊢
     simp only [Int.mul_add, Int.add_mul, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc] at p q ⊢
