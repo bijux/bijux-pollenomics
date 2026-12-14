@@ -482,7 +482,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   audited-proof:
-    name: formal proof audit
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof audit"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     needs: [proof-lint, proof-axioms]
     runs-on: ubuntu-24.04
