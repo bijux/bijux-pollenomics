@@ -83,8 +83,10 @@ def threeSectorResponse : List ResponseChoice :=
   [⟨1,9,9,0,1⟩, ⟨1,4,1,1,0⟩, ⟨1,1,9,0,0⟩]
 
 theorem three_sector_ratio_witness :
-    (0 : Int) < 5 ∧ 0 < selectedA threeSectorResponse+selectedB threeSectorResponse ∧
-    0 < otherA threeSectorResponse+otherB threeSectorResponse ∧
+    selectedA threeSectorResponse < otherA threeSectorResponse ∧
+    5*otherA threeSectorResponse < 4*(otherA threeSectorResponse+otherB threeSectorResponse) ∧
     5*otherA threeSectorResponse ≤ 4*(otherA threeSectorResponse+otherB threeSectorResponse) := by
-  apply certified_ratio_upper threeSectorResponse 4 5 1 0 <;> decide
+  have certified := certified_ratio_upper threeSectorResponse 4 5 1 0 (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact ⟨by decide, by decide, certified.2.2.2⟩
 end Pollenomics.AngularRatio
