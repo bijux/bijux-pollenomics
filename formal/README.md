@@ -1222,3 +1222,11 @@ anchor control compares the result with the existing angular-mean function.
 Connections from given
 coordinates to root certificates, irrational-root enclosures, the general
 real-valued field and empirical relevance remain outside this checker.
+
+The radial-root checker verifies adjacent scaled integer squares enclosing the
+supplied positive-offset radicand. The checked theorem places every represented
+nonnegative rational exact root inside that bracket. The Python consumer returns
+the checked integer endpoints as exact fractions. Existence of an arbitrary
+real square root and the connection from anchor geometry to the radicand remain
+outside this finite checker. The radial-order checker does not yet consume these
+enclosures to establish order for irrational roots.

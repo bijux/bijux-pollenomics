@@ -51,6 +51,7 @@ import Pollenomics.Time.DepthNecessity
 
 import Pollenomics.Statistics.SpatialRefinement
 import Pollenomics.Statistics.RadialMonotonicity
+import Pollenomics.Statistics.RadialRootEnclosure
 
 import Pollenomics.Propagation.DeepestDetection
 
