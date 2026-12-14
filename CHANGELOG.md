@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1641](https://github.com/bijux/bijux-pollenomics/pull/1641) — SEAD equal coverage credit
+
+- Check exact equal source-claim coverage credit, its conservation and per-year uniqueness under the declared common denominator.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); exclusive bounds, grouped-source attribution and scientific admission remain open.
+
 ### [#1632](https://github.com/bijux/bijux-pollenomics/pull/1632) — SEAD phase uniqueness
 
 - Prove that sorted valid phases with positive gaps uniquely represent the retained integer-year support, and strengthen the existing interval checker.

@@ -304,6 +304,7 @@ def retained(
     withdrawal_checker: Path | None = None,
     split_checker: Path | None = None,
     single_split_checker: Path | None = None,
+    credit_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Bind retained inventories and optionally check them with trusted checkers."""
@@ -486,6 +487,24 @@ def retained(
             ],
             single_split_checker,
         )
+    if credit_checker is not None:
+        from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
+            CoverageAccount,
+            check_coverage_credits,
+        )
+
+        check_coverage_credits(
+            [
+                CoverageAccount(
+                    tuple(grouped[site]),
+                    computed[site]["support"],
+                    computed[site]["phases"],
+                    computed[site]["credit"],
+                )
+                for site in sorted(sites_by_uuid)
+            ],
+            credit_checker,
+        )
     one_sided = []
     from_inputs = []
     from_claim_ids = []
@@ -517,6 +536,7 @@ def retained(
         "pointwise_withdrawals": withdrawals,
         "phase_splits": phase_splits,
         "single_split_checked": single_split_checker is not None,
+        "coverage_credit_checked": credit_checker is not None,
         "from": one_sided,
         "from_inputs": from_inputs,
         "from_claim_ids": from_claim_ids,

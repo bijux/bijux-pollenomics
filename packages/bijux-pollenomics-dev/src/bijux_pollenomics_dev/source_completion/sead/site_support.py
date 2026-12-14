@@ -18,6 +18,7 @@ def site_support(
     withdrawal_checker: Path | None = None,
     split_checker: Path | None = None,
     single_split_checker: Path | None = None,
+    credit_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
@@ -30,12 +31,14 @@ def site_support(
             withdrawal_checker=withdrawal_checker,
             split_checker=split_checker,
             single_split_checker=single_split_checker,
+            credit_checker=credit_checker,
             withdrawal_budgets=withdrawal_budgets,
         )
         if cover_checker is not None
         or withdrawal_checker is not None
         or split_checker is not None
         or single_split_checker is not None
+        or credit_checker is not None
         else retained(repository)
     )
     matches = [
@@ -97,6 +100,7 @@ def site_support(
                 or withdrawal_checker is not None
                 or split_checker is not None
                 or single_split_checker is not None
+                or credit_checker is not None
                 else "No Lean checker was invoked."
             )
         ),
@@ -143,6 +147,11 @@ def site_support(
             "status": "checked",
             "scope": "all retained source claims and phases; loss of support is not a hiatus",
         }
+    if credit_checker is not None:
+        account["coverage_credit_check"] = {
+            "status": "checked",
+            "scope": "equal credit among source supporters, not event probability or dating precision",
+        }
     return account
 
 
@@ -171,6 +180,11 @@ def main() -> None:
         type=Path,
         help="Trusted Lean single-claim split executable",
     )
+    parser.add_argument(
+        "--coverage-credit-checker",
+        type=Path,
+        help="Trusted Lean coverage-credit executable",
+    )
     args = parser.parse_args()
     if args.withdrawal_budget and args.withdrawal_checker is None:
         parser.error("--withdrawal-budget requires --withdrawal-checker")
@@ -183,6 +197,7 @@ def main() -> None:
                 withdrawal_checker=args.withdrawal_checker,
                 split_checker=args.phase_split_checker,
                 single_split_checker=args.single_split_checker,
+                credit_checker=args.coverage_credit_checker,
                 withdrawal_budgets=tuple(args.withdrawal_budget or [1]),
             ),
             indent=2,

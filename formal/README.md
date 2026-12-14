@@ -956,6 +956,18 @@ Deleting a whole phase or an exposed endpoint alone is not a split. This remains
 a statement about recorded integer BP support, not a settlement hiatus or
 scientific admission of any source date.
 
+`sead-coverage-credit-checker` validates the existing equal-share source-claim
+account using one positive integer denominator per site. It constructs each
+represented year's distinct supporters from the source interval roster, checks
+that each supporter receives the same exact share, and proves that the total
+credit is the number of supported integer years. A second theorem proves the
+per-year shares are unique among nonnegative allocations encoded with that
+same denominator when off-support credit is zero, supporter shares are equal,
+and the per-year total is one. The host binds source IDs and exact fractions;
+this does not establish uniqueness for arbitrary real-valued allocations,
+source authenticity, event probability or dating precision. Exclusive-year
+bounds and grouped-source attribution require separate checks.
+
 ## Conditional SEAD one-sided support
 
 The SEAD From support lemmas establish the order-reversing AD-to-BP conversion
