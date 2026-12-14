@@ -56,6 +56,7 @@ import Pollenomics.Statistics.JointCover
 
 import Pollenomics.Time.SeadFromSupport
 import Pollenomics.Time.SeadIntervals
+import Pollenomics.Time.SeadGapCardinality
 
 import Pollenomics.Time.OptionalAgeExtrema
 

@@ -905,9 +905,14 @@ The retained-source consumer can invoke the checker on its actual claim bounds
 and computed phases; the host remains responsible for source identity,
 sorting, JSON decoding and passing the intended checker executable. The test
 checks all retained sites and refuses a hull that fills the gap at site 3840.
-The theorem does not establish uniqueness of every equivalent phase family,
-gap cardinalities, continuous occupation, source authenticity or scientific
-admission.
+`sead-gap-cardinality-checker` separately checks the reported gap intervals and
+the support, gap and enclosing-span counts for valid separated phases. Its
+audited theorem constructs duplicate-free integer-label lists for support and
+gaps and proves their lengths add to the span. The retained-source consumer
+can run both checkers on the same site roster. The host remains responsible
+for source parsing, finite input encoding and checker selection. Neither theorem
+establishes uniqueness of every equivalent phase family, continuous occupation,
+source authenticity or scientific admission.
 
 ## Conditional SEAD one-sided support
 

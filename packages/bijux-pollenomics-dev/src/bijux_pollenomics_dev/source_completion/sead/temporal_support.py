@@ -219,25 +219,21 @@ def checked_from_screens(
     return results
 
 
-def check_interval_sets(
-    inputs: list[tuple[list[tuple[int, int]], list[tuple[int, int]]]], checker: Path
+def _require_bp_intervals(intervals: list[tuple[int, int]]) -> None:
+    if not isinstance(intervals, list) or any(
+        not isinstance(pair, tuple)
+        or len(pair) != 2
+        or any(type(value) is not int for value in pair)
+        or pair[0] < 0
+        or pair[0] > pair[1]
+        for pair in intervals
+    ):
+        raise ValueError("SEAD interval bounds must be valid integer BP pairs")
+
+
+def _check_interval_batch(
+    request: list[dict[str, object]], checker: Path, refusal: str
 ) -> None:
-    """Check native coalesced phases against sorted, represented source bounds."""
-    if not inputs:
-        raise ValueError("SEAD interval checking requires a nonempty site roster")
-    request = []
-    for intervals, phases in inputs:
-        for group in (intervals, phases):
-            if not isinstance(group, list) or any(
-                not isinstance(pair, tuple)
-                or len(pair) != 2
-                or any(type(value) is not int for value in pair)
-                or pair[0] < 0
-                or pair[0] > pair[1]
-                for pair in group
-            ):
-                raise ValueError("SEAD interval bounds must be valid integer BP pairs")
-        request.append({"intervals": sorted(intervals), "phases": phases})
     process = subprocess.run(
         [str(checker)],
         input=json.dumps(request).encode(),
@@ -246,7 +242,50 @@ def check_interval_sets(
         check=False,
     )
     if (process.returncode, process.stdout) != (0, b"accepted\n"):
-        raise ValueError("SEAD interval checker refused native phases")
+        raise ValueError(refusal)
+
+
+def check_interval_sets(
+    inputs: list[tuple[list[tuple[int, int]], list[tuple[int, int]]]], checker: Path
+) -> None:
+    """Check native coalesced phases against sorted, represented source bounds."""
+    if not inputs:
+        raise ValueError("SEAD interval checking requires a nonempty site roster")
+    request: list[dict[str, object]] = []
+    for intervals, phases in inputs:
+        for group in (intervals, phases):
+            _require_bp_intervals(group)
+        request.append({"intervals": sorted(intervals), "phases": phases})
+    _check_interval_batch(
+        request, checker, "SEAD interval checker refused native phases"
+    )
+
+
+def check_gap_cardinalities(
+    inputs: list[tuple[list[tuple[int, int]], list[tuple[int, int]], int, int, int]],
+    checker: Path,
+) -> None:
+    """Check represented support, gap and span counts for a site roster."""
+    if not inputs:
+        raise ValueError("SEAD gap checking requires a nonempty site roster")
+    request: list[dict[str, object]] = []
+    for phases, reported_gaps, covered, gap_years, hull in inputs:
+        for group in (phases, reported_gaps):
+            _require_bp_intervals(group)
+        if any(
+            type(value) is not int or value < 0 for value in (covered, gap_years, hull)
+        ):
+            raise ValueError("SEAD cardinalities must be nonnegative integers")
+        request.append(
+            {
+                "phases": phases,
+                "reportedGaps": reported_gaps,
+                "covered": covered,
+                "gapYears": gap_years,
+                "hull": hull,
+            }
+        )
+    _check_interval_batch(request, checker, "SEAD gap checker refused native counts")
 
 
 def _source(root: Path, path: str) -> bytes:
@@ -256,8 +295,10 @@ def _source(root: Path, path: str) -> bytes:
     return data
 
 
-def retained(root: Path, *, interval_checker: Path | None = None) -> dict[str, Any]:
-    """Bind retained inventories and optionally check phases with a trusted checker."""
+def retained(
+    root: Path, *, interval_checker: Path | None = None, gap_checker: Path | None = None
+) -> dict[str, Any]:
+    """Bind retained inventories and optionally check them with trusted checkers."""
     import io
 
     blobs = {path: _source(root, path) for path in SOURCE_HASHES}
@@ -349,6 +390,17 @@ def retained(root: Path, *, interval_checker: Path | None = None) -> dict[str, A
             ],
             interval_checker,
         )
+    if gap_checker is not None:
+        checks = []
+        for site in sorted(sites_by_uuid):
+            site_result = computed[site]
+            phases = site_result["phases"]
+            gaps = sum(hi - lo + 1 for lo, hi in site_result["gaps"])
+            hull = phases[-1][1] - phases[0][0] + 1 if phases else 0
+            checks.append(
+                (phases, site_result["gaps"], len(site_result["support"]), gaps, hull)
+            )
+        check_gap_cardinalities(checks, gap_checker)
     one_sided = []
     from_inputs = []
     from_claim_ids = []
