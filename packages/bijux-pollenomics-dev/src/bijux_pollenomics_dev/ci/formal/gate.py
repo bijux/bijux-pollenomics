@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/SpatialRefinementCandidateAudit.lean",
+        "Pollenomics.SpatialRefinement.checkCandidate_sound",
+        "spatial-refinement-candidate-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ClosedCoverMinimaxExecutableWitnessAudit.lean",
         "Pollenomics.ClosedCover.strict_radius_has_executable_witness",
         "closed-cover-strict-radius-has-executable-witness-axioms.txt",
@@ -1298,6 +1303,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_swedish_training_leverage.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_mass_preserving_refinement",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_radial_refinement.py::test_checked_refinement_refuses_changed_totals",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_interval_coalescence",
@@ -1564,6 +1570,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_radial_refinement",
                 "test_checked_mass_preserving_refinement",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_radial_refinement",
+                "test_checked_refinement_refuses_changed_totals",
             ),
         ),
     ),

@@ -1206,3 +1206,9 @@ strictly below half the share gap fails on one of the constructed inputs. With
 the checked midpoint upper bound, this establishes the finite rational
 minimax claim; physical share provenance and a theorem over arbitrary real
 inputs remain outside its scope.
+
+The spatial refinement checker validates the returned exact weighted endpoint
+totals as well as mass conservation and child enclosure. The resulting proof
+nests those totals inside the parent bound. Exact ring masses and the field
+enclosures remain supplied premises; no continuous angular monotonicity or
+physical geometry is established by this finite checker.
