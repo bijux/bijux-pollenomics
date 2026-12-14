@@ -90,6 +90,7 @@ import Pollenomics.Statistics.AngularMassEnvelope
 import Pollenomics.Statistics.AngularCapacityRepair
 import Pollenomics.Statistics.AngularCapacityScore
 import Pollenomics.Statistics.AngularCapacityOptimal
+import Pollenomics.Statistics.AngularCapacityAsymmetric
 import Pollenomics.Statistics.CompositionMoments
 import Pollenomics.Statistics.CompositionMomentEnvelopes
 import Pollenomics.Statistics.FiniteDrawVariance
