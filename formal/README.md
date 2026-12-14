@@ -148,7 +148,7 @@ consumer environment. It creates an isolated build and test environment under
 `artifacts/` and prints its location; the run does not remove earlier evidence.
 A later run can reuse a gate-owned root by setting `LEAN_BUILD_ROOT`; it will
 rebuild and independently recheck the workspace before using its artifacts.
-The hosted `exact-inputs` job uses the same gate stages after installing its
+The hosted exact-input workflow uses the same gate stages after installing its
 pinned Linux toolchain. For diagnosis, `make lean-prepare`, `make lean-build`,
 `make lean-lint`, `make lean-test`, `make lean-audits` and `make lean-consumers`
 accept `LEAN_BUILD_ROOT` as a direct child of the
@@ -174,6 +174,34 @@ Local build receipts fingerprint the resolved `lean`, `lake` and
 shared libraries, the complete toolchain installation or operating-system
 dependencies. Local toolchains remain trusted. Hosted CI verifies its initial
 Lean archive against the pinned digest before extraction.
+
+### Hosted exact-input verification
+
+The path-filtered exact-input workflow builds and independently rechecks the
+proof tree once. A separate audit job checks the named statements and axioms;
+six consumer jobs prepare concurrently and wait for that audit to finish. The
+`exact inputs` job succeeds only after the build, audit and every consumer job
+succeed and their receipts, test assignments and checker observations agree.
+The repository's required `verification-ready` context is a separate source
+admission check; it does not itself run the exact-input workflow.
+
+The build job publishes a full proof artifact for the consumers and a smaller
+audit artifact containing the proof library and pairing checker. The audit
+manifest binds those files to the validated full-build receipt, checkout and
+workflow run; it is a change detector, not a signature. This design trusts the
+successful build job and GitHub's same-run artifact transfer. Consumers use
+the full build, require the actual audit receipt, and recheck both receipts
+before and after their tests. No proof build is reused across workflow runs;
+artifacts are retained for seven days for diagnosis. These checks do not
+authenticate the runner, artifact service or complete toolchain installation.
+
+For qualification, a manual workflow run can compare the distributed test
+population and skip dispositions with the serial gate, or deliberately fail a
+consumer to check that the aggregate fails. To roll back the distribution,
+revert the workflow change and restore the serial exact-input job with its
+original selected consumers and checks; do not replace a failed or missing
+distributed result with a passing aggregate. `make lean-check` remains the
+local serial route throughout.
 
 ## Decoded series pairing check
 

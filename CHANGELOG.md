@@ -5,6 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1620](https://github.com/bijux/bijux-pollenomics/pull/1620) — distributed exact-input verification
 
 - Run six consumer shards against the same audited proof build, with a fail-closed aggregate bound to its receipt and the complete test roster.
+- Document the hosted verification graph, artifact trust boundary and serial rollback.
 - Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); serial comparison and failure controls remain available, and hosted timing targets require verification.
 
 ### [#1604](https://github.com/bijux/bijux-pollenomics/pull/1604) — SEAD integer interval metadata
