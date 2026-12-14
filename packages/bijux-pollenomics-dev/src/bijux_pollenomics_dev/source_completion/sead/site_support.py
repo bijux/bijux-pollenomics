@@ -19,6 +19,7 @@ def site_support(
     split_checker: Path | None = None,
     single_split_checker: Path | None = None,
     credit_checker: Path | None = None,
+    bounds_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
@@ -32,6 +33,7 @@ def site_support(
             split_checker=split_checker,
             single_split_checker=single_split_checker,
             credit_checker=credit_checker,
+            bounds_checker=bounds_checker,
             withdrawal_budgets=withdrawal_budgets,
         )
         if cover_checker is not None
@@ -39,6 +41,7 @@ def site_support(
         or split_checker is not None
         or single_split_checker is not None
         or credit_checker is not None
+        or bounds_checker is not None
         else retained(repository)
     )
     matches = [
@@ -101,6 +104,7 @@ def site_support(
                 or split_checker is not None
                 or single_split_checker is not None
                 or credit_checker is not None
+                or bounds_checker is not None
                 else "No Lean checker was invoked."
             )
         ),
@@ -147,11 +151,21 @@ def site_support(
             "status": "checked",
             "scope": "all retained source claims and phases; loss of support is not a hiatus",
         }
-    if credit_checker is not None:
+    if credit_checker is not None or bounds_checker is not None:
         account["coverage_credit_check"] = {
             "status": "checked",
             "scope": "equal credit among source supporters, not event probability or dating precision",
         }
+    if bounds_checker is not None:
+        account["coverage_credit_bounds"] = [
+            {
+                "claim_id": identity,
+                "minimum_exclusive_years": low,
+                "maximum_supported_years": high,
+                "scope": "per-year source-support allocations, not probability or precision",
+            }
+            for identity, (low, high) in sorted(source["coverage_bounds"][site].items())
+        ]
     return account
 
 
@@ -185,6 +199,11 @@ def main() -> None:
         type=Path,
         help="Trusted Lean coverage-credit executable",
     )
+    parser.add_argument(
+        "--coverage-bounds-checker",
+        type=Path,
+        help="Trusted Lean coverage-bounds executable",
+    )
     args = parser.parse_args()
     if args.withdrawal_budget and args.withdrawal_checker is None:
         parser.error("--withdrawal-budget requires --withdrawal-checker")
@@ -198,6 +217,7 @@ def main() -> None:
                 split_checker=args.phase_split_checker,
                 single_split_checker=args.single_split_checker,
                 credit_checker=args.coverage_credit_checker,
+                bounds_checker=args.coverage_bounds_checker,
                 withdrawal_budgets=tuple(args.withdrawal_budget or [1]),
             ),
             indent=2,

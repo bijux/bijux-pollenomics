@@ -232,7 +232,7 @@ def _require_bp_intervals(intervals: list[tuple[int, int]]) -> None:
 
 
 def _check_interval_batch(
-    request: list[dict[str, object]], checker: Path, refusal: str
+    request: list[dict[str, object]] | dict[str, object], checker: Path, refusal: str
 ) -> None:
     process = subprocess.run(
         [str(checker)],
@@ -305,6 +305,7 @@ def retained(
     split_checker: Path | None = None,
     single_split_checker: Path | None = None,
     credit_checker: Path | None = None,
+    bounds_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Bind retained inventories and optionally check them with trusted checkers."""
@@ -487,24 +488,29 @@ def retained(
             ],
             single_split_checker,
         )
-    if credit_checker is not None:
+    coverage_bounds = {}
+    if credit_checker is not None or bounds_checker is not None:
         from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
             CoverageAccount,
+            check_coverage_bounds,
             check_coverage_credits,
         )
 
-        check_coverage_credits(
-            [
-                CoverageAccount(
-                    tuple(grouped[site]),
-                    computed[site]["support"],
-                    computed[site]["phases"],
-                    computed[site]["credit"],
-                )
-                for site in sorted(sites_by_uuid)
-            ],
-            credit_checker,
-        )
+        ordered_sites = sorted(sites_by_uuid)
+        accounts = [
+            CoverageAccount(
+                tuple(grouped[site]),
+                computed[site]["support"],
+                computed[site]["phases"],
+                computed[site]["credit"],
+            )
+            for site in ordered_sites
+        ]
+        if credit_checker is not None:
+            check_coverage_credits(accounts, credit_checker)
+        if bounds_checker is not None:
+            checked_bounds = check_coverage_bounds(accounts, bounds_checker)
+            coverage_bounds = dict(zip(ordered_sites, checked_bounds, strict=True))
     one_sided = []
     from_inputs = []
     from_claim_ids = []
@@ -536,7 +542,9 @@ def retained(
         "pointwise_withdrawals": withdrawals,
         "phase_splits": phase_splits,
         "single_split_checked": single_split_checker is not None,
-        "coverage_credit_checked": credit_checker is not None,
+        "coverage_credit_checked": credit_checker is not None
+        or bounds_checker is not None,
+        "coverage_bounds": coverage_bounds,
         "from": one_sided,
         "from_inputs": from_inputs,
         "from_claim_ids": from_claim_ids,
