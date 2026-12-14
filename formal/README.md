@@ -1090,6 +1090,18 @@ the error. Normalized bounds require positive retained mass. Exact consumer
 controls include signed coefficients, partial masks and retained BÖKE geometry,
 but their error budget is synthetic and no physical uncertainty is inferred.
 
+`AngularRatio` applies the existing checked common-mask linear optimum to a
+cross-multiplied residual for a two-component normalized response. A selected
+mask whose residual is zero provides an attaining endpoint; a same-mass feasible
+competitor has the certified upper or lower cross-product inequality. The ratio
+interpretation requires a positive threshold denominator and positive selected
+and competitor response denominators. A zero residual at zero total response
+does not define a ratio. Exact controls include a numerator-optimum
+counterexample and retained BÖKE geometry with a synthetic second response;
+they do not establish source-derived second-taxon values or a Python-to-Lean
+refinement. The governed theorem uses cross-products; a direct Lean `Rat`
+division equivalence is not established under the repository's axiom allowlist.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
