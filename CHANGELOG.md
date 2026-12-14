@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1753](https://github.com/bijux/bijux-pollenomics/pull/1753) — rational order within radial brackets
+
+- Prove ordering for all positive represented rational values inside separated checked root brackets, reusing the existing signed-bound proof.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); arbitrary-real interpretation and anchor-geometry provenance remain open.
+
 ### [#1752](https://github.com/bijux/bijux-pollenomics/pull/1752) — separated radial ratio bounds
 
 - Verify separated signed ratio bounds from exact root brackets and refuse overlapping enclosures as inconclusive.
