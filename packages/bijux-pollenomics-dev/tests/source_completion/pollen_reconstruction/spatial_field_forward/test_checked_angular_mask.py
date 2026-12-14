@@ -67,6 +67,17 @@ def test_checked_boke_four_bearings_and_full_support() -> None:
     score_range = max(weights) - min(weights)
     assert 2 * F(2) * abs(changed.maximum - half.maximum) <= score_range * distance
     assert 2 * F(2) * abs(changed.minimum - half.minimum) <= score_range * distance
+    for left, right, p, q in ((F(1), F(3), 1, 1), (F(1, 2), F(4), 2, 1)):
+        middle = (p * left + q * right) / (p + q)
+        low = checked_mask_extremes((F(1),) * 4, tuple(weights), left, checker)
+        mid = checked_mask_extremes((F(1),) * 4, tuple(weights), middle, checker)
+        high = checked_mask_extremes((F(1),) * 4, tuple(weights), right, checker)
+        assert (
+            p * left * low.maximum + q * right * high.maximum
+            <= (p + q) * middle * mid.maximum
+        )
+        minimum_blend = p * left * low.minimum + q * right * high.minimum
+        assert (p + q) * middle * mid.minimum <= minimum_blend
 
 
 def test_checked_fractional_cutoff_shared_contrast_and_forgery(
@@ -77,6 +88,19 @@ def test_checked_fractional_cutoff_shared_contrast_and_forgery(
     scores = (F(-2), F(1), F(1))
     result = checked_mask_extremes(capacities, scores, F(3, 2), checker)
     assert (result.minimum, result.maximum) == (F(-1), F(1))
+    affine_capacities = (F(1), F(1), F(1))
+    affine_scores = (F(3), F(2), F(-1))
+    first_mass, second_mass = F(5, 4), F(7, 4)
+    first = checked_mask_extremes(affine_capacities, affine_scores, first_mass, checker)
+    second = checked_mask_extremes(
+        affine_capacities, affine_scores, second_mass, checker
+    )
+    assert second.maximum * second_mass - first.maximum * first_mass == 2 * (
+        second_mass - first_mass
+    )
+    assert second.minimum * second_mass - first.minimum * first_mass == 2 * (
+        second_mass - first_mass
+    )
     old_capacity, new_capacity = (F(1), F(1)), (F(9, 10), F(11, 10))
     old = checked_mask_extremes(old_capacity, (F(1), F(0)), F(1), checker)
     new = checked_mask_extremes(new_capacity, (F(1), F(0)), F(1), checker)

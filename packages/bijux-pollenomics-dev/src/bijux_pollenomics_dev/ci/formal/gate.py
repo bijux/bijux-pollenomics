@@ -260,6 +260,31 @@ AUDITS = (
         "angular-capacity-repair-bounded-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularMassAffineScoreAudit.lean",
+        "Pollenomics.AngularMassAffine.checked_score_affine",
+        "angular-mass-affine-score-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassAffineMaximumAudit.lean",
+        "Pollenomics.AngularMassAffine.checked_shared_cutoff_affine",
+        "angular-mass-affine-maximum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassAffineMinimumAudit.lean",
+        "Pollenomics.AngularMassAffine.checked_minimum_shared_cutoff_affine",
+        "angular-mass-affine-minimum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassConcavityMaximumAudit.lean",
+        "Pollenomics.AngularMassConcavity.checked_maximum_concavity",
+        "angular-mass-concavity-maximum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassConcavityMinimumAudit.lean",
+        "Pollenomics.AngularMassConcavity.checked_minimum_convexity",
+        "angular-mass-concavity-minimum-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMassEnvelopeMaximumAudit.lean",
         "Pollenomics.AngularMassEnvelope.normalized_max_nonincreasing",
         "angular-mass-envelope-maximum-axioms.txt",
