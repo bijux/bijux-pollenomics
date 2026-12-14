@@ -78,8 +78,13 @@ dated events, accepted taxon mappings, or evidence of ecological absence.
 The diagnostic does not assert a unit for the retained source-depth values.
 The command reconstructs the source roster through the native readiness
 producer and compares it with retained custody; it does not promote any of the
-256 existing readiness refusals. It does not execute a Lean checker or establish
-original source authenticity or independent scientific review.
+256 existing readiness refusals. By default it does not execute a Lean checker.
+To require acceptance for every decoded variable, pass the path to a trusted
+compiled `deepest-detection-checker` using `--checker PATH`. The report records
+the number checked and fails without emitting a report if any checker call
+rejects. Checker acceptance is conditional on the supplied decoded states; it
+does not authenticate the executable, prove the source-to-state mapping, or
+establish original source authenticity or independent scientific review.
 
 
 <!-- scientific-account-route:begin -->

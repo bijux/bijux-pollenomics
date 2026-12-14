@@ -44,6 +44,7 @@ def test_source_depth_report_exposes_the_complete_retained_cohort() -> None:
         in epilobium["earlier_unknown_sample_ids"]
     )
     assert "256 source-readiness refusals remain" in report["limitations"]
+    assert report["checker"] == {"status": "not requested", "variables_checked": 0}
 
 
 def test_source_depth_report_refuses_a_missing_variable_and_its_attempts(
@@ -66,6 +67,25 @@ def test_source_depth_report_refuses_a_missing_variable_and_its_attempts(
     )
     with pytest.raises(ValueError):
         source_depth_report(ROOT)
+
+
+def test_source_depth_report_refuses_a_later_checker_rejection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import deepest_pollen
+
+    checked = []
+
+    def reject_second(states: tuple[bool | None, ...], checker: str) -> Any:
+        checked.append(checker)
+        if len(checked) == 2:
+            raise ValueError("checker refused")
+        return deepest_possibilities(states)
+
+    monkeypatch.setattr(deepest_pollen, "checked_deepest_possibilities", reject_second)
+    with pytest.raises(ValueError, match="checker refused"):
+        source_depth_report(ROOT, checker="chosen-checker")
+    assert checked == ["chosen-checker", "chosen-checker"]
 
 
 def test_retained_deepest_candidates_and_refusals() -> None:
@@ -161,6 +181,12 @@ def test_checked_retained_and_adverse_completions() -> None:
     raw = REPORT.read_bytes()
     source = json.loads(raw)
     retained = retained_depth_diagnostics(raw, SHA)
+    report = source_depth_report(ROOT, checker=checker)
+    assert report["checker"] == {"status": "accepted", "variables_checked": 128}
+    reported = {
+        site["site_id"]: {row["variable_id"]: row for row in site["variables"]}
+        for site in report["sites"]
+    }
     for site in source["sites"]:
         for inventory in site["feature_sample_inventories"]:
             states = tuple(
@@ -169,16 +195,24 @@ def test_checked_retained_and_adverse_completions() -> None:
                 else row["observation"]["source_value"] > 0
                 for row in inventory["rows"]
             )
-            checked = checked_deepest_possibilities(states, checker)
+            expected = deepest_possibilities(states)
             outcome = retained[site["site_id"]][inventory["variable_id"]]
-            assert checked.positions == outcome.positions
-            assert checked.no_detection == outcome.no_detection
+            checked = reported[site["site_id"]][inventory["variable_id"]]
+            assert tuple(row["sample_id"] for row in checked["candidate_samples"]) == (
+                outcome.candidate_sample_ids
+            )
             assert outcome.candidate_sample_ids == tuple(
-                inventory["rows"][index]["sample_id"] for index in checked.positions
+                inventory["rows"][index]["sample_id"] for index in expected.positions
+            )
+            assert checked["no_detection_possible"] == outcome.no_detection
+            assert outcome.no_detection == expected.no_detection
+            assert (
+                checked["earlier_unknown_sample_ids"]
+                == outcome.earlier_unknown_sample_ids
             )
             assert outcome.earlier_unknown_sample_ids == tuple(
                 inventory["rows"][index]["sample_id"]
-                for index in checked.earlier_unknowns
+                for index in expected.earlier_unknowns
             )
     for states in ((None, False, None, True, None), (False, False), (None, None), ()):
         assert checked_deepest_possibilities(states, checker) == deepest_possibilities(
