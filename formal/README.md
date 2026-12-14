@@ -1177,8 +1177,8 @@ The closed-cover checker accepts exact integer-scaled complementary covers and
 strictly interior taxon-specific anchor shares. Its soundness theorem proves a
 positive total response, the equivalent-cover identity, and bounds on the
 cover-dependent weight for either ordering of the shares. A separate theorem
-establishes uniqueness of that weight when the two anchor covers differ. The
-fraction consumer compares its result with the exact scaled responses before
+establishes uniqueness of the numerator over that response denominator when
+the two anchor covers differ. The fraction consumer compares its result with the exact scaled responses before
 calling the checker. Source coefficient identity, the physical interpretation
 of shares, and refinement of the Python adapter remain caller obligations;
 the theorem does not prove interval attainability or a continuous model.
