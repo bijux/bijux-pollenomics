@@ -11,12 +11,24 @@ from .temporal_support import SOURCE_HASHES, retained
 
 
 def site_support(
-    repository: Path, source_site_id: str, *, cover_checker: Path | None = None
+    repository: Path,
+    source_site_id: str,
+    *,
+    cover_checker: Path | None = None,
+    withdrawal_checker: Path | None = None,
+    withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
+    if withdrawal_checker is None and withdrawal_budgets != (1,):
+        raise ValueError("Withdrawal budgets require a trusted checker")
     source = (
-        retained(repository, cover_checker=cover_checker)
-        if cover_checker is not None
+        retained(
+            repository,
+            cover_checker=cover_checker,
+            withdrawal_checker=withdrawal_checker,
+            withdrawal_budgets=withdrawal_budgets,
+        )
+        if cover_checker is not None or withdrawal_checker is not None
         else retained(repository)
     )
     matches = [
@@ -73,8 +85,8 @@ def site_support(
             "does not establish source authenticity, scientific admission, or "
             "independent review. "
             + (
-                "The claim cover uses the supplied Lean checker."
-                if cover_checker is not None
+                "Selected claim diagnostics use the supplied Lean checker."
+                if cover_checker is not None or withdrawal_checker is not None
                 else "No Lean checker was invoked."
             )
         ),
@@ -86,6 +98,20 @@ def site_support(
             "witnesses_bp": list(cover.witnesses),
             "scope": "conditional integer BP source support",
         }
+    if withdrawal_checker is not None:
+        account["pointwise_withdrawal_support"] = [
+            {
+                "budget": item.budget,
+                "robust_phases_bp": item.robust_phases,
+                "vulnerable_phases_bp": item.vulnerable_phases,
+                "vulnerable_year_witnesses": [
+                    {"year_bp": tick, "claim_ids": ids}
+                    for tick, ids in item.vulnerable_witnesses
+                ],
+                "scope": "each year separately; witnesses need not be one shared withdrawal",
+            }
+            for item in source["pointwise_withdrawals"][site]
+        ]
     return account
 
 
@@ -97,13 +123,26 @@ def main() -> None:
     parser.add_argument(
         "--claim-cover-checker", type=Path, help="Trusted Lean claim-cover executable"
     )
+    parser.add_argument(
+        "--withdrawal-checker", type=Path, help="Trusted Lean withdrawal executable"
+    )
+    parser.add_argument(
+        "--withdrawal-budget",
+        type=int,
+        action="append",
+        help="Maximum claim withdrawals; may be repeated",
+    )
     args = parser.parse_args()
+    if args.withdrawal_budget and args.withdrawal_checker is None:
+        parser.error("--withdrawal-budget requires --withdrawal-checker")
     print(
         json.dumps(
             site_support(
                 args.repository.resolve(),
                 args.source_site_id,
                 cover_checker=args.claim_cover_checker,
+                withdrawal_checker=args.withdrawal_checker,
+                withdrawal_budgets=tuple(args.withdrawal_budget or [1]),
             ),
             indent=2,
         )
