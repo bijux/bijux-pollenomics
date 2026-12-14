@@ -225,6 +225,31 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularJointPrimalAudit.lean",
+        "Pollenomics.AngularJoint.primal_check_sound",
+        "angular-joint-primal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularJointSeparationAudit.lean",
+        "Pollenomics.AngularJoint.separation_excludes",
+        "angular-joint-separation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularJointExclusiveAudit.lean",
+        "Pollenomics.AngularJoint.primal_dual_exclusive",
+        "angular-joint-exclusive-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularJointExclusionAudit.lean",
+        "Pollenomics.AngularJoint.marginal_box_excludes_all",
+        "angular-joint-exclusion-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularJointWitnessAudit.lean",
+        "Pollenomics.AngularJoint.feasible_allocation_accepted",
+        "angular-joint-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularRatioUpperAudit.lean",
         "Pollenomics.AngularRatio.certified_ratio_upper",
         "angular-ratio-upper-axioms.txt",
@@ -1043,6 +1068,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_coarsening.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_robustness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_ratio.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_joint.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
