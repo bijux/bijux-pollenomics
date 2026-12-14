@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1751](https://github.com/bijux/bijux-pollenomics/pull/1751) — certified radial root enclosures
+
+- Check exact scaled square bounds and prove containment of represented nonnegative rational roots.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); arbitrary-real square roots, geometry provenance and enclosure-based radial order remain open.
+
 ### [#1750](https://github.com/bijux/bijux-pollenomics/pull/1750) — exact radial ratio order
 
 - Prove derivative-free radial ratio order for supplied exact roots and verify the returned rational ratios through Lean.
