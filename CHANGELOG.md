@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1628](https://github.com/bijux/bijux-pollenomics/pull/1628) — SEAD minimum claim covers
+
+- Check minimum source-claim covers and their witness years against the retained discrete support, preserving selected source identities in the site reader.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); uniqueness, source admission and other scientific obligations remain open.
+
+
 ### [#1627](https://github.com/bijux/bijux-pollenomics/pull/1627) — SEAD gap cardinality checks
 
 - Check retained SEAD gap endpoints and the counts of supported, gap and enclosing-span years with an audited Lean theorem.
