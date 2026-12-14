@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1644](https://github.com/bijux/bijux-pollenomics/pull/1644) — SEAD coverage credit bounds
+
+- Prove and check sharp exclusive-year and supported-year bounds for per-year source-claim allocations, with separate attaining witnesses.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); grouped-source attribution and scientific admission remain open.
+
 ### [#1641](https://github.com/bijux/bijux-pollenomics/pull/1641) — SEAD equal coverage credit
 
 - Check exact equal source-claim coverage credit, its conservation and per-year uniqueness under the declared common denominator.
