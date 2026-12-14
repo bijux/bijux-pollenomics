@@ -1,9 +1,9 @@
 """Exact controls for coarsening unequal angular coefficients."""
 
-import json
 from fractions import Fraction as F
 from hashlib import sha256
 from itertools import product
+import json
 from pathlib import Path
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_mask import (
