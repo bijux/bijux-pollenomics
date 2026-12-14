@@ -122,9 +122,14 @@ def test_plan_preserves_order_and_exact_partition() -> None:
     validate_results(p, results(p), head=HEAD, receipt_sha256=RECEIPT)
 
 
-@pytest.mark.parametrize("count", (3, 4))
+@pytest.mark.parametrize("count", (3, 4, 5, 6))
 def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) -> None:
-    nodes = (*NODES, "three.py::test_fourth", "four.py::test_fifth")
+    nodes = (
+        *NODES,
+        "three.py::test_fourth",
+        "four.py::test_fifth",
+        "five.py::test_sixth",
+    )
     p = plan(nodes=nodes, shard_count=count)
     assert p.assignments == tuple(nodes[index::count] for index in range(count))
     assert parse_plan(encode_plan(p)) == p
@@ -162,8 +167,8 @@ def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) ->
         {"shard_count": 0},
         {"shard_count": 4},
         {
-            "nodes": (*NODES, "three.py::test_fourth", "four.py::test_fifth"),
-            "shard_count": 5,
+            "nodes": (*NODES, *(f"extra.py::test_{n}" for n in range(4))),
+            "shard_count": 7,
         },
     ],
 )
@@ -185,6 +190,21 @@ def test_optional_skip_is_allowed_but_required_skip_is_refused() -> None:
         validate_results(
             p,
             (replace(a, junit=junit(p.assignments[0], skipped=(NODES[0],))), b),
+            head=HEAD,
+            receipt_sha256=RECEIPT,
+        )
+
+
+def test_results_reject_cases_outside_a_suite() -> None:
+    p = plan()
+    first, second = results(p)
+    orphan = ElementTree.Element("testsuites")
+    suite = ElementTree.fromstring(first.junit)
+    orphan.extend(suite)
+    with pytest.raises(ValueError, match="belong directly to a test suite"):
+        validate_results(
+            p,
+            (replace(first, junit=ElementTree.tostring(orphan)), second),
             head=HEAD,
             receipt_sha256=RECEIPT,
         )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 import fcntl
@@ -2318,6 +2318,15 @@ def _tree_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
+def _shared_runtime_name() -> str:
+    name = {"linux": "libleanshared.so", "darwin": "libleanshared.dylib"}.get(
+        sys.platform
+    )
+    if name is None:
+        raise ValueError("Formal checker runtime is unsupported on this platform")
+    return name
+
+
 def toolchain_identity(build: Path) -> dict[str, object]:
     """Identify the tools Lake selects in the pinned workspace, including proxies."""
     if (build / "lean-toolchain").read_text().strip() != PIN:
@@ -2358,7 +2367,35 @@ def toolchain_identity(build: Path) -> dict[str, object]:
     ).stdout.strip()
     if not version.startswith("Lean (version 4.28.0,"):
         raise ValueError("Lean executable does not match the pinned version")
-    return {"version": version, "executables": executables}
+    runtime = root / "lib/lean" / _shared_runtime_name()
+    if runtime.is_symlink() or not runtime.is_file() or runtime.stat().st_nlink != 1:
+        raise ValueError("Lean shared runtime is missing or linked")
+    return {
+        "version": version,
+        "executables": executables,
+        "shared_runtime": {"path": str(runtime), "sha256": _digest_file(runtime)},
+    }
+
+
+def _install_shared_runtime(build: Path, toolchain: dict[str, object]) -> None:
+    """Copy the selected runtime into the receipt-bound checker workspace."""
+    selected = toolchain.get("shared_runtime")
+    if type(selected) is not dict or set(selected) != {"path", "sha256"}:
+        raise ValueError("Lean shared runtime identity is invalid")
+    source = Path(selected["path"])
+    if (
+        source.is_symlink()
+        or not source.is_file()
+        or source.stat().st_nlink != 1
+        or _digest_file(source) != selected["sha256"]
+    ):
+        raise ValueError("Lean shared runtime changed before installation")
+    _validate_lake_tree(build)
+    destination = build / ".lake/build/lib/lean" / _shared_runtime_name()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+    if _digest_file(destination) != selected["sha256"]:
+        raise ValueError("Lean shared runtime copy differs from the toolchain")
 
 
 def _validate_lake_tree(build: Path) -> None:
@@ -2411,10 +2448,15 @@ def invalidate_audit_receipt(build: Path) -> None:
     )
 
 
-def run_audit_stage(build: Path) -> None:
+def run_audit_stage(
+    build: Path, *, receipt_validator: Callable[[Path, Path], None] | None = None
+) -> None:
     """Invalidate earlier success, test the validator, then run all audits."""
     invalidate_audit_receipt(build)
-    run_lint(ROOT / "formal", build, False)
+    if receipt_validator is None:
+        run_lint(ROOT / "formal", build, False)
+    else:
+        run_lint(ROOT / "formal", build, False, receipt_validator=receipt_validator)
     subprocess.run(
         [
             sys.executable,
@@ -2422,7 +2464,10 @@ def run_audit_stage(build: Path) -> None:
         ],
         check=True,
     )
-    run_audits(ROOT / "formal", build)
+    if receipt_validator is None:
+        run_audits(ROOT / "formal", build)
+    else:
+        run_audits(ROOT / "formal", build, receipt_validator=receipt_validator)
 
 
 def validate_lean_style(sources: tuple[Path, ...]) -> None:
@@ -2507,9 +2552,16 @@ def validate_proof_imports(build: Path, sources: tuple[Path, ...]) -> None:
     _run_lean_batch(build, selected, ("--deps",), validate)
 
 
-def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
+def run_lint(
+    formal: Path,
+    build: Path,
+    include_audits: bool = True,
+    *,
+    receipt_validator: Callable[[Path, Path], None] | None = None,
+) -> None:
     """Strictly elaborate authored sources against the verified build."""
-    validate_build_receipt(formal, build)
+    validator = receipt_validator or validate_build_receipt
+    validator(formal, build)
     sources = tuple(sorted(build.glob("*.lean"))) + tuple(
         sorted(
             path
@@ -2546,7 +2598,7 @@ def run_lint(formal: Path, build: Path, include_audits: bool = True) -> None:
             print(result.stderr, file=sys.stderr, end="", flush=True)
 
     _run_lean_batch(build, selected, LEAN_STRICT_FLAGS, emit)
-    validate_build_receipt(formal, build)
+    validator(formal, build)
 
 
 def record_build_receipt(
@@ -2636,12 +2688,19 @@ def run_build(build: Path) -> None:
     subprocess.run(["lake", "env", "leanchecker"], cwd=build, check=True)
     if toolchain_identity(build) != selected_toolchain:
         raise ValueError("Lean toolchain changed during build")
+    _install_shared_runtime(build, selected_toolchain)
     record_build_receipt(ROOT / "formal", build, expected_toolchain=selected_toolchain)
 
 
-def run_audits(formal: Path, build: Path) -> None:
+def run_audits(
+    formal: Path,
+    build: Path,
+    *,
+    receipt_validator: Callable[[Path, Path], None] | None = None,
+) -> None:
     """Elaborate every intended statement and reject unexpected axioms."""
-    validate_build_receipt(formal, build)
+    validator = receipt_validator or validate_build_receipt
+    validator(formal, build)
     validate_audits(formal, AUDITS)
     validate_audits(build, AUDITS)
     invalidate_audit_receipt(build)
@@ -2670,7 +2729,7 @@ def run_audits(formal: Path, build: Path) -> None:
             for block in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(block)
         print(f"{digest.hexdigest()}  {relative}")
-    validate_build_receipt(formal, build)
+    validator(formal, build)
     _receipt_path(build, ".formal-gate-audits.json").write_text(
         json.dumps(
             {
@@ -2704,6 +2763,17 @@ def validate_checker_results(
             raise ValueError(f"Required checker test did not pass: {module}::{name}")
 
 
+def validate_checker_loader_environment(
+    build: Path, environment: Mapping[str, str]
+) -> None:
+    """Refuse loader overrides that could replace the receipt-bound runtime."""
+    selected = "DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"
+    if environment.get(selected) != str(build / ".lake/build/lib/lean") or any(
+        key.startswith(("LD_", "DYLD_")) and key != selected for key in environment
+    ):
+        raise ValueError("Checker loader environment differs from the verified build")
+
+
 def prepare_consumer_environment(
     build: Path, *, environment_root: Path | None = None
 ) -> dict[str, str]:
@@ -2711,8 +2781,15 @@ def prepare_consumer_environment(
     validate_checker_ownership(ROOT, CHECKERS, CONSUMER_ARGS)
     validate_audit_receipt(ROOT / "formal", build)
     env = {
-        key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith(("PYTEST_", "LD_", "DYLD_"))
     }
+    runtime_path = str(build / ".lake/build/lib/lean")
+    env["DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"] = (
+        runtime_path
+    )
+    validate_checker_loader_environment(build, env)
     env["BIJUX_BOKESJON_REPOSITORY"] = str(ROOT)
     env["BIJUX_LRA_REQUIRE_HOSTED_WIDE"] = (
         "1" if os.environ.get("GITHUB_ACTIONS") == "true" else "0"
@@ -2823,8 +2900,10 @@ def main() -> None:
             "build",
             "lint",
             "audits",
+            "audits-transferred",
             "consumers",
             "consumers-sharded",
+            "consumer-distributed",
             "check",
         ),
     )
@@ -2832,9 +2911,19 @@ def main() -> None:
     parser.add_argument(
         "--workers", type=int, choices=range(2, MAX_EXPERIMENTAL_WORKERS + 1)
     )
+    parser.add_argument("--shard", type=int)
+    parser.add_argument("--shard-count", type=int)
+    parser.add_argument("--audit-manifest", type=Path)
     args = parser.parse_args()
     if args.workers is not None and args.stage != "consumers-sharded":
         parser.error("--workers applies only to experimental sharded consumers")
+    if args.stage == "consumer-distributed":
+        if args.shard is None or args.shard_count is None:
+            parser.error("consumer-distributed requires --shard and --shard-count")
+    elif args.shard is not None or args.shard_count is not None:
+        parser.error("shard arguments apply only to consumer-distributed")
+    if (args.stage == "audits-transferred") != (args.audit_manifest is not None):
+        parser.error("audits-transferred requires --audit-manifest")
     if args.stage == "prepare":
         if args.build_root is None:
             raise ValueError("Prepare requires an explicit new build root")
@@ -2866,6 +2955,23 @@ def main() -> None:
             run_lint(ROOT / "formal", build)
         if args.stage in ("check", "audits"):
             run_audit_stage(build)
+        if args.stage == "audits-transferred":
+            from .audit_bundle import _run_identity, validate_subset
+
+            if args.audit_manifest is None:
+                raise ValueError("Transferred audit manifest is missing")
+            manifest_path = args.audit_manifest
+            if manifest_path.is_symlink() or not manifest_path.is_file():
+                raise ValueError("Transferred audit manifest must be a regular file")
+            manifest = manifest_path.read_bytes()
+            head, run = _run_identity()
+
+            def validate_transferred(formal: Path, candidate: Path) -> None:
+                if manifest_path.read_bytes() != manifest:
+                    raise ValueError("Transferred audit manifest changed")
+                validate_subset(formal, candidate, manifest, head=head, run=run)
+
+            run_audit_stage(build, receipt_validator=validate_transferred)
         if args.stage in ("check", "consumers"):
             run_consumers(build)
         if args.stage == "consumers-sharded":
@@ -2876,6 +2982,16 @@ def main() -> None:
                 run_sharded_consumers(build)
             else:
                 run_sharded_consumers(build, worker_count=args.workers)
+        if args.stage == "consumer-distributed":
+            from .consumer_execution import run_distributed_consumer
+
+            if args.shard is None or args.shard_count is None:
+                raise ValueError("Distributed shard identity is missing")
+            print(
+                "Running one audited consumer shard; aggregate validation is required.",
+                flush=True,
+            )
+            run_distributed_consumer(build, shard=args.shard, count=args.shard_count)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import inspect
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -159,6 +160,7 @@ def issue(repository: Path, build: Path) -> dict[str, Any]:
     )
 
     repository, build = repository.resolve(), build.resolve()
+    gate.validate_checker_loader_environment(build, os.environ)
     gate.validate_audit_receipt(repository / "formal", build)
     before = _snapshot(repository, build)
     result = read_contributions(
@@ -168,6 +170,7 @@ def issue(repository: Path, build: Path) -> dict[str, Any]:
     )
     if before != _snapshot(repository, build):
         raise ValueError("Bokesjon certificate dependencies changed during check")
+    gate.validate_checker_loader_environment(build, os.environ)
     gate.validate_audit_receipt(repository / "formal", build)
     return {
         "schema_version": "bokesjon-point-age-dependencies.v1",

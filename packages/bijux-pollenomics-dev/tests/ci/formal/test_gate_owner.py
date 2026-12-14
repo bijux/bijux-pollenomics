@@ -1,6 +1,7 @@
 """The formal gate must execute, not merely enumerate, each named audit."""
 
 from dataclasses import replace
+import os
 from pathlib import Path
 import re
 import shutil
@@ -421,25 +422,88 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "pyproject.toml",
         "packages/*/pyproject.toml",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**",
+        ".github/actions/formal-proof-build/**",
     ):
         assert f"'{route}'" in workflow
-    assert "  exact-inputs:" in workflow
-    stages = re.findall(
-        r"bijux_pollenomics_dev\.ci\.formal\.gate "
-        r"(build|audits|consumers(?:-sharded)?)\s+--build-root",
-        workflow,
-    )
-    assert stages == ["build", "audits", "consumers"]
     config = yaml.load(workflow, Loader=yaml.BaseLoader)
-    commands = [step.get("run", "") for step in config["jobs"]["exact-inputs"]["steps"]]
-    measured = [
-        command
-        for command in commands
-        if "bijux_pollenomics_dev.ci.formal.gate " in command
-        and any(f"gate {stage} " in command for stage in stages)
+    jobs = config["jobs"]
+    aggregate = jobs["exact-inputs"]
+    assert aggregate["needs"] == ["proof-build", "audited-proof", "consumer-shards"]
+    assert jobs["audited-proof"]["needs"] == "proof-build"
+    assert jobs["consumer-shards"]["needs"] == "proof-build"
+    assert "always()" in aggregate["if"]
+    assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
+    assert jobs["consumer-shards"]["strategy"]["matrix"]["shard"] == [
+        str(n) for n in range(6)
     ]
-    assert len(measured) == len(stages)
-    assert all("/usr/bin/time -v env " in command for command in measured)
+    audit_commands = "\n".join(
+        step.get("run", "") for step in jobs["audited-proof"]["steps"]
+    )
+    build_commands = "\n".join(
+        step.get("run", "") for step in jobs["proof-build"]["steps"]
+    )
+    worker_commands = "\n".join(
+        step.get("run", "") for step in jobs["consumer-shards"]["steps"]
+    )
+    aggregate_commands = "\n".join(step.get("run", "") for step in aggregate["steps"])
+    assert "formal.audit_bundle --build-root" in build_commands
+    assert "gate audits-transferred --build-root" in audit_commands
+    assert "--audit-manifest" in audit_commands
+    assert "gate consumer-distributed --build-root" in worker_commands
+    assert "--shard-count 6" in worker_commands
+    assert (
+        "needs.audited-proof.result" in workflow
+        and "needs.consumer-shards.result" in workflow
+    )
+    assert 'test "$BUILD_RESULT" = success' in aggregate_commands
+    assert 'test "$AUDIT_RESULT" = success' in aggregate_commands
+    assert 'test "$CONSUMER_RESULT" = success' in aggregate_commands
+    assert "bijux_pollenomics_dev.ci.formal.consumer_aggregation" in aggregate_commands
+    proof_action = yaml.load(
+        (ROOT / ".github/actions/formal-proof-build/action.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    proof_commands = "\n".join(
+        step.get("run", "") for step in proof_action["runs"]["steps"]
+    )
+    assert "gate build --build-root" in proof_commands
+    assert "lean-4.28.0-linux.tar.zst" in proof_commands
+    assert (
+        "ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd"
+        in proof_commands
+    )
+    for name in ("proof-build", "audited-proof", "consumer-shards"):
+        assert any(
+            step.get("uses") == "./.github/actions/formal-proof-build"
+            for step in jobs[name]["steps"]
+        )
+    worker_prepare = next(
+        step
+        for step in jobs["consumer-shards"]["steps"]
+        if step.get("uses") == "./.github/actions/formal-proof-build"
+    )
+    assert worker_prepare["with"]["rebuild"] == "false"
+    assert "zstd -d --long=31 --stdout" in worker_commands
+    assert "zstd -3 --long=31" in build_commands
+    assert "formal-proof-export/proof.tar.zst" in build_commands
+    assert 'gh run download "$GITHUB_RUN_ID"' in worker_commands
+    assert "cmp artifacts/formal-audit-download/build.json" in worker_commands
+    inputs = config["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["failure_control"]["default"] == "false"
+    assert inputs["serial_reference"]["default"] == "false"
+    control = next(
+        step
+        for step in jobs["consumer-shards"]["steps"]
+        if step.get("name") == "Exercise aggregate failure handling"
+    )
+    assert "github.event_name == 'workflow_dispatch'" in control["if"]
+    assert (
+        "inputs.failure_control" in control["if"]
+        and "matrix.shard == 0" in control["if"]
+    )
+    assert control["run"] == "exit 1"
+    assert jobs["serial-comparison"]["needs"] == ["serial-reference", "exact-inputs"]
+    assert "inputs.serial_reference" in jobs["serial-reference"]["if"]
 
 
 def _workflow_paths() -> list[str]:
@@ -448,6 +512,50 @@ def _workflow_paths() -> list[str]:
         Loader=yaml.BaseLoader,
     )
     return cast(list[str], workflow["on"]["pull_request"]["paths"])
+
+
+@pytest.mark.parametrize("case", ("missing", "different-build", "matching-build"))
+def test_distributed_worker_requires_matching_audit_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    step = next(
+        item
+        for item in workflow["jobs"]["consumer-shards"]["steps"]
+        if item.get("name") == "Wait for the independently completed audit"
+    )
+    script = step["run"]
+    assert "SECONDS + 180" in script
+    script = script.replace("SECONDS + 180", "SECONDS + 0")
+    proof = tmp_path / "artifacts/lra-input-proof"
+    proof.mkdir(parents=True)
+    (proof / ".formal-gate-build.json").write_text("expected")
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    timeout = commands / "timeout"
+    if case == "missing":
+        timeout.write_text("#!/bin/sh\nexit 1\n")
+    else:
+        value = "expected" if case == "matching-build" else "different"
+        timeout.write_text(
+            "#!/bin/sh\nmkdir -p artifacts/formal-audit-download\n"
+            f"printf '%s' '{value}' > artifacts/formal-audit-download/build.json\n"
+            "printf '%s' 'audit' > artifacts/formal-audit-download/audit.json\n"
+        )
+    timeout.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{commands}:{os.environ['PATH']}")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repository")
+    result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True)
+    if case == "matching-build":
+        assert result.returncode == 0
+        assert (proof / ".formal-gate-audits.json").read_text() == "audit"
+    else:
+        assert result.returncode != 0
+        assert not (proof / ".formal-gate-audits.json").exists()
 
 
 def test_neotoma_first_observed_inventory_is_required_and_routed(

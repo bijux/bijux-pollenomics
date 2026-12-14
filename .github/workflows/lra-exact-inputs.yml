@@ -337,48 +337,278 @@ on:
       - 'reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json'
       - 'uv.lock'
       - '.github/workflows/lra-exact-inputs.yml'
+      - '.github/actions/formal-proof-build/**'
   workflow_dispatch:
+    inputs:
+      failure_control:
+        description: Deliberately fail one consumer to check the aggregate
+        type: boolean
+        default: false
+      serial_reference:
+        description: Compare distributed results with the audited serial gate
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 jobs:
+  proof-build:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof build"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            .github/actions/formal-proof-build
+            formal
+            packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+            packages/bijux-pollenomics-dev/tests/ci/formal
+      - uses: ./.github/actions/formal-proof-build
+      - name: Package the audit inputs from the rechecked build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/formal-audit-proof-export
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.audit_bundle --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --manifest artifacts/formal-audit-proof-export/manifest.json
+          tar -C artifacts/lra-input-proof -cf - .lake/build/lib/lean .lake/build/bin/pairing-checker .formal-gate-build.json | zstd -3 -T1 -o artifacts/formal-audit-proof-export/proof.tar.zst
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-audit-proof
+          path: artifacts/formal-audit-proof-export/
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Package the rechecked proof build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/formal-proof-export
+          tar -C artifacts/lra-input-proof -cf - .lake/build .formal-gate-build.json | /usr/bin/time -v zstd -3 --long=31 -T1 -o artifacts/formal-proof-export/proof.tar.zst
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-proof
+          path: artifacts/formal-proof-export/proof.tar.zst
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+  audited-proof:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal proof audit"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    needs: proof-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            .github/actions/formal-proof-build
+            formal
+            packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+            packages/bijux-pollenomics-dev/tests/ci/formal
+      - uses: ./.github/actions/formal-proof-build
+        with:
+          rebuild: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-audit-proof
+          path: artifacts/formal-audit-proof-download
+      - name: Restore the rechecked audit inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          zstd -d --stdout artifacts/formal-audit-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
+      - name: Check intended statements and transitive axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate audits-transferred --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --audit-manifest "$GITHUB_WORKSPACE/artifacts/formal-audit-proof-download/manifest.json"
+          mkdir -p artifacts/formal-audit-export
+          cp artifacts/lra-input-proof/.formal-gate-build.json artifacts/formal-audit-export/build.json
+          cp artifacts/lra-input-proof/.formal-gate-audits.json artifacts/formal-audit-export/audit.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-audit
+          path: artifacts/formal-audit-export/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+  consumer-shards:
+    needs: proof-build
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal consumer shard ${{ matrix.shard }}"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/formal-proof-build
+        with:
+          rebuild: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-proof
+          path: artifacts/formal-proof-download
+      - name: Restore the audited proof build
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v zstd -d --long=31 --stdout artifacts/formal-proof-download/proof.tar.zst | tar --no-same-owner -xf - -C artifacts/lra-input-proof
+      - name: Exercise aggregate failure handling
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}
+        shell: bash
+        run: exit 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: Wait for the independently completed audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          deadline=$((SECONDS + 180))
+          until timeout 20s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name formal-audit --dir artifacts/formal-audit-download > artifacts/formal-audit-download.log 2>&1; do
+            if (( SECONDS >= deadline )); then
+              cat artifacts/formal-audit-download.log
+              exit 1
+            fi
+            sleep 5
+          done
+          cmp artifacts/formal-audit-download/build.json artifacts/lra-input-proof/.formal-gate-build.json
+          cp artifacts/formal-audit-download/audit.json artifacts/lra-input-proof/.formal-gate-audits.json
+      - name: Exercise assigned real inputs against the rechecked build
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-distributed --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard "$SHARD" --shard-count 6
+          source=artifacts/lra-input-proof/distributed-consumer
+          mkdir -p artifacts/formal-consumer-export
+          cp "$source/plan.json" artifacts/formal-consumer-export/plan.json
+          cp "$source/worker-$SHARD/junit.xml" artifacts/formal-consumer-export/junit.xml
+          cp "$source/worker-$SHARD/observation.json" artifacts/formal-consumer-export/observation.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-consumer-${{ matrix.shard }}
+          path: artifacts/formal-consumer-export/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
   exact-inputs:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}exact inputs"
-    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    if: "${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (always()) }}"
+    needs: [proof-build, audited-proof, consumer-shards]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every audit and consumer job
+        shell: bash
+        env:
+          BUILD_RESULT: ${{ needs.proof-build.result }}
+          AUDIT_RESULT: ${{ needs.audited-proof.result }}
+          CONSUMER_RESULT: ${{ needs.consumer-shards.result }}
+        run: test "$BUILD_RESULT" = success && test "$AUDIT_RESULT" = success && test "$CONSUMER_RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-audit
+          path: artifacts/formal-results/audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: formal-consumer-*
+          path: artifacts/formal-results
+      - name: Verify complete consumer evidence against the audited build
+        shell: bash
+        run: |
+          set -euo pipefail
+          shards=()
+          for n in 0 1 2 3 4 5; do
+            shards+=(--shard "artifacts/formal-results/formal-consumer-$n")
+          done
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_aggregation --head "$GITHUB_SHA" --audit artifacts/formal-results/audit "${shards[@]}"
+  serial-reference:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal serial reference"
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.serial_reference) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Install exact official Lean distribution
+      - uses: ./.github/actions/formal-proof-build
+      - name: Audit the serial reference build
+        shell: bash
+        run: /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate audits --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: Run the audited serial consumers
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p artifacts/lean-toolchain
-          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate prepare --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
-          archive=artifacts/lean-toolchain/lean.tar.zst
-          curl --fail --location --retry 2 --max-filesize 521000000 \
-            https://github.com/leanprover/lean4/releases/download/v4.28.0/lean-4.28.0-linux.tar.zst \
-            --output "$archive"
-          test "$(wc -c < "$archive")" -eq 520948633
-          echo 'ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd  artifacts/lean-toolchain/lean.tar.zst' | sha256sum --check
-          tar --zstd -xf "$archive" -C artifacts/lean-toolchain
-          echo "$GITHUB_WORKSPACE/artifacts/lean-toolchain/lean-4.28.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Build and independently recheck the proof environment
-        shell: bash
-        run: |
-          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate build --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
-      - name: Check intended statement and transitive axioms
-        shell: bash
-        run: |
-          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate audits --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.11'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '22'
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: false
-      - name: Exercise actual LRA inputs with the checkers built in this job
-        run: |
           /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumers --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+          shopt -s nullglob
+          reports=(artifacts/lra-input-proof/consumer-tests-*/checker-results.xml)
+          test "${#reports[@]}" -eq 1
+          mkdir -p artifacts/formal-serial-export
+          cp "${reports[0]}" artifacts/formal-serial-export/junit.xml
+          cp artifacts/lra-input-proof/.formal-gate-build.json artifacts/formal-serial-export/build.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-serial-reference
+          path: artifacts/formal-serial-export/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+  serial-comparison:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal serial comparison"
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.serial_reference) }}
+    needs: [serial-reference, exact-inputs]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-audit
+          path: artifacts/formal-comparison/formal-audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-serial-reference
+          path: artifacts/formal-comparison/formal-serial-reference
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: formal-consumer-*
+          path: artifacts/formal-comparison
+      - name: Compare the serial and distributed consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp artifacts/formal-comparison/formal-audit/build.json artifacts/formal-comparison/formal-serial-reference/build.json
+          shards=()
+          for n in 0 1 2 3 4 5; do
+            shards+=(--shard "artifacts/formal-comparison/formal-consumer-$n/junit.xml")
+          done
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_comparison --plan artifacts/formal-comparison/formal-consumer-0/plan.json --serial artifacts/formal-comparison/formal-serial-reference/junit.xml "${shards[@]}"

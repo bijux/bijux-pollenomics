@@ -14,6 +14,7 @@ import re
 from xml.etree import ElementTree
 
 MAX_EXPERIMENTAL_WORKERS = 4
+MAX_CONSUMER_SHARDS = 6
 
 
 @dataclass(frozen=True)
@@ -149,7 +150,7 @@ def build_plan(
 ) -> ConsumerPlan:
     """Partition a trusted, complete ordered collection without losing nodes."""
     if not _identity(head, 40) or not _identity(receipt_sha256, 64):
-        raise ValueError("Invalid checkout or audit receipt identity")
+        raise ValueError("Invalid checkout or proof receipt identity")
     if (
         type(nodes) is not tuple
         or not nodes
@@ -185,7 +186,7 @@ def build_plan(
             )
         owners.add(node)
     if type(shard_count) is not int or not 1 <= shard_count <= min(
-        MAX_EXPERIMENTAL_WORKERS, len(nodes)
+        MAX_CONSUMER_SHARDS, len(nodes)
     ):
         raise ValueError("Shard count exceeds the supported nonempty workers")
     assignments = tuple(nodes[index::shard_count] for index in range(shard_count))
@@ -288,6 +289,12 @@ def _junit_cases(raw: bytes) -> tuple[tuple[str, bool], ...]:
         raise ValueError("JUnit document is malformed") from error
     if root.tag not in {"testsuite", "testsuites"}:
         raise ValueError("JUnit document root is invalid")
+    if not any(True for _ in root.iter("testsuite")) or any(
+        child.tag == "testcase" and parent.tag != "testsuite"
+        for parent in root.iter()
+        for child in parent
+    ):
+        raise ValueError("JUnit cases must belong directly to a test suite")
     for suite in root.iter("testsuite"):
         entries = list(suite.iter("testcase"))
         observed_counts = {
@@ -345,7 +352,7 @@ def validate_results(
         shard_count=len(plan.assignments),
     )
     if plan != rebuilt or head != plan.head or receipt_sha256 != plan.receipt_sha256:
-        raise ValueError("Plan, checkout or audit receipt identity differs")
+        raise ValueError("Plan, checkout or proof receipt identity differs")
     if type(results) is not tuple or len(results) != len(plan.assignments):
         raise ValueError("Every shard requires exactly one result")
     seen: set[int] = set()

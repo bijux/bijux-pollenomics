@@ -1,0 +1,31 @@
+name: Prepare the pinned formal proof environment
+description: Install the pinned toolchain and optionally build and recheck the proof.
+inputs:
+  rebuild:
+    description: Build and independently recheck the proof environment
+    required: false
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Install exact official Lean distribution
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        test -z "$(git status --porcelain=v1 --untracked-files=all)"
+        mkdir -p artifacts/lean-toolchain
+        PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate prepare --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+        archive=artifacts/lean-toolchain/lean.tar.zst
+        curl --fail --location --retry 2 --max-filesize 521000000 \
+          https://github.com/leanprover/lean4/releases/download/v4.28.0/lean-4.28.0-linux.tar.zst \
+          --output "$archive"
+        test "$(wc -c < "$archive")" -eq 520948633
+        echo 'ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd  artifacts/lean-toolchain/lean.tar.zst' | sha256sum --check
+        tar --zstd -xf "$archive" -C artifacts/lean-toolchain
+        echo "$GITHUB_WORKSPACE/artifacts/lean-toolchain/lean-4.28.0-linux/bin" >> "$GITHUB_PATH"
+    - name: Build and independently recheck the proof environment
+      if: ${{ inputs.rebuild == 'true' }}
+      shell: bash
+      run: |
+        /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate build --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"

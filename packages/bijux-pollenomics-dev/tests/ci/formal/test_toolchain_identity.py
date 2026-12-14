@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 import pytest
@@ -23,6 +24,9 @@ def _toolchains(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, 
         (binary / "leanchecker").write_text(f"checker executable {name}\n")
         for item in binary.iterdir():
             item.chmod(0o755)
+        runtime = tmp_path / name / "lib/lean" / gate._shared_runtime_name()
+        runtime.parent.mkdir(parents=True)
+        runtime.write_bytes(f"shared runtime {name}".encode())
     selector.write_text(str(tmp_path / "first"))
     proxies = tmp_path / "proxies"
     proxies.mkdir()
@@ -57,6 +61,66 @@ def test_receipt_refuses_changed_selection_behind_unchanged_proxy(
     assert proxy.read_bytes() == proxy_before
     with pytest.raises(ValueError, match="build receipt"):
         gate.validate_build_receipt(ROOT / "formal", build)
+
+
+def test_receipt_refuses_changed_shared_runtime(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    output = build / ".lake/build/bin/checker"
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"compiled")
+    gate.record_build_receipt(ROOT / "formal", build)
+    runtime = tmp_path / "first/lib/lean" / gate._shared_runtime_name()
+    runtime.write_bytes(b"changed shared runtime")
+    with pytest.raises(ValueError, match="build receipt"):
+        gate.validate_build_receipt(ROOT / "formal", build)
+
+
+def test_runtime_installation_binds_the_selected_toolchain(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    selected = gate.toolchain_identity(build)
+    gate._install_shared_runtime(build, selected)
+    copied = build / ".lake/build/lib/lean" / gate._shared_runtime_name()
+    assert copied.read_bytes() == b"shared runtime first"
+    gate.record_build_receipt(ROOT / "formal", build)
+    copied.write_bytes(b"changed copy")
+    with pytest.raises(ValueError, match="build receipt"):
+        gate.validate_build_receipt(ROOT / "formal", build)
+    source = tmp_path / "first/lib/lean" / gate._shared_runtime_name()
+    source.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="changed before installation"):
+        gate._install_shared_runtime(build, selected)
+
+
+def test_consumers_use_only_the_receipt_bound_runtime_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    binaries = tmp_path / ".lake/build/bin"
+    binaries.mkdir(parents=True)
+    for name in gate.CHECKER_ENV.values():
+        path = binaries / name
+        path.write_bytes(b"checker")
+        path.chmod(0o755)
+    monkeypatch.setenv("LD_PRELOAD", "/untrusted/preload")
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/untrusted/linux")
+    monkeypatch.setenv("DYLD_INSERT_LIBRARIES", "/untrusted/darwin")
+    monkeypatch.setenv("DYLD_LIBRARY_PATH", "/untrusted/darwin")
+    monkeypatch.setattr(gate, "validate_checker_ownership", lambda *_args: None)
+    monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_args: None)
+    monkeypatch.setattr(subprocess, "run", lambda *_args, **_kwargs: None)
+    environment = gate.prepare_consumer_environment(tmp_path)
+    selected = "DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"
+    assert environment[selected] == str(tmp_path / ".lake/build/lib/lean")
+    assert not any(
+        key.startswith(("LD_", "DYLD_")) and key != selected for key in environment
+    )
 
 
 def test_toolchain_rejects_an_unexpected_pin(

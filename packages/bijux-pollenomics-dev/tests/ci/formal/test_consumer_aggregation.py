@@ -1,0 +1,104 @@
+"""Exercise distributed evidence against an independently completed audit."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from xml.etree import ElementTree
+
+import pytest
+
+from bijux_pollenomics_dev.ci.formal.consumer_aggregation import (
+    validate_distributed_results,
+)
+from bijux_pollenomics_dev.ci.formal.consumer_shards import build_plan, encode_plan
+
+HEAD = "a" * 40
+BUILD = b'{"build":"verified"}'
+DIGEST = hashlib.sha256(BUILD).hexdigest()
+NODES = ("one.py::test_first", "two.py::test_second")
+CHECKERS = ((NODES[0], "/proof/checker"),)
+
+
+def evidence() -> tuple[bytes, tuple[tuple[bytes, bytes, bytes], ...]]:
+    plan = build_plan(
+        head=HEAD,
+        receipt_sha256=DIGEST,
+        nodes=NODES,
+        required=NODES,
+        checkers=CHECKERS,
+        shard_count=2,
+    )
+    shards = []
+    for index, nodes in enumerate(plan.assignments):
+        suite = ElementTree.Element("testsuite")
+        for node in nodes:
+            case = ElementTree.SubElement(
+                suite, "testcase", classname="tests", name=node
+            )
+            props = ElementTree.SubElement(case, "properties")
+            ElementTree.SubElement(props, "property", name="formal_nodeid", value=node)
+        observation = json.dumps(
+            {
+                "schema_version": "formal-consumer-observation.v1",
+                "plan_digest": plan.digest,
+                "head": HEAD,
+                "receipt_sha256": DIGEST,
+                "shard": index,
+                "observed": [list(pair) for pair in CHECKERS if pair[0] in nodes],
+            }
+        ).encode()
+        shards.append((encode_plan(plan), ElementTree.tostring(suite), observation))
+    audit = json.dumps({"status": "passed", "build_receipt": DIGEST}).encode()
+    return audit, tuple(shards)
+
+
+def test_all_shards_are_bound_to_the_audited_build() -> None:
+    audit, shards = evidence()
+    validate_distributed_results(
+        head=HEAD, build_receipt=BUILD, audit_receipt=audit, shards=shards
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing",
+        "duplicate",
+        "stale_build",
+        "failed_audit",
+        "changed_head",
+        "missing_checker",
+        "failed_test",
+        "duplicate_audit_field",
+    ],
+)
+def test_distributed_evidence_fails_closed(change: str) -> None:
+    audit, shards = evidence()
+    build, head = BUILD, HEAD
+    if change == "missing":
+        shards = shards[:-1]
+    elif change == "duplicate":
+        shards = (shards[0], shards[0])
+    elif change == "stale_build":
+        build = b"different"
+    elif change == "failed_audit":
+        audit = json.dumps({"status": "running", "build_receipt": DIGEST}).encode()
+    elif change == "changed_head":
+        head = "b" * 40
+    elif change == "missing_checker":
+        data = json.loads(shards[0][2])
+        data["observed"] = []
+        shards = ((shards[0][0], shards[0][1], json.dumps(data).encode()), shards[1])
+    elif change == "failed_test":
+        suite = ElementTree.fromstring(shards[0][1])
+        ElementTree.SubElement(suite[0], "failure")
+        shards = ((shards[0][0], ElementTree.tostring(suite), shards[0][2]), shards[1])
+    elif change == "duplicate_audit_field":
+        audit = (
+            '{"status":"running","status":"passed","build_receipt":"' + DIGEST + '"}'
+        ).encode()
+    with pytest.raises(ValueError):
+        validate_distributed_results(
+            head=head, build_receipt=build, audit_receipt=audit, shards=shards
+        )

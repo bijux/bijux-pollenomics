@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from typing import Any
 
 import pytest
@@ -90,6 +91,12 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
         )
 
     monkeypatch.setattr(subprocess, "run", lean)
+    loader = "DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"
+    monkeypatch.setenv(loader, str(build / ".lake/build/lib/lean"))
+    monkeypatch.setenv("LD_PRELOAD", "/untrusted/runtime")
+    with pytest.raises(ValueError, match="loader environment"):
+        subject.issue(repo, build)
+    monkeypatch.delenv("LD_PRELOAD")
     receipt = subject.issue(repo, build)
     assert len(audits) == 2
     raw = json.dumps(receipt, sort_keys=True).encode()

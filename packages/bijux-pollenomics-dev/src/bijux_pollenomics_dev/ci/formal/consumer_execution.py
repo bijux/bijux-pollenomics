@@ -15,11 +15,13 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import Protocol, cast
+from typing import BinaryIO, Protocol, cast
 
 from . import gate
 from .consumer_shards import (
+    MAX_CONSUMER_SHARDS,
     MAX_EXPERIMENTAL_WORKERS,
+    ConsumerPlan,
     build_plan,
     encode_plan,
     parse_collection,
@@ -200,17 +202,15 @@ def run_sharded_consumers(build: Path, *, worker_count: int = 2) -> None:
             raise ValueError("Formal consumer checkout changed during execution")
 
 
-def _execute_workers(
-    build: Path,
+def _collect_plan(
+    run_root: Path,
     env: dict[str, str],
     head: str,
     receipt_sha256: str,
-    worker_count: int = 2,
-) -> None:
-    _require_nonreaping_wait()
+    worker_count: int,
+) -> tuple[ConsumerPlan, Path]:
+    """Collect the authoritative test population and persist its assignment."""
     selected, options = _arguments()
-    run_root = Path(tempfile.mkdtemp(prefix="consumer-shards-", dir=build))
-    print(f"Formal consumer shard evidence: {run_root}", flush=True)
     collection = run_root / "collection.json"
     for name in ("collection-tmp", "collection-cache"):
         (run_root / name).mkdir()
@@ -266,50 +266,133 @@ def _execute_workers(
     plan_file = run_root / "plan.json"
     with plan_file.open("xb") as stream:
         stream.write(encode_plan(plan))
+    return plan, plan_file
+
+
+def _start_worker(
+    run_root: Path,
+    env: dict[str, str],
+    options: tuple[str, ...],
+    plan_file: Path,
+    shard: int,
+    assigned: tuple[str, ...],
+) -> tuple[subprocess.Popen[bytes], BinaryIO, Path, Path]:
+    """Start one isolated consumer with its assigned observation outputs."""
+    worker_root = run_root / f"worker-{shard}"
+    worker_root.mkdir()
+    for name in ("tmp", "cache"):
+        (worker_root / name).mkdir()
+    junit = worker_root / "junit.xml"
+    observation = worker_root / "observation.json"
+    worker_env = dict(
+        env,
+        BIJUX_FORMAL_SHARD_PLAN=str(plan_file),
+        BIJUX_FORMAL_SHARD_INDEX=str(shard),
+        BIJUX_FORMAL_OBSERVATION_PATH=str(observation),
+        TMPDIR=str(worker_root / "tmp"),
+        UV_CACHE_DIR=str(worker_root / "cache"),
+    )
+    log = (worker_root / "pytest.log").open("xb")
+    try:
+        process = subprocess.Popen(
+            [
+                *_python_pytest(),
+                *options,
+                "--durations=20",
+                "-p",
+                "bijux_pollenomics_dev.ci.formal.consumer_junit",
+                "-p",
+                "bijux_pollenomics_dev.ci.formal.consumer_observation",
+                f"--rootdir={gate.ROOT}",
+                f"--basetemp={worker_root / 'scratch'}",
+                f"--junitxml={junit}",
+                *assigned,
+            ],
+            cwd=gate.ROOT,
+            env=worker_env,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    except BaseException:
+        log.close()
+        raise
+    return process, log, junit, observation
+
+
+def run_distributed_consumer(build: Path, *, shard: int, count: int) -> Path:
+    """Run one shard against an audited build; aggregate validation is required."""
+    if type(count) is not int or not 1 <= count <= MAX_CONSUMER_SHARDS:
+        raise ValueError("Invalid distributed consumer count")
+    if type(shard) is not int or not 0 <= shard < count:
+        raise ValueError("Invalid distributed consumer shard")
+    _require_nonreaping_wait()
+    head = _checkout_head()
+    gate.validate_audit_receipt(gate.ROOT / "formal", build)
+    receipt = gate._receipt_path(build, ".formal-gate-build.json")
+    audit = gate._receipt_path(build, ".formal-gate-audits.json")
+    receipt_sha256 = hashlib.sha256(receipt.read_bytes()).hexdigest()
+    audit_sha256 = hashlib.sha256(audit.read_bytes()).hexdigest()
+    env = gate.prepare_consumer_environment(
+        build, environment_root=build / "distributed-environment"
+    )
+    run_root = build / "distributed-consumer"
+    run_root.mkdir()
+    try:
+        plan, plan_file = _collect_plan(run_root, env, head, receipt_sha256, count)
+        _, options = _arguments()
+        process, log, junit, observation = _start_worker(
+            run_root, env, options, plan_file, shard, plan.assignments[shard]
+        )
+        try:
+            _wait([process])
+        except BaseException:
+            log.flush()
+            _report_logs((run_root / f"worker-{shard}" / "pytest.log",))
+            raise
+        finally:
+            log.close()
+        result_from_observation(
+            plan=plan,
+            shard=shard,
+            exit_code=process.returncode,
+            junit=junit.read_bytes(),
+            raw=observation.read_bytes(),
+        )
+    finally:
+        gate.validate_audit_receipt(gate.ROOT / "formal", build)
+        if hashlib.sha256(receipt.read_bytes()).hexdigest() != receipt_sha256:
+            raise ValueError("Formal build receipt changed during execution")
+        if hashlib.sha256(audit.read_bytes()).hexdigest() != audit_sha256:
+            raise ValueError("Formal audit receipt changed during execution")
+        if _checkout_head() != head:
+            raise ValueError("Formal consumer checkout changed during execution")
+    return run_root
+
+
+def _execute_workers(
+    build: Path,
+    env: dict[str, str],
+    head: str,
+    receipt_sha256: str,
+    worker_count: int = 2,
+) -> None:
+    _require_nonreaping_wait()
+    run_root = Path(tempfile.mkdtemp(prefix="consumer-shards-", dir=build))
+    print(f"Formal consumer shard evidence: {run_root}", flush=True)
+    plan, plan_file = _collect_plan(run_root, env, head, receipt_sha256, worker_count)
+    _, options = _arguments()
     processes: list[subprocess.Popen[bytes]] = []
     logs = []
     paths: list[tuple[Path, Path]] = []
     try:
         for shard, assigned in enumerate(plan.assignments):
-            worker_root = run_root / f"worker-{shard}"
-            worker_root.mkdir()
-            for name in ("tmp", "cache"):
-                (worker_root / name).mkdir()
-            junit = worker_root / "junit.xml"
-            observation = worker_root / "observation.json"
-            worker_env = dict(
-                env,
-                BIJUX_FORMAL_SHARD_PLAN=str(plan_file),
-                BIJUX_FORMAL_SHARD_INDEX=str(shard),
-                BIJUX_FORMAL_OBSERVATION_PATH=str(observation),
-                TMPDIR=str(worker_root / "tmp"),
-                UV_CACHE_DIR=str(worker_root / "cache"),
+            process, log, junit, observation = _start_worker(
+                run_root, env, options, plan_file, shard, assigned
             )
-            log = (worker_root / "pytest.log").open("xb")
             logs.append(log)
             paths.append((junit, observation))
-            processes.append(
-                subprocess.Popen(
-                    [
-                        *_python_pytest(),
-                        *options,
-                        "--durations=20",
-                        "-p",
-                        "bijux_pollenomics_dev.ci.formal.consumer_junit",
-                        "-p",
-                        "bijux_pollenomics_dev.ci.formal.consumer_observation",
-                        f"--rootdir={gate.ROOT}",
-                        f"--basetemp={worker_root / 'scratch'}",
-                        f"--junitxml={junit}",
-                        *assigned,
-                    ],
-                    cwd=gate.ROOT,
-                    env=worker_env,
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                    start_new_session=True,
-                )
-            )
+            processes.append(process)
     except BaseException:
         _stop(processes)
         raise
