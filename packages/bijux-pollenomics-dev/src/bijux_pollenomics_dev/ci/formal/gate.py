@@ -40,6 +40,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialRootEnclosureSoundAudit.lean",
+        "Pollenomics.RadialRootEnclosure.check_sound",
+        "radial-root-enclosure-check-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootEnclosureIntegerRootAudit.lean",
+        "Pollenomics.RadialRootEnclosure.exact_root_in_bracket",
+        "radial-root-enclosure-exact-root-in-bracket-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootEnclosureRationalRootAudit.lean",
+        "Pollenomics.RadialRootEnclosure.rational_root_in_bracket",
+        "radial-root-enclosure-rational-root-in-bracket-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialMonotonicityCandidateAudit.lean",
         "Pollenomics.RadialMonotonicity.check_candidate_sound",
         "radial-monotonicity-candidate-axioms.txt",
@@ -1245,6 +1260,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_enclosure.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_order.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_closed_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_closed_cover.py",
@@ -1455,6 +1471,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "radial-root-checker",
+        "Pollenomics.Commands.Statistics.RadialRootEnclosure",
+        "BIJUX_LRA_RADIAL_ROOT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_radial_root_enclosure",
+                "test_checked_radial_root_enclosures",
+            ),
+        ),
+    ),
     Checker(
         "radial-order-checker",
         "Pollenomics.Commands.Statistics.RadialMonotonicity",
