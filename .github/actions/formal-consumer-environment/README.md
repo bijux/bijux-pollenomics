@@ -9,3 +9,20 @@ The plan comparison detects changes in test collection, and the skip policy reje
 The `failure_control` and `reference_failure_control` workflow inputs deliberately fail a worker or reference job to exercise the aggregate; they default to false.
 
 Proof transfers omit the Lean shared runtime, which each job restores from its independently downloaded, checksum-verified pinned toolchain. Reconstruction requires the original toolchain identity and validates the complete build receipt; the audit subset also remains bound to its same-run manifest. An unexpected runtime or a receipt mismatch fails the job.
+
+The deterministic consumer planner uses fixed relative test-cost hints to spread
+previously slow tests across six workers. Hints affect placement only: the
+same-run full-checkout collection, plan digest, proof receipt, checker
+ownership, exact result coverage and skip policy remain mandatory. Unlisted
+or removed node IDs use the default cost or have no effect. Each shard retains
+collection order, and equal-cost populations retain round-robin placement.
+
+The hints are rounded deciseconds from the consumer JUnit results in hosted
+runs [49350914696](https://github.com/bijux/bijux-pollenomics/actions/runs/49350914696)
+and [49354625230](https://github.com/bijux/bijux-pollenomics/actions/runs/49354625230).
+A replay against held-out run
+[49356580658](https://github.com/bijux/bijux-pollenomics/actions/runs/49356580658)
+reduced the largest predicted sum of recorded test durations from 142 seconds
+to about 79 seconds. This is a scheduling simulation: fixture reuse, runner
+load, checkout and setup can change actual time. Refresh hints from repeatable
+hosted observations and verify the complete gate before claiming a speedup.

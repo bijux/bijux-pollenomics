@@ -13,6 +13,8 @@ from pathlib import PurePath, PurePosixPath
 import re
 from xml.etree import ElementTree
 
+from .consumer_costs import CONSUMER_COST_HINTS
+
 MAX_EXPERIMENTAL_WORKERS = 4
 MAX_CONSUMER_SHARDS = 6
 
@@ -189,7 +191,19 @@ def build_plan(
         MAX_CONSUMER_SHARDS, len(nodes)
     ):
         raise ValueError("Shard count exceeds the supported nonempty workers")
-    assignments = tuple(nodes[index::shard_count] for index in range(shard_count))
+    # Costs affect placement only; the full collected population remains binding.
+    rank = {node: index for index, node in enumerate(nodes)}
+    assigned: list[list[str]] = [[] for _ in range(shard_count)]
+    loads = [0] * shard_count
+    for node in sorted(
+        nodes, key=lambda item: (-CONSUMER_COST_HINTS.get(item, 1), rank[item])
+    ):
+        shard = min(range(shard_count), key=lambda index: (loads[index], index))
+        assigned[shard].append(node)
+        loads[shard] += CONSUMER_COST_HINTS.get(node, 1)
+    assignments = tuple(
+        tuple(sorted(group, key=rank.__getitem__)) for group in assigned
+    )
     digest = _plan_digest(head, receipt_sha256, nodes, required, checkers, assignments)
     return ConsumerPlan(
         head, receipt_sha256, nodes, required, checkers, assignments, digest
