@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1694](https://github.com/bijux/bijux-pollenomics/pull/1694) — angular uncertainty certificates
+
+- Expose checked directional capacity-sensitivity bounds and construct checked maximum-score allocations and formulas across a declared cutoff segment.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420) and [#1421](https://github.com/bijux/bijux-pollenomics/issues/1421); global breakpoint coverage, continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1693](https://github.com/bijux/bijux-pollenomics/pull/1693) — angular retained-mass response shape
 
 - Certify concavity, convexity and shared-cutoff affine score segments for checked finite angular masks, with retained BÖKE and exact checker controls.
