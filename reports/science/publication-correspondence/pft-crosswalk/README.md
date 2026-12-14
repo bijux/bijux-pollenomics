@@ -132,6 +132,20 @@ value is changed. These findings require an explanation from the producing
 transformation before the grouped SEs can be used as joint compositional
 uncertainty; they do not resolve the `ISTS` or source-version questions.
 
+A separate synthetic five-taxon counterexample sharpens this limitation. Its
+second-moment numerator has diagonal 5, cycle-adjacent entries 3 and other
+entries 0, with denominator 55 and equal component means of 1/5. Its centered
+covariance numerator is `5 * second_moment_numerator - 11`, with denominator
+275. The [finite-moment proof](../../../../formal/Pollenomics/Statistics/CompositionMoments.lean)
+checks its zero row sums, a nonnegative covariance quadratic on integer
+directions, and a negative pairing with a form proved copositive on nonnegative integer vectors. It also rules out
+any finite nonnegative integer-weighted, integer-scaled witness matching those
+moments. [Independent exact-rational factorization controls](../../../../packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_five_taxon_moments.py)
+verify that the second-moment matrix is positive definite and its centered
+covariance is positive semidefinite. These are synthetic conditional statements,
+not an archived LandClim observation; lifting them to arbitrary real-valued probability laws is not part
+of the checked claim.
+
 The [maintained consumer](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/archive.py)
 ran at Git revision `dd3766f1699cbdf198a6f12e631ed47e7314da84` in 4.078 seconds,
 checking the existing three raw input identities before and after execution.

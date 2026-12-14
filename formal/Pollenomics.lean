@@ -78,3 +78,4 @@ import Pollenomics.Time.CommonIntercept
 import Pollenomics.Time.DepthSourceRoster
 
 import Pollenomics.Statistics.AngularMask
+import Pollenomics.Statistics.CompositionMoments
