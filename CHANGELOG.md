@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1672](https://github.com/bijux/bijux-pollenomics/pull/1672) — angular coefficient sensitivity
+
+- Bound finite-mask value changes and certified maximum and minimum allocation regret under an explicit coefficient error.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); the BÖKE error budget is synthetic and does not establish physical uncertainty.
+
 ### [#1670](https://github.com/bijux/bijux-pollenomics/pull/1670) — simplex pairwise covariance
 
 - Bound finite weighted simplex covariance using both means, handle the zero case, and construct admissible endpoint laws.
