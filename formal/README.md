@@ -1062,6 +1062,15 @@ premises. Exact consumer controls cover partial selections, zero capacities,
 repeated coefficients and a duplicated-capacity counterexample. This does not
 establish a continuous field approximation or a Python-to-Lean refinement.
 
+For unequal child coefficients, `AngularInterval` retains one shared selected
+mass and encloses its score using lower and upper coefficients and conserved
+capacity. A selected allocation reaches either endpoint exactly when every
+positive selected amount has that endpoint coefficient. Proportional selection
+satisfies a separate capacity-weighted identity; arbitrary selection need not.
+Exact consumer controls include a two-sector counterexample and retained BÖKE
+bearings, where averaging collapses a strictly wider feasible range. These are
+finite-model statements, not a continuous-field or ecological validation.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
