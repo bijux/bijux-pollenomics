@@ -8,6 +8,7 @@ example (bands : List ChronBand) (targetIndex : Nat)
     (accepted : bandNecessityCheck bands targetIndex wholeIndices wholeTicks
       reducedIndices reducedTicks needed = true) :
     let target := (bands[targetIndex]?).getD ⟨0, 0⟩
+    bands.Nodup ∧ targetIndex < bands.length ∧
     ChronOrderCertificate bands wholeIndices wholeTicks ∧
     ChronOrderCertificate (bands.erase target) reducedIndices reducedTicks ∧
     (∀ chain : List ChronBand, chain.Pairwise ChronSeparate →
