@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1675](https://github.com/bijux/bijux-pollenomics/pull/1675) — joint angular response certificates
+
+- Check common-mask allocations and certify strict joint-response exclusions using a signed separating contrast.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); a complete decision procedure and source-derived joint taxa remain open.
+
 ### [#1674](https://github.com/bijux/bijux-pollenomics/pull/1674) — formal consumer balancing
 
 - Spread previously slow formal consumer tests using deterministic cost hints while preserving exact collection, receipt and checker ownership checks.
