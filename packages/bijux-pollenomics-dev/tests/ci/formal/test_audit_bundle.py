@@ -21,6 +21,7 @@ def fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, byte
     library = full / ".lake/build/lib/lean/Pollenomics"
     library.mkdir(parents=True)
     (library / "example.olean").write_bytes(b"proof object")
+    (library.parent / gate._shared_runtime_name()).write_bytes(b"shared runtime")
     binaries = full / ".lake/build/bin"
     binaries.mkdir(parents=True)
     (binaries / "pairing-checker").write_bytes(b"pairing checker")
@@ -66,6 +67,7 @@ def test_manifest_requires_the_complete_unchanged_build(
     "change",
     (
         "object",
+        "runtime",
         "checker",
         "source",
         "receipt",
@@ -85,6 +87,10 @@ def test_transferred_subset_refuses_changes(
     head, run = HEAD, RUN
     if change == "object":
         (subset / ".lake/build/lib/lean/Pollenomics/example.olean").write_bytes(
+            b"changed"
+        )
+    elif change == "runtime":
+        (subset / ".lake/build/lib/lean" / gate._shared_runtime_name()).write_bytes(
             b"changed"
         )
     elif change == "checker":

@@ -170,10 +170,13 @@ cover arbitrary Lake configurations. This route does not
 certify the scientific pipeline as a whole.
 
 Local build receipts fingerprint the resolved `lean`, `lake` and
-`leanchecker` executables and the compiled proof tree; they do not authenticate
-shared libraries, the complete toolchain installation or operating-system
-dependencies. Local toolchains remain trusted. Hosted CI verifies its initial
-Lean archive against the pinned digest before extraction.
+`leanchecker` executables, the selected Lean shared runtime and the compiled
+proof tree. Checker consumers load the receipt-bound runtime from the build
+tree with inherited loader overrides removed. Direct Bökesjön certificate
+issuance also requires that controlled loader environment. The receipt does not
+authenticate other shared libraries, the complete toolchain installation or
+operating-system dependencies. Local toolchains remain trusted. Hosted CI
+verifies its initial Lean archive against the pinned digest before extraction.
 
 ### Hosted exact-input verification
 
@@ -186,9 +189,9 @@ The repository's required `verification-ready` context is a separate source
 admission check; it does not itself run the exact-input workflow.
 
 The build job publishes a full proof artifact for the consumers and a smaller
-audit artifact containing the proof library and pairing checker. The audit
-manifest binds those files to the validated full-build receipt, checkout and
-workflow run; it is a change detector, not a signature. This design trusts the
+audit artifact containing the proof library, Lean runtime and pairing checker.
+The audit manifest binds those files to the validated full-build receipt,
+checkout and workflow run; it is a change detector, not a signature. This design trusts the
 successful build job and GitHub's same-run artifact transfer. Consumers use
 the full build, require the actual audit receipt, and recheck both receipts
 before and after their tests. No proof build is reused across workflow runs;
