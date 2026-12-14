@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1598](https://github.com/bijux/bijux-pollenomics/pull/1598) — parallel formal consumer checks
+
+- Run the hosted exact-input consumer checks in isolated workers against one audited proof build, with bounded worker logs and a serial rollback path.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the workflow remains one job and its distributed timing target is not yet established.
+
 ### [#1583](https://github.com/bijux/bijux-pollenomics/pull/1583) — formal consumer failure diagnostics
 
 - Expose bounded collection and worker logs when an experimental formal consumer shard fails.
