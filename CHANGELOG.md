@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1677](https://github.com/bijux/bijux-pollenomics/pull/1677) — tied angular sector ranges
+
+- Construct the exact attainable selection interval for a sector in an equal-coefficient group and reject excess group mass.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); the tied group and residual mass remain caller premises.
+
 ### [#1676](https://github.com/bijux/bijux-pollenomics/pull/1676) — angular optimal allocations
 
 - Characterize all equal-score feasible angular allocations for a checked threshold optimum and certify a tied alternative.
