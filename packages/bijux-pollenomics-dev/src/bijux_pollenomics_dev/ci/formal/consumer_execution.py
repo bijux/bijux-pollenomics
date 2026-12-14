@@ -89,7 +89,7 @@ def _report_failure_logs(paths: tuple[Path, ...]) -> None:
                 stream.seek(0, os.SEEK_END)
                 size = stream.tell()
                 stream.seek(max(0, size - 16384))
-                tail = stream.read().decode("utf-8", errors="replace")
+                tail = stream.read(16384).decode("utf-8", errors="replace")
         except OSError as error:
             print(f"Cannot read formal consumer log {path.name}: {error}", flush=True)
             continue
