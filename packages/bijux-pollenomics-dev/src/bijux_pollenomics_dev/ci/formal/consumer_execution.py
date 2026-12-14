@@ -20,6 +20,7 @@ from typing import Protocol, cast
 from . import gate
 from .consumer_shards import (
     MAX_EXPERIMENTAL_WORKERS,
+    ConsumerPlan,
     build_plan,
     encode_plan,
     parse_collection,
@@ -200,17 +201,15 @@ def run_sharded_consumers(build: Path, *, worker_count: int = 2) -> None:
             raise ValueError("Formal consumer checkout changed during execution")
 
 
-def _execute_workers(
-    build: Path,
+def _collect_plan(
+    run_root: Path,
     env: dict[str, str],
     head: str,
     receipt_sha256: str,
-    worker_count: int = 2,
-) -> None:
-    _require_nonreaping_wait()
+    worker_count: int,
+) -> tuple[ConsumerPlan, Path]:
+    """Collect the authoritative test population and persist its assignment."""
     selected, options = _arguments()
-    run_root = Path(tempfile.mkdtemp(prefix="consumer-shards-", dir=build))
-    print(f"Formal consumer shard evidence: {run_root}", flush=True)
     collection = run_root / "collection.json"
     for name in ("collection-tmp", "collection-cache"):
         (run_root / name).mkdir()
@@ -266,6 +265,21 @@ def _execute_workers(
     plan_file = run_root / "plan.json"
     with plan_file.open("xb") as stream:
         stream.write(encode_plan(plan))
+    return plan, plan_file
+
+
+def _execute_workers(
+    build: Path,
+    env: dict[str, str],
+    head: str,
+    receipt_sha256: str,
+    worker_count: int = 2,
+) -> None:
+    _require_nonreaping_wait()
+    run_root = Path(tempfile.mkdtemp(prefix="consumer-shards-", dir=build))
+    print(f"Formal consumer shard evidence: {run_root}", flush=True)
+    plan, plan_file = _collect_plan(run_root, env, head, receipt_sha256, worker_count)
+    _, options = _arguments()
     processes: list[subprocess.Popen[bytes]] = []
     logs = []
     paths: list[tuple[Path, Path]] = []
