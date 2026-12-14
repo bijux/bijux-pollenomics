@@ -122,9 +122,14 @@ def test_plan_preserves_order_and_exact_partition() -> None:
     validate_results(p, results(p), head=HEAD, receipt_sha256=RECEIPT)
 
 
-@pytest.mark.parametrize("count", (3, 4))
+@pytest.mark.parametrize("count", (3, 4, 5, 6))
 def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) -> None:
-    nodes = (*NODES, "three.py::test_fourth", "four.py::test_fifth")
+    nodes = (
+        *NODES,
+        "three.py::test_fourth",
+        "four.py::test_fifth",
+        "five.py::test_sixth",
+    )
     p = plan(nodes=nodes, shard_count=count)
     assert p.assignments == tuple(nodes[index::count] for index in range(count))
     assert parse_plan(encode_plan(p)) == p
@@ -162,8 +167,8 @@ def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) ->
         {"shard_count": 0},
         {"shard_count": 4},
         {
-            "nodes": (*NODES, "three.py::test_fourth", "four.py::test_fifth"),
-            "shard_count": 5,
+            "nodes": (*NODES, *(f"extra.py::test_{n}" for n in range(4))),
+            "shard_count": 7,
         },
     ],
 )

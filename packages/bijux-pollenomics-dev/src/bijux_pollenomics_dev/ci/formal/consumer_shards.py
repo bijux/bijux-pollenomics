@@ -14,6 +14,7 @@ import re
 from xml.etree import ElementTree
 
 MAX_EXPERIMENTAL_WORKERS = 4
+MAX_CONSUMER_SHARDS = 6
 
 
 @dataclass(frozen=True)
@@ -185,7 +186,7 @@ def build_plan(
             )
         owners.add(node)
     if type(shard_count) is not int or not 1 <= shard_count <= min(
-        MAX_EXPERIMENTAL_WORKERS, len(nodes)
+        MAX_CONSUMER_SHARDS, len(nodes)
     ):
         raise ValueError("Shard count exceeds the supported nonempty workers")
     assignments = tuple(nodes[index::shard_count] for index in range(shard_count))
