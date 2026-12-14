@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from .consumer_shards import parse_plan, result_from_observation, validate_results
+from .consumer_skips import validate_declared_skips
 
 
 def validate_distributed_results(
@@ -56,6 +57,8 @@ def validate_distributed_results(
         for index, (_, junit, observation) in enumerate(shards)
     )
     validate_results(plan, results, head=head, receipt_sha256=digest)
+    for _, junit, _ in shards:
+        validate_declared_skips(junit)
 
 
 def main() -> None:
