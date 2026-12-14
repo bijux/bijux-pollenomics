@@ -225,6 +225,21 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Data/ConditionalUnionAttainmentAudit.lean",
+        "Pollenomics.ConditionalUnionSharp.checked_row_attains",
+        "conditional-union-attainment-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ConditionalUnionOwnerAudit.lean",
+        "Pollenomics.ConditionalUnionSharp.owner_lower_preserves_information",
+        "conditional-union-owner-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ConditionalUnionIntersectionAudit.lean",
+        "Pollenomics.ConditionalUnionSharp.intersection_witness",
+        "conditional-union-intersection-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FiniteDrawVarianceBoundAudit.lean",
         "Pollenomics.FiniteDrawVariance.centered_variance_bound",
         "finite-draw-variance-bound-axioms.txt",
@@ -913,6 +928,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_finite_panel_normalization.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py",

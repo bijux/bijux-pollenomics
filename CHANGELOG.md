@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1655](https://github.com/bijux/bijux-pollenomics/pull/1655) — conditional union attainability
+
+- Construct every admissible complete-row category union and its overlap, and prove the effect of pooling owner-specific lower bounds.
+- Advance [#1621](https://github.com/bijux/bijux-pollenomics/issues/1621); source grain identity, disjoint owners and omitted categories remain conditional or unresolved.
+
 ### [#1654](https://github.com/bijux/bijux-pollenomics/pull/1654) — finite-draw variance
 
 - Prove the sharp remainder-sensitive variance bound and attaining constructions for equally weighted rational draws, with exact source and boundary controls.
