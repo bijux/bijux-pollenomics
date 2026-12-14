@@ -225,6 +225,16 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularCapacityRepairFeasibleAudit.lean",
+        "Pollenomics.AngularCapacityRepair.repair_exists",
+        "angular-capacity-repair-feasible-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularCapacityRepairBoundedAudit.lean",
+        "Pollenomics.AngularCapacityRepair.bounded_repair",
+        "angular-capacity-repair-bounded-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMassEnvelopeMaximumAudit.lean",
         "Pollenomics.AngularMassEnvelope.normalized_max_nonincreasing",
         "angular-mass-envelope-maximum-axioms.txt",
@@ -960,6 +970,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_capacity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_mask.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_partition.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py",

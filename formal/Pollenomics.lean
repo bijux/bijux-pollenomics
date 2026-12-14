@@ -87,6 +87,7 @@ import Pollenomics.Statistics.AngularJoint
 import Pollenomics.Statistics.AngularOptimalFace
 import Pollenomics.Statistics.AngularSectorRange
 import Pollenomics.Statistics.AngularMassEnvelope
+import Pollenomics.Statistics.AngularCapacityRepair
 import Pollenomics.Statistics.CompositionMoments
 import Pollenomics.Statistics.CompositionMomentEnvelopes
 import Pollenomics.Statistics.FiniteDrawVariance

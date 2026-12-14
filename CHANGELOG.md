@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1687](https://github.com/bijux/bijux-pollenomics/pull/1687) — angular capacity repair
+
+- Construct exact same-axis capacity repairs and prove the conserved-total movement bound, with sharp and exhaustive finite controls.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420) and [#1421](https://github.com/bijux/bijux-pollenomics/issues/1421); general score stability and Python-to-Lean refinement remain open.
+
 ### [#1686](https://github.com/bijux/bijux-pollenomics/pull/1686) — angular retained-mass response bounds
 
 - Certify monotonic upper and lower normalized angular responses across positive ordered retained masses and check retained BÖKE inputs.
