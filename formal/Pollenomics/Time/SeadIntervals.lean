@@ -276,4 +276,12 @@ theorem phasesCheck_sound (items phases : List (Nat × Nat)) (lo hi : Nat)
     exact coalesced_separated items (validCheck_sound items accepted.1)
   · exact window
 
+/-- Accepted coalesced phases preserve membership of every integer year. -/
+theorem phasesCheck_pointwise (items phases : List (Nat × Nat))
+    (accepted : phasesCheck items phases = true) (tick : Nat) :
+    support phases tick ↔ support items tick := by
+  simp only [phasesCheck, Bool.and_eq_true, candidateCheck, decide_eq_true_eq] at accepted
+  rw [accepted.2.2]
+  exact coalesced_support items tick (orderedCheck_sound items 0 accepted.2.1)
+
 end Pollenomics.SeadIntervals

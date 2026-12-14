@@ -131,9 +131,7 @@ def coverCheck (roster selected phases : List (Nat × Nat)) (witnesses : List Na
 theorem checked_support (items phases : List (Nat × Nat))
     (accepted : phasesCheck items phases = true) (tick : Nat) :
     support phases tick ↔ support items tick := by
-  simp only [phasesCheck, Bool.and_eq_true, candidateCheck, decide_eq_true_eq] at accepted
-  rw [accepted.2.2]
-  exact coalesced_support items tick (orderedCheck_sound items 0 accepted.2.1)
+  exact phasesCheck_pointwise items phases accepted tick
 
 theorem coverCheck_sound (roster selected phases : List (Nat × Nat))
     (witnesses : List Nat) (accepted : coverCheck roster selected phases witnesses = true) :
