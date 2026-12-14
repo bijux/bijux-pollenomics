@@ -39,7 +39,9 @@ For the pinned alternative-chronology report, the source consumer checks all
 131 comparable bands at Neotoma site 12 and all 28 at site 3009. Six and two
 bands respectively are required in every maximum chain; four additional site
 12 samples remain refused. These are conditional statements about the supplied
-closed marginal bands.
+closed marginal bands. The consumer reports the collection-unit and chronology
+identities and source age metadata. The retained report does not specify a
+depth unit; depths are used only for their ordering.
 
 The HYDE scenario-support checker proves a lower bound on cells that cannot
 satisfy lower ≤ base ≤ upper from the three zero counts, and constructs nested

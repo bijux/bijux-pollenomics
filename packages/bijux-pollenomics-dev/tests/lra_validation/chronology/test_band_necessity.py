@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from fractions import Fraction
+import hashlib
+import json
 import os
 from pathlib import Path
 
@@ -17,6 +19,7 @@ from bijux_pollenomics_dev.lra_validation.chronology.band_necessity import (
 from bijux_pollenomics_dev.lra_validation.depth_chronology import (
     Band,
     retained_alternative,
+    retained_alternative_evidence,
 )
 
 ROOT = next(
@@ -69,6 +72,41 @@ def test_retained_roster_is_source_bound() -> None:
         retained_alternative(raw + b" ", SOURCE_SHA256, "neotoma:site:12")
 
 
+@pytest.mark.parametrize("unit", [None, "neotoma:collection-unit:other"])
+def test_mixed_or_missing_collection_unit_is_refused(unit: str | None) -> None:
+    report = json.loads((ROOT / SOURCE_PATH).read_bytes())
+    site = next(
+        item for item in report["sites"] if item["site_id"] == "neotoma:site:12"
+    )
+    site["sample_universe"][0]["collection_unit_id"] = unit
+    raw = json.dumps(report).encode()
+    with pytest.raises(ValueError, match="one identified collection unit"):
+        retained_alternative_evidence(
+            raw, hashlib.sha256(raw).hexdigest(), "neotoma:site:12"
+        )
+
+
+@pytest.mark.parametrize("field", ["source_age_type", "source_age_unit"])
+def test_missing_comparable_age_metadata_is_refused(field: str) -> None:
+    report = json.loads((ROOT / SOURCE_PATH).read_bytes())
+    site = next(
+        item for item in report["sites"] if item["site_id"] == "neotoma:site:12"
+    )
+    entry = next(
+        item
+        for item in site["chronology_claim_ledger"]
+        if item.get("claim")
+        and item["claim"].get("is_default_chronology") is False
+        and item["claim"].get("comparability_status") == "comparable"
+    )
+    entry["claim"][field] = None
+    raw = json.dumps(report).encode()
+    with pytest.raises(ValueError, match="source age metadata is invalid"):
+        retained_alternative_evidence(
+            raw, hashlib.sha256(raw).hexdigest(), "neotoma:site:12"
+        )
+
+
 def test_compiled_necessity_checker_binds_retained_sites_and_refuses_mutations() -> (
     None
 ):
@@ -84,13 +122,18 @@ def test_compiled_necessity_checker_binds_retained_sites_and_refuses_mutations()
     wrong_reduced = {**requests[0], "reducedTicks": []}
     for invalid in (wrong_flag, wrong_index, duplicate, wrong_reduced):
         assert not check_necessity(invalid, checker)
-    for site, count, maximum, required, refused in (
-        ("12", 131, 15, 6, 4),
-        ("3009", 28, 6, 2, 0),
+    for site, unit, chronology, count, maximum, required, refused in (
+        ("12", "12", "25792", 131, 15, 6, 4),
+        ("3009", "3798", "25730", 28, 6, 2, 0),
     ):
         result = retained_necessity(ROOT, f"neotoma:site:{site}", checker)
         assert result["comparable_count"] == count
         assert result["maximum_chain_length"] == maximum
+        assert result["collection_unit_id"] == f"neotoma:collection-unit:{unit}"
+        assert result["chronology_id"] == f"neotoma:chronology:{unit}:{chronology}"
+        assert result["source_age_types"] == ["Calibrated radiocarbon years BP"]
+        assert result["source_age_units"] == ["year"]
+        assert result["age_band_unit"] == "years BP" and result["depth_unit"] is None
         assert len(result["refused_sample_ids"]) == refused
         assert (
             sum(row["status"] == "in_every_maximum" for row in result["samples"])

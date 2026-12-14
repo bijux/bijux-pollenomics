@@ -11,7 +11,7 @@ from typing import Any
 from bijux_pollenomics_dev.lra_validation.depth_chronology import (
     Band,
     order_certificate,
-    retained_alternative,
+    retained_alternative_evidence,
 )
 
 SOURCE_PATH = Path("docs/report/propagation/source-first-observed/report.json")
@@ -73,7 +73,10 @@ def retained_necessity(repository: Path, site_id: str, checker: Path) -> dict[st
     source = repository / SOURCE_PATH
     if source.is_symlink():
         raise ValueError("chronology readiness report must be a regular file")
-    bands, refused = retained_alternative(source.read_bytes(), SOURCE_SHA256, site_id)
+    evidence = retained_alternative_evidence(
+        source.read_bytes(), SOURCE_SHA256, site_id
+    )
+    bands = evidence.bands
     requests = necessity_requests(bands)
     if not all(check_necessity(request, checker) for request in requests):
         raise ValueError("a depth necessity certificate was rejected")
@@ -93,10 +96,16 @@ def retained_necessity(repository: Path, site_id: str, checker: Path) -> dict[st
     ]
     return {
         "site_id": site_id,
+        "collection_unit_id": evidence.collection_unit_id,
+        "chronology_id": evidence.chronology_id,
+        "source_age_types": list(evidence.source_age_types),
+        "source_age_units": list(evidence.source_age_units),
+        "age_band_unit": "years BP",
+        "depth_unit": None,
         "source_path": SOURCE_PATH.as_posix(),
         "source_sha256": SOURCE_SHA256,
         "comparable_count": len(bands),
-        "refused_sample_ids": list(refused),
+        "refused_sample_ids": list(evidence.refused_sample_ids),
         "maximum_chain_length": len(requests[0]["wholeIndices"]),
         "samples": samples,
         "checker_status": "accepted_by_caller_supplied_checker",
@@ -105,7 +114,8 @@ def retained_necessity(repository: Path, site_id: str, checker: Path) -> dict[st
             "age bands, not a posterior chronology or a probability over chains. "
             "Absent from some maximum does not distinguish sometimes from never. "
             "Source acquisition, the Python identity mapping and the supplied "
-            "checker are not authenticated by the theorem."
+            "checker are not authenticated by the theorem. The retained report "
+            "does not specify a depth unit; depths are used only for ordering."
         ),
     }
 
