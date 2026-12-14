@@ -938,8 +938,9 @@ area-to-transport conversion, continuous-angle or disk-wide claim follows.
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
 independently rechecks it, audits the named statements and axioms, and runs the
 selected consumer tests serially against that build. An opt-in comparison also
-runs two isolated pytest workers against the same audited build. It collects the
-selected population first, requires every test to appear once, and verifies the
+runs two to four isolated pytest workers against the same audited build, with two
+as the default. It collects the selected population first, requires every test
+to appear once, and verifies the
 required checker launches and test results. It checks the build receipt and
 checkout before and after the workers. Worker temporary directories and caches
 are separate; no executable or receipt is transferred between jobs.
@@ -967,3 +968,7 @@ the scientific inputs.
 Its `sharded_first` dispatch input reverses the execution order; use both orders
 on the same revision to assess order effects. Separate hosted runs still differ
 in runner conditions and are not a controlled cold-cache benchmark.
+Its `worker_count` input selects the experimental process count. The evidence
+records that count, `nproc`, a memory snapshot and available root cgroup limits.
+Those snapshots may not describe the job's own cgroup and do not measure the
+combined peak resident set of all workers.

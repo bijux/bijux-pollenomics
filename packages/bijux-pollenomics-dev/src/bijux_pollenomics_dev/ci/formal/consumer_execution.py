@@ -1,7 +1,7 @@
 """Run isolated serial formal-consumer processes against one audited build.
 
 The exact-input workflow and local full gate use the serial consumer stage.
-The comparison workflow can exercise two workers against the same build.
+The comparison workflow can exercise a bounded worker count against the same build.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from typing import Protocol, cast
 
 from . import gate
 from .consumer_shards import (
+    MAX_EXPERIMENTAL_WORKERS,
     build_plan,
     encode_plan,
     parse_collection,
@@ -170,12 +171,17 @@ def _wait(
         raise
 
 
-def run_sharded_consumers(build: Path) -> None:
-    """Collect and run two workers with the same audited proof build.
+def run_sharded_consumers(build: Path, *, worker_count: int = 2) -> None:
+    """Collect and run isolated workers with the same audited proof build.
 
     The caller must hold the formal gate lock. The default local consumer
     stage remains serial and is available for comparison and rollback.
     """
+    if (
+        type(worker_count) is not int
+        or not 2 <= worker_count <= MAX_EXPERIMENTAL_WORKERS
+    ):
+        raise ValueError("Experimental worker count is invalid")
     _require_nonreaping_wait()
     head = _checkout_head()
     env = gate.prepare_consumer_environment(
@@ -185,7 +191,7 @@ def run_sharded_consumers(build: Path) -> None:
     gate.validate_audit_receipt(gate.ROOT / "formal", build)
     receipt_sha256 = hashlib.sha256(receipt.read_bytes()).hexdigest()
     try:
-        _execute_workers(build, env, head, receipt_sha256)
+        _execute_workers(build, env, head, receipt_sha256, worker_count)
     finally:
         gate.validate_audit_receipt(gate.ROOT / "formal", build)
         if hashlib.sha256(receipt.read_bytes()).hexdigest() != receipt_sha256:
@@ -195,7 +201,11 @@ def run_sharded_consumers(build: Path) -> None:
 
 
 def _execute_workers(
-    build: Path, env: dict[str, str], head: str, receipt_sha256: str
+    build: Path,
+    env: dict[str, str],
+    head: str,
+    receipt_sha256: str,
+    worker_count: int = 2,
 ) -> None:
     _require_nonreaping_wait()
     selected, options = _arguments()
@@ -251,7 +261,7 @@ def _execute_workers(
         nodes=nodes,
         required=required,
         checkers=checkers,
-        shard_count=2,
+        shard_count=worker_count,
     )
     plan_file = run_root / "plan.json"
     with plan_file.open("xb") as stream:

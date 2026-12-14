@@ -21,6 +21,7 @@ import tomllib
 from xml.etree import ElementTree
 
 from bijux_pollenomics_dev.ci.formal.axioms import check
+from bijux_pollenomics_dev.ci.formal.consumer_shards import MAX_EXPERIMENTAL_WORKERS
 
 ROOT = Path(__file__).resolve().parents[6]
 PIN = "leanprover/lean4:v4.28.0"
@@ -2828,7 +2829,12 @@ def main() -> None:
         ),
     )
     parser.add_argument("--build-root", type=Path)
+    parser.add_argument(
+        "--workers", type=int, choices=range(2, MAX_EXPERIMENTAL_WORKERS + 1)
+    )
     args = parser.parse_args()
+    if args.workers is not None and args.stage != "consumers-sharded":
+        parser.error("--workers applies only to experimental sharded consumers")
     if args.stage == "prepare":
         if args.build_root is None:
             raise ValueError("Prepare requires an explicit new build root")
@@ -2866,7 +2872,10 @@ def main() -> None:
             from .consumer_execution import run_sharded_consumers
 
             print("Running isolated formal consumer workers.", flush=True)
-            run_sharded_consumers(build)
+            if args.workers is None:
+                run_sharded_consumers(build)
+            else:
+                run_sharded_consumers(build, worker_count=args.workers)
 
 
 if __name__ == "__main__":

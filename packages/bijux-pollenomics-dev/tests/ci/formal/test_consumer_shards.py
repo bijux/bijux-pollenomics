@@ -122,6 +122,25 @@ def test_plan_preserves_order_and_exact_partition() -> None:
     validate_results(p, results(p), head=HEAD, receipt_sha256=RECEIPT)
 
 
+@pytest.mark.parametrize("count", (3, 4))
+def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) -> None:
+    nodes = (*NODES, "three.py::test_fourth", "four.py::test_fifth")
+    p = plan(nodes=nodes, shard_count=count)
+    assert p.assignments == tuple(nodes[index::count] for index in range(count))
+    assert parse_plan(encode_plan(p)) == p
+    observed = results(p)
+    validate_results(p, observed, head=HEAD, receipt_sha256=RECEIPT)
+    with pytest.raises(ValueError, match="exactly one result"):
+        validate_results(p, observed[:-1], head=HEAD, receipt_sha256=RECEIPT)
+    with pytest.raises(ValueError, match="missing or duplicate"):
+        validate_results(
+            p, (*observed[:-1], observed[0]), head=HEAD, receipt_sha256=RECEIPT
+        )
+    changed = replace(observed[0], observed=())
+    with pytest.raises(ValueError, match="ownership"):
+        validate_results(p, (changed, *observed[1:]), head=HEAD, receipt_sha256=RECEIPT)
+
+
 @pytest.mark.parametrize(
     "overrides",
     [
@@ -140,7 +159,12 @@ def test_plan_preserves_order_and_exact_partition() -> None:
         {"required": (NODES[1],)},
         {"checkers": (("missing.py::test", "/bin/a"),)},
         {"shard_count": True},
-        {"shard_count": 3},
+        {"shard_count": 0},
+        {"shard_count": 4},
+        {
+            "nodes": (*NODES, "three.py::test_fourth", "four.py::test_fifth"),
+            "shard_count": 5,
+        },
     ],
 )
 def test_invalid_collection_and_assignment_refuse(overrides: dict[str, Any]) -> None:

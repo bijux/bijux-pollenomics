@@ -22,6 +22,14 @@ on:
         description: Run the sharded consumers before the serial consumers
         type: boolean
         default: false
+      worker_count:
+        description: Number of isolated experimental consumer workers
+        type: choice
+        options:
+          - '2'
+          - '3'
+          - '4'
+        default: '2'
 
 permissions:
   contents: read
@@ -78,6 +86,10 @@ jobs:
               "test_failed_process_stops_and_waits_for_sibling",
               "test_real_two_worker_execution_with_primary_checker[True]",
               "test_real_two_worker_execution_with_primary_checker[False]",
+              "test_real_additional_workers_check_ownership_and_stop_siblings[True-3]",
+              "test_real_additional_workers_check_ownership_and_stop_siblings[True-4]",
+              "test_real_additional_workers_check_ownership_and_stop_siblings[False-3]",
+              "test_real_additional_workers_check_ownership_and_stop_siblings[False-4]",
               "test_worker_deadline_stops_process_group",
               "test_failed_collection_starts_no_workers",
           )
@@ -94,6 +106,7 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src
       PYTHONDONTWRITEBYTECODE: '1'
+      WORKER_COUNT: ${{ inputs.worker_count }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Prepare exact official Lean distribution
@@ -102,6 +115,7 @@ jobs:
           SHARDED_FIRST: ${{ inputs.sharded_first }}
         run: |
           set -euo pipefail
+          case "$WORKER_COUNT" in 2|3|4) ;; *) exit 1 ;; esac
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
           mkdir -p artifacts/lean-toolchain artifacts/shard-comparison-evidence
@@ -117,7 +131,18 @@ jobs:
           git rev-parse HEAD > artifacts/shard-comparison-evidence/checkout.txt
           sha256sum uv.lock > artifacts/shard-comparison-evidence/lock.sha256
           uname -srm > artifacts/shard-comparison-evidence/runner.txt
+          nproc > artifacts/shard-comparison-evidence/runner-processors.txt
+          {
+            awk '/^(MemTotal|MemAvailable):/ {print}' /proc/meminfo
+            for resource in cpu.max memory.max; do
+              if test -r "/sys/fs/cgroup/$resource"; then
+                printf '%s: ' "$resource"
+                cat "/sys/fs/cgroup/$resource"
+              fi
+            done
+          } > artifacts/shard-comparison-evidence/runner-resources.txt
           printf '%s\n' "$SHARDED_FIRST" > artifacts/shard-comparison-evidence/sharded-first.txt
+          printf '%s\n' "$WORKER_COUNT" > artifacts/shard-comparison-evidence/worker-count.txt
       - name: Build and independently recheck the proof environment
         run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/build.time python3 -m bijux_pollenomics_dev.ci.formal.gate build --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
       - name: Check intended statements and transitive axioms
@@ -133,13 +158,13 @@ jobs:
           enable-cache: false
       - name: Run sharded consumers first
         if: ${{ inputs.sharded_first }}
-        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/sharded.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/sharded.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --workers "$WORKER_COUNT" --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
       - name: Run serial consumers first
         if: ${{ !inputs.sharded_first }}
         run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/serial.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
       - name: Run sharded consumers after serial consumers
         if: ${{ !inputs.sharded_first }}
-        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/sharded.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+        run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/sharded.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --workers "$WORKER_COUNT" --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
       - name: Run serial consumers after sharded consumers
         if: ${{ inputs.sharded_first }}
         run: /usr/bin/time -v -o artifacts/shard-comparison-evidence/serial.time python3 -m bijux_pollenomics_dev.ci.formal.gate consumers --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
@@ -147,16 +172,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          case "$WORKER_COUNT" in 2|3|4) ;; *) exit 1 ;; esac
           shopt -s nullglob
           serial=(artifacts/lra-input-proof/consumer-tests-*/checker-results.xml)
           plans=(artifacts/lra-input-proof/consumer-shards-*/plan.json)
           test "${#serial[@]}" -eq 1
           test "${#plans[@]}" -eq 1
           shard_root="$(dirname "${plans[0]}")"
+          workers=("$shard_root"/worker-*)
+          test "${#workers[@]}" -eq "$WORKER_COUNT"
+          shard_args=()
+          for ((n=0; n<WORKER_COUNT; n++)); do
+            test -d "$shard_root/worker-$n"
+            shard_args+=(--shard "$shard_root/worker-$n/junit.xml")
+          done
           python3 -m bijux_pollenomics_dev.ci.formal.consumer_comparison \
             --plan "${plans[0]}" --serial "${serial[0]}" \
-            --shard "$shard_root/worker-0/junit.xml" \
-            --shard "$shard_root/worker-1/junit.xml" \
+            "${shard_args[@]}" \
             --timings artifacts/shard-comparison-evidence/timings.json \
             > artifacts/shard-comparison-evidence/coverage.json
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -164,7 +196,7 @@ jobs:
           {
             printf '%s  serial-junit\n' "$(sha256sum "${serial[0]}" | cut -d' ' -f1)"
             printf '%s  shard-plan\n' "$(sha256sum "${plans[0]}" | cut -d' ' -f1)"
-            for n in 0 1; do
+            for ((n=0; n<WORKER_COUNT; n++)); do
               printf '%s  shard-%s-junit\n' "$(sha256sum "$shard_root/worker-$n/junit.xml" | cut -d' ' -f1)" "$n"
               printf '%s  shard-%s-observation\n' "$(sha256sum "$shard_root/worker-$n/observation.json" | cut -d' ' -f1)" "$n"
             done
