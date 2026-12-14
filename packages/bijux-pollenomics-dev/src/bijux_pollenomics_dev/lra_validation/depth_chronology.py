@@ -25,6 +25,18 @@ class Band:
 
 
 @dataclass(frozen=True)
+class RetainedAlternative:
+    """One collection unit's source-bound alternative chronology panel."""
+
+    bands: tuple[Band, ...]
+    refused_sample_ids: tuple[str, ...]
+    collection_unit_id: str
+    chronology_id: str
+    comparable_source_age_types: tuple[str, ...]
+    comparable_source_age_units: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class GapCertificate:
     """Schedule and violated pair, indexed by increasing depth."""
 
@@ -54,14 +66,14 @@ class OrderCertificate:
     optimality_proved: bool
 
 
+def _source_identifier(value: object) -> bool:
+    return isinstance(value, str) and bool(value) and value.strip() == value
+
+
 def _ordered(bands: tuple[Band, ...]) -> tuple[Band, ...]:
     if any(
-        not isinstance(item.sample_id, str)
-        or not item.sample_id
-        or item.sample_id.strip() != item.sample_id
-        or not isinstance(item.claim_id, str)
-        or not item.claim_id
-        or item.claim_id.strip() != item.claim_id
+        not _source_identifier(item.sample_id)
+        or not _source_identifier(item.claim_id)
         or not isinstance(item.depth, Fraction)
         for item in bands
     ):
@@ -293,10 +305,10 @@ def check_order_certificate(
     raise ValueError("governed depth-order checker failed")
 
 
-def retained_alternative(
+def retained_alternative_evidence(
     raw: bytes, expected_sha256: str, site_id: str
-) -> tuple[tuple[Band, ...], tuple[str, ...]]:
-    """Read one source-bound sensitivity panel; return refused sample IDs separately."""
+) -> RetainedAlternative:
+    """Read a source-bound panel with its collection and chronology owners."""
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("source readiness report digest differs")
     report = json.loads(raw, parse_float=Decimal)
@@ -306,6 +318,15 @@ def retained_alternative(
     if len(sites) != 1:
         raise ValueError("source site identity is missing or ambiguous")
     site = sites[0]
+    units = tuple(
+        sample.get("collection_unit_id") for sample in site["sample_universe"]
+    )
+    if any(not _source_identifier(unit) for unit in units) or len(set(units)) != 1:
+        raise ValueError("alternative chronology needs one identified collection unit")
+    collection_unit_id = units[0]
+    sample_ids = tuple(sample.get("sample_id") for sample in site["sample_universe"])
+    if any(not _source_identifier(sample_id) for sample_id in sample_ids):
+        raise ValueError("source sample identities are invalid")
     depths = {
         sample["sample_id"]: sample["source_depth"]
         for sample in site["sample_universe"]
@@ -317,16 +338,23 @@ def retained_alternative(
         for entry in site["chronology_claim_ledger"]
         if entry.get("claim") and entry["claim"].get("is_default_chronology") is False
     ]
+    if any(not _source_identifier(entry.get("sample_id")) for entry in claims):
+        raise ValueError("alternative chronology sample identities are invalid")
     if len(claims) != len(depths) or {entry["sample_id"] for entry in claims} != set(
         depths
     ):
         raise ValueError("alternative chronology does not cover the source samples")
+    chronology_ids = tuple(entry["claim"].get("chronology_id") for entry in claims)
     if (
         len({entry["sample_id"] for entry in claims}) != len(claims)
-        or len({entry["claim"]["chronology_id"] for entry in claims}) != 1
+        or any(not _source_identifier(value) for value in chronology_ids)
+        or len(set(chronology_ids)) != 1
     ):
-        raise ValueError("alternative chronology identity is ambiguous")
+        raise ValueError("alternative chronology identity is missing or ambiguous")
+    chronology_id = chronology_ids[0]
     bands, refused = [], []
+    age_types: set[str] = set()
+    age_units: set[str] = set()
     for entry in claims:
         claim, sample = entry["claim"], entry["sample_id"]
         if claim["comparability_status"] != "comparable":
@@ -336,6 +364,14 @@ def retained_alternative(
             claim["chronology_claim_id"]
         ]:
             raise ValueError("comparable claim identity is unresolved")
+        for key, values in (
+            ("source_age_type", age_types),
+            ("source_age_unit", age_units),
+        ):
+            value = claim.get(key)
+            if not isinstance(value, str) or not value or value.strip() != value:
+                raise ValueError("comparable source age metadata is invalid")
+            values.add(value)
         depth = depths[sample]
         if isinstance(depth, bool) or not isinstance(depth, (int, Decimal)):
             raise ValueError(
@@ -350,4 +386,19 @@ def retained_alternative(
                 claim["older_bp"],
             )
         )
-    return _ordered(tuple(bands)), tuple(sorted(refused))
+    return RetainedAlternative(
+        _ordered(tuple(bands)),
+        tuple(sorted(refused)),
+        collection_unit_id,
+        chronology_id,
+        tuple(sorted(age_types)),
+        tuple(sorted(age_units)),
+    )
+
+
+def retained_alternative(
+    raw: bytes, expected_sha256: str, site_id: str
+) -> tuple[tuple[Band, ...], tuple[str, ...]]:
+    """Read one source-bound panel; return refused sample IDs separately."""
+    evidence = retained_alternative_evidence(raw, expected_sha256, site_id)
+    return evidence.bands, evidence.refused_sample_ids

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1600](https://github.com/bijux/bijux-pollenomics/pull/1600) — necessary chronology bands
+
+- Certify whether each comparable retained age band is necessary in every maximum strictly separated chain, with source ownership and explicit refusal of ambiguous identities.
+- Advance [#1562](https://github.com/bijux/bijux-pollenomics/issues/1562); the result does not count all maxima or establish a posterior chronology.
+
 ### [#1599](https://github.com/bijux/bijux-pollenomics/pull/1599) — formal gate resource measurements
 
 - Restore the hosted serial consumer route pending qualification, record proof-build, audit and consumer resource measurements, and support reversing the same-build comparison order.

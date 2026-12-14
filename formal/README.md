@@ -25,6 +25,24 @@ python -m bijux_pollenomics_dev.lra_validation.chronology.cross_core_order "$REP
 A checker hash or successful return does not authenticate the executable's
 origin.
 
+The depth-necessity checker compares a largest strictly separated chain with a
+largest chain after one represented age band is removed. If the maximum becomes
+smaller, that band is in every maximum chain; if it stays equal, a maximum chain
+exists without it. The checker refuses duplicate bands so the source consumer
+can map a represented band to one sample. It does not distinguish samples that
+are sometimes selected from those never selected, count all maxima, authenticate
+the source or checker, or establish a posterior chronology. The executable
+reads JSON before enforcing its 200-band limit and is intended for trusted
+local inputs.
+
+For the pinned alternative-chronology report, the source consumer checks all
+131 comparable bands at Neotoma site 12 and all 28 at site 3009. Six and two
+bands respectively are required in every maximum chain; four additional site
+12 samples remain refused. These are conditional statements about the supplied
+closed marginal bands. The consumer reports the collection-unit and chronology
+identities and the comparable claims' source age metadata. The retained report
+does not specify a depth unit; depths are used only for their ordering.
+
 The HYDE scenario-support checker proves a lower bound on cells that cannot
 satisfy lower ≤ base ≤ upper from the three zero counts, and constructs nested
 0/1 supports that attain the bound for arbitrary feasible counts. The bound
