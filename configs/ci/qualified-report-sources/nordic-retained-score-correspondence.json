@@ -1,0 +1,54 @@
+{
+  "candidate_producer_sha256": "db17f1e839ee28fd7bac8d8f03ef5c5b6addff0587731677265c6bb681d2317c",
+  "candidate_reader_sha256": "c2d1566b418b6f7fa8bc24a0103e59ebdffcad453083724a38bcaf33688a22a5",
+  "comparison_generator_sha256": "84f91e34463feb6e2fba413fe1a03aebbf51e8e30b0a2649b70a3f272b372faa",
+  "comparison_runtime": {
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "python": "3.11.18",
+    "scipy": "1.17.1",
+    "system": "Darwin"
+  },
+  "historical_byte_matching_products": [
+    "cohort.csv",
+    "coverage.csv",
+    "predictions-DK.json",
+    "predictions-FI.json",
+    "predictions-NO.json",
+    "predictions.csv",
+    "training-sources.csv"
+  ],
+  "historical_correspondence_sha256": "6918782578b1ab62808464ca43fae6796bd276d366c23e24e439aed3c8a0bd14",
+  "limits": "Comparison of supplied same-runtime outputs; process execution and source authenticity are not independently authenticated. Historical byte matches are listed separately. No independent scientific review, ecological validity or numerical error bound is established.",
+  "prepared_input_manifest_sha256": "c248cc95cfe2629a5cfbdf1637e2fe15b0226b052e4e39af874a83d5b0e0795b",
+  "previous_producer_sha256": "7a814e97338ae4f66d32e5052662b49a77449bc1ea1619a60674e31d6589a1a3",
+  "previous_reader_sha256": "be05e7fdaf846dfb1f049964cd72e64975b7e04f7d40858c75d876bcb4adcff4",
+  "reader_change": "Only the contributor-coverage section was added.",
+  "same_runtime_prediction_counts": {
+    "DK": 96,
+    "FI": 1740,
+    "NO": 4336
+  },
+  "same_runtime_product_sha256": {
+    "cohort.csv": "03fc3f0522c2e65082ea245785db84a76431eb6a099b81ce0358fbe9e249dc32",
+    "coverage.csv": "634a78011031e180290304d9843e42a36e3d59c24f4a1c396b41dcf7a96df9a1",
+    "predictions-DK.json": "ab637ecd8dfaaf672e5f5a496059a9aaa516d28d76cdef1aabac2dacb23aeee8",
+    "predictions-FI.json": "f3727dc8111ef2c8794f93f32cc21b452785e1ebcf6b14117c6534b79dd19e5a",
+    "predictions-NO.json": "4b4e5d15a43af53691943eb3e39f301b56a986f7711464e52e1ff016131d28b1",
+    "predictions.csv": "f1997cfe75185b7d672c8ad9c409b16c6d9568eb789a851ac2ae0ec7deb04696",
+    "scores.csv": "91bcda4cd4d7087b7b67ce4aa48a6e5fb8dba5d8e89707cd32557f3eb976737e",
+    "site-scores.csv": "7c6c91b937e5fd079d8c55f44b1fa7aff8bb9dc8cfb12311ed39915f6a3a5336",
+    "training-sources.csv": "df901240f952fadccd2977553382709134f11c43cb5f3163c84f195ce863321a"
+  },
+  "same_runtime_scored_rows": 6172,
+  "schema": "nordic-retained-score-correspondence.v1",
+  "shared_preparation_sha256": {
+    "inputs/metadata-DK.json": "b4a5a7a9b51e9e47f936d4a8acdc0311a3ee377e75217ac22bb427adc14ca6b1",
+    "inputs/metadata-FI.json": "c6faf842ea9163737e6b10233dd34195187219f7e8931a67f56ddcbe739b000a",
+    "inputs/metadata-NO.json": "5ec869fc2876b1a05862bdeee911de1457922076e63e1f1b40b1ee7976f6b3a4",
+    "inputs/training-DK.json": "def96acd422e9a4975ee8fff3b79a2127c4d1747b3345d2d24296b9670070700",
+    "inputs/training-FI.json": "908f2868c5b8020878119329cb0de3c941ac680f54fdb4ca073a83776920793f",
+    "inputs/training-NO.json": "c16fd213650f022076ad157a4b3f09c96c4c9d6bfd889c06180e068dceae305f",
+    "target-metadata.json": "5390eb600eecea32546867525b702db2a2483a50cdfe5aa3cacab7a73b335dc2"
+  }
+}

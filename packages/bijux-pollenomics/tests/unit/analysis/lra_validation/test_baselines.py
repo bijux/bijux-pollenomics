@@ -169,6 +169,12 @@ def test_inverse_distance_squared_has_hand_calculated_weights_and_bound_identity
     )
     assert dict(first.fractions) == pytest.approx({"tree": 0.8, "grass": 0.2})
     assert first.selected_group_ids == ("A", "B")
+    assert first.selected_weights == (("A", 1.0), ("B", 0.25))
+    assert first.weight_sum == 1.25
+    assert dict(first.selected_compositions) == {
+        "A": (("grass", 0.0), ("tree", 1.0)),
+        "B": (("grass", 1.0), ("tree", 0.0)),
+    }
     for scale in (1e-300, 1e300):
         scaled = predict_spatial_baseline(
             fold, training, distances_km={"A": scale, "B": 2 * scale}, **kwargs
@@ -200,6 +206,8 @@ def test_inverse_distance_squared_averages_only_exact_colocated_ties() -> None:
     first = predict_spatial_baseline(fold, training, **kwargs)
     assert dict(first.fractions) == {"tree": 0.5, "grass": 0.5}
     assert first.selected_group_ids == ("A", "B")
+    assert first.selected_weights == (("A", 1.0), ("B", 1.0))
+    assert first.weight_sum == 2.0
     assert first.nearest_training_distance_km == 0
     assert (
         predict_spatial_baseline(
@@ -211,6 +219,35 @@ def test_inverse_distance_squared_averages_only_exact_colocated_ties() -> None:
     with pytest.raises(ValidationRefusal) as error:
         predict_spatial_baseline(fold, training, **kwargs)
     assert error.value.reason_code == "withheld_input_leakage"
+
+
+def test_baseline_contributor_evidence_preserves_underflow_and_reconstructs_output() -> (
+    None
+):
+    fold = Fold("fixed", ("a", "b"), ("c",), ("A", "B"), ("C",))
+    training = {"A": {"tree": 1.0, "grass": 0.0}, "B": {"tree": 0.0, "grass": 1.0}}
+    prediction = predict_spatial_baseline(
+        fold,
+        training,
+        method="inverse_distance_squared",
+        input_ids=fold.train_record_ids,
+        dependency_graph={"a": (), "b": ()},
+        distances_km={"A": 1e-300, "B": 1e300},
+    )
+    assert prediction.selected_group_ids == ("A", "B")
+    assert prediction.selected_weights == (("A", 1.0), ("B", 0.0))
+    assert prediction.weight_sum == 1.0
+    weights = dict(prediction.selected_weights)
+    profiles = {
+        group: dict(values) for group, values in prediction.selected_compositions
+    }
+    assert prediction.weight_sum is not None
+    reconstructed = {
+        taxon: sum(profiles[group][taxon] * weights[group] for group in weights)
+        / prediction.weight_sum
+        for taxon, _ in prediction.fractions
+    }
+    assert reconstructed == dict(prediction.fractions)
 
 
 @pytest.mark.parametrize("distance", [-1.0, float("inf"), float("nan"), True])

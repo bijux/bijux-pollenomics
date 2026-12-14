@@ -712,7 +712,11 @@ def _coordinate(payload: dict[str, Any]) -> SiteCoordinate:
 
 
 def predict_country(workdir: Path, country: str) -> None:
-    """Publish fixed-method predictions for one excluded Nordic country."""
+    """Write fixed-method predictions and baseline contributors for one country.
+
+    Contributor weights describe the represented baseline calculation, not
+    ecological influence. Ridge predictions do not claim a mixture witness.
+    """
     if country not in COUNTRIES:
         raise ValueError(f"unsupported held-out country: {country}")
     inputs = workdir / "inputs"
@@ -778,6 +782,11 @@ def predict_country(workdir: Path, country: str) -> None:
             if any(not math.isfinite(value) for value in distances.values()):
                 raise ValueError("a spatial baseline distance is not finite")
             fold_predictions: dict[str, dict[str, float]] = {}
+            baseline_support: dict[str, dict[str, Any]] = {}
+            sites_by_group = {
+                profile["group_id"]: profile["site_id"]
+                for profile in bin_training.values()
+            }
             for method in BASELINE_METHODS:
                 estimate = predict_spatial_baseline(
                     fold,
@@ -789,6 +798,24 @@ def predict_country(workdir: Path, country: str) -> None:
                     predictor_group_ids=group_ids,
                 )
                 fold_predictions[method] = dict(estimate.fractions)
+                compositions_by_group = dict(estimate.selected_compositions)
+                if estimate.weight_sum is None:
+                    raise ValueError("baseline contributor weights are unavailable")
+                baseline_support[method] = {
+                    "training_manifest_sha256": estimate.training_manifest_sha256,
+                    "weight_sum": estimate.weight_sum,
+                    "distance_used_in_prediction": method != "training_mean",
+                    "contributors": [
+                        {
+                            "group_id": group,
+                            "site_id": sites_by_group[group],
+                            "distance_km": distances[group],
+                            "unnormalized_weight": weight,
+                            "closed_composition": dict(compositions_by_group[group]),
+                        }
+                        for group, weight in estimate.selected_weights
+                    ],
+                }
             scale = median(distances.values())
             if not scale > 0:
                 refused.append(
@@ -840,6 +867,11 @@ def predict_country(workdir: Path, country: str) -> None:
                         "training_group_ids": sorted(groups),
                         "target_coordinate_input": target["coordinate"],
                         "target_pollen_counts_read": False,
+                        **(
+                            {"baseline_contributors": baseline_support[output_method]}
+                            if output_method in baseline_support
+                            else {}
+                        ),
                     }
                 )
     prediction_path = workdir / f"predictions-{country}.json"
@@ -1336,6 +1368,23 @@ def _publish_results(
         lines.append(
             f"| {row['country']} | {row['method']} | {row['attempted_predictions']} | {row['scored_bins']} | {row['scored_sites']} | {mae} | {hellinger} |"
         )
+    baseline_rows = [
+        row
+        for payload in predictions.values()
+        for row in payload["predictions"]
+        if row["method"] in BASELINE_METHODS
+    ]
+    with_contributors = sum("baseline_contributors" in row for row in baseline_rows)
+    lines.extend(
+        [
+            "",
+            "## Baseline contributors",
+            "",
+            f"The country prediction JSON files contain captured contributor records for {with_contributors} of {len(baseline_rows)} baseline predictions. Where present, each record retains selected group and site IDs, the represented unnormalized coefficients and their denominator, the closed input compositions, and the target distances. A zero coefficient remains visible even when a selected weight underflows. Training-mean distances are contextual and were not used in its calculation.",
+            "",
+            "These are computational contributors to the represented pollen baseline, not causal ecological influence or an effective sample size. Their presence alone is not an independent reconstruction or numerical error bound. The ridge model is not described as a weighted mixture. Historical prediction files may predate contributor capture.",
+        ]
+    )
     lines.extend(
         [
             "",

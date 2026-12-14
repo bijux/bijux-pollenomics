@@ -150,6 +150,10 @@ def test_unchanged_scoring_keeps_both_hand_counted_source_bins(
     assert [
         (r["bin_id"], r["target_sample_count"], r["target_closed_nisp"]) for r in rows
     ] == [("0", "1", "1"), ("1", "1", "1")]
+    assert (
+        "captured contributor records for 0 of 2 baseline predictions"
+        in (published / "RESULTS.md").read_text()
+    )
 
 
 @pytest.mark.parametrize("surface", ["samples", "age_claims", "observations"])

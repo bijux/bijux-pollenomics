@@ -242,7 +242,57 @@ def test_retained_prediction_origin_and_current_source_qualification() -> None:
     current = correspondence["qualified_current_preparation_and_scoring_producer"]
     assert historical["path"] == current["path"] == study.SOURCE.as_posix()
     assert report["input_identity"]["runner_sha256"] == historical["sha256"]
-    assert current["sha256"] == sha(repository / study.SOURCE)
+    qualification_path = (
+        repository
+        / "configs/ci/qualified-report-sources/nordic-retained-score-correspondence.json"
+    )
+    qualification = json.loads(qualification_path.read_bytes())
+    lock = json.loads((repository / "reports/source-lock.json").read_bytes())
+    assert (
+        sha(qualification_path)
+        == lock["sources"][qualification_path.relative_to(repository).as_posix()]
+    )
+    assert qualification["schema"] == "nordic-retained-score-correspondence.v1"
+    assert qualification["historical_correspondence_sha256"] == sha(
+        root / "source-correspondence.json"
+    )
+    assert qualification["previous_producer_sha256"] == current["sha256"]
+    assert qualification["candidate_producer_sha256"] == sha(repository / study.SOURCE)
+    assert qualification["comparison_generator_sha256"] == sha(
+        repository / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+        "source_completion/nordic/retained_score_correspondence.py"
+    )
+    assert (
+        qualification["shared_preparation_sha256"]
+        == correspondence["preparation"]["shared_file_sha256"]
+    )
+    assert (
+        qualification["same_runtime_prediction_counts"] == report["prediction_counts"]
+    )
+    assert qualification["same_runtime_scored_rows"] == report["scored_rows"]
+    for country, digest in report["prediction_sha256"].items():
+        assert (
+            qualification["same_runtime_product_sha256"][f"predictions-{country}.json"]
+            == digest
+        )
+    assert (
+        qualification["previous_reader_sha256"]
+        == correspondence["retained_publication"]["matched_product_sha256"][
+            "RESULTS.md"
+        ]
+    )
+    assert qualification["historical_byte_matching_products"] == [
+        "cohort.csv",
+        "coverage.csv",
+        "predictions-DK.json",
+        "predictions-FI.json",
+        "predictions-NO.json",
+        "predictions.csv",
+        "training-sources.csv",
+    ]
+    assert qualification["reader_change"] == (
+        "Only the contributor-coverage section was added."
+    )
     assert historical["sha256"] != current["sha256"]
     assert correspondence["new_prediction_or_fit_calls"] == 0
     assert correspondence["actual_stages"] == [
