@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1645](https://github.com/bijux/bijux-pollenomics/pull/1645) — SEAD coextensive claim credit
+
+- Prove equal coverage credit for coextensive claims in an accepted source account, and verify that splitting a retained feature preserves individual and grouped credit.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); support attribution does not establish occupation probability or dating precision.
+
 ### [#1644](https://github.com/bijux/bijux-pollenomics/pull/1644) — SEAD coverage credit bounds
 
 - Prove and check sharp exclusive-year and supported-year bounds for per-year source-claim allocations, with separate attaining witnesses.
