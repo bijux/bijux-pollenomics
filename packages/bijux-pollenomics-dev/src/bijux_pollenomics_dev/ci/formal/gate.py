@@ -1276,6 +1276,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
                 "test_checked_mass_envelope",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_mass_score_curves",
+            ),
         ),
     ),
     Checker(
