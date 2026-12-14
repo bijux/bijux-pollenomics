@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1701](https://github.com/bijux/bijux-pollenomics/pull/1701) — grouped angular mass coverage
+
+- Prove attained child-sector maxima and minima for every positive feasible integer-scaled mass on strictly ordered, capacity-conserving groups.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); correct grouping, physical sector identity and Python-to-Lean refinement remain premises or open work.
+
 ### [#1700](https://github.com/bijux/bijux-pollenomics/pull/1700) — grouped angular cutoff optima
 
 - Construct checked grouped maximum and minimum cutoff allocations and expand them to attained optima on the child-sector axis.
