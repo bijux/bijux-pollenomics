@@ -11,7 +11,11 @@ import subprocess
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
+    angular_capacity,
     angular_mask,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_capacity import (
+    checked_capacity_sensitivity,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_mask import (
     checked_mask_extremes,
@@ -61,6 +65,12 @@ def test_checked_boke_four_bearings_and_full_support() -> None:
     assert float(half.maximum) == pytest.approx(0.950146, abs=0.0000005)
     changed_capacity = (F(9, 10), F(11, 10), F(1), F(1))
     changed = checked_mask_extremes(changed_capacity, tuple(weights), F(2), checker)
+    sensitivity = checked_capacity_sensitivity(
+        (F(1),) * 4, changed_capacity, tuple(weights), F(2), checker
+    )
+    assert sensitivity.original == half and sensitivity.changed == changed
+    assert sensitivity.maximum_lower <= changed.maximum <= sensitivity.maximum_upper
+    assert sensitivity.minimum_lower <= changed.minimum <= sensitivity.minimum_upper
     distance = sum(
         abs(a - b) for a, b in zip((F(1),) * 4, changed_capacity, strict=True)
     )
@@ -196,3 +206,35 @@ def test_checked_asymmetric_capacity_bounds() -> None:
     before = checked_mask_extremes(cases[1][0], scores, mass, checker)
     after = checked_mask_extremes(cases[1][1], scores, mass, checker)
     assert after.minimum - before.minimum == F(1, 5)
+
+
+def test_checked_capacity_sensitivity(monkeypatch: pytest.MonkeyPatch) -> None:
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
+    original, changed, scores = (F(1), F(1)), (F(4, 5), F(1)), (F(1), F(0))
+    result = checked_capacity_sensitivity(original, changed, scores, F(1), checker)
+    assert result.removed == F(1, 5) and result.added == 0
+    assert result.changed.maximum == result.maximum_lower == F(4, 5)
+    assert result.maximum_upper == F(1)
+    assert result.minimum_lower == result.minimum_upper - F(1, 5) == 0
+    constant = checked_capacity_sensitivity(
+        original, changed, (F(2), F(2)), F(1), checker
+    )
+    assert constant.maximum_lower == constant.maximum_upper == F(2)
+    assert constant.minimum_lower == constant.minimum_upper == F(2)
+    forged = replace(result.changed, maximum=F(9))
+    calls = iter((result.original, forged))
+    monkeypatch.setattr(
+        angular_capacity, "checked_mask_extremes", lambda *_: next(calls)
+    )
+    with pytest.raises(ValueError, match="directional bounds"):
+        checked_capacity_sensitivity(original, changed, scores, F(1), checker)
+
+
+def test_checked_declared_mass_segment() -> None:
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
+    capacities = (F(1, 2), F(1, 2), F(1), F(1))
+    coefficients = (F(4), F(2), F(2), F(-1))
+    for residual in (F(0), F(1, 4), F(3, 2)):
+        mass = F(1, 2) + residual
+        result = checked_mask_extremes(capacities, coefficients, mass, checker)
+        assert result.maximum * mass == 2 * mass + 1

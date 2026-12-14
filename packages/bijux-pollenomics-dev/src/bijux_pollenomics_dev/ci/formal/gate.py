@@ -260,6 +260,16 @@ AUDITS = (
         "angular-capacity-repair-bounded-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularMassSegmentWitnessAudit.lean",
+        "Pollenomics.AngularMassSegment.checked_segment_witness",
+        "angular-mass-segment-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassSegmentFormulaAudit.lean",
+        "Pollenomics.AngularMassSegment.checked_segment_formula",
+        "angular-mass-segment-formula-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMassAffineScoreAudit.lean",
         "Pollenomics.AngularMassAffine.checked_score_affine",
         "angular-mass-affine-score-axioms.txt",
@@ -1243,6 +1253,14 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
                 "test_checked_asymmetric_capacity_bounds",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_capacity_sensitivity",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_declared_mass_segment",
             ),
         ),
     ),
