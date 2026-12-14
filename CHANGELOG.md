@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1688](https://github.com/bijux/bijux-pollenomics/pull/1688) — angular capacity repair score bounds
+
+- Bound the score change of a feasible angular capacity repair by coefficient range and capacity distance, with exact signed-coefficient controls.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420) and [#1421](https://github.com/bijux/bijux-pollenomics/issues/1421); checked extremal stability and Python-to-Lean refinement remain open.
+
 ### [#1687](https://github.com/bijux/bijux-pollenomics/pull/1687) — angular capacity repair
 
 - Construct exact same-axis capacity repairs and prove the conserved-total movement bound, with sharp and exhaustive finite controls.
