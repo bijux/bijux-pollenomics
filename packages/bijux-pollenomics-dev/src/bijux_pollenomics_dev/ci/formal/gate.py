@@ -260,6 +260,16 @@ AUDITS = (
         "angular-capacity-repair-bounded-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularMaximumCutoffCoverageAudit.lean",
+        "Pollenomics.AngularCutoffCoverage.checked_maximum_cutoff_coverage",
+        "angular-maximum-cutoff-coverage-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMinimumCutoffCoverageAudit.lean",
+        "Pollenomics.AngularCutoffCoverage.checked_minimum_cutoff_coverage",
+        "angular-minimum-cutoff-coverage-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMassMinimumSegmentWitnessAudit.lean",
         "Pollenomics.AngularMassMinimumSegment.checked_minimum_segment_witness",
         "angular-mass-minimum-segment-witness-axioms.txt",
