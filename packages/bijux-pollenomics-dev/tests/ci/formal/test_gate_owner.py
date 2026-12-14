@@ -421,25 +421,69 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "pyproject.toml",
         "packages/*/pyproject.toml",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**",
+        ".github/actions/formal-proof-build/**",
     ):
         assert f"'{route}'" in workflow
-    assert "  exact-inputs:" in workflow
-    stages = re.findall(
-        r"bijux_pollenomics_dev\.ci\.formal\.gate "
-        r"(build|audits|consumers(?:-sharded)?)\s+--build-root",
-        workflow,
-    )
-    assert stages == ["build", "audits", "consumers"]
     config = yaml.load(workflow, Loader=yaml.BaseLoader)
-    commands = [step.get("run", "") for step in config["jobs"]["exact-inputs"]["steps"]]
-    measured = [
-        command
-        for command in commands
-        if "bijux_pollenomics_dev.ci.formal.gate " in command
-        and any(f"gate {stage} " in command for stage in stages)
+    jobs = config["jobs"]
+    aggregate = jobs["exact-inputs"]
+    assert aggregate["needs"] == ["audited-proof", "consumer-shards"]
+    assert "always()" in aggregate["if"]
+    assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
+    assert jobs["consumer-shards"]["strategy"]["matrix"]["shard"] == [
+        str(n) for n in range(6)
     ]
-    assert len(measured) == len(stages)
-    assert all("/usr/bin/time -v env " in command for command in measured)
+    audit_commands = "\n".join(
+        step.get("run", "") for step in jobs["audited-proof"]["steps"]
+    )
+    worker_commands = "\n".join(
+        step.get("run", "") for step in jobs["consumer-shards"]["steps"]
+    )
+    aggregate_commands = "\n".join(step.get("run", "") for step in aggregate["steps"])
+    assert "gate audits --build-root" in audit_commands
+    assert "gate consumer-provisional --build-root" in worker_commands
+    assert "--shard-count 6" in worker_commands
+    assert (
+        "needs.audited-proof.result" in workflow
+        and "needs.consumer-shards.result" in workflow
+    )
+    assert 'test "$AUDIT_RESULT" = success' in aggregate_commands
+    assert 'test "$CONSUMER_RESULT" = success' in aggregate_commands
+    assert "bijux_pollenomics_dev.ci.formal.consumer_aggregation" in aggregate_commands
+    proof_action = yaml.load(
+        (ROOT / ".github/actions/formal-proof-build/action.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    proof_commands = "\n".join(
+        step.get("run", "") for step in proof_action["runs"]["steps"]
+    )
+    assert "gate build --build-root" in proof_commands
+    assert "lean-4.28.0-linux.tar.zst" in proof_commands
+    assert (
+        "ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd"
+        in proof_commands
+    )
+    for name in ("audited-proof", "consumer-shards"):
+        assert any(
+            step.get("uses") == "./.github/actions/formal-proof-build"
+            for step in jobs[name]["steps"]
+        )
+    inputs = config["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["failure_control"]["default"] == "false"
+    assert inputs["serial_reference"]["default"] == "false"
+    control = next(
+        step
+        for step in jobs["consumer-shards"]["steps"]
+        if step.get("name") == "Exercise aggregate failure handling"
+    )
+    assert "github.event_name == 'workflow_dispatch'" in control["if"]
+    assert (
+        "inputs.failure_control" in control["if"]
+        and "matrix.shard == 0" in control["if"]
+    )
+    assert control["run"] == "exit 1"
+    assert jobs["serial-comparison"]["needs"] == ["serial-reference", "exact-inputs"]
+    assert "inputs.serial_reference" in jobs["serial-reference"]["if"]
 
 
 def _workflow_paths() -> list[str]:

@@ -66,6 +66,7 @@ jobs:
             --basetemp=artifacts/shard-qualification-tests \
             --junitxml=artifacts/shard-qualification.xml \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_comparison.py \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_aggregation.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_shards.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_observation.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_execution.py
@@ -86,6 +87,8 @@ jobs:
               "test_failed_process_stops_and_waits_for_sibling",
               "test_real_two_worker_execution_with_primary_checker[True]",
               "test_real_two_worker_execution_with_primary_checker[False]",
+              "test_real_provisional_consumer_requires_checker_launch[True]",
+              "test_real_provisional_consumer_requires_checker_launch[False]",
               "test_real_additional_workers_check_ownership_and_stop_siblings[True-3]",
               "test_real_additional_workers_check_ownership_and_stop_siblings[True-4]",
               "test_real_additional_workers_check_ownership_and_stop_siblings[False-3]",
