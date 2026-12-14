@@ -93,7 +93,9 @@ def _report_failure_logs(paths: tuple[Path, ...]) -> None:
         except OSError as error:
             print(f"Cannot read formal consumer log {path.name}: {error}", flush=True)
             continue
-        print(f"Formal consumer log {path.parent.name}/{path.name}:\n{tail}", flush=True)
+        print(
+            f"Formal consumer log {path.parent.name}/{path.name}:\n{tail}", flush=True
+        )
 
 
 def _require_nonreaping_wait() -> None:
