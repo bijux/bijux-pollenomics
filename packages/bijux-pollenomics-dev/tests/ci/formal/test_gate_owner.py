@@ -429,7 +429,17 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         r"(build|audits|consumers(?:-sharded)?)\s+--build-root",
         workflow,
     )
-    assert stages == ["build", "audits", "consumers-sharded"]
+    assert stages == ["build", "audits", "consumers"]
+    config = yaml.load(workflow, Loader=yaml.BaseLoader)
+    commands = [step.get("run", "") for step in config["jobs"]["exact-inputs"]["steps"]]
+    measured = [
+        command
+        for command in commands
+        if "bijux_pollenomics_dev.ci.formal.gate " in command
+        and any(f"gate {stage} " in command for stage in stages)
+    ]
+    assert len(measured) == len(stages)
+    assert all("/usr/bin/time -v env " in command for command in measured)
 
 
 def _workflow_paths() -> list[str]:

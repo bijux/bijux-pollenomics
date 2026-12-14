@@ -50,6 +50,27 @@ def test_audited_comparison_is_explicitly_dispatched() -> None:
     assert comparison["needs"] == "consumer-shard-qualification"
 
 
+def test_comparison_supports_both_orders_without_repeating_a_consumer() -> None:
+    workflow = gate.ROOT / ".github/workflows/formal-consumer-shard-qualification.yml"
+    config = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
+    ordering = config["on"]["workflow_dispatch"]["inputs"]["sharded_first"]
+    assert ordering["type"] == "boolean" and ordering["default"] == "false"
+    steps = config["jobs"]["audited-comparison"]["steps"]
+    selected = [step for step in steps if "gate consumers" in step.get("run", "")]
+    for first in (False, True):
+        condition = (
+            "${{ inputs.sharded_first }}" if first else "${{ !inputs.sharded_first }}"
+        )
+        active = [step for step in selected if step.get("if") == condition]
+        stages = [step["run"].split("gate ", 1)[1].split()[0] for step in active]
+        assert stages == (
+            ["consumers-sharded", "consumers"]
+            if first
+            else ["consumers", "consumers-sharded"]
+        )
+    assert len(selected) == 4
+
+
 def test_original_consumer_selection_options_are_preserved() -> None:
     selected, options = subject._arguments()
     assert "-c" in options and "configs/pytest.ini" in options

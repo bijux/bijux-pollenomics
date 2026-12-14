@@ -1,7 +1,7 @@
 """Run isolated serial formal-consumer processes against one audited build.
 
-The Linux exact-input workflow uses two workers; the local full gate retains
-the serial consumer stage. The comparison workflow can exercise both paths.
+The exact-input workflow and local full gate use the serial consumer stage.
+The comparison workflow can exercise two workers against the same build.
 """
 
 from __future__ import annotations

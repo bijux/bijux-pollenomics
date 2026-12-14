@@ -365,11 +365,11 @@ jobs:
       - name: Build and independently recheck the proof environment
         shell: bash
         run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate build --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate build --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
       - name: Check intended statement and transitive axioms
         shell: bash
         run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate audits --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate audits --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -379,6 +379,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - name: Exercise actual LRA inputs in isolated consumer workers
+      - name: Exercise actual LRA inputs with the checkers built in this job
         run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumers-sharded --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumers --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof"
