@@ -225,6 +225,31 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularRobustnessRegretAudit.lean",
+        "Pollenomics.AngularRobustness.certified_regret",
+        "angular-robustness-regret-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularRobustnessMinimumAudit.lean",
+        "Pollenomics.AngularRobustness.certified_minimum_regret",
+        "angular-robustness-minimum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularRobustnessValueAudit.lean",
+        "Pollenomics.AngularRobustness.certified_value_envelope",
+        "angular-robustness-value-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularRobustnessOrderingAudit.lean",
+        "Pollenomics.AngularRobustness.strict_cutoff_order",
+        "angular-robustness-ordering-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularRobustnessPerturbationAudit.lean",
+        "Pollenomics.AngularRobustness.perturbation_bound",
+        "angular-robustness-perturbation-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularIntervalOuterAudit.lean",
         "Pollenomics.AngularInterval.coarse_outer_bound",
         "angular-interval-outer-axioms.txt",
@@ -1000,6 +1025,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_coarsening.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_robustness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_sector_partition.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_cereal_union_attainability.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_cereal_union.py",

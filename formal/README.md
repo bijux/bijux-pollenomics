@@ -1081,6 +1081,15 @@ bounds do not establish a jointly realizable covariance matrix. An exact
 consumer control shows that Gram-length feasibility alone does not imply the
 simplex bound; it does not interpret archived uncertainty as population SD.
 
+For finite angular masks with a declared coefficient error, `AngularRobustness`
+bounds score changes by error times retained mass and bounds the regret of
+originally certified maxima and minima by twice that quantity. A separate
+optimum-value result assumes the comparison allocation is optimal under the
+perturbed coefficients; strict coefficient gaps survive when they exceed twice
+the error. Normalized bounds require positive retained mass. Exact consumer
+controls include signed coefficients, partial masks and retained BÖKE geometry,
+but their error budget is synthetic and no physical uncertainty is inferred.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,

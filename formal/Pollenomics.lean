@@ -81,6 +81,7 @@ import Pollenomics.Time.DepthSourceRoster
 import Pollenomics.Statistics.AngularMask
 import Pollenomics.Statistics.AngularPartition
 import Pollenomics.Statistics.AngularInterval
+import Pollenomics.Statistics.AngularRobustness
 import Pollenomics.Statistics.CompositionMoments
 import Pollenomics.Statistics.CompositionMomentEnvelopes
 import Pollenomics.Statistics.FiniteDrawVariance
