@@ -190,6 +190,21 @@ def test_optional_skip_is_allowed_but_required_skip_is_refused() -> None:
         )
 
 
+def test_results_reject_cases_outside_a_suite() -> None:
+    p = plan()
+    first, second = results(p)
+    orphan = ElementTree.Element("testsuites")
+    suite = ElementTree.fromstring(first.junit)
+    orphan.extend(suite)
+    with pytest.raises(ValueError, match="belong directly to a test suite"):
+        validate_results(
+            p,
+            (replace(first, junit=ElementTree.tostring(orphan)), second),
+            head=HEAD,
+            receipt_sha256=RECEIPT,
+        )
+
+
 @pytest.mark.parametrize(
     "change",
     [

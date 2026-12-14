@@ -288,6 +288,12 @@ def _junit_cases(raw: bytes) -> tuple[tuple[str, bool], ...]:
         raise ValueError("JUnit document is malformed") from error
     if root.tag not in {"testsuite", "testsuites"}:
         raise ValueError("JUnit document root is invalid")
+    if not any(True for _ in root.iter("testsuite")) or any(
+        child.tag == "testcase" and parent.tag != "testsuite"
+        for parent in root.iter()
+        for child in parent
+    ):
+        raise ValueError("JUnit cases must belong directly to a test suite")
     for suite in root.iter("testsuite"):
         entries = list(suite.iter("testcase"))
         observed_counts = {
