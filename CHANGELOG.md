@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1601](https://github.com/bijux/bijux-pollenomics/pull/1601) — checked source depth outcomes
+
+- Allow the retained deepest-detection report to require checker acceptance for every decoded variable, and fail the report if a checker refuses.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); attaining witnesses and remaining scientific acceptance criteria stay open.
+
 ### [#1600](https://github.com/bijux/bijux-pollenomics/pull/1600) — necessary chronology bands
 
 - Certify whether each comparable retained age band is necessary in every maximum strictly separated chain, with source ownership and explicit refusal of ambiguous identities.

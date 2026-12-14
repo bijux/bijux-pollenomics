@@ -93,6 +93,8 @@ def retained_depth_diagnostics(
 
 def _depth_diagnostics(
     report: dict[str, Any],
+    *,
+    checker: str | None = None,
 ) -> dict[str, dict[str, DeepestPossibilities]]:
     """Calculate conditional outcomes from an already selected readiness report."""
     if report.get("schema_version") != "neotoma-source-first-observed-readiness.v1":
@@ -157,9 +159,13 @@ def _depth_diagnostics(
                         "Native pollen count ownership or value is invalid"
                     )
                 states.append(count > 0)
-            outcomes[variable] = replace(
-                deepest_possibilities(tuple(states)), sample_ids=tuple(ordered)
+            decoded = tuple(states)
+            result = (
+                deepest_possibilities(decoded)
+                if checker is None
+                else checked_deepest_possibilities(decoded, checker)
             )
+            outcomes[variable] = replace(result, sample_ids=tuple(ordered))
         results[site_id] = outcomes
     expected_attempts = {
         (site, variable, profile)
@@ -181,7 +187,9 @@ def _depth_diagnostics(
     return results
 
 
-def source_depth_report(repository: Path) -> dict[str, Any]:
+def source_depth_report(
+    repository: Path, *, checker: str | None = None
+) -> dict[str, Any]:
     """Reconstruct the named source roster and expose the conditional depth results.
 
     Source identity and export custody are checked by the existing readiness
@@ -198,7 +206,7 @@ def source_depth_report(repository: Path) -> dict[str, Any]:
 
     readiness = cast(dict[str, Any], build_neotoma_first_observed(repository))
     validate_retained_readiness(repository, readiness)
-    results = _depth_diagnostics(readiness)
+    results = _depth_diagnostics(readiness, checker=checker)
     sites = []
     for site in readiness["sites"]:
         names = {
@@ -236,7 +244,13 @@ def source_depth_report(repository: Path) -> dict[str, Any]:
     return {
         "source_identity": readiness["source_identity"],
         "assumptions": "Independent binary completion of unreported cells in descending source-depth order; no detection is an additional outcome where attainable.",
-        "limitations": "Conditional depth diagnostic only; source depth units are not asserted, the 256 source-readiness refusals remain, no Lean checker is invoked, and no dated event, taxonomic admission or ecological absence is inferred.",
+        "checker": {
+            "status": "not requested" if checker is None else "accepted",
+            "variables_checked": (
+                0 if checker is None else sum(len(site) for site in results.values())
+            ),
+        },
+        "limitations": "Conditional depth diagnostic only; source depth units are not asserted, the 256 source-readiness refusals remain, and no dated event, taxonomic admission or ecological absence is inferred. Checker execution does not authenticate the executable or establish the source-to-state mapping.",
         "sites": sites,
     }
 
@@ -247,8 +261,16 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path, help="Pollenomics repository root")
+    parser.add_argument(
+        "--checker", help="Caller-supplied deepest-detection checker executable"
+    )
     args = parser.parse_args()
-    print(json.dumps(source_depth_report(args.repository.resolve()), indent=2))
+    print(
+        json.dumps(
+            source_depth_report(args.repository.resolve(), checker=args.checker),
+            indent=2,
+        )
+    )
 
 
 def checked_deepest_possibilities(
