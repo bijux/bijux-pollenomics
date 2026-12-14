@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1583](https://github.com/bijux/bijux-pollenomics/pull/1583) — formal consumer failure diagnostics
+
+- Expose bounded collection and worker logs when an experimental formal consumer shard fails.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the production exact-input gate remains serial.
+
 ### [#1582](https://github.com/bijux/bijux-pollenomics/pull/1582) — cross-core chronology ordering certificate
 
 - Certify the largest common point-age ordering for the retained ABBO and DALMUT samples and expose the disjoint reversals and signed gaps.
