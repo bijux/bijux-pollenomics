@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1698](https://github.com/bijux/bijux-pollenomics/pull/1698) — formal checkout stall recovery
+
+- Bound stalled Git HTTP transfers during reference and consumer checkouts so the pinned action can retry a failed fetch.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the three-minute hosted target remains unverified.
+
 ### [#1697](https://github.com/bijux/bijux-pollenomics/pull/1697) — angular cutoff coverage
 
 - Prove threshold-checked maximum and minimum allocations exist for every positive feasible mass on strictly ordered finite sectors.
