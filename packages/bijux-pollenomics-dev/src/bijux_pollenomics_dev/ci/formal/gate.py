@@ -40,6 +40,36 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialRootSeparationOutputsAudit.lean",
+        "Pollenomics.RadialRootEnclosure.checkComparisonCandidate_outputs",
+        "radial-root-separation-outputs-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootSeparationPositiveLowerAudit.lean",
+        "Pollenomics.RadialRootEnclosure.lower_positive",
+        "radial-root-separation-positivelower-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootSeparationUpperBoundAudit.lean",
+        "Pollenomics.RadialRootEnclosure.upper_ratio_bound",
+        "radial-root-separation-upperbound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootSeparationLowerBoundAudit.lean",
+        "Pollenomics.RadialRootEnclosure.lower_ratio_bound",
+        "radial-root-separation-lowerbound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootSeparationOrderAudit.lean",
+        "Pollenomics.RadialRootEnclosure.separated_ratio_order",
+        "radial-root-separation-order-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialRootSeparationCandidateAudit.lean",
+        "Pollenomics.RadialRootEnclosure.checkComparisonCandidate_sound",
+        "radial-root-separation-candidate-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialRootEnclosureSoundAudit.lean",
         "Pollenomics.RadialRootEnclosure.check_sound",
         "radial-root-enclosure-check-sound-axioms.txt",
@@ -1260,6 +1290,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_separation.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_enclosure.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_order.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_closed_cover.py",
@@ -1471,6 +1502,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "radial-separation-checker",
+        "Pollenomics.Commands.Statistics.RadialRootSeparation",
+        "BIJUX_LRA_RADIAL_SEPARATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_radial_root_separation",
+                "test_checked_separated_radial_bounds",
+            ),
+        ),
+    ),
     Checker(
         "radial-root-checker",
         "Pollenomics.Commands.Statistics.RadialRootEnclosure",

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1752](https://github.com/bijux/bijux-pollenomics/pull/1752) — separated radial ratio bounds
+
+- Verify separated signed ratio bounds from exact root brackets and refuse overlapping enclosures as inconclusive.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); arbitrary-real root interpretation and anchor-geometry provenance remain open.
+
 ### [#1751](https://github.com/bijux/bijux-pollenomics/pull/1751) — certified radial root enclosures
 
 - Check exact scaled square bounds and prove containment of represented nonnegative rational roots.
