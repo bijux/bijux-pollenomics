@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1695](https://github.com/bijux/bijux-pollenomics/pull/1695) — checked angular mass envelopes
+
+- Construct checked minimum cutoff segments and expose sharp finite response bounds over a closed positive retained-mass interval.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); global breakpoint coverage, continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1694](https://github.com/bijux/bijux-pollenomics/pull/1694) — angular uncertainty certificates
 
 - Expose checked directional capacity-sensitivity bounds and construct checked maximum-score allocations and formulas across a declared cutoff segment.

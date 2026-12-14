@@ -13,6 +13,7 @@ import pytest
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     angular_capacity,
     angular_mask,
+    angular_mass,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_capacity import (
     checked_capacity_sensitivity,
@@ -20,6 +21,9 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_mask import (
     checked_mask_extremes,
     mask_extremes,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.angular_mass import (
+    checked_mass_envelope,
 )
 
 ROOT = next(
@@ -71,6 +75,10 @@ def test_checked_boke_four_bearings_and_full_support() -> None:
     assert sensitivity.original == half and sensitivity.changed == changed
     assert sensitivity.maximum_lower <= changed.maximum <= sensitivity.maximum_upper
     assert sensitivity.minimum_lower <= changed.minimum <= sensitivity.minimum_upper
+    envelope = checked_mass_envelope((F(1),) * 4, tuple(weights), F(1), F(4), checker)
+    assert envelope.minimum == envelope.at_minimum_mass.minimum
+    assert envelope.maximum == envelope.at_minimum_mass.maximum
+    assert envelope.minimum <= full.minimum == full.maximum <= envelope.maximum
     distance = sum(
         abs(a - b) for a, b in zip((F(1),) * 4, changed_capacity, strict=True)
     )
@@ -238,3 +246,30 @@ def test_checked_declared_mass_segment() -> None:
         mass = F(1, 2) + residual
         result = checked_mask_extremes(capacities, coefficients, mass, checker)
         assert result.maximum * mass == 2 * mass + 1
+    for residual in (F(0), F(1, 4), F(3, 2)):
+        mass = F(1) + residual
+        result = checked_mask_extremes(capacities, coefficients, mass, checker)
+        assert result.minimum * mass == 2 * mass - 3
+
+
+def test_checked_mass_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
+    capacities, scores = (F(1), F(1), F(1)), (F(-2), F(1), F(4))
+    envelope = checked_mass_envelope(capacities, scores, F(1, 2), F(3), checker)
+    assert (envelope.minimum, envelope.maximum) == (F(-2), F(4))
+    for mass in (F(1), F(3, 2), F(2), F(5, 2)):
+        actual = checked_mask_extremes(capacities, scores, mass, checker)
+        assert envelope.minimum <= actual.minimum <= actual.maximum <= envelope.maximum
+    point = checked_mass_envelope(capacities, scores, F(1), F(1), checker)
+    assert point.at_minimum_mass == point.at_maximum_mass
+    with pytest.raises(ValueError, match="reversed"):
+        checked_mass_envelope(capacities, scores, F(2), F(1), checker)
+    with pytest.raises(ValueError, match="exact fractions"):
+        checked_mass_envelope(capacities, scores, 0.5, F(1), checker)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="Retained mass"):
+        checked_mass_envelope(capacities, scores, F(0), F(1), checker)
+    forged = replace(envelope.at_maximum_mass, maximum=F(99))
+    calls = iter((envelope.at_minimum_mass, forged))
+    monkeypatch.setattr(angular_mass, "checked_mask_extremes", lambda *_: next(calls))
+    with pytest.raises(ValueError, match="response envelope"):
+        checked_mass_envelope(capacities, scores, F(1, 2), F(3), checker)

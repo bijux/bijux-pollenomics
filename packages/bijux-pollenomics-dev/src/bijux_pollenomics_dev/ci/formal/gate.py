@@ -260,6 +260,16 @@ AUDITS = (
         "angular-capacity-repair-bounded-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularMassMinimumSegmentWitnessAudit.lean",
+        "Pollenomics.AngularMassMinimumSegment.checked_minimum_segment_witness",
+        "angular-mass-minimum-segment-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassMinimumSegmentFormulaAudit.lean",
+        "Pollenomics.AngularMassMinimumSegment.checked_minimum_segment_formula",
+        "angular-mass-minimum-segment-formula-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularMassSegmentWitnessAudit.lean",
         "Pollenomics.AngularMassSegment.checked_segment_witness",
         "angular-mass-segment-witness-axioms.txt",
@@ -1261,6 +1271,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
                 "test_checked_declared_mass_segment",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_mass_envelope",
             ),
         ),
     ),
