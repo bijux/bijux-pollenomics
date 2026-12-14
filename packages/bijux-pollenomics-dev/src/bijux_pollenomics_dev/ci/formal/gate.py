@@ -225,6 +225,16 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularCapacityOptimalMaximumAudit.lean",
+        "Pollenomics.AngularCapacityOptimal.checked_maximum_stability",
+        "angular-capacity-optimal-maximum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularCapacityOptimalMinimumAudit.lean",
+        "Pollenomics.AngularCapacityOptimal.checked_minimum_stability",
+        "angular-capacity-optimal-minimum-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularCapacityScoreAudit.lean",
         "Pollenomics.AngularCapacityScore.capacity_repair_score_bound",
         "angular-capacity-score-axioms.txt",

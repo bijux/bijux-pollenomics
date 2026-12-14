@@ -59,6 +59,14 @@ def test_checked_boke_four_bearings_and_full_support() -> None:
     assert full.minimum == full.maximum == sum(weights) / 4
     assert float(half.minimum) == pytest.approx(0.808698, abs=0.0000005)
     assert float(half.maximum) == pytest.approx(0.950146, abs=0.0000005)
+    changed_capacity = (F(9, 10), F(11, 10), F(1), F(1))
+    changed = checked_mask_extremes(changed_capacity, tuple(weights), F(2), checker)
+    distance = sum(
+        abs(a - b) for a, b in zip((F(1),) * 4, changed_capacity, strict=True)
+    )
+    score_range = max(weights) - min(weights)
+    assert 2 * F(2) * abs(changed.maximum - half.maximum) <= score_range * distance
+    assert 2 * F(2) * abs(changed.minimum - half.minimum) <= score_range * distance
 
 
 def test_checked_fractional_cutoff_shared_contrast_and_forgery(
@@ -69,6 +77,10 @@ def test_checked_fractional_cutoff_shared_contrast_and_forgery(
     scores = (F(-2), F(1), F(1))
     result = checked_mask_extremes(capacities, scores, F(3, 2), checker)
     assert (result.minimum, result.maximum) == (F(-1), F(1))
+    old_capacity, new_capacity = (F(1), F(1)), (F(9, 10), F(11, 10))
+    old = checked_mask_extremes(old_capacity, (F(1), F(0)), F(1), checker)
+    new = checked_mask_extremes(new_capacity, (F(1), F(0)), F(1), checker)
+    assert old.maximum - new.maximum == F(1, 10)
     assert result == mask_extremes(capacities, scores, F(3, 2))
     for amount in (F(1, 2), F(1), F(2), F(3), F(4)):
         assert checked_mask_extremes(
