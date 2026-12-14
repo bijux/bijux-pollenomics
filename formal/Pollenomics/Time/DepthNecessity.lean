@@ -108,6 +108,8 @@ theorem bandNecessityCheck_sound (bands : List ChronBand) (targetIndex : Nat)
     (accepted : bandNecessityCheck bands targetIndex wholeIndices wholeTicks
       reducedIndices reducedTicks needed = true) :
     let target := (bands[targetIndex]?).getD ⟨0, 0⟩
+    ChronOrderCertificate bands wholeIndices wholeTicks ∧
+    ChronOrderCertificate (bands.erase target) reducedIndices reducedTicks ∧
     (∀ chain : List ChronBand, chain.Pairwise ChronSeparate →
       (∀ b, b ∈ chain → b ∈ bands) → chain.length ≤ wholeIndices.length) ∧
     (∃ chain : List ChronBand, chain.Pairwise ChronSeparate ∧
@@ -122,7 +124,8 @@ theorem bandNecessityCheck_sound (bands : List ChronBand) (targetIndex : Nat)
       reducedIndices reducedTicks needed := of_decide_eq_true accepted
   dsimp only [BandNecessityCertificate] at cert
   have original := chronOrderCheck_sound bands wholeIndices wholeTicks cert.2.2.1
-  refine ⟨original.2.2.2, ?_, ?_, ?_⟩
+  have reduced := chronOrderCheck_sound _ reducedIndices reducedTicks cert.2.2.2.1
+  refine ⟨original.1, reduced.1, original.2.2.2, ?_, ?_, ?_⟩
   · refine ⟨selectedBands bands wholeIndices, original.2.1, original.2.2.1, ?_⟩
     simp only [selectedBands, List.length_map]
   · intro isNeeded chain separated owned size
