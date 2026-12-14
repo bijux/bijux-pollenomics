@@ -1368,6 +1368,23 @@ def _publish_results(
         lines.append(
             f"| {row['country']} | {row['method']} | {row['attempted_predictions']} | {row['scored_bins']} | {row['scored_sites']} | {mae} | {hellinger} |"
         )
+    baseline_rows = [
+        row
+        for payload in predictions.values()
+        for row in payload["predictions"]
+        if row["method"] in BASELINE_METHODS
+    ]
+    with_contributors = sum("baseline_contributors" in row for row in baseline_rows)
+    lines.extend(
+        [
+            "",
+            "## Baseline contributors",
+            "",
+            f"The country prediction JSON files contain captured contributor records for {with_contributors} of {len(baseline_rows)} baseline predictions. Where present, each record retains selected group and site IDs, the represented unnormalized coefficients and their denominator, the closed input compositions, and the target distances. A zero coefficient remains visible even when a selected weight underflows. Training-mean distances are contextual and were not used in its calculation.",
+            "",
+            "These are computational contributors to the represented pollen baseline, not causal ecological influence or an effective sample size. Their presence alone is not an independent reconstruction or numerical error bound. The ridge model is not described as a weighted mixture. Historical prediction files may predate contributor capture.",
+        ]
+    )
     lines.extend(
         [
             "",
