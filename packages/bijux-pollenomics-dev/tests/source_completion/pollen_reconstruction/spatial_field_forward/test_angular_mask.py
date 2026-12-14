@@ -47,6 +47,19 @@ def test_boke_four_bearings_and_full_support() -> None:
     assert full.minimum == full.maximum == sum(weights) / 4
     assert float(half.minimum) == pytest.approx(0.808698, abs=0.0000005)
     assert float(half.maximum) == pytest.approx(0.950146, abs=0.0000005)
+    masses = (F(1, 1000), *(F(i, 2) for i in range(1, 9)))
+    envelope = [mask_extremes(capacity, tuple(weights), mass) for mass in masses]
+    assert envelope[0].minimum == min(weights)
+    assert envelope[0].maximum == max(weights)
+    assert all(
+        a.minimum <= b.minimum for a, b in zip(envelope, envelope[1:], strict=False)
+    )
+    assert all(
+        a.maximum >= b.maximum for a, b in zip(envelope, envelope[1:], strict=False)
+    )
+    assert envelope[-1].minimum == envelope[-1].maximum == full.maximum
+    with pytest.raises(ValueError, match="Retained mass"):
+        mask_extremes(capacity, tuple(weights), F(0))
 
 
 def test_partial_ties_and_shared_signed_contrast() -> None:
@@ -79,3 +92,18 @@ def test_exhaustive_discrete_allocations_and_invalid_mass() -> None:
         mask_extremes(caps, values, F(4))
     with pytest.raises(ValueError, match="same nonempty axis"):
         mask_extremes(caps, values[:2], F(1))
+
+
+def test_ordered_masses_bound_every_larger_feasible_mean() -> None:
+    capacities = (F(1), F(1), F(1))
+    values = (F(-3), F(1, 2), F(4))
+    grid = (F(0), F(1, 2), F(1))
+    rows = tuple(product(grid, repeat=3))
+    for small in (F(1, 2), F(1), F(3, 2), F(2), F(5, 2), F(3)):
+        extrema = mask_extremes(capacities, values, small)
+        for row in rows:
+            large = sum(row, F())
+            if large < small:
+                continue
+            score = sum(x * value for x, value in zip(row, values, strict=True))
+            assert extrema.minimum * large <= score <= extrema.maximum * large

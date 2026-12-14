@@ -225,6 +225,16 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularMassEnvelopeMaximumAudit.lean",
+        "Pollenomics.AngularMassEnvelope.normalized_max_nonincreasing",
+        "angular-mass-envelope-maximum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularMassEnvelopeMinimumAudit.lean",
+        "Pollenomics.AngularMassEnvelope.normalized_min_nondecreasing",
+        "angular-mass-envelope-minimum-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularSectorRangeAudit.lean",
         "Pollenomics.AngularSectorRange.attainable_iff_range",
         "angular-sector-range-range-axioms.txt",
@@ -950,6 +960,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_mask.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_partition.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_costs.py",
