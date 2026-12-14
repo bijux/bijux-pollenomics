@@ -1102,6 +1102,16 @@ they do not establish source-derived second-taxon values or a Python-to-Lean
 refinement. The governed theorem uses cross-products; a direct Lean `Rat`
 division equivalence is not established under the repository's axiom allowlist.
 
+`AngularJoint` admits a supplied common allocation on a nonempty list of named
+response axes, and rejects a target when a checked finite-mask optimum strictly
+separates its weighted projection. The proof covers signed contrasts and any
+finite declared axis list; primal acceptance checks exactly those axes. A failed
+candidate allocation alone is not a proof that no allocation exists. The
+marginal-box witness excludes every feasible two-sector allocation, and exact
+consumer controls include retained BÖKE geometry with a synthetic complementary
+response. These finite certificates do not establish source-derived joint taxa,
+a complete decision procedure, or a Python-to-Lean refinement.
+
 ## Formal input verification
 
 The hosted exact-input job builds the pinned Lean toolchain's proof workspace,
