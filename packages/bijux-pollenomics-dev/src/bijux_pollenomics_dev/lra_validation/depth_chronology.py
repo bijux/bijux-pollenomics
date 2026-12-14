@@ -32,8 +32,8 @@ class RetainedAlternative:
     refused_sample_ids: tuple[str, ...]
     collection_unit_id: str
     chronology_id: str
-    source_age_types: tuple[str, ...]
-    source_age_units: tuple[str, ...]
+    comparable_source_age_types: tuple[str, ...]
+    comparable_source_age_units: tuple[str, ...]
 
 
 @dataclass(frozen=True)

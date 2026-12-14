@@ -171,8 +171,10 @@ def test_compiled_necessity_checker_binds_retained_sites_and_refuses_mutations()
         assert result["maximum_chain_length"] == maximum
         assert result["collection_unit_id"] == f"neotoma:collection-unit:{unit}"
         assert result["chronology_id"] == f"neotoma:chronology:{unit}:{chronology}"
-        assert result["source_age_types"] == ["Calibrated radiocarbon years BP"]
-        assert result["source_age_units"] == ["year"]
+        assert result["comparable_source_age_types"] == [
+            "Calibrated radiocarbon years BP"
+        ]
+        assert result["comparable_source_age_units"] == ["year"]
         assert result["age_band_unit"] == "years BP" and result["depth_unit"] is None
         assert len(result["refused_sample_ids"]) == refused
         assert (
