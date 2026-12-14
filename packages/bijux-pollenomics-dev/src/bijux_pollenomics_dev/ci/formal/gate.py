@@ -205,6 +205,16 @@ AUDITS = (
         "sead-from-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/CompositionMomentsWitnessAudit.lean",
+        "Pollenomics.CompositionMoments.five_taxon_no_finite_witness",
+        "composition-moments-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/CompositionMomentsCovarianceAudit.lean",
+        "Pollenomics.CompositionMoments.covariance_matrix_nonnegative",
+        "composition-moments-covariance-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadCoverageBoundsAudit.lean",
         "Pollenomics.SeadCoverageBounds.sourceBoundsCheck_sound",
         "sead-coverage-bounds-axioms.txt",
