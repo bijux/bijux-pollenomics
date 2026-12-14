@@ -714,6 +714,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
@@ -1427,6 +1428,18 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
+        "test_retained_site_gap_and_claim_credit",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
+        "test_claim_identity_is_preserved_for_conditional_screens",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
+        "test_equal_size_site_inventory_cannot_hide_a_substituted_owner",
+    ),
     (
         "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.acquisition.client.test_download_scheduling",
         "test_successful_batch_preserves_sorted_exact_coverage",

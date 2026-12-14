@@ -1,0 +1,87 @@
+"""Read conditional SEAD temporal support for one retained source site."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+from .temporal_support import SOURCE_HASHES, retained
+
+
+def site_support(repository: Path, source_site_id: str) -> dict[str, Any]:
+    """Describe the selected site's source support without admitting an event."""
+    source = retained(repository)
+    matches = [
+        site
+        for site, source_id in source["site_source_ids"].items()
+        if source_id == source_site_id
+    ]
+    if len(matches) != 1:
+        raise ValueError("SEAD source site identity is missing or ambiguous")
+    site = matches[0]
+    result = source["sites"][site]
+    one_sided = [
+        {
+            "claim_id": identity,
+            "source_qualifier": source_input[1],
+            "source_year_ad": source_input[2],
+            **decision,
+        }
+        for identity, source_input, decision in zip(
+            source["from_claim_ids"], source["from_inputs"], source["from"], strict=True
+        )
+        if identity.startswith(f"sead:{site}:")
+    ]
+    return {
+        "site_uuid": site,
+        "source_site_id": source_site_id,
+        "source_sha256": dict(SOURCE_HASHES),
+        "phases_bp": result["phases"],
+        "gaps_bp": result["gaps"],
+        "covered_integer_years": len(result["support"]),
+        "individual_withdrawal_splits": [
+            {
+                "claim_id": identity,
+                "phase_bp": [lo, hi],
+                "remaining_supported_years": remaining,
+            }
+            for identity, lo, hi, remaining in result["splits"]
+        ],
+        "claim_coverage": [
+            {
+                "claim_id": identity,
+                "equal_credit_numerator": credit.numerator,
+                "equal_credit_denominator": credit.denominator,
+                "exclusive_years": result["exclusive"][identity],
+            }
+            for identity, credit in sorted(result["credit"].items())
+        ],
+        "one_sided_from_screens": one_sided,
+        "limitations": (
+            "Closed integer BP labels describe recorded support, not continuous "
+            "occupation or realized sample ages. Equal credit is descriptive, "
+            "not a probability or dating precision. A From screen is conditional "
+            "on provider interpretation and remains context-only. This reader "
+            "does not invoke a Lean checker or establish source authenticity, "
+            "scientific admission, or independent review."
+        ),
+    }
+
+
+def main() -> None:
+    """Write a retained site-support account as JSON to stdout."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repository", type=Path, help="Pollenomics repository root")
+    parser.add_argument("source_site_id", help="Exact SEAD source site identifier")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            site_support(args.repository.resolve(), args.source_site_id), indent=2
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

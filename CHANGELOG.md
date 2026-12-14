@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1568](https://github.com/bijux/bijux-pollenomics/pull/1568) — retained SEAD site temporal support
+
+- Expose source-site support phases, gaps, claim contributions and conditional one-sided dating screens.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); this descriptive reader does not establish occupation or invoke a formal checker.
+
 ### [#1567](https://github.com/bijux/bijux-pollenomics/pull/1567) — Nordic baseline prediction contributors
 
 - Capture selected site groups, represented weights and input compositions for Nordic pollen baselines, and describe contributor availability in the generated report.
