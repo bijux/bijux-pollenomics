@@ -19,13 +19,22 @@ from .splits import assert_allowed_inputs
 
 @dataclass(frozen=True)
 class BaselinePrediction:
-    """A baseline estimate, with its exact train-only numerical input identity."""
+    """A baseline estimate and the represented inputs used to calculate it.
+
+    Selected weights are unnormalized numerical coefficients, including any
+    that underflowed to zero. Their denominator and the closed compositions
+    are the values used in the prediction, not measures of ecological influence.
+    Empty optional fields indicate an instance made without contributor evidence.
+    """
 
     method: str
     fractions: tuple[tuple[str, float], ...]
     training_manifest_sha256: str
     selected_group_ids: tuple[str, ...]
     nearest_training_distance_km: float | None
+    selected_weights: tuple[tuple[str, float], ...] = ()
+    weight_sum: float | None = None
+    selected_compositions: tuple[tuple[str, tuple[tuple[str, float], ...]], ...] = ()
 
 
 def predict_spatial_baseline(
@@ -123,6 +132,8 @@ def predict_spatial_baseline(
         (taxon, sum(compositions[key][taxon] for key in selected) / len(selected))
         for taxon in sorted(taxa)
     )
+    weights = dict.fromkeys(selected, 1.0)
+    total_weight = float(len(selected))
     if method == "inverse_distance_squared" and nearest != 0:
         assert distances is not None and nearest is not None
         weights = {key: (nearest / distances[key]) ** 2 for key in selected}
@@ -151,4 +162,13 @@ def predict_spatial_baseline(
             ),
         }
     )
-    return BaselinePrediction(method, values, digest, selected, nearest)
+    return BaselinePrediction(
+        method,
+        values,
+        digest,
+        selected,
+        nearest,
+        tuple(weights.items()),
+        total_weight,
+        tuple((key, tuple(sorted(compositions[key].items()))) for key in selected),
+    )
