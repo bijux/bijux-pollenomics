@@ -21,11 +21,11 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness.temporal import (
     _time_aware_ratio,
 )
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
+from bijux_pollenomics.collection.sources.sead.evidence.review import interval_sets
 from bijux_pollenomics.collection.sources.sead.evidence.review.interval_sets import (
     build_sead_interval_set_review,
     coalesce_intervals,
 )
-from bijux_pollenomics.collection.sources.sead.evidence.review import interval_sets
 
 ROOT = next(
     parent
