@@ -80,6 +80,7 @@ import Pollenomics.Time.DepthSourceRoster
 
 import Pollenomics.Statistics.AngularMask
 import Pollenomics.Statistics.ClosedCover
+import Pollenomics.Statistics.ClosedCoverSharpness
 import Pollenomics.Statistics.AngularPartition
 import Pollenomics.Statistics.AngularInterval
 import Pollenomics.Statistics.AngularRobustness

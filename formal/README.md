@@ -1182,3 +1182,10 @@ the two anchor covers differ. The fraction consumer compares its result with the
 calling the checker. Source coefficient identity, the physical interpretation
 of shares, and refinement of the Python adapter remain caller obligations;
 the theorem does not prove interval attainability or a continuous model.
+
+The closed-cover sharpness results use two explicit distinct rational cover
+families. For every integer `n > 1`, their selected weights approach the two
+ordered shares within `1/n`; the formulas retain exact positive denominators.
+The midpoint bound and endpoint radius comparison apply to weight error per
+unit anchor contrast. The limit argument is represented by its finite error
+bounds and integer arithmetic, rather than an analytic supremum theorem.

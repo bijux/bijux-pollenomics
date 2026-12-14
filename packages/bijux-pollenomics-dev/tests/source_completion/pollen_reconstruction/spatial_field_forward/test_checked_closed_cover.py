@@ -66,3 +66,32 @@ def test_checked_closed_cover(monkeypatch: pytest.MonkeyPatch) -> None:
             [str(checker)], input=malformed, capture_output=True, check=False
         )
         assert result.returncode != 0 and result.stdout == b"rejected\n"
+
+
+def test_checked_distinct_cover_approaches() -> None:
+    executable = os.environ.get("BIJUX_LRA_CLOSED_COVER_CHECKER")
+    if executable is None:
+        pytest.skip("governed closed-cover checker was not selected")
+    checker = Path(executable)
+    boxes = retained_shares(SOURCE.read_bytes(), SHA)
+    for core in ("BOKE", "BUS", "SOLSOE83"):
+        hbox, gbox = boxes[(core, "Betula")], boxes[(core, "Ulmus")]
+        h = (hbox.lower + hbox.upper) / 2
+        g = (gbox.lower + gbox.upper) / 2
+        assert h < g
+        midpoint = (h + g) / 2
+        for n in (2, 7, 10000):
+            low_cover, low_weight = checked_equivalent_cover(
+                F(1, n), F(0), h, g, checker
+            )
+            high_cover, high_weight = checked_equivalent_cover(
+                F(1), F(n - 1, n), h, g, checker
+            )
+            assert low_cover == low_weight / n
+            assert high_cover == F(n - 1, n) + high_weight / n
+            assert 0 < low_weight - h <= F(1, n)
+            assert 0 < g - high_weight <= F(1, n)
+            assert abs(low_weight - midpoint) <= (g - h) / 2
+            assert abs(high_weight - midpoint) <= (g - h) / 2
+            if n == 10000:
+                assert max(abs(low_weight - h), abs(high_weight - h)) > (g - h) / 2

@@ -40,6 +40,56 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ClosedCoverCheckedMidpointAudit.lean",
+        "Pollenomics.ClosedCover.checked_midpoint_radius",
+        "closed-cover-checked-midpoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverFamiliesAudit.lean",
+        "Pollenomics.ClosedCover.near_families_checked",
+        "closed-cover-near-families-checked-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverLowerErrorAudit.lean",
+        "Pollenomics.ClosedCover.lower_error",
+        "closed-cover-lower-error-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverUpperErrorAudit.lean",
+        "Pollenomics.ClosedCover.upper_error",
+        "closed-cover-upper-error-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverRadiusAudit.lean",
+        "Pollenomics.ClosedCover.radius_lower_bound",
+        "closed-cover-radius-lower-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMidpointAudit.lean",
+        "Pollenomics.ClosedCover.midpoint_radius",
+        "closed-cover-midpoint-radius-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverLowerTotalAudit.lean",
+        "Pollenomics.ClosedCover.near_lower_total",
+        "closed-cover-near-lower-total-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverUpperTotalAudit.lean",
+        "Pollenomics.ClosedCover.near_upper_total",
+        "closed-cover-near-upper-total-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverLowerNumeratorAudit.lean",
+        "Pollenomics.ClosedCover.near_lower_numerator",
+        "closed-cover-near-lower-numerator-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverUpperNumeratorAudit.lean",
+        "Pollenomics.ClosedCover.near_upper_numerator",
+        "closed-cover-near-upper-numerator-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ClosedCoverSoundAudit.lean",
         "Pollenomics.ClosedCover.check_sound",
         "closed-cover-sound-axioms.txt",
@@ -1316,6 +1366,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
                 "test_checked_closed_cover",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
+                "test_checked_distinct_cover_approaches",
             ),
         ),
     ),
