@@ -10,6 +10,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
     Claim,
+    check_gap_cardinalities,
     check_interval_sets,
     checked_from_screen,
     checked_from_screens,
@@ -26,6 +27,52 @@ def test_interval_checker_rejects_invalid_rosters_before_execution() -> None:
     for intervals in ([(True, 3)], [(-1, 3)], [(3, 2)], [(1.0, 3)]):
         with pytest.raises(ValueError, match="valid integer BP pairs"):
             check_interval_sets([(intervals, [])], absent)  # type: ignore[list-item]
+    with pytest.raises(ValueError, match="nonempty site roster"):
+        check_gap_cardinalities([], absent)
+    with pytest.raises(ValueError, match="nonnegative integers"):
+        check_gap_cardinalities([([], [], True, 0, 0)], absent)
+
+
+def test_checked_retained_gap_cardinality() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_GAP_CHECKER")
+    intervals = os.environ.get("BIJUX_LRA_SEAD_INTERVALS_CHECKER")
+    if not selected or not intervals:
+        pytest.skip("Compiled SEAD interval and gap checkers were not selected")
+    checker = Path(selected)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    result = retained(root, interval_checker=Path(intervals), gap_checker=checker)
+    assert result["eligible_claim_count"] == 13170
+    assert len(result["sites"]) == 2069
+    assert sum(len(item["support"]) for item in result["sites"].values()) == 11159
+    assert (
+        sum(
+            sum(hi - lo + 1 for lo, hi in item["gaps"])
+            for item in result["sites"].values()
+        )
+        == 37944
+    )
+    site = next(
+        key for key, value in result["site_source_ids"].items() if value == "3840"
+    )
+    item = result["sites"][site]
+    assert item["phases"] == [(82, 83), (105, 107)]
+    assert item["gaps"] == [(84, 104)]
+    check_gap_cardinalities(
+        [(item["phases"], item["gaps"], 5, 21, 26), ([], [], 0, 0, 0)], checker
+    )
+    with pytest.raises(ValueError, match="gap checker refused"):
+        check_gap_cardinalities([(item["phases"], [(85, 105)], 5, 21, 26)], checker)
+    with pytest.raises(ValueError, match="gap checker refused"):
+        check_gap_cardinalities([(item["phases"], item["gaps"], 6, 21, 26)], checker)
+    with pytest.raises(ValueError, match="gap checker refused"):
+        check_gap_cardinalities([([], [], 0, 1, 1)], checker)
+    with pytest.raises(ValueError, match="gap checker refused"):
+        check_gap_cardinalities([([(1, 2), (3, 4)], [], 4, 0, 4)], checker)
 
 
 def test_checked_retained_interval_coalescence() -> None:
