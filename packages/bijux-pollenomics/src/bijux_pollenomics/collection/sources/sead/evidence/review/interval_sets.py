@@ -191,6 +191,8 @@ def build_sead_interval_set_review(
                 or claim["source_site_id"] != sites_by_uuid[site_uuid]["record_id"]
                 or claim["claim_type"] != kind
                 or claim["source_native_record_id"] != str(native_id)
+                or type(claim.get("younger_bp")) is not int
+                or type(claim.get("older_bp")) is not int
                 or (claim["younger_bp"], claim["older_bp"]) != bounds
             ):
                 raise ValueError(

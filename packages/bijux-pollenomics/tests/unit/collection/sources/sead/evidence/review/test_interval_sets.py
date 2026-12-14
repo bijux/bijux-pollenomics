@@ -209,6 +209,8 @@ def _install_synthetic_documents(
         ("semantics", "time_start_bp", 1.0),
         ("record", "record_count", True),
         ("semantics", "source_record_count", True),
+        ("claim", "younger_bp", True),
+        ("claim", "older_bp", 2.0),
         ("display", "time_start_bp", True),
     ],
 )
@@ -223,11 +225,14 @@ def test_source_review_refuses_equal_but_noninteger_metadata(
     selected = {
         "record": record,
         "semantics": record["temporal_semantics"],
+        "claim": documents["part.json"]["claims"][0],
         "display": display,
     }[owner]
     selected[field] = value
     _install_synthetic_documents(monkeypatch, documents)
-    with pytest.raises(ValueError, match="invalid BP types|interval identity changed"):
+    with pytest.raises(
+        ValueError, match="invalid BP types|interval identity changed|not owned"
+    ):
         build_sead_interval_set_review(Path("/synthetic"))
 
 

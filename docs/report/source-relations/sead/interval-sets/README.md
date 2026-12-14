@@ -15,8 +15,8 @@ refused claims contribute no record interval. Of 2,069 sites, 370 have at least
 one eligible record interval; 299 of those have two or more separated interval
 components. Components merge only when their closed integer-BP intervals
 overlap or are adjacent. A gap stays a gap.
-Record bounds and counts must be integers; booleans and fractional values are
-refused. Missing site-display bounds remain missing.
+Native claim bounds, record bounds and counts must be integers; booleans and
+fractional values are refused. Missing site-display bounds remain missing.
 
 Site 3840 (`000ef3d9-389f-46cd-8cf9-a9c49507f5cd`) provides a native-backed
 regression: 79 eligible claims form 11 exported record features. Their union is
