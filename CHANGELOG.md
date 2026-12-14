@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1710](https://github.com/bijux/bijux-pollenomics/pull/1710) — closed-cover endpoint approaches
+
+- Prove finite error bounds for distinct rational covers approaching the endpoint weights, and bound the checked midpoint weight.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); an analytic supremum theorem, Python refinement and physical source interpretation remain open.
+
 ### [#1703](https://github.com/bijux/bijux-pollenomics/pull/1703) — certified two-taxon closed-cover responses
 
 - Prove exact closed-cover positivity, identity, weight bounds and common-denominator numerator uniqueness, and check the Fraction consumer against the governed executable.
