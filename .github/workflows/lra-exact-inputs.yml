@@ -511,6 +511,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+          GIT_HTTP_LOW_SPEED_TIME: '30'
       - name: Exercise reference failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.reference_failure_control }}
         shell: bash
@@ -540,6 +543,9 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+          GIT_HTTP_LOW_SPEED_TIME: '30'
       - uses: ./.github/actions/formal-consumer-environment
       - name: Exercise aggregate failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}
