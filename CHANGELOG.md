@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1689](https://github.com/bijux/bijux-pollenomics/pull/1689) — checked angular capacity stability
+
+- Prove the capacity-distance bound for checked finite angular maxima and minima on matched equal-total sectors, with retained BÖKE and sharp two-sector controls.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420) and [#1421](https://github.com/bijux/bijux-pollenomics/issues/1421); unequal-total bounds and Python-to-Lean refinement remain open.
+
 ### [#1688](https://github.com/bijux/bijux-pollenomics/pull/1688) — angular capacity repair score bounds
 
 - Bound the score change of a feasible angular capacity repair by coefficient range and capacity distance, with exact signed-coefficient controls.
