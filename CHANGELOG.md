@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1674](https://github.com/bijux/bijux-pollenomics/pull/1674) — formal consumer balancing
+
+- Spread previously slow formal consumer tests using deterministic cost hints while preserving exact collection, receipt and checker ownership checks.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); predicted timing improvements require repeated hosted verification.
+
 ### [#1673](https://github.com/bijux/bijux-pollenomics/pull/1673) — normalized angular response bounds
 
 - Certify upper and lower shared-mask response bounds with positive denominators and an attaining residual certificate.
