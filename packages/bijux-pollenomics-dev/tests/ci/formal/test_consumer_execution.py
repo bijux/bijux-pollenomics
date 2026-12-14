@@ -152,6 +152,23 @@ def test_receipt_is_rechecked_when_worker_execution_fails(
     assert environments == [tmp_path / "sharded-consumer-environment"]
 
 
+def test_distributed_worker_refuses_missing_audit_before_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
+    monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
+
+    def refuse(*_args: object) -> None:
+        raise ValueError("audit receipt missing")
+
+    monkeypatch.setattr(gate, "validate_audit_receipt", refuse)
+    monkeypatch.setattr(
+        subject, "_collect_plan", lambda *_args: pytest.fail("collection started")
+    )
+    with pytest.raises(ValueError, match="audit receipt missing"):
+        subject.run_distributed_consumer(tmp_path, shard=0, count=6)
+
+
 def test_sharded_environment_has_separate_owned_python_and_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -202,7 +219,7 @@ def _exercise_real_worker_execution(
     capsys: pytest.CaptureFixture[str],
     worker_count: int,
     *,
-    provisional: bool = False,
+    distributed: bool = False,
 ) -> None:
     test_root = tmp_path / "tests"
     test_root.mkdir()
@@ -264,21 +281,22 @@ def _exercise_real_worker_execution(
     env = dict(os.environ, BIJUX_FIXTURE_CHECKER=binary)
     build = tmp_path / "build"
     build.mkdir()
-    if provisional:
+    if distributed:
         (build / ".formal-gate-build.json").write_bytes(b"rechecked build")
+        (build / ".formal-gate-audits.json").write_bytes(b"completed audit")
         monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
         monkeypatch.setattr(gate, "validate_checker_ownership", lambda *_args: None)
-        monkeypatch.setattr(gate, "validate_build_receipt", lambda *_args: None)
+        monkeypatch.setattr(gate, "validate_audit_receipt", lambda *_args: None)
         monkeypatch.setattr(
-            gate, "_consumer_environment", lambda *_args, **_kwargs: env
+            gate, "prepare_consumer_environment", lambda *_args, **_kwargs: env
         )
         if launch_checker:
-            result = subject.run_provisional_consumer(build, shard=0, count=2)
+            result = subject.run_distributed_consumer(build, shard=0, count=2)
             assert (result / "worker-0/observation.json").is_file()
             assert (result / "worker-0/junit.xml").is_file()
         else:
             with pytest.raises(ValueError, match="worker failed"):
-                subject.run_provisional_consumer(build, shard=0, count=2)
+                subject.run_distributed_consumer(build, shard=0, count=2)
         return
     if not launch_checker:
         stopped: list[int] = []
@@ -332,14 +350,14 @@ def test_real_two_worker_execution_with_primary_checker(
     reason="Linux nonreaping waitid unavailable",
 )
 @pytest.mark.parametrize("launch_checker", [True, False])
-def test_real_provisional_consumer_requires_checker_launch(
+def test_real_distributed_consumer_requires_checker_launch(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     launch_checker: bool,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     _exercise_real_worker_execution(
-        tmp_path, monkeypatch, launch_checker, capsys, 2, provisional=True
+        tmp_path, monkeypatch, launch_checker, capsys, 2, distributed=True
     )
 
 

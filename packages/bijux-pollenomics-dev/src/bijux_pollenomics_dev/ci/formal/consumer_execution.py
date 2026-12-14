@@ -320,19 +320,20 @@ def _start_worker(
     return process, log, junit, observation
 
 
-def run_provisional_consumer(build: Path, *, shard: int, count: int) -> Path:
-    """Run one shard; its result requires a matching independent audit to count."""
+def run_distributed_consumer(build: Path, *, shard: int, count: int) -> Path:
+    """Run one shard against an audited build; aggregate validation is required."""
     if type(count) is not int or not 1 <= count <= MAX_CONSUMER_SHARDS:
         raise ValueError("Invalid distributed consumer count")
     if type(shard) is not int or not 0 <= shard < count:
         raise ValueError("Invalid distributed consumer shard")
     _require_nonreaping_wait()
     head = _checkout_head()
-    gate.validate_checker_ownership(gate.ROOT, gate.CHECKERS, gate.CONSUMER_ARGS)
-    gate.validate_build_receipt(gate.ROOT / "formal", build)
+    gate.validate_audit_receipt(gate.ROOT / "formal", build)
     receipt = gate._receipt_path(build, ".formal-gate-build.json")
+    audit = gate._receipt_path(build, ".formal-gate-audits.json")
     receipt_sha256 = hashlib.sha256(receipt.read_bytes()).hexdigest()
-    env = gate._consumer_environment(
+    audit_sha256 = hashlib.sha256(audit.read_bytes()).hexdigest()
+    env = gate.prepare_consumer_environment(
         build, environment_root=build / "distributed-environment"
     )
     run_root = build / "distributed-consumer"
@@ -359,9 +360,11 @@ def run_provisional_consumer(build: Path, *, shard: int, count: int) -> Path:
             raw=observation.read_bytes(),
         )
     finally:
-        gate.validate_build_receipt(gate.ROOT / "formal", build)
+        gate.validate_audit_receipt(gate.ROOT / "formal", build)
         if hashlib.sha256(receipt.read_bytes()).hexdigest() != receipt_sha256:
             raise ValueError("Formal build receipt changed during execution")
+        if hashlib.sha256(audit.read_bytes()).hexdigest() != audit_sha256:
+            raise ValueError("Formal audit receipt changed during execution")
         if _checkout_head() != head:
             raise ValueError("Formal consumer checkout changed during execution")
     return run_root

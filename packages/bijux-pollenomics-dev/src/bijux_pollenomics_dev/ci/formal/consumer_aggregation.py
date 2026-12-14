@@ -1,4 +1,4 @@
-"""Validate provisional consumer results against the independently audited build.
+"""Validate consumer results against the independently audited build.
 
 The caller must also require success of the audit job and every worker job from
 this workflow run. This module verifies their retained identities and results;
