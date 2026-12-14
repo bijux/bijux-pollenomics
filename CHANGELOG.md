@@ -2,10 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1620](https://github.com/bijux/bijux-pollenomics/pull/1620) — formal consumer evidence accounting
+### [#1620](https://github.com/bijux/bijux-pollenomics/pull/1620) — distributed exact-input verification
 
-- Reject test cases outside a JUnit suite, separate collection from worker execution, and account for up to six shards.
-- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the production gate remains serial and distributed timing criteria remain open.
+- Run the formal audit and six independently rechecked consumer shards concurrently, with a fail-closed aggregate bound to the audited build and complete test roster.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); serial comparison and failure controls remain available, and hosted timing targets require verification.
 
 ### [#1604](https://github.com/bijux/bijux-pollenomics/pull/1604) — SEAD integer interval metadata
 
