@@ -10,9 +10,15 @@ from typing import Any
 from .temporal_support import SOURCE_HASHES, retained
 
 
-def site_support(repository: Path, source_site_id: str) -> dict[str, Any]:
+def site_support(
+    repository: Path, source_site_id: str, *, cover_checker: Path | None = None
+) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
-    source = retained(repository)
+    source = (
+        retained(repository, cover_checker=cover_checker)
+        if cover_checker is not None
+        else retained(repository)
+    )
     matches = [
         site
         for site, source_id in source["site_source_ids"].items()
@@ -34,7 +40,7 @@ def site_support(repository: Path, source_site_id: str) -> dict[str, Any]:
         )
         if identity.startswith(f"sead:{site}:")
     ]
-    return {
+    account = {
         "site_uuid": site,
         "source_site_id": source_site_id,
         "source_sha256": dict(SOURCE_HASHES),
@@ -64,10 +70,23 @@ def site_support(repository: Path, source_site_id: str) -> dict[str, Any]:
             "occupation or realized sample ages. Equal credit is descriptive, "
             "not a probability or dating precision. A From screen is conditional "
             "on provider interpretation and remains context-only. This reader "
-            "does not invoke a Lean checker or establish source authenticity, "
-            "scientific admission, or independent review."
+            "does not establish source authenticity, scientific admission, or "
+            "independent review. "
+            + (
+                "The claim cover uses the supplied Lean checker."
+                if cover_checker is not None
+                else "No Lean checker was invoked."
+            )
         ),
     }
+    if cover_checker is not None:
+        cover = source["claim_covers"][site]
+        account["minimum_claim_cover"] = {
+            "claim_ids": [claim.identity for claim in cover.selected],
+            "witnesses_bp": list(cover.witnesses),
+            "scope": "conditional integer BP source support",
+        }
+    return account
 
 
 def main() -> None:
@@ -75,10 +94,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path, help="Pollenomics repository root")
     parser.add_argument("source_site_id", help="Exact SEAD source site identifier")
+    parser.add_argument(
+        "--claim-cover-checker", type=Path, help="Trusted Lean claim-cover executable"
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            site_support(args.repository.resolve(), args.source_site_id), indent=2
+            site_support(
+                args.repository.resolve(),
+                args.source_site_id,
+                cover_checker=args.claim_cover_checker,
+            ),
+            indent=2,
         )
     )
 

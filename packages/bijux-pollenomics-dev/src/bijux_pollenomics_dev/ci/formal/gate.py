@@ -210,6 +210,11 @@ AUDITS = (
         "sead-intervals-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadClaimCoverAudit.lean",
+        "Pollenomics.SeadClaimCover.coverCheck_sound",
+        "sead-claim-cover-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadGapCardinalityAudit.lean",
         "Pollenomics.SeadGapCardinality.countsCheck_sound",
         "sead-gap-cardinality-axioms.txt",
@@ -742,6 +747,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_interval_coalescence",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_gap_cardinality",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
@@ -986,6 +992,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-claim-cover-checker",
+        "Pollenomics.Commands.Time.SeadClaimCover",
+        "BIJUX_LRA_SEAD_CLAIM_COVER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_claim_cover",
+                "test_checked_retained_claim_covers",
             ),
         ),
     ),

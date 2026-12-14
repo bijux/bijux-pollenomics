@@ -914,6 +914,17 @@ for source parsing, finite input encoding and checker selection. Neither theorem
 establishes uniqueness of every equivalent phase family, continuous occupation,
 source authenticity or scientific admission.
 
+`sead-claim-cover-checker` checks a selected subfamily against the original
+interval roster and coalesced phases. Distinct witness ticks are each supported
+and no source interval can cover two witnesses. The audited theorem proves
+that the selected intervals preserve the entire represented support and no
+source subfamily covering it can have fewer claims. The host binds source claim
+identities to intervals and verifies the selected identities are distinct. The
+retained site reader can expose selected claim IDs and witness BP ticks when a
+trusted checker is supplied. This is a minimum count for the represented
+integer support, not a unique cover, independent evidence, occupation, or
+proof that the underlying dates are scientifically admissible.
+
 ## Conditional SEAD one-sided support
 
 The SEAD From support lemmas establish the order-reversing AD-to-BP conversion
