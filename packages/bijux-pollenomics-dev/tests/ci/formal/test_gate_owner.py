@@ -508,14 +508,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         for step in jobs["consumer-shards"]["steps"]
         if step.get("uses", "").startswith("actions/checkout@")
     )
-    assert worker_checkout["with"]["sparse-checkout-cone-mode"] == "false"
-    assert worker_checkout["with"]["sparse-checkout"].splitlines() == [
-        "/*",
-        "!/data/source-custody/neotoma/",
-        "!/data/neotoma/ancillary-resources/",
-        "!/data/method-certification/love-objective-parity-source-capture/",
-        "!/data/publication-replay/landclim-author-example-capture/",
-    ]
+    assert "sparse-checkout" not in worker_checkout.get("with", {})
     consumer_action = yaml.load(
         (ROOT / ".github/actions/formal-consumer-environment/action.yml").read_text(),
         Loader=yaml.BaseLoader,

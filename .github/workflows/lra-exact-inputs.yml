@@ -478,14 +478,6 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/data/source-custody/neotoma/
-            !/data/neotoma/ancillary-resources/
-            !/data/method-certification/love-objective-parity-source-capture/
-            !/data/publication-replay/landclim-author-example-capture/
       - uses: ./.github/actions/formal-consumer-environment
       - name: Exercise aggregate failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}

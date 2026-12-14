@@ -2,10 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#1653](https://github.com/bijux/bijux-pollenomics/pull/1653) — formal consumer checkout
+### [#1653](https://github.com/bijux/bijux-pollenomics/pull/1653) — formal consumer coverage
 
-- Narrow formal consumer checkouts while comparing every shard against an independently collected full-checkout plan and rejecting undeclared skips.
-- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted timing and broader performance acceptance remain under evaluation.
+- Compare every formal consumer shard against an independently collected full-checkout plan and reject undeclared skips.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); workers retain full checkouts after a slower sparse-checkout trial, and the performance target remains open.
 
 ### [#1652](https://github.com/bijux/bijux-pollenomics/pull/1652) — closed moment uncertainty
 
