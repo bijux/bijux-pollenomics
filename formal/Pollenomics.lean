@@ -94,6 +94,7 @@ import Pollenomics.Statistics.AngularMassMinimumSegment
 import Pollenomics.Statistics.AngularCutoffCoverage
 import Pollenomics.Statistics.AngularGroupedOptimum
 import Pollenomics.Statistics.AngularGroupedSegment
+import Pollenomics.Statistics.AngularGroupedCoverage
 import Pollenomics.Statistics.AngularCapacityRepair
 import Pollenomics.Statistics.AngularCapacityScore
 import Pollenomics.Statistics.AngularCapacityOptimal
