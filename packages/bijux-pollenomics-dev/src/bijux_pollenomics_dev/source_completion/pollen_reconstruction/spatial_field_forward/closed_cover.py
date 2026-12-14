@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
 import json
+from pathlib import Path
 from typing import Any
 
 
@@ -105,3 +106,36 @@ def equivalent_cover(
     b = g * (1 - x) + (1 - g) * (1 - y)
     total = a + b
     return a / total, (h * (1 - y) + g * y) / total
+
+
+def checked_equivalent_cover(
+    x: Fraction, y: Fraction, h: Fraction, g: Fraction, checker: Path
+) -> tuple[Fraction, Fraction]:
+    """Check the exact two-taxon result under the supplied share premises.
+
+    The caller owns the link between the anchor shares and physical coefficients.
+    The checker establishes the finite arithmetic claim, not source provenance or
+    a refinement proof for this Python adapter.
+    """
+    import math
+    import subprocess
+
+    result = equivalent_cover(x, y, h, g)
+    scale = math.lcm(*(value.denominator for value in (x, y, h, g)))
+    sx, sy, sh, sg = (int(value * scale) for value in (x, y, h, g))
+    a = sh * sx + (scale - sh) * sy
+    b = sg * (scale - sx) + (scale - sg) * (scale - sy)
+    numerator = sh * (scale - sy) + sg * sy
+    total = a + b
+    if total <= 0 or result != (Fraction(a, total), Fraction(numerator, total)):
+        raise ValueError("Closed-cover output differs from its exact responses")
+    process = subprocess.run(
+        [str(checker)],
+        input=json.dumps({"d": scale, "x": sx, "y": sy, "h": sh, "g": sg}).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError("Formal closed-cover checker refused the inputs")
+    return result
