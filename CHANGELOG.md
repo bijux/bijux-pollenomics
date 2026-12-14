@@ -5,6 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1567](https://github.com/bijux/bijux-pollenomics/pull/1567) — Nordic baseline prediction contributors
 
 - Capture selected site groups, represented weights and input compositions for Nordic pollen baselines, and describe contributor availability in the generated report.
+- Record a separate same-runtime retained-prediction rescore comparison while preserving the historical producer correspondence.
 - Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); formal result-bound certification and a numerical error bound remain open.
 
 ### [#1566](https://github.com/bijux/bijux-pollenomics/pull/1566) — source-bound deepest detection candidates
