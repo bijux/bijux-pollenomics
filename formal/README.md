@@ -1230,3 +1230,10 @@ the checked integer endpoints as exact fractions. Existence of an arbitrary
 real square root and the connection from anchor geometry to the radicand remain
 outside this finite checker. The radial-order checker does not yet consume these
 enclosures to establish order for irrational roots.
+
+The radial-root separation checker compares signed ratio bounds derived from
+two checked same-scale square brackets and validates the returned rational
+bounds. When these bounds separate, its theorem orders all represented positive
+rational exact root pairs; overlapping bounds are inconclusive and refused.
+Arbitrary-real root interpretation and the connection to anchor geometry
+remain outside this finite certificate.
