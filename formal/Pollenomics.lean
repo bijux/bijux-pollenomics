@@ -50,6 +50,7 @@ import Pollenomics.Time.CrossCoreOrder
 import Pollenomics.Time.DepthNecessity
 
 import Pollenomics.Statistics.SpatialRefinement
+import Pollenomics.Statistics.RadialMonotonicity
 
 import Pollenomics.Propagation.DeepestDetection
 

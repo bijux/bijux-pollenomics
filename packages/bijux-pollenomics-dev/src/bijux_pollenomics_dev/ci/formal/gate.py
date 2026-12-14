@@ -40,6 +40,31 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialMonotonicityCandidateAudit.lean",
+        "Pollenomics.RadialMonotonicity.check_candidate_sound",
+        "radial-monotonicity-candidate-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialMonotonicityOrderAudit.lean",
+        "Pollenomics.RadialMonotonicity.ordered",
+        "radial-monotonicity-ordered-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialMonotonicityRatioAudit.lean",
+        "Pollenomics.RadialMonotonicity.radial_ratio_order",
+        "radial-monotonicity-radial-ratio-order-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialMonotonicitySoundAudit.lean",
+        "Pollenomics.RadialMonotonicity.check_sound",
+        "radial-monotonicity-check-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialMonotonicityDirectionAudit.lean",
+        "Pollenomics.RadialMonotonicity.checked_anchor_direction",
+        "radial-monotonicity-checked-anchor-direction-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SpatialRefinementCandidateAudit.lean",
         "Pollenomics.SpatialRefinement.checkCandidate_sound",
         "spatial-refinement-candidate-axioms.txt",
@@ -1220,6 +1245,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_order.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_closed_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_closed_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_capacity.py",
@@ -1429,6 +1455,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "radial-order-checker",
+        "Pollenomics.Commands.Statistics.RadialMonotonicity",
+        "BIJUX_LRA_RADIAL_ORDER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_radial_order",
+                "test_checked_exact_radial_order",
+            ),
+        ),
+    ),
     Checker(
         "closed-cover-checker",
         "Pollenomics.Commands.Statistics.ClosedCover",

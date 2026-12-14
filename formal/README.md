@@ -1212,3 +1212,13 @@ totals as well as mass conservation and child enclosure. The resulting proof
 nests those totals inside the parent bound. Exact ring masses and the field
 enclosures remain supplied premises; no continuous angular monotonicity or
 physical geometry is established by this finite checker.
+
+The radial-order checker proves strict normalized-parameter ordering for
+nonnegative ordered integer-scaled radii and supplied exact positive roots of
+the common-offset equations. The proof handles negative parameters and a zero
+crossing without differentiation. It verifies the returned rational ratios and
+their strict order; a signed contrast fixes the ratio gap's sign. A synthetic
+anchor control compares the result with the existing angular-mean function.
+Connections from given
+coordinates to root certificates, irrational-root enclosures, the general
+real-valued field and empirical relevance remain outside this checker.
