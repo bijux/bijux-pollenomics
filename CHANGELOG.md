@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1739](https://github.com/bijux/bijux-pollenomics/pull/1739) — rational closed-cover minimax witnesses
+
+- Prove explicit rational endpoint-tolerance and minimax counterexamples whose returned fractions pass the formal checker.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); arbitrary-real scope, physical source interpretation and full Python refinement remain open.
+
 ### [#1716](https://github.com/bijux/bijux-pollenomics/pull/1716) — certified closed-cover output fractions
 
 - Verify returned cover and weight fractions in Lean, prove their identity and ordered bounds, and establish arbitrary-denominator candidate uniqueness.
