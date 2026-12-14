@@ -40,6 +40,51 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ClosedCoverMinimaxExecutableWitnessAudit.lean",
+        "Pollenomics.ClosedCover.strict_radius_has_executable_witness",
+        "closed-cover-strict-radius-has-executable-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxCandidateFamiliesAudit.lean",
+        "Pollenomics.ClosedCover.candidate_families_checked",
+        "closed-cover-candidate-families-checked-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxLowerRatioAudit.lean",
+        "Pollenomics.ClosedCover.lower_family_ratio",
+        "closed-cover-lower-family-ratio-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxUpperRatioAudit.lean",
+        "Pollenomics.ClosedCover.upper_family_ratio",
+        "closed-cover-upper-family-ratio-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxLowerToleranceAudit.lean",
+        "Pollenomics.ClosedCover.lower_rational_tolerance",
+        "closed-cover-lower-rational-tolerance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxUpperToleranceAudit.lean",
+        "Pollenomics.ClosedCover.upper_rational_tolerance",
+        "closed-cover-upper-rational-tolerance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxEndpointRadiusAudit.lean",
+        "Pollenomics.ClosedCover.endpoint_radius_strict",
+        "closed-cover-endpoint-radius-strict-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxRadiusWitnessAudit.lean",
+        "Pollenomics.ClosedCover.strict_radius_has_witness",
+        "closed-cover-strict-radius-has-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ClosedCoverMinimaxCheckedWitnessAudit.lean",
+        "Pollenomics.ClosedCover.strict_radius_has_checked_witness",
+        "closed-cover-strict-radius-has-checked-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ClosedCoverCandidateSoundAudit.lean",
         "Pollenomics.ClosedCover.check_candidate_sound",
         "closed-cover-check-candidate-sound-axioms.txt",
@@ -1394,6 +1439,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
                 "test_checker_refuses_changed_output_fractions",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
+                "test_checked_rational_minimax_witnesses",
             ),
         ),
     ),

@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.ClosedCoverMinimax
+#print axioms Pollenomics.ClosedCover.lower_rational_tolerance

@@ -138,3 +138,25 @@ def test_checker_refuses_changed_output_fractions() -> None:
     ):
         status, output = call(request | changed)
         assert status != 0 and output == b"rejected\n"
+
+
+def test_checked_rational_minimax_witnesses() -> None:
+    executable = os.environ.get("BIJUX_LRA_CLOSED_COVER_CHECKER")
+    if executable is None:
+        pytest.skip("governed closed-cover checker was not selected")
+    checker = Path(executable)
+    q, p, r = 20, 3, 15
+    h, g = F(p, q), F(r, q)
+    for numerator, denominator in ((1, 2), (1, 50), (7, 3)):
+        n = denominator + 1
+        _, lower = checked_equivalent_cover(F(1, n), F(0), h, g, checker)
+        _, upper = checked_equivalent_cover(F(1), F(n - 1, n), h, g, checker)
+        assert 0 <= lower - h < F(numerator, denominator)
+        assert 0 <= g - upper < F(numerator, denominator)
+    n = q + 1
+    _, lower = checked_equivalent_cover(F(1, n), F(0), h, g, checker)
+    _, upper = checked_equivalent_cover(F(1), F(n - 1, n), h, g, checker)
+    radius = F(5, q)
+    assert radius < (g - h) / 2
+    for center in (F(4, q), F(9, q), F(14, q)):
+        assert max(abs(center - lower), abs(center - upper)) > radius

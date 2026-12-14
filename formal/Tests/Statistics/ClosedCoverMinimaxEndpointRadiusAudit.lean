@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.ClosedCoverMinimax
+#print axioms Pollenomics.ClosedCover.endpoint_radius_strict

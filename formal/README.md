@@ -1197,3 +1197,12 @@ bounds the returned weight by cross multiplication. A separate theorem proves
 uniqueness for any candidate numerator and denominator satisfying that identity
 when the two covers differ. Interpretation of a rational candidate requires a
 nonzero denominator; source provenance and Python refinement remain premises.
+
+The closed-cover rational minimax proof constructs two distinct-cover inputs
+that the executable admits. For any positive rational tolerance, an explicit
+family member approaches each endpoint inside that tolerance. For any rational
+center and radius represented over a common positive denominator, a radius
+strictly below half the share gap fails on one of the constructed inputs. With
+the checked midpoint upper bound, this establishes the finite rational
+minimax claim; physical share provenance and a theorem over arbitrary real
+inputs remain outside its scope.
