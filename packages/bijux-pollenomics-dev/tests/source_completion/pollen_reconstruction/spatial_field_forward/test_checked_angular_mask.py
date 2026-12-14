@@ -147,3 +147,28 @@ def test_opposing_taxon_masks_cannot_form_one_common_optimum() -> None:
     shared_contrast = checked_mask_extremes(capacities, contrast, mass, checker)
     assert independent_contrast == 1
     assert shared_contrast.minimum == shared_contrast.maximum == 0
+
+
+def test_checked_asymmetric_capacity_bounds() -> None:
+    checker = _checker(os.environ.get("BIJUX_LRA_ANGULAR_MASK_CHECKER"))
+    scores = (F(1), F(0))
+    mass = F(1)
+    cases = (
+        ((F(1), F(1)), (F(4, 5), F(1))),
+        ((F(1), F(1)), (F(1), F(4, 5))),
+        ((F(4, 5), F(1)), (F(1), F(1))),
+        ((F(1), F(4, 5)), (F(1), F(1))),
+    )
+    for original, changed in cases:
+        old = checked_mask_extremes(original, scores, mass, checker)
+        new = checked_mask_extremes(changed, scores, mass, checker)
+        removed = sum(max(a - b, F()) for a, b in zip(original, changed, strict=True))
+        added = sum(max(b - a, F()) for a, b in zip(original, changed, strict=True))
+        assert -removed <= mass * (new.maximum - old.maximum) <= added
+        assert -added <= mass * (new.minimum - old.minimum) <= removed
+    before = checked_mask_extremes(cases[0][0], scores, mass, checker)
+    after = checked_mask_extremes(cases[0][1], scores, mass, checker)
+    assert after.maximum - before.maximum == -F(1, 5)
+    before = checked_mask_extremes(cases[1][0], scores, mass, checker)
+    after = checked_mask_extremes(cases[1][1], scores, mass, checker)
+    assert after.minimum - before.minimum == F(1, 5)

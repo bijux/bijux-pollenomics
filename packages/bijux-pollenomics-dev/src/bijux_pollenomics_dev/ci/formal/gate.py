@@ -225,6 +225,16 @@ AUDITS = (
         "composition-envelope-boundary-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularCapacityAsymmetricMaximumAudit.lean",
+        "Pollenomics.AngularCapacityAsymmetric.checked_maximum_asymmetric",
+        "angular-capacity-asymmetric-maximum-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularCapacityAsymmetricMinimumAudit.lean",
+        "Pollenomics.AngularCapacityAsymmetric.checked_minimum_asymmetric",
+        "angular-capacity-asymmetric-minimum-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularCapacityOptimalMaximumAudit.lean",
         "Pollenomics.AngularCapacityOptimal.checked_maximum_stability",
         "angular-capacity-optimal-maximum-axioms.txt",
@@ -1204,6 +1214,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
                 "test_opposing_taxon_masks_cannot_form_one_common_optimum",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
+                "test_checked_asymmetric_capacity_bounds",
             ),
         ),
     ),
