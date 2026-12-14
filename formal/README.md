@@ -788,6 +788,17 @@ source test bind them to the four selected KRAG owners. These
 are conditional set-count claims: the check does not establish biological grain
 identity, shared counting universes, disjoint ownership or a pollen denominator.
 
+For a fully reported pair, `ConditionalUnionSharp` constructs distinct finite
+category sets for every integer between `max(a, b)` and `a + b`. The overlap
+witness has exactly `a + b − union` members, and the construction is connected
+to the checker's accepted complete-row bounds. For fully reported owner rows,
+the sum of owner-specific lower bounds is at least the lower bound obtained
+after pooling category counts; it can be strictly larger. The retained KRAG
+complete rows exercise the construction with their source-bound counts. These
+are conditional witnesses, not claims that particular grains or disjoint owner
+universes have been observed; omitted categories retain their unbounded upper
+limit.
+
 ### Author-cell disposition ledger
 
 `disposition-checker` shadows a finite source roster with a priority-ordered
