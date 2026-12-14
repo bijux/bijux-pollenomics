@@ -81,6 +81,21 @@ def _python_pytest() -> list[str]:
     return ["uv", "run", "--python", "3.11", "--no-sync", "python", "-m", "pytest"]
 
 
+def _report_failure_logs(paths: tuple[Path, ...]) -> None:
+    """Show bounded worker diagnostics without replacing the original failure."""
+    for path in paths:
+        try:
+            with path.open("rb") as stream:
+                stream.seek(0, os.SEEK_END)
+                size = stream.tell()
+                stream.seek(max(0, size - 16384))
+                tail = stream.read().decode("utf-8", errors="replace")
+        except OSError as error:
+            print(f"Cannot read formal consumer log {path.name}: {error}", flush=True)
+            continue
+        print(f"Formal consumer log {path.parent.name}/{path.name}:\n{tail}", flush=True)
+
+
 def _require_nonreaping_wait() -> None:
     """Refuse platforms without safe nonreaping child-exit observation."""
     if sys.platform != "linux" or not all(
@@ -213,7 +228,12 @@ def _execute_workers(
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        _wait([collector], timeout_seconds=300)
+        try:
+            _wait([collector], timeout_seconds=300)
+        except BaseException:
+            log.flush()
+            _report_failure_logs((run_root / "collection.log",))
+            raise
     nodes = parse_collection(collection.read_bytes())
     required = tuple(
         resolve_registry_node(nodes, module, name)
@@ -284,7 +304,13 @@ def _execute_workers(
         raise
     else:
         # _wait owns cleanup after all workers have started.
-        _wait(processes)
+        try:
+            _wait(processes)
+        except BaseException:
+            for log in logs:
+                log.flush()
+            _report_failure_logs(tuple(path.parent / "pytest.log" for path, _ in paths))
+            raise
     finally:
         for log in logs:
             log.close()

@@ -21,6 +21,19 @@ HEAD = "a" * 40
 RECEIPT = "b" * 64
 
 
+def test_failure_diagnostics_are_bounded_and_tolerate_missing_logs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log = tmp_path / "pytest.log"
+    log.write_bytes(b"old-marker" + b"x" * 17000 + b"failure-marker\xff")
+    subject._report_failure_logs((log, tmp_path / "missing.log"))
+    output = capsys.readouterr().out
+    assert "old-marker" not in output
+    assert "failure-marker\ufffd" in output
+    assert "Cannot read formal consumer log missing.log" in output
+    assert len(output) < 17000
+
+
 def test_audited_comparison_is_explicitly_dispatched() -> None:
     workflow = gate.ROOT / ".github/workflows/formal-consumer-shard-qualification.yml"
     config = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
@@ -152,7 +165,10 @@ def test_receipt_change_refuses_even_after_worker_failure(
 )
 @pytest.mark.parametrize("launch_checker", [True, False])
 def test_real_two_worker_execution_with_primary_checker(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, launch_checker: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    launch_checker: bool,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     test_root = tmp_path / "tests"
     test_root.mkdir()
@@ -222,6 +238,7 @@ def test_real_two_worker_execution_with_primary_checker(
         with pytest.raises(ValueError, match="worker failed"):
             subject._execute_workers(build, env, HEAD, RECEIPT)
         assert stopped == [2]
+        assert "Formal consumer log worker-" in capsys.readouterr().out
         return
     subject._execute_workers(build, env, HEAD, RECEIPT)
     results = list(build.glob("consumer-shards-*"))
@@ -341,7 +358,7 @@ def test_interrupt_waits_for_started_process_groups(
     reason="Linux nonreaping waitid unavailable",
 )
 def test_failed_collection_starts_no_workers(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (tmp_path / "test_broken.py").write_text("raise ValueError('collection failure')\n")
     monkeypatch.setattr(gate, "ROOT", tmp_path)
@@ -360,6 +377,7 @@ def test_failed_collection_starts_no_workers(
     build.mkdir()
     with pytest.raises(ValueError, match="worker failed"):
         subject._execute_workers(build, dict(os.environ), HEAD, RECEIPT)
+    assert "collection failure" in capsys.readouterr().out
     roots = list(build.glob("consumer-shards-*"))
     assert len(roots) == 1
     assert not (roots[0] / "collection.json").exists()
