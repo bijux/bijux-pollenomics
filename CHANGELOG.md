@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1656](https://github.com/bijux/bijux-pollenomics/pull/1656) — angular sector partitions
+
+- Certify capacity-conserving sector splits in both allocation directions and connect their mass and score to the existing angular-mask model.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); equal coefficients and conserved capacity remain premises, and continuous geometry and Python-to-Lean refinement remain open.
+
 ### [#1655](https://github.com/bijux/bijux-pollenomics/pull/1655) — conditional union attainability
 
 - Construct every admissible complete-row category union and its overlap, and prove the effect of pooling owner-specific lower bounds.
