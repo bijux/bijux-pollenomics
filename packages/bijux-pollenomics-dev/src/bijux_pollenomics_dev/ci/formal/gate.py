@@ -260,6 +260,16 @@ AUDITS = (
         "angular-capacity-repair-bounded-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AngularGroupedMaximumSegmentAudit.lean",
+        "Pollenomics.AngularGroupedSegment.maximum_child_segment",
+        "angular-grouped-maximum-segment-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AngularGroupedMinimumSegmentAudit.lean",
+        "Pollenomics.AngularGroupedSegment.minimum_child_segment",
+        "angular-grouped-minimum-segment-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AngularGroupedMaximumBoundAudit.lean",
         "Pollenomics.AngularGroupedOptimum.checked_maximum_child_plan",
         "angular-grouped-maximum-bound-axioms.txt",

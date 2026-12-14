@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1700](https://github.com/bijux/bijux-pollenomics/pull/1700) — grouped angular cutoff optima
+
+- Construct checked grouped maximum and minimum cutoff allocations and expand them to attained optima on the child-sector axis.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); cutoff order, capacity conservation and physical sector identity remain premises.
+
 ### [#1699](https://github.com/bijux/bijux-pollenomics/pull/1699) — grouped angular extrema
 
 - Prove that checked grouped-sector extrema are attained on the supplied child axis and bound every feasible child plan at the same mass.
