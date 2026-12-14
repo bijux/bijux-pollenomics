@@ -485,7 +485,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "zstd -3 --long=31" in build_commands
     assert "formal-proof-export/proof.tar.zst" in build_commands
     assert 'gh run download "$GITHUB_RUN_ID"' in worker_commands
-    assert 'cmp artifacts/formal-audit-download/build.json' in worker_commands
+    assert "cmp artifacts/formal-audit-download/build.json" in worker_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
     assert inputs["failure_control"]["default"] == "false"
     assert inputs["serial_reference"]["default"] == "false"
