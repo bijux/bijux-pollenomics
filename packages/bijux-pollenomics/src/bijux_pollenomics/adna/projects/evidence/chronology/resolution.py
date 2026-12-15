@@ -4,6 +4,9 @@ from dataclasses import replace
 import re
 
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
+from bijux_pollenomics.adna.domain.chronology_precision import (
+    source_reports_uncertainty,
+)
 from bijux_pollenomics.adna.domain.models import AdnaChronology, AdnaSiteEvidenceRecord
 from bijux_pollenomics.adna.projects.sample_master import AdnaProjectSampleMasterRow
 
@@ -107,7 +110,14 @@ def _resolve_chronology_source(
             explicit_precision_posture
             and chronology.refusal_reason_code not in _PARSER_REFUSALS
         ):
-            precision_posture = explicit_precision_posture
+            if (
+                source_bound_chronology()
+                and explicit_precision_posture == "sample_precise_point"
+                and source_reports_uncertainty(sample_text, chronology.date_stddev_bp)
+            ):
+                precision_posture = "sample_approximate_or_modeled"
+            else:
+                precision_posture = explicit_precision_posture
         return _ResolvedChronologySource(
             chronology_text=sample_text,
             chronology_strength=chronology_strength,
@@ -357,6 +367,10 @@ def _precision_posture_for(
     if (
         chronology_evidence_class == "modeled_sample_date"
         or _APPROXIMATE_DATE_RE.search(text)
+        or (
+            source_bound_chronology()
+            and source_reports_uncertainty(text, chronology.date_stddev_bp)
+        )
     ):
         return "sample_approximate_or_modeled"
     if chronology_normalization_status == "normalized_point":

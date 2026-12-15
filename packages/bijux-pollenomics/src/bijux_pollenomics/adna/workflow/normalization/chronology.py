@@ -7,6 +7,9 @@ import re
 from typing import cast
 
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
+from bijux_pollenomics.adna.domain.chronology_precision import (
+    source_reports_uncertainty,
+)
 from bijux_pollenomics.adna.domain.models import (
     AdnaChronology,
 )
@@ -421,6 +424,10 @@ def _fallback_chronology_precision_posture(chronology: AdnaChronology) -> str:
             if not chronology.original_text
             else "sample_approximate_or_modeled"
         )
+    if source_bound_chronology() and source_reports_uncertainty(
+        chronology.original_text, chronology.date_stddev_bp
+    ):
+        return "sample_approximate_or_modeled"
     if any(
         token in text
         for token in (
