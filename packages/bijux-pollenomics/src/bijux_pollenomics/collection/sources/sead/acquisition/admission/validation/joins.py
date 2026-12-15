@@ -6,6 +6,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 
 from bijux_pollenomics.collection.sources.sead.acquisition.full import (
+    assert_sead_join_complete,
     reconcile_sead_join,
 )
 from bijux_pollenomics.collection.sources.sead.acquisition.scoped import (
@@ -65,6 +66,7 @@ def _validate_joins(
             identities=identities,
         )
         _expect_equal(dict(edge), expected, f"{name} independently recomputed ledger")
+        assert_sead_join_complete(expected)
 
 
 def _recompute_join(

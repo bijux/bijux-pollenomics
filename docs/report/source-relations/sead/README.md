@@ -24,6 +24,12 @@ checks each of those 2,195 identities against its boundary decision, the
 retrieved source site row and the normalized site consumer. Its country counts
 are governed boundary assignments because the source supplied no country field.
 
+Independent acquisition admission requires both a complete manifest and a
+successful recomputation of every declared join. A truthful failed join ledger
+is refused even if the manifest claims no failures. Null references remain
+permitted only where the declared relation makes them optional; admission still
+describes the supplied capture rather than authenticating the external source.
+
 ## Scientific boundary
 
 The raw acquisition's release and downstream statuses are preserved exactly.
