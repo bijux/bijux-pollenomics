@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import subprocess
+from typing import Any
 
 from bijux_pollenomics_dev.lra_validation.deepest_pollen import deepest_possibilities
 
@@ -17,13 +18,16 @@ class ZeroResolutionPlan:
     reported_positive_unique: bool | None
 
 
-def checked_zero_resolution_plan(
+MAX_PLAN_BATCH = 1024
+PlanInput = tuple[tuple[bool | None, ...], tuple[str, ...], tuple[str, ...]]
+
+
+def _prepare_plan(
     states: tuple[bool | None, ...],
     sample_ids: tuple[str, ...],
     selected: tuple[str, ...],
-    checker: Path,
-) -> ZeroResolutionPlan:
-    """Check a hypothetical plan without modifying or imputing source cells."""
+) -> tuple[ZeroResolutionPlan, dict[str, object]]:
+    """Bind one conditional plan to its identity axis and checker request."""
     if (
         len(sample_ids) != len(states)
         or any(type(v) is not str or not v for v in sample_ids)
@@ -49,28 +53,51 @@ def checked_zero_resolution_plan(
         "remaining": len(pending),
         "reported": result.first_reported_positive,
     }
+    plan = ZeroResolutionPlan(
+        pending, extra, None if result.first_reported_positive is None else not pending
+    )
+    return plan, request
+
+
+def _check_requests(requests: object, checker: Path) -> None:
     response = subprocess.run(
         [str(checker)],
-        input=json.dumps(request).encode(),
+        input=json.dumps(requests).encode(),
         capture_output=True,
         check=False,
         timeout=60,
     )
     if (response.returncode, response.stdout) != (0, b"accepted\n"):
         raise ValueError("Formal zero-resolution plan checker refused")
-    return ZeroResolutionPlan(
-        pending, extra, None if result.first_reported_positive is None else not pending
-    )
 
 
-def source_zero_resolution_plan(
-    repository: Path,
-    site_id: str,
-    variable_id: str,
+def checked_zero_resolution_plan(
+    states: tuple[bool | None, ...],
+    sample_ids: tuple[str, ...],
     selected: tuple[str, ...],
     checker: Path,
-) -> dict[str, object]:
-    """Bind a hypothetical plan to a reconstructed retained source inventory."""
+) -> ZeroResolutionPlan:
+    """Check a hypothetical plan without modifying or imputing source cells."""
+    plan, request = _prepare_plan(states, sample_ids, selected)
+    _check_requests(request, checker)
+    return plan
+
+
+def checked_zero_resolution_plans(
+    inputs: tuple[PlanInput, ...], checker: Path
+) -> tuple[ZeroResolutionPlan, ...]:
+    """Check every plan together and return no results if any is refused."""
+    if not inputs or len(inputs) > MAX_PLAN_BATCH:
+        raise ValueError("Plan batch must contain between one and 1024 requests")
+    prepared = tuple(
+        _prepare_plan(states, sample_ids, selected)
+        for states, sample_ids, selected in inputs
+    )
+    _check_requests([request for _, request in prepared], checker)
+    return tuple(plan for plan, _ in prepared)
+
+
+def _source_readiness(repository: Path) -> dict[str, Any]:
     from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
         _depth_diagnostics,
         _validated_source_readiness,
@@ -78,6 +105,12 @@ def source_zero_resolution_plan(
 
     source = _validated_source_readiness(repository)
     _depth_diagnostics(source)
+    return source
+
+
+def _source_plan_input(
+    source: dict[str, Any], site_id: str, variable_id: str, selected: tuple[str, ...]
+) -> PlanInput:
     sites = [row for row in source["sites"] if row["site_id"] == site_id]
     if len(sites) != 1:
         raise ValueError("Source site identity differs")
@@ -94,7 +127,16 @@ def source_zero_resolution_plan(
         None if row["observation"] is None else row["observation"]["source_value"] > 0
         for row in rows
     )
-    plan = checked_zero_resolution_plan(states, sample_ids, selected, checker)
+    return states, sample_ids, selected
+
+
+def _source_plan_result(
+    source: dict[str, Any],
+    site_id: str,
+    variable_id: str,
+    selected: tuple[str, ...],
+    plan: ZeroResolutionPlan,
+) -> dict[str, object]:
     return {
         "source_identity": source["source_identity"],
         "site_id": site_id,
@@ -106,6 +148,42 @@ def source_zero_resolution_plan(
         "assumption": "Selected unknown cells hypothetically resolve to zero; all other unknowns remain independently completable.",
         "limitations": "No source counts are imputed; checker and source-to-cell execution are not formally verified; no dated or ecological event is established.",
     }
+
+
+def source_zero_resolution_plan(
+    repository: Path,
+    site_id: str,
+    variable_id: str,
+    selected: tuple[str, ...],
+    checker: Path,
+) -> dict[str, object]:
+    """Bind a hypothetical plan to a reconstructed retained source inventory."""
+    source = _source_readiness(repository)
+    states, sample_ids, chosen = _source_plan_input(
+        source, site_id, variable_id, selected
+    )
+    plan = checked_zero_resolution_plan(states, sample_ids, chosen, checker)
+    return _source_plan_result(source, site_id, variable_id, selected, plan)
+
+
+def source_zero_resolution_plans(
+    repository: Path,
+    selections: tuple[tuple[str, str, tuple[str, ...]], ...],
+    checker: Path,
+) -> tuple[dict[str, object], ...]:
+    """Bind and check source plans together after one source reconstruction."""
+    if not selections or len(selections) > MAX_PLAN_BATCH:
+        raise ValueError("Plan batch must contain between one and 1024 requests")
+    source = _source_readiness(repository)
+    inputs = tuple(
+        _source_plan_input(source, site, variable, selected)
+        for site, variable, selected in selections
+    )
+    plans = checked_zero_resolution_plans(inputs, checker)
+    return tuple(
+        _source_plan_result(source, site, variable, selected, plan)
+        for (site, variable, selected), plan in zip(selections, plans, strict=True)
+    )
 
 
 def main() -> None:

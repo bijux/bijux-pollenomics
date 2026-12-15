@@ -1452,6 +1452,12 @@ earlier unknown is selected. Unknowns outside that prefix do not establish
 uniqueness. The source adapter validates its retained inventory separately;
 JSON decoding and executable identity are outside the theorem.
 
+The same checker accepts a nonempty batch of at most 1,024 plans and rejects
+the batch when any member fails. The batch theorems preserve the individual
+plan and uniqueness guarantees for every member. The source adapter can bind
+several plans after one retained-inventory reconstruction; source custody,
+JSON decoding and executable identity remain outside the batch proof.
+
 ## SEAD source-key ranges
 
 The SEAD range checker compares each represented payload roster with its

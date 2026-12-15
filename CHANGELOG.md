@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1884](https://github.com/bijux/bijux-pollenomics/pull/1884) — batched deepest-resolution plans
+
+- Check source-bound zero-resolution plans in batches while preserving individual guarantees and single-request compatibility.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422) and [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); source custody and hosted timing remain separate.
+
 ### [#1883](https://github.com/bijux/bijux-pollenomics/pull/1883) — retained SEAD withdrawal population
 
 - Check bounded common-withdrawal losses for all 370 retained sites with eligible claims and preserve explicit resource refusals for larger inputs.

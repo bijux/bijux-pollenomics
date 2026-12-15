@@ -600,6 +600,16 @@ AUDITS = (
         "deepest-plan-command-unique-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestPlanBatchSoundAudit.lean",
+        "Pollenomics.Deepest.PlanCommand.validPlans_sound",
+        "deepest-plan-batch-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPlanBatchUniqueAudit.lean",
+        "Pollenomics.Deepest.PlanCommand.validPlans_unique",
+        "deepest-plan-batch-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestIndicesAudit.lean",
         "Pollenomics.Deepest.indicesCheck_sound",
         "deepest-indices-axioms.txt",
