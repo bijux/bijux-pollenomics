@@ -137,3 +137,11 @@ paths. The output marks whether that checker was selected. It proves the
 number of routes in the supplied graph; source admission, graph construction,
 executable identity and their correspondence to physical chronology remain
 separate assumptions.
+
+With `--ranking-checker /path/to/chronology-ranking-checker`, the same
+certificate also checks strict score order over every represented path. For
+the retained four-method, equal-bin MAE comparison, lower scores are ordered
+nearest-site, CLR-RBF ridge, inverse-distance squared, then training mean. The
+order is conditional on the represented chronology and frozen predictions;
+a zero-touching or sign-changing range returns `indeterminate` rather than a
+strict ordering. It is not a probability or evidence of external accuracy.

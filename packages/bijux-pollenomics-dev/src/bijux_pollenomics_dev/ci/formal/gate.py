@@ -375,6 +375,26 @@ AUDITS = (
         "chronology-count-command-axioms.txt",
     ),
     Audit(
+        "Tests/Time/ChronologyRankingLeftAudit.lean",
+        "Pollenomics.ChronologyScore.strict_left",
+        "chronology-ranking-left-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyRankingRightAudit.lean",
+        "Pollenomics.ChronologyScore.strict_right",
+        "chronology-ranking-right-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyRankingCommandLeftAudit.lean",
+        "Pollenomics.ChronologyScore.RankingCommand.left_sound",
+        "chronology-ranking-command-left-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyRankingCommandRightAudit.lean",
+        "Pollenomics.ChronologyScore.RankingCommand.right_sound",
+        "chronology-ranking-command-right-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/ChronologyScoreCertificateAudit.lean",
         "Pollenomics.ChronologyScore.certificateCheck_sound",
         "chronology-score-certificate-axioms.txt",
@@ -1530,6 +1550,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_score.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_resolution_plan.py",
@@ -1966,6 +1987,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_path_count",
                 "test_retained_count_is_checked_with_score_certificates",
+            ),
+        ),
+    ),
+    Checker(
+        "chronology-ranking-checker",
+        "Pollenomics.Commands.Time.ChronologyRanking",
+        "BIJUX_LRA_CHRONOLOGY_RANKING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_ranking",
+                "test_strict_order_and_tie_controls",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_ranking",
+                "test_retained_ranking_matches_six_source_pairs",
             ),
         ),
     ),
