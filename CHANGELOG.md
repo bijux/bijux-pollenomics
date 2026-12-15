@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1825](https://github.com/bijux/bijux-pollenomics/pull/1825) — independent SEAD join admission
+
+- Refuse incomplete independently recomputed joins even when a complete manifest and matching failed ledger are supplied.
+- Resolve [#1635](https://github.com/bijux/bijux-pollenomics/issues/1635), while preserving optional-null references and the source provenance boundary.
+
 ### [#1824](https://github.com/bijux/bijux-pollenomics/pull/1824) — formal consumer runtime balance
 
 - Derive advisory test costs from complete hosted shard reports and rebalance the formal consumer plan without changing its coverage requirements.
