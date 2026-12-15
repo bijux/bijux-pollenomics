@@ -128,7 +128,7 @@ def membership_participation(
     sample_ids = sorted(graph.sample_ids)
     result: list[MembershipParticipation] = []
     for k, (bin_, layer) in enumerate(zip(graph.bins, graph.layers, strict=True)):
-        memberships = {sample_id: 0 for sample_id in sample_ids}
+        memberships = dict.fromkeys(sample_ids, 0)
         for i, block in enumerate(layer):
             left_count, left_best, left_ways = forward[k][i]
             right_count, right_best, right_ways = backward[k][i]
