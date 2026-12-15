@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.pointwise_field import (
-    checked_pointwise_anchor_fraction,
+    checked_pointwise_residual,
 )
 
 
@@ -67,7 +67,9 @@ def captured_centre_evidence(
     identities: dict[
         str, tuple[tuple[str, str], tuple[Fraction, ...], tuple[Fraction, ...]]
     ] = {}
-    checked_by_core: dict[str, tuple[Fraction, Fraction]] = {}
+    checked_by_core: dict[
+        str, tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction]]
+    ] = {}
     result: list[CentreWeightEvidence] = []
     for row in document["geometry"]:
         if not isinstance(row, dict):
@@ -110,13 +112,16 @@ def captured_centre_evidence(
             unit = math.lcm(*(value.denominator for value in coords))
             a = (int(coords[0] * unit), int(coords[1] * unit))
             b = (int(coords[2] * unit), int(coords[3] * unit))
-            left = checked_pointwise_anchor_fraction(a, b, (0, 0), 1, checker)
-            right = checked_pointwise_anchor_fraction(b, a, (0, 0), 1, checker)
+            left, left_error = checked_pointwise_residual(
+                a, b, (0, 0), 1, saved[0], checker
+            )
+            right, right_error = checked_pointwise_residual(
+                b, a, (0, 0), 1, saved[1], checker
+            )
             if left + right != 1:
                 raise ValueError("Checked anchor weights do not partition unity")
-            checked_by_core[core] = (left, right)
-        checked = checked_by_core[core]
-        left, right = checked
+            checked_by_core[core] = ((left, right), (left_error, right_error))
+        checked, errors = checked_by_core[core]
         observed = (saved[0], saved[1])
         result.append(
             CentreWeightEvidence(
@@ -126,7 +131,7 @@ def captured_centre_evidence(
                 anchor_order=(order[0], order[1]),
                 checked_weights=checked,
                 reported_weights=observed,
-                absolute_errors=(abs(left - observed[0]), abs(right - observed[1])),
+                absolute_errors=errors,
             )
         )
         seen.add((core, taxon))
