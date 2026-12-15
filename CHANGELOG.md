@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1808](https://github.com/bijux/bijux-pollenomics/pull/1808) — joint chronology sample participation
+
+- Count necessary, optional and absent sample-bin memberships across represented joint paths and paired-score extrema, retaining tied attaining paths.
+- Advance [#1806](https://github.com/bijux/bijux-pollenomics/issues/1806); the counts are conditional on the supplied graph and are not Lean-certified or chronology probabilities.
+
 ### [#1807](https://github.com/bijux/bijux-pollenomics/pull/1807) — represented Nordic mixture checks
 
 - Check captured baseline predictions and weight normalization against a declared rational tolerance using an exact Lean checker and a manifest-bound roster account.
