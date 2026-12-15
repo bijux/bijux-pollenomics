@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import argparse
 import csv
-import io
-import json
-import re
 from fractions import Fraction
 from hashlib import sha256
+import io
+import json
 from pathlib import Path
+import re
 from typing import Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file

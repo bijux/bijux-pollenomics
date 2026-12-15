@@ -1,13 +1,14 @@
 """Roster and byte custody for the captured represented-mixture account."""
 
 import csv
-import json
-import os
 from fractions import Fraction
 from hashlib import sha256
+import json
+import os
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account import (
     check_captured_mixtures,
 )

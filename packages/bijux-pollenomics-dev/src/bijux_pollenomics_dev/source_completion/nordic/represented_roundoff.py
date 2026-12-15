@@ -1,8 +1,8 @@
 """Bound observed roundoff in captured baseline arithmetic with exact rationals."""
 
-import math
 from dataclasses import dataclass
 from fractions import Fraction
+import math
 from typing import Any
 
 from .represented_mixture import mixture_requests, validate_tolerance
