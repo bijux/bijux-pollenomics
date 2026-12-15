@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import json
 import math
 import os
-import subprocess
-from fractions import Fraction
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 from typing import Any
 
