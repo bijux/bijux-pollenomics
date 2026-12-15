@@ -2446,6 +2446,14 @@ CHECKERS = (
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",
+                "test_retained_chronology_control_rosters_are_checked",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",
+                "test_checker_refuses_forged_chronology_control_partition",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",
                 "test_checker_refuses_missing_forged_and_duplicate_ids",
             ),
         ),

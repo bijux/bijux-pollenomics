@@ -60,6 +60,116 @@ def _field(obj: dict[str, Any], name: str) -> dict[str, Any]:
     return {"present": True, "value": obj[name]} if name in obj else {"present": False}
 
 
+def _changed_fields(
+    left: dict[str, Any], right: dict[str, Any], *, ignore: set[str] | None = None
+) -> dict[str, Any]:
+    out = {}
+    for key in sorted((left.keys() | right.keys()) - (ignore or set())):
+        a, b = _field(left, key), _field(right, key)
+        if (
+            a["present"]
+            and b["present"]
+            and isinstance(a["value"], dict)
+            and isinstance(b["value"], dict)
+        ):
+            nested = _changed_fields(a["value"], b["value"])
+            if nested:
+                out[key] = {"object_fields": nested}
+        elif json.dumps(a, sort_keys=True, allow_nan=False) != json.dumps(
+            b, sort_keys=True, allow_nan=False
+        ):
+            out[key] = {"current": a, "doi_frozen": b}
+    return out
+
+
+def _index_controls(
+    obj: dict[str, Any],
+) -> tuple[dict[int, list[dict[str, Any]]], dict[str, int]] | None:
+    controls = obj.get("chroncontrols")
+    if controls is None:
+        return None
+    if not isinstance(controls, list):
+        raise ValueError("chronology control roster must be a list, null or missing")
+    values: dict[int, list[dict[str, Any]]] = {}
+    unresolved = {"missing": 0, "null": 0}
+    for item in controls:
+        if not isinstance(item, dict):
+            raise ValueError("control must be an object")
+        if "chroncontrolid" not in item:
+            unresolved["missing"] += 1
+            continue
+        identity = item["chroncontrolid"]
+        if identity is None:
+            unresolved["null"] += 1
+        elif type(identity) is not int or identity <= 0:
+            raise ValueError("invalid control ID")
+        else:
+            values.setdefault(identity, []).append(item)
+    return values, unresolved
+
+
+def _controls_delta(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+    a, b = _index_controls(left), _index_controls(right)
+    if a is None or b is None:
+        return {
+            "status": "roster_unavailable",
+            "current": _field(left, "chroncontrols"),
+            "doi_frozen": _field(right, "chroncontrols"),
+        }
+    a_ids, a_unknown = a
+    b_ids, b_unknown = b
+    ambiguous = {
+        key
+        for key in a_ids.keys() | b_ids.keys()
+        if len(a_ids.get(key, [])) > 1 or len(b_ids.get(key, [])) > 1
+    }
+    common = (a_ids.keys() & b_ids.keys()) - ambiguous
+    return {
+        "status": "compared_reported_ids",
+        "overlapping_ids": [
+            {
+                "reported_id": k,
+                "changed_fields": _changed_fields(
+                    a_ids[k][0], b_ids[k][0], ignore={"chroncontrolid"}
+                ),
+            }
+            for k in sorted(common)
+        ],
+        "current_only_ids": sorted(a_ids.keys() - b_ids.keys() - ambiguous),
+        "frozen_only_ids": sorted(b_ids.keys() - a_ids.keys() - ambiguous),
+        "ambiguous_ids": sorted(ambiguous),
+        "unresolved_ids": {"current": a_unknown, "doi_frozen": b_unknown},
+    }
+
+
+def _chronology_entries(entries: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    """Index only valid native identities, after the shared roster validation."""
+    _chronology_ids(entries)
+    return {
+        entry["chronology"]["chronologyid"]: entry["chronology"]
+        for entry in entries
+        if entry["chronology"].get("chronologyid") is not None
+    }
+
+
+def _overlapping_chronologies(
+    first: list[dict[str, Any]], second: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    left, right = _chronology_entries(first), _chronology_entries(second)
+    return [
+        {
+            "reported_id": identity,
+            "changed_fields": _changed_fields(
+                left[identity],
+                right[identity],
+                ignore={"chronologyid", "chroncontrols"},
+            ),
+            "control_ids": _controls_delta(left[identity], right[identity]),
+        }
+        for identity in sorted(left.keys() & right.keys())
+    ]
+
+
 def _observations(samples: object) -> dict[str, Any]:
     if not isinstance(samples, list):
         raise ValueError("Native sample roster must be a list")
@@ -306,6 +416,9 @@ def compare_payloads(current: dict[str, Any], frozen: dict[str, Any]) -> dict[st
             "doi_frozen": frozen_unresolved,
         },
         "chronology_ids": _partition(set(live_chron), set(frozen_chron)),
+        "overlapping_chronology_fields": _overlapping_chronologies(
+            live_chronologies, frozen_chronologies
+        ),
         "chronology_identity_unresolved": {
             "current": live_chron_unresolved,
             "doi_frozen": frozen_chron_unresolved,
@@ -350,6 +463,43 @@ def _check_reported_rosters(
                 "both": partition["both_reported_ids"],
                 "currentOnly": partition["current_only_ids"],
                 "frozenOnly": partition["frozen_only_ids"],
+            }
+        )
+    live_entries = _chronology_entries(live_site["collectionunit"]["chronologies"])
+    frozen_entries = _chronology_entries(
+        frozen_download["chronologies"]["chronologies"]
+    )
+    rows = result["overlapping_chronology_fields"]
+    if [row["reported_id"] for row in rows] != sorted(
+        live_entries.keys() & frozen_entries.keys()
+    ):
+        raise ValueError("Overlapping chronology roster differs")
+    for row in rows:
+        identity = row["reported_id"]
+        controls = row["control_ids"]
+        left_controls = _index_controls(live_entries[identity])
+        right_controls = _index_controls(frozen_entries[identity])
+        if left_controls is None or right_controls is None:
+            if controls["status"] != "roster_unavailable":
+                raise ValueError("Chronology control availability differs")
+            continue
+        if controls["status"] != "compared_reported_ids":
+            raise ValueError("Chronology control availability differs")
+        ambiguous = {
+            key
+            for key in left_controls[0].keys() | right_controls[0].keys()
+            if len(left_controls[0].get(key, [])) > 1
+            or len(right_controls[0].get(key, [])) > 1
+        }
+        if controls["ambiguous_ids"] != sorted(ambiguous):
+            raise ValueError("Ambiguous chronology control IDs differ")
+        rosters.append(
+            {
+                "current": sorted(left_controls[0].keys() - ambiguous),
+                "frozen": sorted(right_controls[0].keys() - ambiguous),
+                "both": [item["reported_id"] for item in controls["overlapping_ids"]],
+                "currentOnly": controls["current_only_ids"],
+                "frozenOnly": controls["frozen_only_ids"],
             }
         )
     completed = subprocess.run(
