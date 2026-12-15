@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1836](https://github.com/bijux/bijux-pollenomics/pull/1836) — canonical SEAD key encoding
+
+- Prove that strictly increasing positive key lists encode to canonical inclusive ranges.
+- Advance [#1636](https://github.com/bijux/bijux-pollenomics/issues/1636); Python implementation refinement and source authenticity remain separate.
+
 ### [#1835](https://github.com/bijux/bijux-pollenomics/pull/1835) — Neotoma browser integer precision
 
 - Refuse projected Neotoma integers outside JavaScript’s safe range before they can be rounded in source-record exports.
