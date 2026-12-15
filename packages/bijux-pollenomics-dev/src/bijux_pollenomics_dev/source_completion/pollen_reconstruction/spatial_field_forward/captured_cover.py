@@ -83,7 +83,9 @@ def compare_capture(
     if len(owners) != len(protocol["cores"]) or len(owners) != 3:
         raise ValueError("Protocol owner roster differs")
     edges = protocol["window_edges_native_bp"]
-    if len(edges) != 7 or any(a >= b for a, b in zip(edges[:-1], edges[1:], strict=True)):
+    if len(edges) != 7 or any(
+        a >= b for a, b in zip(edges[:-1], edges[1:], strict=True)
+    ):
         raise ValueError("Protocol windows differ")
     if packet.get("schema_version") not in (
         "spatial-field-forward-predictions.v1",
