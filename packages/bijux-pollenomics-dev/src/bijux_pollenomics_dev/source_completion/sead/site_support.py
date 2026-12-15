@@ -19,6 +19,7 @@ def site_support(
     split_checker: Path | None = None,
     single_split_checker: Path | None = None,
     credit_checker: Path | None = None,
+    grouped_credit_checker: Path | None = None,
     bounds_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
@@ -33,6 +34,7 @@ def site_support(
             split_checker=split_checker,
             single_split_checker=single_split_checker,
             credit_checker=credit_checker,
+            grouped_credit_checker=grouped_credit_checker,
             bounds_checker=bounds_checker,
             withdrawal_budgets=withdrawal_budgets,
         )
@@ -41,6 +43,7 @@ def site_support(
         or split_checker is not None
         or single_split_checker is not None
         or credit_checker is not None
+        or grouped_credit_checker is not None
         or bounds_checker is not None
         else retained(repository)
     )
@@ -151,11 +154,26 @@ def site_support(
             "status": "checked",
             "scope": "all retained source claims and phases; loss of support is not a hiatus",
         }
-    if credit_checker is not None or bounds_checker is not None:
+    if (
+        credit_checker is not None
+        or grouped_credit_checker is not None
+        or bounds_checker is not None
+    ):
         account["coverage_credit_check"] = {
             "status": "checked",
             "scope": "equal credit among source supporters, not event probability or dating precision",
         }
+    if grouped_credit_checker is not None:
+        account["grouped_coverage_credit"] = [
+            {
+                "interval_bp": group.interval,
+                "claim_ids": group.claim_ids,
+                "credit_numerator": group.credit.numerator,
+                "credit_denominator": group.credit.denominator,
+                "scope": "source-support allocation, not probability or dating precision",
+            }
+            for group in source["grouped_credits"][site]
+        ]
     if bounds_checker is not None:
         account["coverage_credit_bounds"] = [
             {
@@ -200,6 +218,11 @@ def main() -> None:
         help="Trusted Lean coverage-credit executable",
     )
     parser.add_argument(
+        "--grouped-credit-checker",
+        type=Path,
+        help="Trusted Lean grouped coverage-credit executable",
+    )
+    parser.add_argument(
         "--coverage-bounds-checker",
         type=Path,
         help="Trusted Lean coverage-bounds executable",
@@ -217,6 +240,7 @@ def main() -> None:
                 split_checker=args.phase_split_checker,
                 single_split_checker=args.single_split_checker,
                 credit_checker=args.coverage_credit_checker,
+                grouped_credit_checker=args.grouped_credit_checker,
                 bounds_checker=args.coverage_bounds_checker,
                 withdrawal_budgets=tuple(args.withdrawal_budget or [1]),
             ),

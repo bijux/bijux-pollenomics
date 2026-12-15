@@ -490,6 +490,7 @@ def retained(
             single_split_checker,
         )
     coverage_bounds = {}
+    grouped_credits = {}
     if (
         credit_checker is not None
         or grouped_credit_checker is not None
@@ -515,7 +516,10 @@ def retained(
         if credit_checker is not None:
             check_coverage_credits(accounts, credit_checker)
         if grouped_credit_checker is not None:
-            check_grouped_coverage_credits(accounts, grouped_credit_checker)
+            checked_groups = check_grouped_coverage_credits(
+                accounts, grouped_credit_checker
+            )
+            grouped_credits = dict(zip(ordered_sites, checked_groups, strict=True))
         if bounds_checker is not None:
             checked_bounds = check_coverage_bounds(accounts, bounds_checker)
             coverage_bounds = dict(zip(ordered_sites, checked_bounds, strict=True))
@@ -551,6 +555,7 @@ def retained(
         "phase_splits": phase_splits,
         "single_split_checked": single_split_checker is not None,
         "grouped_credit_checked": grouped_credit_checker is not None,
+        "grouped_credits": grouped_credits,
         "coverage_credit_checked": credit_checker is not None
         or grouped_credit_checker is not None
         or bounds_checker is not None,

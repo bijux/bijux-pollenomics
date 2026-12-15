@@ -1,6 +1,7 @@
 """Verify exact equal-credit source accounts and conservation."""
 
 from fractions import Fraction
+import json
 import os
 from pathlib import Path
 
@@ -183,6 +184,22 @@ def test_checked_retained_grouped_coverage_credit() -> None:
     assert result["coverage_credit_checked"] is True
     assert result["eligible_claim_count"] == 13170
     assert len(result["sites"]) == 2069
+    account = site_support(root, "3946", grouped_credit_checker=checker)
+    groups = account["grouped_coverage_credit"]
+    assert (
+        sum(
+            (
+                Fraction(group["credit_numerator"], group["credit_denominator"])
+                for group in groups
+            ),
+            Fraction(),
+        )
+        == account["covered_integer_years"]
+    )
+    assert {identity for group in groups for identity in group["claim_ids"]} == {
+        claim["claim_id"] for claim in account["claim_coverage"]
+    }
+    json.dumps(account)
 
     request = {
         "roster": [(0, (1, 2)), (1, (1, 2))],
