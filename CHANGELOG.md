@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1916](https://github.com/bijux/bijux-pollenomics/pull/1916) — checked SEAD window intersections
+
+- Certify the represented intersections of source phases with signed integer BP windows and connect the checker to the retained site reader.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); source custody, host encoding, count arithmetic and occupation remain outside the proof.
+
 ### [#1915](https://github.com/bijux/bijux-pollenomics/pull/1915) — SEAD record-support window queries
 
 - Query retained site phases within an inclusive BP window and optionally check the interval set with the compiled checker.
