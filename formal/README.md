@@ -1294,3 +1294,10 @@ positive; earlier unresolved cells can remain attainable. Making it zero
 preserves the previously reported positive and reduces the unresolved prefix by
 one. Resolving an index outside that prefix leaves the count unchanged. These
 proofs concern represented cells, not source observation or ecological truth.
+
+The deepest-resolution plan checker accepts a represented set of hypothetical
+zero resolutions and checks the remaining earlier-unknown count. For a series
+with a reported positive, the proved result is unique exactly when every
+earlier unknown is selected. Unknowns outside that prefix do not establish
+uniqueness. The source adapter validates its retained inventory separately;
+JSON decoding and executable identity are outside the theorem.

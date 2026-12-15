@@ -1,0 +1,121 @@
+"""Check conditional source-owned zero-resolution plans and refusal paths."""
+
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from bijux_pollenomics_dev.lra_validation.deepest_pollen import deepest_possibilities
+from bijux_pollenomics_dev.lra_validation.deepest_resolution_plan import (
+    checked_zero_resolution_plan,
+    source_zero_resolution_plan,
+)
+
+ROOT = next(
+    p
+    for p in Path(__file__).resolve().parents
+    if (p / "packages/bijux-pollenomics/pyproject.toml").is_file()
+)
+REPORT = ROOT / "docs/report/propagation/source-first-observed/report.json"
+DIGEST = "9d399326f4c9a476df31a062a7f97aeb9f97570dbbf0477449e29d840c75cb45"
+
+
+def test_source_plans_with_compiled_checker() -> None:
+    binary = os.environ.get("BIJUX_LRA_DEEPEST_PLAN_CHECKER")
+    if binary is None:
+        pytest.skip("Compiled deepest plan checker was not selected")
+    checker = Path(binary)
+    raw = REPORT.read_bytes()
+    assert sha256(raw).hexdigest() == DIGEST
+    source = json.loads(raw)
+    counts = {}
+    first = None
+    for site in source["sites"]:
+        count = 0
+        for inventory in site["feature_sample_inventories"]:
+            rows = inventory["rows"]
+            states = tuple(
+                None
+                if row["observation"] is None
+                else row["observation"]["source_value"] > 0
+                for row in rows
+            )
+            ids = tuple(row["sample_id"] for row in rows)
+            outcome = deepest_possibilities(states)
+            selected = tuple(ids[i] for i in outcome.earlier_unknowns)
+            full = checked_zero_resolution_plan(states, ids, selected, checker)
+            assert full.remaining_predecessors == ()
+            assert full.reported_positive_unique is True
+            if selected:
+                partial = checked_zero_resolution_plan(
+                    states, ids, selected[1:], checker
+                )
+                assert partial.remaining_predecessors == (selected[0],)
+                assert partial.reported_positive_unique is False
+                if first is None:
+                    first = (site["site_id"], inventory["variable_id"], selected)
+            count += 1
+        counts[site["site_id"]] = count
+    assert counts == {"neotoma:site:12": 58, "neotoma:site:3009": 70}
+    assert first is not None
+    site_id, variable_id, selected = first
+    source_partial = source_zero_resolution_plan(
+        ROOT, site_id, variable_id, selected[1:], checker
+    )
+    assert source_partial["remaining_predecessor_sample_ids"] == [selected[0]]
+    assert source_partial["reported_positive_unique"] is False
+    source_full = source_zero_resolution_plan(
+        ROOT, site_id, variable_id, selected, checker
+    )
+    assert source_full["remaining_predecessor_sample_ids"] == []
+    assert source_full["reported_positive_unique"] is True
+
+
+def test_plan_checker_refuses_invalid_requests() -> None:
+    binary = os.environ.get("BIJUX_LRA_DEEPEST_PLAN_CHECKER")
+    if binary is None:
+        pytest.skip("Compiled deepest plan checker was not selected")
+    checker = Path(binary)
+    states = (None, True, None)
+    ids = ("deep", "known", "later")
+    plan = checked_zero_resolution_plan(states, ids, ("deep", "later"), checker)
+    assert plan.remaining_predecessors == ()
+    assert plan.selected_outside_predecessors == ("later",)
+    assert plan.reported_positive_unique is True
+    no_positive = checked_zero_resolution_plan((None,), ("only",), ("only",), checker)
+    assert no_positive.reported_positive_unique is None
+    for selected in (("missing",), ("known",), ("deep", "deep")):
+        with pytest.raises(ValueError):
+            checked_zero_resolution_plan(states, ids, selected, checker)
+    request = {
+        "values": [0, 2, 0],
+        "mask": [True, False, False],
+        "remaining": 0,
+        "reported": 1,
+    }
+
+    def run(payload: object) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        return result.returncode, result.stdout
+
+    assert run(request) == (0, b"accepted\n")
+    mutations: tuple[dict[str, object], ...] = (
+        {"remaining": 1},
+        {"reported": 0},
+        {"mask": []},
+        {"values": [3, 2, 0]},
+    )
+    for changes in mutations:
+        assert run(request | changes) == (1, b"rejected\n")
+    missing = dict(request)
+    del missing["reported"]
+    assert run(missing) == (1, b"rejected\n")

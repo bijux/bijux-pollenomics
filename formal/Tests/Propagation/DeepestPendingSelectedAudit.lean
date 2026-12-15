@@ -1,0 +1,3 @@
+import Pollenomics.Propagation.DeepestResolutionPlan
+
+#print axioms Pollenomics.Deepest.pending_zero_iff_selected
