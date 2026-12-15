@@ -1361,8 +1361,8 @@ JSON decoding and executable identity are outside the theorem.
 ## SEAD source-key ranges
 
 The SEAD range checker compares each represented payload roster with its
-canonical inclusive ranges. Its membership and expanded-length theorem applies
-to the supplied integers; Python binds table and payload identities, checks
+canonical inclusive ranges. Its membership, expanded-length, positivity and
+uniqueness theorems apply to the supplied integers; Python binds table and payload identities, checks
 hashes, decodes JSON and encodes the ranges. Digest authority and checker
 identity remain caller assumptions. The checker does not prove the general
 Python codec round trip or the external accuracy of the captured source.

@@ -40,6 +40,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Source/Sead/SourceKeyRangesOrderAudit.lean",
+        "Pollenomics.SeadRanges.checked_roster_nodup",
+        "sead-source-key-ranges-order-axioms.txt",
+    ),
+    Audit(
+        "Tests/Source/Sead/SourceKeyRangesPositiveAudit.lean",
+        "Pollenomics.SeadRanges.checked_roster_positive",
+        "sead-source-key-ranges-positive-axioms.txt",
+    ),
+    Audit(
         "Tests/Source/Sead/SourceKeyRangesAudit.lean",
         "Pollenomics.SeadRanges.checked_membership_and_length",
         "sead-source-key-ranges-axioms.txt",
