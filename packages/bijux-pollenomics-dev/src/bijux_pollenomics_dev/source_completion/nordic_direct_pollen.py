@@ -251,6 +251,30 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
     return SiteCoordinate(latitude=float(latitude), longitude=float(longitude))
 
 
+def _swedish_sample_age_bin(
+    sample: dict[str, Any], dataset_id: str
+) -> tuple[float, str]:
+    """Apply the admitted calibrated point-age and half-open bin policy."""
+    ages = sample.get("ages", [])
+    if (
+        len(ages) != 1
+        or ages[0].get("agetype") != "Calibrated radiocarbon years BP"
+        or ages[0].get("age") is None
+    ):
+        raise ValueError(
+            f"Swedish sample lacks its admitted calibrated BP age: {dataset_id}"
+        )
+    age = float(
+        require_neotoma_point_age(
+            ages[0]["age"],
+            younger_bp=ages[0].get("ageyounger"),
+            older_bp=ages[0].get("ageolder"),
+            allow_negative_bp=True,
+        )
+    )
+    return age, str(math.floor(age / AGE_WIDTH))
+
+
 def _swedish_training(
     raw_root: Path,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
@@ -299,25 +323,8 @@ def _swedish_training(
         bins: dict[str, dict[str, Any]] = defaultdict(_empty_bin)
         all_ages: list[float] = []
         for sample in nested["samples"]:
-            ages = sample.get("ages", [])
-            if (
-                len(ages) != 1
-                or ages[0].get("agetype") != "Calibrated radiocarbon years BP"
-                or ages[0].get("age") is None
-            ):
-                raise ValueError(
-                    f"Swedish sample lacks its admitted calibrated BP age: {dataset_id}"
-                )
-            age = float(
-                require_neotoma_point_age(
-                    ages[0]["age"],
-                    younger_bp=ages[0].get("ageyounger"),
-                    older_bp=ages[0].get("ageolder"),
-                    allow_negative_bp=True,
-                )
-            )
+            age, bin_id = _swedish_sample_age_bin(sample, dataset_id)
             all_ages.append(age)
-            bin_id = str(math.floor(age / AGE_WIDTH))
             seen: set[str] = set()
             all_count = 0
             taxon_counts: dict[str, int] = defaultdict(int)
