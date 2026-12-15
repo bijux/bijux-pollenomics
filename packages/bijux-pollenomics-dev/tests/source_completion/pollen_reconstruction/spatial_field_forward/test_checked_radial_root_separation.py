@@ -73,3 +73,17 @@ def test_checked_separated_radial_bounds() -> None:
             check=False,
         )
         assert result.returncode != 0 and result.stdout == b"rejected\n"
+
+
+def test_ratio_candidates_refuse_mixed_scales() -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.radial_root_enclosure import (
+        RadialRootEnclosure,
+    )
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.radial_root_separation import (
+        ratio_bound_candidates,
+    )
+
+    first = RadialRootEnclosure(141, 142, 100)
+    second = RadialRootEnclosure(22, 23, 10)
+    with pytest.raises(ValueError, match="common scale"):
+        ratio_bound_candidates(1, 2, 100, first, second)

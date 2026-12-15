@@ -40,6 +40,26 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialAnchorGeometryBoundsAudit.lean",
+        "Pollenomics.RadialRootEnclosure.checkPlanarBounds_sound",
+        "radial-anchor-geometry-bounds-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialAnchorGeometryDirectionAudit.lean",
+        "Pollenomics.RadialRootEnclosure.checkPlanarDirection",
+        "radial-anchor-geometry-direction-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialAnchorGeometryOffsetAudit.lean",
+        "Pollenomics.RadialRootEnclosure.anchor_offset_positive",
+        "radial-anchor-geometry-offset-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialAnchorGeometryOppositeAudit.lean",
+        "Pollenomics.RadialRootEnclosure.opposite_delta_zero",
+        "radial-anchor-geometry-opposite-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialRootSeparationBracketOrderAudit.lean",
         "Pollenomics.RadialRootEnclosure.checkComparisonCandidate_bracket_order",
         "radial-root-separation-bracket-order-axioms.txt",
@@ -1295,6 +1315,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_anchor_geometry.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_separation.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_enclosure.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_order.py",
@@ -1507,6 +1528,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "radial-geometry-checker",
+        "Pollenomics.Commands.Statistics.RadialAnchorGeometry",
+        "BIJUX_LRA_RADIAL_GEOMETRY_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_radial_anchor_geometry",
+                "test_checked_planar_radial_bounds",
+            ),
+        ),
+    ),
     Checker(
         "radial-separation-checker",
         "Pollenomics.Commands.Statistics.RadialRootSeparation",

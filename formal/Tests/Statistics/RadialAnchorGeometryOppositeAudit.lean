@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.RadialAnchorGeometry
+#print axioms Pollenomics.RadialRootEnclosure.opposite_delta_zero

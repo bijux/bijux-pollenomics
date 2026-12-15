@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1755](https://github.com/bijux/bijux-pollenomics/pull/1755) — checked planar anchor bounds
+
+- Derive radial parameters from planar anchors and verify separated rational bounds and the coordinate contrast direction.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); real-root interpretation, projection and the physical field formula remain open.
+
 ### [#1753](https://github.com/bijux/bijux-pollenomics/pull/1753) — rational order within radial brackets
 
 - Prove ordering for all positive represented rational values inside separated checked root brackets, reusing the existing signed-bound proof.
