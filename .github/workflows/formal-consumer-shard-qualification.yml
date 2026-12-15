@@ -6,6 +6,7 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_*.py'
       - 'packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_bundle.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/formal/test_checkout_pack.py'
       - 'packages/bijux-pollenomics-dev/pyproject.toml'
       - 'packages/bijux-pollenomics-lra/pyproject.toml'
       - 'packages/bijux-pollenomics/pyproject.toml'
@@ -71,6 +72,7 @@ jobs:
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_aggregation.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_costs.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_cost_profile.py \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_checkout_pack.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_shards.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_observation.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_execution.py

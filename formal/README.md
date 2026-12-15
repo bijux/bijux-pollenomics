@@ -1411,3 +1411,15 @@ direction checker. The executable controls also exercise unsupported mixed
 signs and refuse zero weights. This is an integer rescaling result; it does not
 prove Python `Fraction` construction, binary64 decoding, source semantics, or
 an empirical productivity model.
+
+## Checkout transport comparison
+
+The manual `Formal checkout transport comparison` workflow measures a full
+checkout against a sparse checkout restored from a same-run Git object pack.
+The pack receipt binds the expected commit, run, attempt and pack digest; restoration
+checks object completeness, Git integrity and the tracked checkout before
+comparing its tree and index with an independent full checkout. The receipt is
+not a signature and the experiment trusts GitHub's checkout and artifact service.
+It does not replace the production exact-input workflow or establish consumer
+parity or a hosted speedup. Compare checkout, transfer, verification, queueing
+and the producer-to-consumer critical path before considering a production change.
