@@ -109,3 +109,24 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
+
+### Joint prediction score certificates
+
+The source-bound `joint_score_certification` command reconstructs the four-bin
+Abborrtjärnen membership graph and checks the six exact paired equal-bin MAE
+ranges against a governed Lean certificate. For each range it returns sample
+identities for two attainable shared chronologies. The retained graph has
+35, 49, 49 and 72 blocks; its 123,480 scored paths and all six ranges agree
+with the [enumerated account](../../../../../reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json).
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.joint_score_certification \
+  . --checker /path/to/chronology-score-certificate-checker
+```
+
+The checker proves the displayed bounds and endpoint paths for the graph and
+integer weights presented to it. Source decoding, graph completeness, the
+exact rational-to-integer conversion, path counting and executable identity
+are separate obligations. The calculation is conditional on represented age
+intervals and frozen predictions; it is not a chronology posterior or a
+probability that a method is best.

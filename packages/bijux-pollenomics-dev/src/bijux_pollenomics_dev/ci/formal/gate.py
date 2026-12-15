@@ -360,6 +360,16 @@ AUDITS = (
         "deepest-cardinality-index-axioms.txt",
     ),
     Audit(
+        "Tests/Time/ChronologyScoreCertificateAudit.lean",
+        "Pollenomics.ChronologyScore.certificateCheck_sound",
+        "chronology-score-certificate-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyScoreCommandAudit.lean",
+        "Pollenomics.ChronologyScore.Command.evaluate_sound",
+        "chronology-score-command-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestPlanSoundAudit.lean",
         "Pollenomics.Deepest.planCheck_sound",
         "deepest-plan-sound-axioms.txt",
@@ -1505,6 +1515,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_score.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_resolution_plan.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_checker_branch_decisions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_residual.py",
@@ -1924,6 +1935,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_slope_interval",
                 "test_negative_slope_only_ties_and_wrong_certificate",
+            ),
+        ),
+    ),
+    Checker(
+        "chronology-score-certificate-checker",
+        "Pollenomics.Commands.Time.ChronologyScoreCertificate",
+        "BIJUX_LRA_CHRONOLOGY_SCORE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_score",
+                "test_retained_six_score_ranges_and_source_identity",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_score",
+                "test_certificate_rejects_changed_bounds_edges_and_witness",
             ),
         ),
     ),

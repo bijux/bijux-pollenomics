@@ -119,3 +119,5 @@ import Pollenomics.Statistics.CompositionMoments
 import Pollenomics.Statistics.CompositionMomentEnvelopes
 import Pollenomics.Statistics.FiniteDrawVariance
 import Pollenomics.Statistics.PairwiseCovariance
+
+import Pollenomics.Time.ChronologyScoreCertificate

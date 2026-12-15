@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1789](https://github.com/bijux/bijux-pollenomics/pull/1789) — joint chronology score certificates
+
+- Certify six exact paired prediction score ranges and attaining source chronologies on the retained joint membership graph.
+- Advance [#1483](https://github.com/bijux/bijux-pollenomics/issues/1483); source construction and path counting remain outside the Lean proof.
+
 ### [#1788](https://github.com/bijux/bijux-pollenomics/pull/1788) — source resolution plans
 
 - Check hypothetical zero-resolution plans against retained source identities and prove when all necessary earlier cells have been selected.
