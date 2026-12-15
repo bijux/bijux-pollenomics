@@ -633,6 +633,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           sparse-checkout: ${{ github.event_name == 'workflow_dispatch' && inputs.compare_sparse_checkout && env.SPARSE_CONSUMER_PATHS || '' }}
+          filter: ${{ github.event_name == 'workflow_dispatch' && inputs.compare_sparse_checkout && 'blob:limit=100m' || '' }}
           sparse-checkout-cone-mode: false
         env:
           GIT_HTTP_LOW_SPEED_LIMIT: '1024'
@@ -648,6 +649,20 @@ jobs:
             git sparse-checkout list
           else
             printf 'Full checkout\n'
+          fi
+      - name: Verify sparse checkout object completeness
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.compare_sparse_checkout }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f .bijux/checks.consumer.json
+          test ! -e data/neotoma/ancillary-resources
+          test ! -e data/neotoma/source-resources
+          mkdir -p artifacts/formal-checkout
+          git rev-list --objects --missing=print HEAD > artifacts/formal-checkout/objects.txt
+          if grep '^?' artifacts/formal-checkout/objects.txt; then
+            printf 'Sparse checkout has missing Git objects.\n' >&2
+            exit 1
           fi
       - uses: ./.github/actions/formal-consumer-environment
       - name: Exercise aggregate failure handling

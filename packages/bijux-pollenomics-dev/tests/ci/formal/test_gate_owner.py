@@ -560,6 +560,21 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "inputs.compare_sparse_checkout" in sparse
     assert "env.SPARSE_CONSUMER_PATHS || ''" in sparse
     assert worker_checkout["with"]["sparse-checkout-cone-mode"] == "false"
+    assert worker_checkout["with"]["filter"] == (
+        "${{ github.event_name == 'workflow_dispatch' && "
+        "inputs.compare_sparse_checkout && 'blob:limit=100m' || '' }}"
+    )
+    object_guard = next(
+        step
+        for step in jobs["consumer-shards"]["steps"]
+        if step.get("name") == "Verify sparse checkout object completeness"
+    )
+    assert "github.event_name == 'workflow_dispatch'" in object_guard["if"]
+    assert "inputs.compare_sparse_checkout" in object_guard["if"]
+    assert "git rev-list --objects --missing=print HEAD" in object_guard["run"]
+    assert "grep '^?'" in object_guard["run"]
+    assert "test ! -e data/neotoma/ancillary-resources" in object_guard["run"]
+    assert "test ! -e data/neotoma/source-resources" in object_guard["run"]
     assert jobs["consumer-shards"]["env"]["SPARSE_CONSUMER_PATHS"].splitlines() == [
         "/*",
         "!/data/neotoma/ancillary-resources/",

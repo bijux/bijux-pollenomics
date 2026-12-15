@@ -1,6 +1,7 @@
 """Exercise the Git HTTP transport used by formal checkouts."""
 
 import os
+from pathlib import Path
 import subprocess
 
 
@@ -52,3 +53,53 @@ def test_git_http_stall_is_refused() -> None:
     finally:
         server.shutdown()
         server.server_close()
+
+
+def _fixture_git(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(root), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    ).stdout
+
+
+def test_sparse_filter_missing_object_detection(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    _fixture_git(source, "init", "-q")
+    _fixture_git(source, "config", "user.name", "Bijux test")
+    _fixture_git(source, "config", "user.email", "test@bijux.invalid")
+    (source / "included").mkdir()
+    (source / "excluded").mkdir()
+    (source / "included" / "small.txt").write_text("small\n")
+    (source / "excluded" / "large.bin").write_bytes(b"x" * 8192)
+    _fixture_git(source, "add", "included/small.txt", "excluded/large.bin")
+    _fixture_git(source, "commit", "-q", "-m", "test: create checkout fixture")
+    origin = tmp_path / "origin.git"
+    _fixture_git(tmp_path, "clone", "--bare", "-q", str(source), str(origin))
+    _fixture_git(origin, "config", "uploadpack.allowFilter", "true")
+    for limit, expect_missing in (("2k", True), ("100m", False)):
+        checkout = tmp_path / f"checkout-{limit}"
+        _fixture_git(
+            tmp_path,
+            "clone",
+            "-q",
+            "--no-checkout",
+            f"--filter=blob:limit={limit}",
+            origin.as_uri(),
+            str(checkout),
+        )
+        _fixture_git(checkout, "sparse-checkout", "init", "--no-cone")
+        (checkout / ".git/info/sparse-checkout").write_text("/*\n!/excluded/\n")
+        _fixture_git(checkout, "checkout", "-q")
+        inventory = _fixture_git(
+            checkout, "rev-list", "--objects", "--missing=print", "HEAD"
+        )
+        assert (
+            any(line.startswith("?") for line in inventory.splitlines())
+            is expect_missing
+        )
+        assert (checkout / "included/small.txt").is_file()
+        assert not (checkout / "excluded/large.bin").exists()

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1796](https://github.com/bijux/bijux-pollenomics/pull/1796) — sparse checkout object completeness
+
+- Add a dispatch-only complete-blob sparse checkout experiment and reject missing Git objects or unexpectedly materialized excluded paths.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); one paired hosted run matched 1,361 cases but did not demonstrate an end-to-end speedup.
+
 ### [#1795](https://github.com/bijux/bijux-pollenomics/pull/1795) — Swedish older-pollen persistence comparison
 
 - Compare adjacent older observed pollen with retained spatial predictions on 48 matched site bins, retaining all 54 candidate-bin dispositions and equal-site summaries.
