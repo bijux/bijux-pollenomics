@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1817](https://github.com/bijux/bijux-pollenomics/pull/1817) — captured Nordic contributor trace
+
+- Trace a declared captured target to its three baseline predictions, contributor records and optional donor-removal scenarios, preserving explicit refusals.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); source authentication, rights and scientific interpretation remain separate obligations.
+
 ### [#1816](https://github.com/bijux/bijux-pollenomics/pull/1816) — superseded exact-input runs
 
 - Cancel the in-progress exact-input run when another run for the same pull request is scheduled, while keeping manual dispatches independent.
