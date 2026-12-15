@@ -77,6 +77,7 @@ def check_captured_mixtures(
     tolerance: Fraction,
     include_removal: bool = False,
     include_roundoff: bool = False,
+    roundoff_checker: Path | None = None,
     target: tuple[str, str, int] | None = None,
 ) -> dict[str, object]:
     """Check captured baseline rows against manifest-bound roster and values.
@@ -85,6 +86,8 @@ def check_captured_mixtures(
     authenticity. The caller supplies the country scope and checker identity.
     """
     validate_tolerance(tolerance)
+    if roundoff_checker is not None and not include_roundoff:
+        raise ValueError("Roundoff checker requires the roundoff account")
     if (
         not expected_countries
         or len(set(expected_countries)) != len(expected_countries)
@@ -317,7 +320,7 @@ def check_captured_mixtures(
             country_result["donor_removal"] = summaries
         if include_roundoff:
             country_result["observed_roundoff"] = summarize_observed_roundoff(
-                selected, tolerance
+                selected, tolerance, checker=roundoff_checker
             )
         result[country] = country_result
     account: dict[str, object] = {
@@ -328,7 +331,7 @@ def check_captured_mixtures(
     }
     if include_roundoff:
         account["roundoff_scope"] = (
-            "exact host-observed operation errors on supplied binary64 values; not an a priori or Lean-certified bound"
+            "host-observed error terms on supplied binary64 values; source identity, host encoding and a priori bounds remain separate"
         )
     if target is not None:
         if target_trace is None:
@@ -351,6 +354,7 @@ def main() -> None:
     parser.add_argument("--tolerance", required=True, type=Fraction)
     parser.add_argument("--include-removal", action="store_true")
     parser.add_argument("--include-roundoff", action="store_true")
+    parser.add_argument("--roundoff-checker", type=Path)
     parser.add_argument("--target-country")
     parser.add_argument("--target-site")
     parser.add_argument("--target-bin", type=int)
@@ -369,6 +373,7 @@ def main() -> None:
         tolerance=args.tolerance,
         include_removal=args.include_removal,
         include_roundoff=args.include_roundoff,
+        roundoff_checker=args.roundoff_checker,
         target=target,
     )
     print(json.dumps(result, sort_keys=True))

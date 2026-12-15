@@ -200,6 +200,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_donor_removal.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/baseline_method_consistency.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_method_consistency.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_observed_roundoff_checker.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_roundoff.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_roundoff.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture.py'

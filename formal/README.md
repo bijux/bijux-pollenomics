@@ -36,7 +36,9 @@ The optional `--include-roundoff` account replays the represented arithmetic
 and sums exact rational errors measured at each product, addition and division.
 It reports a data-specific absolute bound and whether that bound fits the
 declared tolerance. The bound is host-computed for a replay matching the saved
-output; it is not a Lean proof or a general a priori floating-point bound.
+output. With `--roundoff-checker`, Lean also checks the submitted common-scale
+signed error decomposition and tolerance inequality. The host still supplies
+and encodes the terms; this is not an a priori floating-point or source proof.
 
 To trace a declared target, pass `--target-country`, `--target-site` and
 `--target-bin` together. The output retains the three baseline predictions,
