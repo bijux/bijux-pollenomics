@@ -510,6 +510,11 @@ AUDITS = (
         "persistence-separation-command-axioms.txt",
     ),
     Audit(
+        "Tests/Data/PollenMissingCompletionAudit.lean",
+        "Pollenomics.PollenMissingCompletion.Command.evaluate_row",
+        "pollen-missing-completion-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenCodetectionPartitionAudit.lean",
         "Pollenomics.PollenCodetection.pooled_partition",
         "pollen-codetection-partition-axioms.txt",
@@ -2457,6 +2462,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_persistence_formal",
                 "test_separation_refuses_wrong_site_equal_age_and_target_training",
+            ),
+        ),
+    ),
+    Checker(
+        "pollen-missing-completion-checker",
+        "Pollenomics.Commands.Data.PollenMissingCompletion",
+        "BIJUX_LRA_POLLEN_MISSING_COMPLETION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_missing_completion_checker_controls",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_retained_missing_completion_support",
             ),
         ),
     ),

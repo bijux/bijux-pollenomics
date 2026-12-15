@@ -85,7 +85,9 @@ def _register_taxon(
     aliases[name] = taxon
 
 
-def source_report(repository: Path, checker: Path) -> dict[str, Any]:
+def source_report(
+    repository: Path, checker: Path, *, completion_checker: Path | None = None
+) -> dict[str, Any]:
     """Check native sample witnesses against the retained Swedish source cohort."""
     profiles, source_hashes = _swedish_training(repository / RAW)
     manifest_raw = (repository / NORDIC / "input-manifest.json").read_bytes()
@@ -179,6 +181,8 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
                 if row["witnesses"]
                 else "pooled-without-reported-witness"
             )
+    if completion_checker is not None:
+        _check_missing_completions(bins, completion_checker)
     same = sum(bool(row["witnesses"]) for b in bins for row in b["rows"])
     pooled_only = sum(not row["witnesses"] for b in bins for row in b["rows"])
     return {
@@ -190,8 +194,71 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
         "same_sample_pairs": same,
         "pooled_without_reported_witness": pooled_only,
         "bins": bins,
+        "completion_check": (
+            "checked-represented-samples"
+            if completion_checker is not None
+            else "not-requested"
+        ),
         "limitations": "Native IDs and names are source concepts, not species validation. Missing cells are not zeros; no reported joint witness is not ecological absence. Point ages and binning are source context, not a chronology posterior.",
     }
+
+
+def _check_missing_completions(bins: list[dict[str, Any]], checker: Path) -> None:
+    """Certify possible positive completions of the literal represented cells."""
+    request_bins = []
+    for bin_record in bins:
+        samples = [
+            {
+                "id": sample["sample_id"],
+                "cells": [
+                    {"taxon": cell["taxon_id"], "positive": cell["count"] > 0}
+                    for cell in sample["reported_cells"]
+                ],
+            }
+            for sample in bin_record["observations"]
+        ]
+        lookup = [
+            (
+                sample["id"],
+                {cell["taxon"]: cell["positive"] for cell in sample["cells"]},
+            )
+            for sample in samples
+        ]
+        rows = []
+        for row in bin_record["rows"]:
+            possible = [
+                sample_id
+                for sample_id, cells in lookup
+                if cells.get(row["left"]) is not False
+                and cells.get(row["right"]) is not False
+            ]
+            if not set(row["witnesses"]).issubset(possible):
+                raise ValueError("Reported witness cannot be completed as positive")
+            row["possible_witnesses"] = possible
+            row["completion_status"] = (
+                "reported"
+                if row["witnesses"]
+                else "possible"
+                if possible
+                else "ruled-out"
+            )
+            rows.append(
+                {
+                    "left": row["left"],
+                    "right": row["right"],
+                    "possibleWitnesses": possible,
+                }
+            )
+        request_bins.append({"samples": samples, "rows": rows})
+    response = subprocess.run(
+        [str(checker)],
+        input=json.dumps({"bins": request_bins}).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (response.returncode, response.stdout) != (0, b"completion-accepted\n"):
+        raise ValueError("Formal missing-completion checker refused")
 
 
 def _population_totals(bins: list[dict[str, Any]]) -> dict[str, int]:
@@ -250,11 +317,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path)
     parser.add_argument("--checker", type=Path, required=True)
+    parser.add_argument("--completion-checker", type=Path)
     parser.add_argument("--dataset")
     parser.add_argument("--bin", type=int)
     args = parser.parse_args()
     report = select_report(
-        source_report(args.repository.resolve(), args.checker.resolve()),
+        source_report(
+            args.repository.resolve(),
+            args.checker.resolve(),
+            completion_checker=args.completion_checker.resolve()
+            if args.completion_checker
+            else None,
+        ),
         dataset=args.dataset,
         bin_id=args.bin,
     )
