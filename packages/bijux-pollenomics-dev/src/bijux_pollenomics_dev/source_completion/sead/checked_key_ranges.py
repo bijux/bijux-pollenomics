@@ -46,6 +46,8 @@ def check_ledger(
 
     The caller owns the expected digest and checker identity. Hash comparisons,
     JSON decoding and the Python encoder are host-side, not part of the proof.
+    The checker compares the Python ranges with a separate right-fold Lean
+    encoder for these supplied rosters; it does not prove Python refinement.
     """
     raw = ledger.read_bytes()
     if sha256(raw).hexdigest() != expected_sha256:
