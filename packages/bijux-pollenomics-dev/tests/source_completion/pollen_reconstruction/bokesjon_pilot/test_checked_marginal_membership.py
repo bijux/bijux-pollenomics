@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from fractions import Fraction
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import subprocess
-from typing import Any
+from fractions import Fraction
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions import (
     summarize_age_membership,
 )
