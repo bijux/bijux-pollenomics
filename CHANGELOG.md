@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1886](https://github.com/bijux/bijux-pollenomics/pull/1886) — batched PPE box verdicts
+
+- Classify represented PPE boxes in bounded batches with an exact, ordered verdict for each individual relation.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); per-axis product checks, source custody and hosted timing remain separate.
+
 ### [#1885](https://github.com/bijux/bijux-pollenomics/pull/1885) — batched deepest-detection certificates
 
 - Check complete source-series certificates in batches, preserving witness, resolution and predecessor-index guarantees.
