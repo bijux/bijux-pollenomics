@@ -37,19 +37,21 @@ def _prepare(
         )
     phases = minimum_cover(claims).phases
     identities = tuple(sorted(claim.identity for claim in claims))
-    limit = min(budget, len(identities))
-    candidate_count = sum(comb(len(identities), size) for size in range(limit + 1))
+    max_selected = min(budget, len(identities))
+    candidate_count = sum(
+        comb(len(identities), size) for size in range(max_selected + 1)
+    )
     covered = sum(hi - lo + 1 for lo, hi in phases)
     capture = sum(claim.end - claim.start + 1 for claim in claims)
-    limit = min(max_operations, 5_000_000)
+    work_limit = min(max_operations, 5_000_000)
     initial_work = capture + len(identities) * covered
-    if covered > 10000 or initial_work > limit:
+    if covered > 10000 or initial_work > work_limit:
         raise JointWithdrawalLimit(
             "Exact joint withdrawal exceeds the declared work limit"
         )
     support = _ticks(claims)
     vulnerable = sum(len(supporters) <= budget for supporters in support.values())
-    if initial_work + candidate_count * vulnerable * 4 > limit:
+    if initial_work + candidate_count * vulnerable * 4 > work_limit:
         raise JointWithdrawalLimit(
             "Exact joint withdrawal exceeds the declared work limit"
         )
