@@ -1,0 +1,3 @@
+import Pollenomics.Propagation.DeepestResolutionAction
+
+#print axioms Pollenomics.Deepest.resolve_relevant_decreases

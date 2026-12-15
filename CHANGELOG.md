@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1784](https://github.com/bijux/bijux-pollenomics/pull/1784) — predecessor resolution effects
+
+- Check the earlier-unknown source indices and prove the conditional effects of resolving relevant or unrelated cells.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); hypothetical completions do not become source observations or ecological events.
+
 ### [#1781](https://github.com/bijux/bijux-pollenomics/pull/1781) — deepest detection resolution uniqueness
 
 - Prove and check when a reported positive is the unique attainable deepest result, and expose the unresolved earlier-cell count.

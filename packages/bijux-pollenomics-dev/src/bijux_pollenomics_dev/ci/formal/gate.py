@@ -360,6 +360,46 @@ AUDITS = (
         "deepest-cardinality-index-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestIndicesAudit.lean",
+        "Pollenomics.Deepest.indicesCheck_sound",
+        "deepest-indices-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestIndicesResolutionAudit.lean",
+        "Pollenomics.Deepest.indicesCheck_resolution",
+        "deepest-indices-resolution-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPositiveResolutionAudit.lean",
+        "Pollenomics.Deepest.resolve_positive_leads",
+        "deepest-positive-resolution-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestIrrelevantResolutionAudit.lean",
+        "Pollenomics.Deepest.resolve_irrelevant_preserves",
+        "deepest-irrelevant-resolution-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestRelevantUniqueAudit.lean",
+        "Pollenomics.Deepest.resolve_relevant_unique",
+        "deepest-relevant-unique-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestUnknownCountAudit.lean",
+        "Pollenomics.Deepest.count_earlier_unknowns",
+        "deepest-unknown-count-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestReportedPreservedAudit.lean",
+        "Pollenomics.Deepest.resolve_preserves_reported",
+        "deepest-reported-preserved-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestRelevantDecreasesAudit.lean",
+        "Pollenomics.Deepest.resolve_relevant_decreases",
+        "deepest-relevant-decreases-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestResolutionUniqueAudit.lean",
         "Pollenomics.Deepest.unique_reported_iff",
         "deepest-resolution-unique-axioms.txt",
