@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import Any
 from xml.etree import ElementTree
 
 import pytest
@@ -177,3 +178,47 @@ def test_reference_rejects_changed_checker_ownership() -> None:
             reference_plan=encode_plan(reference),
             shards=shards,
         )
+
+
+def test_packed_and_full_results_require_the_same_audited_population() -> None:
+    from bijux_pollenomics_dev.ci.formal.consumer_pack_comparison import compare
+
+    audit, shards = evidence()
+    args: dict[str, Any] = {
+        "head": HEAD,
+        "build_receipt": BUILD,
+        "audit_receipt": audit,
+        "reference_plan": shards[0][0],
+    }
+    assert compare(**args, full=shards, packed=shards) == {"tests": 2, "skipped": 0}
+    with pytest.raises(ValueError):
+        compare(**args, full=shards, packed=shards[:-1])
+    bad = json.loads(shards[0][2])
+    bad["observed"] = []
+    modified = ((shards[0][0], shards[0][1], json.dumps(bad).encode()), shards[1])
+    with pytest.raises(ValueError):
+        compare(**args, full=shards, packed=modified)
+
+
+def test_packed_and_full_results_refuse_different_allowed_skips(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.ci.formal.consumer_pack_comparison import compare
+    from bijux_pollenomics_dev.ci.formal.consumer_skips import ALLOWED_SKIP_REASONS
+
+    audit, shards = evidence(required=(NODES[0],))
+    monkeypatch.setitem(ALLOWED_SKIP_REASONS, NODES[1], "source unavailable")
+    suite = ElementTree.fromstring(shards[1][1])
+    ElementTree.SubElement(
+        suite[0], "skipped", {"type": "pytest.skip", "message": "source unavailable"}
+    )
+    skipped = (shards[0], (shards[1][0], ElementTree.tostring(suite), shards[1][2]))
+    args: dict[str, Any] = {
+        "head": HEAD,
+        "build_receipt": BUILD,
+        "audit_receipt": audit,
+        "reference_plan": shards[0][0],
+    }
+    assert compare(**args, full=skipped, packed=skipped) == {"tests": 2, "skipped": 1}
+    with pytest.raises(ValueError, match="skip dispositions differ"):
+        compare(**args, full=shards, packed=skipped)

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1859](https://github.com/bijux/bijux-pollenomics/pull/1859) — packed formal consumer comparison
+
+- Compare full-checkout and verified-pack consumer results against the same audited proof and reference plan.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted consumer parity and speed remain unverified.
+
 ### [#1846](https://github.com/bijux/bijux-pollenomics/pull/1846) — adjacent calibration knots
 
 - Check neighboring calibration knots and prove the selected pair is unique under the endpoint convention.

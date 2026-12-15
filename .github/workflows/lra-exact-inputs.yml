@@ -431,6 +431,10 @@ on:
         description: Compare sparse consumer checkout against the full-checkout baseline
         type: boolean
         default: false
+      compare_pack_consumers:
+        description: Compare verified pack-restored consumers with full checkout
+        type: boolean
+        default: false
       failure_control:
         description: Deliberately fail one consumer to check the aggregate
         type: boolean
@@ -719,6 +723,112 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 7
+  checkout-pack-source:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Prepare verified consumer source pack"
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.compare_pack_consumers) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require the full-checkout baseline
+        env:
+          SPARSE: ${{ inputs.compare_sparse_checkout }}
+        run: test "$SPARSE" = false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Package the complete shallow object graph
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v python3 packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/checkout_pack.py create \
+            --repository "$GITHUB_WORKSPACE" --bundle "$GITHUB_WORKSPACE/artifacts/formal-checkout-pack" \
+            --head "$GITHUB_SHA" --run "${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-checkout-pack
+          path: artifacts/formal-checkout-pack/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+  packed-consumer-shards:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal packed consumer shard ${{ matrix.shard }}"
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.compare_pack_consumers) }}
+    needs: [proof-build, checkout-pack-source]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.compare_twelve_shards) && '[0,1,2,3,4,5,6,7,8,9,10,11]' || '[0,1,2,3,4,5,6,7]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitignore
+            /packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/checkout_pack.py
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-checkout-pack
+          path: artifacts/formal-checkout-pack
+      - name: Restore and verify the complete tracked tree
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v python3 packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/checkout_pack.py restore \
+            --repository "$GITHUB_WORKSPACE" --bundle "$GITHUB_WORKSPACE/artifacts/formal-checkout-pack" \
+            --head "$GITHUB_SHA" --run "${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}"
+      - uses: ./.github/actions/formal-consumer-environment
+      - name: Exercise assigned real inputs against the rechecked build
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-distributed --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard "$SHARD" --shard-count "$CONSUMER_SHARD_COUNT"
+          source=artifacts/lra-input-proof/distributed-consumer
+          mkdir -p artifacts/formal-packed-consumer-export
+          cp "$source/plan.json" artifacts/formal-packed-consumer-export/plan.json
+          cp "$source/worker-$SHARD/junit.xml" artifacts/formal-packed-consumer-export/junit.xml
+          cp "$source/worker-$SHARD/observation.json" artifacts/formal-packed-consumer-export/observation.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-packed-consumer-${{ matrix.shard }}
+          path: artifacts/formal-packed-consumer-export/
+          if-no-files-found: error
+          retention-days: 7
+  packed-consumer-comparison:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Compare full and packed consumer evidence"
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.compare_pack_consumers) }}
+    needs: [exact-inputs, packed-consumer-shards]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-audit
+          path: artifacts/formal-pack-comparison/audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: formal-reference-plan
+          path: artifacts/formal-pack-comparison/reference
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: formal-consumer-*
+          path: artifacts/formal-pack-comparison
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: formal-packed-consumer-*
+          path: artifacts/formal-pack-comparison
+      - name: Require audited coverage and matching outcomes
+        shell: bash
+        run: |
+          set -euo pipefail
+          shards=()
+          for (( n=0; n<CONSUMER_SHARD_COUNT; n++ )); do
+            shards+=(--full "artifacts/formal-pack-comparison/formal-consumer-$n" --packed "artifacts/formal-pack-comparison/formal-packed-consumer-$n")
+          done
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_pack_comparison --head "$GITHUB_SHA" --audit artifacts/formal-pack-comparison/audit --reference artifacts/formal-pack-comparison/reference/plan.json "${shards[@]}"
   exact-inputs:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}exact inputs"
     if: "${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (always()) }}"
