@@ -182,7 +182,7 @@ verifies its initial Lean archive against the pinned digest before extraction.
 
 The path-filtered exact-input workflow builds and independently rechecks the
 proof tree once. A separate audit job checks the named statements and axioms;
-six consumer jobs prepare concurrently and wait for that audit to finish. The
+eight consumer jobs prepare concurrently and wait for that audit to finish. The
 `exact inputs` job succeeds only after the build, audit and every consumer job
 succeed and their receipts, test assignments and checker observations agree.
 The repository's required `verification-ready` context is a separate source

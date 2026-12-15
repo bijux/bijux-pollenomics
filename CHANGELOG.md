@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1768](https://github.com/bijux/bijux-pollenomics/pull/1768) — formal consumer partition
+
+- Distribute formal consumers across eight shards while retaining complete reference-plan, ownership and aggregate checks.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); repeatable hosted timing and checkout costs remain under investigation.
+
 ### [#1757](https://github.com/bijux/bijux-pollenomics/pull/1757) — certified planar field fractions
 
 - Verify exact pointwise inverse-square fractions, positive denominators and the radial discriminant identity for distinct planar anchors.
