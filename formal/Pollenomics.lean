@@ -93,6 +93,7 @@ import Pollenomics.Time.SeadClaimWithdrawal
 import Pollenomics.Time.SeadPhaseSplit
 import Pollenomics.Time.SeadSingleSplit
 
+import Pollenomics.Statistics.RidgeResidual
 import Pollenomics.Time.IntervalWinners
 import Pollenomics.Time.OptionalAgeExtrema
 
