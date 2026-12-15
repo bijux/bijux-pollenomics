@@ -98,7 +98,16 @@ def test_comparison_uses_native_projection_without_mutating_inputs():
 
 
 @pytest.mark.parametrize(
-    "mutation", ["uuid", "retained_bounds", "baseline", "partial", "duplicate"]
+    "mutation",
+    [
+        "uuid",
+        "retained_bounds",
+        "baseline",
+        "partial",
+        "duplicate",
+        "geography",
+        "boolean_count",
+    ],
 )
 def test_comparison_refuses_unmatched_or_incomplete_site_changes(mutation):
     cache, retained, reconciliation, boundaries = inputs()
@@ -111,6 +120,10 @@ def test_comparison_refuses_unmatched_or_incomplete_site_changes(mutation):
         change["refreshed_baseline"] = [0, 0]
     elif mutation == "partial":
         change["revised"] = [None, 42]
+    elif mutation == "geography":
+        retained["features"][0]["geometry"]["coordinates"][0] = 19
+    elif mutation == "boolean_count":
+        cache["row_count"] = True
     else:
         reconciliation["sites"].append(deepcopy(change))
         reconciliation["site_count"] += 1

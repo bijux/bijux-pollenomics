@@ -45,6 +45,7 @@ def compare_partial_period_sites(
         or type(reconciliation.get("site_count")) is not int
         or reconciliation["site_count"] != len(changes)
         or not isinstance(cache_rows, list)
+        or type(cache.get("row_count")) is not int
         or cache.get("row_count") != len(cache_rows)
         or cache.get("source") != "SEAD"
     ):
@@ -58,6 +59,7 @@ def compare_partial_period_sites(
             site_id <= 0
             or site_id in by_id
             or not isinstance(change.get("site_uuid"), str)
+            or not change["site_uuid"].strip()
         ):
             raise ValueError("SEAD partial-period site identity differs")
         for key in ("previous", "refreshed_baseline", "revised"):
@@ -153,6 +155,12 @@ def compare_partial_period_sites(
             != change["previous"]
         ):
             raise ValueError("SEAD partial-period retained site differs")
+        for projected in (refreshed[key], revised[key]):
+            if any(
+                projected.get(field) != feature.get(field)
+                for field in ("site_uuid", "country", "latitude", "longitude")
+            ):
+                raise ValueError("SEAD partial-period site geography differs")
         output.append(
             {
                 "site_id": site_id,
