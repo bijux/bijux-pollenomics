@@ -135,11 +135,11 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
         decimal_checker.write_text(
             f"#!{sys.executable}\n"
             "import json, sys\n"
-            "w=json.load(sys.stdin); n=w['observed_num']; d=w['observed_den']\n"
-            "a=w['weight_num']; t=w['weight_total']\n"
-            "ok=d>0 and t>0 and a<=t and 2000*abs(n*t-100*a*d)<=d*t\n"
-            "print('decimal-residual-accepted' if ok else 'rejected')\n"
-            "sys.exit(0 if ok else 1)\n"
+            "data=json.load(sys.stdin); batch=isinstance(data, list); values=data if batch else [data]\n"
+            "verdicts=[w['observed_den']>0 and w['weight_total']>0 and w['weight_num']<=w['weight_total'] and 2000*abs(w['observed_num']*w['weight_total']-100*w['weight_num']*w['observed_den'])<=w['observed_den']*w['weight_total'] for w in values]\n"
+            "if batch: print(json.dumps({'kind':'decimal-residual-verdicts','verdicts':verdicts}))\n"
+            "else: print('decimal-residual-accepted' if verdicts[0] else 'rejected')\n"
+            "sys.exit(0 if batch or verdicts[0] else 1)\n"
         )
         decimal_checker.chmod(0o755)
     else:
@@ -150,7 +150,7 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
 
     def capture(*args: Any, **kwargs: Any) -> Any:
         if args and args[0] == [str(decimal_checker)]:
-            captured.append(json.loads(kwargs["input"]))
+            captured.extend(json.loads(kwargs["input"]))
         return original_run(*args, **kwargs)
 
     with monkeypatch.context() as context:
@@ -163,36 +163,72 @@ def test_bokesjon_reader_checks_source_bound_normalization_witness(
             decimal_residual_checker=decimal_checker,
         )
     assert len(captured) == 8
+    mutations = []
     for payload in captured:
         token = Fraction(payload["observed_num"], payload["observed_den"])
         for delta in (Fraction(1, 1000), Fraction(-1, 1000)):
             changed = token + delta
-            bad = {
-                **payload,
-                "observed_num": changed.numerator,
-                "observed_den": changed.denominator,
-            }
-            response = original_run(
+            mutations.append(
+                {
+                    **payload,
+                    "observed_num": changed.numerator,
+                    "observed_den": changed.denominator,
+                }
+            )
+    for index in range(0, len(captured), 2):
+        mutations.append(
+            {**captured[index], "weight_num": captured[index + 1]["weight_num"]}
+        )
+    response = original_run(
+        [str(decimal_checker)],
+        input=json.dumps(mutations).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    assert response.returncode == 0
+    assert json.loads(response.stdout) == {
+        "kind": "decimal-residual-verdicts",
+        "verdicts": [False] * len(mutations),
+    }
+    if decimal_selected is not None:
+        for batch, verdicts in (
+            ([captured[0], mutations[0]], [True, False]),
+            ([captured[0]] * 256, [True] * 256),
+        ):
+            result_batch = original_run(
                 [str(decimal_checker)],
-                input=json.dumps(bad).encode(),
+                input=json.dumps(batch).encode(),
                 capture_output=True,
                 timeout=15,
                 check=False,
             )
-            assert (response.returncode, response.stdout) == (1, b"rejected\n")
-    for index in range(0, len(captured), 2):
-        wrong_axis = {
-            **captured[index],
-            "weight_num": captured[index + 1]["weight_num"],
-        }
-        response = original_run(
+            assert result_batch.returncode == 0
+            assert json.loads(result_batch.stdout) == {
+                "kind": "decimal-residual-verdicts",
+                "verdicts": verdicts,
+            }
+        for invalid_batch in (
+            [],
+            [captured[0]] * 257,
+            [captured[0], {"weight_num": 1}],
+        ):
+            refused = original_run(
+                [str(decimal_checker)],
+                input=json.dumps(invalid_batch).encode(),
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            assert (refused.returncode, refused.stdout) == (1, b"rejected\n")
+        legacy = original_run(
             [str(decimal_checker)],
-            input=json.dumps(wrong_axis).encode(),
+            input=json.dumps(captured[0]).encode(),
             capture_output=True,
             timeout=15,
             check=False,
         )
-        assert (response.returncode, response.stdout) == (1, b"rejected\n")
+        assert (legacy.returncode, legacy.stdout) == (0, b"decimal-residual-accepted\n")
     pooled = output / "pooled"
     digest = result["products"][0]["manifest_sha256"]
     witness = prepare_two_taxon_witness(
@@ -422,3 +458,53 @@ def test_exact_witness_admission_refuses_unrepresented_source(
         request["regional"] = {"samples": [{"counts": [1, 1]}, {"counts": [1, 1]}]}
     with pytest.raises(ValueError):
         normalization._derive(tmp_path, "a" * 64, {}, request, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("returncode", "output"),
+    [
+        (1, b'{"kind":"decimal-residual-verdicts","verdicts":[true,true]}'),
+        (0, b"decimal-residual-accepted\n"),
+        (0, b"not json"),
+        (0, b'{"kind":"wrong","verdicts":[true,true]}'),
+        (0, b'{"kind":"decimal-residual-verdicts","verdicts":[true]}'),
+        (0, b'{"kind":"decimal-residual-verdicts","verdicts":[true,false]}'),
+        (0, b'{"kind":"decimal-residual-verdicts","verdicts":[true,1]}'),
+        (0, b'{"kind":"decimal-residual-verdicts","verdicts":[true,true],"extra":0}'),
+    ],
+)
+def test_decimal_verdict_receipt_refuses_ambiguous_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, returncode: int, output: bytes
+) -> None:
+    from bijux_pollenomics.analysis.lra.outputs import normalization
+
+    expected = {"taxa": ["A", "B"], "check": {"first": 1, "second": 1, "total": 2}}
+    monkeypatch.setattr(normalization, "_derive", lambda *args: expected)
+    monkeypatch.setattr(normalization, "_weighted_payload", lambda *args: {})
+    monkeypatch.setattr(normalization, "validate_request", lambda *args, **kwargs: None)
+    numerical = tmp_path / "numerical"
+    numerical.mkdir()
+    (numerical / "reconstruction.csv").write_text("A.mean,B.mean\n50,50\n")
+
+    def run(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        checker = str(args[0])
+        if checker == "normalization":
+            return subprocess.CompletedProcess(args, 0, b"accepted\n", b"")
+        if checker == "weighted":
+            return subprocess.CompletedProcess(args, 0, b"weighted-accepted\n", b"")
+        assert checker == "decimal"
+        return subprocess.CompletedProcess(args, returncode, output, b"")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(ValueError, match="Decimal residual checker"):
+        normalization.verify_two_taxon_witness(
+            tmp_path,
+            "digest",
+            {},
+            {},
+            tmp_path,
+            expected,
+            Path("normalization"),
+            Path("weighted"),
+            Path("decimal"),
+        )

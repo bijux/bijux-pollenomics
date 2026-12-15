@@ -1867,6 +1867,11 @@ AUDITS = (
         "Pollenomics.decimalResidualCheck_sound",
         "decimal-residual-axioms.txt",
     ),
+    Audit(
+        "Tests/Methods/REVEALS/DecimalResidualVerdictAudit.lean",
+        "Pollenomics.DecimalResidualCommand.verdict_exact",
+        "decimal-residual-verdict-axioms.txt",
+    ),
 )
 
 CONSUMER_ARGS = (
