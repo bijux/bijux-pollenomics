@@ -45,3 +45,29 @@ independently authenticated by this account, and the tolerance does not prove
 a general floating-point error bound. Predictions remain descriptive for the
 retained EPD subset. Dataset attribution and reuse conditions are described in
 the [original study account](../RESULTS.md).
+
+## Inspect a donor-removal scenario
+
+For the captured Danish example, removing the selected nearest group
+`neotoma:site:26220` changes the reconstructed nearest-site composition; the
+largest absolute taxon-fraction change is exactly
+`2631046331137217/18014398509481984` for the represented binary64 results.
+Removing an unselected group, `neotoma-site:13338`, leaves that nearest-site
+result unchanged. This is a counterfactual reconstruction from captured inputs,
+not another native producer run or a causal effect.
+
+The existing account can inspect this target and the registered population
+using the manifest from the completed replay:
+
+```sh
+MANIFEST_SHA=$(shasum -a 256 "$PWD/artifacts/nordic-contributor-replay/manifest.json" | cut -d ' ' -f 1)
+python -m bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account \
+  --source "$PWD/artifacts/nordic-contributor-replay" \
+  --manifest-sha256 "$MANIFEST_SHA" --country DK --country FI --country NO \
+  --checker "$REPRESENTED_MIXTURE_CHECKER" --tolerance 1/1000000000000 \
+  --include-removal --target-country DK --target-site neotoma:site:3432 --target-bin 0
+```
+
+A removal is refused where fewer than two training groups would remain. In the
+replay above, 52 Norwegian removal scenarios have that refusal for each baseline
+method; these are distinct from the 94 source-writer target/bin refusals.
