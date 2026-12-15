@@ -25,6 +25,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy.special import betainccinv, betaincinv
 
+from bijux_pollenomics_lra.models.counts import _require_exact_count_tokens
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 
@@ -302,6 +303,7 @@ def fixed_two_taxon_counting_interval(
     raw = np.asarray(counts)
     if raw.shape != (2,) or raw.dtype.kind not in "iuf":
         raise ValidationError("Counts must be one numeric vector of exactly two taxa")
+    _require_exact_count_tokens(counts)
     if raw.dtype.kind in "iu" and any(int(value) > MAX_TOTAL_COUNT for value in raw):
         raise ValidationError("Counts exceed the bounded total-count domain")
     numeric = np.asarray(raw, dtype=np.float64)

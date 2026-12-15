@@ -331,3 +331,17 @@ def test_fully_observed_masks_preserve_counting_result_and_certificates() -> Non
         confidence_level=confidence,
     )
     assert observed == expected
+
+
+def test_extended_precision_fractional_count_is_not_certified() -> None:
+    if np.finfo(np.longdouble).eps >= np.finfo(np.float64).eps:
+        pytest.skip("longdouble has no extra precision on this platform")
+    value = np.nextafter(np.longdouble(5), np.longdouble(6))
+    assert value != 5 and float(value) == 5.0
+    with pytest.raises(ValidationError):
+        fixed_two_taxon_counting_interval(
+            np.array([value, 2], dtype=np.longdouble),
+            [1, 1],
+            [1, 1],
+            taxon_measured=[True, True],
+        )

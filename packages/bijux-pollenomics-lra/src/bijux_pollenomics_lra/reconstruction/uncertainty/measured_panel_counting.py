@@ -9,6 +9,7 @@ from typing import Literal
 
 import numpy as np
 
+from bijux_pollenomics_lra.models.counts import _require_exact_count_tokens
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import vector
 from bijux_pollenomics_lra.reconstruction.likelihood.multisite_likelihood import (
@@ -205,6 +206,8 @@ def measured_panel_counting_region(
             ) from error
         if raw.dtype.kind not in "iuf":
             raise ValidationError(f"{label} must contain real native numeric values")
+    _require_exact_count_tokens(complete_counts)
+    _require_exact_count_tokens(partial_counts)
     n = vector(complete_counts, "complete_counts", nonnegative=True)
     k = vector(partial_counts, "partial_counts", nonnegative=True)
     a = vector(complete_responses, "complete_responses", positive=True)

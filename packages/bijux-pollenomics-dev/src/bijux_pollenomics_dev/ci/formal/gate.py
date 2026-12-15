@@ -1885,6 +1885,10 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_fractional_source_count_is_not_rounded_to_an_integer",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_exact_fractional_type_with_integer_value_remains_supported",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_two_taxon_counting.py::test_extended_precision_fractional_count_is_not_certified",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_measured_panel_counting.py::test_extended_precision_fractional_count_is_not_certified",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_empd2.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_multisite_nested_axes.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/test_admission/test_join_success.py",
