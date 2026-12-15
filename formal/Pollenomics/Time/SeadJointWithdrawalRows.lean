@@ -79,7 +79,7 @@ def indexedJointCheck (roster : List (Nat × Nat × Nat)) (phases : List (Nat ×
     decide (ids.length * coveredLength phases ≤ 5000000) &&
     phasesCheck (roster.map Prod.snd) phases &&
     (let rows := vulnerableRows roster (phaseTicks phases.reverse) budget
-     decide (candidateCount ids.length budget * rows.length * 4 ≤ 5000000) &&
+     decide (candidateCount ids.length budget * rows.length * 4 ≤ 25000000) &&
        optimumCheck ids witness budget claimed (rowLossCount rows)) &&
     decide (lost = lostYears roster (phaseTicks phases.reverse) witness) &&
     decide (pointwise = pointwiseCount roster (phaseTicks phases.reverse) budget)

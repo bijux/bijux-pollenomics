@@ -1083,12 +1083,16 @@ The host binds source claim IDs and supplies the checker; this remains a claim
 about recorded support, not occupation, a hiatus or source authenticity.
 
 The retained population account attempts every eligible site and submits the
-tractable certificates in one batch. For a budget of two it checks 364 sites,
-refuses six above the work limit, and records 1,699 sites without eligible
-claims. Among the checked sites, 215 have
+tractable certificates in one batch. For a budget of two it checks all 370
+sites with eligible claims and records 1,699 sites without eligible claims.
+Among the checked sites, 221 have
 more individually vulnerable years than the maximum lost to one common
-withdrawal. These counts apply to the pinned retained source; refused sites do
-not contribute a certified loss.
+withdrawal. At site 4098, the maximum is 285 lost years and 301 years are
+individually vulnerable. These counts apply to the pinned retained source;
+other inputs above the work limit remain refused.
+The host retains a five-million-unit capture bound and admits at most
+25 million estimated enumeration units; these are resource guards, not a
+guarantee of runtime on every machine.
 
 `sead-phase-split-checker` checks each retained phase against the same source
 interval inventory and determines whether a joint claim withdrawal can leave

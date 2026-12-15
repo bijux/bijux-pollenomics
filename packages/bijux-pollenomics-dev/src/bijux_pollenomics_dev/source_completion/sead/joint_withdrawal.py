@@ -8,6 +8,9 @@ from pathlib import Path
 from .claim_cover import minimum_cover
 from .temporal_support import Claim, _ticks
 
+MAX_CAPTURE_WORK = 5_000_000
+MAX_ENUMERATION_WORK = 25_000_000
+
 
 class JointWithdrawalLimit(ValueError):
     """The exact computation exceeds a declared finite work limit."""
@@ -43,15 +46,16 @@ def _prepare(
     )
     covered = sum(hi - lo + 1 for lo, hi in phases)
     capture = sum(claim.end - claim.start + 1 for claim in claims)
-    work_limit = min(max_operations, 5_000_000)
     initial_work = capture + len(identities) * covered
-    if covered > 10000 or initial_work > work_limit:
+    if covered > 10000 or initial_work > min(max_operations, MAX_CAPTURE_WORK):
         raise JointWithdrawalLimit(
             "Exact joint withdrawal exceeds the declared work limit"
         )
     support = _ticks(claims)
     vulnerable = sum(len(supporters) <= budget for supporters in support.values())
-    if initial_work + candidate_count * vulnerable * 4 > work_limit:
+    if initial_work + candidate_count * vulnerable * 4 > min(
+        max_operations, MAX_ENUMERATION_WORK
+    ):
         raise JointWithdrawalLimit(
             "Exact joint withdrawal exceeds the declared work limit"
         )
@@ -59,7 +63,10 @@ def _prepare(
 
 
 def maximum_joint_loss(
-    claims: tuple[Claim, ...], budget: int, *, max_operations: int = 5_000_000
+    claims: tuple[Claim, ...],
+    budget: int,
+    *,
+    max_operations: int = MAX_ENUMERATION_WORK,
 ) -> JointWithdrawal:
     """Find an exact optimum or refuse before enumeration exceeds the work limit."""
     support, _, identities, candidate_count = _prepare(claims, budget, max_operations)
@@ -86,7 +93,7 @@ def _joint_request(
 ) -> dict[str, object]:
     """Bind a proposed certificate to its complete source roster."""
     support, phases, identities, candidate_count = _prepare(
-        claims, result.budget, 5_000_000
+        claims, result.budget, MAX_ENUMERATION_WORK
     )
     if (
         any(type(identity) is not str for identity in result.withdrawn)
