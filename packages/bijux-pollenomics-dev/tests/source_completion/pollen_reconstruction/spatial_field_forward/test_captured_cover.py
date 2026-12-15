@@ -138,3 +138,47 @@ def test_checked_captured_cover_and_refusals() -> None:
     assert (
         _run(packet, binary)[0].saved_pollen_residuals != rows[0].saved_pollen_residuals
     )
+
+
+def test_fixed_site_cover_consistency_uses_declared_inputs() -> None:
+    name = os.environ.get("BIJUX_LRA_CLOSED_COVER_CHECKER")
+    if name is None:
+        pytest.skip("governed closed-cover checker was not selected")
+    binary = Path(name)
+    packet = _packet()
+    covers = {"BOKE": [0.2, 0.8], "BUS": [0.3, 0.7], "SOLSOE83": [0.4, 0.6]}
+    for context in packet["contexts"]:
+        for anchor in context["training"]:
+            anchor["counts"] = [10, 20]
+            anchor["homogeneous_factors"] = [1.0, 2.0]
+            anchor["cover"] = covers[anchor["core"]][:]
+
+    def check(value: dict[str, Any], fixed: bool = True) -> tuple[CoverEvidence, ...]:
+        raw = json.dumps(value).encode()
+        return compare_capture(
+            raw,
+            sha256(raw).hexdigest(),
+            PROTOCOL,
+            PROTOCOL_HASH,
+            binary,
+            fixed_site_cover_inputs=fixed,
+        )
+
+    assert len(check(packet)) == 18
+    changed = json.loads(json.dumps(packet))
+    changed["contexts"][0]["training"][0]["cover"] = [0.8, 0.2]
+    with pytest.raises(ValueError, match="Repeated fixed-site cover"):
+        check(changed)
+    # A different count or factor means the declared model input differs.
+    changed["contexts"][0]["training"][0]["counts"] = [11, 20]
+    assert len(check(changed)) == 18
+    changed["contexts"][0]["training"][0]["counts"] = [10, 20]
+    changed["contexts"][0]["training"][0]["homogeneous_factors"] = [1.0, 3.0]
+    assert len(check(changed)) == 18
+    # A producer with fold-specific fits does not declare this fixed-site contract.
+    changed["contexts"][0]["training"][0]["homogeneous_factors"] = [1.0, 2.0]
+    assert len(check(changed, fixed=False)) == 18
+    missing = json.loads(json.dumps(packet))
+    del missing["contexts"][0]["training"][0]["counts"]
+    with pytest.raises(ValueError, match="fixed-site inputs"):
+        check(missing)

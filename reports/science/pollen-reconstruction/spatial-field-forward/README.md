@@ -58,6 +58,14 @@ print("maximum normalization effect", max(abs(row.normalization_effect) for row 
 PYCODE
 ```
 
+For a packet whose producer is known to use the deterministic fixed-site cover
+calculation, `compare_capture(..., fixed_site_cover_inputs=True)` also refuses
+different captured covers for the same owner, window, sample roster, counts,
+homogeneous factors and PPE. Different declared inputs are not conflated, and
+fold-specific fits must not select this contract. The comparison is host-side:
+matching packet fields do not authenticate source inputs or prove physical
+cover, and the closed-cover checker does not prove this cross-context identity.
+
 ## Receiver-angle study: strict coefficient widths
 
 The receiver-angle method independently certifies **all eighteen original
