@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1918](https://github.com/bijux/bijux-pollenomics/pull/1918) — Neotoma chronology control comparisons
+
+- Compare overlapping chronology metadata and control IDs across retained source versions, preserving ambiguity and missing versus null fields.
+- Advance [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507); literal differences do not establish physical correspondence or scientific corrections.
+
 ### [#1917](https://github.com/bijux/bijux-pollenomics/pull/1917) — pollen missing-cell completion support
 
 - Certify possible sample-level co-detection witnesses under explicit missing-cell completions while preserving reported zeros and positives.
