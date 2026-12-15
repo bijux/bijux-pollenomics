@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1823](https://github.com/bijux/bijux-pollenomics/pull/1823) — SEAD key roster uniqueness
+
+- Prove accepted canonical key ranges yield positive, duplicate-free rosters, making checked roster length a distinct-key count.
+- Advance [#1636](https://github.com/bijux/bijux-pollenomics/issues/1636); source identity and the general Python codec round trip remain separate obligations.
+
 ### [#1822](https://github.com/bijux/bijux-pollenomics/pull/1822) — SEAD source-key range certificates
 
 - Check captured table key rosters and canonical ranges with a Lean-certified membership and expanded-length theorem.
