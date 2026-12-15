@@ -82,13 +82,16 @@ def compare(repository: Path) -> dict[str, Any]:
             if len(fit_bins) != expected or fit_bins != prediction_bins:
                 raise ValueError("Retained ridge bin identity differs")
             for fit in fits:
-                if set(fit["training_dataset_ids"]) != set(
-                    training
-                ) or not math.isclose(
-                    fit["length_scale_km"],
-                    historical,
-                    rel_tol=0.0,
-                    abs_tol=SCALE_TOLERANCE_KM,
+                if (
+                    sorted(fit["training_dataset_ids"]) != sorted(training)
+                    or sorted(fit["training_site_ids"])
+                    != sorted(value["site_id"] for value in training.values())
+                    or not math.isclose(
+                        fit["length_scale_km"],
+                        historical,
+                        rel_tol=0.0,
+                        abs_tol=SCALE_TOLERANCE_KM,
+                    )
                 ):
                     raise ValueError(
                         "Retained fit differs from the historical scale rule"

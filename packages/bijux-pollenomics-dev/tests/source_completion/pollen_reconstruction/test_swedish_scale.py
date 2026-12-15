@@ -27,7 +27,16 @@ def test_all_retained_fits_have_the_historical_target_distance() -> None:
 
 
 @pytest.mark.parametrize(
-    "mutation", ["target", "duplicate", "training", "scale", "bin", "prediction_owner"]
+    "mutation",
+    [
+        "target",
+        "duplicate",
+        "training",
+        "training_site",
+        "scale",
+        "bin",
+        "prediction_owner",
+    ],
 )
 def test_changed_historical_record_is_refused(tmp_path: Path, mutation: str) -> None:
     for relative in (
@@ -54,7 +63,9 @@ def test_changed_historical_record_is_refused(tmp_path: Path, mutation: str) -> 
     elif mutation == "duplicate":
         fits[1]["bin_id"] = fits[0]["bin_id"]
     elif mutation == "training":
-        fits[0]["training_dataset_ids"] = ["53995", "53995"]
+        fits[0]["training_dataset_ids"] = ["53995", "54001", "53995"]
+    elif mutation == "training_site":
+        fits[0]["training_site_ids"] = ["28869", "28869"]
     elif mutation == "scale":
         fits[0]["length_scale_km"] = 26.84265666404254
     elif mutation == "bin":
