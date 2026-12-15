@@ -40,6 +40,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RidgeResidualCheckAudit.lean",
+        "Pollenomics.RidgeResidual.check_sound",
+        "ridge-residual-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RidgeResidualQuadraticAudit.lean",
+        "Pollenomics.RidgeResidual.quadratic_lower",
+        "ridge-residual-quadratic-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RidgeResidualUniqueAudit.lean",
+        "Pollenomics.RidgeResidual.unique_solution",
+        "ridge-residual-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/IntervalWinnersCheckAudit.lean",
         "Pollenomics.IntervalWinners.check_sound",
         "interval-winners-check-axioms.txt",
@@ -1895,6 +1910,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_ridge_residual.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_oldest_cattle.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_fractional_source_count_is_not_rounded_to_an_integer",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_exact_fractional_type_with_integer_value_remains_supported",
@@ -2354,6 +2370,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.materialization.test_moment_projection",
                 "test_checked_projection_refuses_arithmetic_tampering",
+            ),
+        ),
+    ),
+    Checker(
+        "ridge-residual-checker",
+        "Pollenomics.Commands.Statistics.RidgeResidual",
+        "BIJUX_LRA_RIDGE_RESIDUAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_ridge_residual",
+                "test_ridge_residual_protocol",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_ridge_residual",
+                "test_replayed_swedish_fit",
             ),
         ),
     ),

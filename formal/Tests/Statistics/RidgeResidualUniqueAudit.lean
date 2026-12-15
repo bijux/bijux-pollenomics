@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.RidgeResidual
+#print axioms Pollenomics.RidgeResidual.unique_solution

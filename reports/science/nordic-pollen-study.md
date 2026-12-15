@@ -731,3 +731,7 @@ Retained evidence: [reports/science/source-cohorts.md](source-cohorts.md), [repo
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
+
+The separately identified [Swedish ridge residual account](pollen-reconstruction/swedish-ridge-residual/README.md)
+checks one newly replayed training-only fit and explains why its certificate
+does not apply to the retained historical prediction.
