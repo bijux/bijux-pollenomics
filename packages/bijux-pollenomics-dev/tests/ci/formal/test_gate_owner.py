@@ -574,11 +574,10 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "git rev-list --objects --missing=print HEAD" in object_guard["run"]
     assert "grep '^?'" in object_guard["run"]
     assert "test ! -e data/neotoma/ancillary-resources" in object_guard["run"]
-    assert "test ! -e data/neotoma/source-resources" in object_guard["run"]
+    assert "test -f data/neotoma/source-resources/manifest.json" in object_guard["run"]
     assert jobs["consumer-shards"]["env"]["SPARSE_CONSUMER_PATHS"].splitlines() == [
         "/*",
         "!/data/neotoma/ancillary-resources/",
-        "!/data/neotoma/source-resources/",
     ]
     checkout_experiment = jobs["consumer-shards"]["env"]["CHECKOUT_WORKERS"]
     assert "github.event_name == 'workflow_dispatch'" in checkout_experiment

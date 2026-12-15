@@ -195,6 +195,9 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/swedish_codetection.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/swedish_persistence.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_version_rosters.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/resource_catalogue/**'
+      - 'data/neotoma/source-resources/**'
       - 'docs/report/regions/nordic/swedish-author-target-pollen/predictions/predictions-SE.json.gz'
       - 'docs/report/regions/nordic/swedish-author-target-pollen/sealed-outcomes/outcomes-SE.json.gz'
       - 'docs/report/regions/nordic/swedish-author-target-pollen/inputs/metadata-SE.json.gz'
@@ -620,7 +623,6 @@ jobs:
       SPARSE_CONSUMER_PATHS: |
         /*
         !/data/neotoma/ancillary-resources/
-        !/data/neotoma/source-resources/
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal consumer shard ${{ matrix.shard }}"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     runs-on: ubuntu-24.04
@@ -657,7 +659,7 @@ jobs:
           set -euo pipefail
           test -f .bijux/checks.consumer.json
           test ! -e data/neotoma/ancillary-resources
-          test ! -e data/neotoma/source-resources
+          test -f data/neotoma/source-resources/manifest.json
           mkdir -p artifacts/formal-checkout
           git rev-list --objects --missing=print HEAD > artifacts/formal-checkout/objects.txt
           if grep '^?' artifacts/formal-checkout/objects.txt; then

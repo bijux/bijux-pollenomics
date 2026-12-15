@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1797](https://github.com/bijux/bijux-pollenomics/pull/1797) — retained Neotoma source version comparison
+
+- Compare authenticated current and provider-frozen native ID rosters, literal fields and unresolved observations without inferring sample correspondence from order or depth.
+- Advance [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507) with Lean-checked roster partitions; physical correspondence and scientific admission remain unresolved.
+
 ### [#1796](https://github.com/bijux/bijux-pollenomics/pull/1796) — sparse checkout object completeness
 
 - Add a dispatch-only complete-blob sparse checkout experiment and reject missing Git objects or unexpectedly materialized excluded paths.

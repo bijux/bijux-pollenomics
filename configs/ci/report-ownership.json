@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2275,
-  "paths_sha256": "5fcbd66904a0b725f7a08fdb0adac4567ab22f50f0c59d205c81d4e07a6ae5c1",
+  "path_count": 2276,
+  "paths_sha256": "16a6413a7340ea7de2de679961885bb1d2be7701a456676b0144e50a1733ae0b",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -49082,6 +49082,19 @@
         "reports/science/publication-correspondence/rootsi-feature-census/report.json"
       ],
       "verification": "Replay requires --private-root: private source-manifest.json plus seven source records, EPD source-manifest.json and 17 metadata/age-table files. Those are not repository-confined; keep unresolved until exact private capture custody, permission and byte comparison are independently bound. Metadata-only refusal is not fresh-cohort acceptance."
+    },
+    {
+      "owner_id": "source-relations/neotoma/source-version-comparison/reader-account",
+      "paths": [
+        "docs/report/source-relations/neotoma/source-version-comparison/README.md"
+      ],
+      "producer_inputs": [],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/version_delta.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/resource_catalogue/version_delta.py"
+      ],
+      "role": "maintained_editorial",
+      "verification": "Review the authenticated epoch-qualified source pair, native identity rosters, literal field differences and unresolved datum correspondence. Preserve missing versus null, duplicate ambiguity, source rights limits and the distinction between recorded source changes and scientific correction."
     },
     {
       "owner_id": "source-relations/neotoma/swedish-lake-core-identity/count-mass-crosscheck",
