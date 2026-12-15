@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1821](https://github.com/bijux/bijux-pollenomics/pull/1821) — repeated fixed-site covers
+
+- Compare repeated captured training covers when the caller selects the deterministic fixed-site model and their declared inputs match.
+- Advance [#1804](https://github.com/bijux/bijux-pollenomics/issues/1804); this host-side check does not authenticate the inputs or establish physical cover.
+
 ### [#1820](https://github.com/bijux/bijux-pollenomics/pull/1820) — filtered co-detection populations
 
 - Reconcile filtered sample and pair totals from selected identities, preserving explicitly labelled full-source totals and formal-checker scope.
