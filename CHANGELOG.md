@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1868](https://github.com/bijux/bijux-pollenomics/pull/1868) — SEAD joint withdrawal loss
+
+- Certify the maximum supported-year loss under one bounded shared claim withdrawal and distinguish it from pointwise vulnerability.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); the result describes recorded support, not occupation or source authenticity.
+
 ### [#1863](https://github.com/bijux/bijux-pollenomics/pull/1863) — SEAD minimum-cover necessity
 
 - Certify whether each claim is necessary to every minimum cover or has an equally small alternative.
