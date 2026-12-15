@@ -36,15 +36,40 @@ theorem validPlan_unique (r : PlanRequest) (index : Nat)
   · rw [← count]
     exact pending_zero_iff_selected (r.values.map decode) r.mask
 
+/-- A batch is accepted only when every individual plan is accepted. -/
+def validPlans (requests : List PlanRequest) : Bool :=
+  !requests.isEmpty && decide (requests.length ≤ 1024) && requests.all validPlan
+
+theorem validPlans_sound (requests : List PlanRequest) (request : PlanRequest)
+    (accepted : validPlans requests = true) (member : request ∈ requests) :
+    validPlan request = true := by
+  simp only [validPlans, Bool.and_eq_true] at accepted
+  exact (List.all_eq_true.mp accepted.2) request member
+
+theorem validPlans_unique (requests : List PlanRequest) (request : PlanRequest) (index : Nat)
+    (accepted : validPlans requests = true) (member : request ∈ requests)
+    (reported : request.reported = some index) :
+    (possibilities (resolveSelected (request.values.map decode) request.mask) = [some index] ↔ request.remaining = 0) ∧
+      (request.remaining = 0 ↔ everyEarlierSelected (request.values.map decode) request.mask) := by
+  exact validPlan_unique request index (validPlans_sound requests request accepted member) reported
+
+def decodePlan (json : Json) : Except String PlanRequest := do
+  let _ ← json.getObjVal? "reported"
+  fromJson? json
+
+def decodePlans (json : Json) : Except String (List PlanRequest) := do
+  match json with
+  | .arr items => items.toList.mapM decodePlan
+  | value => return [← decodePlan value]
+
 def run : IO UInt32 := do
   let input ← (← IO.getStdin).readToEnd
-  let decoded : Except String PlanRequest := do
+  let decoded : Except String (List PlanRequest) := do
     let json ← Json.parse input
-    let _ ← json.getObjVal? "reported"
-    fromJson? json
+    decodePlans json
   match decoded with
-  | .ok request =>
-    if validPlan request then IO.println "accepted"; return 0
+  | .ok requests =>
+    if validPlans requests then IO.println "accepted"; return 0
     else IO.println "rejected"; return 1
   | .error _ => IO.println "rejected"; return 1
 
