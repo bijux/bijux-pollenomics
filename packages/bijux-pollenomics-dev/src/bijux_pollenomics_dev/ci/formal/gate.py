@@ -1645,6 +1645,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_donor_removal.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_method_consistency.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture_account.py",

@@ -197,3 +197,25 @@ def test_all_refused_capture_rejects_negative_tolerance(tmp_path: Path) -> None:
             checker=Path("unused"),
             tolerance=Fraction(-1),
         )
+
+
+def test_removal_summary_keeps_insufficient_training_refusals(tmp_path: Path) -> None:
+    value = os.environ.get("BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER")
+    if not value:
+        pytest.skip("compiled represented mixture checker is not configured")
+    digest = capture(tmp_path)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path(value),
+        tolerance=Fraction(0),
+        include_removal=True,
+    )
+    countries = result["countries"]
+    assert isinstance(countries, dict)
+    summary = countries["DK"]["donor_removal"]
+    assert all(
+        summary[method] == {"changed": 0, "unchanged": 0, "refused": 1}
+        for method in summary
+    )

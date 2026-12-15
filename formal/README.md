@@ -26,6 +26,12 @@ interpretation remain outside the Lean theorem. The bound applies to the supplie
 represented values; it is not a universal floating-point error bound or an
 ecological relevance claim.
 
+The optional `--include-removal` account reconstructs each baseline after one
+captured donor is removed and summarizes changed, unchanged and refused
+scenarios. It first requires the captured original to match its reconstruction;
+fewer than two remaining groups is refused. These are conditional hypothetical
+changes to represented inputs, not native producer replays or causal effects.
+
 For a retained capture and an independently selected checker, run:
 
 ```sh

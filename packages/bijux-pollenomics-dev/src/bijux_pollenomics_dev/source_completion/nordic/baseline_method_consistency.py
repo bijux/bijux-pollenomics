@@ -9,6 +9,32 @@ from typing import Any
 from .represented_mixture import BASELINE_METHODS, mixture_requests
 
 
+def captured_baseline_weights(
+    distances: dict[str, float], method: str
+) -> dict[str, float]:
+    """Select donors and represented weights for an admitted baseline distance roster."""
+    if (
+        method not in BASELINE_METHODS
+        or not distances
+        or any(not math.isfinite(value) or value < 0 for value in distances.values())
+    ):
+        raise ValueError("Baseline method or distance roster differs")
+    nearest = min(distances.values())
+    selected = [
+        group
+        for group in sorted(distances)
+        if method == "training_mean"
+        or (method == "inverse_distance_squared" and nearest != 0)
+        or distances[group] == nearest
+    ]
+    return {
+        group: (nearest / distances[group]) ** 2
+        if method == "inverse_distance_squared" and nearest != 0
+        else 1.0
+        for group in selected
+    }
+
+
 def check_method_consistency(rows: dict[str, dict[str, Any]]) -> None:
     """Check recorded method selection and represented weights for one target.
 
@@ -58,7 +84,6 @@ def check_method_consistency(rows: dict[str, dict[str, Any]]) -> None:
         ):
             raise ValueError("Baseline captured donor geometry differs")
         distances[group] = number
-    nearest = min(distances.values())
     for method, row in rows.items():
         section = row["baseline_contributors"]
         if section.get("distance_used_in_prediction") is not (
@@ -68,14 +93,8 @@ def check_method_consistency(rows: dict[str, dict[str, Any]]) -> None:
         if set(row["training_group_ids"]) != set(donors):
             raise ValueError("Baseline training roster differs")
         observed = {item["group_id"]: item for item in section["contributors"]}
-        selected = {
-            group
-            for group, distance in distances.items()
-            if method == "training_mean"
-            or (method == "inverse_distance_squared" and nearest != 0)
-            or distance == nearest
-        }
-        if set(observed) != selected:
+        weights = captured_baseline_weights(distances, method)
+        if set(observed) != set(weights):
             raise ValueError("Baseline selected donor roster differs")
         for group, item in observed.items():
             expected = donors[group]
@@ -84,13 +103,8 @@ def check_method_consistency(rows: dict[str, dict[str, Any]]) -> None:
                 for field in ("site_id", "distance_km", "closed_composition")
             ):
                 raise ValueError("Baseline captured donor values differ")
-            weight = (
-                (nearest / distances[group]) ** 2
-                if method == "inverse_distance_squared" and nearest != 0
-                else 1.0
-            )
             if (
                 type(item.get("unnormalized_weight")) not in (int, float)
-                or item["unnormalized_weight"] != weight
+                or item["unnormalized_weight"] != weights[group]
             ):
                 raise ValueError("Baseline represented weight differs")
