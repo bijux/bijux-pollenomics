@@ -1665,6 +1665,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/test_admission/test_join_success.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_key_ranges.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_observed_roundoff_checker.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_roundoff.py",
