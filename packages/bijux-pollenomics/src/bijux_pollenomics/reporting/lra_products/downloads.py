@@ -78,6 +78,14 @@ def write_downloads(
         "declared_bin",
         "spatial_support",
     )
+    if rows and "operation" in rows[0]:
+        fields += (
+            "operation",
+            "model",
+            "pairing_coordinate",
+            "raw_evidence_id",
+            "chronology_evidence_id",
+        )
     if rows and "source_calendar_support" in rows[0]:
         fields += ("source_calendar_support", "declared_calendar_support")
     csv_stream = io.StringIO(newline="")
