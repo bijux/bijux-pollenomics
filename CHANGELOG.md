@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1776](https://github.com/bijux/bijux-pollenomics/pull/1776) — deepest detection completion witnesses
+
+- Provide concrete conditional completion witnesses for retained source candidates and verify their batch with the governed checker.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); the witnesses do not impute observations, resolve chronology or establish ecological events.
+
 ### [#1773](https://github.com/bijux/bijux-pollenomics/pull/1773) — captured cover closure evidence
 
 - Check protocol-owned spatial contexts against normalized closed-cover arithmetic and report exact binary64 closure, prediction and normalization residuals.
