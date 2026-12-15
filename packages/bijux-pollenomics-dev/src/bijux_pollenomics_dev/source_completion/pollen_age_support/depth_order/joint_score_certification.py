@@ -1,12 +1,15 @@
 """Certify frozen Abborrtjärnen paired-score bounds on its joint graph."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
 
+from bijux_pollenomics_dev.lra_validation.chronology_path_count import (
+    checked_path_count,
+)
 from bijux_pollenomics_dev.lra_validation.chronology_score import (
     CertifiedScoreBounds,
     certified_layered_bounds,
@@ -37,12 +40,13 @@ class PairedCertificate:
 
 
 def certify_abborrtjarne(
-    repository: Path, checker: Path
+    repository: Path, checker: Path, *, count_checker: Path | None = None
 ) -> tuple[PairedCertificate, ...]:
     """Rebuild source graph and verify all six paired exact-score certificates.
 
     The fixed binary64 predictions are interpreted exactly. Source decoding,
-    graph completeness, integer embedding and path counts are not Lean-proved.
+    graph completeness and integer embedding are not Lean-proved. The optional
+    count checker verifies the represented graph count separately.
     """
     inputs = {}
     for input_path, digest in source.INPUTS.items():
@@ -88,6 +92,10 @@ def certify_abborrtjarne(
                 )
             )
         scores.append(layer_scores)
+    certified_count = None
+    if count_checker is not None:
+        admitted = tuple(tuple(row is not None for row in layer) for layer in scores)
+        certified_count = checked_path_count(admitted, graph.successors, count_checker)
     result = []
     for left, right in combinations(range(len(source.METHODS)), 2):
         costs = tuple(
@@ -95,6 +103,10 @@ def certify_abborrtjarne(
             for layer in scores
         )
         bounds = certified_layered_bounds(costs, graph.successors, checker)
+        if certified_count is not None:
+            if bounds.path_count != certified_count:
+                raise ValueError("Certified path count differs from score graph")
+            bounds = replace(bounds, path_count_certified=True)
         witnesses = []
         for path in (bounds.lower_path, bounds.upper_path):
             if not graph.witness(path).attainable:
@@ -125,9 +137,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path)
     parser.add_argument("--checker", type=Path, required=True)
+    parser.add_argument("--count-checker", type=Path)
     args = parser.parse_args()
     certificates = certify_abborrtjarne(
-        args.repository.resolve(), args.checker.resolve()
+        args.repository.resolve(),
+        args.checker.resolve(),
+        count_checker=args.count_checker.resolve() if args.count_checker else None,
     )
 
     def fraction(value: Fraction) -> dict[str, int]:
@@ -148,10 +163,11 @@ def main() -> None:
                         "minimum_samples": item.lower_samples,
                         "maximum_samples": item.upper_samples,
                         "scored_path_count": item.bounds.path_count,
+                        "path_count_certified": item.bounds.path_count_certified,
                     }
                     for item in certificates
                 ],
-                "limitations": "Conditional on represented chronology and fixed predictions. Source parsing, graph construction, score conversion and path count are not Lean-proved; this is not a probability or chronology posterior.",
+                "limitations": "Conditional on represented chronology and fixed predictions. Source parsing, graph construction and score conversion are not Lean-proved. The path count is checked only when the count checker is selected; this is not a probability or chronology posterior.",
             },
             indent=2,
         )

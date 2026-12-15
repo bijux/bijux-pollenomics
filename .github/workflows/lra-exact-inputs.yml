@@ -191,6 +191,8 @@ on:
       - 'data/neotoma/raw/neotoma_pollen_dataset_downloads/part-004.json'
       - 'docs/report/pollen-reconstruction/age-interval-sensitivity/**'
       - 'reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology_path_count.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology_score.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_score.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/deepest_resolution_plan.py'
