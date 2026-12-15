@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1815](https://github.com/bijux/bijux-pollenomics/pull/1815) — Nordic donor-removal scenarios
+
+- Reconstruct one-donor removal scenarios for captured baseline inputs and summarize changed, unchanged and refused results.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); these are conditional represented-input calculations, not native replays, causal effects or source authentication.
+
 ### [#1810](https://github.com/bijux/bijux-pollenomics/pull/1810) — Nordic baseline method consistency
 
 - Check captured mean, nearest-site and inverse-distance selections and represented weights against their shared donor roster, including ties and zero-distance cases.
