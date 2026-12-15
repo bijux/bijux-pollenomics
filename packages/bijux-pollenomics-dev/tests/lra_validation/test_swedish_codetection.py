@@ -115,6 +115,11 @@ def test_retained_swedish_source_witnesses_and_bin_identity(
     assert pair["witnesses"] == []
     assert report["taxon_names"][391] == "Amaranthaceae"
     assert report["taxon_names"][3727] == "Acer campestre-type"
+    selected = source.select_report(report, dataset="54001", bin_id=1)
+    assert (selected["sample_count"], selected["bin_count"]) == (5, 1)
+    assert selected["pooled_without_reported_witness"] == 884
+    assert selected["source_totals"]["sample_count"] == 228
+    assert selected["source_totals"]["bin_count"] == 54
     from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import (
         _swedish_training,
     )
@@ -131,3 +136,89 @@ def test_retained_swedish_source_witnesses_and_bin_identity(
     monkeypatch.setattr(source, "_swedish_training", wrong_bin)
     with pytest.raises(ValueError, match="bin identity"):
         source.source_report(ROOT, binary)
+
+
+def test_filtered_totals_use_selected_sample_and_bin_pair_identities() -> None:
+    def bin_(
+        dataset: str, number: int, samples: tuple[source.Sample, ...]
+    ) -> dict[str, Any]:
+        return {"dataset_id": dataset, "bin_id": number, **source.classify_bin(samples)}
+
+    bins = [
+        bin_("a", 1, ((1, ((10, 1), (20, 1))), (2, ((10, 1),)))),
+        bin_("a", 2, ((1, ((10, 1),)), (3, ((20, 1),)))),
+        bin_("b", 1, ((1, ((10, 1), (20, 1))),)),
+    ]
+    report: dict[str, Any] = {
+        "bins": bins,
+        "sample_count": 4,
+        "bin_count": 3,
+        "same_sample_pairs": 2,
+        "pooled_without_reported_witness": 1,
+        "source_hashes": {"source": "digest"},
+    }
+    all_rows = source.select_report(report)
+    assert (all_rows["sample_count"], all_rows["bin_count"]) == (4, 3)
+    assert all_rows["source_totals"]["sample_count"] == 4
+    dataset = source.select_report(report, dataset="a")
+    assert (dataset["sample_count"], dataset["bin_count"]) == (3, 2)
+    assert (
+        dataset["same_sample_pairs"],
+        dataset["pooled_without_reported_witness"],
+    ) == (1, 1)
+    single_bin = source.select_report(report, bin_id=1)
+    assert (single_bin["sample_count"], single_bin["bin_count"]) == (3, 2)
+    combined = source.select_report(report, dataset="a", bin_id=2)
+    assert (combined["sample_count"], combined["bin_count"]) == (2, 1)
+    empty = source.select_report(report, dataset="missing")
+    assert (empty["sample_count"], empty["bin_count"], empty["bins"]) == (0, 0, [])
+    assert empty["source_totals"]["bin_count"] == 3
+    assert "full source" in combined["formal_scope"]
+    assert report["bins"] == bins
+    invalid = deepcopy(report)
+    invalid["bins"].append(deepcopy(bins[0]))
+    with pytest.raises(ValueError, match="Duplicate"):
+        source.select_report(invalid)
+    invalid = deepcopy(report)
+    invalid["sample_count"] = 9
+    with pytest.raises(ValueError, match="totals"):
+        source.select_report(invalid)
+
+
+def test_cli_emits_selected_totals_and_source_scope(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import sys
+
+    one = source.classify_bin(((1, ((10, 1), (20, 1))),))
+    two = source.classify_bin(((2, ((10, 1),)), (3, ((20, 1),))))
+    report: dict[str, Any] = {
+        "bins": [
+            {"dataset_id": "a", "bin_id": 1, **one},
+            {"dataset_id": "b", "bin_id": 2, **two},
+        ],
+        "sample_count": 3,
+        "bin_count": 2,
+        "same_sample_pairs": 1,
+        "pooled_without_reported_witness": 1,
+    }
+    monkeypatch.setattr(source, "source_report", lambda _repository, _checker: report)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "swedish_codetection",
+            ".",
+            "--checker",
+            "checker",
+            "--dataset",
+            "a",
+            "--bin",
+            "1",
+        ],
+    )
+    source.main()
+    output = json.loads(capsys.readouterr().out)
+    assert (output["sample_count"], output["bin_count"]) == (1, 1)
+    assert output["source_totals"]["sample_count"] == 3
+    assert output["selection"] == {"dataset_id": "a", "bin_id": 1}

@@ -194,6 +194,55 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
     }
 
 
+def _population_totals(bins: list[dict[str, Any]]) -> dict[str, int]:
+    """Count distinct dataset-sample and dataset-bin-pair identities."""
+    samples: set[tuple[str, int]] = set()
+    pairs: dict[tuple[str, int, int, int], bool] = {}
+    bin_ids: set[tuple[str, int]] = set()
+    for bin_record in bins:
+        dataset, bin_id = bin_record["dataset_id"], bin_record["bin_id"]
+        identity = (dataset, bin_id)
+        if identity in bin_ids:
+            raise ValueError("Duplicate dataset and bin identity")
+        bin_ids.add(identity)
+        samples.update((dataset, row["id"]) for row in bin_record["samples"])
+        for row in bin_record["rows"]:
+            pair = (dataset, bin_id, row["left"], row["right"])
+            if pair in pairs:
+                raise ValueError("Duplicate dataset, bin and taxon pair identity")
+            pairs[pair] = bool(row["witnesses"])
+    return {
+        "sample_count": len(samples),
+        "bin_count": len(bin_ids),
+        "same_sample_pairs": sum(pairs.values()),
+        "pooled_without_reported_witness": sum(not value for value in pairs.values()),
+    }
+
+
+def select_report(
+    report: dict[str, Any], *, dataset: str | None = None, bin_id: int | None = None
+) -> dict[str, Any]:
+    """Select from a source-checked report and reconcile both populations."""
+    source_totals = _population_totals(report["bins"])
+    if any(report[name] != value for name, value in source_totals.items()):
+        raise ValueError("Source totals differ from source identities")
+    selected = [
+        row
+        for row in report["bins"]
+        if (dataset is None or row["dataset_id"] == dataset)
+        and (bin_id is None or row["bin_id"] == bin_id)
+    ]
+    return {
+        **report,
+        **_population_totals(selected),
+        "bins": selected,
+        "selection": {"dataset_id": dataset, "bin_id": bin_id},
+        "source_totals": source_totals,
+        "population_scope": "Samples are distinct dataset and sample identities; pairs are distinct dataset, bin and taxon-pair identities.",
+        "formal_scope": "The checker verifies the full source bins before selection; selected totals are reconciled by the host.",
+    }
+
+
 def main() -> None:
     """Print checked source evidence, optionally selecting one dataset and bin."""
     import argparse
@@ -204,15 +253,11 @@ def main() -> None:
     parser.add_argument("--dataset")
     parser.add_argument("--bin", type=int)
     args = parser.parse_args()
-    report = source_report(args.repository.resolve(), args.checker.resolve())
-    if args.dataset is not None:
-        report["bins"] = [
-            row for row in report["bins"] if row["dataset_id"] == args.dataset
-        ]
-    if args.bin is not None:
-        report["bins"] = [row for row in report["bins"] if row["bin_id"] == args.bin]
-    if not report["bins"]:
-        raise ValueError("No source bins match the requested selection")
+    report = select_report(
+        source_report(args.repository.resolve(), args.checker.resolve()),
+        dataset=args.dataset,
+        bin_id=args.bin,
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
