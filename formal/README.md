@@ -315,6 +315,13 @@ standalone pair checker can accept distinct exact fractions that collapse to
 the same binary64 number; production independently rejects duplicate binary64
 coordinates in either table. The checker does not replace that admission rule.
 
+The executable also requires each key to have a positive denominator and a
+coprime numerator magnitude. Lean proves that two such canonical keys are
+structurally equal exactly when their rational values agree by cross
+multiplication. An unreduced key such as `2/6`, including when both rosters use
+it, is refused. The underlying structural pairing predicate remains available
+separately; the executable enforces the stronger contract.
+
 The relation does not prove that Python's rational-to-pair conversion is
 injective or canonical, that Python/JSON decoding refines the mathematical
 inputs, that the Lean compiler or executable is correct, or that chronology,

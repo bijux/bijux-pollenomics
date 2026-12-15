@@ -183,5 +183,11 @@ def test_lean_shadow_checker_for_real_series(monkeypatch: pytest.MonkeyPatch) ->
     ):
         refused = _check(executable, _payload(keys, regional_keys, mapping))
         assert refused.returncode == 1 and refused.stdout == b"rejected\n"
+    for noncanonical in ([(2, 6)], [(0, 2)], [(-2, 6)], [(1, 0)]):
+        refused = _check(executable, _payload(noncanonical, noncanonical, [0]))
+        assert refused.returncode == 1 and refused.stdout == b"rejected\n"
+    equivalent_but_unreduced = _check(executable, _payload([(1, 3)], [(2, 6)], [0]))
+    assert equivalent_but_unreduced.returncode == 1
+    assert equivalent_but_unreduced.stdout == b"rejected\n"
     malformed = _check(executable, b"not-json")
     assert malformed.returncode == 1 and malformed.stdout == b"rejected\n"

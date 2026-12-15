@@ -16,7 +16,7 @@ def main : IO UInt32 := do
     fromJson? json
   match decoded with
   | .ok request =>
-    if pairingCheck request.localKeys request.regionalKeys request.mapping then
+    if canonicalPairingCheck request.localKeys request.regionalKeys request.mapping then
       IO.println "accepted"
       return 0
     else

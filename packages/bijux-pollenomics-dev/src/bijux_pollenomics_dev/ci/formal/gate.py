@@ -1728,6 +1728,16 @@ AUDITS = (
         "adjacent-bracket-unique-axioms.txt",
     ),
     Audit(
+        "Tests/Data/CanonicalPairingAudit.lean",
+        "Pollenomics.canonicalPairingCheck_sound",
+        "canonical-pairing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CanonicalKeyEquivalenceAudit.lean",
+        "Pollenomics.canonical_key_equivalence",
+        "canonical-key-equivalence-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/Binary64Audit.lean",
         "Pollenomics.Binary64.check_sound",
         "binary64-axioms.txt",
