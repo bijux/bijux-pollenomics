@@ -208,6 +208,15 @@ def test_checked_retained_and_adverse_completions() -> None:
             assert outcome.candidate_sample_ids == tuple(
                 inventory["rows"][index]["sample_id"] for index in expected.positions
             )
+            for candidate, index in zip(
+                checked["candidate_samples"], expected.positions, strict=True
+            ):
+                assert candidate["witness_positive_unknown_sample_ids"] == (
+                    [candidate["sample_id"]] if states[index] is None else []
+                )
+            assert checked["no_detection_witness_positive_unknown_sample_ids"] == (
+                [] if expected.no_detection else None
+            )
             assert checked["no_detection_possible"] == outcome.no_detection
             assert outcome.no_detection == expected.no_detection
             assert (
