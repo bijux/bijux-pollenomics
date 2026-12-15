@@ -185,6 +185,14 @@ def compare_payloads(current: dict[str, Any], frozen: dict[str, Any]) -> dict[st
     Datum rows remain unpaired when a version does not supply a native taxon ID;
     equal counts and depth are never used as record identities.
     """
+    current_rows, frozen_rows = current.get("data"), frozen.get("data")
+    if (
+        not isinstance(current_rows, list)
+        or len(current_rows) != 1
+        or not isinstance(frozen_rows, list)
+        or len(frozen_rows) != 1
+    ):
+        raise ValueError("Each source must contain exactly one native dataset")
     try:
         live_site = current["data"][0]["site"]
         live_cu = live_site["collectionunit"]

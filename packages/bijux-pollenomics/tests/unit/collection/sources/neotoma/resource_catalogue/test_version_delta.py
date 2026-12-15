@@ -179,6 +179,13 @@ def test_dataset_twelve_retained_versions() -> None:
     )
 
 
+def test_multiple_native_dataset_rows_are_refused() -> None:
+    current, frozen = payloads([], [])
+    current["data"].append(deepcopy(current["data"][0]))
+    with pytest.raises(ValueError, match="exactly one native dataset"):
+        version_delta.compare_payloads(current, frozen)
+
+
 def test_source_pair_with_changed_owner_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
