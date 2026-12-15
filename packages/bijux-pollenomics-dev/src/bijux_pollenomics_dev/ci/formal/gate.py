@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RepresentedMixtureAudit.lean",
+        "Pollenomics.RepresentedMixture.check_sound",
+        "represented-mixture-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/PointwiseCommandResidualAudit.lean",
         "evaluateResidual_sound",
         "pointwise-command-residual-axioms.txt",
@@ -1640,6 +1645,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture_account.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_version_rosters.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
@@ -1869,6 +1876,25 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "represented-mixture-checker",
+        "Pollenomics.Commands.Statistics.RepresentedMixture",
+        "BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_represented_mixture",
+                "test_represented_mixture_checks_every_taxon_and_weight_sum",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_represented_mixture",
+                "test_checker_refuses_changed_output_and_denominator",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_represented_mixture_account",
+                "test_capture_checks_complete_roster_and_refusals",
+            ),
+        ),
+    ),
     Checker(
         "pointwise-field-checker",
         "Pollenomics.Commands.Statistics.RadialDiscriminant",

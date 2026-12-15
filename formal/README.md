@@ -1,5 +1,35 @@
 # Formal proof workspace
 
+## Represented spatial baseline mixtures
+
+The represented-mixture checker bounds the exact difference between a captured
+baseline output and the weighted mixture of its supplied binary64 inputs,
+using a caller-declared rational tolerance. It also checks that the recorded
+weights divided by the recorded denominator sum to one within that tolerance.
+The denominator is the represented value actually recorded; it is not assumed
+to equal the exact sum of the represented weights. Ridge is not a mixture.
+
+`bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account`
+compares a caller-pinned result manifest, candidate roster, prediction table,
+country prediction records and explicit refusals before invoking the checker.
+It checks the selected country scope and records the number of rational checks;
+missing or duplicated target/method rows and changed table values are refused.
+A manifest pin identifies bytes, not the original source or producer. Python
+float decoding, rational encoding, executable identity, input acquisition,
+method-specific donor selection, physical correspondence and scientific
+interpretation remain outside the Lean theorem. The bound applies to the supplied
+represented values; it is not a universal floating-point error bound or an
+ecological relevance claim.
+
+For a retained capture and an independently selected checker, run:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account \
+  --source "$capture" --manifest-sha256 "$digest" \
+  --country DK --country FI --country NO --checker "$checker" \
+  --tolerance 1/1000000000000
+```
+
 The cross-core order checker accepts a common strict ordering and a set of
 vertex-disjoint reversals between two supplied point-age orderings. Its theorem
 shows that each reversal forces a distinct omission and that a common ordering

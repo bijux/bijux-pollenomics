@@ -1,0 +1,292 @@
+"""Account for captured Nordic baseline mixtures against their retained roster."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+from fractions import Fraction
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+from bijux_pollenomics.core.filesystem import read_regular_file
+
+from .represented_mixture import check_represented_mixtures, validate_tolerance
+
+_BASELINES = frozenset({"training_mean", "nearest_site", "inverse_distance_squared"})
+_METHODS = _BASELINES | {"clr_rbf_ridge"}
+
+
+def _object(content: bytes) -> dict[str, Any]:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate represented mixture JSON key")
+            result[key] = value
+        return result
+
+    def nonfinite(value: str) -> None:
+        raise ValueError(f"Nonfinite represented mixture JSON value: {value}")
+
+    value = json.loads(content, object_pairs_hook=unique, parse_constant=nonfinite)
+    if not isinstance(value, dict):
+        raise ValueError("Represented mixture JSON root must be an object")
+    return value
+
+
+def _pinned(path: Path, expected: object, limit: int) -> bytes:
+    if not isinstance(expected, str) or re.fullmatch(r"[0-9a-f]{64}", expected) is None:
+        raise ValueError("Represented mixture input digest is invalid")
+    content = read_regular_file(path, max_bytes=limit)
+    if sha256(content).hexdigest() != expected:
+        raise ValueError("Represented mixture input digest differs")
+    return content
+
+
+def _csv(content: bytes, required: set[str]) -> list[dict[str, str]]:
+    reader = csv.DictReader(io.StringIO(content.decode("utf-8")), strict=True)
+    if (
+        not reader.fieldnames
+        or len(set(reader.fieldnames)) != len(reader.fieldnames)
+        or not required.issubset(reader.fieldnames)
+    ):
+        raise ValueError("Represented mixture roster columns differ")
+    rows = list(reader)
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError("Represented mixture roster row differs")
+    return rows
+
+
+def check_captured_mixtures(
+    source: Path,
+    *,
+    expected_manifest_sha256: str,
+    expected_countries: tuple[str, ...],
+    checker: Path,
+    tolerance: Fraction,
+) -> dict[str, object]:
+    """Check captured baseline rows against manifest-bound roster and values.
+
+    A pinned manifest identifies selected bytes, not the producer or source
+    authenticity. The caller supplies the country scope and checker identity.
+    """
+    validate_tolerance(tolerance)
+    if (
+        not expected_countries
+        or len(set(expected_countries)) != len(expected_countries)
+        or any(
+            not isinstance(c, str) or re.fullmatch(r"[A-Z]{2}", c) is None
+            for c in expected_countries
+        )
+    ):
+        raise ValueError("Represented mixture country scope differs")
+    root = Path(source).absolute()
+    manifest = _object(
+        _pinned(root / "manifest.json", expected_manifest_sha256, 8 * 1024 * 1024)
+    )
+    hashes, counts = (
+        manifest.get("prediction_sha256"),
+        manifest.get("prediction_counts"),
+    )
+    if (
+        manifest.get("schema_version") != "nordic-direct-pollen-results.v1"
+        or not isinstance(hashes, dict)
+        or not isinstance(counts, dict)
+        or set(hashes) != set(expected_countries)
+        or set(counts) != set(expected_countries)
+    ):
+        raise ValueError("Represented mixture manifest country scope differs")
+    cohort = _csv(
+        _pinned(root / "cohort.csv", manifest.get("cohort_sha256"), 8 * 1024 * 1024),
+        {"country", "site_id", "candidate_age_bins"},
+    )
+    table = _csv(
+        _pinned(
+            root / "predictions.csv",
+            manifest.get("prediction_table_sha256"),
+            128 * 1024 * 1024,
+        ),
+        {
+            "country",
+            "target_site_id",
+            "bin_id",
+            "method",
+            "prediction_sha256",
+            "predicted_fractions",
+        },
+    )
+    expected: dict[str, set[tuple[str, int]]] = {c: set() for c in expected_countries}
+    seen_sites: set[tuple[str, str]] = set()
+    for cohort_row in cohort:
+        country, site = cohort_row["country"], cohort_row["site_id"]
+        if country not in expected or not site or (country, site) in seen_sites:
+            raise ValueError("Represented mixture cohort identity differs")
+        seen_sites.add((country, site))
+        bins = (
+            cohort_row["candidate_age_bins"].split(";")
+            if cohort_row["candidate_age_bins"]
+            else []
+        )
+        for item in bins:
+            if not item.isascii() or not item.isdecimal() or str(int(item)) != item:
+                raise ValueError("Represented mixture cohort bin differs")
+            target_identity = (site, int(item))
+            if target_identity in expected[country]:
+                raise ValueError("Represented mixture cohort target is duplicated")
+            expected[country].add(target_identity)
+    table_rows: dict[str, dict[tuple[str, int, str], dict[str, Any]]] = {
+        c: {} for c in expected_countries
+    }
+    for table_row in table:
+        country, table_site, bin_text, table_method = (
+            table_row["country"],
+            table_row["target_site_id"],
+            table_row["bin_id"],
+            table_row["method"],
+        )
+        if (
+            country not in table_rows
+            or not table_site
+            or not bin_text.isascii()
+            or not bin_text.isdecimal()
+            or str(int(bin_text)) != bin_text
+            or table_method not in _METHODS
+            or table_row["prediction_sha256"] != hashes[country]
+        ):
+            raise ValueError("Represented mixture prediction table identity differs")
+        table_identity = (table_site, int(bin_text), table_method)
+        if table_identity in table_rows[country]:
+            raise ValueError("Represented mixture prediction table row is duplicated")
+        table_rows[country][table_identity] = _object(
+            table_row["predicted_fractions"].encode()
+        )
+    result: dict[str, object] = {}
+    for country in expected_countries:
+        content = _pinned(
+            root / f"predictions-{country}.json", hashes[country], 128 * 1024 * 1024
+        )
+        document = _object(content)
+        rows, refused = document.get("predictions"), document.get("refused_targets")
+        if (
+            document.get("schema_version") != "nordic-direct-pollen-country-held-out.v1"
+            or document.get("country") != country
+            or not isinstance(rows, list)
+            or not isinstance(refused, list)
+            or type(counts[country]) is not int
+            or len(rows) != counts[country]
+        ):
+            raise ValueError("Represented mixture captured population differs")
+        observed: set[tuple[str, int, str]] = set()
+        selected: list[dict[str, Any]] = []
+        for prediction_row in rows:
+            if (
+                not isinstance(prediction_row, dict)
+                or prediction_row.get("country") != country
+            ):
+                raise ValueError("Represented mixture prediction country differs")
+            prediction_site, bin_id, prediction_method = (
+                prediction_row.get("target_site_id"),
+                prediction_row.get("bin_id"),
+                prediction_row.get("method"),
+            )
+            if (
+                not isinstance(prediction_site, str)
+                or not prediction_site
+                or type(bin_id) is not int
+                or bin_id < 0
+                or prediction_method not in _METHODS
+            ):
+                raise ValueError("Represented mixture prediction identity differs")
+            prediction_identity = (prediction_site, bin_id, prediction_method)
+            if prediction_identity in observed:
+                raise ValueError(
+                    "Represented mixture prediction identity is duplicated"
+                )
+            observed.add(prediction_identity)
+            output = prediction_row.get("prediction_fractions")
+            saved = table_rows[country].get(prediction_identity)
+            if (
+                not isinstance(output, dict)
+                or saved is None
+                or json.dumps(
+                    output, sort_keys=True, separators=(",", ":"), allow_nan=False
+                )
+                != json.dumps(
+                    saved, sort_keys=True, separators=(",", ":"), allow_nan=False
+                )
+            ):
+                raise ValueError("Represented mixture prediction table values differ")
+            if prediction_method in _BASELINES:
+                selected.append(prediction_row)
+        refused_ids: set[tuple[str, int]] = set()
+        for refusal_row in refused:
+            if (
+                not isinstance(refusal_row, dict)
+                or refusal_row.get("country") != country
+                or not isinstance(refusal_row.get("site_id"), str)
+                or not refusal_row["site_id"]
+                or type(refusal_row.get("bin_id")) is not int
+                or refusal_row["bin_id"] < 0
+                or not isinstance(refusal_row.get("reason"), str)
+                or not refusal_row["reason"]
+            ):
+                raise ValueError("Represented mixture refusal identity differs")
+            refusal_identity = (refusal_row["site_id"], refusal_row["bin_id"])
+            if refusal_identity in refused_ids:
+                raise ValueError("Represented mixture refusal is duplicated")
+            refused_ids.add(refusal_identity)
+        targets = {(site, bin_id) for site, bin_id, _ in observed}
+        if (
+            observed != set(table_rows[country])
+            or targets & refused_ids
+            or targets | refused_ids != expected[country]
+            or observed
+            != {
+                (site, bin_id, method)
+                for site, bin_id in targets
+                for method in _METHODS
+            }
+        ):
+            raise ValueError("Represented mixture target or method roster differs")
+        prediction_count, checks = (
+            check_represented_mixtures(selected, checker, tolerance=tolerance)
+            if selected
+            else (0, 0)
+        )
+        result[country] = {
+            "predictions": prediction_count,
+            "rational_checks": checks,
+            "refused_targets": len(refused_ids),
+        }
+    return {
+        "manifest_sha256": expected_manifest_sha256,
+        "tolerance": str(tolerance),
+        "countries": result,
+        "scope": "represented captured values; source and checker identity require independent custody",
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", required=True, type=Path)
+    parser.add_argument("--manifest-sha256", required=True)
+    parser.add_argument("--country", action="append", required=True)
+    parser.add_argument("--checker", required=True, type=Path)
+    parser.add_argument("--tolerance", required=True, type=Fraction)
+    args = parser.parse_args()
+    result = check_captured_mixtures(
+        args.source,
+        expected_manifest_sha256=args.manifest_sha256,
+        expected_countries=tuple(args.country),
+        checker=args.checker,
+        tolerance=args.tolerance,
+    )
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
