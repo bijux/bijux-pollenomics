@@ -7,7 +7,7 @@ from typing import cast
 import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.labeled_axes import axis_keys
+from bijux_pollenomics_lra.models.labeled_axes import axis_keys, reject_embedded_labels
 
 
 def align_multisite_inputs(
@@ -20,6 +20,10 @@ def align_multisite_inputs(
     matching site and taxon labels. Alignment is performed on owned snapshots.
     """
     inputs = (counts, responses, taxon_measured)
+    for name, value in zip(
+        ("counts", "responses", "taxon_measured"), inputs, strict=True
+    ):
+        reject_embedded_labels(value, name=name, allowed_root=(pd.DataFrame,))
     if not any(isinstance(value, pd.DataFrame) for value in inputs):
         return inputs
     if any(type(value) is not pd.DataFrame for value in inputs):

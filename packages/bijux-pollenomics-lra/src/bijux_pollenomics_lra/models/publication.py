@@ -14,6 +14,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.labeled_axes import (
     align_site_bin_matrix,
     align_taxon_parameter,
+    reject_embedded_labels,
 )
 from bijux_pollenomics_lra.models.uncertainty_source import _snapshot_uncertainty
 from bijux_pollenomics_lra.models.validation import (
@@ -89,6 +90,12 @@ def _array(value: object, name: str, shape: tuple[int, ...]) -> np.ndarray:
     validate its domain and missing-value semantics separately.
     """
     _reject_masked_values(value, name)
+    allowed_root: tuple[type, ...] = (
+        ()
+        if name in {"counts", "bin_bounds_bp"}
+        else (pd.DataFrame, pd.Series, pd.Index)
+    )
+    reject_embedded_labels(value, name=name, allowed_root=allowed_root)
     pandas_source = type(value) in (
         pd.DataFrame,
         pd.Series,
@@ -206,6 +213,12 @@ class MultisiteRevealsInput:
         )
         basin_type = align_site_bin_matrix(
             self.basin_type, name="basin_type", sites=self.site_ids, bins=self.bin_ids
+        )
+        reject_embedded_labels(
+            availability, name="availability", allowed_root=(pd.DataFrame,)
+        )
+        reject_embedded_labels(
+            basin_type, name="basin_type", allowed_root=(pd.DataFrame,)
         )
         _reject_masked_values(availability, "availability")
         _reject_masked_values(basin_type, "basin_type")
