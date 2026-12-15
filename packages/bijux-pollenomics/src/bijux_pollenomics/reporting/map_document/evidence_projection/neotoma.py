@@ -37,6 +37,7 @@ from .io import (
     _required_text,
     _safe_relative_path,
 )
+from .neotoma_browser_numbers import require_browser_safe_integers
 from .neotoma_metadata.chronology import (
     chronology_model_tables,
     chronology_quality_tables,
@@ -528,17 +529,15 @@ def _project_neotoma(
             "manifest_sha256": expected_manifest_sha256,
             "posture": "source_geometry_name_and_governed_country_only",
         }
-    return (
-        records,
-        accounting,
-        [
-            dict(layer)
-            for layer in (
-                *source_projection.point_layers,
-                *charcoal_projection.point_layers,
-            )
-        ],
-    )
+    point_layers = [
+        dict(layer)
+        for layer in (
+            *source_projection.point_layers,
+            *charcoal_projection.point_layers,
+        )
+    ]
+    require_browser_safe_integers((records, accounting, point_layers))
+    return records, accounting, point_layers
 
 
 def _governed_neotoma_sites(
