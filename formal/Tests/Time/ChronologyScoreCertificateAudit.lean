@@ -1,0 +1,3 @@
+import Pollenomics.Time.ChronologyScoreCertificate
+
+#print axioms Pollenomics.ChronologyScore.certificateCheck_sound
