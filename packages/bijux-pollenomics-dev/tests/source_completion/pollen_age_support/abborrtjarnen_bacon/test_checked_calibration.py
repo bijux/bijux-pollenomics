@@ -31,7 +31,9 @@ def test_both_checkers_bind_the_observer(monkeypatch: pytest.MonkeyPatch) -> Non
     original = _IntCalCurve.interpolate
     for field in ("mean", "uncertainty", "weight"):
 
-        def changed(self: _IntCalCurve, age: Fraction | int) -> BracketedValue:
+        def changed(
+            self: _IntCalCurve, age: Fraction | int, field: str = field
+        ) -> BracketedValue:
             value = original(self, age)
             return replace(value, **{field: getattr(value, field) + 1})
 
