@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1936](https://github.com/bijux/bijux-pollenomics/pull/1936) — Swedish scale provenance
+
+- Compare historical target-distance and current training-pair scales across 39 point and 12 interval ridge fits, preserving source and fold identities.
+- Advance [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388) by correcting retained reader accounts; historical scores and predictions remain unchanged.
+
 ### [#1933](https://github.com/bijux/bijux-pollenomics/pull/1933) — represented Swedish ridge residuals
 
 - Certify the exact represented normal equations and coefficient residual bounds for a source-bound training-only Swedish ridge replay.
