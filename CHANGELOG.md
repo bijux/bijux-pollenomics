@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1932](https://github.com/bijux/bijux-pollenomics/pull/1932) — possible oldest sample owners
+
+- Certify possible and necessarily unique oldest owners for represented sample intervals, with source-bound witnesses and explicit conditional assumptions.
+- Advance [#1425](https://github.com/bijux/bijux-pollenomics/issues/1425); retain modeled precision and the excluded paper-only Fre1 record, and leave spatial and broader population questions open.
+
 ### [#1931](https://github.com/bijux/bijux-pollenomics/pull/1931) — source count integrality
 
 - Validate original count values before numerical narrowing in shared-PPE likelihood and two conditional confidence consumers.
