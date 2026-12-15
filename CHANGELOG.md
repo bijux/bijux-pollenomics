@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1888](https://github.com/bijux/bijux-pollenomics/pull/1888) — source-bound Nordic contributor replay
+
+- Replay and check captured Nordic baseline contributors against the complete manifested study, preserving explicit refusals and source limits.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504) and refresh the historical score qualification using a same-runtime comparison.
+
 ### [#1887](https://github.com/bijux/bijux-pollenomics/pull/1887) — native source decoding reuse
 
 - Reuse one byte-identical native source decoding while rechecking the source tree and digest on every validation.

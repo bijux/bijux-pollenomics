@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2276,
-  "paths_sha256": "16a6413a7340ea7de2de679961885bb1d2be7701a456676b0144e50a1733ae0b",
+  "path_count": 2277,
+  "paths_sha256": "313a21558e9800a7ad1604f476507a61b47ef015d1783dba5dfb74d9b9750566",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -40669,6 +40669,20 @@
         "docs/report/source-relations/neotoma/pollen-screen/report.json"
       ],
       "verification": "Execute the source-bound native-measure producer from 16 reviewed inputs and the 19-file observed imported source closure. Authenticate the historical producer through its pinned reachable Git object without executing that archived program. Compare complete report bytes, preserving all original scientific fields, 22 strata, eleven study products and source refusals. Source provenance additions do not constitute a prediction, LRA or vegetation claim."
+    },
+    {
+      "owner_id": "regions/nordic/direct-pollen/contributors/reader-account",
+      "paths": [
+        "docs/report/regions/nordic/direct-pollen/contributors/README.md"
+      ],
+      "producer_inputs": [
+        "docs/report/regions/nordic/direct-pollen/RESULTS.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/captured_contributor_replay.py"
+      ],
+      "role": "maintained_editorial",
+      "verification": "Reproduce the retained Nordic study and check its manifested contributor roster with the represented mixture checker. Record capture scope and source, executable, numerical and ecological limits."
     },
     {
       "owner_id": "regions/nordic/direct-pollen/study-products",
