@@ -40,10 +40,14 @@ def test_checked_planar_mean_bounds() -> None:
     assert reverse_first == 1 - first
     assert reverse_second == 1 - second
     assert reverse_first < reverse_second
+    equal_first, equal_second = checked_planar_mean_bounds(
+        (1, 0), (0, 1), 0, 1, 100, root, geometry, field
+    )
+    assert equal_first == equal_second == Fraction(1, 2)
     # Floating evaluation is an independent control, not a proof of real roots.
     assert float(first) <= two_anchor_inverse_square_angular_mean(0, (1, 0), (2, 0))
     assert two_anchor_inverse_square_angular_mean(2, (1, 0), (2, 0)) <= float(second)
-    # Interior rational roots exercise the universal enclosure claim directly.
+    # Interior rational values exercise the universal enclosure claim directly.
     root_value = Fraction(1001, 200)
     conditional_first = Fraction(1, 2) + Fraction(1, 6) * (1 + 4 / root_value)
     conditional_second = Fraction(1, 2) + Fraction(1, 6) * (1 - 4 / root_value)

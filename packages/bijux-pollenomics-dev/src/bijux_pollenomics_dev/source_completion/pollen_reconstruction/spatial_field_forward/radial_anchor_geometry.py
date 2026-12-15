@@ -82,7 +82,11 @@ def checked_planar_radial_bounds(
     root_checker: Path,
     geometry_checker: Path,
 ) -> tuple[Fraction, Fraction]:
-    """Return checked normalized-parameter bounds for planar anchors."""
+    """Return checked normalized-parameter bounds for planar anchors.
+
+    Coordinates and radii must share a scale. Real-root interpretation, source
+    identity, projection and field validity remain caller premises.
+    """
     upper, lower, _ = _checked_planar_radial_certificate(
         first, second, r1, r2, scale, root_checker, geometry_checker
     )
