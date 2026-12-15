@@ -77,7 +77,10 @@ unknown sample IDs are positive and every other unknown cell is zero; reported
 positive and zero cells stay unchanged. The report gives the number of unresolved
 cells before the first reported positive. Assuming that reported positive is the
 true result, each of those cells must be resolved as zero to make it unique;
-the conditional Lean theorem establishes uniqueness exactly when none remain. A possible no-detection result has an
+the conditional Lean theorem establishes uniqueness exactly when none remain.
+For each listed predecessor, a hypothetical zero reduces that count by one; a
+hypothetical positive becomes the first reported positive while any still-earlier
+unknowns remain possible candidates. Neither case changes the retained source. A possible no-detection result has an
 empty positive-unknown witness. These are hypothetical completions, not
 imputations or observations. With `--checker`, the supplied checker verifies the
 whole batch of witnesses for each variable alongside its candidate set.

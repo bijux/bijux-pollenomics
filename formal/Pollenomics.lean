@@ -63,6 +63,7 @@ import Pollenomics.Statistics.PointwiseResidual
 import Pollenomics.Propagation.DeepestDetection
 import Pollenomics.Propagation.DeepestWitness
 import Pollenomics.Propagation.DeepestResolution
+import Pollenomics.Propagation.DeepestResolutionAction
 
 import Pollenomics.Statistics.JointCover
 

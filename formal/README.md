@@ -1287,3 +1287,10 @@ that the reported index is the only attainable deepest result exactly when no
 unknown cell precedes it. The optional typed resolution check binds the reported
 index and the unknown-prefix count to the decoded cells. It leaves source
 translation, JSON decoding and process execution outside the proof.
+
+The checked predecessor-index list also supports individual conditional
+resolutions. Making an earlier unknown positive makes it the first reported
+positive; earlier unresolved cells can remain attainable. Making it zero
+preserves the previously reported positive and reduces the unresolved prefix by
+one. Resolving an index outside that prefix leaves the count unchanged. These
+proofs concern represented cells, not source observation or ecological truth.

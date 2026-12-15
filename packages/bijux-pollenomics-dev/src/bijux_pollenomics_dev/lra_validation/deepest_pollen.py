@@ -314,6 +314,7 @@ def checked_deepest_possibilities(
         "values": values,
         "expected": expected,
         "witnesses": witnesses,
+        "resolutionIndices": list(result.earlier_unknowns),
         "resolution": {
             "reported": result.first_reported_positive,
             "unknown": len(result.earlier_unknowns),
@@ -328,10 +329,10 @@ def checked_deepest_possibilities(
     )
     if (process.returncode, process.stdout) != (
         0,
-        b"witnesses-and-resolution-accepted\n",
+        b"complete-resolution-accepted\n",
     ):
         raise ValueError(
-            "Formal deepest-detection checker refused the decoded series, witnesses or resolution"
+            "Formal deepest-detection checker refused the decoded series, witnesses or resolution indices"
         )
     return result
 

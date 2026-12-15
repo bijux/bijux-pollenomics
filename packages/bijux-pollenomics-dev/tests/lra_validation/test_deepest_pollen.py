@@ -215,6 +215,24 @@ def test_checked_retained_and_adverse_completions() -> None:
             assert outcome.candidate_sample_ids == tuple(
                 inventory["rows"][index]["sample_id"] for index in expected.positions
             )
+            for index in expected.earlier_unknowns:
+                positive = list(states)
+                positive[index] = True
+                negative = list(states)
+                negative[index] = False
+                after_positive = deepest_possibilities(tuple(positive))
+                after_negative = deepest_possibilities(tuple(negative))
+                assert after_positive.first_reported_positive == index
+                assert after_positive.positions == tuple(
+                    i for i in expected.earlier_unknowns if i < index
+                ) + (index,)
+                assert (
+                    after_negative.first_reported_positive
+                    == expected.first_reported_positive
+                )
+                assert len(after_negative.earlier_unknowns) + 1 == len(
+                    expected.earlier_unknowns
+                )
             for candidate, index in zip(
                 checked["candidate_samples"], expected.positions, strict=True
             ):
@@ -409,6 +427,10 @@ def test_deepest_witness_protocol_rejects_changed_and_missing_rows() -> None:
         b"accepted\n",
     )
     resolution = {"reported": 2, "unknown": 1}
+    complete = request | {"resolution": resolution, "resolutionIndices": [0]}
+    assert run(complete) == (0, b"complete-resolution-accepted\n")
+    for indices in ([], [1], [0, 0], None):
+        assert run(complete | {"resolutionIndices": indices}) == (1, b"rejected\n")
     assert run(request | {"resolution": resolution}) == (
         0,
         b"witnesses-and-resolution-accepted\n",
@@ -431,7 +453,10 @@ def test_deepest_witness_protocol_rejects_changed_and_missing_rows() -> None:
         assert run(request | {"witnesses": witnesses}) == (1, b"rejected\n")
 
 
-@pytest.mark.parametrize("response", [b"accepted\n", b"witnesses-accepted\n"])
+@pytest.mark.parametrize(
+    "response",
+    [b"accepted\n", b"witnesses-accepted\n", b"witnesses-and-resolution-accepted\n"],
+)
 def test_old_checker_acceptance_cannot_claim_witness_validation(
     monkeypatch: pytest.MonkeyPatch, response: bytes
 ) -> None:
