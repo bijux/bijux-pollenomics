@@ -1345,6 +1345,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_captured_centres.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_field.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_planar_mean_bounds.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_anchor_geometry.py",
@@ -1568,6 +1569,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_pointwise_field",
                 "test_checked_pointwise_anchor_fraction",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_captured_centres",
+                "test_captured_centre_evidence",
             ),
         ),
     ),
