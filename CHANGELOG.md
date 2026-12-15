@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1818](https://github.com/bijux/bijux-pollenomics/pull/1818) — observed Nordic baseline roundoff
+
+- Bound replayed baseline product, addition and division errors with exact rational arithmetic and report whether the bound fits the declared tolerance.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); this data-specific host bound is not Lean-certified or a general a priori floating-point guarantee.
+
 ### [#1817](https://github.com/bijux/bijux-pollenomics/pull/1817) — captured Nordic contributor trace
 
 - Trace a declared captured target to its three baseline predictions, contributor records and optional donor-removal scenarios, preserving explicit refusals.
