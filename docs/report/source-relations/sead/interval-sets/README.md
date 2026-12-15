@@ -57,6 +57,21 @@ SEAD source site identifier:
 python -m bijux_pollenomics_dev.source_completion.sead.site_support . 3840
 ```
 
+To query an inclusive BP window and verify the represented phases with a
+trusted compiled interval checker, run:
+
+```bash
+python -m bijux_pollenomics_dev.source_completion.sead.site_support . 3840 \
+  --window-bp 84 104 --interval-checker "$SEAD_INTERVALS_CHECKER"
+```
+
+For this site and window the reader reports zero supported integer labels. A
+window that crosses 83–105 BP returns the two supported endpoint labels and
+keeps the gap. The result describes record support only; it does not infer
+absence, occupation or a dated event, and it does not enable temporal ranking.
+The checker validates the represented interval set; the Python query, source
+identity and executable custody remain separate assumptions.
+
 The JSON lists disjoint phases and gaps, claim-level equal coverage credits,
 individual withdrawals that split a phase, and any conditional one-sided
 screens with their source claim IDs. Equal credit is an accounting convention,

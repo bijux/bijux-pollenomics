@@ -2580,6 +2580,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
+                "test_checked_retained_window_support",
+            ),
         ),
     ),
     Checker(
