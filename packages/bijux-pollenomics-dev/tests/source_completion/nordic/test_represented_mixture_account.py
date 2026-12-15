@@ -1,0 +1,186 @@
+"""Roster and byte custody for the captured represented-mixture account."""
+
+import csv
+from fractions import Fraction
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account import (
+    check_captured_mixtures,
+)
+
+
+def capture(
+    root: Path, *, omit: bool = False, refused: bool = False, wrong_values: bool = False
+) -> str:
+    rows = []
+    for method in (
+        "training_mean",
+        "nearest_site",
+        "inverse_distance_squared",
+        "clr_rbf_ridge",
+    ):
+        row = {
+            "country": "DK",
+            "target_site_id": "site-a",
+            "bin_id": 0,
+            "method": method,
+            "taxon_axis": ["A"],
+            "training_group_ids": ["one"],
+            "prediction_fractions": {"A": 1.0},
+            "baseline_contributors": {
+                "weight_sum": 1.0,
+                "contributors": [
+                    {
+                        "group_id": "one",
+                        "unnormalized_weight": 1.0,
+                        "closed_composition": {"A": 1.0},
+                    }
+                ],
+            },
+        }
+        if not refused and not (omit and method == "nearest_site"):
+            rows.append(row)
+    refusal = (
+        [
+            {
+                "country": "DK",
+                "site_id": "site-a",
+                "bin_id": 0,
+                "reason": "no eligible donors",
+            }
+        ]
+        if refused
+        else []
+    )
+    source = json.dumps(
+        {
+            "schema_version": "nordic-direct-pollen-country-held-out.v1",
+            "country": "DK",
+            "predictions": rows,
+            "refused_targets": refusal,
+        }
+    ).encode()
+    (root / "predictions-DK.json").write_bytes(source)
+    source_hash = sha256(source).hexdigest()
+    cohort = b"country,site_id,candidate_age_bins\nDK,site-a,0\n"
+    (root / "cohort.csv").write_bytes(cohort)
+    table = root / "predictions.csv"
+    with table.open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(
+            [
+                "country",
+                "target_site_id",
+                "bin_id",
+                "method",
+                "prediction_sha256",
+                "predicted_fractions",
+            ]
+        )
+        for row in rows:
+            writer.writerow(
+                [
+                    "DK",
+                    "site-a",
+                    0,
+                    row["method"],
+                    source_hash,
+                    json.dumps(
+                        {"A": 0.5} if wrong_values else row["prediction_fractions"]
+                    ),
+                ]
+            )
+    manifest = {
+        "schema_version": "nordic-direct-pollen-results.v1",
+        "prediction_sha256": {"DK": source_hash},
+        "prediction_counts": {"DK": len(rows)},
+        "cohort_sha256": sha256(cohort).hexdigest(),
+        "prediction_table_sha256": sha256(table.read_bytes()).hexdigest(),
+    }
+    content = json.dumps(manifest).encode()
+    (root / "manifest.json").write_bytes(content)
+    return sha256(content).hexdigest()
+
+
+def test_capture_checks_complete_roster_and_refusals(tmp_path: Path) -> None:
+    value = os.environ.get("BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER")
+    if not value:
+        pytest.skip("compiled represented mixture checker is not configured")
+    digest = capture(tmp_path)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path(value),
+        tolerance=Fraction(0),
+    )
+    assert result["countries"] == {
+        "DK": {"predictions": 3, "rational_checks": 6, "refused_targets": 0}
+    }
+    assert isinstance(result["scope"], str)
+    assert "independent custody" in result["scope"]
+
+
+def test_capture_rejects_missing_method_and_changed_bytes(tmp_path: Path) -> None:
+    digest = capture(tmp_path, omit=True)
+    with pytest.raises(ValueError, match="roster differs"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path("unused"),
+            tolerance=Fraction(0),
+        )
+    with (tmp_path / "cohort.csv").open("ab") as stream:
+        stream.write(b"extra")
+    with pytest.raises(ValueError, match="digest differs"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path("unused"),
+            tolerance=Fraction(0),
+        )
+
+
+def test_all_refused_target_does_not_invent_a_prediction(tmp_path: Path) -> None:
+    digest = capture(tmp_path, refused=True)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path("unused"),
+        tolerance=Fraction(0),
+    )
+    assert result["countries"] == {
+        "DK": {"predictions": 0, "rational_checks": 0, "refused_targets": 1}
+    }
+
+
+def test_capture_rejects_rehashed_table_with_changed_values(tmp_path: Path) -> None:
+    digest = capture(tmp_path, wrong_values=True)
+    with pytest.raises(ValueError, match="table values differ"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path("unused"),
+            tolerance=Fraction(0),
+        )
+
+
+def test_all_refused_capture_rejects_negative_tolerance(tmp_path: Path) -> None:
+    digest = capture(tmp_path, refused=True)
+    with pytest.raises(ValueError, match="tolerance"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path("unused"),
+            tolerance=Fraction(-1),
+        )

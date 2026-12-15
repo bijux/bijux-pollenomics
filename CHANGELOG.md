@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1807](https://github.com/bijux/bijux-pollenomics/pull/1807) — represented Nordic mixture checks
+
+- Check captured baseline predictions and weight normalization against a declared rational tolerance using an exact Lean checker and a manifest-bound roster account.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); source authentication, donor-selection correctness and general floating-point error bounds remain separate obligations.
+
 ### [#1801](https://github.com/bijux/bijux-pollenomics/pull/1801) — REVEALS point-age report provenance
 
 - Project saved point-age REVEALS results with native age points, reported-bound status and source identity; keep standalone map geography refused.
