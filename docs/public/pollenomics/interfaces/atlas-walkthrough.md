@@ -321,7 +321,10 @@ budgets refuse the download without a partial file; narrow the filters when
 requested. This download is not scientific or rights approval. For a complete
 individual source series, use **Download pollen/time-series records** in its
 record drawer instead; that export retains all source claims rather than
-filtering the series to the map time window.
+filtering the series to the map time window. Neotoma browser projection refuses
+represented Python integers outside JavaScript's safe integer range instead of
+publishing a rounded value. The original source remains available for inspection;
+this boundary does not change the provider's binary64 numeric conventions.
 
 ## Decide what the result supports
 
