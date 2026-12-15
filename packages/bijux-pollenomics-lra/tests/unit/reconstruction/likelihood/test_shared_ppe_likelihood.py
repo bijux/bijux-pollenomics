@@ -409,3 +409,18 @@ def test_largest_admitted_count_total_preserves_integer_denominator(field: str) 
             result.regional_cover,
             r_round(100 * raw / raw.sum(axis=1)[:, None], 3) / 100,
         )
+
+
+@pytest.mark.parametrize("field", ["regional_counts", "local_counts"])
+def test_fractional_source_count_is_not_rounded_to_an_integer(field: str) -> None:
+    parameters = _inputs()
+    parameters[field] = [Fraction(2) + Fraction(1, 2**60), 6]  # type: ignore[literal-required]
+    with pytest.raises(ValidationError):
+        fit_shared_ppe_likelihood(**parameters)
+
+
+@pytest.mark.parametrize("field", ["regional_counts", "local_counts"])
+def test_exact_fractional_type_with_integer_value_remains_supported(field: str) -> None:
+    parameters = _inputs()
+    parameters[field] = [Fraction(2), Fraction(6)]  # type: ignore[literal-required]
+    assert fit_shared_ppe_likelihood(**parameters).fits

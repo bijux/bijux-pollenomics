@@ -304,3 +304,14 @@ def test_invalid_numeric_measurement_and_certification_domains_refuse(
 ) -> None:
     with pytest.raises(ValidationError):
         run(**changes)
+
+
+@pytest.mark.parametrize("field", ["complete_counts", "partial_counts"])
+def test_extended_precision_fractional_count_is_not_certified(field: str) -> None:
+    if np.finfo(np.longdouble).eps >= np.finfo(np.float64).eps:
+        pytest.skip("longdouble has no extra precision on this platform")
+    value = np.nextafter(np.longdouble(5), np.longdouble(6))
+    assert value != 5 and float(value) == 5.0
+    values = [value, 2, 1] if field == "complete_counts" else [value, 2]
+    with pytest.raises(ValidationError):
+        run(**{field: np.array(values, dtype=np.longdouble)})

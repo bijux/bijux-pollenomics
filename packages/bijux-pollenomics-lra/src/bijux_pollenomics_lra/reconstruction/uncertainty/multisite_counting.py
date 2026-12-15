@@ -8,11 +8,11 @@ from typing import Literal
 
 import numpy as np
 
+from bijux_pollenomics_lra.models.counts import _require_exact_count_tokens
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.reconstruction.likelihood.multisite_likelihood import (
     _input_matrix,
     _measured,
-    _require_exact_count_tokens,
     _require_unmasked,
 )
 from bijux_pollenomics_lra.reconstruction.multisite_axes import align_multisite_inputs

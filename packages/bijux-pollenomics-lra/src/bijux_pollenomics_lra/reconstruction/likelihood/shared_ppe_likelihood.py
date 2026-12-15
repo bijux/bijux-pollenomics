@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.dispersal.rounding import r_round
+from bijux_pollenomics_lra.models.counts import _require_exact_count_tokens
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.uncertainty_source import (
     _snapshot_uncertainty as _snapshot_uncertainty,
@@ -202,6 +203,8 @@ def fit_shared_ppe_likelihood(
         or not np.allclose(np.diag(covariance), variances, rtol=1e-12, atol=0)
     ):
         raise ValidationError("Shared-PPE helper requires declared diagonal covariance")
+    _require_exact_count_tokens(regional_counts)
+    _require_exact_count_tokens(local_counts)
     regional_n = _vector(regional_counts, "regional_counts", size)
     local_n = _vector(local_counts, "local_counts", size)
     for name, counts in (("regional_counts", regional_n), ("local_counts", local_n)):
