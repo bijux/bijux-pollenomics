@@ -1255,3 +1255,8 @@ The pointwise planar field checker verifies exact inverse-square fractions and
 their unit-interval bounds for distinct anchors. The radial radicand is also
 identified with the cosine-integral discriminant. Projection, physical source
 semantics, real roots and the angular integration itself remain premises.
+
+The pointwise field checker also verifies the exact absolute rational residual
+between a represented observation and the checked field fraction. Captured
+centre-weight evidence uses this check without asserting a scientific error
+tolerance or proving the source coordinate projection.

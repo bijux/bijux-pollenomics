@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/PointwiseResidualAudit.lean",
+        "Pollenomics.RadialDiscriminant.checkFieldResidual_sound",
+        "pointwise-residual-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialDiscriminantIdentityAudit.lean",
         "Pollenomics.RadialDiscriminant.radial_discriminant",
         "radial-discriminant-identity-axioms.txt",
@@ -1345,6 +1350,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_residual.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_captured_centres.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_field.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_planar_mean_bounds.py",
@@ -1569,6 +1575,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_pointwise_field",
                 "test_checked_pointwise_anchor_fraction",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_pointwise_residual",
+                "test_checked_pointwise_residual",
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_captured_centres",

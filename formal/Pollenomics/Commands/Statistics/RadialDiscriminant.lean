@@ -1,5 +1,5 @@
 import Lean
-import Pollenomics.Statistics.RadialDiscriminant
+import Pollenomics.Statistics.PointwiseResidual
 
 open Lean Pollenomics.RadialDiscriminant
 
@@ -15,14 +15,33 @@ structure Request where
   q : Int
   deriving FromJson
 
+structure Residual where
+  observed_num : Int
+  observed_den : Int
+  error_num : Int
+  error_den : Int
+  deriving FromJson
+
+def valid (json : Json) : Bool :=
+  match (fromJson? json : Except String Request) with
+  | .error _ => false
+  | .ok request =>
+    let fields := ["observed_num", "observed_den", "error_num", "error_den"]
+    if fields.any (fun name => (json.getObjVal? name).isOk) then
+      match (fromJson? json : Except String Residual) with
+      | .error _ => false
+      | .ok residual => checkFieldResidual request.ax request.ay request.bx request.by_ request.x request.y
+          request.scale request.p request.q residual.observed_num residual.observed_den
+          residual.error_num residual.error_den
+    else
+      checkFieldCandidate request.ax request.ay request.bx request.by_ request.x request.y
+        request.scale request.p request.q
+
 def main : IO UInt32 := do
   let raw ← (← IO.getStdin).readToEnd
-  let input : Except String Request := do
-    let json ← Json.parse raw
-    fromJson? json
-  match input with
-  | .ok request =>
-    if checkFieldCandidate request.ax request.ay request.bx request.by_ request.x request.y request.scale request.p request.q then
+  match Json.parse raw with
+  | .ok json =>
+    if valid json then
       IO.println "accepted"
       return 0
     else

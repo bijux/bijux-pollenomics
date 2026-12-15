@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.PointwiseResidual
+#print axioms Pollenomics.RadialDiscriminant.checkFieldResidual_sound
