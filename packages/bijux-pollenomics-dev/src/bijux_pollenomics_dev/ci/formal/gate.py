@@ -40,6 +40,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Time/SeadGroupedCreditAudit.lean",
+        "Pollenomics.SeadGroupedCredit.groupedCheck_sound",
+        "sead-grouped-credit-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadGroupedCreditTotalAudit.lean",
+        "Pollenomics.SeadGroupedCredit.source_grouped_total",
+        "sead-grouped-credit-total-axioms.txt",
+    ),
+    Audit(
         "Tests/Source/Sead/SourceKeyRangesCanonicalEncodingAudit.lean",
         "Pollenomics.SeadRanges.canonical_encode",
         "sead-source-key-ranges-canonical-encoding-axioms.txt",
@@ -1807,6 +1817,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py::test_checked_retained_coverage_credits",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py::test_checked_retained_grouped_coverage_credit",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_bounds.py::test_checked_retained_coverage_bounds",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
@@ -2379,6 +2390,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_credit",
                 "test_checked_retained_coverage_credits",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_credit",
+                "test_checked_retained_grouped_coverage_credit",
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_bounds",

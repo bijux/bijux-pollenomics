@@ -305,6 +305,7 @@ def retained(
     split_checker: Path | None = None,
     single_split_checker: Path | None = None,
     credit_checker: Path | None = None,
+    grouped_credit_checker: Path | None = None,
     bounds_checker: Path | None = None,
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
@@ -489,11 +490,16 @@ def retained(
             single_split_checker,
         )
     coverage_bounds = {}
-    if credit_checker is not None or bounds_checker is not None:
+    if (
+        credit_checker is not None
+        or grouped_credit_checker is not None
+        or bounds_checker is not None
+    ):
         from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
             CoverageAccount,
             check_coverage_bounds,
             check_coverage_credits,
+            check_grouped_coverage_credits,
         )
 
         ordered_sites = sorted(sites_by_uuid)
@@ -508,6 +514,8 @@ def retained(
         ]
         if credit_checker is not None:
             check_coverage_credits(accounts, credit_checker)
+        if grouped_credit_checker is not None:
+            check_grouped_coverage_credits(accounts, grouped_credit_checker)
         if bounds_checker is not None:
             checked_bounds = check_coverage_bounds(accounts, bounds_checker)
             coverage_bounds = dict(zip(ordered_sites, checked_bounds, strict=True))
@@ -542,7 +550,9 @@ def retained(
         "pointwise_withdrawals": withdrawals,
         "phase_splits": phase_splits,
         "single_split_checked": single_split_checker is not None,
+        "grouped_credit_checked": grouped_credit_checker is not None,
         "coverage_credit_checked": credit_checker is not None
+        or grouped_credit_checker is not None
         or bounds_checker is not None,
         "coverage_bounds": coverage_bounds,
         "from": one_sided,

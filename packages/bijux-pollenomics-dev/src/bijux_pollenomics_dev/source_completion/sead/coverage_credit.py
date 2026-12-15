@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
 from math import lcm
@@ -114,3 +115,30 @@ def check_coverage_bounds(
         "SEAD coverage bounds checker refused account",
     )
     return bounds
+
+
+def check_grouped_coverage_credits(
+    inputs: list[CoverageAccount], checker: Path
+) -> None:
+    """Check grouped interval multiplicities and their source-claim credit totals."""
+    from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
+        _check_interval_batch,
+    )
+
+    requests, _ = _prepare_accounts(inputs, include_bounds=False)
+    for account, request in zip(inputs, requests, strict=True):
+        counts = Counter((claim.start, claim.end) for claim in account.claims)
+        totals: dict[tuple[int, int], Fraction] = defaultdict(Fraction)
+        for claim in account.claims:
+            totals[(claim.start, claim.end)] += account.credit[claim.identity]
+        denom = lcm(1, *(len(supporters) for supporters in account.support.values()))
+        scaled = [totals[bounds] * denom for bounds in sorted(counts)]
+        if any(value.denominator != 1 for value in scaled):
+            raise ValueError("Grouped credit has no exact common-denominator encoding")
+        request["groups"] = [(counts[bounds], bounds) for bounds in sorted(counts)]
+        request["totals"] = [value.numerator for value in scaled]
+    _check_interval_batch(
+        {"mode": "grouped", "requests": requests},
+        checker,
+        "SEAD grouped coverage checker refused account",
+    )

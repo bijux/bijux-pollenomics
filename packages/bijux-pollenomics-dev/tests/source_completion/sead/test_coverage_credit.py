@@ -153,3 +153,58 @@ def test_feature_partition_preserves_source_claim_credit(
     children[1]["properties"]["temporal_semantics"]["chronology_claim_ids"][0] = ids[0]
     with pytest.raises(ValueError, match="Source claim ownership or bounds differ"):
         temporal_support.retained(root)
+
+
+def test_grouped_credit_refuses_changed_source_accounts() -> None:
+    from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
+        check_grouped_coverage_credits,
+    )
+
+    claims = (Claim("a", 1, 2), Claim("b", 1, 2), Claim("c", 2, 3))
+    native = diagnostics(claims)
+    changed = CoverageAccount(claims, native["support"], native["phases"], {})
+    with pytest.raises(ValueError, match="source claim roster"):
+        check_grouped_coverage_credits([changed], Path("absent"))
+
+
+def test_checked_retained_grouped_coverage_credit() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_COVERAGE_CREDIT_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD coverage-credit checker was not selected")
+    checker = Path(selected)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    result = retained(root, grouped_credit_checker=checker)
+    assert result["grouped_credit_checked"] is True
+    assert result["coverage_credit_checked"] is True
+    assert result["eligible_claim_count"] == 13170
+    assert len(result["sites"]) == 2069
+
+    request = {
+        "roster": [(0, (1, 2)), (1, (1, 2))],
+        "phases": [(1, 2)],
+        "denom": 2,
+        "reported": [2, 2],
+        "groups": [(2, (1, 2))],
+        "totals": [4],
+    }
+    _check_interval_batch(
+        {"mode": "grouped", "requests": [request]}, checker, "refused"
+    )
+    for change in (
+        {"groups": [(1, (1, 2))]},
+        {"groups": [(2, (1, 3))]},
+        {"groups": [(0, (1, 2)), (2, (1, 2))], "totals": [0, 4]},
+        {"totals": [3]},
+        {"reported": [1, 3]},
+    ):
+        with pytest.raises(ValueError, match="refused"):
+            _check_interval_batch(
+                {"mode": "grouped", "requests": [{**request, **change}]},
+                checker,
+                "refused",
+            )
