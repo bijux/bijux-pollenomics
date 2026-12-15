@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.RadialDiscriminant
+#print axioms Pollenomics.RadialDiscriminant.field_denominator_positive

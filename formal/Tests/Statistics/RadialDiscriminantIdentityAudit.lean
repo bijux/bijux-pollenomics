@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.RadialDiscriminant
+#print axioms Pollenomics.RadialDiscriminant.radial_discriminant

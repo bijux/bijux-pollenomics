@@ -40,6 +40,26 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialDiscriminantIdentityAudit.lean",
+        "Pollenomics.RadialDiscriminant.radial_discriminant",
+        "radial-discriminant-identity-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialDiscriminantDenominatorAudit.lean",
+        "Pollenomics.RadialDiscriminant.field_denominator_positive",
+        "radial-discriminant-denominator-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialDiscriminantEndpointsAudit.lean",
+        "Pollenomics.RadialDiscriminant.field_anchor_endpoints",
+        "radial-discriminant-endpoints-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialDiscriminantCandidateAudit.lean",
+        "Pollenomics.RadialDiscriminant.checkFieldCandidate_sound",
+        "radial-discriminant-candidate-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialFieldEnclosureAudit.lean",
         "Pollenomics.RadialFieldOrder.checked_planar_mean_enclosure",
         "radial-field-enclosure-axioms.txt",
@@ -1325,6 +1345,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_field.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_planar_mean_bounds.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_anchor_geometry.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_separation.py",
@@ -1539,6 +1560,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "pointwise-field-checker",
+        "Pollenomics.Commands.Statistics.RadialDiscriminant",
+        "BIJUX_LRA_POINTWISE_FIELD_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_pointwise_field",
+                "test_checked_pointwise_anchor_fraction",
+            ),
+        ),
+    ),
     Checker(
         "radial-field-checker",
         "Pollenomics.Commands.Statistics.RadialFieldOrder",
