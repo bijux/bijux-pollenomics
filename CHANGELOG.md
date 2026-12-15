@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1915](https://github.com/bijux/bijux-pollenomics/pull/1915) — SEAD record-support window queries
+
+- Query retained site phases within an inclusive BP window and optionally check the interval set with the compiled checker.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); recorded support is not occupation, event timing or proof of absence.
+
 ### [#1914](https://github.com/bijux/bijux-pollenomics/pull/1914) — source-bound animal date uncertainty
 
 - Preserve reported deviations and approximate wording in source-bound animal chronology precision, including conflicting point labels.
