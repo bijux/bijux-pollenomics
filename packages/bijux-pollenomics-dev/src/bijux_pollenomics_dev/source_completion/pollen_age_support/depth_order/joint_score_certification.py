@@ -8,7 +8,7 @@ from itertools import combinations
 from pathlib import Path
 
 from bijux_pollenomics_dev.lra_validation.chronology_path_count import (
-    checked_path_count,
+    checked_path_count_with_identity,
 )
 from bijux_pollenomics_dev.lra_validation.chronology_score import (
     CertifiedScoreBounds,
@@ -110,7 +110,9 @@ def certify_abborrtjarne(
     certified_count = None
     if count_checker is not None:
         admitted = tuple(tuple(row is not None for row in layer) for layer in scores)
-        certified_count = checked_path_count(admitted, graph.successors, count_checker)
+        certified_count = checked_path_count_with_identity(
+            admitted, graph.successors, count_checker
+        )
     result = []
     for left, right in combinations(range(len(source.METHODS)), 2):
         costs = tuple(
@@ -125,8 +127,13 @@ def certify_abborrtjarne(
             trace_checker=trace_checker,
         )
         if certified_count is not None:
-            if bounds.path_count != certified_count:
-                raise ValueError("Certified path count differs from score graph")
+            if (
+                bounds.path_count != certified_count.total
+                or bounds.graph != certified_count.graph
+            ):
+                raise ValueError(
+                    "Certified path count or graph differs from score graph"
+                )
             bounds = replace(bounds, path_count_certified=True)
         witnesses = []
         for path in (bounds.lower_path, bounds.upper_path):

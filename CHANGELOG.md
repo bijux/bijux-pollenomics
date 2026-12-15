@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1809](https://github.com/bijux/bijux-pollenomics/pull/1809) — chronology certificate graph identity
+
+- Compare source-reachable node and transition identities between the chronology path-count and score certificates, in addition to their path totals.
+- Advance [#1483](https://github.com/bijux/bijux-pollenomics/issues/1483); graph correspondence is checked by the host and does not prove source or physical chronology identity.
+
 ### [#1808](https://github.com/bijux/bijux-pollenomics/pull/1808) — joint chronology sample participation
 
 - Count necessary, optional and absent sample-bin memberships across represented joint paths and paired-score extrema, retaining tied attaining paths.
