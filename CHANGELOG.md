@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1788](https://github.com/bijux/bijux-pollenomics/pull/1788) — source resolution plans
+
+- Check hypothetical zero-resolution plans against retained source identities and prove when all necessary earlier cells have been selected.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); the plans do not impute observations or establish ecological events.
+
 ### [#1784](https://github.com/bijux/bijux-pollenomics/pull/1784) — predecessor resolution effects
 
 - Check the earlier-unknown source indices and prove the conditional effects of resolving relevant or unrelated cells.
