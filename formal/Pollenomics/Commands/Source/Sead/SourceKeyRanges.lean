@@ -1,4 +1,4 @@
-import Pollenomics.Source.Sead.SourceKeyRanges
+import Pollenomics.Source.Sead.SourceKeyRangesCodec
 open Lean Pollenomics.SeadRanges
 
 def main : IO UInt32 := do
@@ -8,7 +8,7 @@ def main : IO UInt32 := do
     fromJson? json
   match parsed with
   | .ok request =>
-    if check request then
+    if codecCheck request then
       IO.println "accepted"
       return 0
     else
