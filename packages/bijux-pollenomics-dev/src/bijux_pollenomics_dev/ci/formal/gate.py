@@ -1493,6 +1493,11 @@ AUDITS = (
         "marginal-window-verdict-axioms.txt",
     ),
     Audit(
+        "Tests/Time/PointWindowBatchAudit.lean",
+        "Pollenomics.PointWindowCommand.batch_sound",
+        "point-window-batch-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeSelectedDecisionAudit.lean",
         "Pollenomics.AgeDecision.selected_sound",
         "age-selected-decision-axioms.txt",

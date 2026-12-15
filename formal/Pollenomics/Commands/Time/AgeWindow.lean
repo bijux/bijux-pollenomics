@@ -18,25 +18,58 @@ def branchOutput (json : Json) : Except String Bool := do
     let output ← json.getObjValAs? String "output"
     if output == "branch" then return true else throw "unsupported output format"
 
-def main : IO UInt32 := do
-  let input ← (← IO.getStdin).readToEnd
+namespace Pollenomics.PointWindowCommand
+
+def requestCheck (r : PointRequest) : Bool :=
+  pointCheck r.numerator r.denominator r.lower r.upper r.selected
+
+def batchCheck (requests : List PointRequest) : Bool := requests.all requestCheck
+
+theorem batch_sound (requests : List PointRequest) (request : PointRequest)
+    (member : request ∈ requests) (accepted : batchCheck requests = true) :
+    0 < request.denominator ∧ request.lower < request.upper ∧
+      (request.selected = true ↔ request.lower * request.denominator ≤ request.numerator ∧
+        request.numerator < request.upper * request.denominator) ∧
+      (request.selected = false ↔ request.numerator < request.lower * request.denominator ∨
+        request.upper * request.denominator ≤ request.numerator) := by
+  have checked : requestCheck request = true := (List.all_eq_true.mp accepted) request member
+  exact pointCheck_sound request.numerator request.denominator request.lower request.upper request.selected checked
+
+def decodeMember (json : Json) : Except String PointRequest := do
+  let branch ← branchOutput json
+  if branch then throw "batch members cannot request branch output"
+  fromJson? json
+
+def single (json : Json) : IO UInt32 := do
   let decoded : Except String (PointRequest × Bool) := do
-    let json ← Json.parse input
     let request ← fromJson? json
     let branch ← branchOutput json
     return (request, branch)
   match decoded with
   | .ok (request, branch) =>
     match evaluate request.numerator request.denominator request.lower request.upper request.selected with
-    | .selected =>
-      IO.println (if branch then "selected" else "accepted")
-      return 0
-    | .excluded =>
-      IO.println (if branch then "excluded" else "accepted")
-      return 0
-    | .rejected =>
+    | .selected => IO.println (if branch then "selected" else "accepted"); return 0
+    | .excluded => IO.println (if branch then "excluded" else "accepted"); return 0
+    | .rejected => IO.println "rejected"; return 1
+  | .error _ => IO.println "rejected"; return 1
+
+end Pollenomics.PointWindowCommand
+
+def main : IO UInt32 := do
+  let input ← (← IO.getStdin).readToEnd
+  match Json.parse input with
+  | .ok (.arr items) =>
+    if items.isEmpty || items.size > 256 then
       IO.println "rejected"
       return 1
-  | .error _ =>
-    IO.println "rejected"
-    return 1
+    match items.toList.mapM Pollenomics.PointWindowCommand.decodeMember with
+    | .ok requests =>
+      if Pollenomics.PointWindowCommand.batchCheck requests then
+        IO.println "point-window-batch-accepted"
+        return 0
+      else
+        IO.println "rejected"
+        return 1
+    | .error _ => IO.println "rejected"; return 1
+  | .ok json => Pollenomics.PointWindowCommand.single json
+  | .error _ => IO.println "rejected"; return 1
