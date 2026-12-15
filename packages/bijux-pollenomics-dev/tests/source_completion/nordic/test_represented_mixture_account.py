@@ -341,7 +341,7 @@ def test_roundoff_summary_counts_each_captured_taxon(tmp_path: Path) -> None:
         "maximum_bound": "0",
         "bound_within_tolerance": True,
     }
-    assert "not an a priori" in str(result["roundoff_scope"])
+    assert "a priori bounds remain separate" in str(result["roundoff_scope"])
 
 
 def test_all_refused_roundoff_does_not_claim_a_bound(tmp_path: Path) -> None:
@@ -358,3 +358,32 @@ def test_all_refused_roundoff_does_not_claim_a_bound(tmp_path: Path) -> None:
     assert isinstance(countries, dict)
     assert countries["DK"]["observed_roundoff"]["taxon_checks"] == 0
     assert countries["DK"]["observed_roundoff"]["bound_within_tolerance"] is None
+
+
+def test_roundoff_checker_is_explicit_and_source_bound(tmp_path: Path) -> None:
+    mixture = os.environ.get("BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER")
+    roundoff = os.environ.get("BIJUX_LRA_NORDIC_ROUNDOFF_CHECKER")
+    if not mixture or not roundoff:
+        pytest.skip("compiled mixture and roundoff checkers are not configured")
+    digest = capture(tmp_path)
+    with pytest.raises(ValueError, match="requires the roundoff account"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path(mixture),
+            tolerance=Fraction(0),
+            roundoff_checker=Path(roundoff),
+        )
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path(mixture),
+        tolerance=Fraction(0),
+        include_roundoff=True,
+        roundoff_checker=Path(roundoff),
+    )
+    countries = result["countries"]
+    assert isinstance(countries, dict)
+    assert countries["DK"]["observed_roundoff"]["error_decomposition_certified"] is True

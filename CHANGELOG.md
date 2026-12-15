@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1819](https://github.com/bijux/bijux-pollenomics/pull/1819) — observed roundoff certificates
+
+- Check host-supplied signed roundoff decompositions and tolerance bounds with a Lean-certified checker, integrated into the formal gate.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); host encoding, source provenance and general floating-point guarantees remain separate.
+
 ### [#1818](https://github.com/bijux/bijux-pollenomics/pull/1818) — observed Nordic baseline roundoff
 
 - Bound replayed baseline product, addition and division errors with exact rational arithmetic and report whether the bound fits the declared tolerance.

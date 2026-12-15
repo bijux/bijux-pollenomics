@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ObservedRoundoffAudit.lean",
+        "Pollenomics.ObservedRoundoff.check_sound",
+        "observed-roundoff-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RepresentedMixtureAudit.lean",
         "Pollenomics.RepresentedMixture.check_sound",
         "represented-mixture-axioms.txt",
@@ -1645,6 +1650,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_observed_roundoff_checker.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_roundoff.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_donor_removal.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_method_consistency.py",
@@ -1879,6 +1885,25 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "observed-roundoff-checker",
+        "Pollenomics.Commands.Statistics.ObservedRoundoff",
+        "BIJUX_LRA_NORDIC_ROUNDOFF_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_observed_roundoff_checker",
+                "test_checker_accepts_observed_operation_errors",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_observed_roundoff_checker",
+                "test_checker_refuses_mutated_residual",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_observed_roundoff_checker",
+                "test_checker_refuses_tolerance_and_empty_batches",
+            ),
+        ),
+    ),
     Checker(
         "represented-mixture-checker",
         "Pollenomics.Commands.Statistics.RepresentedMixture",
