@@ -419,6 +419,10 @@ on:
       - '.github/actions/formal-consumer-environment/**'
   workflow_dispatch:
     inputs:
+      compare_twelve_shards:
+        description: Compare twelve consumer shards with the eight-shard baseline
+        type: boolean
+        default: false
       compare_checkout_workers:
         description: Compare one and four Git checkout workers on consumer shards
         type: boolean
@@ -439,6 +443,8 @@ on:
         description: Compare distributed results with the audited serial gate
         type: boolean
         default: false
+env:
+  CONSUMER_SHARD_COUNT: ${{ (github.event_name == 'workflow_dispatch' && inputs.compare_twelve_shards) && '12' || '8' }}
 concurrency:
   group: lra-exact-inputs-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -631,7 +637,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-reference --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard-count 8
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-reference --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard-count "$CONSUMER_SHARD_COUNT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: formal-reference-plan
@@ -653,7 +659,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.compare_twelve_shards) && '[0,1,2,3,4,5,6,7,8,9,10,11]' || '[0,1,2,3,4,5,6,7]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -700,7 +706,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-distributed --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard "$SHARD" --shard-count 8
+          /usr/bin/time -v env PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.gate consumer-distributed --build-root "$GITHUB_WORKSPACE/artifacts/lra-input-proof" --shard "$SHARD" --shard-count "$CONSUMER_SHARD_COUNT"
           source=artifacts/lra-input-proof/distributed-consumer
           mkdir -p artifacts/formal-consumer-export
           cp "$source/plan.json" artifacts/formal-consumer-export/plan.json
@@ -748,7 +754,7 @@ jobs:
         run: |
           set -euo pipefail
           shards=()
-          for n in 0 1 2 3 4 5 6 7; do
+          for (( n=0; n<CONSUMER_SHARD_COUNT; n++ )); do
             shards+=(--shard "artifacts/formal-results/formal-consumer-$n")
           done
           PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_aggregation --head "$GITHUB_SHA" --audit artifacts/formal-results/audit --reference artifacts/formal-results/reference/plan.json "${shards[@]}"
@@ -818,7 +824,7 @@ jobs:
           set -euo pipefail
           cmp artifacts/formal-comparison/formal-audit/build.json artifacts/formal-comparison/formal-serial-reference/build.json
           shards=()
-          for n in 0 1 2 3 4 5 6 7; do
+          for (( n=0; n<CONSUMER_SHARD_COUNT; n++ )); do
             shards+=(--shard "artifacts/formal-comparison/formal-consumer-$n/junit.xml")
           done
           PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_comparison --plan artifacts/formal-comparison/formal-consumer-0/plan.json --serial artifacts/formal-comparison/formal-serial-reference/junit.xml "${shards[@]}"

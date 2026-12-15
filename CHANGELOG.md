@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1829](https://github.com/bijux/bijux-pollenomics/pull/1829) — formal consumer shard comparison
+
+- Add an opt-in twelve-shard hosted comparison with the same reference, ownership and aggregation checks.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the eight-shard default and hosted performance target remain unchanged.
+
 ### [#1828](https://github.com/bijux/bijux-pollenomics/pull/1828) — canonical SEAD range round trip
 
 - Prove canonical ranges are recovered by encoding their decoded keys, including the empty case.
