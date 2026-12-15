@@ -5,6 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1913](https://github.com/bijux/bijux-pollenomics/pull/1913) — Swedish persistence training rosters
 
 - Reconcile retained Swedish persistence prediction owners and refusals against the pinned prepared training profiles.
+- Route changes to every pinned input through the exact-input formal gate.
 - Advance [#1503](https://github.com/bijux/bijux-pollenomics/issues/1503); source authenticity, historical execution and physical-site identity remain separate.
 
 ### [#1892](https://github.com/bijux/bijux-pollenomics/pull/1892) — batched decimal-residual verdicts
