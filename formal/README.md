@@ -501,6 +501,10 @@ for closed integer intervals against half-open integer windows. Their endpoint
 examples are synthetic; reversed bounds do not satisfy the ordered-interval
 premise. They do not turn a point estimate into an age interval or a probability.
 
+The point command also accepts a nonempty batch of at most 256 requests. Its
+distinct receipt is emitted only when every supplied decision passes; the batch
+theorem carries the individual inside and outside guarantees to each member.
+
 The CI shadow reads the retained public Neotoma Bökesjön pollen dataset
 54001 and uses its native audit owner for the 2700–3200 cal BP window. It checks
 52 selected-chronology point dispositions, of which three are in the window;

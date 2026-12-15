@@ -62,6 +62,7 @@ def check_bokesjon_points(
     before_source = deepcopy(source)
     before_expected = deepcopy(expected)
     float_witnesses: list[float] = []
+    requests: list[dict[str, object]] = []
     for row in rows:
         matches = expected[row["sample_id"]]
         if len(matches) != 1 or row["selected_age_matches"] != matches:
@@ -84,25 +85,27 @@ def check_bokesjon_points(
             raise ValueError(
                 "Bokesjon point check requires a finite source point"
             ) from error
-        request = {
-            "numerator": exact.numerator,
-            "denominator": exact.denominator,
-            "lower": 2700,
-            "upper": 3200,
-            "selected": row["disposition"] == "in_window",
-        }
-        try:
-            result = subprocess.run(
-                [str(checker)],
-                input=json.dumps(request).encode(),
-                capture_output=True,
-                timeout=15,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            raise ValueError("Bokesjon point check could not run") from error
-        if result.returncode != 0 or result.stdout != b"accepted\n":
-            raise ValueError("Bokesjon point check refused the audited disposition")
+        requests.append(
+            {
+                "numerator": exact.numerator,
+                "denominator": exact.denominator,
+                "lower": 2700,
+                "upper": 3200,
+                "selected": row["disposition"] == "in_window",
+            }
+        )
+    try:
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps(requests).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise ValueError("Bokesjon point check could not run") from error
+    if result.returncode != 0 or result.stdout != b"point-window-batch-accepted\n":
+        raise ValueError("Bokesjon point check refused the audited dispositions")
     if binary64_checker is not None and float_witnesses:
         check_float_encodings(float_witnesses, binary64_checker)
     if (

@@ -30,14 +30,22 @@ def _checker_double(
     def run(
         args: Any, *, input: bytes, **_kwargs: Any
     ) -> subprocess.CompletedProcess[bytes]:
-        request = json.loads(input)
-        calls.append(request)
-        point = Fraction(request["numerator"], request["denominator"])
-        accepted = (request["lower"] <= point < request["upper"]) == request["selected"]
+        requests = json.loads(input)
+        assert isinstance(requests, list)
+        calls.extend(requests)
+        accepted = all(
+            (
+                request["lower"]
+                <= Fraction(request["numerator"], request["denominator"])
+                < request["upper"]
+            )
+            == request["selected"]
+            for request in requests
+        )
         return subprocess.CompletedProcess(
             args,
             0 if accepted else 1,
-            b"accepted\n" if accepted else b"rejected\n",
+            b"point-window-batch-accepted\n" if accepted else b"rejected\n",
             b"",
         )
 
@@ -185,7 +193,8 @@ def test_half_open_boundaries_and_callback_mutation(
 
 
 @pytest.mark.parametrize(
-    "response", [(0, b"accepted"), (1, b"accepted\n"), (0, b"rejected\n")]
+    "response",
+    [(0, b"accepted"), (0, b"accepted\n"), (1, b"accepted\n"), (0, b"rejected\n")],
 )
 def test_checker_protocol_fails_closed(
     monkeypatch: pytest.MonkeyPatch, response: tuple[int, bytes]
@@ -268,9 +277,41 @@ def test_compiled_checker_runs_through_actual_product_consumer(
         tmp_path / "checked-products",
         point_age_checker=Path(selected),
     )
-    assert len(times) == 52
+    assert len(times) == 1
     assert result["source_sample_ids"] == [552419, 552422, 552421]
     assert result["pooled_betula_percent"] == pytest.approx(51.9470573)
     assert len(result["products"]) == 4
     with capsys.disabled():
-        print(f"Bokesjon point checker: 52 subprocess calls, {sum(times):.3f} seconds")
+        print(f"Bokesjon point checker: one batch subprocess, {sum(times):.3f} seconds")
+
+    inside = {
+        "numerator": 2,
+        "denominator": 1,
+        "lower": 2,
+        "upper": 4,
+        "selected": True,
+    }
+    outside = {
+        "numerator": 4,
+        "denominator": 1,
+        "lower": 2,
+        "upper": 4,
+        "selected": False,
+    }
+    for requests, accepted in (
+        ([inside, outside], True),
+        ([inside] * 256, True),
+        ([], False),
+        ([inside] * 257, False),
+        ([inside, {**outside, "selected": True}], False),
+        ([{**inside, "denominator": 0}, outside], False),
+        ([inside, {"numerator": 4}], False),
+        ([{**inside, "output": "branch"}], False),
+    ):
+        receipt = original(
+            [selected], input=json.dumps(requests).encode(), capture_output=True
+        )
+        assert receipt.returncode == (0 if accepted else 1)
+        assert receipt.stdout == (
+            b"point-window-batch-accepted\n" if accepted else b"rejected\n"
+        )
