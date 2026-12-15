@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1931](https://github.com/bijux/bijux-pollenomics/pull/1931) — source count integrality
+
+- Validate original count values before numerical narrowing in shared-PPE likelihood and two conditional confidence consumers.
+- Advance [#1192](https://github.com/bijux/bijux-pollenomics/issues/1192) and [#1300](https://github.com/bijux/bijux-pollenomics/issues/1300); count-law and joint-coverage qualification remain open.
+
 ### [#1930](https://github.com/bijux/bijux-pollenomics/pull/1930) — EMPD2 native count rosters
 
 - Preserve selected stored count values and variable identities in an optional source-bound candidate roster, with duplicate and unresolved-key controls.
