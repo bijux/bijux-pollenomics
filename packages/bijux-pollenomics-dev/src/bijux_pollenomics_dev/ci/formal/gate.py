@@ -1940,6 +1940,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_cover_necessity.py::test_checked_retained_cover_necessity",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_joint_withdrawal.py::test_checked_retained_joint_withdrawal",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_joint_withdrawal_population.py::test_checked_retained_population",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
@@ -2680,6 +2681,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_joint_withdrawal",
                 "test_checked_retained_joint_withdrawal",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_joint_withdrawal_population",
+                "test_checked_retained_population",
             ),
         ),
     ),

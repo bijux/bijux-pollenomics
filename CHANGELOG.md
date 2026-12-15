@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1873](https://github.com/bijux/bijux-pollenomics/pull/1873) — SEAD joint withdrawal population
+
+- Check bounded common-withdrawal losses across retained sites and distinguish work-limit refusals from sites without eligible claims.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); checked results describe recorded support, with no occupation or source-authenticity claim.
+
 ### [#1868](https://github.com/bijux/bijux-pollenomics/pull/1868) — SEAD joint withdrawal loss
 
 - Certify the maximum supported-year loss under one bounded shared claim withdrawal and distinguish it from pointwise vulnerability.

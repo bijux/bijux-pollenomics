@@ -628,6 +628,13 @@ def _workflow_paths() -> list[str]:
     return cast(list[str], workflow["on"]["pull_request"]["paths"])
 
 
+def test_sead_withdrawal_sources_trigger_exact_input_checks() -> None:
+    paths = _workflow_paths()
+    root = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/"
+    for name in ("joint_withdrawal.py", "joint_withdrawal_population.py"):
+        assert any(_matches_workflow_path(pattern, root + name) for pattern in paths)
+
+
 @pytest.mark.parametrize("case", ("missing", "different-build", "matching-build"))
 def test_distributed_worker_requires_matching_audit_artifact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str

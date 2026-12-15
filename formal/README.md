@@ -1080,6 +1080,14 @@ remove at most three years even though eleven years are individually vulnerable.
 The host binds source claim IDs and supplies the checker; this remains a claim
 about recorded support, not occupation, a hiatus or source authenticity.
 
+The retained population account attempts every eligible site and submits the
+tractable certificates in one batch. For a budget of two it checks 324 sites,
+refuses 46 above the work limit, and
+records 1,699 sites without eligible claims. Among the checked sites, 177 have
+more individually vulnerable years than the maximum lost to one common
+withdrawal. These counts apply to the pinned retained source; refused sites do
+not contribute a certified loss.
+
 `sead-phase-split-checker` checks each retained phase against the same source
 interval inventory and determines whether a joint claim withdrawal can leave
 surviving supported years on both sides of a missing interior year. When this
