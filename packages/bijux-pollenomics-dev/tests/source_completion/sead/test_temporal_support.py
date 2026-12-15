@@ -10,6 +10,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
     Claim,
+    _ticks,
     check_gap_cardinalities,
     check_interval_sets,
     checked_from_screen,
@@ -215,6 +216,14 @@ def test_retained_source_coalescence_splits_attribution_and_from() -> None:
     result = retained(root)
     sites = result["sites"]
     values = list(sites.values())
+    assert (
+        sum(len(roster) for roster in result["claim_rosters"].values())
+        == result["eligible_claim_count"]
+    )
+    assert all(
+        _ticks(roster) == result["sites"][site]["support"]
+        for site, roster in result["claim_rosters"].items()
+    )
     assert result["feature_count"] == 7244
     assert sum(len(x["support"]) for x in values) == 11159
     assert sum(len(x["phases"]) for x in values) == 1822

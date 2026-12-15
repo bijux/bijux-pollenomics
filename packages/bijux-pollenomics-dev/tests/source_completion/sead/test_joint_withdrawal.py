@@ -1,0 +1,97 @@
+"""Check one shared withdrawal against exact SEAD source support."""
+
+from dataclasses import replace
+from itertools import combinations, combinations_with_replacement
+import os
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.sead.joint_withdrawal import (
+    check_joint_loss,
+    maximum_joint_loss,
+    retained_site_joint_loss,
+)
+from bijux_pollenomics_dev.source_completion.sead.temporal_support import Claim
+
+
+def test_joint_loss_distinguishes_pointwise_vulnerability() -> None:
+    claims = (Claim("a", 0, 0), Claim("b", 2, 2))
+    result = maximum_joint_loss(claims, 1)
+    assert result.withdrawn == ("a",)
+    assert result.lost_years == (0,)
+    assert result.pointwise_vulnerable == 2
+    assert result.candidates_examined == 3
+    assert maximum_joint_loss((), 0).lost_years == ()
+    with pytest.raises(ValueError, match="budget"):
+        maximum_joint_loss(claims, 3)
+    with pytest.raises(ValueError, match="work limit"):
+        maximum_joint_loss((Claim("wide", 0, 10**9),), 1)
+    with pytest.raises(ValueError, match="Distinct claims"):
+        maximum_joint_loss((claims[0], claims[0]), 1)
+
+
+def test_joint_loss_matches_small_exhaustive_withdrawals() -> None:
+    intervals = [(lo, hi) for lo in range(4) for hi in range(lo, 4)]
+    families = 0
+    for size in range(1, 6):
+        for family in combinations_with_replacement(intervals, size):
+            claims = tuple(Claim(str(i), lo, hi) for i, (lo, hi) in enumerate(family))
+            original = {
+                tick for claim in claims for tick in range(claim.start, claim.end + 1)
+            }
+            for budget in (1, 2):
+                best = max(
+                    len(
+                        original
+                        - {
+                            tick
+                            for claim in claims
+                            if claim.identity not in removed
+                            for tick in range(claim.start, claim.end + 1)
+                        }
+                    )
+                    for count in range(min(budget, size) + 1)
+                    for removed in combinations(
+                        (claim.identity for claim in claims), count
+                    )
+                )
+                assert len(maximum_joint_loss(claims, budget).lost_years) == best
+            families += 1
+    assert families == 3002
+
+
+def test_checked_retained_joint_withdrawal() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_JOINT_WITHDRAWAL_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD joint withdrawal checker was not selected")
+    checker = Path(selected)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    account = retained_site_joint_loss(root, "4064", 2, checker)
+    assert account["claim_count"] == 27
+    assert account["maximum_lost_years"] == 3
+    assert account["pointwise_vulnerable_years"] == 11
+    assert account["candidates_examined"] == 379
+    ids = account["withdrawn_claim_ids"]
+    assert isinstance(ids, list) and {item.rsplit(":", 1)[-1] for item in ids} == {
+        "116",
+        "99",
+    }
+
+    claims = (Claim("a", 0, 0), Claim("b", 2, 2))
+    result = maximum_joint_loss(claims, 1)
+    check_joint_loss(claims, result, checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        check_joint_loss(claims, replace(result, pointwise_vulnerable=1), checker)
+    with pytest.raises(ValueError, match="checker refused"):
+        check_joint_loss(claims, replace(result, lost_years=()), checker)
+    with pytest.raises(ValueError, match="source roster"):
+        check_joint_loss(claims, replace(result, withdrawn=("missing",)), checker)
+    with pytest.raises(ValueError, match="source roster"):
+        check_joint_loss(claims, replace(result, lost_years=(False,)), checker)
+    check_joint_loss((), maximum_joint_loss((), 0), checker)

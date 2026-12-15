@@ -154,30 +154,9 @@ def retained_site_cover_necessity(
     root: Path, source_site_id: str, checker: Path
 ) -> dict[str, object]:
     """Read one retained site and check all of its minimum-cover decisions."""
-    from collections import defaultdict
+    from .temporal_support import SOURCE_HASHES, retained_site_claims
 
-    from .temporal_support import SOURCE_HASHES, retained
-
-    data = retained(root)
-    matches = [
-        site
-        for site, value in data["site_source_ids"].items()
-        if value == source_site_id
-    ]
-    if len(matches) != 1:
-        raise ValueError("SEAD source site identity is missing or ambiguous")
-    site = matches[0]
-    years: dict[str, list[int]] = defaultdict(list)
-    for tick, identities in data["sites"][site]["support"].items():
-        for identity in identities:
-            years[identity].append(tick)
-    claims = []
-    for identity, ticks in sorted(years.items()):
-        lower, upper = min(ticks), max(ticks)
-        if len(ticks) != upper - lower + 1:
-            raise ValueError("Source claim support is not one closed interval")
-        claims.append(Claim(identity, lower, upper))
-    roster = tuple(claims)
+    site, roster = retained_site_claims(root, source_site_id)
     baseline, decisions = cover_necessity(roster)
     check_cover_necessity(roster, baseline, decisions, checker)
     return {
