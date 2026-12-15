@@ -34,9 +34,12 @@ def capture(
             "prediction_fractions": {"A": 1.0},
             "baseline_contributors": {
                 "weight_sum": 1.0,
+                "distance_used_in_prediction": method != "training_mean",
                 "contributors": [
                     {
                         "group_id": "one",
+                        "site_id": "site-one",
+                        "distance_km": 1.0,
                         "unnormalized_weight": 1.0,
                         "closed_composition": {"A": 1.0},
                     }
@@ -120,7 +123,12 @@ def test_capture_checks_complete_roster_and_refusals(tmp_path: Path) -> None:
         tolerance=Fraction(0),
     )
     assert result["countries"] == {
-        "DK": {"predictions": 3, "rational_checks": 6, "refused_targets": 0}
+        "DK": {
+            "predictions": 3,
+            "rational_checks": 6,
+            "method_selections": 1,
+            "refused_targets": 0,
+        }
     }
     assert isinstance(result["scope"], str)
     assert "independent custody" in result["scope"]
@@ -158,7 +166,12 @@ def test_all_refused_target_does_not_invent_a_prediction(tmp_path: Path) -> None
         tolerance=Fraction(0),
     )
     assert result["countries"] == {
-        "DK": {"predictions": 0, "rational_checks": 0, "refused_targets": 1}
+        "DK": {
+            "predictions": 0,
+            "rational_checks": 0,
+            "method_selections": 0,
+            "refused_targets": 1,
+        }
     }
 
 

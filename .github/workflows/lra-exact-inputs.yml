@@ -195,6 +195,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/swedish_codetection.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/swedish_persistence.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/baseline_method_consistency.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_method_consistency.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture_account.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture.py'

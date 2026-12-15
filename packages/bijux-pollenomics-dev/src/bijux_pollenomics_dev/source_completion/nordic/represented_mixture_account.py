@@ -14,10 +14,14 @@ from typing import Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file
 
-from .represented_mixture import check_represented_mixtures, validate_tolerance
+from .baseline_method_consistency import check_method_consistency
+from .represented_mixture import (
+    BASELINE_METHODS,
+    check_represented_mixtures,
+    validate_tolerance,
+)
 
-_BASELINES = frozenset({"training_mean", "nearest_site", "inverse_distance_squared"})
-_METHODS = _BASELINES | {"clr_rbf_ridge"}
+_METHODS = BASELINE_METHODS | {"clr_rbf_ridge"}
 
 
 def _object(content: bytes) -> dict[str, Any]:
@@ -220,7 +224,7 @@ def check_captured_mixtures(
                 )
             ):
                 raise ValueError("Represented mixture prediction table values differ")
-            if prediction_method in _BASELINES:
+            if prediction_method in BASELINE_METHODS:
                 selected.append(prediction_row)
         refused_ids: set[tuple[str, int]] = set()
         for refusal_row in refused:
@@ -252,6 +256,12 @@ def check_captured_mixtures(
             }
         ):
             raise ValueError("Represented mixture target or method roster differs")
+        method_rows: dict[tuple[str, int], dict[str, dict[str, Any]]] = {}
+        for row in selected:
+            key = (row["target_site_id"], row["bin_id"])
+            method_rows.setdefault(key, {})[row["method"]] = row
+        for methods in method_rows.values():
+            check_method_consistency(methods)
         prediction_count, checks = (
             check_represented_mixtures(selected, checker, tolerance=tolerance)
             if selected
@@ -260,6 +270,7 @@ def check_captured_mixtures(
         result[country] = {
             "predictions": prediction_count,
             "rational_checks": checks,
+            "method_selections": len(method_rows),
             "refused_targets": len(refused_ids),
         }
     return {
