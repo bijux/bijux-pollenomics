@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1920](https://github.com/bijux/bijux-pollenomics/pull/1920) — LOVE returned cover support
+
+- Preserve positive fitted mixture support in the returned cover, with bounded exact handling of subnormal values and a support-aware replay check.
+- Advance [#1094](https://github.com/bijux/bijux-pollenomics/issues/1094); numerical convergence remains distinct from a general likelihood or ecological certificate.
+
 ### [#1919](https://github.com/bijux/bijux-pollenomics/pull/1919) — SEAD relative period source ordering
 
 - Preserve and flag conflicting named calendar endpoints instead of sorting them into a supported relative-period interval.

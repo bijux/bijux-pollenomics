@@ -485,3 +485,71 @@ def test_vertex_accepts_true_zero_and_smallest_positive_support() -> None:
     assert y[0, 1] == 0
     y, _ = homogeneous_vertices([1.0, 1.0], [smallest, 0.0])
     assert y[0, 1] == smallest
+
+
+def test_returned_cover_preserves_positive_mixture_and_pollen_support() -> None:
+    local = [1e-200, 1.0, 1.0]
+    regional = [0.0, 0.0, 0.0]
+    fit = fit_homogeneous_likelihood([1e-200, 1e-200, 1.0], local, regional)
+    assert fit.converged and fit.cover[1] > 0
+    replayed = homogeneous_cover_to_mixture(fit.cover, local, regional)
+    np.testing.assert_allclose(replayed, fit.mixture, rtol=1e-12, atol=0)
+    vertices, denominators = homogeneous_vertices(local, regional)
+    exact_weights = [
+        Fraction.from_float(float(value)) / Fraction.from_float(float(denom))
+        for value, denom in zip(fit.mixture, denominators, strict=True)
+    ]
+    expected_cover = [float(value / sum(exact_weights)) for value in exact_weights]
+    np.testing.assert_allclose(fit.cover, expected_cover, rtol=1e-12, atol=0)
+    assert (vertices @ replayed)[1] > 0
+
+
+def test_returned_cover_cannot_hide_lost_support_with_absolute_tolerance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.likelihood import homogeneous_likelihood
+
+    monkeypatch.setattr(
+        homogeneous_likelihood,
+        "_cover",
+        lambda _mixture, _denominators: np.array([0.5, 0.0, 0.5]),
+    )
+    with pytest.raises(ValidationError, match="round trip is unstable"):
+        fit_homogeneous_likelihood([1e-200, 1e-200, 1.0], [1e-200, 1.0, 1.0], [0, 0, 0])
+
+
+def test_subnormal_cover_matches_exact_represented_inverse() -> None:
+    from bijux_pollenomics_lra.reconstruction.likelihood import homogeneous_likelihood
+
+    tiny = np.nextafter(0.0, 1.0)
+    mixture = np.array([4 * tiny, 1.0])
+    denominators = np.array([1.0, 0.6])
+    weights = [
+        Fraction.from_float(float(value)) / Fraction.from_float(float(denom))
+        for value, denom in zip(mixture, denominators, strict=True)
+    ]
+    expected = float(weights[0] / sum(weights))
+    assert expected == 2 * tiny
+    assert homogeneous_likelihood._cover(mixture, denominators)[0] == expected
+
+
+def test_exact_cover_fallback_restores_representable_support() -> None:
+    from bijux_pollenomics_lra.reconstruction.likelihood import homogeneous_likelihood
+
+    tiny = np.nextafter(0.0, 1.0)
+    mixture = np.array([tiny, tiny, 1.0] + [0.0] * 10)
+    denominators = np.array([1.0, 0.1, 0.6] + [1.0] * 10)
+    result = homogeneous_likelihood._cover(mixture, denominators)
+    assert result[0] == tiny and result[1] > 0 and not result[3:].any()
+
+
+def test_unrepresentable_cover_and_excess_exact_work_refuse() -> None:
+    from bijux_pollenomics_lra.reconstruction.likelihood import homogeneous_likelihood
+
+    tiny = np.nextafter(0.0, 1.0)
+    with pytest.raises(ValidationError, match="unrepresentable cover"):
+        homogeneous_likelihood._cover(np.array([tiny, 1.0]), np.array([1.0, tiny]))
+    with pytest.raises(ValidationError, match="axis budget"):
+        homogeneous_likelihood._cover(
+            np.array([tiny] * 8 + [1.0]), np.array([1.0] * 8 + [tiny])
+        )

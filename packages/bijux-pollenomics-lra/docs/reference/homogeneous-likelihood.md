@@ -90,3 +90,12 @@ zero standard deviation requires exactly zero variance.
 This is conditional sensitivity on caller-supplied geometry, counts, moments
 and taxon alignment. It neither estimates cross-taxon field PPE covariance
 nor makes a historical, ecological, held-out or source-rights admission.
+
+The returned cover is checked by replaying it into the mixture. Positive mixture
+components must remain positive, and every represented component must agree
+within the relative closure tolerance; an absolute tolerance cannot hide lost
+support. If ordinary inverse scaling loses or produces subnormal cover, scaled
+arithmetic is tried and an exact rational fallback handles at most eight active
+components. An unrepresentable positive cover or an exceeded exact-work budget
+is refused. This protects the returned candidate's represented support; it does
+not make the floating-point likelihood gap a general optimality certificate.

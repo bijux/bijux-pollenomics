@@ -22,6 +22,7 @@ PROFILE = "homogeneous-fixed-input-likelihood-v1"
 CLOSURE_TOLERANCE = 1e-12
 MAX_EXACT_MIXTURE_AXES = 4096
 MAX_EXACT_GAP_AXES = 8
+MAX_EXACT_COVER_AXES = 8
 MAX_EXACT_GAP_BITS = 8192
 GAP_PRECISION_GUARD = 8 * np.finfo(float).eps
 DEFAULT_MAX_MATRIX_BYTES = 64 * 1024 * 1024
@@ -269,10 +270,43 @@ def _cover(mixture: np.ndarray, denominators: np.ndarray) -> np.ndarray:
     # can overflow before multiplication by its zero mixture weight.
     active = mixture > 0
     weights = np.zeros_like(mixture)
-    weights[active] = mixture[active] * (
-        float(denominators[active].min()) / denominators[active]
-    )
-    return weights / _mass(weights, "cover")
+    with np.errstate(under="ignore"):
+        weights[active] = mixture[active] * (
+            float(denominators[active].min()) / denominators[active]
+        )
+        cover = weights / _mass(weights, "cover")
+    if not np.any(active & (cover < np.finfo(cover.dtype).tiny)):
+        return cover
+    # Rescale quotients before multiplication so a tiny intermediate does not
+    # erase a representable cover component.
+    mixture_mantissa, mixture_exponent = np.frexp(mixture[active])
+    denominator_mantissa, denominator_exponent = np.frexp(denominators[active])
+    exponent = mixture_exponent - denominator_exponent
+    with np.errstate(under="ignore"):
+        scaled = np.ldexp(
+            mixture_mantissa / denominator_mantissa, exponent - exponent.max()
+        )
+        scaled /= _mass(scaled, "scaled cover")
+    cover[active] = scaled
+    if not np.any(active & (cover < np.finfo(cover.dtype).tiny)):
+        return cover
+    if np.count_nonzero(active) > MAX_EXACT_COVER_AXES:
+        raise ValidationError(
+            "Exact cover support exceeds its axis budget",
+            reason_code="likelihood_cover_support_unresolved",
+        )
+    fractions = [
+        Fraction.from_float(float(m)) / Fraction.from_float(float(d))
+        for m, d in zip(mixture[active], denominators[active], strict=True)
+    ]
+    total = sum(fractions, Fraction(0))
+    cover[active] = [float(value / total) for value in fractions]
+    if np.any(active & (cover == 0)):
+        raise ValidationError(
+            "Positive mixture has unrepresentable cover",
+            reason_code="likelihood_cover_support_unresolved",
+        )
+    return cover
 
 
 def fit_homogeneous_likelihood(
@@ -426,16 +460,14 @@ def fit_homogeneous_likelihood(
     mixture = _composition(mixture, "fitted mixture")
     predicted = _composition(y @ mixture, "fitted pollen")
     cover = _composition(_cover(mixture, d), "fitted cover")
-    if not np.allclose(
-        homogeneous_cover_to_mixture(
-            cover,
-            local_coefficients,
-            regional_deposition,
-            max_matrix_bytes=max_matrix_bytes,
-        ),
-        mixture,
-        rtol=0,
-        atol=CLOSURE_TOLERANCE,
+    replayed_mixture = homogeneous_cover_to_mixture(
+        cover,
+        local_coefficients,
+        regional_deposition,
+        max_matrix_bytes=max_matrix_bytes,
+    )
+    if not np.array_equal(replayed_mixture > 0, mixture > 0) or not np.allclose(
+        replayed_mixture, mixture, rtol=CLOSURE_TOLERANCE, atol=0
     ):
         raise ValidationError("Homogeneous mixture/cover round trip is unstable")
     g = gradient(mixture)
