@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1795](https://github.com/bijux/bijux-pollenomics/pull/1795) — Swedish older-pollen persistence comparison
+
+- Compare adjacent older observed pollen with retained spatial predictions on 48 matched site bins, retaining all 54 candidate-bin dispositions and equal-site summaries.
+- Advance [#1503](https://github.com/bijux/bijux-pollenomics/issues/1503) with Lean-checked recorded plan separation; the exposed cohort is not independent vegetation validation.
+
 ### [#1794](https://github.com/bijux/bijux-pollenomics/pull/1794) — formal consumer checkout measurement
 
 - Allow an explicitly dispatched sparse consumer checkout experiment while retaining the independent full-checkout reference and the regular PR gate.
