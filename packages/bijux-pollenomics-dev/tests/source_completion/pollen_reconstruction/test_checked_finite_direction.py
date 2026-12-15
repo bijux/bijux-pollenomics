@@ -147,3 +147,57 @@ def test_finite_direction_checker_matches_exact_consumer() -> None:
         1,
         b"rejected\n",
     )
+
+
+def test_finite_direction_checker_preserves_positive_common_scales() -> None:
+    """The same checker classification survives independent exact integer scales."""
+    selected = os.environ.get("BIJUX_LRA_FINITE_DIRECTION_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled finite direction checker was not selected")
+    checker = Path(selected)
+    factors = (Fraction(2), Fraction(3), Fraction(4))
+    ppe = (Fraction(1, 3), Fraction(7, 5), Fraction(5, 2))
+    for first, second, expected in (
+        ((1, 2, 2), (2, 1, 1), (0, b"increasing\n")),
+        ((2, 1, 1), (1, 2, 2), (0, b"decreasing\n")),
+        ((1, 2, 2), (2, 4, 4), (0, b"equal\n")),
+        ((1, 3, 1), (1, 1, 3), (2, b"unsupported-mixed\n")),
+    ):
+        request, _ = _request(first, second, factors, ppe)
+        accounts = [request]
+        for value_scale, weight_scale in ((7, 11), (1, 13), (10**16 + 1, 1)):
+            accounts.append(
+                {
+                    **request,
+                    "rows": [
+                        {
+                            **row,
+                            "first": value_scale * row["first"],
+                            "second": value_scale * row["second"],
+                            "weight": weight_scale * row["weight"],
+                        }
+                        for row in request["rows"]
+                    ],
+                }
+            )
+        for account in accounts:
+            result = subprocess.run(
+                [str(checker)],
+                input=json.dumps(account).encode(),
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            assert (result.returncode, result.stdout) == expected
+        zero_weight = {
+            **request,
+            "rows": [{**row, "weight": 0} for row in request["rows"]],
+        }
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps(zero_weight).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (result.returncode, result.stdout) == (1, b"rejected\n")

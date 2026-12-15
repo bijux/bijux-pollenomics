@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1840](https://github.com/bijux/bijux-pollenomics/pull/1840) — finite direction scaling
+
+- Prove that independent positive value and weight scales preserve accepted finite-direction conclusions.
+- Advance [#1585](https://github.com/bijux/bijux-pollenomics/issues/1585); binary64 decoding and Python refinement remain separate.
+
 ### [#1839](https://github.com/bijux/bijux-pollenomics/pull/1839) — certified SEAD common site support
 
 - Prove and check pairwise and multi-site intersections against the retained support reader.

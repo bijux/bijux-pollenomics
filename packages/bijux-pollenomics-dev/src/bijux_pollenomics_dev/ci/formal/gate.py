@@ -1678,6 +1678,26 @@ AUDITS = (
         "reveals-nearest-even-complete-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionScalingAudit.lean",
+        "Pollenomics.FiniteDirection.scaled_weighted_direction",
+        "reveals-finite-direction-scaling-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionScaledIncreasingAudit.lean",
+        "Pollenomics.FiniteDirection.increasingCheck_scaled_sound",
+        "reveals-finite-direction-scaled-increasing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionScaledDecreasingAudit.lean",
+        "Pollenomics.FiniteDirection.decreasingCheck_scaled_sound",
+        "reveals-finite-direction-scaled-decreasing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FiniteDirectionScaledEqualAudit.lean",
+        "Pollenomics.FiniteDirection.equalCheck_scaled_sound",
+        "reveals-finite-direction-scaled-equal-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/FiniteDirectionAudit.lean",
         "Pollenomics.FiniteDirection.increasingCheck_sound",
         "reveals-finite-direction-increasing-axioms.txt",
@@ -2923,6 +2943,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_finite_direction",
                 "test_finite_direction_checker_matches_exact_consumer",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_finite_direction",
+                "test_finite_direction_checker_preserves_positive_common_scales",
             ),
         ),
     ),
