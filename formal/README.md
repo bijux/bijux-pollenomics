@@ -254,6 +254,20 @@ before and after their tests. No proof build is reused across workflow runs;
 artifacts are retained for seven days for diagnosis. These checks do not
 authenticate the runner, artifact service or complete toolchain installation.
 
+Consumer test placement uses nonsemantic runtime hints; every collected test and
+checker owner remains required regardless of its assigned shard. Hints drawn
+from [three hosted runs](https://github.com/bijux/bijux-pollenomics/actions/runs/49523390241)
+were evaluated by training on two runs and replaying recorded test times from
+the third. The estimated slowest shard changed from 70.0 to 60.6 seconds,
+94.2 to 72.0 seconds, and 72.0 to 65.6 seconds across the three held-out
+comparisons. These are scheduling estimates, not measured end-to-end speedups;
+checkout, environment setup, queueing and interactions between tests remain
+outside the estimate. The advisory `consumer_cost_profile` module regenerates
+weights from downloaded shard plans and JUnit reports; it checks report coverage
+but does not authenticate those downloads. The other observations are
+[here](https://github.com/bijux/bijux-pollenomics/actions/runs/49524847982) and
+[here](https://github.com/bijux/bijux-pollenomics/actions/runs/49526902111).
+
 For qualification, a manual workflow run can compare the distributed test
 population and skip dispositions with the serial gate, or deliberately fail a
 consumer to check that the aggregate fails. To roll back the distribution,
