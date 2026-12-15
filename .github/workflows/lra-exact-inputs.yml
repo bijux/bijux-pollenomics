@@ -215,6 +215,8 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology_graph_identity.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology_path_count.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology_score.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_score.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/deepest_resolution_plan.py'

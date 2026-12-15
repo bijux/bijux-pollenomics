@@ -96,3 +96,69 @@ def test_retained_count_is_checked_with_score_certificates() -> None:
         row.bounds.path_count == 123480 and row.bounds.path_count_certified
         for row in result
     )
+
+
+def test_equal_path_totals_do_not_identify_the_same_graph() -> None:
+    from fractions import Fraction
+
+    from bijux_pollenomics_dev.lra_validation.chronology_path_count import (
+        checked_path_count_with_identity,
+    )
+    from bijux_pollenomics_dev.lra_validation.chronology_score import (
+        certified_layered_bounds,
+    )
+
+    count_binary = checker(os.environ.get("BIJUX_LRA_CHRONOLOGY_PATH_COUNT_CHECKER"))
+    score_binary = checker(os.environ.get("BIJUX_LRA_CHRONOLOGY_SCORE_CHECKER"))
+    admitted = ((True, True), (True, True))
+    direct = (((0,), (1,)),)
+    crossed = (((1,), (0,)),)
+    count = checked_path_count_with_identity(admitted, direct, count_binary)
+    score = certified_layered_bounds(
+        ((Fraction(), Fraction()), (Fraction(), Fraction())), crossed, score_binary
+    )
+    assert count.total == score.path_count == 2
+    assert count.graph != score.graph
+    matching = checked_path_count_with_identity(admitted, crossed, count_binary)
+    assert matching.graph == score.graph
+
+    # The count checker retains unreachable nodes; the score checker omits them.
+    # Their common source-reachable graph must still have the same identity.
+    one_edge = (((0,),),)
+    count_with_unreachable = checked_path_count_with_identity(
+        ((True,), (True, True)), one_edge, count_binary
+    )
+    score_with_unreachable = certified_layered_bounds(
+        ((Fraction(),), (Fraction(), Fraction())), one_edge, score_binary
+    )
+    assert count_with_unreachable.graph == score_with_unreachable.graph
+
+
+def test_source_account_refuses_equal_count_with_changed_graph(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from bijux_pollenomics_dev.lra_validation.chronology_path_count import (
+        CheckedPathCount,
+        checked_path_count_with_identity,
+    )
+    from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order import (
+        joint_score_certification as source,
+    )
+
+    count_binary = checker(os.environ.get("BIJUX_LRA_CHRONOLOGY_PATH_COUNT_CHECKER"))
+    score_binary = checker(os.environ.get("BIJUX_LRA_CHRONOLOGY_SCORE_CHECKER"))
+    original = checked_path_count_with_identity
+
+    def changed(
+        admitted: tuple[tuple[bool, ...], ...],
+        successors: tuple[tuple[tuple[int, ...], ...], ...],
+        binary: Path,
+    ) -> CheckedPathCount:
+        result = original(admitted, successors, binary)
+        return replace(result, graph=replace(result.graph, edges=()))
+
+    monkeypatch.setattr(source, "checked_path_count_with_identity", changed)
+    with pytest.raises(ValueError, match="count or graph differs"):
+        source.certify_abborrtjarne(ROOT, score_binary, count_checker=count_binary)

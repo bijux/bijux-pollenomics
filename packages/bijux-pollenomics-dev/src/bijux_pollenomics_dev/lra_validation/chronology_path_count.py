@@ -1,8 +1,19 @@
 """Check path-count tables for finite scored layered graphs."""
 
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import subprocess
+
+from .chronology_graph_identity import GraphIdentity, reachable_identity
+
+
+@dataclass(frozen=True, slots=True)
+class CheckedPathCount:
+    """Checker-accepted path count and source-reachable graph identity."""
+
+    total: int
+    graph: GraphIdentity
 
 
 def checked_path_count(
@@ -11,6 +22,15 @@ def checked_path_count(
     checker: Path,
 ) -> int:
     """Count represented paths conditional on the supplied graph and checker."""
+    return checked_path_count_with_identity(admitted, successors, checker).total
+
+
+def checked_path_count_with_identity(
+    admitted: tuple[tuple[bool, ...], ...],
+    successors: tuple[tuple[tuple[int, ...], ...], ...],
+    checker: Path,
+) -> CheckedPathCount:
+    """Count paths and identify the source-reachable certificate graph."""
     if not admitted or any(not layer for layer in admitted):
         raise ValueError("Nonempty ordered layers are required")
     if any(type(v) is not bool for layer in admitted for v in layer):
@@ -70,4 +90,4 @@ def checked_path_count(
     )
     if (response.returncode, response.stdout) != (0, b"accepted\n"):
         raise ValueError("Formal chronology path-count checker refused")
-    return total
+    return CheckedPathCount(total, reachable_identity(nodes, adjacency, starts, finals))

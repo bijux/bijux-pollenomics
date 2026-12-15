@@ -8,6 +8,8 @@ from pathlib import Path
 import subprocess
 from typing import Literal
 
+from .chronology_graph_identity import GraphIdentity, reachable_identity
+
 
 @dataclass(frozen=True, slots=True)
 class CertifiedScoreBounds:
@@ -20,6 +22,7 @@ class CertifiedScoreBounds:
     path_count: int
     path_count_certified: bool = False
     trace_certified: bool = False
+    graph: GraphIdentity | None = None
     strict_order: Literal["left-strict", "right-strict", "indeterminate"] | None = None
 
 
@@ -172,6 +175,10 @@ def certified_layered_bounds(
         )
         if (ranking.returncode, ranking.stdout) != (0, (strict_order + "\n").encode()):
             raise ValueError("Formal chronology ranking checker refused")
+    certificate_adjacency: list[list[int]] = [[] for _ in nodes]
+    for source, target in edges:
+        certificate_adjacency[source].append(target)
+    identity = reachable_identity(nodes, certificate_adjacency, starts, finals)
     return CertifiedScoreBounds(
         Fraction(low[least], scale),
         Fraction(high[greatest], scale),
@@ -180,4 +187,5 @@ def certified_layered_bounds(
         sum(counts[node] for node in finals),
         strict_order=strict_order,
         trace_certified=trace_certified,
+        graph=identity,
     )
