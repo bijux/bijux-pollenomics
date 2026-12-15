@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1820](https://github.com/bijux/bijux-pollenomics/pull/1820) — filtered co-detection populations
+
+- Reconcile filtered sample and pair totals from selected identities, preserving explicitly labelled full-source totals and formal-checker scope.
+- Resolve [#1802](https://github.com/bijux/bijux-pollenomics/issues/1802); missing reported witnesses remain distinct from ecological absence.
+
 ### [#1819](https://github.com/bijux/bijux-pollenomics/pull/1819) — observed roundoff certificates
 
 - Check host-supplied signed roundoff decompositions and tolerance bounds with a Lean-certified checker, integrated into the formal gate.

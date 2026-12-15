@@ -12,6 +12,13 @@ python -m bijux_pollenomics_dev.source_completion.neotoma.swedish_codetection \
   . --checker /path/to/pollen-codetection-checker --dataset 54001 --bin 1
 ```
 
+The top-level sample, bin and pair totals describe the selected bins; an
+unmatched selection returns an empty population. Samples are counted by
+unique dataset/sample identity, and pairs by dataset/bin/taxon-pair identity.
+`source_totals` retains the full cohort totals, while `selection` records the
+requested filters. The formal checker covers the full source roster before
+filtering; selected totals are reconciled by the host.
+
 The reader checks source hashes and sample/bin ownership before the Lean
 checker verifies the pair roster and reported witness IDs. Recorded zero cells
 remain distinct from unreported cells. A missing reported witness is not
