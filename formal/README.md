@@ -841,6 +841,12 @@ prove host floating-point error bounds or establish probability, chronology,
 basin validity or ecological interpretation. Marginal extrema for different
 axes need not be jointly attainable.
 
+The checker can also classify a nonempty batch of at most 256 represented
+boxes. Each ordered Boolean verdict is proved equivalent to the corresponding
+box relation; a successful batch receipt does not mean every verdict is true.
+The adapter checks the receipt kind, cardinality and Boolean types. The
+existing per-axis product checks and source custody assumptions remain separate.
+
 The `marginal-window-checker` checks a closed rational interval against a
 half-open integer window after an exact common-denominator scaling. Its
 `marginalWindowCheck_sound` theorem binds accepted Boolean overlap dispositions

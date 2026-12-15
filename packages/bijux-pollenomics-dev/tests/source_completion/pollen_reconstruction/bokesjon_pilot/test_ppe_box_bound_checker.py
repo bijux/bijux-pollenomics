@@ -123,7 +123,9 @@ def test_actual_boke_products_and_compiled_box_checker(
 
     def capture(*args: Any, **kwargs: Any) -> Any:
         if args and args[0] == [str(checker)]:
-            requests.append(json.loads(kwargs["input"]))
+            payload = json.loads(kwargs["input"])
+            if isinstance(payload, dict):
+                requests.append(payload)
         return original(*args, **kwargs)
 
     monkeypatch.setattr(subprocess, "run", capture)
@@ -142,6 +144,7 @@ def test_actual_boke_products_and_compiled_box_checker(
     assert len(requests) == 3
     assert json.loads((output / "result.json").read_text()) == result
     counts = account["counts"]
+    all_mutations: list[dict[str, Any]] = []
     for axis, request in enumerate(requests):
         assert [request[x]["count"] for x in ("left", "middle", "right")] == [
             counts[axis],
@@ -193,16 +196,29 @@ def test_actual_boke_products_and_compiled_box_checker(
         bad = deepcopy(request)
         bad["scale"] = 0
         mutations.append(bad)
-        for bad in mutations:
-            check = original(
-                [str(checker)],
-                input=json.dumps(bad).encode(),
-                capture_output=True,
-                timeout=15,
-                check=False,
-            )
-            assert check.returncode != 0
-            assert check.stdout == b"rejected\n"
+        all_mutations.extend(mutations)
+
+    batch = ppe_box.classify_ppe_boxes(requests + all_mutations, checker)
+    assert batch == (True,) * len(requests) + (False,) * len(all_mutations)
+    for request, expected in ((requests[0], True), (all_mutations[0], False)):
+        single = original(
+            [str(checker)],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (single.returncode == 0) is expected
+        assert single.stdout == (b"ppe-box-accepted\n" if expected else b"rejected\n")
+    for invalid in ([], [requests[0]] * 257, [requests[0], {"scale": 1}]):
+        rejected = original(
+            [str(checker)],
+            input=json.dumps(invalid).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
 
 
 def test_checker_cannot_mutate_an_earlier_corner_product(
@@ -248,3 +264,31 @@ def test_checker_cannot_mutate_an_earlier_corner_product(
             ppe_box_checker=Path("bound-checker"),
         )
     assert calls == 3
+
+
+@pytest.mark.parametrize(
+    "receipt",
+    [
+        b"ppe-box-accepted\n",
+        b'{"kind":"ppe-box-verdicts","verdicts":[true]}',
+        b'{"kind":"ppe-box-verdicts","verdicts":[true,1]}',
+        b'{"kind":"ppe-box-verdicts","verdicts":[true,false],"verdicts":[true,false]}',
+        b'{"kind":"other","verdicts":[true,false]}',
+        b'{"kind":"ppe-box-verdicts","verdicts":[true,false],"extra":1}',
+        b'{"kind":"ppe-box-verdicts","verdicts":"true,false"}',
+    ],
+)
+def test_box_classification_refuses_incomplete_or_ambiguous_receipts(
+    monkeypatch: pytest.MonkeyPatch, receipt: bytes
+) -> None:
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *_a, **_kw: SimpleNamespace(returncode=0, stdout=receipt),
+    )
+    with pytest.raises(ValueError, match="classification"):
+        ppe_box.classify_ppe_boxes([{}, {}], Path("checker"))
+    with pytest.raises(ValueError, match="batch"):
+        ppe_box.classify_ppe_boxes([], Path("checker"))
+    with pytest.raises(ValueError, match="batch"):
+        ppe_box.classify_ppe_boxes([{}] * 257, Path("checker"))
