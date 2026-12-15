@@ -72,6 +72,8 @@ def test_nordic_screen_preserves_count_and_identity_refusals(tmp_path: Path) -> 
     assert result["source_metadata_rows_all_countries"] == 6
     assert result["nordic_sample_count"] == 5
     assert result["scientific_admission"] == "candidate_only"
+    assert result["overlap_review_supplied"] is True
+    assert result["overlap_review_complete"] is False
     assert result["measured_vegetation_reference_count"] == 0
     assert result["country_counts"]["Sweden"] == {
         "metadata_samples": 2,
@@ -162,7 +164,8 @@ def test_native_count_roster_preserves_fraction_and_unmatched_variable(
         "CREATE TABLE p_vars (var_ INTEGER, acc_var_ INTEGER, original_varname TEXT, acc_varname TEXT, groupid TEXT)"
     )
     db.execute(
-        "INSERT INTO p_vars VALUES (?,?,?,?,?)", (1, 8, "Native A", "Accepted A", "TRE")
+        "INSERT INTO p_vars VALUES (?,?,?,?,?)",
+        (1, 8, "Native A", "Accepted A", "TREE"),
     )
     db.execute("INSERT INTO p_counts VALUES (?,?,?)", ("good", 9, 2))
     db.commit()

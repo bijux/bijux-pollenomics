@@ -207,8 +207,9 @@ and Sweden. The selected rows contain one fractional stored value and no
 missing variable definitions. The source's variable table has 5,230 records
 across all countries. No overlap review was supplied to this replay; matching
 bytes do not establish source custody, permissions for a particular use or
-physical-sample independence. No native rows or private database bytes are
-published by this account.
+physical-sample independence. A supplied list of unresolved overlap hypotheses
+is recorded as supplied, but is not treated as a complete identity review.
+No native rows or private database bytes are published by this account.
 
 To inspect the optional roster locally, supply the private source path and an
 owned output path under `artifacts/`:

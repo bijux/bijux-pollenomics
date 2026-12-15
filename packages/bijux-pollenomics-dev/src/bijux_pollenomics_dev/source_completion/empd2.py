@@ -240,7 +240,8 @@ def screen_empd2(
             "overlap_review_sha256": overlap_sha256,
             "source_metadata_rows_all_countries": all_metadata_rows,
             "nordic_sample_count": len(samples),
-            "overlap_review_complete": overlap_review is not None,
+            "overlap_review_supplied": overlap_review is not None,
+            "overlap_review_complete": False,
             "country_counts": {
                 country: dict(country_counts[country]) for country in COUNTRIES.values()
             },
