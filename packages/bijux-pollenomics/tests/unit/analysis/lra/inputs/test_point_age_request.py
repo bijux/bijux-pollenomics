@@ -623,6 +623,43 @@ def test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys
     assert error.value.reason_code == "invalid_point_source"
 
 
+def test_native_point_reader_rechecks_bytes_with_bounded_decoding_cache(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.analysis.lra.inputs.point_age_source import _matching_sites
+
+    _matching_sites.cache_clear()
+    try:
+        request = source_request(tmp_path)
+        path = tmp_path / "raw_snapshot.txt"
+        original = path.read_bytes()
+        validate_request(request, input_root=tmp_path)
+        validate_request(request, input_root=tmp_path)
+        info = _matching_sites.cache_info()
+        assert (info.misses, info.hits, info.currsize, info.maxsize) == (1, 1, 1, 1)
+
+        # A warmed cache must not hide a source change or a newly duplicated key.
+        changed = original + b" "
+        path.write_bytes(changed)
+        with pytest.raises(LRARefusal) as error:
+            validate_request(request, input_root=tmp_path)
+        assert error.value.reason_code == "evidence_digest_mismatch"
+        request["evidence"][0]["sha256"] = hashlib.sha256(changed).hexdigest()
+        validate_request(request, input_root=tmp_path)
+        assert _matching_sites.cache_info().misses == 2
+        assert _matching_sites.cache_info().currsize == 1
+
+        duplicate = original.replace(b'"age": 5410', b'"age": 5410, "age": 5410', 1)
+        assert duplicate != original
+        path.write_bytes(duplicate)
+        request["evidence"][0]["sha256"] = hashlib.sha256(duplicate).hexdigest()
+        with pytest.raises(LRARefusal) as error:
+            validate_request(request, input_root=tmp_path)
+        assert error.value.reason_code == "invalid_point_source"
+    finally:
+        _matching_sites.cache_clear()
+
+
 def test_native_point_reader_refuses_dataset_id_hidden_by_float_rounding(
     tmp_path: Path,
 ) -> None:
