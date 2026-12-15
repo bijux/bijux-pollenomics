@@ -405,3 +405,36 @@ def test_partial_calendar_bounds_survive_public_source_population() -> None:
     assert claim["source_age_value"]["source_age_bounds"] == period["source_age_bounds"]
     assert claim["comparability_status"] == "context_only"
     assert tables == before
+
+
+@pytest.mark.parametrize(
+    ("younger", "older", "status", "interval"),
+    [
+        (2550, 2500, "calendar_order_conflict", (None, None)),
+        (1000.4, 1000.2, "calendar_order_conflict", (None, None)),
+        (1000, 1500, "calendar", (1000, 1500)),
+        (1000, 1000, "calendar", (1000, 1000)),
+    ],
+)
+def test_named_calendar_bounds_preserve_order(
+    younger: float, older: float, status: str, interval: tuple[int | None, int | None]
+) -> None:
+    bounds = {"cal_age_younger": younger, "cal_age_older": older}
+    row = _build_relative_period_row(
+        {"relative_date_id": 1},
+        site_id=1,
+        relative_age={"label": "CAL_1200-1250_AD", **bounds},
+        method={},
+        uncertainty={},
+        relation_identity={},
+    )
+    assert row["source_age_bounds"] == bounds
+    assert row["source_age_bounds_status"] == status
+    assert (row["time_start_bp"], row["time_end_bp"]) == interval
+    site: dict[str, Any] = {"relative_period_rows": [row]}
+    if status == "calendar_order_conflict":
+        row["source_age_bounds_status"] = "calendar"
+        row["time_start_bp"], row["time_end_bp"] = sorted((younger, older))
+    refresh_sead_repository_rows([site])
+    assert row["source_age_bounds_status"] == status
+    assert (row["time_start_bp"], row["time_end_bp"]) == interval

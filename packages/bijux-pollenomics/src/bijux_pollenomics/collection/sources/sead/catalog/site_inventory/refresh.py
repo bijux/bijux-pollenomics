@@ -124,7 +124,9 @@ def refresh_sead_repository_rows(
                     )
                 current_status = relative_age_bounds_status(bounds)
                 if status != current_status and not (
-                    status == "calendar" and current_status == "calendar_partial"
+                    status == "calendar"
+                    and current_status
+                    in {"calendar_partial", "calendar_order_conflict"}
                 ):
                     raise ValueError(
                         "SEAD relative age bounds status differs from source"

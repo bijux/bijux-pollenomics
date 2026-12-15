@@ -206,3 +206,17 @@ identities and the three stated envelopes, but does not authenticate its inputs,
 prove the provider's interpretation of a null, or authorize redistribution. Its
 reconciled view substitutes the site envelope in a copy of the refreshed cache;
 it is not a regenerated historical evidence product.
+
+When source calendar bounds name the younger endpoint as older than the older
+endpoint, the site projection now retains both literal bounds with status
+`calendar_order_conflict` and withholds a closed interval. The comparison uses
+the source values before integer rounding; an encoded label does not override
+the conflict. This is a check of the named field roles, not a determination of
+which source value is correct or of the provider's intended meaning.
+
+In the retained source tables, relative age 533 and relative date 45892 link
+to Egtved (site 5461). An in-memory replay that joins the pinned native bounds
+to that cached row preserves the claim identity and changes the contextual
+site envelope from 2500–3320 BP to 3320 BP. The old cache lacks those bound
+fields and is not itself rewritten or authenticated by this replay; publishing
+or regenerating historical products requires separate source and rights review.

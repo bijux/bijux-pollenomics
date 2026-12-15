@@ -40,11 +40,11 @@ def relative_age_bounds_status(bounds: Mapping[str, object]) -> str:
     if has_calendar and has_radiocarbon and any(value is None for value in calendar):
         return "mixed_incomplete_calendar"
     if has_calendar:
-        return (
-            "calendar_partial"
-            if any(value is None for value in calendar)
-            else "calendar"
-        )
+        if any(value is None for value in calendar):
+            return "calendar_partial"
+        if Decimal(str(calendar[0])) > Decimal(str(calendar[1])):
+            return "calendar_order_conflict"
+        return "calendar"
     if has_radiocarbon:
         return "radiocarbon_only"
     return "missing"
@@ -276,6 +276,7 @@ def relative_period_source_interval(
         "mixed_incomplete_calendar",
         "invalid",
         "negative_calendar_precision_loss",
+        "calendar_order_conflict",
     }:
         return None, "unresolved"
     if status == "calendar":
