@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+import math
 from typing import Any
 
 from .represented_mixture import mixture_requests, validate_tolerance
@@ -38,8 +39,12 @@ def observed_roundoff(prediction: dict[str, Any]) -> dict[str, ObservedRoundoff]
             weight = float(donor["unnormalized_weight"])
             exact_product = Fraction.from_float(value) * Fraction.from_float(weight)
             product = value * weight
+            if not math.isfinite(product):
+                raise ValueError("Roundoff replay product is not finite")
             accumulated_error += abs(Fraction.from_float(product) - exact_product)
             updated = total + product
+            if not math.isfinite(updated):
+                raise ValueError("Roundoff replay accumulation is not finite")
             accumulated_error += abs(
                 Fraction.from_float(updated)
                 - Fraction.from_float(total)
@@ -48,6 +53,8 @@ def observed_roundoff(prediction: dict[str, Any]) -> dict[str, ObservedRoundoff]
             total = updated
             exact_sum += exact_product
         represented = total / denominator
+        if not math.isfinite(represented):
+            raise ValueError("Roundoff replay output is not finite")
         if represented != prediction["prediction_fractions"][taxon]:
             raise ValueError("Captured prediction differs from roundoff replay")
         division_error = abs(

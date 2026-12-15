@@ -84,3 +84,16 @@ def test_summary_refuses_vacuous_success_and_reports_excess_bound() -> None:
         ]
         is True
     )
+
+
+def test_nonfinite_intermediate_is_refused() -> None:
+    row = prediction()
+    row["training_group_ids"] = ["a", "b"]
+    donors = row["baseline_contributors"]["contributors"][:2]
+    for donor in donors:
+        donor["unnormalized_weight"] = 1e308
+        donor["closed_composition"]["A"] = 1.0
+    row["baseline_contributors"]["contributors"] = donors
+    row["baseline_contributors"]["weight_sum"] = 1e308
+    with pytest.raises(ValueError, match="accumulation is not finite"):
+        observed_roundoff(row)
