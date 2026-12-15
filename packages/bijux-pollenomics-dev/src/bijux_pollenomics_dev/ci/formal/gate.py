@@ -1728,6 +1728,21 @@ AUDITS = (
         "adjacent-bracket-unique-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadCoverNecessityStrictAudit.lean",
+        "Pollenomics.SeadCoverNecessity.strictCheck_sound",
+        "sead-cover-necessity-strict-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadCoverNecessityExclusiveAudit.lean",
+        "Pollenomics.SeadCoverNecessity.exclusiveCheck_sound",
+        "sead-cover-necessity-exclusive-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadCoverNecessityOptionalAudit.lean",
+        "Pollenomics.SeadCoverNecessity.optionalCheck_sound",
+        "sead-cover-necessity-optional-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/CanonicalPairingAudit.lean",
         "Pollenomics.canonicalPairingCheck_sound",
         "canonical-pairing-axioms.txt",
@@ -1908,6 +1923,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_interval_coalescence",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_gap_cardinality",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_cover_necessity.py::test_checked_retained_cover_necessity",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
@@ -2637,6 +2653,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
                 "test_relabel_witnesses_are_allocated_to_source_owners",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-cover-necessity-checker",
+        "Pollenomics.Commands.Time.SeadCoverNecessity",
+        "BIJUX_LRA_SEAD_COVER_NECESSITY_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_cover_necessity",
+                "test_checked_retained_cover_necessity",
             ),
         ),
     ),
