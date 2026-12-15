@@ -151,3 +151,85 @@ def test_overlap_country_mismatch_refuses_leakage_group(tmp_path: Path) -> None:
         screen_empd2(
             source, source_hash, overlap_review=overlap, overlap_sha256=overlap_hash
         )
+
+
+def test_native_count_roster_preserves_fraction_and_unmatched_variable(
+    tmp_path: Path,
+) -> None:
+    source, _, _, _ = _fixture(tmp_path)
+    db = sqlite3.connect(source)
+    db.execute(
+        "CREATE TABLE p_vars (var_ INTEGER, acc_var_ INTEGER, original_varname TEXT, acc_varname TEXT, groupid TEXT)"
+    )
+    db.execute(
+        "INSERT INTO p_vars VALUES (?,?,?,?,?)", (1, 8, "Native A", "Accepted A", "TRE")
+    )
+    db.execute("INSERT INTO p_counts VALUES (?,?,?)", ("good", 9, 2))
+    db.commit()
+    db.close()
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    report = screen_empd2(source, digest, include_native_counts=True)
+    rows = {row["source_sample_name"]: row for row in report["samples"]}
+    fraction = rows["fraction"]["native_count_rows"][0]
+    assert fraction["source_count"] == 49.5 and fraction["source_var_id"] == 1
+    assert fraction["source_variable"]["original_varname"] == "Native A"
+    assert fraction["source_variable"]["acc_varname"] == "Accepted A"
+    assert rows["fraction"]["source_agebp"] == "NULL"
+    assert rows["missing"]["native_count_rows"] == []
+    unmatched = next(
+        row for row in rows["good"]["native_count_rows"] if row["source_var_id"] == 9
+    )
+    assert (
+        unmatched["source_variable_status"] == "not_found"
+        and unmatched["source_variable"] is None
+    )
+    assert "source_variable_not_found" in rows["good"]["review_reason_codes"]
+    assert report["native_count_account"] == {
+        "count_rows": 5,
+        "source_variable_records_all_countries": 1,
+        "unresolved_variable_rows": 1,
+        "fractional_count_rows": 1,
+    }
+    assert report["scientific_admission"] == "candidate_only"
+
+
+def test_duplicate_count_key_is_refused_without_native_output(tmp_path: Path) -> None:
+    source, _, _, _ = _fixture(tmp_path)
+    db = sqlite3.connect(source)
+    db.execute("INSERT INTO p_counts VALUES (?,?,?)", ("good", 1, 2))
+    db.commit()
+    db.close()
+    with pytest.raises(ValueError, match="duplicate_source_sample_variable_identity"):
+        screen_empd2(source, hashlib.sha256(source.read_bytes()).hexdigest())
+
+
+def test_native_roster_refuses_duplicate_variable_and_missing_schema(
+    tmp_path: Path,
+) -> None:
+    source, _, _, _ = _fixture(tmp_path)
+    db = sqlite3.connect(source)
+    db.execute(
+        "CREATE TABLE p_vars (var_ INTEGER, acc_var_ INTEGER, original_varname TEXT, acc_varname TEXT, groupid TEXT)"
+    )
+    db.executemany(
+        "INSERT INTO p_vars VALUES (?,?,?,?,?)",
+        [(1, 8, "First", None, None), (1, 8, "Second", None, None)],
+    )
+    db.commit()
+    db.close()
+    with pytest.raises(ValueError, match="duplicate_source_variable_identity"):
+        screen_empd2(
+            source,
+            hashlib.sha256(source.read_bytes()).hexdigest(),
+            include_native_counts=True,
+        )
+    db = sqlite3.connect(source)
+    db.execute("DROP TABLE p_vars")
+    db.commit()
+    db.close()
+    with pytest.raises(ValueError, match="unsupported_empd2_variable_schema"):
+        screen_empd2(
+            source,
+            hashlib.sha256(source.read_bytes()).hexdigest(),
+            include_native_counts=True,
+        )

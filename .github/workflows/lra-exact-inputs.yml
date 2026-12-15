@@ -193,6 +193,8 @@ on:
       - 'docs/report/pollen-reconstruction/age-interval-sensitivity/**'
       - 'reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/chronology_path_count.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/empd2.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/test_empd2.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/swedish_codetection.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/swedish_persistence.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py'
