@@ -29,10 +29,10 @@ internal functions that emitted each file.
 | Family | Surface count | Reader value |
 | --- | ---: | --- |
 | Map surfaces | `87` | interactive surfaces, traceability, contracts, and atlas-facing evidence rows |
-| Scope-filtered outputs | `816` | world, regional, and country bundles that answer geography-first reading questions |
+| Scope-filtered outputs | `818` | world, regional, and country bundles that answer geography-first reading questions |
 | Evidence reviews | `36` | animal evidence, chronology, recovery, and cross-family review surfaces |
 | Scientific caveats | `9` | blocked, thin, overclaim-sensitive, and honesty-oriented publication surfaces |
-| Maintainer truth surfaces | `1313` | repository truth, docs integrity, source audits, and geography governance surfaces |
+| Maintainer truth surfaces | `1316` | repository truth, docs integrity, source audits, and geography governance surfaces |
 
 ## Geographic Scopes
 
@@ -47,6 +47,6 @@ Use the tree in this order: reader portal first, scope bundle second, evidence r
 
 ## Audience Mix
 
-- Maintainer diagnostic: `1316`
-- Public reading surface: `819`
+- Maintainer diagnostic: `1319`
+- Public reading surface: `821`
 - Scientific review surface: `126`
