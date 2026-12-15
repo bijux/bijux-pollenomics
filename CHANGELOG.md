@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1827](https://github.com/bijux/bijux-pollenomics/pull/1827) — SEAD range encoding round trip
+
+- Prove the modeled range encoding decodes to its input and check captured Python encodings against that model.
+- Advance [#1636](https://github.com/bijux/bijux-pollenomics/issues/1636); general Python refinement, reverse canonical round trip and source authenticity remain separate.
+
 ### [#1826](https://github.com/bijux/bijux-pollenomics/pull/1826) — multisite labeled input boundaries
 
 - Refuse embedded labels and opaque array wrappers before multisite numerical conversion, while preserving supported top-level axis alignment.
