@@ -1432,6 +1432,12 @@ are zero. These are conditional examples, not imputed source observations.
 A witnessed request returns `witnesses-accepted`; the consumer refuses the
 legacy `accepted` response so an older checker cannot silently ignore witnesses.
 
+Complete detection requests may also be checked in bounded batches. Every
+member must include witnesses, resolution and predecessor indices; the batch
+receipt is distinct from single-request receipts. The batch theorems carry
+each member's witness, uniqueness and index-resolution guarantees, while the
+source adapter refuses the entire report if any batch fails.
+
 For a represented series with a reported positive, `DeepestResolution` proves
 that the reported index is the only attainable deepest result exactly when no
 unknown cell precedes it. The optional typed resolution check binds the reported

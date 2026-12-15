@@ -85,18 +85,16 @@ def test_source_depth_report_refuses_a_later_checker_rejection(
 ) -> None:
     from bijux_pollenomics_dev.lra_validation import deepest_pollen
 
-    checked = []
+    checked: list[tuple[int, str]] = []
 
-    def reject_second(states: tuple[bool | None, ...], checker: str) -> Any:
-        checked.append(checker)
-        if len(checked) == 2:
-            raise ValueError("checker refused")
-        return deepest_possibilities(states)
+    def reject_batch(requests: list[dict[str, object]], checker: str) -> None:
+        checked.append((len(requests), checker))
+        raise ValueError("checker refused a later member")
 
-    monkeypatch.setattr(deepest_pollen, "checked_deepest_possibilities", reject_second)
-    with pytest.raises(ValueError, match="checker refused"):
+    monkeypatch.setattr(deepest_pollen, "_check_deepest_batch", reject_batch)
+    with pytest.raises(ValueError, match="later member"):
         source_depth_report(ROOT, checker="chosen-checker")
-    assert checked == ["chosen-checker", "chosen-checker"]
+    assert checked == [(128, "chosen-checker")]
 
 
 def test_retained_deepest_candidates_and_refusals() -> None:
@@ -261,6 +259,38 @@ def test_checked_retained_and_adverse_completions() -> None:
         assert checked_deepest_possibilities(states, checker) == deepest_possibilities(
             states
         )
+    from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
+        _prepare_checked_deepest,
+        checked_deepest_possibilities_batch,
+    )
+
+    series = ((None, True), (False, False), ())
+    assert checked_deepest_possibilities_batch(series, checker) == tuple(
+        deepest_possibilities(states) for states in series
+    )
+    _, valid = _prepare_checked_deepest((None, True))
+    malformed = valid | {"resolutionIndices": []}
+    missing_witnesses = {
+        key: value for key, value in valid.items() if key != "witnesses"
+    }
+    missing_reported = valid | {"resolution": {"unknown": 1}}
+    for payload in (
+        [],
+        [valid, malformed],
+        [valid, missing_witnesses],
+        [valid, missing_reported],
+        [valid] * 1025,
+    ):
+        rejected = subprocess.run(
+            [checker],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+        assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
+    with pytest.raises(ValueError, match="batch"):
+        checked_deepest_possibilities_batch((), checker)
     request = {"values": [0, 1, 2], "expected": [2]}
     rejected = subprocess.run(
         [checker],
@@ -472,3 +502,68 @@ def test_old_checker_acceptance_cannot_claim_witness_validation(
     monkeypatch.setattr(subprocess, "run", legacy)
     with pytest.raises(ValueError, match="witnesses"):
         checked_deepest_possibilities((None, True), "old-checker")
+
+
+@pytest.mark.parametrize("response", [b"accepted\n", b"complete-resolution-accepted\n"])
+def test_single_checker_acceptance_cannot_claim_batch_validation(
+    monkeypatch: pytest.MonkeyPatch, response: bytes
+) -> None:
+    import subprocess
+
+    from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
+        checked_deepest_possibilities_batch,
+    )
+
+    def legacy(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess("old-checker", 0, response, b"")
+
+    monkeypatch.setattr(subprocess, "run", legacy)
+    with pytest.raises(ValueError, match="batch checker refused"):
+        checked_deepest_possibilities_batch(((None, True),), "old-checker")
+
+
+def test_depth_diagnostics_refuses_a_later_batch_without_partial_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.lra_validation import deepest_pollen
+
+    variables = [f"v{i}" for i in range(1025)]
+    report = {
+        "schema_version": "neotoma-source-first-observed-readiness.v1",
+        "sites": [
+            {
+                "site_id": "site",
+                "sample_universe": [{"sample_id": "sample", "source_depth": 1}],
+                "feature_sample_inventories": [
+                    {
+                        "variable_id": value,
+                        "rows": [{"sample_id": "sample", "observation": None}],
+                    }
+                    for value in variables
+                ],
+            }
+        ],
+        "attempts": [
+            {
+                "site_id": "site",
+                "variable_id": value,
+                "chronology_profile": profile,
+                "status": "refused",
+                "event": None,
+                "estimator_invoked": False,
+            }
+            for value in variables
+            for profile in ("native_default", "named_calibrated_alternative")
+        ],
+    }
+    sizes: list[int] = []
+
+    def reject_later(requests: list[dict[str, object]], checker: str) -> None:
+        sizes.append(len(requests))
+        if len(sizes) == 2:
+            raise ValueError("later batch refused")
+
+    monkeypatch.setattr(deepest_pollen, "_check_deepest_batch", reject_later)
+    with pytest.raises(ValueError, match="later batch refused"):
+        deepest_pollen._depth_diagnostics(report, checker="chosen-checker")
+    assert sizes == [1024, 1]

@@ -1,0 +1,3 @@
+import Pollenomics.Commands.Propagation.DeepestDetection
+
+#print axioms Pollenomics.Deepest.DetectionCommand.completeBatch_witness

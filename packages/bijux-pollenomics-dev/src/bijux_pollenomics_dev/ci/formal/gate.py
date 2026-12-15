@@ -675,6 +675,21 @@ AUDITS = (
         "deepest-witness-batch-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestDetectionBatchWitnessAudit.lean",
+        "Pollenomics.Deepest.DetectionCommand.completeBatch_witness",
+        "deepest-detection-batch-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestDetectionBatchResolutionAudit.lean",
+        "Pollenomics.Deepest.DetectionCommand.completeBatch_resolution",
+        "deepest-detection-batch-resolution-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestDetectionBatchIndicesAudit.lean",
+        "Pollenomics.Deepest.DetectionCommand.completeBatch_indices",
+        "deepest-detection-batch-indices-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestCardinalityAttainableAudit.lean",
         "Pollenomics.Deepest.checked_candidate_attainable",
         "deepest-cardinality-attainable-axioms.txt",
@@ -1947,6 +1962,8 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_deepest_witness_protocol_rejects_changed_and_missing_rows",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_old_checker_acceptance_cannot_claim_witness_validation",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_single_checker_acceptance_cannot_claim_batch_validation",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_depth_diagnostics_refuses_a_later_batch_without_partial_results",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_source_depth_report_refuses_a_later_checker_rejection",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_actual_bokesjon_certificate_with_audited_checker",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes",
