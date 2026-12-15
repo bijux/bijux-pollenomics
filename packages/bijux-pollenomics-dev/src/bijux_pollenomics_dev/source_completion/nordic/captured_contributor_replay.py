@@ -15,7 +15,12 @@ from .represented_mixture_account import check_captured_mixtures
 
 
 def replay_and_check(
-    repository: Path, output: Path, checker: Path, *, tolerance: Fraction
+    repository: Path,
+    output: Path,
+    checker: Path,
+    *,
+    tolerance: Fraction,
+    roundoff_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Check captured contributors from a newly replayed, manifest-bound study.
 
@@ -27,6 +32,10 @@ def replay_and_check(
     checker = checker.resolve(strict=True)
     if not checker.is_file() or not os.access(checker, os.X_OK):
         raise ValueError("Represented mixture checker must be an executable file")
+    if roundoff_checker is not None:
+        roundoff_checker = roundoff_checker.resolve(strict=True)
+        if not roundoff_checker.is_file() or not os.access(roundoff_checker, os.X_OK):
+            raise ValueError("Observed roundoff checker must be an executable file")
     replay = nordic_direct_study.run(repository, output)
     manifest_sha256 = replay["published_sha256"]["manifest.json"]
     account = check_captured_mixtures(
@@ -35,6 +44,8 @@ def replay_and_check(
         expected_countries=nordic_direct_study.COUNTRIES,
         checker=checker,
         tolerance=tolerance,
+        include_roundoff=roundoff_checker is not None,
+        roundoff_checker=roundoff_checker,
     )
     return {
         "schema_version": "nordic-captured-contributor-replay.v1",
@@ -51,9 +62,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--checker", required=True, type=Path)
     parser.add_argument("--tolerance", required=True, type=Fraction)
+    parser.add_argument("--roundoff-checker", type=Path)
     args = parser.parse_args(argv)
     result = replay_and_check(
-        args.repository, args.output, args.checker, tolerance=args.tolerance
+        args.repository,
+        args.output,
+        args.checker,
+        tolerance=args.tolerance,
+        roundoff_checker=args.roundoff_checker,
     )
     print(json.dumps(result, sort_keys=True))
     return 0

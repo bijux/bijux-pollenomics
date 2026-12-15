@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1889](https://github.com/bijux/bijux-pollenomics/pull/1889) — observed Nordic replay roundoff
+
+- Certify captured Nordic baseline operation errors with an optional compiled checker and document their observed bounds.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); the result is specific to the replayed operations and represented values.
+
 ### [#1888](https://github.com/bijux/bijux-pollenomics/pull/1888) — source-bound Nordic contributor replay
 
 - Replay and check captured Nordic baseline contributors against the complete manifested study, preserving explicit refusals and source limits.
