@@ -15,6 +15,7 @@ import Pollenomics.Time.AgeDecision
 import Pollenomics.Propagation.SharedAge
 import Pollenomics.Time.NativeCalendarOrder
 import Pollenomics.Time.LinearBracket
+import Pollenomics.Time.AdjacentBracket
 import Pollenomics.Time.MarginalWindow
 import Pollenomics.Methods.REVEALS.WeightedNormalization
 import Pollenomics.Methods.REVEALS.FinitePanelNormalization
