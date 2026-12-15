@@ -122,6 +122,7 @@ def test_retained_six_score_ranges_and_source_identity(
     )
     expected = saved["paired_equal_bin_mae_difference_bounds"]
     assert len(actual) == len(expected) == 6
+    assert all(not row.bounds.path_count_certified for row in actual)
     for row in actual:
         reference = next(
             item

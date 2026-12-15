@@ -17,6 +17,7 @@ class CertifiedScoreBounds:
     lower_path: tuple[int, ...]
     upper_path: tuple[int, ...]
     path_count: int
+    path_count_certified: bool = False
 
 
 def certified_layered_bounds(

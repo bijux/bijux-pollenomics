@@ -130,3 +130,10 @@ exact rational-to-integer conversion, path counting and executable identity
 are separate obligations. The calculation is conditional on represented age
 intervals and frozen predictions; it is not a chronology posterior or a
 probability that a method is best.
+
+The optional `--count-checker /path/to/chronology-path-count-checker` also
+checks a separate recurrence certificate for the number of represented scored
+paths. The output marks whether that checker was selected. It proves the
+number of routes in the supplied graph; source admission, graph construction,
+executable identity and their correspondence to physical chronology remain
+separate assumptions.

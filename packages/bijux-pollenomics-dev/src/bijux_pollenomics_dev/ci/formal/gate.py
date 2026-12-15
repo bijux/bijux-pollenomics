@@ -360,6 +360,21 @@ AUDITS = (
         "deepest-cardinality-index-axioms.txt",
     ),
     Audit(
+        "Tests/Time/ChronologyCountAudit.lean",
+        "Pollenomics.ChronologyCount.check_sound",
+        "chronology-count-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyCountRecurrenceAudit.lean",
+        "Pollenomics.ChronologyCount.table_counts_routes",
+        "chronology-count-recurrence-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyCountCommandAudit.lean",
+        "Pollenomics.ChronologyCount.Command.evaluate_sound",
+        "chronology-count-command-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/ChronologyScoreCertificateAudit.lean",
         "Pollenomics.ChronologyScore.certificateCheck_sound",
         "chronology-score-certificate-axioms.txt",
@@ -1515,6 +1530,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_score.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_resolution_plan.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_checker_branch_decisions.py",
@@ -1935,6 +1951,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_slope_interval",
                 "test_negative_slope_only_ties_and_wrong_certificate",
+            ),
+        ),
+    ),
+    Checker(
+        "chronology-path-count-checker",
+        "Pollenomics.Commands.Time.ChronologyPathCount",
+        "BIJUX_LRA_CHRONOLOGY_PATH_COUNT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_path_count",
+                "test_count_checker_rejects_altered_table_and_transition",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_path_count",
+                "test_retained_count_is_checked_with_score_certificates",
             ),
         ),
     ),

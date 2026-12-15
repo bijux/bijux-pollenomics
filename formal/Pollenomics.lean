@@ -121,3 +121,5 @@ import Pollenomics.Statistics.FiniteDrawVariance
 import Pollenomics.Statistics.PairwiseCovariance
 
 import Pollenomics.Time.ChronologyScoreCertificate
+
+import Pollenomics.Time.ChronologyPathCount
