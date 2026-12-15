@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from .temporal_support import SOURCE_HASHES, retained
@@ -15,6 +16,7 @@ def site_support(
     source_site_id: str,
     *,
     interval_checker: Path | None = None,
+    window_checker: Path | None = None,
     window_bp: tuple[int, int] | None = None,
     cover_checker: Path | None = None,
     withdrawal_checker: Path | None = None,
@@ -33,6 +35,8 @@ def site_support(
         or window_bp[0] > window_bp[1]
     ):
         raise ValueError("SEAD query requires an ordered integer BP window")
+    if window_checker is not None and (window_bp is None or interval_checker is None):
+        raise ValueError("SEAD window checking requires a window and interval checker")
     if withdrawal_checker is None and withdrawal_budgets != (1,):
         raise ValueError("Withdrawal budgets require a trusted checker")
     source = (
@@ -138,6 +142,32 @@ def site_support(
             for lo, hi in result["phases"]
             if lo <= older and younger <= hi
         ]
+        if window_checker is not None:
+            phases = list(result["phases"])
+            payload = {
+                "intervals": phases,
+                "lower": younger,
+                "upper": older,
+                "reported": intersections,
+            }
+            try:
+                checked = subprocess.run(
+                    [str(window_checker)],
+                    input=json.dumps(payload).encode(),
+                    capture_output=True,
+                    timeout=15,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired) as error:
+                raise ValueError("SEAD window checker could not run") from error
+            if (checked.returncode, checked.stdout) != (0, b"sead-window-accepted\n"):
+                raise ValueError("SEAD window checker refused reported intersections")
+            if result["phases"] != phases:
+                raise ValueError("SEAD window phases changed during checking")
+            account["window_intersection_check"] = {
+                "status": "checked",
+                "scope": "represented endpoints and membership, not source or checker authenticity",
+            }
         account["window_support"] = {
             "window_bp": window_bp,
             "supported_intervals_bp": intersections,
@@ -236,6 +266,9 @@ def main() -> None:
         "--interval-checker", type=Path, help="Trusted Lean coalesced-interval checker"
     )
     parser.add_argument(
+        "--window-checker", type=Path, help="Trusted Lean window-intersection checker"
+    )
+    parser.add_argument(
         "--claim-cover-checker", type=Path, help="Trusted Lean claim-cover executable"
     )
     parser.add_argument(
@@ -271,6 +304,10 @@ def main() -> None:
         help="Trusted Lean coverage-bounds executable",
     )
     args = parser.parse_args()
+    if args.window_checker is not None and (
+        args.window_bp is None or args.interval_checker is None
+    ):
+        parser.error("--window-checker requires --window-bp and --interval-checker")
     if args.withdrawal_budget and args.withdrawal_checker is None:
         parser.error("--withdrawal-budget requires --withdrawal-checker")
     print(
@@ -279,6 +316,7 @@ def main() -> None:
                 args.repository.resolve(),
                 args.source_site_id,
                 interval_checker=args.interval_checker,
+                window_checker=args.window_checker,
                 window_bp=(args.window_bp[0], args.window_bp[1])
                 if args.window_bp is not None
                 else None,

@@ -1040,6 +1040,13 @@ Python consumer supplies that encoding.
 
 ## SEAD discrete interval support
 
+`sead-window-checker` separately checks the returned intersections of supplied
+closed phases with a signed integer BP window. Its audited theorem proves that
+every reported tick is in both the window and source phase support, and that no
+such tick is lost. The site reader requires the interval-set checker as well;
+source identity, host encoding, count arithmetic and checker custody remain
+outside these proofs.
+
 `sead-intervals-checker` checks proposed phases against the coalescing fold for
 sorted, valid, nonnegative integer BP intervals. The audited theorem states
 that accepted phases preserve support in every closed integer window, are
