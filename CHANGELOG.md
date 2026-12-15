@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1793](https://github.com/bijux/bijux-pollenomics/pull/1793) — native pollen co-detection witnesses
+
+- Preserve native sample and taxon identities while distinguishing same-sample positive witnesses from pooled-only reported support.
+- Advance [#1505](https://github.com/bijux/bijux-pollenomics/issues/1505); unreported cells remain distinct from zeros and do not establish ecological absence.
+
 ### [#1792](https://github.com/bijux/bijux-pollenomics/pull/1792) — joint chronology score traceback
 
 - Certify node-wise score recurrence and attaining predecessor paths for the represented joint chronology graph.
