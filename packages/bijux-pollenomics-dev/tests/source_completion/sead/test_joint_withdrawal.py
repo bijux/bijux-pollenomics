@@ -2,8 +2,10 @@
 
 from dataclasses import replace
 from itertools import combinations, combinations_with_replacement
+import json
 import os
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -27,6 +29,8 @@ def test_joint_loss_distinguishes_pointwise_vulnerability() -> None:
         maximum_joint_loss(claims, 3)
     with pytest.raises(ValueError, match="work limit"):
         maximum_joint_loss((Claim("wide", 0, 10**9),), 1)
+    with pytest.raises(ValueError, match="work limit"):
+        maximum_joint_loss(claims, 1, max_operations=1)
     with pytest.raises(ValueError, match="Distinct claims"):
         maximum_joint_loss((claims[0], claims[0]), 1)
 
@@ -82,6 +86,10 @@ def test_checked_retained_joint_withdrawal() -> None:
         "116",
         "99",
     }
+    larger = retained_site_joint_loss(root, "4191", 2, checker)
+    assert larger["claim_count"] == 134
+    assert larger["maximum_lost_years"] == 2
+    assert larger["pointwise_vulnerable_years"] == 29
 
     claims = (Claim("a", 0, 0), Claim("b", 2, 2))
     result = maximum_joint_loss(claims, 1)
@@ -95,3 +103,20 @@ def test_checked_retained_joint_withdrawal() -> None:
     with pytest.raises(ValueError, match="source roster"):
         check_joint_loss(claims, replace(result, lost_years=(False,)), checker)
     check_joint_loss((), maximum_joint_loss((), 0), checker)
+    oversized = {
+        "roster": [[0, [0, 10**9]]],
+        "phases": [[0, 10**9]],
+        "budget": 2,
+        "claimed": 0,
+        "pointwise": 0,
+        "witness": [],
+        "lost": [],
+    }
+    refused = subprocess.run(
+        [str(checker)],
+        input=json.dumps([oversized]).encode(),
+        capture_output=True,
+        check=False,
+        timeout=10,
+    )
+    assert (refused.returncode, refused.stdout) == (1, b"rejected\n")

@@ -1733,6 +1733,16 @@ AUDITS = (
         "sead-joint-withdrawal-optimal-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadJointWithdrawalRowsOptimalAudit.lean",
+        "Pollenomics.JointWithdrawal.indexedJointCheck_sound",
+        "sead-joint-withdrawal-rows-optimal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadJointWithdrawalRowsTicksAudit.lean",
+        "Pollenomics.JointWithdrawal.indexedJointCheck_ticks_sound",
+        "sead-joint-withdrawal-rows-ticks-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadJointWithdrawalTicksAudit.lean",
         "Pollenomics.JointWithdrawal.jointCheck_ticks_sound",
         "sead-joint-withdrawal-ticks-axioms.txt",

@@ -1,4 +1,4 @@
-import Pollenomics.Time.SeadJointWithdrawal
+import Pollenomics.Time.SeadJointWithdrawalRows
 
 open Lean
 open Pollenomics.JointWithdrawal
@@ -20,7 +20,7 @@ def main : IO UInt32 := do
     fromJson? json
   match decoded with
   | .ok requests =>
-    if !requests.isEmpty && requests.all (fun r => jointCheck r.roster r.phases r.budget r.claimed r.pointwise r.witness r.lost) then
+    if !requests.isEmpty && requests.all (fun r => indexedJointCheck r.roster r.phases r.budget r.claimed r.pointwise r.witness r.lost) then
       IO.println "accepted"
       return 0
     else
