@@ -1377,7 +1377,8 @@ JSON decoding and executable identity are outside the theorem.
 The SEAD range checker compares each represented payload roster with its
 canonical inclusive ranges and the Lean encoder. A general theorem proves that
 decoding the modeled encoding returns every input list; a complementary theorem
-proves canonical ranges are recovered by encoding their decoded keys. The
+proves canonical ranges are recovered by encoding their decoded keys. A third
+theorem shows that strictly increasing positive inputs encode canonically. The
 membership, expanded-length, positivity and uniqueness theorems apply to the supplied
 integers; Python binds table and payload identities, checks hashes, decodes JSON
 and encodes the ranges. Digest authority and checker
