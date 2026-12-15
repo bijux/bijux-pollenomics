@@ -129,13 +129,10 @@ def write_context_points_csv(
             )
 
 
-def write_context_points_geojson(
-    path: Path,
+def context_points_geojson(
     records: Iterable[ContextPointRecord],
-    *,
-    writer: OwnedTreeWriter | None = None,
-) -> None:
-    """Write normalized context point records as GeoJSON."""
+) -> dict[str, object]:
+    """Project context points to the same GeoJSON used by persisted exports."""
     features = []
     for record in records:
         features.append(
@@ -189,7 +186,21 @@ def write_context_points_geojson(
             properties["occurrence_supports"] = [
                 support.as_dict() for support in record.occurrence_supports
             ]
-    write_json(path, {"type": "FeatureCollection", "features": features}, writer=writer)
+    return {"type": "FeatureCollection", "features": features}
 
 
-__all__ = ["write_context_points_csv", "write_context_points_geojson"]
+def write_context_points_geojson(
+    path: Path,
+    records: Iterable[ContextPointRecord],
+    *,
+    writer: OwnedTreeWriter | None = None,
+) -> None:
+    """Write normalized context point records as GeoJSON."""
+    write_json(path, context_points_geojson(records), writer=writer)
+
+
+__all__ = [
+    "context_points_geojson",
+    "write_context_points_csv",
+    "write_context_points_geojson",
+]
