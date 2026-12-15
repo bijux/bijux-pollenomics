@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1801](https://github.com/bijux/bijux-pollenomics/pull/1801) — REVEALS point-age report provenance
+
+- Project saved point-age REVEALS results with native age points, reported-bound status and source identity; keep standalone map geography refused.
+- Address [#1510](https://github.com/bijux/bijux-pollenomics/issues/1510) with retained source-product readback; rendering does not rerun or scientifically validate the estimator.
+
 ### [#1800](https://github.com/bijux/bijux-pollenomics/pull/1800) — standalone REVEALS report estimates
 
 - Project validated saved regional reconstruction values into typed, source-linked report rows and downloads while preserving units, missing values and the original numerical product.

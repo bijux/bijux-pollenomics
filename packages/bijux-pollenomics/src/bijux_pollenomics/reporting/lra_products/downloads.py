@@ -86,6 +86,13 @@ def write_downloads(
             "raw_evidence_id",
             "chronology_evidence_id",
         )
+    if rows and "age_points_bp" in rows[0]:
+        fields += (
+            "age_points_bp",
+            "age_bounds_status",
+            "reported_age_bounds_bp",
+            "native_source",
+        )
     if rows and "source_calendar_support" in rows[0]:
         fields += ("source_calendar_support", "declared_calendar_support")
     csv_stream = io.StringIO(newline="")

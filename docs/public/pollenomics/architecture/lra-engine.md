@@ -958,9 +958,11 @@ reconstruction row
 into typed estimates using the request's sample order and coordinate identity.
 The JSON and CSV retain the operation, model, taxon, native percentage text,
 missing values and source locators; the saved numerical product is unchanged.
-The separate `lra-point-reveals-request.v1` profile is not admitted by this
-report reader. Standalone geography remains refused by the map profile, and
-rendering neither runs the estimator nor establishes scientific acceptance.
+The `lra-point-reveals-request.v1` profile retains native point ages, any
+reported age bounds and their status separately; points do not become age
+intervals and reported bounds are not presented as propagated uncertainty.
+Standalone geography remains refused by the map profile, and rendering neither
+runs the estimator nor establishes scientific acceptance.
 
 Saved regional-draw LOVE products have a table/download-only route through the
 same `render_lra_report` facade and `render-lra-report` command. Retain the
