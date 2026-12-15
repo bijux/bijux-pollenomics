@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import argparse
 import csv
-from fractions import Fraction
-from hashlib import sha256
 import io
 import json
-from pathlib import Path
 import re
+from fractions import Fraction
+from hashlib import sha256
+from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file
@@ -17,12 +17,12 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 from .baseline_donor_removal import donor_removal_counterfactuals
 from .baseline_method_consistency import check_method_consistency
 from .captured_target_trace import select_captured_target
-from .represented_roundoff import summarize_observed_roundoff
 from .represented_mixture import (
     BASELINE_METHODS,
     check_represented_mixtures,
     validate_tolerance,
 )
+from .represented_roundoff import summarize_observed_roundoff
 
 _METHODS = BASELINE_METHODS | {"clr_rbf_ridge"}
 

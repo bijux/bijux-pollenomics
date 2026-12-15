@@ -4,7 +4,6 @@ from fractions import Fraction
 from typing import Any
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.nordic.represented_roundoff import (
     observed_roundoff,
 )
