@@ -1,0 +1,220 @@
+"""Preserve sample-level native pollen witnesses for pooled Swedish bins."""
+
+from collections import defaultdict
+from hashlib import sha256
+from itertools import combinations
+import json
+from pathlib import Path
+import subprocess
+from typing import Any
+
+from bijux_pollenomics.collection.sources.neotoma import is_native_pollen
+from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import (
+    SWEDISH_DATASETS,
+    _swedish_sample_age_bin,
+    _swedish_training,
+)
+from bijux_pollenomics_dev.source_completion.swedish_author_target_pollen import (
+    NORDIC,
+    RAW,
+)
+
+# Each record is a native sample ID and its literal reported taxon-ID/count cells.
+Sample = tuple[int, tuple[tuple[int, int], ...]]
+
+
+def classify_bin(samples: tuple[Sample, ...]) -> dict[str, Any]:
+    """Enumerate positive pooled pairs and their reported same-sample witnesses.
+
+    An absent cell is not a reported zero. An empty witness list means only
+    that the represented source rows contain no joint positive observation.
+    """
+    sample_ids = [sample_id for sample_id, _ in samples]
+    if any(type(value) is not int or value <= 0 for value in sample_ids) or len(
+        sample_ids
+    ) != len(set(sample_ids)):
+        raise ValueError("Distinct positive native sample identities required")
+    positive: list[dict[str, Any]] = []
+    observations: list[dict[str, Any]] = []
+    for sample_id, cells in samples:
+        ids = [taxon for taxon, _ in cells]
+        if len(ids) != len(set(ids)) or any(
+            type(taxon) is not int or taxon <= 0 or type(count) is not int or count < 0
+            for taxon, count in cells
+        ):
+            raise ValueError(
+                "Distinct native taxon IDs and nonnegative counts required"
+            )
+        positive.append({"id": sample_id, "taxa": sorted(t for t, n in cells if n > 0)})
+        observations.append(
+            {
+                "sample_id": sample_id,
+                "reported_cells": [{"taxon_id": t, "count": n} for t, n in cells],
+            }
+        )
+    pooled = sorted({taxon for sample in positive for taxon in sample["taxa"]})
+    rows = [
+        {
+            "left": left,
+            "right": right,
+            "witnesses": [
+                sample["id"]
+                for sample in positive
+                if left in sample["taxa"] and right in sample["taxa"]
+            ],
+        }
+        for left, right in combinations(pooled, 2)
+    ]
+    return {
+        "taxa": pooled,
+        "samples": positive,
+        "rows": rows,
+        "observations": observations,
+    }
+
+
+def _register_taxon(
+    names: dict[int, str], aliases: dict[str, int], taxon: int, name: str
+) -> None:
+    """Refuse unqualified aliases rather than merging source concepts."""
+    if (taxon in names and names[taxon] != name) or (
+        name in aliases and aliases[name] != taxon
+    ):
+        raise ValueError("Ambiguous native taxon ID or reported name")
+    names[taxon] = name
+    aliases[name] = taxon
+
+
+def source_report(repository: Path, checker: Path) -> dict[str, Any]:
+    """Check native sample witnesses against the retained Swedish source cohort."""
+    profiles, source_hashes = _swedish_training(repository / RAW)
+    manifest_raw = (repository / NORDIC / "input-manifest.json").read_bytes()
+    manifest = json.loads(manifest_raw)
+    if source_hashes != manifest["swedish_source_sha256"]:
+        raise ValueError("Swedish source bytes differ from retained input manifest")
+    expected: dict[tuple[str, int], str] = {}
+    for dataset, profile in profiles.items():
+        for bin_id, cell in profile["bins"].items():
+            for sample_id in cell["sample_ids"]:
+                key = dataset, int(sample_id)
+                if key in expected:
+                    raise ValueError("Duplicate Swedish sample identity")
+                expected[key] = bin_id
+    grouped: dict[tuple[str, str], list[Sample]] = defaultdict(list)
+    names: dict[int, str] = {}
+    aliases: dict[str, int] = {}
+    seen: set[tuple[str, int]] = set()
+    global_samples: set[int] = set()
+    for filename, digest in sorted(source_hashes.items()):
+        raw = (repository / RAW / filename).read_bytes()
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError("Swedish source bytes changed during reconstruction")
+        for row in json.loads(raw)["rows"]:
+            site = row["site"]
+            dataset = str(site.get("dataset", {}).get("datasetid"))
+            if dataset not in SWEDISH_DATASETS:
+                continue
+            for sample in site["collectionunit"]["dataset"]["samples"]:
+                sample_id = sample["sampleid"]
+                if type(sample_id) is not int or sample_id <= 0:
+                    raise ValueError("Native sample identity differs")
+                key = dataset, sample_id
+                if key not in expected or key in seen or sample_id in global_samples:
+                    raise ValueError("Swedish source sample roster differs")
+                _, actual_bin = _swedish_sample_age_bin(sample, dataset)
+                if actual_bin != expected[key]:
+                    raise ValueError("Swedish sample bin identity differs")
+                seen.add(key)
+                global_samples.add(sample_id)
+                cells = []
+                for datum in sample.get("datum", []):
+                    if datum.get("units") != "NISP" or not is_native_pollen(
+                        datum.get("element"), datum.get("elementtype")
+                    ):
+                        continue
+                    taxon, name, count = (
+                        datum.get("taxonid"),
+                        datum.get("variablename"),
+                        datum.get("value"),
+                    )
+                    if (
+                        type(taxon) is not int
+                        or taxon <= 0
+                        or not isinstance(name, str)
+                        or not name.strip()
+                        or type(count) is not int
+                        or count < 0
+                    ):
+                        raise ValueError("Invalid native pollen identity or count")
+                    _register_taxon(names, aliases, taxon, name)
+                    cells.append((taxon, count))
+                grouped[dataset, expected[key]].append((sample_id, tuple(cells)))
+    if seen != set(expected):
+        raise ValueError("Swedish source sample roster is incomplete")
+    bins = []
+    for (dataset, bin_id), samples in sorted(
+        grouped.items(), key=lambda x: (x[0][0], int(x[0][1]))
+    ):
+        result = classify_bin(tuple(samples))
+        bins.append({"dataset_id": dataset, "bin_id": int(bin_id), **result})
+    request = {
+        "bins": [
+            {"taxa": b["taxa"], "samples": b["samples"], "rows": b["rows"]}
+            for b in bins
+        ]
+    }
+    response = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (response.returncode, response.stdout) != (0, b"codetection-accepted\n"):
+        raise ValueError("Formal pollen co-detection checker refused")
+    for bin_record in bins:
+        for row in bin_record["rows"]:
+            row["disposition"] = (
+                "same-sample-reported"
+                if row["witnesses"]
+                else "pooled-without-reported-witness"
+            )
+    same = sum(bool(row["witnesses"]) for b in bins for row in b["rows"])
+    pooled_only = sum(not row["witnesses"] for b in bins for row in b["rows"])
+    return {
+        "source_hashes": source_hashes,
+        "input_manifest_sha256": sha256(manifest_raw).hexdigest(),
+        "sample_count": len(seen),
+        "bin_count": len(bins),
+        "taxon_names": names,
+        "same_sample_pairs": same,
+        "pooled_without_reported_witness": pooled_only,
+        "bins": bins,
+        "limitations": "Native IDs and names are source concepts, not species validation. Missing cells are not zeros; no reported joint witness is not ecological absence. Point ages and binning are source context, not a chronology posterior.",
+    }
+
+
+def main() -> None:
+    """Print checked source evidence, optionally selecting one dataset and bin."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repository", type=Path)
+    parser.add_argument("--checker", type=Path, required=True)
+    parser.add_argument("--dataset")
+    parser.add_argument("--bin", type=int)
+    args = parser.parse_args()
+    report = source_report(args.repository.resolve(), args.checker.resolve())
+    if args.dataset is not None:
+        report["bins"] = [
+            row for row in report["bins"] if row["dataset_id"] == args.dataset
+        ]
+    if args.bin is not None:
+        report["bins"] = [row for row in report["bins"] if row["bin_id"] == args.bin]
+    if not report["bins"]:
+        raise ValueError("No source bins match the requested selection")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

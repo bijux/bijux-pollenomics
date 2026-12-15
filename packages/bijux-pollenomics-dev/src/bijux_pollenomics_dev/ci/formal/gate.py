@@ -415,6 +415,41 @@ AUDITS = (
         "chronology-trace-command-upper-axioms.txt",
     ),
     Audit(
+        "Tests/Data/PollenCodetectionPartitionAudit.lean",
+        "Pollenomics.PollenCodetection.pooled_partition",
+        "pollen-codetection-partition-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCodetectionDisjointAudit.lean",
+        "Pollenomics.PollenCodetection.partition_disjoint",
+        "pollen-codetection-disjoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCodetectionImplicationAudit.lean",
+        "Pollenomics.PollenCodetection.same_implies_pooled",
+        "pollen-codetection-implication-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCodetectionRosterAudit.lean",
+        "Pollenomics.PollenCodetection.checked_roster",
+        "pollen-codetection-roster-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCodetectionWitnessAudit.lean",
+        "Pollenomics.PollenCodetection.Command.evaluate_witness",
+        "pollen-codetection-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCodetectionCommandRosterAudit.lean",
+        "Pollenomics.PollenCodetection.Command.evaluate_roster",
+        "pollen-codetection-command-roster-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCodetectionCommandRowAudit.lean",
+        "Pollenomics.PollenCodetection.Command.evaluate_row",
+        "pollen-codetection-command-row-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/ChronologyScoreCertificateAudit.lean",
         "Pollenomics.ChronologyScore.certificateCheck_sound",
         "chronology-score-certificate-axioms.txt",
@@ -1570,6 +1605,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py",
@@ -2038,6 +2074,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_trace",
                 "test_retained_six_node_recurrences",
+            ),
+        ),
+    ),
+    Checker(
+        "pollen-codetection-checker",
+        "Pollenomics.Commands.Data.PollenCodetection",
+        "BIJUX_LRA_POLLEN_CODETECTION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_checker_refuses_forged_witness_roster_and_sample",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_retained_swedish_source_witnesses_and_bin_identity",
             ),
         ),
     ),
