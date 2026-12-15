@@ -14,6 +14,7 @@ from typing import Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file
 
+from .baseline_donor_removal import donor_removal_counterfactuals
 from .baseline_method_consistency import check_method_consistency
 from .represented_mixture import (
     BASELINE_METHODS,
@@ -72,6 +73,7 @@ def check_captured_mixtures(
     expected_countries: tuple[str, ...],
     checker: Path,
     tolerance: Fraction,
+    include_removal: bool = False,
 ) -> dict[str, object]:
     """Check captured baseline rows against manifest-bound roster and values.
 
@@ -267,18 +269,42 @@ def check_captured_mixtures(
             if selected
             else (0, 0)
         )
-        result[country] = {
+        country_result: dict[str, object] = {
             "predictions": prediction_count,
             "rational_checks": checks,
             "method_selections": len(method_rows),
             "refused_targets": len(refused_ids),
         }
-    return {
+        if include_removal:
+            summaries = {
+                method: {"changed": 0, "unchanged": 0, "refused": 0}
+                for method in sorted(BASELINE_METHODS)
+            }
+            for methods in method_rows.values():
+                for scenario in donor_removal_counterfactuals(methods):
+                    method = scenario["method"]
+                    assert isinstance(method, str)
+                    outcome = (
+                        "refused"
+                        if scenario["status"] == "refused"
+                        else "changed"
+                        if scenario["changed"]
+                        else "unchanged"
+                    )
+                    summaries[method][outcome] += 1
+            country_result["donor_removal"] = summaries
+        result[country] = country_result
+    account: dict[str, object] = {
         "manifest_sha256": expected_manifest_sha256,
         "tolerance": str(tolerance),
         "countries": result,
         "scope": "represented captured values; source and checker identity require independent custody",
     }
+    if include_removal:
+        account["donor_removal_scope"] = (
+            "hypothetical reconstructed represented-input changes; not native replay or causal effects"
+        )
+    return account
 
 
 def main() -> None:
@@ -289,6 +315,7 @@ def main() -> None:
     parser.add_argument("--country", action="append", required=True)
     parser.add_argument("--checker", required=True, type=Path)
     parser.add_argument("--tolerance", required=True, type=Fraction)
+    parser.add_argument("--include-removal", action="store_true")
     args = parser.parse_args()
     result = check_captured_mixtures(
         args.source,
@@ -296,6 +323,7 @@ def main() -> None:
         expected_countries=tuple(args.country),
         checker=args.checker,
         tolerance=args.tolerance,
+        include_removal=args.include_removal,
     )
     print(json.dumps(result, sort_keys=True))
 
