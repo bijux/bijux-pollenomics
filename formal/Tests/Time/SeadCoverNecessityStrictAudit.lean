@@ -1,0 +1,2 @@
+import Pollenomics.Time.SeadCoverNecessity
+#print axioms Pollenomics.SeadCoverNecessity.strictCheck_sound

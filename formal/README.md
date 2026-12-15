@@ -1048,6 +1048,16 @@ trusted checker is supplied. This is a minimum count for the represented
 integer support, not a unique cover, independent evidence, occupation, or
 proof that the underlying dates are scientifically admissible.
 
+`sead-cover-necessity-checker` distinguishes a claim present in every minimum
+cover from one with an equally small alternative. It checks either a lost year
+or a strictly larger minimum cover after removal as a necessity certificate;
+for an optional claim it checks an equally small source-bound alternative. At
+retained site 4064, one claim has no exclusive year but every minimum cover
+needs it: removing it increases the minimum from eight claims to nine. The
+host binds integer IDs to captured claim identities and constructs the
+certificates. These results describe discrete source support, not occupation or
+source authenticity.
+
 `sead-claim-withdrawal-checker` verifies whether each supplied integer BP year
 survives every withdrawal of at most the stated number of distinct supporting
 claims. Its audited equivalence compares that budget with the number of
