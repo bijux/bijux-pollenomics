@@ -530,7 +530,6 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         for step in jobs["consumer-shards"]["steps"]
         if step.get("uses", "").startswith("actions/checkout@")
     )
-    assert "sparse-checkout" not in worker_checkout.get("with", {})
     for checkout in (reference_checkout, worker_checkout):
         assert checkout["env"]["GIT_HTTP_LOW_SPEED_LIMIT"] == "1024"
         assert checkout["env"]["GIT_HTTP_LOW_SPEED_TIME"] == "30"
@@ -555,6 +554,17 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "cmp artifacts/formal-audit-download/build.json" in consumer_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
     assert inputs["compare_checkout_workers"]["default"] == "false"
+    assert inputs["compare_sparse_checkout"]["default"] == "false"
+    sparse = worker_checkout["with"]["sparse-checkout"]
+    assert "github.event_name == 'workflow_dispatch'" in sparse
+    assert "inputs.compare_sparse_checkout" in sparse
+    assert "env.SPARSE_CONSUMER_PATHS || ''" in sparse
+    assert worker_checkout["with"]["sparse-checkout-cone-mode"] == "false"
+    assert jobs["consumer-shards"]["env"]["SPARSE_CONSUMER_PATHS"].splitlines() == [
+        "/*",
+        "!/data/neotoma/ancillary-resources/",
+        "!/data/neotoma/source-resources/",
+    ]
     checkout_experiment = jobs["consumer-shards"]["env"]["CHECKOUT_WORKERS"]
     assert "github.event_name == 'workflow_dispatch'" in checkout_experiment
     assert "inputs.compare_checkout_workers" in checkout_experiment
