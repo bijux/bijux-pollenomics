@@ -278,6 +278,21 @@ original selected consumers and checks; do not replace a failed or missing
 distributed result with a passing aggregate. `make lean-check` remains the
 local serial route throughout.
 
+## Finite binary64 field interpretation
+
+The binary64 checker interprets the sign, exponent and fraction fields of a
+bounded 64-bit word as an exact rational with common denominator 2^1074. It
+excludes exponent 2047, covers normal and subnormal values and identifies both
+signed zeros. Acceptance binds the supplied positive-denominator rational to
+that interpretation by cross multiplication; it does not require canonical
+fractions. The optional Bökesjön point-age adapter can check the captured float
+witnesses before accepting its existing point-accounting result.
+
+The source of the bit word, Python and NumPy floating-point semantics, host
+conversion to integer fields and rational pairs, executable identity and
+scientific interpretation remain separate premises. These checks do not prove
+language-level refinement or a floating-point computation error bound.
+
 ## Decoded series pairing check
 
 This workspace specifies a finite relation over two lists of already-decoded

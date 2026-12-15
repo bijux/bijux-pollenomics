@@ -1728,6 +1728,21 @@ AUDITS = (
         "adjacent-bracket-unique-axioms.txt",
     ),
     Audit(
+        "Tests/Data/Binary64Audit.lean",
+        "Pollenomics.Binary64.check_sound",
+        "binary64-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/Binary64ZeroAudit.lean",
+        "Pollenomics.Binary64.signed_zero",
+        "binary64-signed-zero-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/Binary64NonfiniteAudit.lean",
+        "Pollenomics.Binary64.nonfinite_refused",
+        "binary64-nonfinite-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/LinearBracketAudit.lean",
         "Pollenomics.linearBracketCheck_sound",
         "linear-bracket-axioms.txt",
@@ -1895,6 +1910,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_adjacent_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_binary64.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_calibration.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
@@ -2611,6 +2627,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
                 "test_relabel_witnesses_are_allocated_to_source_owners",
+            ),
+        ),
+    ),
+    Checker(
+        "binary64-checker",
+        "Pollenomics.Commands.Data.Binary64",
+        "BIJUX_LRA_BINARY64_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_binary64",
+                "test_bokesjon_float_fields_and_binary64_boundaries",
             ),
         ),
     ),
