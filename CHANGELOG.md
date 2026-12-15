@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1930](https://github.com/bijux/bijux-pollenomics/pull/1930) — EMPD2 native count rosters
+
+- Preserve selected stored count values and variable identities in an optional source-bound candidate roster, with duplicate and unresolved-key controls.
+- Advance [#1513](https://github.com/bijux/bijux-pollenomics/issues/1513); private inputs remain external and overlap, rights and scientific admission remain unresolved.
+
 ### [#1921](https://github.com/bijux/bijux-pollenomics/pull/1921) — cross-project animal ownership candidates
 
 - Bind candidate archive-ID overlaps and unresolved source rows to the pinned project roster and saved sample masters.
