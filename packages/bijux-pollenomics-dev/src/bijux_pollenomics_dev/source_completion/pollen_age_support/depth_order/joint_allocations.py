@@ -59,6 +59,11 @@ class JointBlockGraph:
     _groups: tuple[tuple[DepthCountSample, ...], ...]
     _core_id: str
 
+    @property
+    def sample_ids(self) -> tuple[str, ...]:
+        """Return the complete native sample roster in depth order."""
+        return tuple(row.sample.sample_id for group in self._groups for row in group)
+
     def __iter__(self) -> Iterator[tuple[int, ...]]:
         """Yield each selection once, without reconstructing full age vectors."""
 

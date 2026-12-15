@@ -21,6 +21,7 @@ from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order impo
     abborrtjarne_prediction_sensitivity as source,
 )
 from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.joint_allocations import (
+    JointBlockGraph,
     joint_block_graph,
 )
 from bijux_pollenomics_dev.source_completion.pollen_age_support.joint_membership import (
@@ -39,21 +40,10 @@ class PairedCertificate:
     upper_samples: tuple[tuple[str, ...], ...]
 
 
-def certify_abborrtjarne(
+def source_graph_scores(
     repository: Path,
-    checker: Path,
-    *,
-    count_checker: Path | None = None,
-    ranking_checker: Path | None = None,
-    trace_checker: Path | None = None,
-) -> tuple[PairedCertificate, ...]:
-    """Rebuild source graph and verify all six paired exact-score certificates.
-
-    The fixed binary64 predictions are interpreted exactly. Source decoding,
-    graph completeness and integer embedding are not Lean-proved. The optional
-    count checker verifies the represented graph count separately. The optional
-    ranking checker proves strict order on every represented scored path.
-    """
+) -> tuple[JointBlockGraph, list[list[tuple[Fraction, ...] | None]]]:
+    """Rebuild the pinned joint graph and exact per-node method scores."""
     inputs = {}
     for input_path, digest in source.INPUTS.items():
         raw = (repository / input_path).read_bytes()
@@ -98,6 +88,25 @@ def certify_abborrtjarne(
                 )
             )
         scores.append(layer_scores)
+    return graph, scores
+
+
+def certify_abborrtjarne(
+    repository: Path,
+    checker: Path,
+    *,
+    count_checker: Path | None = None,
+    ranking_checker: Path | None = None,
+    trace_checker: Path | None = None,
+) -> tuple[PairedCertificate, ...]:
+    """Rebuild source graph and verify all six paired exact-score certificates.
+
+    The fixed binary64 predictions are interpreted exactly. Source decoding,
+    graph completeness and integer embedding are not Lean-proved. The optional
+    count checker verifies the represented graph count separately. The optional
+    ranking checker proves strict order on every represented scored path.
+    """
+    graph, scores = source_graph_scores(repository)
     certified_count = None
     if count_checker is not None:
         admitted = tuple(tuple(row is not None for row in layer) for layer in scores)

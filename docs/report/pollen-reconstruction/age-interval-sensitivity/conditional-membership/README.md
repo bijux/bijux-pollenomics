@@ -151,3 +151,24 @@ predecessor recurrence and attaining paths for each represented node, rather
 than only the final endpoints. The emitted flag records whether this separate
 checker was selected. Its result remains conditional on the supplied graph
 and exact scores; it does not validate source construction or chronology.
+
+### Sample participation across joint paths
+
+The `abborrtjarne_participation` command counts how often each of the 428
+sample-bin relationships occurs across the represented joint paths and across
+paths attaining each paired-score minimum or maximum. On the retained inputs,
+all 123,480 feasible paths give eight necessary, 49 optional and 371 absent
+relationships. The minimum and maximum populations can contain multiple tied
+paths; the output gives the denominator and count for each relationship.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.abborrtjarne_participation \
+  --repository .
+```
+
+The counting program uses exact rational scores and a dynamic recurrence. A
+separate exhaustive check of the retained graph agreed for all six paired
+extrema. The participation counts themselves are not Lean-certified; graph
+construction, source identity and the relevance of the assumed chronology
+remain separate questions. These are counts of represented memberships, not
+chronology probabilities or independent observations.
