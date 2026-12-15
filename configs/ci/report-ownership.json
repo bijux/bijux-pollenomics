@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2274,
-  "paths_sha256": "05c9b0bbab7ebc6fa6fc3a4b61d4d3b6f2bcb487775ecf04641bcabe77e84adf",
+  "path_count": 2275,
+  "paths_sha256": "5fcbd66904a0b725f7a08fdb0adac4567ab22f50f0c59d205c81d4e07a6ae5c1",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -29580,6 +29580,18 @@
       ],
       "role": "maintained_editorial",
       "verification": "Review the source-bound native sample and taxon witness relation against the retained Swedish cohort and checked pair roster. Preserve unreported cells, point-age limits, native-concept identity and the distinction between no reported witness and ecological absence."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-direct-pollen/persistence-account",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md"
+      ],
+      "producer_inputs": [],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/swedish_persistence.py"
+      ],
+      "role": "maintained_editorial",
+      "verification": "Review the retained exposed adjacent-bin pollen comparison, site weighting, source identities and formal separation limits. Preserve unmatched bins, unreported observations, physical-group and preprocessing uncertainties, and the distinction between observed pollen and vegetation truth."
     },
     {
       "owner_id": "pollen-reconstruction/swedish-direct-pollen/report-account",
