@@ -84,6 +84,46 @@ def check_full_box(
             raise ValueError("PPE box checker refused the bound")
 
 
+def classify_ppe_boxes(
+    requests: list[dict[str, Any]], checker: Path
+) -> tuple[bool, ...]:
+    """Check each represented box independently with a distinct batch receipt."""
+    if not requests or len(requests) > 256:
+        raise ValueError("PPE box batch must contain between one and 256 requests")
+    checked = subprocess.run(
+        [str(checker)],
+        input=json.dumps(requests).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    if checked.returncode != 0:
+        raise ValueError("PPE box classification checker refused the batch")
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("PPE box classification has duplicate fields")
+            result[key] = value
+        return result
+
+    try:
+        receipt = json.loads(checked.stdout, object_pairs_hook=unique)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("PPE box classification receipt is invalid") from error
+    if (
+        type(receipt) is not dict
+        or set(receipt) != {"kind", "verdicts"}
+        or receipt["kind"] != "ppe-box-verdicts"
+        or type(receipt["verdicts"]) is not list
+        or len(receipt["verdicts"]) != len(requests)
+        or any(type(value) is not bool for value in receipt["verdicts"])
+    ):
+        raise ValueError("PPE box classification receipt differs from the batch")
+    return tuple(receipt["verdicts"])
+
+
 def corner_profiles(base: dict[str, Any]) -> list[tuple[tuple[str, ...], list[float]]]:
     """Construct represented binary64 nominal ± source-SD scenario corners."""
     parameters = base["parameters"]

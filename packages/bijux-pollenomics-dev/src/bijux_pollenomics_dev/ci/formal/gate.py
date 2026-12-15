@@ -1643,6 +1643,11 @@ AUDITS = (
         "ppe-box-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/PPEBoxVerdictAudit.lean",
+        "Pollenomics.PPEBoxCommand.verdict_exact",
+        "ppe-box-verdict-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/WeightedNormalizationAudit.lean",
         "Pollenomics.weightedNormalizationCheck_sound",
         "weighted-normalization-axioms.txt",
