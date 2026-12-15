@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1938](https://github.com/bijux/bijux-pollenomics/pull/1938) — formal proof dependency closure
+
+- Check the owned Lean proof dependency graph for paths to command modules and refuse missing or malformed owned dependencies.
+- Advance [#1866](https://github.com/bijux/bijux-pollenomics/issues/1866); bind the graph policy to the build receipt and retain external dependency and unused-import limits.
+
 ### [#1937](https://github.com/bijux/bijux-pollenomics/pull/1937) — scientific account verification
 
 - Restore terminal scientific limits and reader routes, and qualify the retained IntCal bracketing account.
