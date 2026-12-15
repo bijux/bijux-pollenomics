@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1769](https://github.com/bijux/bijux-pollenomics/pull/1769) — captured centre-weight evidence
+
+- Bind saved centre weights to checked exact fractions and report their precise residuals for the captured core and taxon population.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); projection, source authority and physical field interpretation remain premises.
+
 ### [#1768](https://github.com/bijux/bijux-pollenomics/pull/1768) — formal consumer partition
 
 - Distribute formal consumers across eight shards while retaining complete reference-plan, ownership and aggregate checks.
