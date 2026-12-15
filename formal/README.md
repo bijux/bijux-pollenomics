@@ -1416,7 +1416,7 @@ an empirical productivity model.
 
 The manual `Formal checkout transport comparison` workflow measures a full
 checkout against a sparse checkout restored from a same-run Git object pack.
-The pack receipt binds the expected commit, run and pack digest; restoration
+The pack receipt binds the expected commit, run, attempt and pack digest; restoration
 checks object completeness, Git integrity and the tracked checkout before
 comparing its tree and index with an independent full checkout. The receipt is
 not a signature and the experiment trusts GitHub's checkout and artifact service.

@@ -15,7 +15,7 @@ jobs:
           set -euo pipefail
           /usr/bin/time -v python3 packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/checkout_pack.py create \
             --repository "$GITHUB_WORKSPACE" --bundle "$GITHUB_WORKSPACE/artifacts/formal-checkout-pack" \
-            --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID"
+            --head "$GITHUB_SHA" --run "${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: formal-checkout-pack
@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           /usr/bin/time -v python3 packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/checkout_pack.py restore \
             --repository "$GITHUB_WORKSPACE" --bundle "$GITHUB_WORKSPACE/artifacts/formal-checkout-pack" \
-            --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID"
+            --head "$GITHUB_SHA" --run "${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}"
           mkdir -p artifacts/formal-checkout-result
           git ls-files --stage -z | sha256sum | cut -d ' ' -f 1 > artifacts/formal-checkout-result/index.sha256
           git rev-parse 'HEAD^{tree}' > artifacts/formal-checkout-result/tree.txt
