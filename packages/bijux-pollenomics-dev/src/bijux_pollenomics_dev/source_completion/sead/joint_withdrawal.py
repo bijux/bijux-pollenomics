@@ -9,6 +9,10 @@ from .claim_cover import minimum_cover
 from .temporal_support import Claim, _ticks
 
 
+class JointWithdrawalLimit(ValueError):
+    """The exact computation exceeds a declared finite work limit."""
+
+
 @dataclass(frozen=True)
 class JointWithdrawal:
     """One attaining removal set and its exact maximum loss of supported years."""
@@ -28,7 +32,9 @@ def _prepare(
     if type(max_operations) is not int or max_operations < 1:
         raise ValueError("Work limit must be a positive integer")
     if len(claims) > 128:
-        raise ValueError("Exact joint withdrawal exceeds the declared work limit")
+        raise JointWithdrawalLimit(
+            "Exact joint withdrawal exceeds the declared work limit"
+        )
     phases = minimum_cover(claims).phases
     identities = tuple(sorted(claim.identity for claim in claims))
     limit = min(budget, len(identities))
@@ -38,7 +44,9 @@ def _prepare(
     if covered > 10000 or capture + len(identities) * covered * candidate_count > min(
         max_operations, 5_000_000
     ):
-        raise ValueError("Exact joint withdrawal exceeds the declared work limit")
+        raise JointWithdrawalLimit(
+            "Exact joint withdrawal exceeds the declared work limit"
+        )
     return _ticks(claims), phases, identities, candidate_count
 
 
@@ -68,12 +76,10 @@ def maximum_joint_loss(
     )
 
 
-def check_joint_loss(
-    claims: tuple[Claim, ...], result: JointWithdrawal, checker: Path
-) -> None:
-    """Check the maximum and one attaining withdrawal using the supplied executable."""
-    from .temporal_support import _check_interval_batch
-
+def _joint_request(
+    claims: tuple[Claim, ...], result: JointWithdrawal
+) -> dict[str, object]:
+    """Bind a proposed certificate to its complete source roster."""
     support, phases, identities, candidate_count = _prepare(
         claims, result.budget, 5_000_000
     )
@@ -102,7 +108,7 @@ def check_joint_loss(
         for tick in range(lo, hi + 1)
         if tick in lost
     ]
-    request = {
+    return {
         "roster": roster,
         "phases": phases,
         "budget": result.budget,
@@ -111,8 +117,18 @@ def check_joint_loss(
         "witness": witness,
         "lost": phase_ordered_lost,
     }
+
+
+def check_joint_loss(
+    claims: tuple[Claim, ...], result: JointWithdrawal, checker: Path
+) -> None:
+    """Check the maximum and one attaining withdrawal using the supplied executable."""
+    from .temporal_support import _check_interval_batch
+
     _check_interval_batch(
-        [request], checker, "SEAD joint withdrawal checker refused certificate"
+        [_joint_request(claims, result)],
+        checker,
+        "SEAD joint withdrawal checker refused certificate",
     )
 
 
