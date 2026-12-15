@@ -24,6 +24,7 @@ def test_projection_package_has_intent_named_bounded_modules() -> None:
         "detail_records.py",
         "models.py",
         "observations.py",
+        "partial_period_comparison.py",
         "projection.py",
         "provenance.py",
         "relations.py",
