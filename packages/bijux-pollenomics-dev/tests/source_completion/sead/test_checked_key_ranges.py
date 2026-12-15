@@ -135,7 +135,7 @@ def test_direct_table_check_rejects_numeric_aliases_before_checker(
     def accept(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
         nonlocal launched
         launched = True
-        return subprocess.CompletedProcess(args, 0, b"accepted\n")
+        return subprocess.CompletedProcess(["unused-checker"], 0, b"accepted\n")
 
     monkeypatch.setattr(subprocess, "run", accept)
     with pytest.raises(ValueError):
