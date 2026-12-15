@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal, DecimalException
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -41,6 +42,33 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _exact(value: Any) -> Any:
     return value.exact if isinstance(value, _SourceFloat) else value
+
+
+@lru_cache(maxsize=1, typed=True)
+def _matching_sites(
+    raw: bytes, dataset_id: int
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Retain one byte-exact snapshot and only its matching decoded sites.
+
+    The caller still reads, bounds and checks the digest on every validation.
+    One raw snapshot (at most 32 MiB) and its selected site remain resident.
+    """
+    document = json.loads(raw, object_pairs_hook=_unique, parse_float=_SourceFloat)
+    matches = [
+        row["site"]
+        for row in document["rows"]
+        if row["site"]["dataset"]["datasetid"] == dataset_id
+    ]
+    if len(matches) != 1:
+        raise ValueError("dataset identity is not unique")
+    exact_matches = [
+        row["site"]
+        for row in document["rows"]
+        if _exact(row["site"]["dataset"]["datasetid"]) == dataset_id
+    ]
+    if len(exact_matches) != 1:
+        raise ValueError("exact dataset identity is not unique")
+    return matches[0], exact_matches[0]
 
 
 def validate_point_source(payload: dict[str, Any], root: Path) -> None:
@@ -87,22 +115,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             tree.validate()
         if hashlib.sha256(raw).hexdigest() != ref["sha256"]:
             raise ValueError("native bytes differ")
-        document = json.loads(raw, object_pairs_hook=_unique, parse_float=_SourceFloat)
-        matches = [
-            row["site"]
-            for row in document["rows"]
-            if row["site"]["dataset"]["datasetid"] == source["dataset_id"]
-        ]
-        if len(matches) != 1:
-            raise ValueError("dataset identity is not unique")
-        site = matches[0]
-        exact_matches = [
-            row["site"]
-            for row in document["rows"]
-            if _exact(row["site"]["dataset"]["datasetid"]) == source["dataset_id"]
-        ]
-        if len(exact_matches) != 1:
-            raise ValueError("exact dataset identity is not unique")
+        site, exact_site = _matching_sites(raw, source["dataset_id"])
         unit = site["collectionunit"]
         if (
             str(site["siteid"]) != sample["site_id"]
@@ -123,7 +136,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         ):
             raise ValueError("collection unit chronology differs")
         rows = unit["dataset"]["samples"]
-        exact_rows = exact_matches[0]["collectionunit"]["dataset"]["samples"]
+        exact_rows = exact_site["collectionunit"]["dataset"]["samples"]
         if len(source["taxon_ids"]) != len(payload["taxa"]) or len(
             source["sample_ids"]
         ) != len(sample["age_points_bp"]):
