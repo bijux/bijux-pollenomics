@@ -69,6 +69,8 @@ jobs:
             packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_bundle.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_comparison.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_aggregation.py \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_costs.py \
+            packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_cost_profile.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_shards.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_observation.py \
             packages/bijux-pollenomics-dev/tests/ci/formal/test_consumer_execution.py
