@@ -1537,3 +1537,9 @@ not a signature and the experiment trusts GitHub's checkout and artifact service
 It does not replace the production exact-input workflow or establish consumer
 parity or a hosted speedup. Compare checkout, transfer, verification, queueing
 and the producer-to-consumer critical path before considering a production change.
+
+The pollen missing-completion checker certifies candidate same-sample witnesses
+for supplied Boolean observations: an unreported cell may be completed either
+way, while a reported zero cannot be positive. Its theorem concerns the finite
+request, not source authentication, the host's count encoding, the identity of
+the executable, or ecological occurrence.

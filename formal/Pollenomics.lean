@@ -143,6 +143,7 @@ import Pollenomics.Time.ChronologyRanking
 import Pollenomics.Time.ChronologyTraceCertificate
 
 import Pollenomics.Data.PollenCodetection
+import Pollenomics.Data.PollenMissingCompletion
 
 import Pollenomics.Time.PersistenceSeparation
 

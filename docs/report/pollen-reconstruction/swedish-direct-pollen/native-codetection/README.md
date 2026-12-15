@@ -31,3 +31,21 @@ This finite native-ID relation does not apply a target-taxon mapping or resolve
 unreported source coverage. Broader denominator and native-identity admission
 remain tracked in [#1048](https://github.com/bijux/bijux-pollenomics/issues/1048)
 and [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369).
+
+An optional `--completion-checker /path/to/pollen-missing-completion-checker`
+adds `possible_witnesses` and `completion_status` to each pooled-positive pair.
+The checker asks whether each literal missing cell could be zero or positive,
+while preserving each reported zero and positive cell. A reported witness is
+`reported`; without one, `possible` means at least one represented sample can
+be completed positively, and `ruled-out` means no represented sample can.
+For this retained cohort, all 7,018 pairs without a reported witness are
+possible under this conditional model. This does not assert that an unreported
+count was positive, establish completeness of sampling, estimate probability,
+or demonstrate ecological occurrence or co-occurrence.
+
+The completion theorem checks the supplied finite Boolean cell representation
+and possible-witness IDs. The existing source reader and co-detection checker
+still own source reconstruction, identities and the pooled pair roster; Python's
+encoding of literal counts and the selected checker executable are outside the
+new theorem. Each pair's completion is a possibility, not a separately observed
+sample or an independent draw.

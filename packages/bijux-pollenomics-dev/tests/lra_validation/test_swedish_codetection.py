@@ -202,7 +202,9 @@ def test_cli_emits_selected_totals_and_source_scope(
         "same_sample_pairs": 1,
         "pooled_without_reported_witness": 1,
     }
-    monkeypatch.setattr(source, "source_report", lambda _repository, _checker: report)
+    monkeypatch.setattr(
+        source, "source_report", lambda _repository, _checker, **_kwargs: report
+    )
     monkeypatch.setattr(
         sys,
         "argv",
@@ -222,3 +224,160 @@ def test_cli_emits_selected_totals_and_source_scope(
     assert (output["sample_count"], output["bin_count"]) == (1, 1)
     assert output["source_totals"]["sample_count"] == 3
     assert output["selection"] == {"dataset_id": "a", "bin_id": 1}
+
+
+def test_missing_completion_checker_controls() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_POLLEN_MISSING_COMPLETION_CHECKER"))
+    bin_ = source.classify_bin(
+        ((1, ((10, 1), (20, 0))), (2, ((10, 0), (20, 2))), (3, ((10, 1),)))
+    )
+    source._check_missing_completions([bin_], binary)
+    pair = bin_["rows"][0]
+    assert pair["witnesses"] == []
+    assert pair["possible_witnesses"] == [3]
+    assert pair["completion_status"] == "possible"
+    ruled_out = source.classify_bin(((1, ((10, 1), (20, 0))), (2, ((10, 0), (20, 1)))))
+    source._check_missing_completions([ruled_out], binary)
+    assert ruled_out["rows"][0]["possible_witnesses"] == []
+    assert ruled_out["rows"][0]["completion_status"] == "ruled-out"
+    observed = source.classify_bin(((1, ((10, 1), (20, 2))),))
+    source._check_missing_completions([observed], binary)
+    assert observed["rows"][0]["completion_status"] == "reported"
+    assert observed["rows"][0]["possible_witnesses"] == [1]
+
+    request: dict[str, Any] = {
+        "bins": [
+            {
+                "samples": [{"id": 1, "cells": [{"taxon": 10, "positive": True}]}],
+                "rows": [{"left": 10, "right": 20, "possibleWitnesses": [1]}],
+            }
+        ]
+    }
+
+    def run(value: dict[str, Any]) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run(
+            [str(binary)],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+
+    accepted = run(request)
+    assert (accepted.returncode, accepted.stdout) == (0, b"completion-accepted\n")
+    for mutation in (
+        "omit",
+        "invent",
+        "zero",
+        "duplicate-sample",
+        "duplicate-cell",
+        "oversized",
+    ):
+        changed = deepcopy(request)
+        bin_value = changed["bins"][0]
+        if mutation == "omit":
+            bin_value["rows"][0]["possibleWitnesses"] = []
+        elif mutation == "invent":
+            bin_value["rows"][0]["possibleWitnesses"] = [1, 2]
+        elif mutation == "zero":
+            bin_value["samples"][0]["cells"].append({"taxon": 20, "positive": False})
+        elif mutation == "duplicate-sample":
+            bin_value["samples"].append(deepcopy(bin_value["samples"][0]))
+        elif mutation == "duplicate-cell":
+            bin_value["samples"][0]["cells"].append({"taxon": 10, "positive": True})
+        else:
+            changed["bins"] = changed["bins"] * 129
+        rejected = run(changed)
+        assert rejected.returncode != 0 and rejected.stdout == b"rejected\n"
+    malformed = subprocess.run(
+        [str(binary)], input=b"not json", capture_output=True, check=False, timeout=60
+    )
+    assert malformed.returncode != 0 and malformed.stdout == b"rejected\n"
+
+
+def test_retained_missing_completion_support() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_POLLEN_CODETECTION_CHECKER"))
+    completion = checker(os.environ.get("BIJUX_LRA_POLLEN_MISSING_COMPLETION_CHECKER"))
+    report = source.source_report(ROOT, binary, completion_checker=completion)
+    pooled_only = [
+        row for bin_ in report["bins"] for row in bin_["rows"] if not row["witnesses"]
+    ]
+    assert len(pooled_only) == 7018
+    assert sum(row["completion_status"] == "possible" for row in pooled_only) == 7018
+    assert all(row["possible_witnesses"] for row in pooled_only)
+    assert report["completion_check"] == "checked-represented-samples"
+    assert (
+        source.select_report(report, dataset="54001", bin_id=1)["completion_check"]
+        == "checked-represented-samples"
+    )
+
+
+def test_pairwise_witnesses_do_not_imply_a_three_taxon_witness() -> None:
+    samples: tuple[source.Sample, ...] = (
+        (1, ((10, 1), (20, 1))),
+        (2, ((10, 1), (30, 1))),
+        (3, ((20, 1), (30, 1))),
+    )
+    result = source.classify_bin(samples)
+    assert all(row["witnesses"] for row in result["rows"])
+    assert not any(
+        {10, 20, 30}.issubset({taxon for taxon, count in cells if count > 0})
+        for _, cells in samples
+    )
+
+
+@pytest.mark.parametrize(
+    ("returncode", "stdout"),
+    [(1, b"completion-accepted\n"), (0, b"completion-accepted"), (0, b"other\n")],
+)
+def test_completion_receipt_must_be_exact(
+    monkeypatch: pytest.MonkeyPatch, returncode: int, stdout: bytes
+) -> None:
+    bin_ = source.classify_bin(((1, ((10, 1), (20, 1))),))
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args[0], returncode, stdout=stdout
+        ),
+    )
+    with pytest.raises(ValueError, match="checker refused"):
+        source._check_missing_completions([bin_], Path("checker"))
+
+
+def test_cli_forwards_optional_completion_checker(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import sys
+
+    received: dict[str, Any] = {}
+    empty: dict[str, Any] = {
+        "bins": [],
+        "sample_count": 0,
+        "bin_count": 0,
+        "same_sample_pairs": 0,
+        "pooled_without_reported_witness": 0,
+    }
+
+    def report(
+        _repository: Path, _checker: Path, *, completion_checker: Path | None
+    ) -> dict[str, Any]:
+        received["checker"] = completion_checker
+        return empty
+
+    monkeypatch.setattr(source, "source_report", report)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "swedish_codetection",
+            ".",
+            "--checker",
+            "co",
+            "--completion-checker",
+            "completion",
+        ],
+    )
+    source.main()
+    assert received["checker"] == Path("completion").resolve()
+    assert json.loads(capsys.readouterr().out)["bins"] == []

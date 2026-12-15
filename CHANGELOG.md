@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1917](https://github.com/bijux/bijux-pollenomics/pull/1917) — pollen missing-cell completion support
+
+- Certify possible sample-level co-detection witnesses under explicit missing-cell completions while preserving reported zeros and positives.
+- Advance [#1505](https://github.com/bijux/bijux-pollenomics/issues/1505); conditional possibilities are not observed counts, probabilities or ecological occurrence.
+
 ### [#1916](https://github.com/bijux/bijux-pollenomics/pull/1916) — checked SEAD window intersections
 
 - Certify the represented intersections of source phases with signed integer BP windows and connect the checker to the retained site reader.
