@@ -32,6 +32,13 @@ scenarios. It first requires the captured original to match its reconstruction;
 fewer than two remaining groups is refused. These are conditional hypothetical
 changes to represented inputs, not native producer replays or causal effects.
 
+To trace a declared target, pass `--target-country`, `--target-site` and
+`--target-bin` together. The output retains the three baseline predictions,
+recorded donor inputs and, when requested, individual removal scenarios. A
+captured refusal remains a refusal; a target outside the roster is rejected.
+Ridge is not included in this mixture trace. The caller remains responsible for
+the source, checker identity and rights to use the returned records.
+
 For a retained capture and an independently selected checker, run:
 
 ```sh

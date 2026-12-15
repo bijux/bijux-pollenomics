@@ -219,3 +219,102 @@ def test_removal_summary_keeps_insufficient_training_refusals(tmp_path: Path) ->
         summary[method] == {"changed": 0, "unchanged": 0, "refused": 1}
         for method in summary
     )
+
+
+def test_target_trace_keeps_contributors_and_removal_refusals(tmp_path: Path) -> None:
+    value = os.environ.get("BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER")
+    if not value:
+        pytest.skip("compiled represented mixture checker is not configured")
+    digest = capture(tmp_path)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path(value),
+        tolerance=Fraction(0),
+        include_removal=True,
+        target=("DK", "site-a", 0),
+    )
+    trace = result["target"]
+    assert isinstance(trace, dict)
+    assert trace["status"] == "computed"
+    assert set(trace["methods"]) == {
+        "training_mean",
+        "nearest_site",
+        "inverse_distance_squared",
+    }
+    assert (
+        trace["methods"]["training_mean"]["baseline_contributors"]["contributors"][0][
+            "group_id"
+        ]
+        == "one"
+    )
+    assert len(trace["donor_removal"]) == 3
+    assert all(row["status"] == "refused" for row in trace["donor_removal"])
+    with pytest.raises(ValueError, match="outside the captured roster"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path(value),
+            tolerance=Fraction(0),
+            target=("DK", "missing", 0),
+        )
+
+
+def test_refused_target_trace_preserves_source_reason(tmp_path: Path) -> None:
+    digest = capture(tmp_path, refused=True)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path("unused"),
+        tolerance=Fraction(0),
+        target=("DK", "site-a", 0),
+    )
+    assert result["target"] == {
+        "country": "DK",
+        "site_id": "site-a",
+        "bin_id": 0,
+        "status": "refused",
+        "reason": "no eligible donors",
+    }
+
+
+def test_target_scope_requires_a_complete_explicit_selection(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    process = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account",
+            "--source",
+            str(tmp_path),
+            "--manifest-sha256",
+            "0" * 64,
+            "--country",
+            "DK",
+            "--checker",
+            "unused",
+            "--tolerance",
+            "0",
+            "--target-country",
+            "DK",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert process.returncode == 2
+    assert "must be supplied together" in process.stderr
+    with pytest.raises(ValueError, match="target scope"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256="0" * 64,
+            expected_countries=("DK",),
+            checker=Path("unused"),
+            tolerance=Fraction(0),
+            target=("FI", "site", 0),
+        )
