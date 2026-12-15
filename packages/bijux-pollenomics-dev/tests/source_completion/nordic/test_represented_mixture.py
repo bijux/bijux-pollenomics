@@ -4,6 +4,7 @@ from copy import deepcopy
 from fractions import Fraction
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -13,7 +14,7 @@ from bijux_pollenomics_dev.source_completion.nordic.represented_mixture import (
 )
 
 
-def prediction():
+def prediction() -> dict[str, Any]:
     return {
         "target_site_id": "site-a",
         "bin_id": 0,
@@ -45,7 +46,7 @@ def checker(value: str | None) -> Path:
     return Path(value)
 
 
-def test_represented_mixture_checks_every_taxon_and_weight_sum():
+def test_represented_mixture_checks_every_taxon_and_weight_sum() -> None:
     row = prediction()
     before = deepcopy(row)
     assert check_represented_mixtures(
@@ -56,7 +57,7 @@ def test_represented_mixture_checks_every_taxon_and_weight_sum():
     assert row == before
 
 
-def test_checker_refuses_changed_output_and_denominator():
+def test_checker_refuses_changed_output_and_denominator() -> None:
     binary = checker(os.environ.get("BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER"))
     for field in ("output", "denominator", "weight"):
         row = prediction()
@@ -73,7 +74,7 @@ def test_checker_refuses_changed_output_and_denominator():
 @pytest.mark.parametrize(
     "mutation", ["group", "axis", "negative", "nan", "ridge", "zero_denominator"]
 )
-def test_mixture_rejects_unowned_or_invalid_inputs(mutation):
+def test_mixture_rejects_unowned_or_invalid_inputs(mutation: str) -> None:
     row = prediction()
     if mutation == "group":
         row["baseline_contributors"]["contributors"][0]["group_id"] = "unknown"
@@ -91,7 +92,7 @@ def test_mixture_rejects_unowned_or_invalid_inputs(mutation):
         mixture_requests(row, Fraction(1, 1000))
 
 
-def test_duplicate_prediction_identity_is_refused():
+def test_duplicate_prediction_identity_is_refused() -> None:
     row = prediction()
     with pytest.raises(ValueError, match="duplicated"):
         check_represented_mixtures(

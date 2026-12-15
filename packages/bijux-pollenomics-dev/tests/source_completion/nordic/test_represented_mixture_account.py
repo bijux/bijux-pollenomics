@@ -122,6 +122,7 @@ def test_capture_checks_complete_roster_and_refusals(tmp_path: Path) -> None:
     assert result["countries"] == {
         "DK": {"predictions": 3, "rational_checks": 6, "refused_targets": 0}
     }
+    assert isinstance(result["scope"], str)
     assert "independent custody" in result["scope"]
 
 
