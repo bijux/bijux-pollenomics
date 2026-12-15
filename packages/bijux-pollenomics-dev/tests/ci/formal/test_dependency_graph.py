@@ -71,3 +71,8 @@ def test_owned_dependency_with_unexpected_extension_refuses(tmp_path: Path) -> N
     unexpected = tmp_path / ".lake/build/lib/lean/Pollenomics/Proof.ilean"
     with pytest.raises(ValueError, match="Invalid owned Lean dependency"):
         owned_dependencies(tmp_path, set(), "Pollenomics.lean", str(unexpected))
+
+
+def test_command_namespace_root_is_refused() -> None:
+    with pytest.raises(ValueError, match="Pollenomics/Commands.lean"):
+        validate_proof_graph({"Pollenomics.lean": ["Pollenomics/Commands.lean"]})

@@ -9,6 +9,11 @@ from pathlib import Path
 _COMMANDS = "Pollenomics/Commands/"
 
 
+def is_command_source(source: str) -> bool:
+    """Identify the command namespace root and its descendants."""
+    return source == "Pollenomics/Commands.lean" or source.startswith(_COMMANDS)
+
+
 def owned_dependencies(
     build: Path, proof_sources: set[str], source: str, output: str
 ) -> list[str]:
@@ -32,7 +37,7 @@ def owned_dependencies(
         owned_source = build / relative
         if owned_source.is_symlink() or not owned_source.is_file():
             raise ValueError(f"Formal import has no owned source: {relative}")
-        if not relative.startswith(_COMMANDS) and relative not in proof_sources:
+        if not is_command_source(relative) and relative not in proof_sources:
             raise ValueError(f"Formal import has no selected proof source: {relative}")
         dependencies.append(relative)
     return sorted(set(dependencies))
@@ -48,7 +53,7 @@ def validate_proof_graph(
     visited: set[str] = set()
     while pending:
         node, path = pending.popleft()
-        if node.startswith(_COMMANDS):
+        if is_command_source(node):
             raise ValueError(
                 "Proof source imports a command module: " + " -> ".join(path)
             )

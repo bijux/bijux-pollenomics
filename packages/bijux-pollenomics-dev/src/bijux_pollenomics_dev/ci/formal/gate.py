@@ -4461,7 +4461,7 @@ def validate_proof_imports(build: Path, sources: tuple[Path, ...]) -> None:
         source.relative_to(build).as_posix()
         for source in sources
         if source.relative_to(build).parts[0] != "Tests"
-        and source.relative_to(build).parts[:2] != ("Pollenomics", "Commands")
+        and not dependency_graph.is_command_source(source.relative_to(build).as_posix())
     )
     proof_sources = set(selected)
     graph: dict[str, list[str]] = {}

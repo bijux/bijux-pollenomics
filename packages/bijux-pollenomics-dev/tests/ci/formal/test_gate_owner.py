@@ -212,6 +212,7 @@ def test_proof_import_boundary_uses_lean_dependency_parser(tmp_path: Path) -> No
     (modules / "Commands/Data").mkdir(parents=True)
     (modules / "Data/Count.olean").touch()
     (modules / "Commands/Data/Pairing.olean").touch()
+    (modules / "Commands.olean").touch()
     source = tmp_path / "Pollenomics/Proof.lean"
     source.parent.mkdir()
     source.write_text("def zero : Nat := 0\n")
@@ -221,6 +222,8 @@ def test_proof_import_boundary_uses_lean_dependency_parser(tmp_path: Path) -> No
     command_source = tmp_path / "Pollenomics/Commands/Data/Pairing.lean"
     command_source.parent.mkdir(parents=True)
     command_source.write_text("def pairing : Nat := 0\n")
+    command_root = tmp_path / "Pollenomics/Commands.lean"
+    command_root.write_text("def commands : Nat := 0\n")
     gate.validate_proof_imports(tmp_path, (source, proof))
     source.write_text("import Pollenomics.Data.Count\n")
     gate.validate_proof_imports(tmp_path, (source, proof))
@@ -231,6 +234,9 @@ def test_proof_import_boundary_uses_lean_dependency_parser(tmp_path: Path) -> No
     )
     with pytest.raises(ValueError, match="imports a command module"):
         gate.validate_proof_imports(tmp_path, (source, proof))
+    source.write_text("import Pollenomics.Commands\n")
+    with pytest.raises(ValueError, match="Pollenomics/Commands.lean"):
+        gate.validate_proof_imports(tmp_path, (source, proof, command_root))
     commands = tmp_path / "Pollenomics/Commands/Example.lean"
     commands.parent.mkdir(exist_ok=True)
     commands.write_text(source.read_text())
