@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1838](https://github.com/bijux/bijux-pollenomics/pull/1838) — SEAD common site support
+
+- Compare retained support across source sites without confusing pairwise overlaps with a common supported year.
+- Address [#1832](https://github.com/bijux/bijux-pollenomics/issues/1832); shared support does not establish simultaneous occupation.
+
 ### [#1837](https://github.com/bijux/bijux-pollenomics/pull/1837) — grouped SEAD claim credit
 
 - Check grouped interval multiplicities, prove agreement with the source claim roster, and expose exact group credits in the site reader.

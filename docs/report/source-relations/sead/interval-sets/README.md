@@ -111,6 +111,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
+
 ## Comparing support across sites
 
 The multi-site reader compares the exact retained closed integer BP phases for
