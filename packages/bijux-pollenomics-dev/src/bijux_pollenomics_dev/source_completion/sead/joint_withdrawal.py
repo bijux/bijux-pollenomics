@@ -31,7 +31,7 @@ def _prepare(
         raise ValueError("Withdrawal budget must be an integer from zero to two")
     if type(max_operations) is not int or max_operations < 1:
         raise ValueError("Work limit must be a positive integer")
-    if len(claims) > 128:
+    if len(claims) > 384:
         raise JointWithdrawalLimit(
             "Exact joint withdrawal exceeds the declared work limit"
         )
@@ -41,13 +41,19 @@ def _prepare(
     candidate_count = sum(comb(len(identities), size) for size in range(limit + 1))
     covered = sum(hi - lo + 1 for lo, hi in phases)
     capture = sum(claim.end - claim.start + 1 for claim in claims)
-    if covered > 10000 or capture + len(identities) * covered * candidate_count > min(
-        max_operations, 5_000_000
-    ):
+    limit = min(max_operations, 5_000_000)
+    initial_work = capture + len(identities) * covered
+    if covered > 10000 or initial_work > limit:
         raise JointWithdrawalLimit(
             "Exact joint withdrawal exceeds the declared work limit"
         )
-    return _ticks(claims), phases, identities, candidate_count
+    support = _ticks(claims)
+    vulnerable = sum(len(supporters) <= budget for supporters in support.values())
+    if initial_work + candidate_count * vulnerable * 4 > limit:
+        raise JointWithdrawalLimit(
+            "Exact joint withdrawal exceeds the declared work limit"
+        )
+    return support, phases, identities, candidate_count
 
 
 def maximum_joint_loss(
@@ -55,25 +61,22 @@ def maximum_joint_loss(
 ) -> JointWithdrawal:
     """Find an exact optimum or refuse before enumeration exceeds the work limit."""
     support, _, identities, candidate_count = _prepare(claims, budget, max_operations)
+    vulnerable = tuple(
+        (tick, supporters)
+        for tick, supporters in sorted(support.items())
+        if len(supporters) <= budget
+    )
     best: tuple[str, ...] = ()
     best_lost: tuple[int, ...] = ()
     for size in range(min(budget, len(identities)) + 1):
         for selected in combinations(identities, size):
             chosen = set(selected)
             lost = tuple(
-                tick
-                for tick, supporters in sorted(support.items())
-                if supporters <= chosen
+                tick for tick, supporters in vulnerable if supporters <= chosen
             )
             if len(lost) > len(best_lost):
                 best, best_lost = selected, lost
-    return JointWithdrawal(
-        budget,
-        best,
-        best_lost,
-        sum(len(supporters) <= budget for supporters in support.values()),
-        candidate_count,
-    )
+    return JointWithdrawal(budget, best, best_lost, len(vulnerable), candidate_count)
 
 
 def _joint_request(

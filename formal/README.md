@@ -1073,6 +1073,8 @@ continuous occupation, a hiatus or scientific admission.
 one common source-claim withdrawal set. It enumerates every roster sublist up
 to a budget of two, checks an attaining set and the lost-year list, and proves
 that no arbitrary withdrawal within the budget loses more represented years.
+It reuses supporter rows and excludes years with more supporters than the
+budget; a proof shows that this preserves the loss of every allowed withdrawal.
 The checked coalesced phases enumerate each supported year exactly once; the
 pointwise count is kept separate. Work, roster size and support size are bounded
 and larger cases are refused. At retained site 4064, two withdrawn claims can
@@ -1081,9 +1083,9 @@ The host binds source claim IDs and supplies the checker; this remains a claim
 about recorded support, not occupation, a hiatus or source authenticity.
 
 The retained population account attempts every eligible site and submits the
-tractable certificates in one batch. For a budget of two it checks 324 sites,
-refuses 46 above the work limit, and
-records 1,699 sites without eligible claims. Among the checked sites, 177 have
+tractable certificates in one batch. For a budget of two it checks 364 sites,
+refuses six above the work limit, and records 1,699 sites without eligible
+claims. Among the checked sites, 215 have
 more individually vulnerable years than the maximum lost to one common
 withdrawal. These counts apply to the pinned retained source; refused sites do
 not contribute a certified loss.
