@@ -16,6 +16,7 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 
 from .baseline_donor_removal import donor_removal_counterfactuals
 from .baseline_method_consistency import check_method_consistency
+from .captured_target_trace import select_captured_target
 from .represented_mixture import (
     BASELINE_METHODS,
     check_represented_mixtures,
@@ -74,6 +75,7 @@ def check_captured_mixtures(
     checker: Path,
     tolerance: Fraction,
     include_removal: bool = False,
+    target: tuple[str, str, int] | None = None,
 ) -> dict[str, object]:
     """Check captured baseline rows against manifest-bound roster and values.
 
@@ -90,6 +92,16 @@ def check_captured_mixtures(
         )
     ):
         raise ValueError("Represented mixture country scope differs")
+    if target is not None and (
+        len(target) != 3
+        or target[0] not in expected_countries
+        or not isinstance(target[1], str)
+        or not target[1]
+        or type(target[2]) is not int
+        or target[2] < 0
+    ):
+        raise ValueError("Represented mixture target scope differs")
+    target_trace: dict[str, object] | None = None
     root = Path(source).absolute()
     manifest = _object(
         _pinned(root / "manifest.json", expected_manifest_sha256, 8 * 1024 * 1024)
@@ -269,6 +281,14 @@ def check_captured_mixtures(
             if selected
             else (0, 0)
         )
+        if target is not None and target[0] == country:
+            target_trace = select_captured_target(
+                target,
+                expected=expected[country],
+                refused=refused,
+                methods_by_target=method_rows,
+                include_removal=include_removal,
+            )
         country_result: dict[str, object] = {
             "predictions": prediction_count,
             "rational_checks": checks,
@@ -300,6 +320,10 @@ def check_captured_mixtures(
         "countries": result,
         "scope": "represented captured values; source and checker identity require independent custody",
     }
+    if target is not None:
+        if target_trace is None:
+            raise ValueError("Represented mixture target was not accounted")
+        account["target"] = target_trace
     if include_removal:
         account["donor_removal_scope"] = (
             "hypothetical reconstructed represented-input changes; not native replay or causal effects"
@@ -316,7 +340,16 @@ def main() -> None:
     parser.add_argument("--checker", required=True, type=Path)
     parser.add_argument("--tolerance", required=True, type=Fraction)
     parser.add_argument("--include-removal", action="store_true")
+    parser.add_argument("--target-country")
+    parser.add_argument("--target-site")
+    parser.add_argument("--target-bin", type=int)
     args = parser.parse_args()
+    parts = (args.target_country, args.target_site, args.target_bin)
+    if any(value is not None for value in parts) and any(
+        value is None for value in parts
+    ):
+        parser.error("target country, site and bin must be supplied together")
+    target = None if all(value is None for value in parts) else parts
     result = check_captured_mixtures(
         args.source,
         expected_manifest_sha256=args.manifest_sha256,
@@ -324,6 +357,7 @@ def main() -> None:
         checker=args.checker,
         tolerance=args.tolerance,
         include_removal=args.include_removal,
+        target=target,
     )
     print(json.dumps(result, sort_keys=True))
 
