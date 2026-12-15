@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1824](https://github.com/bijux/bijux-pollenomics/pull/1824) — formal consumer runtime balance
+
+- Derive advisory test costs from complete hosted shard reports and rebalance the formal consumer plan without changing its coverage requirements.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); the under-three-minute target and comparable end-to-end measurements remain open.
+
 ### [#1823](https://github.com/bijux/bijux-pollenomics/pull/1823) — SEAD key roster uniqueness
 
 - Prove accepted canonical key ranges yield positive, duplicate-free rosters, making checked roster length a distinct-key count.
