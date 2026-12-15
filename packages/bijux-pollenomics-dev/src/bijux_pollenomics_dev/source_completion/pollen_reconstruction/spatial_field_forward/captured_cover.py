@@ -59,12 +59,17 @@ def compare_capture(
     protocol_raw: bytes,
     protocol_sha256: str,
     checker: Path,
+    *,
+    fixed_site_cover_inputs: bool = False,
 ) -> tuple[CoverEvidence, ...]:
     """Authenticate a caller-supplied packet, then compare its represented values.
 
     The caller establishes the digest's authority and permission to access the packet.
     The checker proves arithmetic conditional on normalized covers and represented
     coefficients; it does not establish physical geometry or source provenance.
+    When selected, the fixed-site contract compares repeated covers only when
+    the captured owner, window, samples, counts, factors and PPE all match.
+    The caller must establish that this deterministic model applies.
     """
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("Capture digest differs")
@@ -106,6 +111,7 @@ def compare_capture(
         raise ValueError("PPE axis differs")
     out = []
     seen = set()
+    cover_by_input: dict[tuple[object, ...], tuple[Fraction, ...]] = {}
     for context in packet["contexts"]:
         key = context["context_id"]
         if key not in expected or key in seen:
@@ -141,6 +147,39 @@ def compare_capture(
         covers = [[_number(v) for v in a["cover"]] for a in anchors]
         if any(len(a) != 2 or min(a) < 0 or sum(a) <= 0 for a in covers):
             raise ValueError("Invalid anchor cover")
+        if fixed_site_cover_inputs:
+            for anchor, cover_values in zip(anchors, covers, strict=True):
+                counts = anchor.get("counts")
+                raw_factors = anchor.get("homogeneous_factors")
+                if (
+                    not isinstance(counts, list)
+                    or len(counts) != 2
+                    or any(type(value) is not int or value < 0 for value in counts)
+                    or sum(counts) <= 0
+                    or not isinstance(raw_factors, list)
+                    or len(raw_factors) != 2
+                ):
+                    raise ValueError("Invalid fixed-site inputs")
+                fixed_factors = tuple(_number(value) for value in raw_factors)
+                if any(value <= 0 for value in fixed_factors):
+                    raise ValueError("Invalid fixed-site inputs")
+                identity = (
+                    anchor["core"],
+                    anchor["site_id"],
+                    anchor["dataset_id"],
+                    anchor["collection_unit_id"],
+                    tuple(window),
+                    tuple(anchor["sample_ids"]),
+                    tuple(counts),
+                    fixed_factors,
+                    tuple(ppe),
+                )
+                represented = tuple(cover_values)
+                previous = cover_by_input.setdefault(identity, represented)
+                if previous != represented:
+                    raise ValueError(
+                        "Repeated fixed-site cover differs for identical inputs"
+                    )
         factors = [
             [_number(v) for v in t["primary"]["anchor_factors"]] for t in g["taxa"]
         ]
