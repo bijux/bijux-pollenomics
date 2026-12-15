@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1841](https://github.com/bijux/bijux-pollenomics/pull/1841) — formal JUnit evidence
+
+- Validate outer summaries and reuse gate identity checks when deriving advisory shard costs.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); checkout time and the hosted duration target remain open.
+
 ### [#1840](https://github.com/bijux/bijux-pollenomics/pull/1840) — finite direction scaling
 
 - Prove that independent positive value and weight scales preserve accepted finite-direction conclusions.

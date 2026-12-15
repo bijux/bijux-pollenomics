@@ -309,7 +309,9 @@ def _junit_cases(raw: bytes) -> tuple[tuple[str, bool], ...]:
         for child in parent
     ):
         raise ValueError("JUnit cases must belong directly to a test suite")
-    for suite in root.iter("testsuite"):
+    for suite in (
+        item for item in root.iter() if item.tag in {"testsuite", "testsuites"}
+    ):
         entries = list(suite.iter("testcase"))
         observed_counts = {
             "tests": len(entries),

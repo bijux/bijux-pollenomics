@@ -14,6 +14,7 @@ import pytest
 from bijux_pollenomics_dev.ci.formal.consumer_shards import (
     ConsumerPlan,
     ConsumerResult,
+    _junit_cases,
     build_plan,
     encode_plan,
     parse_collection,
@@ -27,6 +28,19 @@ RECEIPT = "b" * 64
 NODES = ("one.py::test_first", "two.py::test_second[p]", "one.py::test_third")
 REQUIRED = (NODES[0], NODES[1])
 CHECKERS = ((NODES[0], "/verified/checker-a"), (NODES[1], "/verified/checker-b"))
+
+
+def test_outer_junit_summary_must_match_cases() -> None:
+    root = ElementTree.Element(
+        "testsuites", tests="1", failures="0", errors="0", skipped="0"
+    )
+    root.append(ElementTree.fromstring(junit((NODES[0],))))
+    assert _junit_cases(ElementTree.tostring(root)) == ((NODES[0], False),)
+    for field in ("tests", "failures", "errors", "skipped"):
+        changed = ElementTree.fromstring(ElementTree.tostring(root))
+        changed.set(field, "2")
+        with pytest.raises(ValueError, match="summary"):
+            _junit_cases(ElementTree.tostring(changed))
 
 
 def test_registry_resolution_uses_collected_function_and_class_nodes() -> None:
