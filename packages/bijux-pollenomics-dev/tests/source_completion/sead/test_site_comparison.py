@@ -1,7 +1,7 @@
 """The multi-site account must preserve gaps and distinguish missing support."""
 
-from pathlib import Path
 import os
+from pathlib import Path
 from typing import Any
 
 import pytest
