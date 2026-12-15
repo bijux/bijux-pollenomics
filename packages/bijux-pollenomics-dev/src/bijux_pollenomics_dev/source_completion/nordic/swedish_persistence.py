@@ -159,23 +159,35 @@ def compare(
                     record.update(status="matched", losses=losses)
                     grouped[site].append(record)
             records.append(record)
-    summaries = (
-        {
-            method: sum(
-                sum(row["losses"][method] for row in rows) / len(rows)
-                for rows in grouped.values()
-            )
-            / len(grouped)
+    site_scores = {
+        site: {
+            method: sum(row["losses"][method] for row in rows) / len(rows)
             for method in ("persistence", *METHODS)
         }
-        if grouped
+        for site, rows in sorted(grouped.items())
+    }
+    summaries = (
+        {
+            method: sum(site[method] for site in site_scores.values())
+            / len(site_scores)
+            for method in ("persistence", *METHODS)
+        }
+        if site_scores
         else {}
     )
     return {
         "records": records,
         "matched_count": sum(map(len, grouped.values())),
         "matched_by_site": {site: len(rows) for site, rows in sorted(grouped.items())},
+        "site_mae_fraction": site_scores,
         "site_macro_mae_fraction": summaries,
+        "site_macro_persistence_minus_spatial": {
+            method: summaries["persistence"] - summaries[method] for method in METHODS
+        }
+        if summaries
+        else {},
+        "weighting": "Equal weight per site after equal weight per matched bin within each site.",
+        "uncertainty": "Not estimated: three exposed site groups do not establish independent sampling or support a generalizable interval.",
     }
 
 

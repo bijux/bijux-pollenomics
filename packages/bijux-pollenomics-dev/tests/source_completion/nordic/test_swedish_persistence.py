@@ -36,6 +36,14 @@ def test_retained_matched_site_denominators_and_mae() -> None:
         "inverse_distance_squared"
     ] == pytest.approx(0.028888340679366315)
     assert len(result["records"]) == 54
+    sites = result["site_mae_fraction"]
+    for method, value in result["site_macro_mae_fraction"].items():
+        assert value == pytest.approx(sum(row[method] for row in sites.values()) / 3)
+    for method, delta in result["site_macro_persistence_minus_spatial"].items():
+        assert delta == pytest.approx(
+            result["site_macro_mae_fraction"]["persistence"]
+            - result["site_macro_mae_fraction"][method]
+        )
     for row in result["records"]:
         assert row["older_bin"] == row["younger_bin"] + 1
 
