@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1860](https://github.com/bijux/bijux-pollenomics/pull/1860) — calibration interpolation bounds
+
+- Prove uniqueness, endpoint recovery and range bounds for represented linear calibration interpolation; check knot selection and interpolation together.
+- Advance [#1587](https://github.com/bijux/bijux-pollenomics/issues/1587); source provenance, host encoding and native sampler semantics remain separate.
+
 ### [#1859](https://github.com/bijux/bijux-pollenomics/pull/1859) — packed formal consumer comparison
 
 - Compare full-checkout and verified-pack consumer results against the same audited proof and reference plan.

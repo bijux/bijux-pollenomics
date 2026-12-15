@@ -1733,6 +1733,31 @@ AUDITS = (
         "linear-bracket-axioms.txt",
     ),
     Audit(
+        "Tests/Time/LinearBracketUniqueAudit.lean",
+        "Pollenomics.linearBracket_unique",
+        "linear-bracket-unique-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/LinearBracketUncertaintyNonnegativeAudit.lean",
+        "Pollenomics.linearBracket_uncertainty_nonnegative",
+        "linear-bracket-uncertainty-nonnegative-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/LinearBracketValuesBetweenAudit.lean",
+        "Pollenomics.linearBracket_values_between",
+        "linear-bracket-values-between-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/LinearBracketLowerEndpointAudit.lean",
+        "Pollenomics.linearBracket_lower_endpoint",
+        "linear-bracket-lower-endpoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/LinearBracketUpperEndpointAudit.lean",
+        "Pollenomics.linearBracket_upper_endpoint",
+        "linear-bracket-upper-endpoint-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/DecimalResidualAudit.lean",
         "Pollenomics.decimalResidualCheck_sound",
         "decimal-residual-axioms.txt",
@@ -1870,6 +1895,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_adjacent_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_calibration.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
     "configs/pytest.ini",
@@ -2607,6 +2633,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_age_support.abborrtjarnen_bacon.test_checked_intcal_bracket",
                 "test_observer_output_matches_exact_linear_bracket",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_age_support.abborrtjarnen_bacon.test_checked_calibration",
+                "test_both_checkers_bind_the_observer",
             ),
         ),
     ),

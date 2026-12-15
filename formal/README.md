@@ -910,6 +910,14 @@ the right-interval convention at interior knots, with the last knot assigned to
 the last interval. Lean proves the checked pair is unique under that convention.
 The optional Python adapter checks the observer result before returning it; the
 curve, checker identity and rational-to-integer encoding remain caller premises.
+
+The combined calibration adapter additionally calls the linear checker and checks
+the returned interpolation weight. For represented values, Lean proves the
+linear equations determine unique outputs, each output lies between its two
+endpoint values, nonnegative endpoint uncertainties yield nonnegative output,
+and both endpoint values are recovered exactly. These are conditional algebraic
+properties; they do not identify the native rbacon operator or prove the Python
+encoding and checker executables correct.
 CI uses synthetic data unless the separately supplied pinned curve is available.
 This does not prove the Python search implementation, interpolation columns,
 native rbacon behavior or any empirical chronology.
