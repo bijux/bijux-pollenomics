@@ -1263,3 +1263,11 @@ tolerance or proving the source coordinate projection.
 The typed pointwise command evaluator has separate soundness contracts for its
 field and residual branches. JSON decoding and operating-system execution remain
 outside those typed theorems and are exercised by executable controls.
+
+The age-window checker can return explicit `selected` or `excluded` decisions
+when the request sets `output` to `branch`; requests without it retain the
+existing `accepted` response. The typed age and finite-direction evaluators
+have separately audited branch contracts. These theorems do not verify JSON
+decoding or operating-system execution. An `unsupported-mixed` direction
+means the valid input satisfies none of the three certified direction checks;
+it does not establish a physical interpretation.

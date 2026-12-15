@@ -76,6 +76,7 @@ def test_bokesjon_native_point_membership_shadow() -> None:
     records = audit["age_accounting"]
     if len(source) != 52 or len(records) != 52:
         pytest.fail("BÖKE owner accounting differs")
+    seen_branches: set[str] = set()
     for record in records:
         sample = source[record["sample_id"]]
         matches = [age for age in sample["ages"] if age.get("chronologyid") == 38422]
@@ -97,6 +98,18 @@ def test_bokesjon_native_point_membership_shadow() -> None:
         }
         if not _check(executable, request):
             pytest.fail("Exact point checker rejected a BÖKE audit disposition")
+        branch = "selected" if disposition == "in_window" else "excluded"
+        if branch not in seen_branches:
+            result = subprocess.run(
+                [str(executable)],
+                input=json.dumps(request | {"output": "branch"}).encode(),
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            assert (result.returncode, result.stdout) == (0, (branch + "\n").encode())
+            seen_branches.add(branch)
+    assert seen_branches == {"selected", "excluded"}
 
     for request in (
         {

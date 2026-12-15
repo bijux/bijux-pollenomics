@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1772](https://github.com/bijux/bijux-pollenomics/pull/1772) — certified checker decisions
+
+- Prove age-window and finite-direction decision branches, preserving existing checker responses and checking age decisions against captured BÖKE records.
+- Advance [#1584](https://github.com/bijux/bijux-pollenomics/issues/1584); decoding, process execution and physical interpretation remain outside the branch proofs.
+
 ### [#1771](https://github.com/bijux/bijux-pollenomics/pull/1771) — certified pointwise residuals
 
 - Verify exact absolute residuals between captured centre weights and checked planar field fractions, with separate typed command-branch contracts.

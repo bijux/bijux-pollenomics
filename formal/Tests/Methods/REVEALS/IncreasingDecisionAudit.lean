@@ -1,0 +1,3 @@
+import Pollenomics.Methods.REVEALS.DirectionDecision
+
+#print axioms Pollenomics.FiniteDirection.evaluateIncreasing_sound

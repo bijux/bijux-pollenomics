@@ -1148,6 +1148,41 @@ AUDITS = (
         "marginal-window-axioms.txt",
     ),
     Audit(
+        "Tests/Time/AgeSelectedDecisionAudit.lean",
+        "Pollenomics.AgeDecision.selected_sound",
+        "age-selected-decision-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/AgeExcludedDecisionAudit.lean",
+        "Pollenomics.AgeDecision.excluded_sound",
+        "age-excluded-decision-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/AgeRejectedDecisionAudit.lean",
+        "Pollenomics.AgeDecision.rejected_iff",
+        "age-rejected-decision-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/IncreasingDecisionAudit.lean",
+        "Pollenomics.FiniteDirection.evaluateIncreasing_sound",
+        "reveals-increasing-decision-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DecreasingDecisionAudit.lean",
+        "Pollenomics.FiniteDirection.evaluateDecreasing_sound",
+        "reveals-decreasing-decision-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/EqualDecisionAudit.lean",
+        "Pollenomics.FiniteDirection.evaluateEqual_sound",
+        "reveals-equal-decision-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/MixedDecisionAudit.lean",
+        "Pollenomics.FiniteDirection.evaluateMixed_sound",
+        "reveals-mixed-decision-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeWindowAudit.lean",
         "Pollenomics.pointCheck_sound",
         "age-window-axioms.txt",
@@ -1360,6 +1395,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/ci/formal/test_checker_branch_decisions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_residual.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_captured_centres.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_field.py",
@@ -2086,6 +2122,10 @@ CHECKERS = (
         "BIJUX_LRA_AGE_CHECKER",
         (
             (
+                "packages.bijux-pollenomics-dev.tests.ci.formal.test_checker_branch_decisions",
+                "test_age_window_branch_decisions",
+            ),
+            (
                 "packages.bijux-pollenomics-dev.tests.ci.formal.test_bokesjon_certificate",
                 "test_actual_bokesjon_certificate_with_audited_checker",
             ),
@@ -2339,6 +2379,10 @@ CHECKERS = (
         "Pollenomics.Commands.Methods.REVEALS.FiniteDirection",
         "BIJUX_LRA_FINITE_DIRECTION_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.ci.formal.test_checker_branch_decisions",
+                "test_finite_direction_branch_decisions",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_finite_direction",
                 "test_finite_direction_checker_matches_exact_consumer",
