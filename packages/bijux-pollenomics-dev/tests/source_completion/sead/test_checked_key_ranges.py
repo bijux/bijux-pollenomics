@@ -113,3 +113,31 @@ def test_retained_acquisition_roster() -> None:
     )
     with pytest.raises(ValueError, match="ledger digest"):
         check_ledger(LEDGER, ACQUISITION, "0" * 64, checker)
+
+
+@pytest.mark.parametrize(
+    ("ranges", "row_count"),
+    [([[True, 1]], 1), ([[1.0, 1]], 1), ([[1, 1]], True), ([[1, 1]], 1.0)],
+)
+def test_direct_table_check_rejects_numeric_aliases_before_checker(
+    monkeypatch: pytest.MonkeyPatch, ranges: object, row_count: object
+) -> None:
+    raw = json.dumps({"table": "sites", "rows": [{"id": 1}]}).encode()
+    table = {
+        "table": "sites",
+        "primary_key": "id",
+        "payload": {"sha256": sha256(raw).hexdigest()},
+        "key_ranges": ranges,
+        "row_count": row_count,
+    }
+    launched = False
+
+    def accept(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        nonlocal launched
+        launched = True
+        return subprocess.CompletedProcess(["unused-checker"], 0, b"accepted\n")
+
+    monkeypatch.setattr(subprocess, "run", accept)
+    with pytest.raises(ValueError):
+        check_table(table, raw, Path("unused-checker"))
+    assert not launched

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1834](https://github.com/bijux/bijux-pollenomics/pull/1834) — SEAD table certificate numeric types
+
+- Reject Boolean and floating-point aliases in directly checked range bounds and row counts.
+- Advance [#1636](https://github.com/bijux/bijux-pollenomics/issues/1636); Python refinement and source authenticity remain separate.
+
 ### [#1829](https://github.com/bijux/bijux-pollenomics/pull/1829) — formal consumer shard comparison
 
 - Add an opt-in twelve-shard hosted comparison with the same reference, ownership and aggregation checks.
