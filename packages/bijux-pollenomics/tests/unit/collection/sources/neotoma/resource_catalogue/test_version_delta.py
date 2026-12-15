@@ -1,0 +1,207 @@
+"""Retain cross-epoch native ambiguity in Neotoma source comparisons."""
+
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from bijux_pollenomics.collection.sources.neotoma.resource_catalogue import (
+    version_delta,
+)
+
+ROOT = Path(__file__).resolve().parents[8]
+ARCHIVE = ROOT / "data/neotoma/source-resources"
+MANIFEST = "d34559cf88a41c45deadcb4e3def5a5fdf765d51092063bd29d033615cdaeaff"
+
+
+def payloads(
+    left: list[dict[str, Any]], right: list[dict[str, Any]]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    current = {
+        "data": [
+            {
+                "site": {
+                    "geography": None,
+                    "collectionunit": {
+                        "dataset": {"samples": left},
+                        "chronologies": [{"chronology": {"chronologyid": 8}}],
+                    },
+                }
+            }
+        ]
+    }
+    frozen = {
+        "data": [
+            {
+                "download": {
+                    "data": {"dataset": {"site": {}}, "samples": right},
+                    "chronologies": {
+                        "chronologies": [{"chronology": {"chronologyid": 9}}]
+                    },
+                }
+            }
+        ]
+    }
+    return current, frozen
+
+
+def test_equal_totals_do_not_imply_sample_correspondence() -> None:
+    current, frozen = payloads(
+        [{"sampleid": 1, "datum": [{"taxonid": 7, "units": "NISP"}]}],
+        [{"sampleid": 2, "datum": [{"units": "NISP"}]}],
+    )
+    result = version_delta.compare_payloads(current, frozen)
+    assert result["sample_count"] == {"current": 1, "doi_frozen": 1}
+    assert result["sample_ids"] == {
+        "both_reported_ids": [],
+        "current_only_ids": [1],
+        "frozen_only_ids": [2],
+    }
+    assert result["observations"]["cross_epoch_datum_correspondence"] == "unresolved"
+    assert result["observations"]["doi_frozen"]["taxon_id_counts"]["missing"] == 1
+    assert result["geography"] == {
+        "current": {"present": True, "value": None},
+        "doi_frozen": {"present": False},
+    }
+
+
+def test_overlapping_ids_keep_type_and_presence_differences() -> None:
+    current, frozen = payloads(
+        [{"sampleid": 4, "depth": 1, "thickness": None, "datum": []}],
+        [{"sampleid": 4, "depth": 1.0, "datum": []}],
+    )
+    result = version_delta.compare_payloads(current, frozen)
+    fields = result["overlapping_id_fields"][0]["changed_fields"]
+    assert fields["depth"]["current"]["value"] == 1
+    assert fields["depth"]["doi_frozen"]["value"] == 1.0
+    assert fields["thickness"] == {
+        "current": {"present": True, "value": None},
+        "doi_frozen": {"present": False},
+    }
+    assert result["sample_ids"]["both_reported_ids"] == [4]
+
+
+def test_reordered_rosters_and_changed_units_remain_distinct() -> None:
+    left = [
+        {"sampleid": 1, "datum": [{"units": "NISP"}]},
+        {"sampleid": 2, "datum": [{"units": None}, {}]},
+    ]
+    right = [{"sampleid": 3, "datum": [{"units": "percent"}]}]
+    current, frozen = payloads(left, right)
+    first = version_delta.compare_payloads(current, frozen)
+    second = version_delta.compare_payloads(*payloads(list(reversed(left)), right))
+    assert first == second
+    assert first["observations"]["current"]["unit_counts"] == {
+        "literal:NISP": 1,
+        "missing": 1,
+        "null": 1,
+    }
+    assert first["observations"]["doi_frozen"]["unit_counts"] == {"literal:percent": 1}
+
+
+def test_same_reported_id_is_not_changed_by_reordered_ages() -> None:
+    ages = [{"chronologyid": 8, "age": 5}, {"chronologyid": 9, "age": 6}]
+    current, frozen = payloads(
+        [{"sampleid": 4, "depth": 1, "ages": ages, "datum": []}],
+        [
+            {
+                "sampleid": 4,
+                "depth": 1,
+                "ages": deepcopy(list(reversed(ages))),
+                "datum": [],
+            }
+        ],
+    )
+    result = version_delta.compare_payloads(current, frozen)
+    assert result["overlapping_id_fields"] == [{"reported_id": 4, "changed_fields": {}}]
+    frozen["data"][0]["download"]["data"]["samples"][0]["ages"][0]["age"] = 7
+    result = version_delta.compare_payloads(current, frozen)
+    assert "ages" in result["overlapping_id_fields"][0]["changed_fields"]
+
+
+def test_missing_and_null_datum_rosters_are_not_empty_observations() -> None:
+    current, frozen = payloads(
+        [{"sampleid": 1}, {"sampleid": 2, "datum": None}],
+        [{"sampleid": 1, "datum": []}, {"sampleid": 2, "datum": [{"units": "NISP"}]}],
+    )
+    result = version_delta.compare_payloads(current, frozen)
+    assert result["observations"]["current"]["datum_roster_counts"] == {
+        "reported": 0,
+        "missing": 1,
+        "null": 1,
+    }
+    fields = result["overlapping_id_fields"]
+    assert fields[0]["changed_fields"]["datum_count"] == {
+        "current": {"present": False},
+        "doi_frozen": {"present": True, "value": 0},
+    }
+    assert fields[1]["changed_fields"]["datum_count"] == {
+        "current": {"present": True, "value": None},
+        "doi_frozen": {"present": True, "value": 1},
+    }
+
+
+def test_duplicate_and_unknown_sample_ids_are_not_paired() -> None:
+    current, frozen = payloads(
+        [{"sampleid": 1, "datum": []}, {"sampleid": 1, "datum": []}], []
+    )
+    with pytest.raises(ValueError, match="Duplicate native sample"):
+        version_delta.compare_payloads(current, frozen)
+    current, frozen = payloads([{"sampleid": None, "datum": []}, {"datum": []}], [])
+    result = version_delta.compare_payloads(current, frozen)
+    assert result["sample_identity_unresolved"]["current"] == {"missing": 1, "null": 1}
+    assert result["sample_ids"]["current_only_ids"] == []
+
+
+def test_dataset_twelve_retained_versions() -> None:
+    result = version_delta.compare_archive_versions(
+        ARCHIVE, expected_manifest_sha256=MANIFEST, dataset_id=12
+    )
+    assert result["sample_count"] == {"current": 135, "doi_frozen": 135}
+    assert len(result["sample_ids"]["current_only_ids"]) == 135
+    assert len(result["sample_ids"]["frozen_only_ids"]) == 135
+    assert not result["sample_ids"]["both_reported_ids"]
+    assert result["chronology_ids"] == {
+        "both_reported_ids": [],
+        "current_only_ids": [25791, 25792],
+        "frozen_only_ids": [5],
+    }
+    assert result["observations"]["current"]["taxon_id_counts"]["reported"] == 2580
+    assert result["observations"]["doi_frozen"]["taxon_id_counts"]["missing"] == 2580
+    assert (
+        result["sources"]["current"]["body_sha256"]
+        == "1ee29a8fbea4dc45bf39601f641bbe1acbd8a07bbc5906e1aded7fe28040624b"
+    )
+    assert (
+        result["sources"]["doi_frozen"]["body_sha256"]
+        == "4dba94f8656afc1723843c00975a76b866291e3f36801704188c8c847654b633"
+    )
+
+
+def test_source_pair_with_changed_owner_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    current, frozen = payloads([], [])
+    common = {
+        "dataset_id": 12,
+        "site_id": 12,
+        "collection_unit_id": 12,
+        "parser_profile": "current_native_hierarchy.v1",
+        "native_payload": current,
+    }
+    other = {
+        **deepcopy(common),
+        "site_id": 13,
+        "parser_profile": "doi_frozen_dataset_wrapper.v1",
+        "native_payload": frozen,
+    }
+
+    def read(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return common if kwargs["version"] == "current" else other
+
+    monkeypatch.setattr(version_delta, "read_neotoma_source_archive_resource", read)
+    with pytest.raises(ValueError, match="owner differs"):
+        version_delta.compare_archive_versions(
+            Path("."), expected_manifest_sha256="0" * 64, dataset_id=12
+        )
