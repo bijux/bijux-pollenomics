@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from bijux_pollenomics_dev.source_completion.sead.temporal_support import Claim
@@ -20,6 +21,15 @@ class CoverageAccount:
     support: dict[int, set[str]]
     phases: list[tuple[int, int]]
     credit: dict[str, Fraction]
+
+
+@dataclass(frozen=True)
+class GroupedCoverageCredit:
+    """One interval group, its source claim IDs and exact combined credit."""
+
+    interval: tuple[int, int]
+    claim_ids: tuple[str, ...]
+    credit: Fraction
 
 
 def _prepare_accounts(
@@ -114,3 +124,42 @@ def check_coverage_bounds(
         "SEAD coverage bounds checker refused account",
     )
     return bounds
+
+
+def check_grouped_coverage_credits(
+    inputs: list[CoverageAccount], checker: Path
+) -> list[tuple[GroupedCoverageCredit, ...]]:
+    """Return checked interval groups and their source-claim credit totals."""
+    from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
+        _check_interval_batch,
+    )
+
+    requests, _ = _prepare_accounts(inputs, include_bounds=False)
+    results: list[tuple[GroupedCoverageCredit, ...]] = []
+    for account, request in zip(inputs, requests, strict=True):
+        members: dict[tuple[int, int], list[str]] = defaultdict(list)
+        for claim in account.claims:
+            members[(claim.start, claim.end)].append(claim.identity)
+        grouped = tuple(
+            GroupedCoverageCredit(
+                bounds,
+                tuple(sorted(ids)),
+                sum((account.credit[identity] for identity in ids), Fraction()),
+            )
+            for bounds, ids in sorted(members.items())
+        )
+        denom = cast(int, request["denom"])
+        scaled = [group.credit * denom for group in grouped]
+        if any(value.denominator != 1 for value in scaled):
+            raise ValueError("Grouped credit has no exact common-denominator encoding")
+        request["groups"] = [
+            (len(group.claim_ids), group.interval) for group in grouped
+        ]
+        request["totals"] = [value.numerator for value in scaled]
+        results.append(grouped)
+    _check_interval_batch(
+        {"mode": "grouped", "requests": requests},
+        checker,
+        "SEAD grouped coverage checker refused account",
+    )
+    return results

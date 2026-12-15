@@ -1050,8 +1050,11 @@ source authenticity, event probability or dating precision. The tagged bounds
 mode checks each claim's exclusive-year lower bound and supported-year upper
 bound for arbitrary nonnegative per-year allocations in the same denominator.
 It constructs an attaining allocation for each bound and claim separately;
-those witnesses need not be simultaneous across claims. Grouped-source
-attribution remains a separate question.
+those witnesses need not be simultaneous across claims. A grouped-credit
+checker also binds interval multiplicities to the distinct source roster: the
+modeled supporter counts, individual credits and grouped totals agree with the
+expanded roster. A separate theorem sums actual same-bound source IDs; the host
+supplies source identities, exact fractions and group membership; the proof does not authenticate the source or assign event probability.
 
 ## Conditional SEAD one-sided support
 

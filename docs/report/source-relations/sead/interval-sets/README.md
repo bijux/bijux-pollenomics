@@ -18,6 +18,20 @@ overlap or are adjacent. A gap stays a gap.
 Native claim bounds, record bounds and counts must be integers; booleans and
 fractional values are refused. Missing site-display bounds remain missing.
 
+The source-support reader can also check and return equal-credit totals for
+claims with identical bounds. For example, after selecting a trusted compiled
+coverage-credit checker, run:
+
+```bash
+python -m bijux_pollenomics_dev.source_completion.sead.site_support . 3946 \
+  --grouped-credit-checker "$SEAD_CREDIT_CHECKER"
+```
+
+Each returned group identifies its source claims and gives its exact combined
+fraction. These values allocate represented support years; they are not event
+probabilities or dating precision. The checker remains conditional on the
+pinned source identities and the selected executable.
+
 Site 3840 (`000ef3d9-389f-46cd-8cf9-a9c49507f5cd`) provides a native-backed
 regression: 79 eligible claims form 11 exported record features. Their union is
 82–83 and 105–107 BP; 84–104 BP is unobserved. Its site display span is
