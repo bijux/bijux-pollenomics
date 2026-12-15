@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1835](https://github.com/bijux/bijux-pollenomics/pull/1835) — Neotoma browser integer precision
+
+- Refuse projected Neotoma integers outside JavaScript’s safe range before they can be rounded in source-record exports.
+- Advance [#1661](https://github.com/bijux/bijux-pollenomics/issues/1661); upstream native-to-Python correspondence remains a separate obligation.
+
 ### [#1834](https://github.com/bijux/bijux-pollenomics/pull/1834) — SEAD table certificate numeric types
 
 - Reject Boolean and floating-point aliases in directly checked range bounds and row counts.
