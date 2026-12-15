@@ -95,3 +95,38 @@ Native DNA specimen/publication/chronology scope and unsupported ecological or p
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
+
+## Cross-project sample ownership candidates
+
+The cross-project ownership reader uses a pinned project roster and a pinned
+bundle of its saved sample-master documents. It groups exact nonempty
+archive-native sample identifiers reported by more than one project, and
+retains each project's stable row identity, literal preferred label, lineage
+locator and resolution status. A shared identifier is a review candidate; it
+is not a confirmed physical specimen, a biological independence decision or a
+distinct-specimen denominator.
+
+For the saved snapshot below, 40 rostered masters contain 1,493 rows and 54
+exact shared archive-ID groups comprising 108 project observations. Another
+1,087 observations have an ID reported in only one project, and 298 have no
+usable singleton native ID. These three categories partition the saved rows;
+none counts distinct physical specimens. Compound native-ID fields remain
+unresolved. A normalized preferred-label scan instead finds 53 groups; these use different
+source fields and are not interchangeable populations. The roster's saved
+recovered counts differ from the corresponding masters for PRJEB19970 (15
+versus 16), PRJEB44430 (248 versus 264), and PRJEB90261 (73 versus 74).
+The reader exposes these discrepancies rather than treating either saved
+artifact as a complete biological count. Its hashes bind the supplied bytes;
+they do not authenticate upstream custody, establish rights, or resolve the
+physical relationships.
+
+```sh
+python -m bijux_pollenomics.adna.projects.sample_master.cross_project_ownership data \
+  --roster-sha256 1e40668e4541e323049b23ec405fac8db78d7068d22f74a1cab99c44d87dbaac \
+  --master-bundle-sha256 0207b260f30758673b08a12c8f0d3e595aca086fcb4d14f1369673d27e0f35d1
+```
+
+The bundle digest is SHA-256 over UTF-8 lines, sorted by project accession,
+each consisting of the accession, a tab, that master's lowercase SHA-256 and a
+newline. The source artifacts, their rights and individual identity decisions
+still need their own review.

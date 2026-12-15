@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1921](https://github.com/bijux/bijux-pollenomics/pull/1921) — cross-project animal ownership candidates
+
+- Bind candidate archive-ID overlaps and unresolved source rows to the pinned project roster and saved sample masters.
+- Advance [#1506](https://github.com/bijux/bijux-pollenomics/issues/1506); expose saved-count discrepancies without claiming distinct specimens or biological independence.
+
 ### [#1920](https://github.com/bijux/bijux-pollenomics/pull/1920) — LOVE returned cover support
 
 - Preserve positive fitted mixture support in the returned cover, with bounded exact handling of subnormal values and a support-aware replay check.
