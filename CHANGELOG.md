@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1756](https://github.com/bijux/bijux-pollenomics/pull/1756) — conditional radial mean bounds
+
+- Check returned conditional mean bounds and prove their signed enclosure for represented rationals within the planar root brackets.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); real-root interpretation, angular integration and projection remain open.
+
 ### [#1755](https://github.com/bijux/bijux-pollenomics/pull/1755) — checked planar anchor bounds
 
 - Derive radial parameters from planar anchors and verify separated rational bounds and the coordinate contrast direction.
