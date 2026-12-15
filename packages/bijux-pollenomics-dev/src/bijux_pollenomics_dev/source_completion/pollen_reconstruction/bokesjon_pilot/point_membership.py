@@ -7,11 +7,22 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from .checked_binary64 import check_float_encodings
+
 
 def check_bokesjon_points(
-    raw: dict[str, Any], account: dict[str, Any], checker: Path
+    raw: dict[str, Any],
+    account: dict[str, Any],
+    checker: Path,
+    *,
+    binary64_checker: Path | None = None,
 ) -> None:
-    """Bind every audited point disposition to its pinned source owner and window."""
+    """Bind each point disposition to its source owner and window.
+
+    When supplied, the binary64 checker also checks each captured float's
+    represented rational. Python bit extraction and executable identity remain
+    caller assumptions.
+    """
     sites = [
         row["site"]
         for row in raw["rows"]
@@ -50,6 +61,7 @@ def check_bokesjon_points(
     before_account = deepcopy(account)
     before_source = deepcopy(source)
     before_expected = deepcopy(expected)
+    float_witnesses: list[float] = []
     for row in rows:
         matches = expected[row["sample_id"]]
         if len(matches) != 1 or row["selected_age_matches"] != matches:
@@ -64,6 +76,8 @@ def check_bokesjon_points(
             or row["disposition"] not in ("in_window", "outside_window")
         ):
             raise ValueError("Bokesjon point check requires a known source point")
+        if type(point) is float:
+            float_witnesses.append(point)
         try:
             exact = Fraction(point)
         except (ValueError, OverflowError) as error:
@@ -89,6 +103,8 @@ def check_bokesjon_points(
             raise ValueError("Bokesjon point check could not run") from error
         if result.returncode != 0 or result.stdout != b"accepted\n":
             raise ValueError("Bokesjon point check refused the audited disposition")
+    if binary64_checker is not None and float_witnesses:
+        check_float_encodings(float_witnesses, binary64_checker)
     if (
         account != before_account
         or source != before_source
