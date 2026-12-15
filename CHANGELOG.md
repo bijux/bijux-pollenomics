@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1919](https://github.com/bijux/bijux-pollenomics/pull/1919) — SEAD relative period source ordering
+
+- Preserve and flag conflicting named calendar endpoints instead of sorting them into a supported relative-period interval.
+- Advance [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481); the historical cache remains unchanged and the provider's intended endpoint values remain unresolved.
+
 ### [#1918](https://github.com/bijux/bijux-pollenomics/pull/1918) — Neotoma chronology control comparisons
 
 - Compare overlapping chronology metadata and control IDs across retained source versions, preserving ambiguity and missing versus null fields.
