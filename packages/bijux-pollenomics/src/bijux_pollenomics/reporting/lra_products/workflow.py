@@ -389,9 +389,13 @@ def render_lra_report(
                 "validation_metrics": False,
                 "propagation": False,
             },
-            "table_projection_status": "paired_native_rows"
-            if request["operation"] == "lra"
-            else "unsupported_operation_original_tables_retained",
+            "table_projection_status": (
+                "paired_native_rows"
+                if request["operation"] == "lra"
+                else "standalone_reveals_native_rows"
+                if request["operation"] == "reveals"
+                else "unsupported_operation_original_tables_retained"
+            ),
             "counts": {
                 "requested_sites": len(sites),
                 "mapped_sites": mapped,

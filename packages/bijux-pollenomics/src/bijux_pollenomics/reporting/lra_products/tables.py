@@ -1,4 +1,4 @@
-"""Lossless CSV inventory and native-unit paired reconstruction row projection."""
+"""Lossless CSV inventory and native-unit reconstruction row projection."""
 
 from __future__ import annotations
 
@@ -46,22 +46,26 @@ def model_rows(
     request_sha256: str,
     temporal_profile: TemporalProfile | None = None,
 ) -> list[dict[str, Any]]:
-    """Project paired estimates without rounding, imputing or converting units.
+    """Project paired or standalone regional estimates in their native units.
 
     Other operations retain complete numerical tables and the original product;
     their typed presentation and map profile have an explicit refusal.
     """
     validate_temporal_profile(temporal_profile)
     supports = calendar_supports(request) if temporal_profile is not None else {}
-    if request["operation"] != "lra":
+    if request["operation"] not in {"lra", "reveals"}:
         return []
     bins = {row["bin_id"]: row for row in request["temporal_matching"]["bins"]}
     projected = []
     for table in tables:
         member = table["member"]
         name = PurePosixPath(member).name
-        regional = member == "numerical/regional_reveals/reconstruction.csv"
-        local = member in {
+        regional = member == (
+            "numerical/reconstruction.csv"
+            if request["operation"] == "reveals"
+            else "numerical/regional_reveals/reconstruction.csv"
+        )
+        local = request["operation"] == "lra" and member in {
             f"numerical/local_love/cover_{statistic}.csv"
             for statistic in ("mean", "sd", "q10", "q90")
         }
@@ -69,10 +73,20 @@ def model_rows(
             continue
         role = "regional" if regional else "local"
         samples = request[role]["samples"]
-        if len(samples) != 1:
+        if request["operation"] == "lra" and len(samples) != 1:
             raise ValueError("Paired presentation requires one request sample per role")
-        sample = samples[0]
+        if request["operation"] == "reveals" and len(samples) != len(table["rows"]):
+            raise ValueError("Regional presentation rows differ from request samples")
         for index, cells in enumerate(table["rows"]):
+            sample = samples[index] if request["operation"] == "reveals" else samples[0]
+            if (
+                regional
+                and float(cells[table["header"].index("coordinate")])
+                != sample["coordinate"]
+            ):
+                raise ValueError(
+                    "Regional presentation coordinate differs from request"
+                )
             support = {
                 "basin": request[role]["basin"],
                 "kind": "regional_basin_context",
@@ -128,6 +142,9 @@ def model_rows(
                         "chronology_evidence_id": sample["chronology_evidence_id"],
                         "spatial_support": support,
                     }
+                    if request["operation"] == "reveals":
+                        row["operation"] = "reveals"
+                        row["model"] = "reveals"
                     if temporal_profile is not None:
                         source, declared = supports[role]
                         row["source_calendar_support"] = dict(source)

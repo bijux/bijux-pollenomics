@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 from importlib.resources import files
 import json
 from pathlib import Path
@@ -160,17 +161,27 @@ def test_unsupported_map_rows_keep_all_estimates_and_input_lineage(
     ).read_bytes()
 
 
-def test_other_operation_keeps_every_numerical_csv_cell_with_profile_refusal(
+def test_standalone_reveals_preserves_typed_estimates_and_refuses_map(
     tmp_path: Path,
 ) -> None:
     product, request = product_fixture(tmp_path, operation="reveals")
     result = _render(tmp_path, product, geometry_fixture(product, request))
     assert result.mapped_site_count == 0 and result.refused_site_count == 1
     manifest = json.loads((result.directory / "manifest.json").read_bytes())
-    assert (
-        manifest["table_projection_status"]
-        == "unsupported_operation_original_tables_retained"
-    )
+    assert manifest["table_projection_status"] == "standalone_reveals_native_rows"
+    rows = json.loads((result.directory / "model-estimates.json").read_bytes())
+    assert len(rows) == 10
+    assert {row["operation"] for row in rows} == {"reveals"}
+    assert {row["model"] for row in rows} == {"reveals"}
+    assert {row["native_unit"] for row in rows} == {"percent"}
+    assert sum(row["native_value"] is None for row in rows) == 2
+    with (result.directory / "model-estimates.csv").open(newline="") as stream:
+        csv_rows = list(csv.DictReader(stream))
+    assert len(csv_rows) == 10
+    assert {row["operation"] for row in csv_rows} == {"reveals"}
+    assert {row["model"] for row in csv_rows} == {"reveals"}
+    assert {row["raw_evidence_id"] for row in csv_rows} == {"raw_snapshot"}
+    assert {row["chronology_evidence_id"] for row in csv_rows} == {"chronology"}
     assert manifest["counts"]["numerical_csv_files"] == 2
     assert manifest["counts"]["numerical_csv_data_rows"] == 3
     assert "100" in (result.directory / "index.html").read_text()
@@ -370,3 +381,77 @@ def test_unknown_profile_refuses_before_any_missing_input_read(
             temporal_profile=cast(TemporalProfile, profile),
         )
     assert not (tmp_path / "report").exists()
+
+
+def test_standalone_regional_rows_follow_each_validated_sample(tmp_path: Path) -> None:
+    product, request = product_fixture(tmp_path, operation="reveals")
+    second = dict(request["regional"]["samples"][0])
+    second.update(sample_id="regional-2", coordinate=2)
+    request["regional"]["samples"].append(second)
+    table = product / "numerical/reconstruction.csv"
+    lines = table.read_text().splitlines()
+    cells = lines[1].split(",")
+    cells[2] = "2"
+    cells[3] = "25"
+    table.write_text("\n".join([*lines, ",".join(cells)]) + "\n")
+    rebind(product, request)
+    result = _render(tmp_path, product, geometry_fixture(product, request))
+    rows = json.loads((result.directory / "model-estimates.json").read_bytes())
+    assert len(rows) == 20
+    second_alnus = next(
+        row
+        for row in rows
+        if row["sample_id"] == "regional-2"
+        and row["taxon"] == "Alnus"
+        and row["statistic"] == "mean"
+    )
+    assert second_alnus["native_value"] == "25"
+    assert second_alnus["source_locator"]["csv_row"] == 3
+    assert second_alnus["pairing_coordinate"] == 2
+    assert result.mapped_site_count == 0
+    assert not (result.directory / "map.html").exists()
+    assert (
+        result.directory / "product/numerical/reconstruction.csv"
+    ).read_bytes() == table.read_bytes()
+
+
+@pytest.mark.parametrize("change", ["coordinate", "missing_sample"])
+def test_standalone_rows_refuse_misaligned_sample_identity(
+    tmp_path: Path, change: str
+) -> None:
+    from bijux_pollenomics.reporting.lra_products.tables import (
+        model_rows,
+        numerical_tables,
+    )
+
+    product, request = product_fixture(tmp_path, operation="reveals")
+    content = (product / "numerical/reconstruction.csv").read_bytes()
+    tables = numerical_tables({"numerical/reconstruction.csv": content})
+    if change == "coordinate":
+        request["regional"]["samples"][0]["coordinate"] = 2
+    else:
+        request["regional"]["samples"] = []
+    with pytest.raises(ValueError, match="Regional presentation"):
+        model_rows(tables, request, request_sha256="0" * 64)
+
+
+def test_standalone_does_not_treat_auxiliary_local_named_csv_as_love(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.reporting.lra_products.tables import (
+        model_rows,
+        numerical_tables,
+    )
+
+    product, request = product_fixture(tmp_path, operation="reveals")
+    tables = numerical_tables(
+        {
+            "numerical/reconstruction.csv": (
+                product / "numerical/reconstruction.csv"
+            ).read_bytes(),
+            "numerical/local_love/cover_mean.csv": b"index,Alnus,Betula\n1,0.1,0.9\n",
+        }
+    )
+    rows = model_rows(tables, request, request_sha256="0" * 64)
+    assert len(rows) == 10
+    assert {row["role"] for row in rows} == {"regional"}
