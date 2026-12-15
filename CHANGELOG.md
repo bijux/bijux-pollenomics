@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1861](https://github.com/bijux/bijux-pollenomics/pull/1861) — finite binary64 field values
+
+- Interpret finite binary64 fields as exact rationals and check captured Bökesjön point-age float witnesses.
+- Advance [#1585](https://github.com/bijux/bijux-pollenomics/issues/1585); Python and NumPy refinement and canonical key proofs remain separate.
+
 ### [#1860](https://github.com/bijux/bijux-pollenomics/pull/1860) — calibration interpolation bounds
 
 - Prove uniqueness, endpoint recovery and range bounds for represented linear calibration interpolation; check knot selection and interpolation together.
