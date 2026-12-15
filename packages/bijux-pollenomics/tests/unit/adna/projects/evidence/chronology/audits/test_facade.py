@@ -28,8 +28,13 @@ def test_all_chronology_imports_share_the_compatibility_facade() -> None:
     )
     for name in public_names:
         assert getattr(chronology, name) is getattr(audits, name)
-        assert str(inspect.signature(getattr(audits, name))).startswith(
-            "(output_root: 'Path')"
+        parameters = tuple(inspect.signature(getattr(audits, name)).parameters.values())
+        assert parameters[0].name == "output_root"
+        assert parameters[0].default is inspect.Parameter.empty
+        assert all(
+            parameter.kind is inspect.Parameter.KEYWORD_ONLY
+            and parameter.default is not inspect.Parameter.empty
+            for parameter in parameters[1:]
         )
     assert audits.Path is Path
     assert not hasattr(audits, "__all__")
