@@ -1993,6 +1993,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/test_nordic_joint_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_from_phase_consumer",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_interval_coalescence",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py::test_checked_retained_window_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_gap_cardinality",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_cover_necessity.py::test_checked_retained_cover_necessity",
@@ -2579,6 +2580,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_checked_retained_interval_coalescence",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
+                "test_checked_retained_window_support",
             ),
         ),
     ),

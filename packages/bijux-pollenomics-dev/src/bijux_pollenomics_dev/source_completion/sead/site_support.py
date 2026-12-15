@@ -14,6 +14,8 @@ def site_support(
     repository: Path,
     source_site_id: str,
     *,
+    interval_checker: Path | None = None,
+    window_bp: tuple[int, int] | None = None,
     cover_checker: Path | None = None,
     withdrawal_checker: Path | None = None,
     split_checker: Path | None = None,
@@ -24,11 +26,19 @@ def site_support(
     withdrawal_budgets: tuple[int, ...] = (1,),
 ) -> dict[str, Any]:
     """Describe the selected site's source support without admitting an event."""
+    if window_bp is not None and (
+        not isinstance(window_bp, tuple)
+        or len(window_bp) != 2
+        or any(type(value) is not int for value in window_bp)
+        or window_bp[0] > window_bp[1]
+    ):
+        raise ValueError("SEAD query requires an ordered integer BP window")
     if withdrawal_checker is None and withdrawal_budgets != (1,):
         raise ValueError("Withdrawal budgets require a trusted checker")
     source = (
         retained(
             repository,
+            interval_checker=interval_checker,
             cover_checker=cover_checker,
             withdrawal_checker=withdrawal_checker,
             split_checker=split_checker,
@@ -38,7 +48,8 @@ def site_support(
             bounds_checker=bounds_checker,
             withdrawal_budgets=withdrawal_budgets,
         )
-        if cover_checker is not None
+        if interval_checker is not None
+        or cover_checker is not None
         or withdrawal_checker is not None
         or split_checker is not None
         or single_split_checker is not None
@@ -109,10 +120,31 @@ def site_support(
                 or credit_checker is not None
                 or grouped_credit_checker is not None
                 or bounds_checker is not None
+                else "Interval phases use the supplied Lean checker."
+                if interval_checker is not None
                 else "No Lean checker was invoked."
             )
         ),
     }
+    if interval_checker is not None:
+        account["interval_set_check"] = {
+            "status": "checked",
+            "scope": "represented source intervals and coalesced support, not occupation",
+        }
+    if window_bp is not None:
+        younger, older = window_bp
+        intersections = [
+            (max(younger, lo), min(older, hi))
+            for lo, hi in result["phases"]
+            if lo <= older and younger <= hi
+        ]
+        account["window_support"] = {
+            "window_bp": window_bp,
+            "supported_intervals_bp": intersections,
+            "supported_integer_years": sum(hi - lo + 1 for lo, hi in intersections),
+            "status": "supported" if intersections else "no_record_support",
+            "scope": "recorded support only; no event or absence inference",
+        }
     if cover_checker is not None:
         cover = source["claim_covers"][site]
         account["minimum_claim_cover"] = {
@@ -194,6 +226,16 @@ def main() -> None:
     parser.add_argument("repository", type=Path, help="Pollenomics repository root")
     parser.add_argument("source_site_id", help="Exact SEAD source site identifier")
     parser.add_argument(
+        "--window-bp",
+        nargs=2,
+        type=int,
+        metavar=("YOUNGER", "OLDER"),
+        help="Query recorded support in an inclusive ordered BP window",
+    )
+    parser.add_argument(
+        "--interval-checker", type=Path, help="Trusted Lean coalesced-interval checker"
+    )
+    parser.add_argument(
         "--claim-cover-checker", type=Path, help="Trusted Lean claim-cover executable"
     )
     parser.add_argument(
@@ -236,6 +278,10 @@ def main() -> None:
             site_support(
                 args.repository.resolve(),
                 args.source_site_id,
+                interval_checker=args.interval_checker,
+                window_bp=(args.window_bp[0], args.window_bp[1])
+                if args.window_bp is not None
+                else None,
                 cover_checker=args.claim_cover_checker,
                 withdrawal_checker=args.withdrawal_checker,
                 split_checker=args.phase_split_checker,
