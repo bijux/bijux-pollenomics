@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1781](https://github.com/bijux/bijux-pollenomics/pull/1781) — deepest detection resolution uniqueness
+
+- Prove and check when a reported positive is the unique attainable deepest result, and expose the unresolved earlier-cell count.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422); the result is conditional and does not resolve chronology or ecological interpretation.
+
 ### [#1776](https://github.com/bijux/bijux-pollenomics/pull/1776) — deepest detection completion witnesses
 
 - Provide concrete conditional completion witnesses for retained source candidates and verify their batch with the governed checker.
