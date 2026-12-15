@@ -1,0 +1,2 @@
+import Pollenomics.Data.NativeRosterDelta
+#print axioms Pollenomics.NativeRosterDelta.accepted_frozen_disjoint

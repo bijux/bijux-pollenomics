@@ -425,6 +425,16 @@ AUDITS = (
         "native-roster-delta-frozen-axioms.txt",
     ),
     Audit(
+        "Tests/Data/NativeRosterFrozenDisjointAudit.lean",
+        "Pollenomics.NativeRosterDelta.accepted_frozen_disjoint",
+        "native-roster-frozen-disjoint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/NativeRosterExclusiveDisjointAudit.lean",
+        "Pollenomics.NativeRosterDelta.accepted_exclusive_disjoint",
+        "native-roster-exclusive-disjoint-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/NativeRosterDisjointAudit.lean",
         "Pollenomics.NativeRosterDelta.accepted_disjoint",
         "native-roster-delta-disjoint-axioms.txt",

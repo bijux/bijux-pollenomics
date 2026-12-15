@@ -46,4 +46,17 @@ theorem accepted_disjoint (r : Roster) (h : check r = true) (id : Nat) :
     List.contains_iff_mem]
   by_cases member : id ∈ r.frozen <;> simp [member]
 
+theorem accepted_frozen_disjoint (r : Roster) (h : check r = true) (id : Nat) :
+    ¬ (id ∈ r.both ∧ id ∈ r.frozenOnly) := by
+  have h' := accepted_rosters r h
+  simp only [h'.2.2.1, h'.2.2.2.2, shared, exclusive, List.mem_filter,
+    List.contains_iff_mem]
+  by_cases member : id ∈ r.current <;> simp [member]
+
+theorem accepted_exclusive_disjoint (r : Roster) (h : check r = true) (id : Nat) :
+    ¬ (id ∈ r.currentOnly ∧ id ∈ r.frozenOnly) := by
+  have h' := accepted_rosters r h
+  simp only [h'.2.2.2.1, h'.2.2.2.2, exclusive, List.mem_filter]
+  by_cases member : id ∈ r.current <;> simp [member]
+
 end Pollenomics.NativeRosterDelta
