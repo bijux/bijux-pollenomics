@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 from typing import Any, cast
 
+MAX_DEEPEST_BATCH = 1024
+
 
 @dataclass(frozen=True)
 class DeepestPossibilities:
@@ -108,6 +110,7 @@ def _depth_diagnostics(
     ):
         raise ValueError("Readiness refusals are not preserved")
     results: dict[str, dict[str, DeepestPossibilities]] = {}
+    pending_requests: list[dict[str, object]] = []
     for site in report["sites"]:
         site_id = site["site_id"]
         if site_id in results:
@@ -160,11 +163,11 @@ def _depth_diagnostics(
                     )
                 states.append(count > 0)
             decoded = tuple(states)
-            result = (
-                deepest_possibilities(decoded)
-                if checker is None
-                else checked_deepest_possibilities(decoded, checker)
-            )
+            if checker is None:
+                result = deepest_possibilities(decoded)
+            else:
+                result, request = _prepare_checked_deepest(decoded)
+                pending_requests.append(request)
             outcomes[variable] = replace(result, sample_ids=tuple(ordered))
         results[site_id] = outcomes
     expected_attempts = {
@@ -184,6 +187,11 @@ def _depth_diagnostics(
         raise ValueError(
             "Readiness attempt roster does not match the source inventories"
         )
+    if checker is not None:
+        for offset in range(0, len(pending_requests), MAX_DEEPEST_BATCH):
+            _check_deepest_batch(
+                pending_requests[offset : offset + MAX_DEEPEST_BATCH], checker
+            )
     return results
 
 
@@ -295,17 +303,10 @@ def main() -> None:
     )
 
 
-def checked_deepest_possibilities(
-    states: tuple[bool | None, ...], checker: str
-) -> DeepestPossibilities:
-    """Require the governed checker to accept unrestricted completion results.
-
-    Caller-supplied cardinality constraints are not covered by this checker.
-    The checker establishes finite combinatorics conditional on decoded states;
-    source identity and chronology are separate obligations.
-    """
-    import subprocess
-
+def _prepare_checked_deepest(
+    states: tuple[bool | None, ...],
+) -> tuple[DeepestPossibilities, dict[str, object]]:
+    """Bind the complete checker request to a represented depth series."""
     result = deepest_possibilities(states)
     values = [0 if value is None else 2 if value else 1 for value in states]
     expected = [*result.positions, *([len(states)] if result.no_detection else [])]
@@ -326,6 +327,42 @@ def checked_deepest_possibilities(
             "unknown": len(result.earlier_unknowns),
         },
     }
+    return result, request
+
+
+def _check_deepest_batch(requests: list[dict[str, object]], checker: str) -> None:
+    import subprocess
+
+    if not requests or len(requests) > MAX_DEEPEST_BATCH:
+        raise ValueError(
+            "Deepest-detection batch must contain between one and 1024 requests"
+        )
+    process = subprocess.run(
+        [checker],
+        input=json.dumps(requests).encode(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (
+        0,
+        b"complete-resolution-batch-accepted\n",
+    ):
+        raise ValueError(
+            "Formal deepest-detection batch checker refused a series, witnesses or resolution indices"
+        )
+
+
+def checked_deepest_possibilities(
+    states: tuple[bool | None, ...], checker: str
+) -> DeepestPossibilities:
+    """Check one unrestricted completion against the governed checker.
+
+    Source identity and chronology remain separate obligations.
+    """
+    import subprocess
+
+    result, request = _prepare_checked_deepest(states)
     process = subprocess.run(
         [checker],
         input=json.dumps(request).encode(),
@@ -333,14 +370,24 @@ def checked_deepest_possibilities(
         timeout=60,
         check=False,
     )
-    if (process.returncode, process.stdout) != (
-        0,
-        b"complete-resolution-accepted\n",
-    ):
+    if (process.returncode, process.stdout) != (0, b"complete-resolution-accepted\n"):
         raise ValueError(
             "Formal deepest-detection checker refused the decoded series, witnesses or resolution indices"
         )
     return result
+
+
+def checked_deepest_possibilities_batch(
+    series: tuple[tuple[bool | None, ...], ...], checker: str
+) -> tuple[DeepestPossibilities, ...]:
+    """Check a bounded group of complete series without partial results."""
+    if not series or len(series) > MAX_DEEPEST_BATCH:
+        raise ValueError(
+            "Deepest-detection batch must contain between one and 1024 requests"
+        )
+    prepared = tuple(_prepare_checked_deepest(states) for states in series)
+    _check_deepest_batch([request for _, request in prepared], checker)
+    return tuple(result for result, _ in prepared)
 
 
 def checked_bounded_deepest_possibilities(
