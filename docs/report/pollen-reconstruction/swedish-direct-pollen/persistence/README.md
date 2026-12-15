@@ -28,7 +28,14 @@ The 31-target denominator is the retained prepared subcomposition, not all
 native pollen taxa or evidence that unreported taxa were absent.
 
 The maintained preparation reproduced the retained outcome and site metadata
-bytes. A separate decimal arithmetic calculation agreed with the four means
+bytes. The comparison also pins the prepared training profiles and independently
+reconstructs the positive-count training roster for each declared candidate bin.
+All 153 recorded prediction rows match those rosters, and the three recorded
+refusals match bins with fewer than two eligible groups. The prepared inputs
+contain 81 distinct recorded training sites, none with a Swedish target label.
+These checks reconcile retained records; they do not authenticate the sources,
+prove physical-site identity or establish what the historical process read.
+A separate decimal arithmetic calculation agreed with the four means
 to within 1e-15. The compiled Lean checker verifies adjacent bin index order,
 the emitted same-site labels, and absence of the target label from the
 recorded spatial-training labels for each matched pair and method. Source
