@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2273,
-  "paths_sha256": "9ee9dcc143f5b245d6bf446f3efb39068e9b156ffbad259562e6b31a576bd8ec",
+  "path_count": 2274,
+  "paths_sha256": "05c9b0bbab7ebc6fa6fc3a4b61d4d3b6f2bcb487775ecf04641bcabe77e84adf",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -29568,6 +29568,18 @@
       "producer_paths": [],
       "role": "maintained_configuration",
       "verification": "Declared sixteen exact taxon labels and thirteen 500-cal-BP bins are authored study choices; source bytes and writer reproduction do not constitute scientific approval. Maintained configuration transport checks the exact reviewed Git bytes and finite JSON object; scientific and source admission remain separate."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-direct-pollen/native-codetection-account",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md"
+      ],
+      "producer_inputs": [],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/swedish_codetection.py"
+      ],
+      "role": "maintained_editorial",
+      "verification": "Review the source-bound native sample and taxon witness relation against the retained Swedish cohort and checked pair roster. Preserve unreported cells, point-age limits, native-concept identity and the distinction between no reported witness and ecological absence."
     },
     {
       "owner_id": "pollen-reconstruction/swedish-direct-pollen/report-account",
