@@ -190,8 +190,9 @@ JSON and CSV retain their domain source and numerical manifests; a reading route
 its legacy cache, and a reconciliation-derived site envelope through the
 existing SEAD normalizer and map temporal admission. It returns the three
 labels, popup rows and admission states without writing or publishing a map.
-A missing endpoint is not converted to an equal endpoint; an independently
-supported complete interval remains eligible for the normal map admission.
+A reconciled envelope must have either both endpoints or neither; a partial
+envelope is refused. The retained and refreshed views may still show an older
+point. A complete reconciled interval remains eligible for normal admission.
 
 The caller must validate the input acquisition, cache, reconciliation, boundary
 authority and rights before interpreting the result. The comparison checks site
