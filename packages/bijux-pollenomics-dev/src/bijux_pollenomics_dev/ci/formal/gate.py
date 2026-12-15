@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Source/Sead/SourceKeyRangesAudit.lean",
+        "Pollenomics.SeadRanges.checked_membership_and_length",
+        "sead-source-key-ranges-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ObservedRoundoffAudit.lean",
         "Pollenomics.ObservedRoundoff.check_sound",
         "observed-roundoff-axioms.txt",
@@ -1650,6 +1655,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_key_ranges.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_observed_roundoff_checker.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_roundoff.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_donor_removal.py",
@@ -1885,6 +1891,25 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "sead-source-key-ranges-checker",
+        "Pollenomics.Commands.Source.Sead.SourceKeyRanges",
+        "BIJUX_LRA_SEAD_SOURCE_KEY_RANGES_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_checked_key_ranges",
+                "test_checker_accepts_canonical_and_empty_rosters",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_checked_key_ranges",
+                "test_checker_refuses_invalid_ranges_and_rosters",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_checked_key_ranges",
+                "test_retained_acquisition_roster",
+            ),
+        ),
+    ),
     Checker(
         "observed-roundoff-checker",
         "Pollenomics.Commands.Statistics.ObservedRoundoff",

@@ -299,6 +299,8 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/**'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/catalog/site_inventory/test_compound_periods.py'
       - 'data/sead/raw/nordic_sites.json'
+      - 'data/sead/normalized/acquisitions/sead-full-evidence-39bfff6a-ce80714e/source_key_ledger.json'
+      - 'data/sead/raw/acquisitions/sead-full-evidence-39bfff6a-ce80714e/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/bp_time.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py'
       - 'data/sead/normalized/chronology_claims.json'
