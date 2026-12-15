@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -24,8 +25,8 @@ def replay_and_check(
     """
     validate_tolerance(tolerance)
     checker = checker.resolve(strict=True)
-    if not checker.is_file():
-        raise ValueError("Represented mixture checker must be a regular file")
+    if not checker.is_file() or not os.access(checker, os.X_OK):
+        raise ValueError("Represented mixture checker must be an executable file")
     replay = nordic_direct_study.run(repository, output)
     manifest_sha256 = replay["published_sha256"]["manifest.json"]
     account = check_captured_mixtures(

@@ -14,6 +14,7 @@ def test_replay_checks_the_actual_manifest_and_all_registered_countries(
 ) -> None:
     checker = tmp_path / "checker"
     checker.write_text("checker")
+    checker.chmod(0o755)
     output = tmp_path / "output"
     expected_manifest = "a" * 64
     seen: list[tuple[Path, dict[str, Any]]] = []
@@ -59,6 +60,13 @@ def test_bad_tolerance_or_missing_checker_refuses_before_replay(
         captured_contributor_replay.replay_and_check(
             tmp_path, tmp_path / "out", tmp_path / "missing", tolerance=Fraction(-1)
         )
+    nonexecutable = tmp_path / "nonexecutable"
+    nonexecutable.write_text("checker")
+    nonexecutable.chmod(0o644)
+    with pytest.raises(ValueError, match="executable"):
+        captured_contributor_replay.replay_and_check(
+            tmp_path, tmp_path / "out", nonexecutable, tolerance=Fraction()
+        )
     with pytest.raises(FileNotFoundError):
         captured_contributor_replay.replay_and_check(
             tmp_path, tmp_path / "out", tmp_path / "missing", tolerance=Fraction()
@@ -70,6 +78,7 @@ def test_replay_refuses_an_unverified_contributor_account(
 ) -> None:
     checker = tmp_path / "checker"
     checker.write_text("checker")
+    checker.chmod(0o755)
     monkeypatch.setattr(
         captured_contributor_replay.nordic_direct_study,
         "run",
