@@ -1,0 +1,2 @@
+import Pollenomics.Time.PersistenceSeparation
+#print axioms Pollenomics.PersistenceSeparation.accepted_separation

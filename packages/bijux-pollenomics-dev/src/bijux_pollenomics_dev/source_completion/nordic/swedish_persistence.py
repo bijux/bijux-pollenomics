@@ -7,6 +7,7 @@ import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
@@ -38,7 +39,11 @@ def _counts(value: dict[str, Any], axis: tuple[str, ...]) -> dict[str, int]:
 
 
 def compare(
-    outcomes: dict[str, Any], prediction: dict[str, Any], metadata: dict[str, Any]
+    outcomes: dict[str, Any],
+    prediction: dict[str, Any],
+    metadata: dict[str, Any],
+    *,
+    checker: Path | None = None,
 ) -> dict[str, Any]:
     """Emit every retained target-bin disposition and matched per-method losses.
 
@@ -104,6 +109,7 @@ def compare(
         ):
             raise ValueError("Prediction declares target leakage")
         predictions[key] = row
+    proof_rows: list[dict[str, Any]] = []
     records: list[dict[str, Any]] = []
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for owner, bins in sorted(outcomes.items()):
@@ -158,7 +164,32 @@ def compare(
                         losses[method] = value.mae_fraction
                     record.update(status="matched", losses=losses)
                     grouped[site].append(record)
+                    for method in METHODS:
+                        proof_rows.append(
+                            {
+                                "targetSite": f"neotoma:site:{site}",
+                                "olderSite": f"neotoma:site:{site}",
+                                "targetBin": younger,
+                                "olderBin": younger + 1,
+                                "trainingSites": predictions[site, younger, method][
+                                    "training_site_ids"
+                                ],
+                            }
+                        )
             records.append(record)
+    if checker is not None and proof_rows:
+        checked = subprocess.run(
+            [str(checker)],
+            input=json.dumps({"rows": proof_rows}).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if (checked.returncode, checked.stdout) != (
+            0,
+            b"persistence-separation-accepted\n",
+        ):
+            raise ValueError("Formal persistence separation checker refused")
     site_scores = {
         site: {
             method: sum(row["losses"][method] for row in rows) / len(rows)
@@ -177,6 +208,7 @@ def compare(
     )
     return {
         "records": records,
+        "formal_separation_checked": checker is not None and bool(proof_rows),
         "matched_count": sum(map(len, grouped.values())),
         "matched_by_site": {site: len(rows) for site, rows in sorted(grouped.items())},
         "site_mae_fraction": site_scores,
@@ -191,7 +223,9 @@ def compare(
     }
 
 
-def retained_comparison(repository: Path) -> dict[str, Any]:
+def retained_comparison(
+    repository: Path, *, checker: Path | None = None
+) -> dict[str, Any]:
     """Read the exact exposed Swedish cohort and its retained spatial predictions."""
     payloads = []
     for name, expected in INPUTS.items():
@@ -199,7 +233,7 @@ def retained_comparison(repository: Path) -> dict[str, Any]:
         if sha256(raw).hexdigest() != expected:
             raise ValueError(f"Retained Swedish input identity differs: {name}")
         payloads.append(json.loads(gzip.decompress(raw)))
-    result = compare(*payloads)
+    result = compare(*payloads, checker=checker)
     return {
         "source_sha256": INPUTS,
         **result,
@@ -213,8 +247,17 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path)
+    parser.add_argument("--checker", type=Path)
     args = parser.parse_args()
-    print(json.dumps(retained_comparison(args.repository.resolve()), indent=2))
+    print(
+        json.dumps(
+            retained_comparison(
+                args.repository.resolve(),
+                checker=args.checker.resolve() if args.checker else None,
+            ),
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
