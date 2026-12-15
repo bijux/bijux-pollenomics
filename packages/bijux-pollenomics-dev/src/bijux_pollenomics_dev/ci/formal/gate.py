@@ -1406,6 +1406,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_order.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_closed_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_closed_cover.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_captured_cover.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_capacity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_mask.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_audit_partition.py",
@@ -1692,6 +1693,10 @@ CHECKERS = (
         "Pollenomics.Commands.Statistics.ClosedCover",
         "BIJUX_LRA_CLOSED_COVER_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_captured_cover",
+                "test_checked_captured_cover_and_refusals",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_closed_cover",
                 "test_checked_closed_cover",
