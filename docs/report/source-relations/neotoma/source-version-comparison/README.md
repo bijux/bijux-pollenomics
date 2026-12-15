@@ -1,0 +1,44 @@
+# Retained Neotoma version comparison
+
+The native catalogue reader can compare one authenticated current response
+with the retained provider-frozen response for the same declared dataset,
+site and collection-unit owner. The output records both source receipts and
+body identities, the native sample and chronology ID rosters, literal
+geography, unit labels and datum identity availability. An overlapping
+reported ID permits a comparison of selected literal fields, but does not
+establish that the records represent the same physical sample or biological
+concept. Missing fields and explicit nulls remain distinct; duplicate datum
+identities remain ambiguous. Records are not paired by row order, depth or
+name alone.
+
+For retained dataset 12, the timed current response and provider-frozen
+response were captured on 14 November 2026. Each contains 135 uniquely
+identified samples and 2,580 datum rows labelled `NISP`; the two reported
+sample-ID sets have no overlap. Current datum rows report 2,580 native taxon
+IDs; the frozen rows have no taxon-ID field. Current chronology IDs are
+25791 and 25792, while the frozen chronology ID is 5. The current geography
+is a Polygon and the frozen geography is a Point with different coordinates.
+Equal sample and datum totals do not establish record correspondence.
+
+The current body SHA-256 is
+`1ee29a8fbea4dc45bf39601f641bbe1acbd8a07bbc5906e1aded7fe28040624b`;
+the frozen body SHA-256 is
+`4dba94f8656afc1723843c00975a76b866291e3f36801704188c8c847654b633`.
+The archive reader verifies the selected retained sources and their custody;
+it does not verify unselected bodies. Neither version is selected as correct,
+and the frozen endpoint is not assumed to reproduce an original publication.
+No scientific admission, source-rights determination or ecological correction
+is implied.
+
+To print the complete bounded comparison and source receipts:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.neotoma.version_delta \
+  data/neotoma/source-resources \
+  --manifest-sha256 d34559cf88a41c45deadcb4e3def5a5fdf765d51092063bd29d033615cdaeaff \
+  --dataset-id 12
+```
+
+This advances [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507).
+Unresolved physical correspondence, other source profiles, downstream impact
+and independent scientific review remain separate work.
