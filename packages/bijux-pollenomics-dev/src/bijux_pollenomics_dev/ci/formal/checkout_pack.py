@@ -32,8 +32,12 @@ def _git(repository: Path, *args: str, input_data: bytes | None = None) -> bytes
 
 
 def _identity(repository: Path, head: str, run: str) -> None:
-    if not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*", run):
-        raise ValueError("An exact commit, workflow run and attempt identity are required")
+    if not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(
+        r"[1-9][0-9]*:[1-9][0-9]*", run
+    ):
+        raise ValueError(
+            "An exact commit, workflow run and attempt identity are required"
+        )
     if _git(repository, "rev-parse", "HEAD").decode().strip() != head:
         raise ValueError("Checkout head differs from the workflow revision")
     if _git(repository, "status", "--porcelain"):
