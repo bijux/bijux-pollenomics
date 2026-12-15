@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1798](https://github.com/bijux/bijux-pollenomics/pull/1798) — SEAD partial-period map comparison
+
+- Compare retained, refreshed and reconciliation-derived site intervals, labels, popups and map admission without rewriting historical products.
+- Advance [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481); input authentication, publication rights and the historical map correction remain outstanding.
+
 ### [#1797](https://github.com/bijux/bijux-pollenomics/pull/1797) — retained Neotoma source version comparison
 
 - Compare authenticated current and provider-frozen native ID rosters, literal fields and unresolved observations without inferring sample correspondence from order or depth.
