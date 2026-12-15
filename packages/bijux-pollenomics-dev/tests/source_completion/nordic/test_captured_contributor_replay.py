@@ -6,7 +6,10 @@ from typing import Any
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.nordic import captured_contributor_replay
+from bijux_pollenomics_dev.source_completion.nordic import (
+    captured_contributor_replay,
+    nordic_direct_study,
+)
 
 
 def test_replay_checks_the_actual_manifest_and_all_registered_countries(
@@ -28,7 +31,7 @@ def test_replay_checks_the_actual_manifest_and_all_registered_countries(
         seen.append((source, kwargs))
         return {"countries": {"DK": {"predictions": 72}}}
 
-    monkeypatch.setattr(captured_contributor_replay.nordic_direct_study, "run", run)
+    monkeypatch.setattr(nordic_direct_study, "run", run)
     monkeypatch.setattr(captured_contributor_replay, "check_captured_mixtures", check)
     result = captured_contributor_replay.replay_and_check(
         tmp_path, output, checker, tolerance=Fraction(1, 10**12)
@@ -52,7 +55,7 @@ def test_bad_tolerance_or_missing_checker_refuses_before_replay(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        captured_contributor_replay.nordic_direct_study,
+        nordic_direct_study,
         "run",
         lambda *_: pytest.fail("replay must not start"),
     )
@@ -80,7 +83,7 @@ def test_replay_refuses_an_unverified_contributor_account(
     checker.write_text("checker")
     checker.chmod(0o755)
     monkeypatch.setattr(
-        captured_contributor_replay.nordic_direct_study,
+        nordic_direct_study,
         "run",
         lambda *_: {"published_sha256": {"manifest.json": "a" * 64}},
     )
