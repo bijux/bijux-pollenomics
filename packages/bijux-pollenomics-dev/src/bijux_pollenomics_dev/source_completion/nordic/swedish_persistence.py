@@ -1,0 +1,266 @@
+"""Compare older-bin observed pollen with retained Swedish spatial predictions."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+from typing import Any
+
+from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
+
+ROOT = Path("docs/report/regions/nordic/swedish-author-target-pollen")
+INPUTS = {
+    "sealed-outcomes/outcomes-SE.json.gz": "7ab08c7c1c59158f8c6b249aca12a34c72f752f18a551b439540af7804b215c5",
+    "predictions/predictions-SE.json.gz": "d80795914f5d812bda259dc6dfe057f3690136224a85f0a741a76aaf5c50b483",
+    "inputs/metadata-SE.json.gz": "a7d8b5b1c9dc696db0b0f168bad83ff55f4447c762028d7af0947dad0d4cc770",
+}
+METHODS = ("training_mean", "nearest_site", "inverse_distance_squared")
+OWNERS = {
+    "13338": "neotoma-site:13338",
+    "28869": "neotoma-site:28869",
+    "28872": "neotoma-site:28872",
+}
+
+
+def _counts(value: dict[str, Any], axis: tuple[str, ...]) -> dict[str, int]:
+    counts = value.get("counts")
+    total = value.get("closed_nisp")
+    if not isinstance(counts, dict) or set(counts) != set(axis):
+        raise ValueError("Retained target taxon axis differs")
+    if any(type(count) is not int or count < 0 for count in counts.values()):
+        raise ValueError("Target counts must be nonnegative integers")
+    if type(total) is not int or total != sum(counts.values()):
+        raise ValueError("Retained target denominator differs")
+    return counts
+
+
+def compare(
+    outcomes: dict[str, Any],
+    prediction: dict[str, Any],
+    metadata: dict[str, Any],
+    *,
+    checker: Path | None = None,
+) -> dict[str, Any]:
+    """Emit every retained target-bin disposition and matched per-method losses.
+
+    Adjacent older bin means the next larger integer on the retained 500-year BP
+    axis. Recorded bins and identities are input assumptions, not a chronology
+    posterior or verification of independent prediction preprocessing.
+    """
+    axis = tuple(prediction.get("axis", ()))
+    if (
+        len(axis) != 31
+        or len(set(axis)) != 31
+        or any(not isinstance(t, str) or not t for t in axis)
+    ):
+        raise ValueError("Expected a distinct 31-taxon axis")
+    if prediction.get("country") != "SE" or metadata.get("country") != "SE":
+        raise ValueError("Expected Swedish retained inputs")
+    sites = metadata.get("sites")
+    if not isinstance(sites, list) or len(sites) != len(OWNERS):
+        raise ValueError("Retained target site roster differs")
+    seen_sites: set[str] = set()
+    rosters: dict[str, list[str]] = {}
+    for site in sites:
+        site_id, group = site.get("site_id"), site.get("group_id")
+        if site_id not in OWNERS or site_id in seen_sites or group != OWNERS[site_id]:
+            raise ValueError("Retained site and physical-group identity differs")
+        seen_sites.add(site_id)
+        candidate = site.get("candidate_bin_ids")
+        if (
+            not isinstance(candidate, list)
+            or not all(
+                isinstance(value, str) and str(int(value)) == value
+                for value in candidate
+            )
+            or len(set(candidate)) != len(candidate)
+        ):
+            raise ValueError("Candidate bin roster differs")
+        rosters[site_id] = candidate
+    if set(outcomes) != {f"SE:{site}" for site in OWNERS}:
+        raise ValueError("Retained outcome site roster differs")
+    predictions: dict[tuple[str, int, str], dict[str, Any]] = {}
+    for row in prediction.get("predictions", ()):
+        site, age_bin, method = row.get("site_id"), row.get("bin_id"), row.get("method")
+        key = site, age_bin, method
+        if (
+            site not in OWNERS
+            or type(age_bin) is not int
+            or method not in METHODS
+            or key in predictions
+            or str(age_bin) not in rosters.get(site, ())
+        ):
+            raise ValueError("Prediction identity is duplicate or unsupported")
+        training = row.get("training_site_ids")
+        if (
+            not isinstance(training, list)
+            or not training
+            or not all(isinstance(item, str) and item for item in training)
+            or len(training) != len(set(training))
+        ):
+            raise ValueError("Prediction training identity is incomplete")
+        if (
+            row.get("target_pollen_counts_read") is not False
+            or f"neotoma:site:{site}" in training
+        ):
+            raise ValueError("Prediction declares target leakage")
+        predictions[key] = row
+    proof_rows: list[dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for owner, bins in sorted(outcomes.items()):
+        site = owner.removeprefix("SE:")
+        if not isinstance(bins, dict) or not set(bins).issubset(rosters[site]):
+            raise ValueError("Retained bin identity differs")
+        for text in sorted(rosters[site], key=int):
+            younger = int(text)
+            if str(younger) != text:
+                raise ValueError("Retained bin is not canonical")
+            target = bins.get(text)
+            older = bins.get(str(younger + 1))
+            available = [
+                method for method in METHODS if (site, younger, method) in predictions
+            ]
+            record: dict[str, Any] = {
+                "site_id": site,
+                "group_id": OWNERS[site],
+                "younger_bin": younger,
+                "older_bin": younger + 1,
+                "spatial_methods_available": available,
+            }
+            if target is None:
+                record["status"] = "missing_target_bin"
+            elif older is None:
+                record["status"] = "missing_adjacent_older_bin"
+            else:
+                target_counts = _counts(target, axis)
+                older_counts = _counts(older, axis)
+                if not sum(target_counts.values()) or not sum(older_counts.values()):
+                    record["status"] = "zero_closed_pollen_total"
+                elif set(available) != set(METHODS):
+                    record["status"] = "incomplete_spatial_prediction_support"
+                else:
+                    older_total = sum(older_counts.values())
+                    candidates = {
+                        "persistence": {
+                            taxon: older_counts[taxon] / older_total for taxon in axis
+                        }
+                    }
+                    candidates.update(
+                        {
+                            method: predictions[site, younger, method]["fractions"]
+                            for method in METHODS
+                        }
+                    )
+                    losses = {}
+                    for method, candidate in candidates.items():
+                        value = score_pollen(candidate, target_counts)
+                        if value.status != "scored" or value.mae_fraction is None:
+                            raise ValueError("Retained pollen score was refused")
+                        losses[method] = value.mae_fraction
+                    record.update(status="matched", losses=losses)
+                    grouped[site].append(record)
+                    for method in METHODS:
+                        proof_rows.append(
+                            {
+                                "targetSite": f"neotoma:site:{site}",
+                                "olderSite": f"neotoma:site:{site}",
+                                "targetBin": younger,
+                                "olderBin": younger + 1,
+                                "trainingSites": predictions[site, younger, method][
+                                    "training_site_ids"
+                                ],
+                            }
+                        )
+            records.append(record)
+    if checker is not None and proof_rows:
+        checked = subprocess.run(
+            [str(checker)],
+            input=json.dumps({"rows": proof_rows}).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if (checked.returncode, checked.stdout) != (
+            0,
+            b"persistence-separation-accepted\n",
+        ):
+            raise ValueError("Formal persistence separation checker refused")
+    site_scores = {
+        site: {
+            method: sum(row["losses"][method] for row in rows) / len(rows)
+            for method in ("persistence", *METHODS)
+        }
+        for site, rows in sorted(grouped.items())
+    }
+    summaries = (
+        {
+            method: sum(site[method] for site in site_scores.values())
+            / len(site_scores)
+            for method in ("persistence", *METHODS)
+        }
+        if site_scores
+        else {}
+    )
+    return {
+        "records": records,
+        "formal_separation_checked": checker is not None and bool(proof_rows),
+        "matched_count": sum(map(len, grouped.values())),
+        "matched_by_site": {
+            site: len(grouped.get(site, ())) for site in sorted(OWNERS)
+        },
+        "site_mae_fraction": site_scores,
+        "site_macro_mae_fraction": summaries,
+        "site_macro_persistence_minus_spatial": {
+            method: summaries["persistence"] - summaries[method] for method in METHODS
+        }
+        if summaries
+        else {},
+        "weighting": "Equal weight per site with matched bins after equal weight per matched bin within each site.",
+        "uncertainty": "Not estimated: three exposed site groups do not establish independent sampling or support a generalizable interval.",
+    }
+
+
+def retained_comparison(
+    repository: Path, *, checker: Path | None = None
+) -> dict[str, Any]:
+    """Read the exact exposed Swedish cohort and its retained spatial predictions."""
+    payloads = []
+    for name, expected in INPUTS.items():
+        raw = (repository / ROOT / name).read_bytes()
+        if sha256(raw).hexdigest() != expected:
+            raise ValueError(f"Retained Swedish input identity differs: {name}")
+        payloads.append(json.loads(gzip.decompress(raw)))
+    result = compare(*payloads, checker=checker)
+    return {
+        "source_sha256": INPUTS,
+        **result,
+        "limitations": "Exposed retrospective observed-pollen subcomposition, not vegetation truth or independent confirmation. Site identities, age bins, source decoding and recorded predictor training claims are assumptions; no chronology posterior or uncertainty estimate is implied.",
+    }
+
+
+def main() -> None:
+    """Print retained matched and refused bin records with source identities."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repository", type=Path)
+    parser.add_argument("--checker", type=Path)
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            retained_comparison(
+                args.repository.resolve(),
+                checker=args.checker.resolve() if args.checker else None,
+            ),
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

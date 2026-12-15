@@ -415,6 +415,16 @@ AUDITS = (
         "chronology-trace-command-upper-axioms.txt",
     ),
     Audit(
+        "Tests/Time/PersistenceSeparationAudit.lean",
+        "Pollenomics.PersistenceSeparation.accepted_separation",
+        "persistence-separation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/PersistenceSeparationCommandAudit.lean",
+        "Pollenomics.PersistenceSeparation.Command.evaluate_row",
+        "persistence-separation-command-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenCodetectionPartitionAudit.lean",
         "Pollenomics.PollenCodetection.pooled_partition",
         "pollen-codetection-partition-axioms.txt",
@@ -1605,6 +1615,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
@@ -2074,6 +2085,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_trace",
                 "test_retained_six_node_recurrences",
+            ),
+        ),
+    ),
+    Checker(
+        "persistence-separation-checker",
+        "Pollenomics.Commands.Time.PersistenceSeparation",
+        "BIJUX_LRA_PERSISTENCE_SEPARATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_persistence_formal",
+                "test_retained_persistence_separation",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_persistence_formal",
+                "test_separation_refuses_wrong_site_equal_age_and_target_training",
             ),
         ),
     ),
