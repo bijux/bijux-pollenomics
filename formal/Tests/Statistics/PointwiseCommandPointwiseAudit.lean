@@ -1,0 +1,2 @@
+import Pollenomics.Commands.Statistics.RadialDiscriminant
+#print axioms evaluatePointwise_sound

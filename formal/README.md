@@ -1260,3 +1260,6 @@ The pointwise field checker also verifies the exact absolute rational residual
 between a represented observation and the checked field fraction. Captured
 centre-weight evidence uses this check without asserting a scientific error
 tolerance or proving the source coordinate projection.
+The typed pointwise command evaluator has separate soundness contracts for its
+field and residual branches. JSON decoding and operating-system execution remain
+outside those typed theorems and are exercised by executable controls.

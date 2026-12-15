@@ -40,6 +40,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/PointwiseCommandResidualAudit.lean",
+        "evaluateResidual_sound",
+        "pointwise-command-residual-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/PointwiseCommandPointwiseAudit.lean",
+        "evaluatePointwise_sound",
+        "pointwise-command-field-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/PointwiseResidualAudit.lean",
         "Pollenomics.RadialDiscriminant.checkFieldResidual_sound",
         "pointwise-residual-axioms.txt",

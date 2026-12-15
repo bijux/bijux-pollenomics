@@ -4,8 +4,8 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#1771](https://github.com/bijux/bijux-pollenomics/pull/1771) — certified pointwise residuals
 
-- Verify exact absolute residuals between captured centre weights and the checked planar field fractions.
-- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); source authority, projection and scientific tolerance remain premises.
+- Verify exact absolute residuals between captured centre weights and checked planar field fractions, with separate typed command-branch contracts.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420) and [#1584](https://github.com/bijux/bijux-pollenomics/issues/1584); source authority, projection, decoding and scientific tolerance remain premises.
 
 ### [#1770](https://github.com/bijux/bijux-pollenomics/pull/1770) — formal checkout comparison
 

@@ -39,7 +39,7 @@ def test_checked_pointwise_residual() -> None:
     }
     fields = {"observed_num": 3, "observed_den": 4, "error_num": 1, "error_den": 4}
     for payload in (
-        base | {"observed_num": 3},
+        *(base | {name: value} for name, value in fields.items()),
         base | fields | {"error_num": 2},
         base | fields | {"error_den": 0},
         base | fields | {"error_num": -1},
