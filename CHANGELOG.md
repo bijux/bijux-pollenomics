@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1839](https://github.com/bijux/bijux-pollenomics/pull/1839) — certified SEAD common site support
+
+- Prove and check pairwise and multi-site intersections against the retained support reader.
+- Extend [#1832](https://github.com/bijux/bijux-pollenomics/issues/1832); source authenticity and ecological interpretation remain separate.
+
 ### [#1838](https://github.com/bijux/bijux-pollenomics/pull/1838) — SEAD common site support
 
 - Compare retained support across source sites without confusing pairwise overlaps with a common supported year.

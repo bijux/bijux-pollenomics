@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .temporal_support import SOURCE_HASHES, retained
+from .temporal_support import SOURCE_HASHES, _check_interval_batch, retained
 
 
 def _intersection(
@@ -30,7 +30,7 @@ def _intersection(
 
 
 def compare_site_support(
-    repository: Path, source_site_ids: tuple[str, ...]
+    repository: Path, source_site_ids: tuple[str, ...], *, checker: Path | None = None
 ) -> dict[str, Any]:
     """Compare exact support labels; missing or unsupported sites stay explicit."""
     if (
@@ -55,15 +55,30 @@ def compare_site_support(
         if site not in missing and site not in unsupported
     }
     pairwise = []
+    requests: list[dict[str, object]] = []
     for left, right in combinations(available, 2):
         phases = _intersection(available[left], available[right])
         pairwise.append({"source_site_ids": [left, right], "common_phases_bp": phases})
+        requests.append(
+            {"left": available[left], "right": available[right], "reported": phases}
+        )
     common = None
     if not missing and not unsupported:
         common = list(available[source_site_ids[0]])
         for site in source_site_ids[1:]:
-            common = _intersection(common, available[site])
+            previous = common
+            common = _intersection(previous, available[site])
+            requests.append(
+                {"left": previous, "right": available[site], "reported": common}
+            )
+    if checker is not None and requests:
+        _check_interval_batch(
+            requests, checker, "SEAD common support checker refused intersections"
+        )
     return {
+        "intersection_check": ("checked" if requests else "no comparisons")
+        if checker is not None
+        else "not requested",
         "source_site_ids": list(source_site_ids),
         "source_sha256": dict(SOURCE_HASHES),
         "sites": [
@@ -96,12 +111,16 @@ def compare_site_support(
 def main() -> None:
     """Emit a reproducible comparison for explicitly named source sites."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checker", type=Path)
     parser.add_argument("repository", type=Path)
     parser.add_argument("source_site_ids", nargs="+")
     args = parser.parse_args()
     print(
         json.dumps(
-            compare_site_support(args.repository, tuple(args.source_site_ids)), indent=2
+            compare_site_support(
+                args.repository, tuple(args.source_site_ids), checker=args.checker
+            ),
+            indent=2,
         )
     )
 

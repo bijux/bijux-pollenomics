@@ -1170,6 +1170,16 @@ AUDITS = (
         "sead-phase-uniqueness-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadCommonRosterAudit.lean",
+        "Pollenomics.SeadCommonSupport.common_support",
+        "sead-common-roster-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadCommonSupportAudit.lean",
+        "Pollenomics.SeadCommonSupport.intersectionCheck_sound",
+        "sead-common-support-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadIntervalsAudit.lean",
         "Pollenomics.SeadIntervals.phasesCheck_sound",
         "sead-intervals-axioms.txt",
@@ -1825,6 +1835,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py::test_checked_retained_grouped_coverage_credit",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_bounds.py::test_checked_retained_coverage_bounds",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_comparison.py::test_checked_retained_common_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
@@ -2373,6 +2384,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_temporal_support",
                 "test_retained_source_coalescence_splits_attribution_and_from",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-common-support-checker",
+        "Pollenomics.Commands.Time.SeadCommonSupport",
+        "BIJUX_LRA_SEAD_COMMON_SUPPORT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_comparison",
+                "test_checked_retained_common_support",
             ),
         ),
     ),

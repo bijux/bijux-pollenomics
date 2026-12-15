@@ -145,3 +145,31 @@ def test_three_sites_share_an_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_invalid_site_roster_is_refused(sites: tuple[str, ...]) -> None:
     with pytest.raises(ValueError, match="distinct nonempty"):
         comparison.compare_site_support(Path("."), sites)
+
+
+def test_checked_retained_common_support(monkeypatch: pytest.MonkeyPatch) -> None:
+    checker_name = os.environ.get("BIJUX_LRA_SEAD_COMMON_SUPPORT_CHECKER")
+    if not checker_name:
+        pytest.skip("Compiled SEAD common-support checker was not selected")
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    repository = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    checker = Path(checker_name)
+    result = comparison.compare_site_support(
+        repository, ("3817", "4093", "4178"), checker=checker
+    )
+    assert result["intersection_check"] == "checked"
+    assert result["common_phases_bp"] == []
+    assert [pair["common_phases_bp"][0][0] for pair in result["pairwise"]] == [
+        69,
+        71,
+        72,
+    ]
+    monkeypatch.setattr(comparison, "_intersection", lambda _left, _right: [])
+    with pytest.raises(ValueError, match="checker refused"):
+        comparison.compare_site_support(
+            repository, ("3817", "4093", "4178"), checker=checker
+        )

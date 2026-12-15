@@ -129,5 +129,7 @@ python -m bijux_pollenomics_dev.source_completion.sead.site_comparison . 3817 40
 
 For these three retained sites the pairwise intersections include 69, 71 and
 72 BP respectively, yet the common intersection is empty. The reader is a
-finite interval computation; it does not invoke a Lean checker or establish
-source authenticity or independent scientific review.
+finite interval computation. Supplying `--checker PATH` additionally checks
+each emitted pairwise and common intersection with the trusted Lean executable;
+the default invokes no Lean checker. Neither mode establishes source authenticity
+or independent scientific review.

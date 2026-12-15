@@ -1387,3 +1387,13 @@ integers; Python binds table and payload identities, checks hashes, decodes JSON
 and encodes the ranges. Digest authority and checker
 identity remain caller assumptions. The checker does not prove the general
 Python codec round trip or the external accuracy of the captured source.
+
+## SEAD common site support
+
+`SeadCommonSupport` proves that the represented pairwise interval construction
+contains exactly the labels supported by both inputs, and that its iteration over
+a nonempty roster contains exactly the labels supported by every family. The
+checker compares each emitted pairwise or intermediate common intersection with
+that construction. The site reader binds the supplied phases to retained source
+identities and refuses a mismatched result. The proofs do not establish source
+authenticity, Python refinement, checker identity, or simultaneous occupation.
