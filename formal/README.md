@@ -1250,3 +1250,8 @@ The conditional radial field bounds transform the checked ratio endpoints
 into mean bounds and prove their signed enclosure for represented rational
 values in the root brackets. They do not prove that a real root is represented
 or establish the angular integration formula.
+
+The pointwise planar field checker verifies exact inverse-square fractions and
+their unit-interval bounds for distinct anchors. The radial radicand is also
+identified with the cosine-integral discriminant. Projection, physical source
+semantics, real roots and the angular integration itself remain premises.

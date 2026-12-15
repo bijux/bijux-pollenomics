@@ -55,6 +55,7 @@ import Pollenomics.Statistics.RadialRootEnclosure
 import Pollenomics.Statistics.RadialRootSeparation
 import Pollenomics.Statistics.RadialAnchorGeometry
 import Pollenomics.Statistics.RadialFieldOrder
+import Pollenomics.Statistics.RadialDiscriminant
 
 import Pollenomics.Propagation.DeepestDetection
 

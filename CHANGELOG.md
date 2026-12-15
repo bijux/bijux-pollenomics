@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1757](https://github.com/bijux/bijux-pollenomics/pull/1757) — certified planar field fractions
+
+- Verify exact pointwise inverse-square fractions, positive denominators and the radial discriminant identity for distinct planar anchors.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); real-root interpretation, angular integration and source projection remain open.
+
 ### [#1756](https://github.com/bijux/bijux-pollenomics/pull/1756) — conditional radial mean bounds
 
 - Check returned conditional mean bounds and prove their signed enclosure for represented rationals within the planar root brackets.
