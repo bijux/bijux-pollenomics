@@ -210,7 +210,9 @@ def compare(
         "records": records,
         "formal_separation_checked": checker is not None and bool(proof_rows),
         "matched_count": sum(map(len, grouped.values())),
-        "matched_by_site": {site: len(rows) for site, rows in sorted(grouped.items())},
+        "matched_by_site": {
+            site: len(grouped.get(site, ())) for site in sorted(OWNERS)
+        },
         "site_mae_fraction": site_scores,
         "site_macro_mae_fraction": summaries,
         "site_macro_persistence_minus_spatial": {
@@ -218,7 +220,7 @@ def compare(
         }
         if summaries
         else {},
-        "weighting": "Equal weight per site after equal weight per matched bin within each site.",
+        "weighting": "Equal weight per site with matched bins after equal weight per matched bin within each site.",
         "uncertainty": "Not estimated: three exposed site groups do not establish independent sampling or support a generalizable interval.",
     }
 

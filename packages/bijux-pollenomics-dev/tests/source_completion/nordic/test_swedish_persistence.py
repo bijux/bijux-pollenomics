@@ -77,6 +77,19 @@ def test_missing_older_support_and_unmatched_predictions_remain_visible(
     assert negative["status"] == "incomplete_spatial_prediction_support"
 
 
+def test_site_without_predictions_keeps_zero_matched_count(
+    inputs: list[dict[str, Any]],
+) -> None:
+    outcomes, predictions, metadata = deepcopy(inputs)
+    predictions["predictions"] = [
+        row for row in predictions["predictions"] if row["site_id"] != "13338"
+    ]
+    result = compare(outcomes, predictions, metadata)
+    assert result["matched_by_site"]["13338"] == 0
+    assert "13338" not in result["site_mae_fraction"]
+    assert len([row for row in result["records"] if row["site_id"] == "13338"]) == 21
+
+
 def test_tied_counts_have_zero_persistence_loss(inputs: list[dict[str, Any]]) -> None:
     outcomes, predictions, metadata = deepcopy(inputs)
     outcomes["SE:13338"]["1"] = deepcopy(outcomes["SE:13338"]["0"])
