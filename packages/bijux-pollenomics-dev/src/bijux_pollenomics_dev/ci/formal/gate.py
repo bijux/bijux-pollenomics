@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Source/Sead/SourceKeyRangesCanonicalEncodingAudit.lean",
+        "Pollenomics.SeadRanges.canonical_encode",
+        "sead-source-key-ranges-canonical-encoding-axioms.txt",
+    ),
+    Audit(
         "Tests/Source/Sead/SourceKeyRangesCanonicalCodecAudit.lean",
         "Pollenomics.SeadRanges.encode_decode_canonical",
         "sead-source-key-ranges-canonical-codec-axioms.txt",
