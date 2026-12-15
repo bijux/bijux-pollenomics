@@ -1488,6 +1488,11 @@ AUDITS = (
         "marginal-window-axioms.txt",
     ),
     Audit(
+        "Tests/Time/MarginalWindowVerdictAudit.lean",
+        "Pollenomics.MarginalWindowCommand.verdict_exact",
+        "marginal-window-verdict-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeSelectedDecisionAudit.lean",
         "Pollenomics.AgeDecision.selected_sound",
         "age-selected-decision-axioms.txt",

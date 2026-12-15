@@ -2,11 +2,21 @@ import Pollenomics.Time.AgeWindow
 
 namespace Pollenomics
 
+/-- The represented disposition agrees with the scaled half-open window. -/
+def MarginalWindowValid (young old : Int) (denominator : Nat) (lower upper : Int)
+    (overlap : Bool) : Prop :=
+  0 < denominator ∧ young ≤ old ∧ lower < upper ∧
+    overlap = decide (young < upper * denominator ∧ lower * denominator ≤ old)
+
+instance (young old : Int) (denominator : Nat) (lower upper : Int) (overlap : Bool) :
+    Decidable (MarginalWindowValid young old denominator lower upper overlap) := by
+  unfold MarginalWindowValid
+  infer_instance
+
 /-- Check closed rational bounds against a half-open integer window after scaling. -/
 def marginalWindowCheck (young old : Int) (denominator : Nat) (lower upper : Int)
     (overlap : Bool) : Bool :=
-  decide (0 < denominator ∧ young ≤ old ∧ lower < upper ∧
-    overlap = decide (young < upper * denominator ∧ lower * denominator ≤ old))
+  decide (MarginalWindowValid young old denominator lower upper overlap)
 
 /-- An accepted result states exact overlap for the supplied represented bounds. -/
 theorem marginalWindowCheck_sound (young old : Int) (denominator : Nat)
