@@ -4,8 +4,8 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#1816](https://github.com/bijux/bijux-pollenomics/pull/1816) — superseded exact-input runs
 
-- Cancel an older in-progress exact-input run when a newer revision of the same pull request starts, while keeping manual experiments independent.
-- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); individual shard duration and the under-three-minute target remain separate concerns.
+- Cancel the in-progress exact-input run when another run for the same pull request is scheduled, while keeping manual dispatches independent.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); rerunning an older PR run can cancel the current run, and individual shard duration remains a separate concern.
 
 ### [#1815](https://github.com/bijux/bijux-pollenomics/pull/1815) — Nordic donor-removal scenarios
 
