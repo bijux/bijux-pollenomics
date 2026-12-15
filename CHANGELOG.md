@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1862](https://github.com/bijux/bijux-pollenomics/pull/1862) — canonical series key identity
+
+- Prove equality of canonical rational keys and require reduced keys in the series pairing checker.
+- Address [#1585](https://github.com/bijux/bijux-pollenomics/issues/1585); Python and NumPy conversion remain stated assumptions.
+
 ### [#1861](https://github.com/bijux/bijux-pollenomics/pull/1861) — finite binary64 field values
 
 - Interpret finite binary64 fields as exact rationals and check captured Bökesjön point-age float witnesses.
