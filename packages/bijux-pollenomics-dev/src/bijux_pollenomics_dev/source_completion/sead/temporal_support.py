@@ -550,6 +550,7 @@ def retained(
         from_claim_ids.append(row["chronology_claim_id"])
     return {
         "sites": computed,
+        "claim_rosters": {site: tuple(grouped[site]) for site in sites_by_uuid},
         "claim_covers": claim_covers,
         "pointwise_withdrawals": withdrawals,
         "phase_splits": phase_splits,
@@ -567,3 +568,20 @@ def retained(
         "feature_count": len(temporal["features"]),
         "eligible_claim_count": len(seen),
     }
+
+
+def retained_site_claims(
+    root: Path, source_site_id: str
+) -> tuple[str, tuple[Claim, ...]]:
+    """Return one source-bound site identity and its captured eligible claim roster."""
+    data = retained(root)
+    matches = [
+        site
+        for site, value in data["site_source_ids"].items()
+        if value == source_site_id
+    ]
+    if len(matches) != 1:
+        raise ValueError("SEAD source site identity is missing or ambiguous")
+    site: str = matches[0]
+    roster: tuple[Claim, ...] = data["claim_rosters"][site]
+    return site, roster

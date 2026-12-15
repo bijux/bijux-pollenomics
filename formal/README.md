@@ -1069,6 +1069,17 @@ These are pointwise results: separate witnesses need not form one withdrawal
 that removes every vulnerable year. They do not establish source authenticity,
 continuous occupation, a hiatus or scientific admission.
 
+`sead-joint-withdrawal-checker` instead checks the maximum loss produced by
+one common source-claim withdrawal set. It enumerates every roster sublist up
+to a budget of two, checks an attaining set and the lost-year list, and proves
+that no arbitrary withdrawal within the budget loses more represented years.
+The checked coalesced phases enumerate each supported year exactly once; the
+pointwise count is kept separate. Work, roster size and support size are bounded
+and larger cases are refused. At retained site 4064, two withdrawn claims can
+remove at most three years even though eleven years are individually vulnerable.
+The host binds source claim IDs and supplies the checker; this remains a claim
+about recorded support, not occupation, a hiatus or source authenticity.
+
 `sead-phase-split-checker` checks each retained phase against the same source
 interval inventory and determines whether a joint claim withdrawal can leave
 surviving supported years on both sides of a missing interior year. When this

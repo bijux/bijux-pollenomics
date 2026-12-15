@@ -86,6 +86,7 @@ import Pollenomics.Time.SeadCoverageBounds
 import Pollenomics.Time.SeadGapCardinality
 import Pollenomics.Time.SeadClaimCover
 import Pollenomics.Time.SeadCoverNecessity
+import Pollenomics.Time.SeadJointWithdrawal
 import Pollenomics.Time.SeadClaimWithdrawal
 import Pollenomics.Time.SeadPhaseSplit
 import Pollenomics.Time.SeadSingleSplit

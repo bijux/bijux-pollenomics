@@ -1,0 +1,2 @@
+import Pollenomics.Time.SeadJointWithdrawal
+#print axioms Pollenomics.JointWithdrawal.pointwise_survival

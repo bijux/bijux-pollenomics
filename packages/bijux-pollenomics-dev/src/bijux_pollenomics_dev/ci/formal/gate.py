@@ -1728,6 +1728,21 @@ AUDITS = (
         "adjacent-bracket-unique-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadJointWithdrawalOptimalAudit.lean",
+        "Pollenomics.JointWithdrawal.jointCheck_sound",
+        "sead-joint-withdrawal-optimal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadJointWithdrawalTicksAudit.lean",
+        "Pollenomics.JointWithdrawal.jointCheck_ticks_sound",
+        "sead-joint-withdrawal-ticks-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SeadJointWithdrawalPointwiseAudit.lean",
+        "Pollenomics.JointWithdrawal.pointwise_survival",
+        "sead-joint-withdrawal-pointwise-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadCoverNecessityStrictAudit.lean",
         "Pollenomics.SeadCoverNecessity.strictCheck_sound",
         "sead-cover-necessity-strict-axioms.txt",
@@ -1924,6 +1939,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_checked_retained_gap_cardinality",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_cover.py::test_checked_retained_claim_covers",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_cover_necessity.py::test_checked_retained_cover_necessity",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_joint_withdrawal.py::test_checked_retained_joint_withdrawal",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_claim_withdrawal.py::test_checked_retained_withdrawal_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_phase_split.py::test_checked_retained_phase_splits",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_single_split.py::test_checked_retained_single_splits",
@@ -2653,6 +2669,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
                 "test_relabel_witnesses_are_allocated_to_source_owners",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-joint-withdrawal-checker",
+        "Pollenomics.Commands.Time.SeadJointWithdrawal",
+        "BIJUX_LRA_SEAD_JOINT_WITHDRAWAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_joint_withdrawal",
+                "test_checked_retained_joint_withdrawal",
             ),
         ),
     ),
