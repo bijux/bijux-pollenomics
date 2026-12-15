@@ -9,7 +9,10 @@ reported ID permits a comparison of selected literal fields, but does not
 establish that the records represent the same physical sample or biological
 concept. Missing fields and explicit nulls remain distinct; duplicate datum
 identities remain ambiguous. Records are not paired by row order, depth or
-name alone.
+name alone. When selected, the Lean checker verifies that the reported sample
+and chronology IDs form the emitted exhaustive, disjoint roster partitions.
+It does not prove source decoding, identity correspondence, datum values or
+executable identity.
 
 For retained dataset 12, the timed current response and provider-frozen
 response were captured on 14 November 2026. Each contains 135 uniquely
@@ -36,9 +39,10 @@ To print the complete bounded comparison and source receipts:
 python -m bijux_pollenomics_dev.source_completion.neotoma.version_delta \
   data/neotoma/source-resources \
   --manifest-sha256 d34559cf88a41c45deadcb4e3def5a5fdf765d51092063bd29d033615cdaeaff \
-  --dataset-id 12
+  --dataset-id 12 --checker /path/to/native-roster-delta-checker
 ```
 
-This advances [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507).
+Without `--checker`, the output explicitly marks the formal roster partition
+as unchecked. This advances [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507).
 Unresolved physical correspondence, other source profiles, downstream impact
 and independent scientific review remain separate work.
