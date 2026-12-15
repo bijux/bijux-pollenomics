@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1887](https://github.com/bijux/bijux-pollenomics/pull/1887) — native source decoding reuse
+
+- Reuse one byte-identical native source decoding while rechecking the source tree and digest on every validation.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); cache residency and hosted timing remain separate.
+
 ### [#1886](https://github.com/bijux/bijux-pollenomics/pull/1886) — batched PPE box verdicts
 
 - Classify represented PPE boxes in bounded batches with an exact, ordered verdict for each individual relation.
