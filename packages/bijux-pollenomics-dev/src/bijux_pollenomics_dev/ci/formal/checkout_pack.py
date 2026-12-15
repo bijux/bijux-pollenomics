@@ -165,6 +165,7 @@ def restore(repository: Path, source: Path, head: str, run: str) -> None:
 
 
 def main() -> None:
+    """Create or restore a checkout pack for the supplied workflow identity."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("create", "restore"))
     parser.add_argument("--repository", type=Path, required=True)
