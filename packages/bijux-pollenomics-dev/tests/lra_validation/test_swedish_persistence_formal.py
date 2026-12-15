@@ -28,6 +28,7 @@ def test_retained_persistence_separation() -> None:
         ),
     )
     assert result["formal_separation_checked"] is True
+    assert result["prepared_training_roster"]["prediction_rows"] == 153
     assert result["matched_count"] == 48
     assert result["matched_by_site"] == {"13338": 19, "28869": 18, "28872": 11}
 

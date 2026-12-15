@@ -440,6 +440,16 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     ):
         assert f"'{route}'" in workflow
     config = yaml.load(workflow, Loader=yaml.BaseLoader)
+    from bijux_pollenomics_dev.source_completion.nordic.swedish_persistence import (
+        INPUTS as persistence_inputs,
+    )
+    from bijux_pollenomics_dev.source_completion.nordic.swedish_persistence import (
+        ROOT as persistence_root,
+    )
+
+    paths = config["on"]["pull_request"]["paths"]
+    for input_name in persistence_inputs:
+        assert str(persistence_root / input_name) in paths
     assert config["concurrency"] == {
         "group": "lra-exact-inputs-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}",
         "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",

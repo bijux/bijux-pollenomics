@@ -13,10 +13,15 @@ from typing import Any
 from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
 
 ROOT = Path("docs/report/regions/nordic/swedish-author-target-pollen")
+OUTCOMES_INPUT = "sealed-outcomes/outcomes-SE.json.gz"
+PREDICTIONS_INPUT = "predictions/predictions-SE.json.gz"
+METADATA_INPUT = "inputs/metadata-SE.json.gz"
+TRAINING_INPUT = "inputs/training-SE.json.gz"
 INPUTS = {
-    "sealed-outcomes/outcomes-SE.json.gz": "7ab08c7c1c59158f8c6b249aca12a34c72f752f18a551b439540af7804b215c5",
-    "predictions/predictions-SE.json.gz": "d80795914f5d812bda259dc6dfe057f3690136224a85f0a741a76aaf5c50b483",
-    "inputs/metadata-SE.json.gz": "a7d8b5b1c9dc696db0b0f168bad83ff55f4447c762028d7af0947dad0d4cc770",
+    OUTCOMES_INPUT: "7ab08c7c1c59158f8c6b249aca12a34c72f752f18a551b439540af7804b215c5",
+    PREDICTIONS_INPUT: "d80795914f5d812bda259dc6dfe057f3690136224a85f0a741a76aaf5c50b483",
+    METADATA_INPUT: "a7d8b5b1c9dc696db0b0f168bad83ff55f4447c762028d7af0947dad0d4cc770",
+    TRAINING_INPUT: "de2683e4a01ab4d3aa3e8add4891ddbb487f4cc0ee650aada57ed839abecce80",
 }
 METHODS = ("training_mean", "nearest_site", "inverse_distance_squared")
 OWNERS = {
@@ -225,19 +230,116 @@ def compare(
     }
 
 
+def reconcile_training_rosters(
+    training: dict[str, Any], prediction: dict[str, Any], metadata: dict[str, Any]
+) -> dict[str, int]:
+    """Bind recorded training owners and refusals to the prepared profiles."""
+    if not isinstance(training, dict) or not training:
+        raise ValueError("Prepared training profiles are missing")
+    profiles = list(training.values())
+    site_ids: list[str] = []
+    for profile_key, profile in training.items():
+        if not isinstance(profile, dict):
+            raise ValueError("Prepared training owner is invalid")
+        site = profile.get("site_id")
+        group = profile.get("group_id")
+        if (
+            not isinstance(site, str)
+            or not site.startswith("neotoma:site:")
+            or not site.removeprefix("neotoma:site:").isdigit()
+            or str(int(site.removeprefix("neotoma:site:")))
+            != site.removeprefix("neotoma:site:")
+            or group != site
+            or profile.get("record_id") != f"neotoma-site:{site}"
+            or profile.get("country") not in {"DK", "FI", "NO"}
+            or profile_key != f"{profile.get('country')}:{site}"
+            or not isinstance(profile.get("bins"), dict)
+        ):
+            raise ValueError("Prepared training owner is invalid")
+        site_ids.append(site)
+    if len(site_ids) != len(set(site_ids)):
+        raise ValueError("Prepared training owner is duplicated")
+    targets = {f"neotoma:site:{site}" for site in OWNERS}
+    if targets.intersection(site_ids):
+        raise ValueError("Prepared training includes a retained Swedish target")
+    axis = tuple(prediction.get("axis", ()))
+    if len(axis) != 31 or len(set(axis)) != 31:
+        raise ValueError("Prepared training taxon axis differs")
+    expected: dict[tuple[str, int], list[str]] = {}
+    for site in metadata["sites"]:
+        site_id = site["site_id"]
+        for text in site["candidate_bin_ids"]:
+            eligible = []
+            for profile in profiles:
+                entry = profile["bins"].get(text)
+                if entry is not None:
+                    _counts(entry, axis)
+                    total = entry["closed_nisp"]
+                    if total > 0:
+                        eligible.append(profile["site_id"])
+            expected[(site_id, int(text))] = sorted(eligible)
+    seen: set[tuple[str, int, str]] = set()
+    for row in prediction["predictions"]:
+        key = (row["site_id"], row["bin_id"])
+        identity = (*key, row["method"])
+        if (
+            key not in expected
+            or identity in seen
+            or row["method"] not in METHODS
+            or len(expected[key]) < 2
+            or row.get("training_site_ids") != expected[key]
+        ):
+            raise ValueError("Recorded prediction training roster differs")
+        seen.add(identity)
+    expected_predictions = {
+        (*key, method)
+        for key, roster in expected.items()
+        if len(roster) >= 2
+        for method in METHODS
+    }
+    if seen != expected_predictions:
+        raise ValueError("Recorded prediction population differs")
+    refusals: set[tuple[str, int]] = set()
+    for row in prediction["refusals"]:
+        key = (row["site_id"], row["bin_id"])
+        if (
+            key not in expected
+            or key in refusals
+            or len(expected[key]) >= 2
+            or row.get("reason")
+            != "fewer_than_two_training_site_groups_with_positive_closed_counts"
+        ):
+            raise ValueError("Recorded prediction refusal differs")
+        refusals.add(key)
+    if refusals != {key for key, roster in expected.items() if len(roster) < 2}:
+        raise ValueError("Recorded prediction refusal population differs")
+    return {
+        "training_profiles": len(profiles),
+        "prediction_rows": len(seen),
+        "candidate_bins": len(expected),
+        "refused_bins": len(refusals),
+    }
+
+
 def retained_comparison(
     repository: Path, *, checker: Path | None = None
 ) -> dict[str, Any]:
     """Read the exact exposed Swedish cohort and its retained spatial predictions."""
-    payloads = []
+    payloads = {}
     for name, expected in INPUTS.items():
         raw = (repository / ROOT / name).read_bytes()
         if sha256(raw).hexdigest() != expected:
             raise ValueError(f"Retained Swedish input identity differs: {name}")
-        payloads.append(json.loads(gzip.decompress(raw)))
-    result = compare(*payloads, checker=checker)
+        payloads[name] = json.loads(gzip.decompress(raw))
+    outcomes = payloads[OUTCOMES_INPUT]
+    predictions = payloads[PREDICTIONS_INPUT]
+    metadata = payloads[METADATA_INPUT]
+    training = payloads[TRAINING_INPUT]
+    provenance = reconcile_training_rosters(training, predictions, metadata)
+    result = compare(outcomes, predictions, metadata, checker=checker)
     return {
         "source_sha256": INPUTS,
+        "prepared_training_roster": provenance,
         **result,
         "limitations": "Exposed retrospective observed-pollen subcomposition, not vegetation truth or independent confirmation. Site identities, age bins, source decoding and recorded predictor training claims are assumptions; no chronology posterior or uncertainty estimate is implied.",
     }
