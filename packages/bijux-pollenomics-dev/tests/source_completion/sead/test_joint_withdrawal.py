@@ -14,7 +14,10 @@ from bijux_pollenomics_dev.source_completion.sead.joint_withdrawal import (
     maximum_joint_loss,
     retained_site_joint_loss,
 )
-from bijux_pollenomics_dev.source_completion.sead.temporal_support import Claim
+from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
+    Claim,
+    retained_site_claims,
+)
 
 
 def test_joint_loss_distinguishes_pointwise_vulnerability() -> None:
@@ -31,6 +34,9 @@ def test_joint_loss_distinguishes_pointwise_vulnerability() -> None:
         maximum_joint_loss((Claim("wide", 0, 10**9),), 1)
     with pytest.raises(ValueError, match="work limit"):
         maximum_joint_loss(claims, 1, max_operations=1)
+    too_many_candidates = tuple(Claim(str(i), i * 25, i * 25 + 24) for i in range(200))
+    with pytest.raises(ValueError, match="work limit"):
+        maximum_joint_loss(too_many_candidates, 2)
     with pytest.raises(ValueError, match="Distinct claims"):
         maximum_joint_loss((claims[0], claims[0]), 1)
 
@@ -90,6 +96,34 @@ def test_checked_retained_joint_withdrawal() -> None:
     assert larger["claim_count"] == 134
     assert larger["maximum_lost_years"] == 2
     assert larger["pointwise_vulnerable_years"] == 29
+    connected = retained_site_joint_loss(root, "4098", 2, checker)
+    assert connected["claim_count"] == 95
+    assert connected["maximum_lost_years"] == 285
+    assert connected["pointwise_vulnerable_years"] == 301
+    connected_ids = connected["withdrawn_claim_ids"]
+    assert isinstance(connected_ids, list)
+    assert {item.rsplit(":", 1)[-1] for item in connected_ids} == {
+        "25",
+        "39",
+    }
+    _, source_claims = retained_site_claims(root, "4098")
+    intervals = [set(range(c.start, c.end + 1)) for c in source_claims]
+    original = set().union(*intervals)
+    independent_maximum = max(
+        len(
+            original
+            - set().union(
+                *(
+                    ticks
+                    for index, ticks in enumerate(intervals)
+                    if index not in removed
+                )
+            )
+        )
+        for removed in combinations(range(len(intervals)), 2)
+    )
+    assert len(original) == 364
+    assert independent_maximum == connected["maximum_lost_years"]
 
     claims = (Claim("a", 0, 0), Claim("b", 2, 2))
     result = maximum_joint_loss(claims, 1)
@@ -115,6 +149,23 @@ def test_checked_retained_joint_withdrawal() -> None:
     refused = subprocess.run(
         [str(checker)],
         input=json.dumps([oversized]).encode(),
+        capture_output=True,
+        check=False,
+        timeout=10,
+    )
+    assert (refused.returncode, refused.stdout) == (1, b"rejected\n")
+    expensive = {
+        "roster": [[i, [i * 25, i * 25 + 24]] for i in range(200)],
+        "phases": [[0, 4999]],
+        "budget": 2,
+        "claimed": 0,
+        "pointwise": 0,
+        "witness": [],
+        "lost": [],
+    }
+    refused = subprocess.run(
+        [str(checker)],
+        input=json.dumps([expensive]).encode(),
         capture_output=True,
         check=False,
         timeout=10,

@@ -89,7 +89,7 @@ def test_checked_retained_population() -> None:
         result["checked_site_count"],
         result["work_limit_refused_site_count"],
         result["no_eligible_claims_site_count"],
-    ) == (2069, 364, 6, 1699)
+    ) == (2069, 370, 0, 1699)
     sites = cast(list[dict[str, Any]], result["sites"])
     assert (
         sum(
@@ -97,7 +97,7 @@ def test_checked_retained_population() -> None:
             for v in sites
             if v["status"] == "checked"
         )
-        == 215
+        == 221
     )
     item = next(v for v in sites if v["source_site_id"] == "4064")
     assert (item["maximum_lost_years"], item["pointwise_vulnerable_years"]) == (3, 11)
