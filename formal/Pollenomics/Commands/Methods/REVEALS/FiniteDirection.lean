@@ -1,4 +1,4 @@
-import Pollenomics.Methods.REVEALS.FiniteDirection
+import Pollenomics.Methods.REVEALS.DirectionDecision
 
 open Lean
 open Pollenomics.FiniteDirection
@@ -36,19 +36,20 @@ def main : IO UInt32 := do
         return 1
       | some focal =>
         let xs := r.rows.map fun p => (p.first, p.second, p.weight)
-        if increasingCheck focal.first focal.second xs then
+        match evaluateDirection focal.first focal.second xs with
+        | .increasing =>
           IO.println "increasing"
           return 0
-        else if decreasingCheck focal.first focal.second xs then
+        | .decreasing =>
           IO.println "decreasing"
           return 0
-        else if equalCheck focal.first focal.second xs then
+        | .equal =>
           IO.println "equal"
           return 0
-        else if validCommon focal.first focal.second xs then
+        | .unsupportedMixed =>
           IO.println "unsupported-mixed"
           return 2
-        else
+        | .rejected =>
           IO.println "rejected"
           return 1
   | .error _ =>
