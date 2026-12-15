@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1773](https://github.com/bijux/bijux-pollenomics/pull/1773) — captured cover closure evidence
+
+- Check protocol-owned spatial contexts against normalized closed-cover arithmetic and report exact binary64 closure, prediction and normalization residuals.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); the local packet is distinct from the historical freeze and does not establish physical field accuracy.
+
 ### [#1772](https://github.com/bijux/bijux-pollenomics/pull/1772) — certified checker decisions
 
 - Prove age-window and finite-direction decision branches, preserving existing checker responses and checking age decisions against captured BÖKE records.
