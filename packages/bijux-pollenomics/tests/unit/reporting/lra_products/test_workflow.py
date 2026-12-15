@@ -455,3 +455,83 @@ def test_standalone_does_not_treat_auxiliary_local_named_csv_as_love(
     rows = model_rows(tables, request, request_sha256="0" * 64)
     assert len(rows) == 10
     assert {row["role"] for row in rows} == {"regional"}
+
+
+@pytest.mark.parametrize("bounds_status", ["not_reported", "reported"])
+def test_point_age_reveals_preserves_point_and_reported_bounds_without_map(
+    tmp_path: Path, bounds_status: str
+) -> None:
+    product, request = product_fixture(tmp_path, operation="reveals")
+    request["schema_version"] = "lra-point-reveals-request.v1"
+    sample = request["regional"]["samples"][0]
+    sample.pop("age_support_bp")
+    sample["age_points_bp"] = [5500]
+    sample["age_bounds_status"] = bounds_status
+    if bounds_status == "reported":
+        sample["reported_age_bounds_bp"] = [[5450, 5550]]
+    rebind(product, request)
+    result = _render(tmp_path, product, geometry_fixture(product, request))
+    rows = json.loads((result.directory / "model-estimates.json").read_bytes())
+    assert len(rows) == 10
+    assert all(row["age_points_bp"] == [5500] for row in rows)
+    assert all(row["age_support_bp"] is None for row in rows)
+    assert all(row["age_bounds_status"] == bounds_status for row in rows)
+    expected_bounds = [[5450, 5550]] if bounds_status == "reported" else None
+    assert all(row["reported_age_bounds_bp"] == expected_bounds for row in rows)
+    assert not (result.directory / "map.html").exists()
+    sites = json.loads((result.directory / "site-accounting.json").read_bytes())
+    assert "unsupported_point_age_map_chronology" in sites[0]["reason_codes"]
+    assert "unsupported_multimodal_map_chronology" not in sites[0]["reason_codes"]
+    with (result.directory / "model-estimates.csv").open(newline="") as stream:
+        csv_rows = list(csv.DictReader(stream))
+    assert all(json.loads(row["age_points_bp"]) == [5500] for row in csv_rows)
+    assert all(row["age_bounds_status"] == bounds_status for row in csv_rows)
+
+
+def test_retained_point_reveals_product_projects_without_source_geography(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.core.repository import find_repository_root
+
+    repository = find_repository_root(__file__)
+    product = (
+        repository
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    assert (
+        sha((product / "manifest.json").read_bytes())
+        == "f0dc74089d56975832fab3bdefa1b6e943f3b6c547d02052f06541e0c514b848"
+    )
+    request = json.loads((product / "request.json").read_bytes())
+    geometry = geometry_fixture(product, request)
+    geometry["sites"] = []
+    result = _render(tmp_path, product, geometry)
+    rows = json.loads((result.directory / "model-estimates.json").read_bytes())
+    with (product / "numerical/reconstruction.csv").open(newline="") as stream:
+        [source] = list(csv.DictReader(stream))
+    assert len(rows) == len(request["taxa"]) * 5
+    for row in rows:
+        assert row["native_value"] == source[f"{row['taxon']}.{row['statistic']}"]
+        assert (
+            row["age_points_bp"] == request["regional"]["samples"][0]["age_points_bp"]
+        )
+        assert row["age_bounds_status"] == "not_reported"
+        assert row["age_support_bp"] is None
+    assert result.mapped_site_count == 0 and result.refused_site_count == 1
+    assert not (result.directory / "map.html").exists()
+    assert (result.directory / "product/numerical/reconstruction.csv").read_bytes() == (
+        product / "numerical/reconstruction.csv"
+    ).read_bytes()
+
+
+def test_point_age_report_refuses_missing_reported_bounds(tmp_path: Path) -> None:
+    product, request = product_fixture(tmp_path, operation="reveals")
+    request["schema_version"] = "lra-point-reveals-request.v1"
+    sample = request["regional"]["samples"][0]
+    sample.pop("age_support_bp")
+    sample["age_points_bp"] = [5500]
+    sample["age_bounds_status"] = "reported"
+    rebind(product, request)
+    with pytest.raises(LRAPresentationRefusal):
+        _render(tmp_path, product, geometry_fixture(product, request))
+    assert not (tmp_path / "report").exists()

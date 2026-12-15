@@ -126,7 +126,7 @@ def model_rows(
                         "bin_id": sample["bin_id"],
                         "pairing_coordinate": sample["coordinate"],
                         "age_type": sample["age_type"],
-                        "age_support_bp": sample["age_support_bp"],
+                        "age_support_bp": sample.get("age_support_bp"),
                         "declared_bin": bins[sample["bin_id"]],
                         "taxon": taxon,
                         "statistic": statistic,
@@ -145,6 +145,13 @@ def model_rows(
                     if request["operation"] == "reveals":
                         row["operation"] = "reveals"
                         row["model"] = "reveals"
+                    if request["schema_version"] == "lra-point-reveals-request.v1":
+                        row["age_points_bp"] = sample["age_points_bp"]
+                        row["age_bounds_status"] = sample["age_bounds_status"]
+                        row["reported_age_bounds_bp"] = sample.get(
+                            "reported_age_bounds_bp"
+                        )
+                        row["native_source"] = sample.get("native_source")
                     if temporal_profile is not None:
                         source, declared = supports[role]
                         row["source_calendar_support"] = dict(source)

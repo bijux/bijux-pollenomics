@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError as SchemaValidationError
 
 from ...analysis.lra.api import read_lra_product
+from ...analysis.lra.inputs.point_age_schema import POINT_REVEALS_SCHEMA
 from ...analysis.lra.inputs.regional_draw_love import REGIONAL_DRAW_LOVE_REQUEST_SCHEMA
 from ...analysis.lra.inputs.schema import REQUEST_SCHEMA
 from ...core.geospatial.geojson import JsonObject
@@ -256,6 +257,8 @@ def render_lra_report(
         schema = (
             REGIONAL_DRAW_LOVE_REQUEST_SCHEMA
             if request.get("schema_version") == "lra-regional-draw-love-request.v1"
+            else POINT_REVEALS_SCHEMA
+            if request.get("schema_version") == "lra-point-reveals-request.v1"
             else REQUEST_SCHEMA
         )
         Draft202012Validator(schema).validate(request)

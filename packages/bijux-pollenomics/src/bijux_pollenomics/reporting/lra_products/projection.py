@@ -51,9 +51,13 @@ def project_sites(
                 reasons.append("mixed_age_types_not_comparable_in_map")
             if request["data_kind"] != "synthetic":
                 reasons.append("source_geography_not_admitted")
+            if request["schema_version"] == "lra-point-reveals-request.v1":
+                reasons.append("unsupported_point_age_map_chronology")
             if len(included) != 1 or len(bins) != 1:
                 reasons.append("unsupported_multiple_sample_or_bin_profile")
-            if any(len(sample["age_support_bp"]) != 1 for sample in included):
+            if request["schema_version"] != "lra-point-reveals-request.v1" and any(
+                len(sample.get("age_support_bp", [])) != 1 for sample in included
+            ):
                 reasons.append("unsupported_multimodal_map_chronology")
             if any(
                 sample["age_type"] not in ("calendar_bp", "calibrated_bp")
@@ -64,7 +68,7 @@ def project_sites(
                 any(
                     boundary < 0
                     for sample in included
-                    for interval in sample["age_support_bp"]
+                    for interval in sample.get("age_support_bp", [])
                     for boundary in interval
                 )
                 or any(row["younger_bp"] < 0 or row["older_bp"] < 0 for row in bins)
@@ -73,7 +77,7 @@ def project_sites(
             if any(
                 interval[0] > interval[1]
                 for sample in included
-                for interval in sample["age_support_bp"]
+                for interval in sample.get("age_support_bp", [])
             ) or any(row["younger_bp"] > row["older_bp"] for row in bins):
                 reasons.append("invalid_map_chronology_bounds")
             if len(bins) == 1 and any(
@@ -81,7 +85,7 @@ def project_sites(
                 or any(
                     interval[0] < bins[0]["younger_bp"]
                     or interval[1] > bins[0]["older_bp"]
-                    for interval in sample["age_support_bp"]
+                    for interval in sample.get("age_support_bp", [])
                 )
                 for sample in included
             ):
