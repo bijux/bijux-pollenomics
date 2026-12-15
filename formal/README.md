@@ -565,6 +565,11 @@ of the underlying floating-point calculation, its rounding convention, kernel
 integration, source authenticity or ecological accuracy. Python's decimal
 token parsing and the executable/compiler remain outside the theorem.
 
+The command also returns ordered verdicts for bounded batches. The verdict
+theorem characterizes acceptance and refusal for each represented residual;
+the reader requires one true verdict per supplied axis and rejects malformed
+or incomplete receipts. Individual requests retain their original protocol.
+
 ## Finite shared-PPE direction
 
 The finite direction checker evaluates exact integer-scaled count/deposition

@@ -178,6 +178,16 @@ def _decimal_bound_payload(raw: str, numerator: int, total: int) -> dict[str, in
     }
 
 
+def _unique_receipt_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate JSON keys instead of choosing one interpretation."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Decimal residual receipt contains duplicate keys")
+        result[key] = value
+    return result
+
+
 def verify_two_taxon_witness(
     directory: Path,
     manifest_sha256: str,
@@ -223,24 +233,37 @@ def verify_two_taxon_witness(
             rows = list(csv.DictReader(stream))
         if len(rows) != 1:
             raise ValueError("One reconstruction row is required")
-        for taxon, numerator in zip(
-            expected["taxa"],
-            (expected["check"]["first"], expected["check"]["second"]),
-            strict=True,
-        ):
-            payload = _decimal_bound_payload(
+        payloads = [
+            _decimal_bound_payload(
                 rows[0][f"{taxon}.mean"], numerator, expected["check"]["total"]
             )
-            checked = subprocess.run(
-                [str(decimal_checker)],
-                input=json.dumps(payload).encode(),
-                capture_output=True,
-                timeout=15,
-                check=False,
+            for taxon, numerator in zip(
+                expected["taxa"],
+                (expected["check"]["first"], expected["check"]["second"]),
+                strict=True,
             )
-            if (
-                checked.returncode != 0
-                or checked.stdout != b"decimal-residual-accepted\n"
-            ):
-                raise ValueError("Decimal residual checker refused the reported value")
+        ]
+        checked = subprocess.run(
+            [str(decimal_checker)],
+            input=json.dumps(payloads).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        try:
+            receipt = json.loads(checked.stdout, object_pairs_hook=_unique_receipt_keys)
+        except (UnicodeDecodeError, ValueError) as error:
+            raise ValueError(
+                "Decimal residual checker returned an invalid receipt"
+            ) from error
+        if (
+            checked.returncode != 0
+            or not isinstance(receipt, dict)
+            or set(receipt) != {"kind", "verdicts"}
+            or receipt["kind"] != "decimal-residual-verdicts"
+            or not isinstance(receipt["verdicts"], list)
+            or len(receipt["verdicts"]) != len(payloads)
+            or any(value is not True for value in receipt["verdicts"])
+        ):
+            raise ValueError("Decimal residual checker refused the reported values")
     validate_request(request, input_root=input_root)

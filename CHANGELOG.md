@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1892](https://github.com/bijux/bijux-pollenomics/pull/1892) — batched decimal-residual verdicts
+
+- Classify exact reported decimal residuals in bounded batches and require a valid verdict for every source-bound axis.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); source custody, floating-point execution and hosted timing remain separate.
+
 ### [#1891](https://github.com/bijux/bijux-pollenomics/pull/1891) — batched point-window checks
 
 - Check the retained Bökesjön point-age dispositions in one bounded batch with a per-member formal guarantee.
