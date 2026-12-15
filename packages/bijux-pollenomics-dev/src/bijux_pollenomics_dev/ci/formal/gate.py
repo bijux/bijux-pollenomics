@@ -40,6 +40,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Time/IntervalWinnersCheckAudit.lean",
+        "Pollenomics.IntervalWinners.check_sound",
+        "interval-winners-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/IntervalWinnersPermutationAudit.lean",
+        "Pollenomics.IntervalWinners.rivals_permutation",
+        "interval-winners-permutation-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadGroupedCreditIdsAudit.lean",
         "Pollenomics.SeadGroupedCredit.source_grouped_ids_total",
         "sead-grouped-credit-ids-axioms.txt",
@@ -1885,6 +1895,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_oldest_cattle.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_fractional_source_count_is_not_rounded_to_an_integer",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_exact_fractional_type_with_integer_value_remains_supported",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_two_taxon_counting.py::test_extended_precision_fractional_count_is_not_certified",
@@ -2343,6 +2354,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics.tests.unit.adna.species.homo_sapiens.materialization.test_moment_projection",
                 "test_checked_projection_refuses_arithmetic_tampering",
+            ),
+        ),
+    ),
+    Checker(
+        "interval-winners-checker",
+        "Pollenomics.Commands.Time.IntervalWinners",
+        "BIJUX_LRA_INTERVAL_WINNERS_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.adna.test_oldest_cattle",
+                "test_interval_winner_protocol",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.adna.test_oldest_cattle",
+                "test_retained_cattle_owners",
             ),
         ),
     ),

@@ -3,6 +3,12 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/adna/oldest_cattle.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/adna/test_oldest_cattle.py'
+      - 'data/adna/governance/source_library/projects/PRJEB75467/sample_chronology.json'
+      - 'data/adna/governance/source_library/projects/PRJEB75467/sample_master.json'
+      - 'docs/report/countries/sweden/sweden_animal_adna_v66_summary.json'
+      - 'docs/report/countries/denmark/denmark_animal_adna_v66_summary.json'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/acquisition/client/test_download_scheduling.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/full/test_retry_budget_transport.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/test_admission/test_join_success.py'

@@ -1,0 +1,2 @@
+import Pollenomics.Time.IntervalWinners
+#print axioms Pollenomics.IntervalWinners.rivals_permutation
