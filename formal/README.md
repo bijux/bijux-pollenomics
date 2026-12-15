@@ -1271,3 +1271,13 @@ have separately audited branch contracts. These theorems do not verify JSON
 decoding or operating-system execution. An `unsupported-mixed` direction
 means the valid input satisfies none of the three certified direction checks;
 it does not establish a physical interpretation.
+
+The deepest-detection checker also accepts an optional batch of concrete binary
+completion witnesses aligned with its returned candidate indices. The governed
+branch proofs establish that each accepted witness respects the represented
+cells and has the claimed first positive; decoding, execution and source-to-cell
+translation remain outside these theorems. The source report uses a sparse
+encoding: listed unknown sample IDs are positive and all other unknown cells
+are zero. These are conditional examples, not imputed source observations.
+A witnessed request returns `witnesses-accepted`; the consumer refuses the
+legacy `accepted` response so an older checker cannot silently ignore witnesses.

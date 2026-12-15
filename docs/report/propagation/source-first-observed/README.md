@@ -72,6 +72,13 @@ python -m bijux_pollenomics_dev.lra_validation.deepest_pollen .
 The JSON identifies each native variable, its attainable deepest sample IDs
 and source depths, the first reported positive, and earlier unknown sample IDs
 that can change that result. It also reports when no detection is possible.
+Each candidate also carries a concrete sparse completion witness: the listed
+unknown sample IDs are positive and every other unknown cell is zero; reported
+positive and zero cells stay unchanged. A possible no-detection result has an
+empty positive-unknown witness. These are hypothetical completions, not
+imputations or observations. With `--checker`, the supplied checker verifies the
+whole batch of witnesses for each variable alongside its candidate set.
+
 These are conditional possibilities under independent binary completions of
 unreported cells in descending source-depth order. They are not probabilities,
 dated events, accepted taxon mappings, or evidence of ecological absence.
