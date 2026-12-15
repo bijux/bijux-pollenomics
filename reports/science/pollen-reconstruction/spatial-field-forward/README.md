@@ -12,6 +12,52 @@ historical refusals below retain their distinct laws and denominators.
 | Original exposed development comparison | All 18 held-place/window predictions and 54 matched scores remain. Spatial MAE/TV is `0.204875686`, centre-cover `0.205958107`, direct pollen IDW `0.220493174`; spatial versus centre remains numerically unresolved under the original eight-ring step brackets. |
 | Historical and field interpretation | Historical A, qualified physical geometry, measured vegetation and untouched confirmation remain open. Neither numerical result establishes an independent vegetation benchmark or unconditional spatial superiority. |
 
+## Captured cover closure
+
+The conditional closed-cover comparison now checks protocol-owned target and
+anchor identities and all eighteen place-window contexts in an authorized
+prediction packet. It reports each saved anchor cover's exact binary64 closure
+residual, checks the separately normalized complementary covers, and compares
+both saved pollen fractions with exact arithmetic on the represented original
+covers and anchor factors. The normalization effect is reported separately;
+no numerical acceptance tolerance is inferred.
+
+For the local checked-forward packet from source commit
+`a26678f3e06c717efc1897fe12ce73528c8adc6d` (SHA-256
+`79e9e1ade4976790f9ad466330896e557bb35f29a2081a04045b2af46da13d07`),
+the largest absolute anchor closure residual was about `1.67e-16`, the largest
+saved-pollen residual about `1.10e-16`, and the largest absolute normalization
+effect about `2.01e-17`. These are exact rational differences rounded upward
+for display. The local packet contains source counts and is not redistributed.
+Its digest is distinct from the original historical prediction freeze; this
+comparison does not authenticate that earlier packet, projection or field law.
+The compiled checker covers the normalized finite arithmetic, while source
+identity, runtime execution and scientific interpretation remain separate.
+
+With access to that exact packet and a compiled `closed-cover-checker`, the
+comparison can be repeated without publishing the packet. Set
+`BIJUX_SPATIAL_CAPTURE` and `BIJUX_LRA_CLOSED_COVER_CHECKER` to their paths:
+
+```sh
+python - <<'PYCODE'
+import os
+from pathlib import Path
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.captured_cover import compare_capture
+
+packet = Path(os.environ["BIJUX_SPATIAL_CAPTURE"]).read_bytes()
+protocol = Path("reports/science/pollen-reconstruction/spatial-field-forward/protocol.json").read_bytes()
+rows = compare_capture(
+    packet, "79e9e1ade4976790f9ad466330896e557bb35f29a2081a04045b2af46da13d07",
+    protocol, "39d3bc46bfa42f06e157e4c8fe25a39299db290b49e1485093e3c398c99c620c",
+    Path(os.environ["BIJUX_LRA_CLOSED_COVER_CHECKER"]),
+)
+print("contexts", len(rows))
+print("maximum closure residual", max(abs(v) for row in rows for v in row.anchor_closure_residuals))
+print("maximum saved-pollen residual", max(v for row in rows for v in row.saved_pollen_residuals))
+print("maximum normalization effect", max(abs(row.normalization_effect) for row in rows))
+PYCODE
+```
+
 ## Receiver-angle study: strict coefficient widths
 
 The receiver-angle method independently certifies **all eighteen original
