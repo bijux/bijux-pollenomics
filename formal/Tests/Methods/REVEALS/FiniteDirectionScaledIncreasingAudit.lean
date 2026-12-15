@@ -1,0 +1,3 @@
+import Pollenomics.Methods.REVEALS.FiniteDirectionScaling
+
+#print axioms Pollenomics.FiniteDirection.increasingCheck_scaled_sound

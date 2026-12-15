@@ -1397,3 +1397,15 @@ checker compares each emitted pairwise or intermediate common intersection with
 that construction. The site reader binds the supplied phases to retained source
 identities and refuses a mismatched result. The proofs do not establish source
 authenticity, Python refinement, checker identity, or simultaneous occupation.
+
+## Exact finite-direction rescaling
+
+`FiniteDirectionScaling` proves the integer transport used when both value
+columns share a positive scale and all weights share a second positive scale.
+Each cross product gains the square of the value scale, and the weighted sum
+gains that square times the weight scale. These positive factors preserve the
+increasing, decreasing and equal conclusions accepted by the existing finite
+direction checker. The executable controls also exercise unsupported mixed
+signs and refuse zero weights. This is an integer rescaling result; it does not
+prove Python `Fraction` construction, binary64 decoding, source semantics, or
+an empirical productivity model.

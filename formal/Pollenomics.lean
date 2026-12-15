@@ -22,6 +22,7 @@ import Pollenomics.Methods.REVEALS.SharedPPEDirection
 import Pollenomics.Methods.REVEALS.TwoTaxonRelabel
 import Pollenomics.Methods.REVEALS.TwoTaxonResponseRatio
 import Pollenomics.Methods.REVEALS.FiniteDirection
+import Pollenomics.Methods.REVEALS.FiniteDirectionScaling
 import Pollenomics.Methods.REVEALS.DirectionDecision
 import Pollenomics.Statistics.OwnerResampling
 import Pollenomics.Methods.REVEALS.DecimalResidual
