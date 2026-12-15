@@ -1885,6 +1885,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/test_empd2.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_multisite_nested_axes.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/acquisition/test_admission/test_join_success.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_key_ranges.py",

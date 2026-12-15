@@ -190,3 +190,37 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
+
+## EMPD2 native count roster
+
+The EMPD2 candidate screen can optionally retain each selected sample's stored
+count scalar, native variable ID, reported variable labels and group ID. It
+refuses duplicate sample/variable keys and marks missing variable definitions;
+it does not round fractional counts into integers or interpret a source age as
+a collection date. The result remains candidate-only and does not qualify a
+vegetation reference, an independent split or an LRA input.
+
+A read-only local replay of the separately held source database with SHA-256
+`5634e85d922ee0741c41a77d081010c9cc1c113966b283bc52e2051a9d3722e2`
+found 915 metadata samples and 27,161 count rows in Denmark, Finland, Norway
+and Sweden. The selected rows contain one fractional stored value and no
+missing variable definitions. The source's variable table has 5,230 records
+across all countries. No overlap review was supplied to this replay; matching
+bytes do not establish source custody, permissions for a particular use or
+physical-sample independence. A supplied list of unresolved overlap hypotheses
+is recorded as supplied, but is not treated as a complete identity review.
+No native rows or private database bytes are published by this account.
+
+To inspect the optional roster locally, supply the private source path and an
+owned output path under `artifacts/`:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.empd2 \
+  --source /path/to/source.sqlite3 \
+  --sha256 5634e85d922ee0741c41a77d081010c9cc1c113966b283bc52e2051a9d3722e2 \
+  --include-native-counts --output artifacts/empd2/native-counts.json
+```
+
+The optional output includes source sample and count records and should stay in
+the appropriately controlled local store until its intended use and sharing
+rights have been reviewed.
