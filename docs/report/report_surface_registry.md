@@ -8,23 +8,23 @@ directly against current pages; machine-readable outputs retain their domain
 manifests. It excludes the four registry/review metadata
 files themselves; its count is a scoped subset of the complete report tree.
 
-- Surface count: `2268`
+- Surface count: `2273`
 
 ## Report families
 
 | Family | Count |
 | --- | ---: |
 | [Scientific caveats](caveats/index.md) | 10 |
-| [Maintainer truth surfaces](maintenance/index.md) | 1314 |
+| [Maintainer truth surfaces](maintenance/index.md) | 1317 |
 | [Map surfaces](maps/index.md) | 88 |
 | [Portal guidance](index.md) | 2 |
 | [Evidence reviews](reviews/index.md) | 37 |
-| [Scope-filtered outputs](scopes/index.md) | 817 |
+| [Scope-filtered outputs](scopes/index.md) | 819 |
 
 ## Audience counts
 
 | Audience | Count |
 | --- | ---: |
-| Maintainer diagnostic | 1316 |
-| Public reading surface | 826 |
+| Maintainer diagnostic | 1319 |
+| Public reading surface | 828 |
 | Scientific review surface | 126 |

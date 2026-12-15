@@ -72,44 +72,6 @@ cmp artifacts/jobs/abborrtjarne-conditional-depth-order/report.json \
   docs/report/pollen-reconstruction/age-interval-sensitivity/depth-order/report.json
 ```
 
-
-
-<!-- scientific-account-route:begin -->
-## Scientific verification and limits
-
-Source-bound conditional reconstruction or exposed pollen development wrapper; own source assumptions and exact scored/refused populations must be preserved alongside account links.
-
-**Supported claim.** Exact per-bin outer bounds describe the pooled selected-16-taxon count fraction over optional overlapping ABBO samples, conditional on treating reported marginal 95% age intervals as possible-age sets. A separate joint-membership diagnostic refuses all simultaneous endpoint combinations. Under the additional declared nondecreasing native-depth assumption, one within-interval age assignment exists for all 107 samples at 107 distinct depths; this is conditional feasibility only.
-
-**Unsupported claim.** A jointly attainable uncertainty envelope, joint 95% confidence bounds, calibrated age probabilities, a revised age model, individual-taxon vegetation cover, prediction error or LandClim/LRA admission.
-
-**Actual verification performed.** The membership report/ledger, joint-membership report and retained depth-order result were inspected against the source-bound 107-sample support and four selected bins. The actual depth-order analysis succeeded on db2f4d5616616472e3baf5c86a5af207f6a0de0f; a separate direct-decimal check confirmed all witness ages within their original intervals and nondecreasing with native depth. This reader qualification does not rerun any producer, optimization or diagnostic and supplies no joint chronology posterior.
-
-**Remaining input or review.** No source-qualified joint age posterior, probabilities or sediment-history depth-order constraints are supplied. Nondecreasing age with native depth is an explicit additional assumption, not confirmed source history. Four bins were chosen after inspection in an exposed development cohort. Conditional existence does not identify a preferred chronology or vegetation estimand.
-
-**Cause category.** data | assumption | comparability | qualified review
-
-**Consequence.** Keep the per-bin bounds separate and preserve all 16 independently unattainable endpoint combinations. A depth-monotone within-interval witness is an existence result, not a fitted chronology, age-posterior draw or jointly attainable envelope. No order-constrained per-bin extrema were recomputed.
-
-**Precise next acceptance route.** Obtain a source-qualified joint age/depth model with stated probabilities and temporal support, then define joint membership and uncertainty under a prospective analysis. New LRA or vegetation claims require separate physical and measured-reference admission.
-
-**Negative or refused result.** All 16 lower/upper endpoint combinations across the four bins remain jointly unattainable: each already fails the one-age-per-sample constraints before depth order. The original per-bin bounds and individual refusals remain unchanged; five native negative younger endpoints are retained without truncation.
-
-**Matched denominator.** 107 ABBO source samples × 4 selected bins = 428 sample-bin relationships: 8 contained, 49 overlaps and 371 outside. Numerator is pooled counts in the closed 16-taxon set; denominator is all native pollen NISP. Bounds are 483/2203–14/41, 2283/6823–3847/8958, 1895/4979–5103/11483 and 167/409–3963/7111 for the four named bins. The depth-order witness covers the same 107 samples at 107 distinct native depths and retains five negative younger endpoints; all 428 relationships and 16 refused endpoint combinations are preserved.
-
-- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/conditional-membership/report.json](report.json) (SHA-256 `bcd838ffc4bf9221761686c180d086d62482d09bd40880a4dd75b1024ac40340`).
-
-- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/conditional-membership/membership.csv](membership.csv) (SHA-256 `6ca70c45e9c292b485ceea31aee3cda9aa92ffb5fdc404b9f6cc70158a62a2cc`).
-
-- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/joint-membership/report.json](../joint-membership/report.json) (SHA-256 `27ef48efc9b835251f9cc5ebf621a01dd855047e523657bf1cdb7dc91ddee940`).
-
-- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/depth-order/report.json](../depth-order/report.json) (SHA-256 `d081a52eeb130251aa5448dd1ebd28a91193e0564d332c9f8bb5a93dc64ce920`).
-
-- [Canonical scientific account: reports/science/abborrtjarnen-source-method.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/abborrtjarnen-source-method.md).
-
-JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
-<!-- scientific-account-route:end -->
-
 ### Joint prediction score certificates
 
 The source-bound `joint_score_certification` command reconstructs the four-bin
@@ -175,3 +137,39 @@ extrema. The participation counts themselves are not Lean-certified; graph
 construction, source identity and the relevance of the assumed chronology
 remain separate questions. These are counts of represented memberships, not
 chronology probabilities or independent observations.
+
+<!-- scientific-account-route:begin -->
+## Scientific verification and limits
+
+Source-bound conditional reconstruction or exposed pollen development wrapper; own source assumptions and exact scored/refused populations must be preserved alongside account links.
+
+**Supported claim.** Exact per-bin outer bounds describe the pooled selected-16-taxon count fraction over optional overlapping ABBO samples, conditional on treating reported marginal 95% age intervals as possible-age sets. A separate joint-membership diagnostic refuses all simultaneous endpoint combinations. Under the additional declared nondecreasing native-depth assumption, one within-interval age assignment exists for all 107 samples at 107 distinct depths; this is conditional feasibility only.
+
+**Unsupported claim.** A jointly attainable uncertainty envelope, joint 95% confidence bounds, calibrated age probabilities, a revised age model, individual-taxon vegetation cover, prediction error or LandClim/LRA admission.
+
+**Actual verification performed.** The membership report/ledger, joint-membership report and retained depth-order result were inspected against the source-bound 107-sample support and four selected bins. The actual depth-order analysis succeeded on db2f4d5616616472e3baf5c86a5af207f6a0de0f; a separate direct-decimal check confirmed all witness ages within their original intervals and nondecreasing with native depth. This reader qualification does not rerun any producer, optimization or diagnostic and supplies no joint chronology posterior.
+
+**Remaining input or review.** No source-qualified joint age posterior, probabilities or sediment-history depth-order constraints are supplied. Nondecreasing age with native depth is an explicit additional assumption, not confirmed source history. Four bins were chosen after inspection in an exposed development cohort. Conditional existence does not identify a preferred chronology or vegetation estimand.
+
+**Cause category.** data | assumption | comparability | qualified review
+
+**Consequence.** Keep the per-bin bounds separate and preserve all 16 independently unattainable endpoint combinations. A depth-monotone within-interval witness is an existence result, not a fitted chronology, age-posterior draw or jointly attainable envelope. No order-constrained per-bin extrema were recomputed.
+
+**Precise next acceptance route.** Obtain a source-qualified joint age/depth model with stated probabilities and temporal support, then define joint membership and uncertainty under a prospective analysis. New LRA or vegetation claims require separate physical and measured-reference admission.
+
+**Negative or refused result.** All 16 lower/upper endpoint combinations across the four bins remain jointly unattainable: each already fails the one-age-per-sample constraints before depth order. The original per-bin bounds and individual refusals remain unchanged; five native negative younger endpoints are retained without truncation.
+
+**Matched denominator.** 107 ABBO source samples × 4 selected bins = 428 sample-bin relationships: 8 contained, 49 overlaps and 371 outside. Numerator is pooled counts in the closed 16-taxon set; denominator is all native pollen NISP. Bounds are 483/2203–14/41, 2283/6823–3847/8958, 1895/4979–5103/11483 and 167/409–3963/7111 for the four named bins. The depth-order witness covers the same 107 samples at 107 distinct native depths and retains five negative younger endpoints; all 428 relationships and 16 refused endpoint combinations are preserved.
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/conditional-membership/report.json](report.json) (SHA-256 `bcd838ffc4bf9221761686c180d086d62482d09bd40880a4dd75b1024ac40340`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/conditional-membership/membership.csv](membership.csv) (SHA-256 `6ca70c45e9c292b485ceea31aee3cda9aa92ffb5fdc404b9f6cc70158a62a2cc`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/joint-membership/report.json](../joint-membership/report.json) (SHA-256 `27ef48efc9b835251f9cc5ebf621a01dd855047e523657bf1cdb7dc91ddee940`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/depth-order/report.json](../depth-order/report.json) (SHA-256 `d081a52eeb130251aa5448dd1ebd28a91193e0564d332c9f8bb5a93dc64ce920`).
+
+- [Canonical scientific account: reports/science/abborrtjarnen-source-method.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/abborrtjarnen-source-method.md).
+
+JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
+<!-- scientific-account-route:end -->

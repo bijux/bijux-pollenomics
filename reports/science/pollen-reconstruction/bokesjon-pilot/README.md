@@ -482,6 +482,22 @@ DOI. These public source terms do not grant rights to private workbooks or
 establish a match to them. See the [retained source packet](../../../../data/neotoma/raw/bokesjon-core-sources/source.json)
 for both DOI records and their notices.
 
+The formal marginal-window shadow check compares the current reader's 96 KRAG
+chronology 13366 owner dispositions with exact common-denominator interval
+inequalities: 12 overlap and 84 fall outside the 2700–3200 BP window. Four
+owners are point-selected by the separate point rule. The check concerns the
+reported bounds and represented input values; it does not establish joint
+membership, an age-depth model or biological interpretation.
+
+A source-bound Python test supplies the four retained KRAG owner rows to a
+conditional finite-union checker for their per-owner bounds and 27-grain
+aggregate lower bound. The checker itself accepts any unique positive owner IDs;
+the pinned source reader supplies their identity. Omitted
+categories remain unknown, so there is no finite aggregate upper bound under
+these assumptions. The arithmetic assumes a shared grain universe within an
+owner and disjoint owner universes; neither assumption, rye identity nor a
+terrestrial pollen denominator is established by the check.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
@@ -508,19 +524,3 @@ Retained evidence: [reports/science/pollen-reconstruction/bokesjon-pilot/result.
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
-
-The formal marginal-window shadow check compares the current reader's 96 KRAG
-chronology 13366 owner dispositions with exact common-denominator interval
-inequalities: 12 overlap and 84 fall outside the 2700–3200 BP window. Four
-owners are point-selected by the separate point rule. The check concerns the
-reported bounds and represented input values; it does not establish joint
-membership, an age-depth model or biological interpretation.
-
-A source-bound Python test supplies the four retained KRAG owner rows to a
-conditional finite-union checker for their per-owner bounds and 27-grain
-aggregate lower bound. The checker itself accepts any unique positive owner IDs;
-the pinned source reader supplies their identity. Omitted
-categories remain unknown, so there is no finite aggregate upper bound under
-these assumptions. The arithmetic assumes a shared grain universe within an
-owner and disjoint owner universes; neither assumption, rye identity nor a
-terrestrial pollen denominator is established by the check.

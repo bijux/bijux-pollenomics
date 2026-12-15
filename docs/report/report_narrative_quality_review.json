@@ -1,11 +1,11 @@
 {
   "schema_version": "report-narrative-quality-review.v2",
   "review_scope": "automated layout signals; no human or scientific review",
-  "page_count": 333,
+  "page_count": 337,
   "quality_posture_counts": {
-    "reader_ready": 317,
+    "reader_ready": 318,
     "structured_reference": 8,
-    "thin_structure": 8
+    "thin_structure": 11
   },
   "rows": [
     {
@@ -371,7 +371,7 @@
     {
       "repository_path": "docs/report/countries/denmark/solsoe-source-lineage/README.md",
       "prose_paragraph_count": 13,
-      "link_bullet_count": 12,
+      "link_bullet_count": 13,
       "bullet_sentence_count": 0,
       "heading_count": 2,
       "table_line_count": 0,
@@ -750,7 +750,7 @@
     },
     {
       "repository_path": "docs/report/method-certification/joint-site-draws/README.md",
-      "prose_paragraph_count": 16,
+      "prose_paragraph_count": 18,
       "link_bullet_count": 4,
       "bullet_sentence_count": 0,
       "heading_count": 2,
@@ -971,7 +971,7 @@
     {
       "repository_path": "docs/report/pollen-reconstruction/age-interval-sensitivity/README.md",
       "prose_paragraph_count": 16,
-      "link_bullet_count": 5,
+      "link_bullet_count": 8,
       "bullet_sentence_count": 0,
       "heading_count": 3,
       "table_line_count": 6,
@@ -980,10 +980,10 @@
     },
     {
       "repository_path": "docs/report/pollen-reconstruction/age-interval-sensitivity/conditional-membership/README.md",
-      "prose_paragraph_count": 21,
+      "prose_paragraph_count": 28,
       "link_bullet_count": 5,
       "bullet_sentence_count": 0,
-      "heading_count": 3,
+      "heading_count": 5,
       "table_line_count": 0,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -1390,7 +1390,7 @@
     },
     {
       "repository_path": "docs/report/pollen-reconstruction/norwegian-one-family-forward/README.md",
-      "prose_paragraph_count": 20,
+      "prose_paragraph_count": 25,
       "link_bullet_count": 5,
       "bullet_sentence_count": 0,
       "heading_count": 2,
@@ -1420,13 +1420,33 @@
     },
     {
       "repository_path": "docs/report/pollen-reconstruction/swedish-direct-pollen/REPORT.md",
-      "prose_paragraph_count": 19,
-      "link_bullet_count": 6,
+      "prose_paragraph_count": 21,
+      "link_bullet_count": 9,
       "bullet_sentence_count": 0,
       "heading_count": 5,
       "table_line_count": 14,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
+    },
+    {
+      "repository_path": "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md",
+      "prose_paragraph_count": 6,
+      "link_bullet_count": 0,
+      "bullet_sentence_count": 0,
+      "heading_count": 1,
+      "table_line_count": 0,
+      "quality_posture": "thin_structure",
+      "note": "Page explains itself but still needs stronger internal wayfinding."
+    },
+    {
+      "repository_path": "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md",
+      "prose_paragraph_count": 6,
+      "link_bullet_count": 0,
+      "bullet_sentence_count": 0,
+      "heading_count": 1,
+      "table_line_count": 6,
+      "quality_posture": "thin_structure",
+      "note": "Page explains itself but still needs stronger internal wayfinding."
     },
     {
       "repository_path": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md",
@@ -1470,10 +1490,10 @@
     },
     {
       "repository_path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
-      "prose_paragraph_count": 22,
+      "prose_paragraph_count": 28,
       "link_bullet_count": 2,
       "bullet_sentence_count": 0,
-      "heading_count": 2,
+      "heading_count": 3,
       "table_line_count": 10,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -1520,10 +1540,10 @@
     },
     {
       "repository_path": "docs/report/propagation/source-first-observed/README.md",
-      "prose_paragraph_count": 17,
+      "prose_paragraph_count": 22,
       "link_bullet_count": 2,
       "bullet_sentence_count": 0,
-      "heading_count": 4,
+      "heading_count": 5,
       "table_line_count": 4,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -1839,6 +1859,16 @@
       "note": "Page explains its purpose before or alongside artifact links."
     },
     {
+      "repository_path": "docs/report/regions/nordic/direct-pollen/contributors/README.md",
+      "prose_paragraph_count": 10,
+      "link_bullet_count": 0,
+      "bullet_sentence_count": 0,
+      "heading_count": 3,
+      "table_line_count": 5,
+      "quality_posture": "reader_ready",
+      "note": "Page explains its purpose before or alongside artifact links."
+    },
+    {
       "repository_path": "docs/report/regions/nordic/direct-pollen/source-measures/README.md",
       "prose_paragraph_count": 16,
       "link_bullet_count": 4,
@@ -1850,11 +1880,11 @@
     },
     {
       "repository_path": "docs/report/regions/nordic/hyde-country-cropland/README.md",
-      "prose_paragraph_count": 11,
+      "prose_paragraph_count": 14,
       "link_bullet_count": 4,
       "bullet_sentence_count": 0,
-      "heading_count": 2,
-      "table_line_count": 0,
+      "heading_count": 3,
+      "table_line_count": 8,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
     },
@@ -1870,11 +1900,11 @@
     },
     {
       "repository_path": "docs/report/regions/nordic/landclim-modeled-panels/README.md",
-      "prose_paragraph_count": 17,
+      "prose_paragraph_count": 23,
       "link_bullet_count": 2,
       "bullet_sentence_count": 0,
-      "heading_count": 3,
-      "table_line_count": 0,
+      "heading_count": 5,
+      "table_line_count": 7,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
     },
@@ -2010,10 +2040,10 @@
     },
     {
       "repository_path": "docs/report/regions/nordic/source-capability/README.md",
-      "prose_paragraph_count": 27,
+      "prose_paragraph_count": 31,
       "link_bullet_count": 5,
       "bullet_sentence_count": 0,
-      "heading_count": 4,
+      "heading_count": 5,
       "table_line_count": 13,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -2080,7 +2110,7 @@
     },
     {
       "repository_path": "docs/report/regions/nordic/swedish-neotoma-holdout/README.md",
-      "prose_paragraph_count": 17,
+      "prose_paragraph_count": 18,
       "link_bullet_count": 4,
       "bullet_sentence_count": 0,
       "heading_count": 3,
@@ -2330,10 +2360,10 @@
     },
     {
       "repository_path": "docs/report/source-relations/dna-scope/README.md",
-      "prose_paragraph_count": 17,
+      "prose_paragraph_count": 20,
       "link_bullet_count": 4,
       "bullet_sentence_count": 0,
-      "heading_count": 3,
+      "heading_count": 4,
       "table_line_count": 6,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -2430,7 +2460,7 @@
     },
     {
       "repository_path": "docs/report/source-relations/landclim/map-export-lineage/README.md",
-      "prose_paragraph_count": 16,
+      "prose_paragraph_count": 18,
       "link_bullet_count": 4,
       "bullet_sentence_count": 0,
       "heading_count": 2,
@@ -2560,7 +2590,7 @@
     },
     {
       "repository_path": "docs/report/source-relations/neotoma/author-taxonomy-candidates/README.md",
-      "prose_paragraph_count": 22,
+      "prose_paragraph_count": 24,
       "link_bullet_count": 3,
       "bullet_sentence_count": 0,
       "heading_count": 4,
@@ -2749,8 +2779,18 @@
       "note": "Page explains its purpose before or alongside artifact links."
     },
     {
+      "repository_path": "docs/report/source-relations/neotoma/source-version-comparison/README.md",
+      "prose_paragraph_count": 6,
+      "link_bullet_count": 0,
+      "bullet_sentence_count": 0,
+      "heading_count": 1,
+      "table_line_count": 0,
+      "quality_posture": "thin_structure",
+      "note": "Page explains itself but still needs stronger internal wayfinding."
+    },
+    {
       "repository_path": "docs/report/source-relations/neotoma/swedish-cohort-availability/README.md",
-      "prose_paragraph_count": 27,
+      "prose_paragraph_count": 28,
       "link_bullet_count": 5,
       "bullet_sentence_count": 0,
       "heading_count": 4,
@@ -2840,10 +2880,10 @@
     },
     {
       "repository_path": "docs/report/source-relations/sead/README.md",
-      "prose_paragraph_count": 32,
+      "prose_paragraph_count": 37,
       "link_bullet_count": 4,
       "bullet_sentence_count": 0,
-      "heading_count": 6,
+      "heading_count": 7,
       "table_line_count": 0,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -2940,10 +2980,10 @@
     },
     {
       "repository_path": "docs/report/source-relations/sead/interval-sets/README.md",
-      "prose_paragraph_count": 17,
+      "prose_paragraph_count": 25,
       "link_bullet_count": 3,
       "bullet_sentence_count": 0,
-      "heading_count": 3,
+      "heading_count": 5,
       "table_line_count": 0,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."
@@ -3050,10 +3090,10 @@
     },
     {
       "repository_path": "docs/report/synthetic-validation/propagation/README.md",
-      "prose_paragraph_count": 19,
+      "prose_paragraph_count": 22,
       "link_bullet_count": 3,
       "bullet_sentence_count": 0,
-      "heading_count": 5,
+      "heading_count": 6,
       "table_line_count": 8,
       "quality_posture": "reader_ready",
       "note": "Page explains its purpose before or alongside artifact links."

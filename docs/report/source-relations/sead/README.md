@@ -155,6 +155,36 @@ a changed admission, inconsistent row/table denominators or a source-key ledger
 that cannot be rederived from admitted acquisition bytes. A source refresh needs
 its own governed admission and identities; it cannot silently reuse this replay.
 
+## Partial-period site comparison
+
+`compare_partial_period_sites` compares the retained site layer, a refresh of
+its legacy cache, and a reconciliation-derived site envelope through the
+existing SEAD normalizer and map temporal admission. It returns the three
+labels, popup rows and admission states without writing or publishing a map.
+A reconciled envelope must have either both endpoints or neither; a partial
+envelope is refused. The retained and refreshed views may still show an older
+point. A complete reconciled interval remains eligible for normal admission.
+
+The caller must validate the input acquisition, cache, reconciliation, boundary
+authority and rights before interpreting the result. The comparison checks site
+identities and the three stated envelopes, but does not authenticate its inputs,
+prove the provider's interpretation of a null, or authorize redistribution. Its
+reconciled view substitutes the site envelope in a copy of the refreshed cache;
+it is not a regenerated historical evidence product.
+
+When source calendar bounds name the younger endpoint as older than the older
+endpoint, the site projection now retains both literal bounds with status
+`calendar_order_conflict` and withholds a closed interval. The comparison uses
+the source values before integer rounding; an encoded label does not override
+the conflict. This is a check of the named field roles, not a determination of
+which source value is correct or of the provider's intended meaning.
+
+In the retained source tables, relative age 533 and relative date 45892 link
+to Egtved (site 5461). An in-memory replay that joins the pinned native bounds
+to that cached row preserves the claim identity and changes the contextual
+site envelope from 2500–3320 BP to 3320 BP. The old cache lacks those bound
+fields and is not itself rewritten or authenticated by this replay; publishing
+or regenerating historical products requires separate source and rights review.
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
@@ -189,34 +219,3 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
-
-## Partial-period site comparison
-
-`compare_partial_period_sites` compares the retained site layer, a refresh of
-its legacy cache, and a reconciliation-derived site envelope through the
-existing SEAD normalizer and map temporal admission. It returns the three
-labels, popup rows and admission states without writing or publishing a map.
-A reconciled envelope must have either both endpoints or neither; a partial
-envelope is refused. The retained and refreshed views may still show an older
-point. A complete reconciled interval remains eligible for normal admission.
-
-The caller must validate the input acquisition, cache, reconciliation, boundary
-authority and rights before interpreting the result. The comparison checks site
-identities and the three stated envelopes, but does not authenticate its inputs,
-prove the provider's interpretation of a null, or authorize redistribution. Its
-reconciled view substitutes the site envelope in a copy of the refreshed cache;
-it is not a regenerated historical evidence product.
-
-When source calendar bounds name the younger endpoint as older than the older
-endpoint, the site projection now retains both literal bounds with status
-`calendar_order_conflict` and withholds a closed interval. The comparison uses
-the source values before integer rounding; an encoded label does not override
-the conflict. This is a check of the named field roles, not a determination of
-which source value is correct or of the provider's intended meaning.
-
-In the retained source tables, relative age 533 and relative date 45892 link
-to Egtved (site 5461). An in-memory replay that joins the pinned native bounds
-to that cached row preserves the claim identity and changes the contextual
-site envelope from 2500–3320 BP to 3320 BP. The old cache lacks those bound
-fields and is not itself rewritten or authenticated by this replay; publishing
-or regenerating historical products requires separate source and rights review.

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1937](https://github.com/bijux/bijux-pollenomics/pull/1937) — scientific account verification
+
+- Restore terminal scientific limits and reader routes, and qualify the retained IntCal bracketing account.
+- Regenerate the portal inventory and navigation from tracked report inputs; 115 existing ownership paths still require custody resolution.
+
 ### [#1936](https://github.com/bijux/bijux-pollenomics/pull/1936) — Swedish scale provenance
 
 - Compare historical target-distance and current training-pair scales across 39 point and 12 interval ridge fits, preserving source and fold identities.

@@ -61,41 +61,6 @@ producer refuses changed AADR raw digests, duplicate
 animal sample identities, missing point accountability, missing chronology
 basis, or a point whose source artifact has no present path.
 
-
-<!-- scientific-account-route:begin -->
-## Scientific verification and limits
-
-Native DNA specimen/publication/chronology scope and unsupported ecological or pollen extension.
-
-**Supported claim.** The current source-bound scope consumer separates AADR v66 annotation accountability from animal aDNA foundation and current dated point evidence.
-
-**Unsupported claim.** Source accountability and dated point membership do not establish genotype-analysis admission, biological taxon truth, pollen evidence, vegetation accuracy or cross-source scientific comparability.
-
-**Actual verification performed.** Two actual ordinary configured producers regenerated this scope report from its six current governed inputs. Independent source comparison confirms 165 unchanged retained point rows and 322 unique sample IDs; exactly five PRJEB31613 points and nine memberships were removed from the historical 170/331 surface. Human-source values are unchanged and all current input hashes/bytes were checked. Native producers returned zero; old tracked-byte checkers refused the correctly changed output. No acquisition, genotype analysis or qualified human source review was performed.
-
-**Remaining input or review.** Eleven Galician foundation paper-link rows, source-owned chronology and biological identity decisions, and qualified scientific/use review remain unresolved. Removal of unqualified-age points does not clear the 1,468-row foundation.
-
-**Cause category.** Current source-population reconciliation with unresolved biological, chronological and scientific admission.
-
-**Consequence.** Use the current 165-feature/322-sample dated surface while retaining all 1,468 foundation rows and excluded original source evidence. Neither source-family denominator is a pollen cohort or an accuracy population.
-
-**Precise next acceptance route.** Review and adopt the actual regenerated scope and its current source identities; qualify the eleven Galician paper-link rows and each intended chronology/biological use separately. Re-execute this consumer if its governed source inputs change.
-
-**Negative or refused result.** Both human scientific admission and cross-source/pollen admission are false; foundation validation is false.
-
-**Matched denominator.** AADR: 51,005 annotation rows/27,755 Genetic IDs. Animal: 1,468 foundation rows, 165 locality features/322 distinct sample IDs, eight project/paper pairs and ten point-referenced source artifacts; Nordic subset eight features/12 sample IDs. No new observations.
-
-- [Retained qualification evidence: docs/report/source-relations/dna-scope/report.json](report.json) (SHA-256 `dd88281f34bd1c685b4abda3ba46565c704d9769849d17f83eab97f805ae653d`).
-
-- [Retained qualification evidence: reports/science/animal-entity-capability/README.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md).
-
-- [Canonical scientific account: reports/science/animal-sample-chronology.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-sample-chronology.md).
-
-- [Canonical scientific account: reports/science/animal-entity-capability/README.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md).
-
-JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
-<!-- scientific-account-route:end -->
-
 ## Cross-project sample ownership candidates
 
 The cross-project ownership reader uses a pinned project roster and a pinned
@@ -130,3 +95,37 @@ The bundle digest is SHA-256 over UTF-8 lines, sorted by project accession,
 each consisting of the accession, a tab, that master's lowercase SHA-256 and a
 newline. The source artifacts, their rights and individual identity decisions
 still need their own review.
+
+<!-- scientific-account-route:begin -->
+## Scientific verification and limits
+
+Native DNA specimen/publication/chronology scope and unsupported ecological or pollen extension.
+
+**Supported claim.** The current source-bound scope consumer separates AADR v66 annotation accountability from animal aDNA foundation and current dated point evidence.
+
+**Unsupported claim.** Source accountability and dated point membership do not establish genotype-analysis admission, biological taxon truth, pollen evidence, vegetation accuracy or cross-source scientific comparability.
+
+**Actual verification performed.** Two actual ordinary configured producers regenerated this scope report from its six current governed inputs. Independent source comparison confirms 165 unchanged retained point rows and 322 unique sample IDs; exactly five PRJEB31613 points and nine memberships were removed from the historical 170/331 surface. Human-source values are unchanged and all current input hashes/bytes were checked. Native producers returned zero; old tracked-byte checkers refused the correctly changed output. No acquisition, genotype analysis or qualified human source review was performed.
+
+**Remaining input or review.** Eleven Galician foundation paper-link rows, source-owned chronology and biological identity decisions, and qualified scientific/use review remain unresolved. Removal of unqualified-age points does not clear the 1,468-row foundation.
+
+**Cause category.** Current source-population reconciliation with unresolved biological, chronological and scientific admission.
+
+**Consequence.** Use the current 165-feature/322-sample dated surface while retaining all 1,468 foundation rows and excluded original source evidence. Neither source-family denominator is a pollen cohort or an accuracy population.
+
+**Precise next acceptance route.** Review and adopt the actual regenerated scope and its current source identities; qualify the eleven Galician paper-link rows and each intended chronology/biological use separately. Re-execute this consumer if its governed source inputs change.
+
+**Negative or refused result.** Both human scientific admission and cross-source/pollen admission are false; foundation validation is false.
+
+**Matched denominator.** AADR: 51,005 annotation rows/27,755 Genetic IDs. Animal: 1,468 foundation rows, 165 locality features/322 distinct sample IDs, eight project/paper pairs and ten point-referenced source artifacts; Nordic subset eight features/12 sample IDs. No new observations.
+
+- [Retained qualification evidence: docs/report/source-relations/dna-scope/report.json](report.json) (SHA-256 `dd88281f34bd1c685b4abda3ba46565c704d9769849d17f83eab97f805ae653d`).
+
+- [Retained qualification evidence: reports/science/animal-entity-capability/README.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md).
+
+- [Canonical scientific account: reports/science/animal-sample-chronology.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-sample-chronology.md).
+
+- [Canonical scientific account: reports/science/animal-entity-capability/README.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md).
+
+JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
+<!-- scientific-account-route:end -->

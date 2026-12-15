@@ -28,5 +28,5 @@ governed publication system, not separate products with unrelated truth rules.
 
 ## Current Counts
 
-- total scope artifacts: `816`
-- country-family artifacts: `133`
+- total scope artifacts: `818`
+- country-family artifacts: `134`
