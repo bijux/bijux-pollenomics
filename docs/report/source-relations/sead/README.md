@@ -183,3 +183,19 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
+
+## Partial-period site comparison
+
+`compare_partial_period_sites` compares the retained site layer, a refresh of
+its legacy cache, and a reconciliation-derived site envelope through the
+existing SEAD normalizer and map temporal admission. It returns the three
+labels, popup rows and admission states without writing or publishing a map.
+A missing endpoint is not converted to an equal endpoint; an independently
+supported complete interval remains eligible for the normal map admission.
+
+The caller must validate the input acquisition, cache, reconciliation, boundary
+authority and rights before interpreting the result. The comparison checks site
+identities and the three stated envelopes, but does not authenticate its inputs,
+prove the provider's interpretation of a null, or authorize redistribution. Its
+reconciled view substitutes the site envelope in a copy of the refreshed cache;
+it is not a regenerated historical evidence product.
