@@ -8,6 +8,13 @@ The plan comparison detects changes in test collection, and the skip policy reje
 
 The `failure_control` and `reference_failure_control` workflow inputs deliberately fail a worker or reference job to exercise the aggregate; they default to false. The optional `compare_checkout_workers` input uses four Git checkout workers on odd-numbered consumer shards and one on the others, within the same run. It defaults to false, retains full source and receipt checks, and records each setting in the job log. Compare the checkout steps and total runner time across repeated runs before changing the production default.
 
+The optional `compare_twelve_shards` dispatch input selects twelve workers
+instead of eight. The full-checkout reference, each worker and the aggregator
+use the same selected count, and the serial comparison follows it too. The
+normal pull-request path remains at eight. Compare repeated runs at the same
+revision, including queue time, the slowest job, end-to-end time and aggregate
+runner time; additional workers repeat setup and do not guarantee a speedup.
+
 Proof transfers omit the Lean shared runtime, which each job restores from its independently downloaded, checksum-verified pinned toolchain. Reconstruction requires the original toolchain identity and validates the complete build receipt; the audit subset also remains bound to its same-run manifest. An unexpected runtime or a receipt mismatch fails the job.
 
 The deterministic consumer planner uses fixed relative test-cost hints to spread

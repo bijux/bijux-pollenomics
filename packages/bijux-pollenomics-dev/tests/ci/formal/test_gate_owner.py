@@ -459,9 +459,14 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert jobs["consumer-shards"]["needs"] == "proof-build"
     assert "always()" in aggregate["if"]
     assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
-    assert jobs["consumer-shards"]["strategy"]["matrix"]["shard"] == [
-        str(n) for n in range(8)
-    ]
+    shard_matrix = jobs["consumer-shards"]["strategy"]["matrix"]["shard"]
+    assert "github.event_name == 'workflow_dispatch'" in shard_matrix
+    assert "inputs.compare_twelve_shards" in shard_matrix
+    assert "[0,1,2,3,4,5,6,7,8,9,10,11]" in shard_matrix
+    assert "[0,1,2,3,4,5,6,7]" in shard_matrix
+    assert config["env"]["CONSUMER_SHARD_COUNT"] == (
+        "${{ (github.event_name == 'workflow_dispatch' && inputs.compare_twelve_shards) && '12' || '8' }}"
+    )
     audit_commands = "\n".join(
         step.get("run", "") for step in jobs["proof-axioms"]["steps"]
     )
@@ -478,7 +483,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "gate axioms-shard-transferred --shard" in audit_commands
     assert "--audit-manifest" in audit_commands
     assert "gate consumer-distributed --build-root" in worker_commands
-    assert "--shard-count 8" in worker_commands
+    assert '--shard-count "$CONSUMER_SHARD_COUNT"' in worker_commands
     assert (
         "needs.audited-proof.result" in workflow
         and "needs.consumer-shards.result" in workflow
@@ -491,11 +496,11 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     )
     assert 'test "$CONSUMER_RESULT" = success' in aggregate_commands
     assert "bijux_pollenomics_dev.ci.formal.consumer_aggregation" in aggregate_commands
-    assert "for n in 0 1 2 3 4 5 6 7; do" in aggregate_commands
+    assert "for (( n=0; n<CONSUMER_SHARD_COUNT; n++ )); do" in aggregate_commands
     comparison_commands = "\n".join(
         step.get("run", "") for step in jobs["serial-comparison"]["steps"]
     )
-    assert "for n in 0 1 2 3 4 5 6 7; do" in comparison_commands
+    assert "for (( n=0; n<CONSUMER_SHARD_COUNT; n++ )); do" in comparison_commands
     proof_action = yaml.load(
         (ROOT / ".github/actions/formal-proof-build/action.yml").read_text(),
         Loader=yaml.BaseLoader,
@@ -528,7 +533,7 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "sparse-checkout" not in reference_checkout.get("with", {})
     reference_commands = "\n".join(step.get("run", "") for step in reference_steps)
     assert "gate consumer-reference --build-root" in reference_commands
-    assert "--shard-count 8" in reference_commands
+    assert '--shard-count "$CONSUMER_SHARD_COUNT"' in reference_commands
     worker_checkout = next(
         step
         for step in jobs["consumer-shards"]["steps"]

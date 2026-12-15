@@ -16,7 +16,7 @@ from xml.etree import ElementTree
 from .consumer_costs import CONSUMER_COST_HINTS
 
 MAX_EXPERIMENTAL_WORKERS = 4
-MAX_CONSUMER_SHARDS = 8
+MAX_CONSUMER_SHARDS = 12
 
 
 @dataclass(frozen=True)
