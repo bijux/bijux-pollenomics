@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1826](https://github.com/bijux/bijux-pollenomics/pull/1826) — multisite labeled input boundaries
+
+- Refuse embedded labels and opaque array wrappers before multisite numerical conversion, while preserving supported top-level axis alignment.
+- Resolve [#1546](https://github.com/bijux/bijux-pollenomics/issues/1546); publication count and BP-bound inputs require explicit positional arrays.
+
 ### [#1825](https://github.com/bijux/bijux-pollenomics/pull/1825) — independent SEAD join admission
 
 - Refuse incomplete independently recomputed joins even when a complete manifest and matching failed ledger are supplied.
