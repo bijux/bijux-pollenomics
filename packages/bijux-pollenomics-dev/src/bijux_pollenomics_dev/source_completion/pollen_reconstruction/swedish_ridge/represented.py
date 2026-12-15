@@ -10,12 +10,14 @@ import numpy as np
 
 
 def exact_float(value: Any) -> Fraction:
+    """Interpret a binary64 value as its exact rational number."""
     return Fraction.from_float(float(value))
 
 
 def encode_system(
     design: np.ndarray, response: np.ndarray, coefficients: np.ndarray, penalty: float
 ) -> tuple[list[dict[str, int]], Fraction, int]:
+    """Encode each supported ridge axis and return its largest residual bound."""
     if (
         design.shape != (2, 2)
         or response.ndim != 2
