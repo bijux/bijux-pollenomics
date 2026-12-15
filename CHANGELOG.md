@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1790](https://github.com/bijux/bijux-pollenomics/pull/1790) — joint chronology path counts
+
+- Certify the represented scored-path count with a finite recurrence and bind it to the retained paired score comparisons.
+- Advance [#1483](https://github.com/bijux/bijux-pollenomics/issues/1483); source admission and graph construction remain assumptions.
+
 ### [#1789](https://github.com/bijux/bijux-pollenomics/pull/1789) — joint chronology score certificates
 
 - Certify six exact paired prediction score ranges and attaining source chronologies on the retained joint membership graph.
