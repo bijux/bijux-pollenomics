@@ -360,6 +360,21 @@ AUDITS = (
         "deepest-cardinality-index-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestResolutionUniqueAudit.lean",
+        "Pollenomics.Deepest.unique_reported_iff",
+        "deepest-resolution-unique-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestResolutionCheckAudit.lean",
+        "Pollenomics.Deepest.resolutionCheck_sound",
+        "deepest-resolution-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestResolutionDecisionAudit.lean",
+        "Pollenomics.Deepest.resolutionCheck_unique",
+        "deepest-resolution-decision-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestWitnessAudit.lean",
         "Pollenomics.Deepest.witnessCheck_sound",
         "deepest-witness-axioms.txt",

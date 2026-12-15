@@ -74,7 +74,10 @@ and source depths, the first reported positive, and earlier unknown sample IDs
 that can change that result. It also reports when no detection is possible.
 Each candidate also carries a concrete sparse completion witness: the listed
 unknown sample IDs are positive and every other unknown cell is zero; reported
-positive and zero cells stay unchanged. A possible no-detection result has an
+positive and zero cells stay unchanged. The report gives the number of unresolved
+cells before the first reported positive. Assuming that reported positive is the
+true result, each of those cells must be resolved as zero to make it unique;
+the conditional Lean theorem establishes uniqueness exactly when none remain. A possible no-detection result has an
 empty positive-unknown witness. These are hypothetical completions, not
 imputations or observations. With `--checker`, the supplied checker verifies the
 whole batch of witnesses for each variable alongside its candidate set.
