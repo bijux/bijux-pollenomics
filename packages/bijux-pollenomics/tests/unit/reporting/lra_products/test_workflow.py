@@ -535,3 +535,19 @@ def test_point_age_report_refuses_missing_reported_bounds(tmp_path: Path) -> Non
     with pytest.raises(LRAPresentationRefusal):
         _render(tmp_path, product, geometry_fixture(product, request))
     assert not (tmp_path / "report").exists()
+
+
+def test_point_age_report_refuses_changed_request_bytes(tmp_path: Path) -> None:
+    product, request = product_fixture(tmp_path, operation="reveals")
+    request["schema_version"] = "lra-point-reveals-request.v1"
+    sample = request["regional"]["samples"][0]
+    sample.pop("age_support_bp")
+    sample["age_points_bp"] = [5500]
+    sample["age_bounds_status"] = "not_reported"
+    rebind(product, request)
+    geometry = geometry_fixture(product, request)
+    sample["age_points_bp"] = [5501]
+    (product / "request.json").write_bytes(encoded(request))
+    with pytest.raises(LRAPresentationRefusal):
+        _render(tmp_path, product, geometry)
+    assert not (tmp_path / "report").exists()
