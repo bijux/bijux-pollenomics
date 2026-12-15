@@ -395,6 +395,26 @@ AUDITS = (
         "chronology-ranking-command-right-axioms.txt",
     ),
     Audit(
+        "Tests/Time/ChronologyTraceLowerAudit.lean",
+        "Pollenomics.ChronologyScore.lower_exact",
+        "chronology-trace-lower-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyTraceUpperAudit.lean",
+        "Pollenomics.ChronologyScore.upper_exact",
+        "chronology-trace-upper-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyTraceCommandLowerAudit.lean",
+        "Pollenomics.ChronologyScore.TraceCommand.lower_sound",
+        "chronology-trace-command-lower-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/ChronologyTraceCommandUpperAudit.lean",
+        "Pollenomics.ChronologyScore.TraceCommand.upper_sound",
+        "chronology-trace-command-upper-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/ChronologyScoreCertificateAudit.lean",
         "Pollenomics.ChronologyScore.certificateCheck_sound",
         "chronology-score-certificate-axioms.txt",
@@ -1550,6 +1570,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_score.py",
@@ -2002,6 +2023,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_ranking",
                 "test_retained_ranking_matches_six_source_pairs",
+            ),
+        ),
+    ),
+    Checker(
+        "chronology-trace-checker",
+        "Pollenomics.Commands.Time.ChronologyTraceCertificate",
+        "BIJUX_LRA_CHRONOLOGY_TRACE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_trace",
+                "test_trace_rejects_changed_parent_rank_and_score",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_trace",
+                "test_retained_six_node_recurrences",
             ),
         ),
     ),

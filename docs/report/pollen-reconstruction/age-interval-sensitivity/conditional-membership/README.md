@@ -145,3 +145,9 @@ nearest-site, CLR-RBF ridge, inverse-distance squared, then training mean. The
 order is conditional on the represented chronology and frozen predictions;
 a zero-touching or sign-changing range returns `indeterminate` rather than a
 strict ordering. It is not a probability or evidence of external accuracy.
+
+The optional `--trace-checker /path/to/chronology-trace-checker` checks the
+predecessor recurrence and attaining paths for each represented node, rather
+than only the final endpoints. The emitted flag records whether this separate
+checker was selected. Its result remains conditional on the supplied graph
+and exact scores; it does not validate source construction or chronology.

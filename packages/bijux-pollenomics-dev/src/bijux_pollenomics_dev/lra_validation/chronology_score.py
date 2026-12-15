@@ -19,6 +19,7 @@ class CertifiedScoreBounds:
     upper_path: tuple[int, ...]
     path_count: int
     path_count_certified: bool = False
+    trace_certified: bool = False
     strict_order: Literal["left-strict", "right-strict", "indeterminate"] | None = None
 
 
@@ -28,6 +29,7 @@ def certified_layered_bounds(
     checker: Path,
     *,
     ranking_checker: Path | None = None,
+    trace_checker: Path | None = None,
 ) -> CertifiedScoreBounds:
     """Certify additive extrema; None excludes a node from scored paths.
 
@@ -78,6 +80,9 @@ def certified_layered_bounds(
     low = [0] * len(nodes)
     high = [0] * len(nodes)
     counts = [0] * len(nodes)
+    ranks = [layer for layer, _ in nodes]
+    lower_parents = [0] * len(nodes)
+    upper_parents = [0] * len(nodes)
     low_paths: list[tuple[int, ...]] = [()] * len(nodes)
     high_paths: list[tuple[int, ...]] = [()] * len(nodes)
     starts = [indices[0, i] for i in sorted(reachable[0])]
@@ -98,11 +103,13 @@ def certified_layered_bounds(
                 upper = high[source] + weights[target]
                 if counts[target] == 0 or lower < low[target]:
                     low[target], low_paths[target] = lower, (*low_paths[source], target)
+                    lower_parents[target] = source
                 if counts[target] == 0 or upper > high[target]:
                     high[target], high_paths[target] = (
                         upper,
                         (*high_paths[source], target),
                     )
+                    upper_parents[target] = source
                 counts[target] += counts[source]
     finals = [indices[len(layers) - 1, i] for i in sorted(reachable[-1])]
     least = min(finals, key=low.__getitem__)
@@ -130,6 +137,24 @@ def certified_layered_bounds(
     )
     if (response.returncode, response.stdout) != (0, b"accepted\n"):
         raise ValueError("Formal chronology-score checker refused")
+    trace_certified = False
+    if trace_checker is not None:
+        trace_request = {
+            "graph": request["certificate"],
+            "ranks": ranks,
+            "lowerParents": lower_parents,
+            "upperParents": upper_parents,
+        }
+        trace = subprocess.run(
+            [str(trace_checker)],
+            input=json.dumps(trace_request).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if (trace.returncode, trace.stdout) != (0, b"trace-accepted\n"):
+            raise ValueError("Formal chronology trace checker refused")
+        trace_certified = True
     strict_order: Literal["left-strict", "right-strict", "indeterminate"] | None = None
     if ranking_checker is not None:
         if high[greatest] < 0:
@@ -154,4 +179,5 @@ def certified_layered_bounds(
         tuple(nodes[node][1] for node in high_paths[greatest]),
         sum(counts[node] for node in finals),
         strict_order=strict_order,
+        trace_certified=trace_certified,
     )
