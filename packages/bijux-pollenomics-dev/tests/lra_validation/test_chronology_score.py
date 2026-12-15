@@ -39,23 +39,21 @@ def test_layered_bounds_match_exhaustive_paths_and_refuse_bad_graph() -> None:
         for i, j, k in product(range(3), range(3), range(2))
         if layers[0][i] is not None and j in edges[0][i] and k in edges[1][j]
     ]
-    costs = [
-        sum((layers[k][i] for k, i in enumerate(path)), Fraction()) for path in paths
-    ]
+
+    def score(path: tuple[int, ...]) -> Fraction:
+        selected = [layers[k][i] for k, i in enumerate(path)]
+        assert all(value is not None for value in selected)
+        return sum((value for value in selected if value is not None), Fraction())
+
+    costs = [score(path) for path in paths]
     assert (result.minimum, result.maximum, result.path_count) == (
         min(costs),
         max(costs),
         len(paths),
     )
     assert result.lower_path in paths and result.upper_path in paths
-    assert (
-        sum((layers[k][i] for k, i in enumerate(result.lower_path)), Fraction())
-        == result.minimum
-    )
-    assert (
-        sum((layers[k][i] for k, i in enumerate(result.upper_path)), Fraction())
-        == result.maximum
-    )
+    assert score(result.lower_path) == result.minimum
+    assert score(result.upper_path) == result.maximum
     changed = certified_layered_bounds(layers, (((1,), (1,), (2,)), edges[1]), binary)
     assert changed.minimum == changed.maximum == 2 and changed.path_count == 2
     with pytest.raises(ValueError, match="destination"):
@@ -71,9 +69,22 @@ def test_certificate_rejects_changed_bounds_edges_and_witness(
     original = subprocess.run
     requests = []
 
-    def capture(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        requests.append(json.loads(kwargs["input"]))
-        return original(*args, **kwargs)
+    def capture(
+        args: list[str],
+        *,
+        input: bytes,
+        capture_output: bool,
+        check: bool,
+        timeout: int,
+    ) -> subprocess.CompletedProcess[bytes]:
+        requests.append(json.loads(input))
+        return original(
+            args,
+            input=input,
+            capture_output=capture_output,
+            check=check,
+            timeout=timeout,
+        )
 
     monkeypatch.setattr(subprocess, "run", capture)
     certified_layered_bounds(((Fraction(0),), (Fraction(2),)), (((0,),),), binary)
