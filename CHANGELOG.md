@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1791](https://github.com/bijux/bijux-pollenomics/pull/1791) — joint chronology score ordering
+
+- Certify strict paired score ordering on every represented joint chronology and report the retained four-method MAE order.
+- Advance [#1483](https://github.com/bijux/bijux-pollenomics/issues/1483); the ordering remains conditional on the represented graph and frozen predictions.
+
 ### [#1790](https://github.com/bijux/bijux-pollenomics/pull/1790) — joint chronology path counts
 
 - Certify the represented scored-path count with a finite recurrence and bind it to the retained paired score comparisons.

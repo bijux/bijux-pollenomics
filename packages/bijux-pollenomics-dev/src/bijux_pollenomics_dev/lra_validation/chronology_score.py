@@ -6,6 +6,7 @@ import json
 from math import lcm
 from pathlib import Path
 import subprocess
+from typing import Literal
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,12 +19,15 @@ class CertifiedScoreBounds:
     upper_path: tuple[int, ...]
     path_count: int
     path_count_certified: bool = False
+    strict_order: Literal["left-strict", "right-strict", "indeterminate"] | None = None
 
 
 def certified_layered_bounds(
     layers: tuple[tuple[Fraction | None, ...], ...],
     successors: tuple[tuple[tuple[int, ...], ...], ...],
     checker: Path,
+    *,
+    ranking_checker: Path | None = None,
 ) -> CertifiedScoreBounds:
     """Certify additive extrema; None excludes a node from scored paths.
 
@@ -126,10 +130,28 @@ def certified_layered_bounds(
     )
     if (response.returncode, response.stdout) != (0, b"accepted\n"):
         raise ValueError("Formal chronology-score checker refused")
+    strict_order: Literal["left-strict", "right-strict", "indeterminate"] | None = None
+    if ranking_checker is not None:
+        if high[greatest] < 0:
+            strict_order = "left-strict"
+        elif low[least] > 0:
+            strict_order = "right-strict"
+        else:
+            strict_order = "indeterminate"
+        ranking = subprocess.run(
+            [str(ranking_checker)],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if (ranking.returncode, ranking.stdout) != (0, (strict_order + "\n").encode()):
+            raise ValueError("Formal chronology ranking checker refused")
     return CertifiedScoreBounds(
         Fraction(low[least], scale),
         Fraction(high[greatest], scale),
         tuple(nodes[node][1] for node in low_paths[least]),
         tuple(nodes[node][1] for node in high_paths[greatest]),
         sum(counts[node] for node in finals),
+        strict_order=strict_order,
     )

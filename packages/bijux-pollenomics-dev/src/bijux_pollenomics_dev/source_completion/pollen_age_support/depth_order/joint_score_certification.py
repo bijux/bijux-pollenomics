@@ -40,13 +40,18 @@ class PairedCertificate:
 
 
 def certify_abborrtjarne(
-    repository: Path, checker: Path, *, count_checker: Path | None = None
+    repository: Path,
+    checker: Path,
+    *,
+    count_checker: Path | None = None,
+    ranking_checker: Path | None = None,
 ) -> tuple[PairedCertificate, ...]:
     """Rebuild source graph and verify all six paired exact-score certificates.
 
     The fixed binary64 predictions are interpreted exactly. Source decoding,
     graph completeness and integer embedding are not Lean-proved. The optional
-    count checker verifies the represented graph count separately.
+    count checker verifies the represented graph count separately. The optional
+    ranking checker proves strict order on every represented scored path.
     """
     inputs = {}
     for input_path, digest in source.INPUTS.items():
@@ -102,7 +107,9 @@ def certify_abborrtjarne(
             tuple(None if row is None else row[left] - row[right] for row in layer)
             for layer in scores
         )
-        bounds = certified_layered_bounds(costs, graph.successors, checker)
+        bounds = certified_layered_bounds(
+            costs, graph.successors, checker, ranking_checker=ranking_checker
+        )
         if certified_count is not None:
             if bounds.path_count != certified_count:
                 raise ValueError("Certified path count differs from score graph")
@@ -138,11 +145,15 @@ def main() -> None:
     parser.add_argument("repository", type=Path)
     parser.add_argument("--checker", type=Path, required=True)
     parser.add_argument("--count-checker", type=Path)
+    parser.add_argument("--ranking-checker", type=Path)
     args = parser.parse_args()
     certificates = certify_abborrtjarne(
         args.repository.resolve(),
         args.checker.resolve(),
         count_checker=args.count_checker.resolve() if args.count_checker else None,
+        ranking_checker=args.ranking_checker.resolve()
+        if args.ranking_checker
+        else None,
     )
 
     def fraction(value: Fraction) -> dict[str, int]:
@@ -164,6 +175,7 @@ def main() -> None:
                         "maximum_samples": item.upper_samples,
                         "scored_path_count": item.bounds.path_count,
                         "path_count_certified": item.bounds.path_count_certified,
+                        "strict_order": item.bounds.strict_order,
                     }
                     for item in certificates
                 ],
