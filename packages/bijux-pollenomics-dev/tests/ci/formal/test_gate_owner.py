@@ -215,18 +215,24 @@ def test_proof_import_boundary_uses_lean_dependency_parser(tmp_path: Path) -> No
     source = tmp_path / "Pollenomics/Proof.lean"
     source.parent.mkdir()
     source.write_text("def zero : Nat := 0\n")
-    gate.validate_proof_imports(tmp_path, (source,))
+    proof = tmp_path / "Pollenomics/Data/Count.lean"
+    proof.parent.mkdir(parents=True)
+    proof.write_text("def count : Nat := 0\n")
+    command_source = tmp_path / "Pollenomics/Commands/Data/Pairing.lean"
+    command_source.parent.mkdir(parents=True)
+    command_source.write_text("def pairing : Nat := 0\n")
+    gate.validate_proof_imports(tmp_path, (source, proof))
     source.write_text("import Pollenomics.Data.Count\n")
-    gate.validate_proof_imports(tmp_path, (source,))
+    gate.validate_proof_imports(tmp_path, (source, proof))
     source.write_text(
         "/- Command dependencies are not allowed in proofs. -/\n"
         "import Pollenomics.Data.Count -- ordinary proof import\n"
         "\nimport Pollenomics.Commands.Data.Pairing\n"
     )
     with pytest.raises(ValueError, match="imports a command module"):
-        gate.validate_proof_imports(tmp_path, (source,))
+        gate.validate_proof_imports(tmp_path, (source, proof))
     commands = tmp_path / "Pollenomics/Commands/Example.lean"
-    commands.parent.mkdir()
+    commands.parent.mkdir(exist_ok=True)
     commands.write_text(source.read_text())
     tests = tmp_path / "Tests/Example.lean"
     tests.parent.mkdir()
@@ -234,7 +240,7 @@ def test_proof_import_boundary_uses_lean_dependency_parser(tmp_path: Path) -> No
     gate.validate_proof_imports(tmp_path, (commands, tests))
     source.write_text("import Missing.Unknown\n")
     with pytest.raises(subprocess.CalledProcessError):
-        gate.validate_proof_imports(tmp_path, (source,))
+        gate.validate_proof_imports(tmp_path, (source, proof))
 
 
 def test_proof_import_boundary_rejects_invalid_dependency_output(

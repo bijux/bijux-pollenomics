@@ -63,6 +63,28 @@ def test_receipt_refuses_changed_selection_behind_unchanged_proxy(
         gate.validate_build_receipt(ROOT / "formal", build)
 
 
+def test_receipt_refuses_changed_dependency_policy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    output = build / ".lake/build/bin/checker"
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"compiled")
+    gate.record_build_receipt(ROOT / "formal", build)
+    original = gate._digest_file
+
+    def changed(path: Path) -> str:
+        if path.name == "dependency_graph.py":
+            return "0" * 64
+        return original(path)
+
+    monkeypatch.setattr(gate, "_digest_file", changed)
+    with pytest.raises(ValueError, match="build receipt"):
+        gate.validate_build_receipt(ROOT / "formal", build)
+
+
 def test_receipt_refuses_changed_shared_runtime(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
