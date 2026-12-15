@@ -73,7 +73,7 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         )
         bp_point = normalize_chronology_text("5500 BP", dating_basis="radiocarbon")
         cal_bce = normalize_chronology_text(
-            "803-425 calBCE (2562±47 BP)",
+            "803-425 calBCE",
             dating_basis="mixed_radiocarbon_and_archaeological_context",
         )
         vague = normalize_chronology_text(
@@ -85,6 +85,15 @@ class AdnaNormalizationUnitTests(unittest.TestCase):
         self.assertEqual((bp_point.time_start_bp, bp_point.time_end_bp), (5500, 5500))
         self.assertEqual(cal_bce.time_start_bp, 2374)
         self.assertEqual(cal_bce.time_end_bp, 2752)
+        combined = normalize_chronology_text(
+            "803-425 calBCE (2562±47 BP)",
+            dating_basis="mixed_radiocarbon_and_archaeological_context",
+        )
+        self.assertIsNone(combined.time_start_bp)
+        self.assertIsNone(combined.time_end_bp)
+        self.assertEqual(
+            combined.refusal_reason_code, "source_chronology_numeric_form_unsupported"
+        )
         self.assertIsNone(vague.time_start_bp)
         self.assertEqual(vague.dating_basis, "archaeological_period")
 

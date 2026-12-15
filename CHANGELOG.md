@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1914](https://github.com/bijux/bijux-pollenomics/pull/1914) — source-bound animal date uncertainty
+
+- Preserve reported deviations and approximate wording in source-bound animal chronology precision, including conflicting point labels.
+- Align chronology facade and composite-date tests with the current accepted contracts.
+- Advance [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360); legacy publication remains unchanged and the retained legacy hash qualification needs review.
+
 ### [#1913](https://github.com/bijux/bijux-pollenomics/pull/1913) — Swedish persistence training rosters
 
 - Reconcile retained Swedish persistence prediction owners and refusals against the pinned prepared training profiles.
