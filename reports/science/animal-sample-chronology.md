@@ -1953,3 +1953,28 @@ Retained evidence: [data/adna/governance/source_library/projects/PRJEB31613/samp
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
+
+## Possible oldest owners in the retained Nordic wild-cattle roster
+
+The retained Sweden and Denmark country summaries contain five wild or
+progenitor-context PRJEB75467 sample owners with sample-owned numerical BP
+intervals. The [source-bound reader](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/adna/oldest_cattle.py)
+checks the exact summary and chronology bytes, requires those five distinct
+owners and retains each interval's original precision posture. For independent
+choices within these reported intervals, the largest Swedish age ranges from
+9434 to 9657 BP. Both the Nevishög and Skåne owners can tie for or attain the
+largest value, and neither is uniquely oldest in every completion. For the
+three represented Danish owners the maximum ranges from 7976 to 8173 BP, and
+the Hjørring owner is uniquely oldest in every completion. Two Danish rivals
+are marked approximate or modeled; these calculations condition on their
+reported intervals rather than establishing that those intervals are precise.
+
+The Lean checker proves the winner and strict-uniqueness conditions for the
+encoded independent intervals; the host selects and binds source owners and
+computes the range and witness assignments. It does not prove source custody,
+age calibration, physical specimen identity, actual dates or ecological
+history. The paper-only Fre1 record has a provisional identity and no matched
+archive accession; it is outside the published country sample roster used here.
+Its older reported interval therefore is not silently added as a sequenced
+sample or treated as evidence of absence. These five owners do not constitute
+all archaeological cattle or establish a first arrival.
