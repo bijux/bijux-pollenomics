@@ -271,6 +271,7 @@ def check_captured_mixtures(
 
 
 def main() -> None:
+    """Check a caller-selected retained capture and print its bounded account."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--manifest-sha256", required=True)
