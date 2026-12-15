@@ -119,6 +119,8 @@ def check_cover_necessity(
             and (type(item.uncovered_tick) is not int or item.uncovered_tick < 0)
         ):
             raise ValueError("Invalid necessity decision")
+        if not item.required and item.uncovered_tick is not None:
+            raise ValueError("Optional claim cannot have an uncovered-year witness")
         if not item.required and item.alternative.phases != baseline.phases:
             raise ValueError("Alternative does not retain the original support")
         mode = (

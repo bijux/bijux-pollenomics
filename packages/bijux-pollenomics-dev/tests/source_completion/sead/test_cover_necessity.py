@@ -99,6 +99,13 @@ def test_checked_retained_cover_necessity() -> None:
     forged = (replace(decisions[0], required=False), *decisions[1:])
     with pytest.raises(ValueError, match="checker refused"):
         check_cover_necessity(claims, baseline, forged, checker)
+    forged_optional = (
+        decisions[0],
+        replace(decisions[1], uncovered_tick=0),
+        decisions[2],
+    )
+    with pytest.raises(ValueError, match="Optional claim"):
+        check_cover_necessity(claims, baseline, forged_optional, checker)
     forged = (replace(decisions[0], uncovered_tick=0), *decisions[1:])
     with pytest.raises(ValueError, match="checker refused"):
         check_cover_necessity(claims, baseline, forged, checker)
