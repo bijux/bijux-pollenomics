@@ -129,6 +129,95 @@ def _unordered_field(obj: dict[str, Any], name: str) -> dict[str, Any]:
     }
 
 
+def _datum_count(sample: dict[str, Any]) -> dict[str, Any]:
+    if "datum" not in sample:
+        return {"present": False}
+    value = sample["datum"]
+    if value is None:
+        return {"present": True, "value": None}
+    if not isinstance(value, list):
+        raise ValueError("Native sample datum roster must be a list, null or missing")
+    return {"present": True, "value": len(value)}
+
+
+def _datum_index(
+    sample: dict[str, Any],
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, int]] | None:
+    rows = sample.get("datum")
+    if rows is None:
+        return None
+    if not isinstance(rows, list):
+        raise ValueError("Native sample datum roster must be a list, null or missing")
+    indexed: dict[str, list[dict[str, Any]]] = {}
+    unresolved = {"missing_taxon_id": 0, "null_taxon_id": 0}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Native datum must be an object")
+        if "taxonid" not in row:
+            unresolved["missing_taxon_id"] += 1
+            continue
+        if row["taxonid"] is None:
+            unresolved["null_taxon_id"] += 1
+            continue
+        if type(row["taxonid"]) is not int or row["taxonid"] <= 0:
+            raise ValueError("Native taxon ID is invalid")
+        identity = {
+            "taxonid": row["taxonid"],
+            **{
+                name: _field(row, name)
+                for name in ("element", "elementtype", "context")
+            },
+        }
+        key = json.dumps(
+            identity, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        indexed.setdefault(key, []).append(row)
+    return indexed, unresolved
+
+
+def _overlapping_sample_datums(
+    left: dict[str, Any], right: dict[str, Any]
+) -> dict[str, Any]:
+    first, second = _datum_index(left), _datum_index(right)
+    if first is None or second is None:
+        return {
+            "status": "roster_unavailable",
+            "current": _datum_count(left),
+            "doi_frozen": _datum_count(right),
+        }
+    a, a_unknown = first
+    b, b_unknown = second
+    keys = set(a) | set(b)
+    ambiguous = {
+        key for key in keys if len(a.get(key, ())) > 1 or len(b.get(key, ())) > 1
+    }
+    common = (set(a) & set(b)) - ambiguous
+    comparisons = []
+    for key in sorted(common):
+        changes = {}
+        for name in ("value", "units"):
+            one, two = _field(a[key][0], name), _field(b[key][0], name)
+            if json.dumps(one, sort_keys=True, allow_nan=False) != json.dumps(
+                two, sort_keys=True, allow_nan=False
+            ):
+                changes[name] = {"current": one, "doi_frozen": two}
+        comparisons.append(
+            {"reported_identity": json.loads(key), "changed_fields": changes}
+        )
+    return {
+        "status": "compared_reported_ids",
+        "overlapping_ids": comparisons,
+        "current_only_ids": [
+            json.loads(key) for key in sorted(set(a) - set(b) - ambiguous)
+        ],
+        "frozen_only_ids": [
+            json.loads(key) for key in sorted(set(b) - set(a) - ambiguous)
+        ],
+        "ambiguous_ids": [json.loads(key) for key in sorted(ambiguous)],
+        "unresolved_taxon_ids": {"current": a_unknown, "doi_frozen": b_unknown},
+    }
+
+
 def _sample_fields(
     left: dict[int, dict[str, Any]], right: dict[int, dict[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -151,22 +240,18 @@ def _sample_fields(
         ):
             changes["ages"] = {"current": a, "doi_frozen": b}
 
-        def datum_count(sample: dict[str, Any]) -> dict[str, Any]:
-            if "datum" not in sample:
-                return {"present": False}
-            value = sample["datum"]
-            if value is None:
-                return {"present": True, "value": None}
-            if not isinstance(value, list):
-                raise ValueError(
-                    "Native sample datum roster must be a list, null or missing"
-                )
-            return {"present": True, "value": len(value)}
-
-        a, b = datum_count(left[sample_id]), datum_count(right[sample_id])
+        a, b = _datum_count(left[sample_id]), _datum_count(right[sample_id])
         if a != b:
             changes["datum_count"] = {"current": a, "doi_frozen": b}
-        results.append({"reported_id": sample_id, "changed_fields": changes})
+        results.append(
+            {
+                "reported_id": sample_id,
+                "changed_fields": changes,
+                "datum_ids": _overlapping_sample_datums(
+                    left[sample_id], right[sample_id]
+                ),
+            }
+        )
     return results
 
 
@@ -227,7 +312,7 @@ def compare_payloads(current: dict[str, Any], frozen: dict[str, Any]) -> dict[st
         "observations": {
             "current": _observations(live_samples),
             "doi_frozen": _observations(frozen_samples),
-            "cross_epoch_datum_correspondence": "unresolved",
+            "cross_epoch_datum_correspondence": "reported_id_comparisons_only; physical correspondence unresolved",
         },
         "geography": {
             "current": _field(live_site, "geography"),

@@ -58,7 +58,10 @@ def test_equal_totals_do_not_imply_sample_correspondence() -> None:
         "current_only_ids": [1],
         "frozen_only_ids": [2],
     }
-    assert result["observations"]["cross_epoch_datum_correspondence"] == "unresolved"
+    assert (
+        result["observations"]["cross_epoch_datum_correspondence"]
+        == "reported_id_comparisons_only; physical correspondence unresolved"
+    )
     assert result["observations"]["doi_frozen"]["taxon_id_counts"]["missing"] == 1
     assert result["geography"] == {
         "current": {"present": True, "value": None},
@@ -114,10 +117,44 @@ def test_same_reported_id_is_not_changed_by_reordered_ages() -> None:
         ],
     )
     result = version_delta.compare_payloads(current, frozen)
-    assert result["overlapping_id_fields"] == [{"reported_id": 4, "changed_fields": {}}]
+    assert result["overlapping_id_fields"][0]["reported_id"] == 4
+    assert result["overlapping_id_fields"][0]["changed_fields"] == {}
     frozen["data"][0]["download"]["data"]["samples"][0]["ages"][0]["age"] = 7
     result = version_delta.compare_payloads(current, frozen)
     assert "ages" in result["overlapping_id_fields"][0]["changed_fields"]
+
+
+def test_same_reported_datum_id_compares_values_and_qualifies_duplicates() -> None:
+    current, frozen = payloads(
+        [
+            {
+                "sampleid": 4,
+                "datum": [
+                    {"taxonid": 7, "element": "pollen", "value": 1, "units": "NISP"},
+                    {"taxonid": 8, "value": 3},
+                    {"taxonid": 8, "value": 4},
+                    {"value": 2},
+                ],
+            }
+        ],
+        [
+            {
+                "sampleid": 4,
+                "datum": [
+                    {"taxonid": 7, "element": "pollen", "value": 2, "units": "percent"},
+                    {"taxonid": 8, "value": 3},
+                    {"taxonid": None, "value": 2},
+                ],
+            }
+        ],
+    )
+    result = version_delta.compare_payloads(current, frozen)
+    datums = result["overlapping_id_fields"][0]["datum_ids"]
+    assert datums["overlapping_ids"][0]["reported_identity"]["taxonid"] == 7
+    assert set(datums["overlapping_ids"][0]["changed_fields"]) == {"value", "units"}
+    assert datums["ambiguous_ids"][0]["taxonid"] == 8
+    assert datums["unresolved_taxon_ids"]["current"]["missing_taxon_id"] == 1
+    assert datums["unresolved_taxon_ids"]["doi_frozen"]["null_taxon_id"] == 1
 
 
 def test_missing_and_null_datum_rosters_are_not_empty_observations() -> None:
