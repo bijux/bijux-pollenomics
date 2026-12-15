@@ -107,6 +107,7 @@ def site_support(
                 or split_checker is not None
                 or single_split_checker is not None
                 or credit_checker is not None
+                or grouped_credit_checker is not None
                 or bounds_checker is not None
                 else "No Lean checker was invoked."
             )

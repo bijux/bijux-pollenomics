@@ -185,6 +185,11 @@ def test_checked_retained_grouped_coverage_credit() -> None:
     assert result["eligible_claim_count"] == 13170
     assert len(result["sites"]) == 2069
     account = site_support(root, "3946", grouped_credit_checker=checker)
+    assert (
+        "Selected claim diagnostics use the supplied Lean checker."
+        in account["limitations"]
+    )
+    assert "No Lean checker was invoked." not in account["limitations"]
     groups = account["grouped_coverage_credit"]
     assert (
         sum(
