@@ -2,7 +2,9 @@
 
 This is a prior-exposed exploratory whole-site-held-out prediction of a declared 16-taxon exact-name pollen subcomposition. It is a statistical observed-pollen comparison, not REVEALS/LOVE, an LRA result, a vegetation-accuracy estimate, or a confirmatory test.
 
-The three independent Neotoma site IDs are held out one at a time. At each of 13 shared 500 calibrated-BP bins, the target coordinate is allowed and its pollen counts are omitted from that fold's prediction job. The prediction file is saved and hashed before the separate scoring job opens its target count profile. The fixed candidates are training mean, nearest site, inverse-distance-squared, and the existing CLR/WGS84 RBF-ridge with half-count replacement on training cells only, median positive training distance and ridge 0.01. No candidate selection uses these outcomes.
+The three independent Neotoma site IDs are held out one at a time. At each of 13 shared 500 calibrated-BP bins, the target coordinate is allowed and its pollen counts are omitted from that fold's prediction job. The prediction file is saved and hashed before the separate scoring job opens its target count profile. The fixed candidates are training mean, nearest site, inverse-distance-squared, and the existing CLR/WGS84 RBF-ridge with half-count replacement on training cells only, the median of the two target-to-training distances and ridge 0.01. No candidate selection uses these outcomes.
+
+The retained CLR scores and predictions use that historical target-distance scale. The maintained predictor now uses the positive distance between the two outer-training sites; its scorer refuses these historical prediction records because they lack training-scale provenance. A current replay is a separate prior-exposed development result and does not replace the retained scores.
 
 Missing Neotoma NISP rows are interpreted as zero cells in the count matrix following the [documented Neotoma workflow](https://open.neotomadb.org/Current_Workshop/simple_workflow.html), which uses `pivot_wider(..., values_fill = 0)` for count matrices. The response is closed over the 16 exact taxon labels present in all three native inventories, without a taxon crosswalk. Those taxa contain 45–57% of each site's recorded NISP; all excluded labels/counts are enumerated in `exclusions.csv`. Scores apply only to this subcomposition.
 
@@ -46,7 +48,9 @@ six-name intersection.
 
 ## Reproduction
 
-The source and configuration hashes are recorded in `input-manifest.json`. From the repository root, reproduce into a new local output directory with `.venv/bin/python -m bijux_pollenomics_dev.source_completion.swedish_direct_pollen prepare --data-root data/neotoma/raw/neotoma_pollen_dataset_downloads --workdir artifacts/swedish-direct-pollen --config docs/report/pollen-reconstruction/swedish-direct-pollen/config.json`; run `predict --target-dataset-id 19913`, `53995`, and `54001` with the same workdir and config; then run `score --workdir artifacts/swedish-direct-pollen`. The source files are EPD datasets accessed through Neotoma and identified by DOI and contributors in `cohort.csv`. The tracked cohort, prepared site profiles, frozen predictions, score tables and exclusion rows in this directory preserve the published result independently of that local output directory.
+The source and configuration hashes are recorded in `input-manifest.json`. From the repository root, run the current training-pair method into a new local output directory with `.venv/bin/python -m bijux_pollenomics_dev.source_completion.swedish_direct_pollen prepare --data-root data/neotoma/raw/neotoma_pollen_dataset_downloads --workdir artifacts/swedish-direct-pollen --config docs/report/pollen-reconstruction/swedish-direct-pollen/config.json`; run `predict --target-dataset-id 19913`, `53995`, and `54001` with the same workdir and config; then run `score --workdir artifacts/swedish-direct-pollen`. The source files are EPD datasets accessed through Neotoma and identified by DOI and contributors in `cohort.csv`. The tracked cohort, prepared site profiles, frozen predictions, score tables and exclusion rows in this directory preserve the historical result independently of that local output directory. The current method uses a different ridge scale; a local replay did not reproduce the retained CLR scores.
+
+To compare the retained fit owners and both scale rules without regenerating predictions, run `.venv/bin/python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_scale` from the repository root. The output records source digests and the numerical tolerance; it does not certify the historical fit or ecological accuracy.
 
 
 <!-- scientific-account-route:begin -->
@@ -58,13 +62,13 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Unsupported claim.** REVEALS/LOVE or LRA reconstruction, measured vegetation accuracy, untouched confirmation, full pollen-assemblage coverage, a closed raw-core grain denominator or generalized spatial uncertainty.
 
-**Actual verification performed.** The source reader, configuration/input manifest, score and exclusion outputs were inspected. The retained workflow saves/hashes predictions before a separate job opens target counts and applies half-count replacement only to CLR training cells. This qualification runs no predictions or scoring and supplies no independent numerical oracle.
+**Actual verification performed.** The source reader, configuration/input manifest, score and exclusion outputs were inspected. The retained workflow saves/hashes predictions before a separate job opens target counts and applies half-count replacement only to CLR training cells. This qualification runs no predictions or scoring and supplies no independent numerical oracle. A source-bound scale comparison checks the retained ridge fit and prediction owners, bins and historical target-distance scale against the current training-pair rule.
 
 **Remaining input or review.** The 3 lakes are very small and geographically unbalanced support; all outcomes were previously exposed. Missing native NISP cells are interpreted as zero under the stated matrix workflow, not observed taxon absence. Sample age bounds are null; basin/PPE/fall-speed/dispersal admission and independent vegetation truth remain separate from public direct-pollen use.
 
 **Cause category.** data | assumption | comparability | qualified review
 
-**Consequence.** Keep scores within the 16-label subcomposition and declared point bins. The six-name public parameter intersection is a separate support diagnostic and cannot authorize LRA or transfer the 31-author-target response denominator.
+**Consequence.** Keep scores within the 16-label subcomposition and declared point bins. The six-name public parameter intersection is a separate support diagnostic and cannot authorize LRA or transfer the 31-author-target response denominator. The retained CLR scores use the historical target-distance scale; current training-pair predictions are a distinct prior-exposed result.
 
 **Precise next acceptance route.** Qualify missing-cell/age/bin and source-group assumptions, freeze a new evaluation on previously unexposed physical groups, and retain all excluded labels. Admit time-matched basin/transport/PPE and measured vegetation separately before LRA or ecological accuracy claims.
 
@@ -79,6 +83,12 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-direct-pollen/scores.csv](scores.csv) (SHA-256 `3ac45ac3f764ce3784b0d6afb36fe5217d56d8670cbab19a3bb9e6df8ada439b`).
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-direct-pollen/exclusions.csv](exclusions.csv) (SHA-256 `f12714ca2532842a5248d86f27efcc0ea8f48d736ce7b2f4aee243590b78f26e`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-direct-pollen/predictions/site-13338.json](predictions/site-13338.json) (SHA-256 `d4ac566aec99afe1351e267b7736dc059b92580388bd340b9df5cfa961e6da9a`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-direct-pollen/predictions/site-28869.json](predictions/site-28869.json) (SHA-256 `58c8396d849c4b2275b111a35c7605b61c8cc0456bbbe870e8d3cf6713a7e52d`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-direct-pollen/predictions/site-28872.json](predictions/site-28872.json) (SHA-256 `89eb64b226c67b86a07e15f34d97b78a42f4849140f5831ca3b0fa6263cb0926`).
 
 - [Canonical scientific account: reports/science/pollen-prediction.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/pollen-prediction.md).
 
