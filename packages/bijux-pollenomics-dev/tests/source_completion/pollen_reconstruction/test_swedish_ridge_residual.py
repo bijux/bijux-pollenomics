@@ -85,9 +85,12 @@ def test_replayed_swedish_fit() -> None:
     for row in result["certificates"]:
         claim = row["claim"]
         exact_error = sum(
-            weights[i]
-            * Fraction(claim[f"solution{i}"] - claim[f"beta{i}"], claim["scale"])
-            for i in range(2)
+            (
+                weights[i]
+                * Fraction(claim[f"solution{i}"] - claim[f"beta{i}"], claim["scale"])
+                for i in range(2)
+            ),
+            Fraction(),
         )
         assert abs(exact_error) <= linear_bound
     assert "nonlinear prediction error" in result["scope"]
