@@ -125,9 +125,7 @@ def membership_participation(
         if optimum is None
         else sum(entry[2] for entry in forward[-1] if entry[1] == best)
     )
-    sample_ids = sorted(
-        row.sample.sample_id for group in graph._groups for row in group
-    )
+    sample_ids = sorted(graph.sample_ids)
     result: list[MembershipParticipation] = []
     for k, (bin_, layer) in enumerate(zip(graph.bins, graph.layers, strict=True)):
         memberships = {sample_id: 0 for sample_id in sample_ids}
