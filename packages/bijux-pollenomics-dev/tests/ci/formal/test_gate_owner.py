@@ -3302,3 +3302,14 @@ def test_animal_identity_obligations_are_required_and_routed(tmp_path: Path) -> 
     )
     report.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
     gate.validate_checker_results(report, required)
+
+
+def test_consumer_selectors_do_not_repeat_explicit_nodes() -> None:
+    """A whole-file selector already includes each of its test nodes."""
+    whole_files = {selector for selector in gate.CONSUMER_ARGS if "::" not in selector}
+    redundant = [
+        selector
+        for selector in gate.CONSUMER_ARGS
+        if "::" in selector and selector.split("::", 1)[0] in whole_files
+    ]
+    assert not redundant

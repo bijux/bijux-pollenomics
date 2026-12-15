@@ -1210,6 +1210,11 @@ AUDITS = (
         "sead-intervals-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadWindowAudit.lean",
+        "Pollenomics.SeadWindow.check_sound",
+        "sead-window-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadSingleSplitAudit.lean",
         "Pollenomics.SeadSingleSplit.singleRosterCheck_sole",
         "sead-single-split-axioms.txt",
@@ -2583,6 +2588,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
                 "test_checked_retained_window_support",
+            ),
+        ),
+    ),
+    Checker(
+        "sead-window-checker",
+        "Pollenomics.Commands.Time.SeadWindow",
+        "BIJUX_LRA_SEAD_WINDOW_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
+                "test_checked_window_intersection",
             ),
         ),
     ),
