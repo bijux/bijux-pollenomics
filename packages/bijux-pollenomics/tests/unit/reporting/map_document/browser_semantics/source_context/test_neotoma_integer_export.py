@@ -57,3 +57,14 @@ def test_nested_integer_guard_preserves_boolean_and_float_values() -> None:
     require_browser_safe_integers(safe)
     with pytest.raises(ValueError, match="JavaScript safe integer"):
         require_browser_safe_integers({"source_payload": [{"nested": 2**53}]})
+
+
+def test_unsafe_nested_native_control_is_refused_before_browser_projection(
+    tmp_path: Path,
+) -> None:
+    source = native_source()
+    unit = nested(source, "site", "collectionunit")
+    model = nested(rows(unit["chronologies"])[0], "chronology")
+    rows(model["chroncontrols"])[0]["native_extension"] = {"count": 2**53 + 1}
+    with pytest.raises(ValueError, match="JavaScript safe integer"):
+        materialized(tmp_path, source)
