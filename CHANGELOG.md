@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1890](https://github.com/bijux/bijux-pollenomics/pull/1890) — batched marginal-window verdicts
+
+- Classify represented marginal age-window dispositions in bounded batches using the same formal relation as individual checks.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); source identity, chronology interpretation and hosted timing remain separate.
+
 ### [#1889](https://github.com/bijux/bijux-pollenomics/pull/1889) — observed Nordic replay roundoff
 
 - Certify captured Nordic baseline operation errors with an optional compiled checker and document their observed bounds.

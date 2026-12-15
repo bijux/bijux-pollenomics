@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -41,6 +42,42 @@ def _check(executable: Path, request: dict[str, object]) -> bool:
     ):
         pytest.fail("Exact marginal checker failed or returned an invalid response")
     return result.returncode == 0
+
+
+def _classify(executable: Path, requests: list[dict[str, object]]) -> tuple[bool, ...]:
+    if not requests or len(requests) > 256:
+        raise ValueError("Marginal batch is empty or too large")
+    result = subprocess.run(
+        [str(executable)],
+        input=json.dumps(requests).encode(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate marginal verdict field")
+            result[key] = value
+        return result
+
+    try:
+        receipt = json.loads(result.stdout, object_pairs_hook=unique)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("Invalid marginal verdict receipt") from error
+    if (
+        result.returncode != 0
+        or type(receipt) is not dict
+        or set(receipt) != {"kind", "verdicts"}
+        or receipt["kind"] != "marginal-window-verdicts"
+        or type(receipt["verdicts"]) is not list
+        or len(receipt["verdicts"]) != len(requests)
+        or any(type(v) is not bool for v in receipt["verdicts"])
+    ):
+        raise ValueError("Marginal verdict receipt differs")
+    return tuple(receipt["verdicts"])
 
 
 def _request(young: int | float, old: int | float, overlap: bool) -> dict[str, object]:
@@ -91,6 +128,8 @@ def test_krag_native_marginal_membership_shadow() -> None:
     records = audit["age_accounting"]
     if len(source) != 96 or len(records) != 96 or set(source) != set(dispositions):
         pytest.fail("KRAG owner accounting differs")
+    requests: list[dict[str, object]] = []
+    expected: list[bool] = []
     for record in records:
         sample = source[record["sample_id"]]
         matches = [age for age in sample["ages"] if age.get("chronologyid") == 13366]
@@ -104,21 +143,59 @@ def test_krag_native_marginal_membership_shadow() -> None:
         if status not in ("overlap", "outside"):
             pytest.fail("KRAG marginal disposition is unsupported")
         request = _request(young, old, status == "overlap")
-        if not _check(executable, request):
-            pytest.fail("Exact checker rejected a KRAG marginal disposition")
-        request["overlap"] = not request["overlap"]
-        if _check(executable, request):
-            pytest.fail("Exact checker accepted a flipped KRAG disposition")
+        requests.append(request)
+        expected.append(True)
+        requests.append({**request, "overlap": not request["overlap"]})
+        expected.append(False)
     for young, old, overlap in (
         (2699, 2700, True),
         (3200, 3201, False),
         (3199.5, 3200, True),
     ):
-        if not _check(executable, _request(young, old, overlap)):
-            pytest.fail("Boundary control failed")
+        requests.append(_request(young, old, overlap))
+        expected.append(True)
     for request in (
         _request(2701, 2700, False),
         {**_request(2700, 2700, True), "denominator": 0},
     ):
-        if _check(executable, request):
-            pytest.fail("Invalid interval accepted")
+        requests.append(request)
+        expected.append(False)
+    assert _classify(executable, requests) == tuple(expected)
+    assert _check(executable, requests[0])
+    assert not _check(executable, requests[1])
+    for invalid in ([], [requests[0]] * 257, [requests[0], {"young": 1}]):
+        result = subprocess.run(
+            [str(executable)],
+            input=json.dumps(invalid).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert (result.returncode, result.stdout) == (1, b"rejected\n")
+
+
+@pytest.mark.parametrize(
+    "receipt",
+    [
+        b"accepted\n",
+        b'{"kind":"marginal-window-verdicts","verdicts":[true]}',
+        b'{"kind":"marginal-window-verdicts","verdicts":[true,1]}',
+        b'{"kind":"marginal-window-verdicts","verdicts":[true,false],"verdicts":[true,false]}',
+        b'{"kind":"other","verdicts":[true,false]}',
+        b'{"kind":"marginal-window-verdicts","verdicts":[true,false],"extra":1}',
+    ],
+)
+def test_marginal_batch_refuses_ambiguous_receipts(
+    monkeypatch: pytest.MonkeyPatch, receipt: bytes
+) -> None:
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *_a, **_kw: SimpleNamespace(returncode=0, stdout=receipt),
+    )
+    with pytest.raises(ValueError, match="[Mm]arginal|Duplicate"):
+        _classify(Path("checker"), [{}, {}])
+    with pytest.raises(ValueError, match="batch"):
+        _classify(Path("checker"), [])
+    with pytest.raises(ValueError, match="batch"):
+        _classify(Path("checker"), [{}] * 257)

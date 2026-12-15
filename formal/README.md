@@ -857,6 +857,11 @@ outside, and four have selected point ages in the window. The source bounds,
 calendar and corpus identity remain assumptions; the check does not establish
 a probability, joint age realization, valid age-depth model or source truth.
 
+A bounded batch of at most 256 requests returns one ordered Boolean verdict
+per represented disposition. The exact-verdict theorem relates both true and
+false outcomes to the same individual check. A successful batch receipt means
+classification completed; it does not mean every disposition was accepted.
+
 The `se-triangle-checker` checks exact nonnegative ET/ST/OL standard-error
 literals and a hypothetical common absolute ±epsilon. The theorem
 `triangle_envelope_iff` proves the three `deficit ≤ 3ε` conditions equivalent
