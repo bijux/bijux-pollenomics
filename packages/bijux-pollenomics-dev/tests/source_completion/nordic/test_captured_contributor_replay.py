@@ -46,6 +46,8 @@ def test_replay_checks_the_actual_manifest_and_all_registered_countries(
                 "expected_countries": ("DK", "FI", "NO"),
                 "checker": checker.resolve(),
                 "tolerance": Fraction(1, 10**12),
+                "include_roundoff": False,
+                "roundoff_checker": None,
             },
         )
     ]
@@ -95,4 +97,59 @@ def test_replay_refuses_an_unverified_contributor_account(
     with pytest.raises(ValueError, match="captured roster differs"):
         captured_contributor_replay.replay_and_check(
             tmp_path, tmp_path / "out", checker, tolerance=Fraction(1, 10**12)
+        )
+
+
+def test_roundoff_checker_is_bound_to_the_replayed_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mixture = tmp_path / "mixture"
+    roundoff = tmp_path / "roundoff"
+    for executable in (mixture, roundoff):
+        executable.write_text("checker")
+        executable.chmod(0o755)
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(
+        nordic_direct_study,
+        "run",
+        lambda *_: {"published_sha256": {"manifest.json": "b" * 64}},
+    )
+
+    def check(_source: Path, **kwargs: Any) -> dict[str, Any]:
+        calls.append(kwargs)
+        return {"countries": {"DK": {"observed_roundoff": {"taxon_checks": 1152}}}}
+
+    monkeypatch.setattr(captured_contributor_replay, "check_captured_mixtures", check)
+    result = captured_contributor_replay.replay_and_check(
+        tmp_path,
+        tmp_path / "out",
+        mixture,
+        tolerance=Fraction(1, 10**12),
+        roundoff_checker=roundoff,
+    )
+    assert calls[0]["expected_manifest_sha256"] == "b" * 64
+    assert calls[0]["include_roundoff"] is True
+    assert calls[0]["roundoff_checker"] == roundoff.resolve()
+    assert (
+        result["account"]["countries"]["DK"]["observed_roundoff"]["taxon_checks"]
+        == 1152
+    )
+
+
+def test_missing_roundoff_checker_refuses_before_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mixture = tmp_path / "mixture"
+    mixture.write_text("checker")
+    mixture.chmod(0o755)
+    monkeypatch.setattr(
+        nordic_direct_study, "run", lambda *_: pytest.fail("replay must not start")
+    )
+    with pytest.raises(FileNotFoundError):
+        captured_contributor_replay.replay_and_check(
+            tmp_path,
+            tmp_path / "out",
+            mixture,
+            tolerance=Fraction(),
+            roundoff_checker=tmp_path / "missing-roundoff",
         )

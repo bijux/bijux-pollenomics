@@ -71,3 +71,17 @@ python -m bijux_pollenomics_dev.source_completion.nordic.represented_mixture_acc
 A removal is refused where fewer than two training groups would remain. In the
 replay above, 52 Norwegian removal scenarios have that refusal for each baseline
 method; these are distinct from the 94 source-writer target/bin refusals.
+
+## Observed floating-point roundoff
+
+The optional `--roundoff-checker "$OBSERVED_ROUNDOFF_CHECKER"` argument checks
+the exact decomposition of the replayed host operation errors in addition to
+the represented mixtures. On the same retained replay, the checker accepted
+1,152 Danish, 20,880 Finnish and 52,032 Norwegian taxon error decompositions.
+The largest operation-wise absolute bounds were approximately `1.34e-15`,
+`1.88e-15` and `9.47e-16`, respectively, all below `1e-12`.
+
+These are observed bounds for the captured binary64 operations and values. They
+are not an a priori IEEE error theorem, a source-authenticity check, or an
+uncertainty bound for pollen or vegetation estimates. Checker custody remains
+with the caller.
