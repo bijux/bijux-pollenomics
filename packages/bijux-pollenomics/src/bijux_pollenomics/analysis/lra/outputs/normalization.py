@@ -178,6 +178,16 @@ def _decimal_bound_payload(raw: str, numerator: int, total: int) -> dict[str, in
     }
 
 
+def _unique_receipt_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate JSON keys instead of choosing one interpretation."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Decimal residual receipt contains duplicate keys")
+        result[key] = value
+    return result
+
+
 def verify_two_taxon_witness(
     directory: Path,
     manifest_sha256: str,
@@ -241,8 +251,8 @@ def verify_two_taxon_witness(
             check=False,
         )
         try:
-            receipt = json.loads(checked.stdout)
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            receipt = json.loads(checked.stdout, object_pairs_hook=_unique_receipt_keys)
+        except (UnicodeDecodeError, ValueError) as error:
             raise ValueError(
                 "Decimal residual checker returned an invalid receipt"
             ) from error

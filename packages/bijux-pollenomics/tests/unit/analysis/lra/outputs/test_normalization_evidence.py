@@ -466,6 +466,10 @@ def test_exact_witness_admission_refuses_unrepresented_source(
         (1, b'{"kind":"decimal-residual-verdicts","verdicts":[true,true]}'),
         (0, b"decimal-residual-accepted\n"),
         (0, b"not json"),
+        (
+            0,
+            b'{"kind":"wrong","kind":"decimal-residual-verdicts","verdicts":[true,true]}',
+        ),
         (0, b'{"kind":"wrong","verdicts":[true,true]}'),
         (0, b'{"kind":"decimal-residual-verdicts","verdicts":[true]}'),
         (0, b'{"kind":"decimal-residual-verdicts","verdicts":[true,false]}'),
