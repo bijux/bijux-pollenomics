@@ -97,6 +97,27 @@ Compare the generated `report.json` and `sites.csv` byte-for-byte with the
 governed files in this directory. The focused review and fieldwork tests passed
 18 cases; mypy and Ruff passed for the four affected Python files.
 
+## Comparing support across sites
+
+The multi-site reader compares the exact retained closed integer BP phases for
+explicit SEAD source-site IDs. It reports each site's source UUID and phases,
+pairwise intersections, and the common intersection. Missing sites and sites
+without eligible support are reported separately and make the common result
+unavailable; an empty list means all selected sites have support but no common
+label. Input digests and claim ownership are checked by the retained source
+reader. A shared supported label describes record support and does not establish
+a realized event or simultaneous occupation.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.sead.site_comparison . 3817 4093 4178
+```
+
+For these three retained sites the pairwise intersections include 69, 71 and
+72 BP respectively, yet the common intersection is empty. The reader is a
+finite interval computation. Supplying `--checker PATH` additionally checks
+each emitted pairwise and common intersection with the trusted Lean executable;
+the default invokes no Lean checker. Neither mode establishes source authenticity
+or independent scientific review.
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
@@ -129,25 +150,3 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
 <!-- scientific-account-route:end -->
-
-## Comparing support across sites
-
-The multi-site reader compares the exact retained closed integer BP phases for
-explicit SEAD source-site IDs. It reports each site's source UUID and phases,
-pairwise intersections, and the common intersection. Missing sites and sites
-without eligible support are reported separately and make the common result
-unavailable; an empty list means all selected sites have support but no common
-label. Input digests and claim ownership are checked by the retained source
-reader. A shared supported label describes record support and does not establish
-a realized event or simultaneous occupation.
-
-```sh
-python -m bijux_pollenomics_dev.source_completion.sead.site_comparison . 3817 4093 4178
-```
-
-For these three retained sites the pairwise intersections include 69, 71 and
-72 BP respectively, yet the common intersection is empty. The reader is a
-finite interval computation. Supplying `--checker PATH` additionally checks
-each emitted pairwise and common intersection with the trusted Lean executable;
-the default invokes no Lean checker. Neither mode establishes source authenticity
-or independent scientific review.
