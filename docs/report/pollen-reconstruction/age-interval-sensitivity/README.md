@@ -26,7 +26,7 @@ by its prediction process; the [ABBO](predictions/site-13338.json),
 [Bökesjön](predictions/site-28872.json) prediction files were saved and
 hashed before the separate scoring process opened target
 counts. All four methods predicted and scored the same 12 site-bin targets.
-The comparison below uses exactly those four bins for **both** the original
+The retained CLR fits in both the original and interval comparisons use the historical median target-to-training distance, not the current training-pair scale. Their comparison remains a historical, prior-exposed sensitivity; it is not a replay of the current predictor. The comparison below uses exactly those four bins for **both** the original
 point-age result and this interval-contained result. Values are site-macro
 scores: four bins average within a site, then three sites have equal weight.
 
@@ -98,13 +98,13 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Unsupported claim.** A more accurate age model, joint 95% membership confidence, independent confirmation, a common uncertainty treatment across all lakes, LRA reconstruction or measured vegetation accuracy.
 
-**Actual verification performed.** The reader, unchanged source/support ledger, configuration, input manifest and retained same-support comparison/summary were inspected. They describe separate prediction files saved before target-count scoring. This qualification runs no prepare, prediction, scoring or independent numerical replay.
+**Actual verification performed.** The reader, unchanged source/support ledger, configuration, input manifest and retained same-support comparison/summary were inspected. They describe separate prediction files saved before target-count scoring. This qualification runs no prepare, prediction, scoring or independent numerical replay. A source-bound scale comparison checks the retained ridge fit and prediction owners, bins and historical target-distance scale against the current training-pair rule.
 
 **Remaining input or review.** The four bins were selected after inspecting ABBO support, and outcomes were already exposed. S5 supplies marginal intervals rather than a joint age posterior; Bussjösjön and Bökesjön still use point ages. Basin/PPE/dispersal and independent vegetation truth are outside this experiment.
 
 **Cause category.** data | assumption | comparability | qualified review
 
-**Consequence.** Interpret the small same-support score reductions as a sparse conditional sensitivity. Interval containment cannot certify true membership, chronology accuracy or transfer skill; keep all unassigned source samples visible.
+**Consequence.** Interpret the small same-support score reductions as a sparse conditional sensitivity. Interval containment cannot certify true membership, chronology accuracy or transfer skill; keep all unassigned source samples visible. The retained CLR scores use the historical target-distance scale; current training-pair predictions are a distinct prior-exposed result.
 
 **Precise next acceptance route.** For joint age or chronology-quality claims, obtain and qualify a joint depth-consistent age model and comparable uncertainty sources for all sites. Freeze bin selection and a new evaluation before unexposed outcomes; assess vegetation/LRA claims separately with their required physical/reference inputs.
 
@@ -119,6 +119,12 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 - [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/summary.json](summary.json) (SHA-256 `2a1e979eeb338e789fbb57e7e75353ff9a2737d782a82173a6aa2be9038ff0e8`).
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/input-manifest.json](input-manifest.json) (SHA-256 `29c59ac308596444ee7abae1a1e4fe81e530157ee073dce5adc593a3fc99f4f4`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/predictions/site-13338.json](predictions/site-13338.json) (SHA-256 `46235c8db2bfe6b0fefc3932a468556a978e28209267bb11f0276a9ff1deecd3`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/predictions/site-28869.json](predictions/site-28869.json) (SHA-256 `01d81be1c9757e530f38014a888a86d35edd53c6233a7e240d4d64c6962c47a4`).
+
+- [Retained qualification evidence: docs/report/pollen-reconstruction/age-interval-sensitivity/predictions/site-28872.json](predictions/site-28872.json) (SHA-256 `9b4dc854f9ecaeaf8688765a096d6b61c5fddda7e45f2a30817979d1c47be7e5`).
 
 - [Canonical scientific account: reports/science/abborrtjarnen-source-method.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/abborrtjarnen-source-method.md).
 
