@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1837](https://github.com/bijux/bijux-pollenomics/pull/1837) — grouped SEAD claim credit
+
+- Check grouped interval multiplicities and prove their supporter counts and credits agree with the source claim roster.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); source identity and ecological interpretation remain separate.
+
 ### [#1836](https://github.com/bijux/bijux-pollenomics/pull/1836) — canonical SEAD key encoding
 
 - Prove that strictly increasing positive key lists encode to canonical inclusive ranges.
