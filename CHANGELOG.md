@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1770](https://github.com/bijux/bijux-pollenomics/pull/1770) — formal checkout comparison
+
+- Add an opt-in same-run comparison of Git checkout worker counts while preserving full-checkout verification.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted timing and the production checkout setting remain under investigation.
+
 ### [#1769](https://github.com/bijux/bijux-pollenomics/pull/1769) — captured centre-weight evidence
 
 - Bind saved centre weights to checked exact fractions and report their precise residuals for the captured core and taxon population.
