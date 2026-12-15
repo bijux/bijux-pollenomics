@@ -318,3 +318,43 @@ def test_target_scope_requires_a_complete_explicit_selection(tmp_path: Path) -> 
             tolerance=Fraction(0),
             target=("FI", "site", 0),
         )
+
+
+def test_roundoff_summary_counts_each_captured_taxon(tmp_path: Path) -> None:
+    value = os.environ.get("BIJUX_LRA_NORDIC_REPRESENTED_MIXTURE_CHECKER")
+    if not value:
+        pytest.skip("compiled represented mixture checker is not configured")
+    digest = capture(tmp_path)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path(value),
+        tolerance=Fraction(0),
+        include_roundoff=True,
+    )
+    countries = result["countries"]
+    assert isinstance(countries, dict)
+    assert countries["DK"]["observed_roundoff"] == {
+        "taxon_checks": 3,
+        "maximum_error": "0",
+        "maximum_bound": "0",
+        "bound_within_tolerance": True,
+    }
+    assert "not an a priori" in str(result["roundoff_scope"])
+
+
+def test_all_refused_roundoff_does_not_claim_a_bound(tmp_path: Path) -> None:
+    digest = capture(tmp_path, refused=True)
+    result = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path("unused"),
+        tolerance=Fraction(0),
+        include_roundoff=True,
+    )
+    countries = result["countries"]
+    assert isinstance(countries, dict)
+    assert countries["DK"]["observed_roundoff"]["taxon_checks"] == 0
+    assert countries["DK"]["observed_roundoff"]["bound_within_tolerance"] is None

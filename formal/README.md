@@ -32,6 +32,12 @@ scenarios. It first requires the captured original to match its reconstruction;
 fewer than two remaining groups is refused. These are conditional hypothetical
 changes to represented inputs, not native producer replays or causal effects.
 
+The optional `--include-roundoff` account replays the represented arithmetic
+and sums exact rational errors measured at each product, addition and division.
+It reports a data-specific absolute bound and whether that bound fits the
+declared tolerance. The bound is host-computed for a replay matching the saved
+output; it is not a Lean proof or a general a priori floating-point bound.
+
 To trace a declared target, pass `--target-country`, `--target-site` and
 `--target-bin` together. The output retains the three baseline predictions,
 recorded donor inputs and, when requested, individual removal scenarios. A

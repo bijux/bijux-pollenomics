@@ -17,6 +17,7 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 from .baseline_donor_removal import donor_removal_counterfactuals
 from .baseline_method_consistency import check_method_consistency
 from .captured_target_trace import select_captured_target
+from .represented_roundoff import summarize_observed_roundoff
 from .represented_mixture import (
     BASELINE_METHODS,
     check_represented_mixtures,
@@ -75,6 +76,7 @@ def check_captured_mixtures(
     checker: Path,
     tolerance: Fraction,
     include_removal: bool = False,
+    include_roundoff: bool = False,
     target: tuple[str, str, int] | None = None,
 ) -> dict[str, object]:
     """Check captured baseline rows against manifest-bound roster and values.
@@ -313,6 +315,10 @@ def check_captured_mixtures(
                     )
                     summaries[method][outcome] += 1
             country_result["donor_removal"] = summaries
+        if include_roundoff:
+            country_result["observed_roundoff"] = summarize_observed_roundoff(
+                selected, tolerance
+            )
         result[country] = country_result
     account: dict[str, object] = {
         "manifest_sha256": expected_manifest_sha256,
@@ -320,6 +326,10 @@ def check_captured_mixtures(
         "countries": result,
         "scope": "represented captured values; source and checker identity require independent custody",
     }
+    if include_roundoff:
+        account["roundoff_scope"] = (
+            "exact host-observed operation errors on supplied binary64 values; not an a priori or Lean-certified bound"
+        )
     if target is not None:
         if target_trace is None:
             raise ValueError("Represented mixture target was not accounted")
@@ -340,6 +350,7 @@ def main() -> None:
     parser.add_argument("--checker", required=True, type=Path)
     parser.add_argument("--tolerance", required=True, type=Fraction)
     parser.add_argument("--include-removal", action="store_true")
+    parser.add_argument("--include-roundoff", action="store_true")
     parser.add_argument("--target-country")
     parser.add_argument("--target-site")
     parser.add_argument("--target-bin", type=int)
@@ -357,6 +368,7 @@ def main() -> None:
         checker=args.checker,
         tolerance=args.tolerance,
         include_removal=args.include_removal,
+        include_roundoff=args.include_roundoff,
         target=target,
     )
     print(json.dumps(result, sort_keys=True))
