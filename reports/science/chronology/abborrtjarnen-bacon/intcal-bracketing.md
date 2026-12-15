@@ -58,3 +58,31 @@ historic execution receipts, estimates the effect on the saved conditional
 posterior, chooses the intended upstream interpretation, or establishes a
 chronology or ecological error. The earlier failed run and later conditional
 sampler qualification retain their original scope.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The represented enclosing-bracket equations have unique interpolated outputs between their endpoints; the retained native-source comparison reports a different between-knot operator for the stated calibration range.
+
+**Unsupported claim.** An authenticated historical sampler execution, a quantified change in the saved posterior, an upstream interpretation decision, or a chronology or ecological error.
+
+**Actual verification performed.** The account and its retained native-source regression test were inspected. The test records the stated knot and midpoint comparison; the separately supplied source archive and curve were not rerun for this qualification.
+
+**Remaining input or review.** Source authenticity, host encoding and the effect on the saved conditional posterior require their own evidence. Resolver: calibration-source and chronology reviewers. Reopen when: The pinned external sources and historical execution are authenticated and a matched posterior comparison is completed.
+
+**Cause category.** source custody | numerical operator | scientific review
+
+**Consequence.** Keep the native and enclosing-bracket operators distinct; do not substitute the formal bracket result for a native sampler result.
+
+**Precise next acceptance route.** Verify the pinned external source bytes and execution receipts, then compare the operators in a controlled posterior analysis before assessing any scientific effect.
+
+**Negative or refused result.** The bracketing observer refuses extrapolation; the controlled operator comparison does not establish which interpretation is intended.
+
+**Matched denominator.** The retained native-source test compares 2,001 knots and 2,000 midpoint pairs from 5,000 through 15,000 BP; its two candidate ages are a synthetic example, not two fitted chronologies.
+
+Retained evidence: [physical-rate protocol](physical-rate-protocol.json), [sampler accuracy result](sampler-accuracy-result.json), [formal workspace](../../../../formal/README.md).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->
