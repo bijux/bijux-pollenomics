@@ -88,6 +88,23 @@ whole batch of witnesses for each variable alongside its candidate set.
 These are conditional possibilities under independent binary completions of
 unreported cells in descending source-depth order. They are not probabilities,
 dated events, accepted taxon mappings, or evidence of ecological absence.
+To inspect a hypothetical plan in which selected unknown cells resolve to zero,
+run the plan command with a trusted compiled `deepest-resolution-plan-checker`:
+
+```sh
+python -m bijux_pollenomics_dev.lra_validation.deepest_resolution_plan . \
+  --site neotoma:site:12 --variable neotoma:variable:106 \
+  --checker /path/to/deepest-resolution-plan-checker
+```
+
+Add `--select SAMPLE_ID` once for each unknown cell in the plan. The output
+lists the unresolved predecessors and selected cells outside that set, and says
+whether the reported positive would be unique under the stated zero outcomes.
+Without any selections, the retained example has 127 unresolved predecessors.
+A selected unknown is hypothetical; the command does not change the source or
+infer its actual value. The checked theorem covers the represented finite plan,
+not the source parser, checker executable, chronology or ecological truth.
+
 The diagnostic does not assert a unit for the retained source-depth values.
 The command reconstructs the source roster through the native readiness
 producer and compares it with retained custody; it does not promote any of the

@@ -360,6 +360,51 @@ AUDITS = (
         "deepest-cardinality-index-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestPlanSoundAudit.lean",
+        "Pollenomics.Deepest.planCheck_sound",
+        "deepest-plan-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPlanUniqueAudit.lean",
+        "Pollenomics.Deepest.planCheck_unique",
+        "deepest-plan-unique-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestSelectedUniqueAudit.lean",
+        "Pollenomics.Deepest.selected_unique_iff_every",
+        "deepest-selected-unique-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPendingSelectedAudit.lean",
+        "Pollenomics.Deepest.pending_zero_iff_selected",
+        "deepest-pending-selected-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestSelectedReportedAudit.lean",
+        "Pollenomics.Deepest.resolveSelected_reported",
+        "deepest-selected-reported-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPendingCountAudit.lean",
+        "Pollenomics.Deepest.pendingCount_exact",
+        "deepest-pending-count-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestSelectedCountAudit.lean",
+        "Pollenomics.Deepest.selected_unique_iff",
+        "deepest-selected-count-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPlanCommandAudit.lean",
+        "Pollenomics.Deepest.PlanCommand.validPlan_sound",
+        "deepest-plan-command-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestPlanCommandUniqueAudit.lean",
+        "Pollenomics.Deepest.PlanCommand.validPlan_unique",
+        "deepest-plan-command-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestIndicesAudit.lean",
         "Pollenomics.Deepest.indicesCheck_sound",
         "deepest-indices-axioms.txt",
@@ -1460,6 +1505,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_resolution_plan.py",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_checker_branch_decisions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_pointwise_residual.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_captured_centres.py",
@@ -1878,6 +1924,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_slope_interval",
                 "test_negative_slope_only_ties_and_wrong_certificate",
+            ),
+        ),
+    ),
+    Checker(
+        "deepest-resolution-plan-checker",
+        "Pollenomics.Commands.Propagation.DeepestResolutionPlan",
+        "BIJUX_LRA_DEEPEST_PLAN_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_resolution_plan",
+                "test_source_plans_with_compiled_checker",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_resolution_plan",
+                "test_plan_checker_refuses_invalid_requests",
             ),
         ),
     ),

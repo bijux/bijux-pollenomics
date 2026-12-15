@@ -187,6 +187,20 @@ def _depth_diagnostics(
     return results
 
 
+def _validated_source_readiness(repository: Path) -> dict[str, Any]:
+    """Reconstruct and check the retained readiness source and custody."""
+    from bijux_pollenomics_dev.lra_validation.neotoma_first_observed import (
+        build_neotoma_first_observed,
+    )
+    from bijux_pollenomics_dev.source_completion.propagation.neotoma_exports import (
+        validate_retained_readiness,
+    )
+
+    readiness = cast(dict[str, Any], build_neotoma_first_observed(repository))
+    validate_retained_readiness(repository, readiness)
+    return readiness
+
+
 def source_depth_report(
     repository: Path, *, checker: str | None = None
 ) -> dict[str, Any]:
@@ -197,15 +211,7 @@ def source_depth_report(
     result to the independently retained report. Neither establishes ecological
     absence, an accepted taxon mapping, or a dated first-observed event.
     """
-    from bijux_pollenomics_dev.lra_validation.neotoma_first_observed import (
-        build_neotoma_first_observed,
-    )
-    from bijux_pollenomics_dev.source_completion.propagation.neotoma_exports import (
-        validate_retained_readiness,
-    )
-
-    readiness = cast(dict[str, Any], build_neotoma_first_observed(repository))
-    validate_retained_readiness(repository, readiness)
+    readiness = _validated_source_readiness(repository)
     results = _depth_diagnostics(readiness, checker=checker)
     sites = []
     for site in readiness["sites"]:
