@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1863](https://github.com/bijux/bijux-pollenomics/pull/1863) — SEAD minimum-cover necessity
+
+- Certify whether each claim is necessary to every minimum cover or has an equally small alternative.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); the results describe recorded support, not occupation.
+
 ### [#1862](https://github.com/bijux/bijux-pollenomics/pull/1862) — canonical series key identity
 
 - Prove equality of canonical rational keys and require reduced keys in the series pairing checker.
