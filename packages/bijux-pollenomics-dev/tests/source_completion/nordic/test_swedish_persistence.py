@@ -4,6 +4,7 @@ from copy import deepcopy
 import gzip
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -18,7 +19,7 @@ REPOSITORY = Path(__file__).resolve().parents[5]
 
 
 @pytest.fixture
-def inputs():
+def inputs() -> list[dict[str, Any]]:
     return [
         json.loads(gzip.decompress((REPOSITORY / ROOT / name).read_bytes()))
         for name in INPUTS
@@ -48,7 +49,9 @@ def test_retained_matched_site_denominators_and_mae() -> None:
         assert row["older_bin"] == row["younger_bin"] + 1
 
 
-def test_missing_older_support_and_unmatched_predictions_remain_visible(inputs) -> None:
+def test_missing_older_support_and_unmatched_predictions_remain_visible(
+    inputs: list[dict[str, Any]],
+) -> None:
     outcomes, predictions, metadata = deepcopy(inputs)
     del outcomes["SE:13338"]["1"]
     result = compare(outcomes, predictions, metadata)
@@ -74,7 +77,7 @@ def test_missing_older_support_and_unmatched_predictions_remain_visible(inputs) 
     assert negative["status"] == "incomplete_spatial_prediction_support"
 
 
-def test_tied_counts_have_zero_persistence_loss(inputs) -> None:
+def test_tied_counts_have_zero_persistence_loss(inputs: list[dict[str, Any]]) -> None:
     outcomes, predictions, metadata = deepcopy(inputs)
     outcomes["SE:13338"]["1"] = deepcopy(outcomes["SE:13338"]["0"])
     result = compare(outcomes, predictions, metadata)
@@ -91,7 +94,7 @@ def test_tied_counts_have_zero_persistence_loss(inputs) -> None:
     ["denominator", "group", "leakage", "duplicate", "same_site", "unlisted_bin"],
 )
 def test_invalid_identity_denominator_or_leakage_is_refused(
-    inputs, mutation: str
+    inputs: list[dict[str, Any]], mutation: str
 ) -> None:
     outcomes, predictions, metadata = deepcopy(inputs)
     if mutation == "denominator":
