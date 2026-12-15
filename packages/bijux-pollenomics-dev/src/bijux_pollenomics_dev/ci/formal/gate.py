@@ -40,6 +40,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialFieldEnclosureAudit.lean",
+        "Pollenomics.RadialFieldOrder.checked_planar_mean_enclosure",
+        "radial-field-enclosure-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialFieldBoundsAudit.lean",
+        "Pollenomics.RadialFieldOrder.checkMeanBounds_sound",
+        "radial-field-bounds-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialAnchorGeometryBoundsAudit.lean",
         "Pollenomics.RadialRootEnclosure.checkPlanarBounds_sound",
         "radial-anchor-geometry-bounds-axioms.txt",
@@ -1315,6 +1325,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_planar_mean_bounds.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_anchor_geometry.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_separation.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_radial_root_enclosure.py",
@@ -1528,6 +1539,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "radial-field-checker",
+        "Pollenomics.Commands.Statistics.RadialFieldOrder",
+        "BIJUX_LRA_RADIAL_FIELD_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_planar_mean_bounds",
+                "test_checked_planar_mean_bounds",
+            ),
+        ),
+    ),
     Checker(
         "radial-geometry-checker",
         "Pollenomics.Commands.Statistics.RadialAnchorGeometry",

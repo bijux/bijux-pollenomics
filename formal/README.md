@@ -1245,3 +1245,8 @@ The proof orders all positive rational values within the checked brackets and
 tracks the sign of the coordinate-derived contrast. Captured BÖKE, BUS and
 SOLSOE83 coordinates are exercised after source digest verification. The
 real-root interpretation, projection and field formula remain premises.
+
+The conditional radial field bounds transform the checked ratio endpoints
+into mean bounds and prove their signed enclosure for represented rational
+values in the root brackets. They do not prove that a real root is represented
+or establish the angular integration formula.

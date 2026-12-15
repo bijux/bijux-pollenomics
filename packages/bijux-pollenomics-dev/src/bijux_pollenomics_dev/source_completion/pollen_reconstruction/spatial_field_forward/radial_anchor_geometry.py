@@ -11,7 +11,7 @@ from .radial_root_enclosure import checked_radial_root_enclosure
 from .radial_root_separation import ratio_bound_candidates
 
 
-def checked_planar_radial_bounds(
+def _checked_planar_radial_certificate(
     first: tuple[int, int],
     second: tuple[int, int],
     r1: int,
@@ -19,8 +19,8 @@ def checked_planar_radial_bounds(
     scale: int,
     root_checker: Path,
     geometry_checker: Path,
-) -> tuple[Fraction, Fraction]:
-    """Return separated normalized-parameter bounds for supplied integer coordinates.
+) -> tuple[Fraction, Fraction, dict[str, int]]:
+    """Return checked normalized-parameter bounds and their certificate.
 
     Coordinates and radii must share a scale. The checker verifies the exact
     planar expressions and output bounds; arbitrary-real root interpretation,
@@ -70,4 +70,67 @@ def checked_planar_radial_bounds(
         raise ValueError("Planar radial bounds do not certify strict order")
     if upper >= lower:
         raise ValueError("Checked planar ratio bounds are not strictly separated")
+    return upper, lower, request
+
+
+def checked_planar_radial_bounds(
+    first: tuple[int, int],
+    second: tuple[int, int],
+    r1: int,
+    r2: int,
+    scale: int,
+    root_checker: Path,
+    geometry_checker: Path,
+) -> tuple[Fraction, Fraction]:
+    """Return checked normalized-parameter bounds for planar anchors.
+
+    Coordinates and radii must share a scale. Real-root interpretation, source
+    identity, projection and field validity remain caller premises.
+    """
+    upper, lower, _ = _checked_planar_radial_certificate(
+        first, second, r1, r2, scale, root_checker, geometry_checker
+    )
     return upper, lower
+
+
+def checked_planar_mean_bounds(
+    first: tuple[int, int],
+    second: tuple[int, int],
+    r1: int,
+    r2: int,
+    scale: int,
+    root_checker: Path,
+    geometry_checker: Path,
+    mean_checker: Path,
+) -> tuple[Fraction, Fraction]:
+    """Return certified conditional mean bounds at the two radii.
+
+    The first bound corresponds to the first radius, the second to the second.
+    Their direction follows the signed anchor contrast. The mean formula and
+    the interpretation of real roots remain caller premises.
+    """
+    upper, lower, request = _checked_planar_radial_certificate(
+        first, second, r1, r2, scale, root_checker, geometry_checker
+    )
+    ax, ay = first
+    bx, by = second
+    sum_squared = (ax + bx) ** 2 + (ay + by) ** 2
+    delta = (bx * bx + by * by) - (ax * ax + ay * ay)
+    first_bound = Fraction(1, 2) + Fraction(delta, 2 * sum_squared) * (1 - upper)
+    second_bound = Fraction(1, 2) + Fraction(delta, 2 * sum_squared) * (1 - lower)
+    request.update(
+        p1=first_bound.numerator,
+        q1=first_bound.denominator,
+        p2=second_bound.numerator,
+        q2=second_bound.denominator,
+    )
+    process = subprocess.run(
+        [str(mean_checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (process.returncode, process.stdout) != (0, b"accepted\n"):
+        raise ValueError("Planar mean bounds do not match the certificate")
+    return first_bound, second_bound
