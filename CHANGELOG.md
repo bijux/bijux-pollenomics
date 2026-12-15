@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1891](https://github.com/bijux/bijux-pollenomics/pull/1891) — batched point-window checks
+
+- Check the retained Bökesjön point-age dispositions in one bounded batch with a per-member formal guarantee.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); source custody, chronology interpretation and hosted timing remain separate.
+
 ### [#1890](https://github.com/bijux/bijux-pollenomics/pull/1890) — batched marginal-window verdicts
 
 - Classify represented marginal age-window dispositions in bounded batches using the same formal relation as individual checks.
