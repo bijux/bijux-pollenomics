@@ -29,7 +29,13 @@ def reject_embedded_labels(
             if not is_root or not isinstance(item, allowed_root):
                 raise ValidationError(f"{name} contains unsupported nested labels")
             item = cast(Any, item).to_numpy(dtype=object, copy=True)
+        if item is np.ma.masked:
+            raise ValidationError(f"{name} contains masked values")
         if isinstance(item, np.ndarray):
+            if type(item) not in (np.ndarray, np.ma.MaskedArray):
+                raise ValidationError(
+                    f"{name} has an unsupported opaque array-like label source"
+                )
             if not item.dtype.hasobject or id(item) in visited:
                 continue
             visited.add(id(item))

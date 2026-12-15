@@ -88,3 +88,16 @@ def test_opaque_array_conversion_cannot_discard_labels() -> None:
             [[1.0, 2.0], [2.0, 1.0]],
             taxon_measured=[[True, True], [True, True]],
         )
+
+
+def test_array_subclass_cannot_hide_axis_metadata() -> None:
+    class LabeledArray(np.ndarray):
+        pass
+
+    counts = np.array([[10, 20], [30, 40]]).view(LabeledArray)
+    with pytest.raises(ValidationError, match="label"):
+        fit_multisite_likelihood(
+            counts,
+            [[1.0, 2.0], [2.0, 1.0]],
+            taxon_measured=[[True, True], [True, True]],
+        )
