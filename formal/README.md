@@ -224,14 +224,15 @@ source-level reachability of authored `Pollenomics` modules from the current
 library root and default checker roots, using Lean's dependency output. Audits
 in `Tests` have their own gate. The pinned `lake shake --keep-public` cannot
 assess unused imports here: it requires Lean's `module` declaration, which
-these files do not use. No import is removed on that basis. These checks do not establish source-to-object
-equivalence, external dependency closure, arbitrary Lake configurations or
-scientific validity of the full pipeline.
+these files do not use. No import is removed on that basis. These checks do
+not establish source-to-object equivalence, external dependency closure,
+arbitrary Lake configurations or scientific validity of the full pipeline.
 
 Local build receipts fingerprint the gate runner and dependency-graph policy,
 the resolved `lean`, `lake` and `leanchecker` executables, the selected Lean
-shared runtime and the compiled proof tree. Checker consumers load the receipt-bound runtime from the build
-tree with inherited loader overrides removed. Direct Bökesjön certificate
+shared runtime and the compiled proof tree. Checker consumers load the
+receipt-bound runtime from the build tree with inherited loader overrides
+removed. Direct Bökesjön certificate
 issuance also requires that controlled loader environment. The receipt does not
 authenticate other shared libraries, the complete toolchain installation or
 operating-system dependencies. Local toolchains remain trusted. Hosted CI
