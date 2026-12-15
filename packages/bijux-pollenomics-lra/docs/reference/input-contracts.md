@@ -258,6 +258,15 @@ basin identities. Subclasses and custom string-like objects
 previously accepted by construction are refused at operation entry. These checks
 do not establish source-byte custody or scientific accuracy.
 
+Multisite likelihood and counting align top-level named DataFrames by their
+site and taxon labels, while positional inputs retain their declared order.
+Pandas objects nested inside sequences or NumPy object arrays, and opaque
+array-like wrappers whose axes cannot be inspected, are refused before numerical
+conversion because their axes cannot be bound reliably. Publication counts
+and BP bin bounds likewise require positional arrays; their site/bin/taxon
+identities come from the explicit rosters. Supported top-level labeled parameter
+and site/bin matrices continue to be aligned against those rosters.
+
 ## Paired regional extent
 
 `LRAConfig` requires `reveals.region_cutoff_m=100000` for analytical LOVE,

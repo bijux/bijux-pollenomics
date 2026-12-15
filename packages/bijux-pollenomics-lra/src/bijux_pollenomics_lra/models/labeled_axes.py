@@ -2,11 +2,60 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Iterator, Sequence
+from typing import Any, cast
 
+import numpy as np
 import pandas as pd
 
 from .errors import ValidationError
+
+
+def reject_embedded_labels(
+    value: object, *, name: str, allowed_root: tuple[type, ...] = ()
+) -> None:
+    """Refuse labeled objects inside positional containers before conversion."""
+    stack: list[Iterator[object]] = [iter((value,))]
+    visited: set[int] = set()
+    root = True
+    while stack:
+        try:
+            item = next(stack[-1])
+        except StopIteration:
+            stack.pop()
+            continue
+        is_root, root = root, False
+        if isinstance(item, (pd.DataFrame, pd.Series, pd.Index)):
+            if not is_root or not isinstance(item, allowed_root):
+                raise ValidationError(f"{name} contains unsupported nested labels")
+            item = cast(Any, item).to_numpy(dtype=object, copy=True)
+        if item is np.ma.masked:
+            raise ValidationError(f"{name} contains masked values")
+        if isinstance(item, np.ndarray):
+            if type(item) not in (np.ndarray, np.ma.MaskedArray):
+                raise ValidationError(
+                    f"{name} has an unsupported opaque array-like label source"
+                )
+            if not item.dtype.hasobject or id(item) in visited:
+                continue
+            visited.add(id(item))
+            stack.append(iter(item.flat))
+        elif isinstance(item, pd.api.extensions.ExtensionArray):
+            if id(item) in visited:
+                continue
+            visited.add(id(item))
+            stack.append(iter(item.to_numpy(dtype=object, copy=True).flat))
+        elif hasattr(item, "__array__") and not isinstance(item, np.generic):
+            raise ValidationError(
+                f"{name} has an unsupported opaque array-like label source"
+            )
+        elif isinstance(item, Sequence) and not isinstance(
+            item, (str, bytes, bytearray)
+        ):
+            if id(item) in visited:
+                continue
+            visited.add(id(item))
+            stack.append(iter(item))
 
 
 def axis_keys(axis: pd.Index[Any], *, name: str) -> tuple[tuple[type, object], ...]:
