@@ -7,6 +7,7 @@ import subprocess
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.sead.evidence.source_keys import (
+    decode_positive_integer_ranges,
     encode_positive_integer_ranges,
     validate_sead_source_key_ledger,
 )
@@ -23,7 +24,16 @@ def check_table(table: dict[str, Any], raw: bytes, checker: Path) -> int:
         raise ValueError("SEAD payload table identity differs")
     keys = [row[table["primary_key"]] for row in payload["rows"]]
     ranges = encode_positive_integer_ranges(keys)
-    if ranges != table["key_ranges"] or len(keys) != table["row_count"]:
+    declared_ranges = table["key_ranges"]
+    row_count = table["row_count"]
+    if (
+        ranges != declared_ranges
+        or type(row_count) is not int
+        or len(keys) != row_count
+    ):
+        raise ValueError("SEAD payload key roster differs from its ledger")
+    # Equality alone accepts JSON numeric aliases such as true and 1.0 as 1.
+    if decode_positive_integer_ranges(declared_ranges) != sorted(keys):
         raise ValueError("SEAD payload key roster differs from its ledger")
     request = json.dumps(
         {"table": table["table"], "ranges": ranges, "roster": sorted(keys)},
