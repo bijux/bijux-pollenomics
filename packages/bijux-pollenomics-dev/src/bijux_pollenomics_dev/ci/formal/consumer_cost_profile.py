@@ -8,6 +8,8 @@ from statistics import mean
 from typing import Any
 from xml.etree import ElementTree
 
+from .consumer_shards import _junit_cases
+
 
 def read_run(directory: Path) -> dict[str, float]:
     """Read complete matching reports; their authenticity is the caller's responsibility."""
@@ -31,7 +33,9 @@ def read_run(directory: Path) -> dict[str, float]:
         if not expected or len(expected) != len(assignments[index]):
             raise ValueError("Consumer shard assignment is invalid")
         seen: set[str] = set()
-        for case in ElementTree.parse(shard / "junit.xml").iter("testcase"):
+        raw = (shard / "junit.xml").read_bytes()
+        _junit_cases(raw)
+        for case in ElementTree.fromstring(raw).iter("testcase"):
             identity = case.find("./properties/property[@name='formal_nodeid']")
             if identity is None or "value" not in identity.attrib:
                 raise ValueError("Consumer report lacks a test identity")
@@ -60,6 +64,10 @@ def cost_hints(runs: list[dict[str, float]]) -> dict[str, int]:
     """Round mean times for tests observed taking at least three seconds."""
     if len(runs) < 2:
         raise ValueError("At least two hosted observations are required")
+    if not runs[0] or any(set(run) != set(runs[0]) for run in runs[1:]):
+        raise ValueError(
+            "Hosted observations require the same nonempty set of observed tests"
+        )
     values: dict[str, list[float]] = defaultdict(list)
     for run in runs:
         for node, seconds in run.items():

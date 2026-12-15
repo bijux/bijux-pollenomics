@@ -263,8 +263,10 @@ the third. The estimated slowest shard changed from 70.0 to 60.6 seconds,
 comparisons. These are scheduling estimates, not measured end-to-end speedups;
 checkout, environment setup, queueing and interactions between tests remain
 outside the estimate. The advisory `consumer_cost_profile` module regenerates
-weights from downloaded shard plans and JUnit reports; it checks report coverage
-but does not authenticate those downloads. The other observations are
+weights from downloaded shard plans and JUnit reports. It applies the same node
+identity and suite-summary validation as the gate and requires each timed test
+to be observed in every supplied run. It checks report coverage but does not
+authenticate those downloads. The other observations are
 [here](https://github.com/bijux/bijux-pollenomics/actions/runs/49524847982) and
 [here](https://github.com/bijux/bijux-pollenomics/actions/runs/49526902111).
 
