@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1882](https://github.com/bijux/bijux-pollenomics/pull/1882) — indexed SEAD withdrawal support
+
+- Prove supporter indexing preserves bounded common-withdrawal losses and check 40 additional retained sites.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); six sites remain outside the work limit, and source authenticity and occupation are not established.
+
 ### [#1873](https://github.com/bijux/bijux-pollenomics/pull/1873) — SEAD joint withdrawal population
 
 - Check bounded common-withdrawal losses across retained sites and distinguish work-limit refusals from sites without eligible claims.
