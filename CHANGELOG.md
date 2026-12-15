@@ -5,7 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1800](https://github.com/bijux/bijux-pollenomics/pull/1800) — standalone REVEALS report estimates
 
 - Project validated saved regional reconstruction values into typed, source-linked report rows and downloads while preserving units, missing values and the original numerical product.
-- Advance [#1510](https://github.com/bijux/bijux-pollenomics/issues/1510); standalone map geography remains refused and an independently permitted real-product replay is outstanding.
+- Advance [#1510](https://github.com/bijux/bijux-pollenomics/issues/1510); standalone map geography and the separate point-age request profile remain refused.
 
 ### [#1798](https://github.com/bijux/bijux-pollenomics/pull/1798) — SEAD partial-period map comparison
 

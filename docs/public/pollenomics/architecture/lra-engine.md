@@ -953,12 +953,14 @@ profiles or temporal support remain in the tables and refusal accounting.
 Regional and local model anchors carry textual R/L cues. These are model context,
 not measured vegetation, propagation edges or accepted scientific reconstructions.
 
-Standalone REVEALS reports project each validated regional reconstruction row
+Standalone REVEALS `lra-request.v1` reports project each validated regional
+reconstruction row
 into typed estimates using the request's sample order and coordinate identity.
 The JSON and CSV retain the operation, model, taxon, native percentage text,
 missing values and source locators; the saved numerical product is unchanged.
-Standalone geography remains refused by the map profile, and rendering neither
-runs the estimator nor establishes scientific acceptance.
+The separate `lra-point-reveals-request.v1` profile is not admitted by this
+report reader. Standalone geography remains refused by the map profile, and
+rendering neither runs the estimator nor establishes scientific acceptance.
 
 Saved regional-draw LOVE products have a table/download-only route through the
 same `render_lra_report` facade and `render-lra-report` command. Retain the
