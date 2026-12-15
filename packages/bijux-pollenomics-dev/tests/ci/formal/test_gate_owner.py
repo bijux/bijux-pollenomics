@@ -554,6 +554,14 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert 'gh run download "$GITHUB_RUN_ID"' in consumer_commands
     assert "cmp artifacts/formal-audit-download/build.json" in consumer_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["compare_checkout_workers"]["default"] == "false"
+    checkout_experiment = jobs["consumer-shards"]["env"]["CHECKOUT_WORKERS"]
+    assert "github.event_name == 'workflow_dispatch'" in checkout_experiment
+    assert "inputs.compare_checkout_workers" in checkout_experiment
+    assert "[1,3,5,7]" in checkout_experiment
+    assert "&& '4' || '1'" in checkout_experiment
+    assert worker_checkout["env"]["GIT_CONFIG_KEY_0"] == "checkout.workers"
+    assert worker_checkout["env"]["GIT_CONFIG_VALUE_0"] == "${{ env.CHECKOUT_WORKERS }}"
     assert inputs["failure_control"]["default"] == "false"
     assert inputs["reference_failure_control"]["default"] == "false"
     assert inputs["serial_reference"]["default"] == "false"

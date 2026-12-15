@@ -368,6 +368,10 @@ on:
       - '.github/actions/formal-consumer-environment/**'
   workflow_dispatch:
     inputs:
+      compare_checkout_workers:
+        description: Compare one and four Git checkout workers on consumer shards
+        type: boolean
+        default: false
       failure_control:
         description: Deliberately fail one consumer to check the aggregate
         type: boolean
@@ -578,6 +582,8 @@ jobs:
           retention-days: 7
   consumer-shards:
     needs: proof-build
+    env:
+      CHECKOUT_WORKERS: ${{ (github.event_name == 'workflow_dispatch' && inputs.compare_checkout_workers && contains(fromJSON('[1,3,5,7]'), matrix.shard)) && '4' || '1' }}
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal consumer shard ${{ matrix.shard }}"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     runs-on: ubuntu-24.04
@@ -591,6 +597,13 @@ jobs:
         env:
           GIT_HTTP_LOW_SPEED_LIMIT: '1024'
           GIT_HTTP_LOW_SPEED_TIME: '30'
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: checkout.workers
+          GIT_CONFIG_VALUE_0: ${{ env.CHECKOUT_WORKERS }}
+      - name: Record checkout configuration
+        shell: bash
+        run: |
+          printf 'Git checkout workers: %s\n' "$CHECKOUT_WORKERS"
       - uses: ./.github/actions/formal-consumer-environment
       - name: Exercise aggregate failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}
