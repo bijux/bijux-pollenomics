@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1933](https://github.com/bijux/bijux-pollenomics/pull/1933) — represented Swedish ridge residuals
+
+- Certify the exact represented normal equations and coefficient residual bounds for a source-bound training-only Swedish ridge replay.
+- Advance [#1431](https://github.com/bijux/bijux-pollenomics/issues/1431); the historical fit, floating-point execution and nonlinear prediction remain outside the certificate.
+
 ### [#1932](https://github.com/bijux/bijux-pollenomics/pull/1932) — possible oldest sample owners
 
 - Certify possible and necessarily unique oldest owners for represented sample intervals, with source-bound witnesses and explicit conditional assumptions.
