@@ -1357,3 +1357,12 @@ with a reported positive, the proved result is unique exactly when every
 earlier unknown is selected. Unknowns outside that prefix do not establish
 uniqueness. The source adapter validates its retained inventory separately;
 JSON decoding and executable identity are outside the theorem.
+
+## SEAD source-key ranges
+
+The SEAD range checker compares each represented payload roster with its
+canonical inclusive ranges. Its membership and expanded-length theorem applies
+to the supplied integers; Python binds table and payload identities, checks
+hashes, decodes JSON and encodes the ranges. Digest authority and checker
+identity remain caller assumptions. The checker does not prove the general
+Python codec round trip or the external accuracy of the captured source.

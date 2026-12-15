@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1822](https://github.com/bijux/bijux-pollenomics/pull/1822) — SEAD source-key range certificates
+
+- Check captured table key rosters and canonical ranges with a Lean-certified membership and expanded-length theorem.
+- Advance [#1636](https://github.com/bijux/bijux-pollenomics/issues/1636); Python encoding, source identity and the general codec round trip remain separate obligations.
+
 ### [#1821](https://github.com/bijux/bijux-pollenomics/pull/1821) — repeated fixed-site covers
 
 - Compare repeated captured training covers when the caller selects the deterministic fixed-site model and their declared inputs match.
