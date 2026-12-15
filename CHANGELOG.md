@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1828](https://github.com/bijux/bijux-pollenomics/pull/1828) — canonical SEAD range round trip
+
+- Prove canonical ranges are recovered by encoding their decoded keys, including the empty case.
+- Advance [#1636](https://github.com/bijux/bijux-pollenomics/issues/1636); general Python refinement and source authenticity remain separate.
+
 ### [#1827](https://github.com/bijux/bijux-pollenomics/pull/1827) — SEAD range encoding round trip
 
 - Prove the modeled range encoding decodes to its input and check captured Python encodings against that model.
