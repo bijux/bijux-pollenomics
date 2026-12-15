@@ -440,6 +440,10 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     ):
         assert f"'{route}'" in workflow
     config = yaml.load(workflow, Loader=yaml.BaseLoader)
+    assert config["concurrency"] == {
+        "group": "lra-exact-inputs-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}",
+        "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+    }
     jobs = config["jobs"]
     aggregate = jobs["exact-inputs"]
     assert aggregate["needs"] == [
