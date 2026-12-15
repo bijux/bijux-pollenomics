@@ -33,6 +33,13 @@ def test_source_depth_report_exposes_the_complete_retained_cohort() -> None:
         sum(len(row["candidate_samples"]) for row in sites[f"neotoma:site:{site}"])
         for site in ("12", "3009")
     ] == [1854, 658]
+    assert [
+        sum(
+            row["unresolved_before_reported_positive"] == 0
+            for row in sites[f"neotoma:site:{site}"]
+        )
+        for site in ("12", "3009")
+    ] == [14, 11]
     epilobium = next(
         row
         for row in sites["neotoma:site:12"]
@@ -217,6 +224,11 @@ def test_checked_retained_and_adverse_completions() -> None:
             assert checked["no_detection_witness_positive_unknown_sample_ids"] == (
                 [] if expected.no_detection else None
             )
+            assert checked["unresolved_before_reported_positive"] == (
+                len(outcome.earlier_unknowns)
+                if outcome.first_reported_positive is not None
+                else None
+            )
             assert checked["no_detection_possible"] == outcome.no_detection
             assert outcome.no_detection == expected.no_detection
             assert (
@@ -396,6 +408,20 @@ def test_deepest_witness_protocol_rejects_changed_and_missing_rows() -> None:
         0,
         b"accepted\n",
     )
+    resolution = {"reported": 2, "unknown": 1}
+    assert run(request | {"resolution": resolution}) == (
+        0,
+        b"witnesses-and-resolution-accepted\n",
+    )
+    assert run(request | {"resolution": {"reported": 1, "unknown": 1}}) == (
+        1,
+        b"rejected\n",
+    )
+    assert run(request | {"resolution": {"reported": 2, "unknown": 0}}) == (
+        1,
+        b"rejected\n",
+    )
+    assert run(request | {"resolution": None}) == (1, b"rejected\n")
     for witnesses in (
         [[True, True, True], [False, False, True]],
         [[True, False, True]],
@@ -405,8 +431,9 @@ def test_deepest_witness_protocol_rejects_changed_and_missing_rows() -> None:
         assert run(request | {"witnesses": witnesses}) == (1, b"rejected\n")
 
 
+@pytest.mark.parametrize("response", [b"accepted\n", b"witnesses-accepted\n"])
 def test_old_checker_acceptance_cannot_claim_witness_validation(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, response: bytes
 ) -> None:
     import subprocess
 
@@ -415,7 +442,7 @@ def test_old_checker_acceptance_cannot_claim_witness_validation(
     )
 
     def legacy(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess("old-checker", 0, b"accepted\n", b"")
+        return subprocess.CompletedProcess("old-checker", 0, response, b"")
 
     monkeypatch.setattr(subprocess, "run", legacy)
     with pytest.raises(ValueError, match="witnesses"):

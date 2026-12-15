@@ -1281,3 +1281,9 @@ encoding: listed unknown sample IDs are positive and all other unknown cells
 are zero. These are conditional examples, not imputed source observations.
 A witnessed request returns `witnesses-accepted`; the consumer refuses the
 legacy `accepted` response so an older checker cannot silently ignore witnesses.
+
+For a represented series with a reported positive, `DeepestResolution` proves
+that the reported index is the only attainable deepest result exactly when no
+unknown cell precedes it. The optional typed resolution check binds the reported
+index and the unknown-prefix count to the decoded cells. It leaves source
+translation, JSON decoding and process execution outside the proof.

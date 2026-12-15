@@ -244,6 +244,11 @@ def source_depth_report(
                     ),
                     "no_detection_possible": result.no_detection,
                     "earlier_unknown_sample_ids": result.earlier_unknown_sample_ids,
+                    "unresolved_before_reported_positive": (
+                        len(result.earlier_unknowns)
+                        if result.first_reported_positive is not None
+                        else None
+                    ),
                     "first_reported_positive_sample_id": (
                         None
                         if result.first_reported_positive is None
@@ -305,7 +310,15 @@ def checked_deepest_possibilities(
         ]
         for index in expected
     ]
-    request = {"values": values, "expected": expected, "witnesses": witnesses}
+    request = {
+        "values": values,
+        "expected": expected,
+        "witnesses": witnesses,
+        "resolution": {
+            "reported": result.first_reported_positive,
+            "unknown": len(result.earlier_unknowns),
+        },
+    }
     process = subprocess.run(
         [checker],
         input=json.dumps(request).encode(),
@@ -313,9 +326,12 @@ def checked_deepest_possibilities(
         timeout=60,
         check=False,
     )
-    if (process.returncode, process.stdout) != (0, b"witnesses-accepted\n"):
+    if (process.returncode, process.stdout) != (
+        0,
+        b"witnesses-and-resolution-accepted\n",
+    ):
         raise ValueError(
-            "Formal deepest-detection checker refused the decoded series and witnesses"
+            "Formal deepest-detection checker refused the decoded series, witnesses or resolution"
         )
     return result
 
