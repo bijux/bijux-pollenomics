@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1885](https://github.com/bijux/bijux-pollenomics/pull/1885) — batched deepest-detection certificates
+
+- Check complete source-series certificates in batches, preserving witness, resolution and predecessor-index guarantees.
+- Advance [#1422](https://github.com/bijux/bijux-pollenomics/issues/1422) and [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); source translation and hosted timing remain separate.
+
 ### [#1884](https://github.com/bijux/bijux-pollenomics/pull/1884) — batched deepest-resolution plans
 
 - Check source-bound zero-resolution plans in batches while preserving individual guarantees and single-request compatibility.
