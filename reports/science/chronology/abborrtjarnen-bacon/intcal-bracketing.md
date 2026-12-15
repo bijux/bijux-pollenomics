@@ -23,6 +23,11 @@ replace the native sampler's operator or change previously saved outputs.
 An optional adjacent-bracket adapter checks the returned knot identities and
 endpoint convention with a caller-trusted Lean executable. Source authenticity,
 Python encoding and interpolation values remain separate from that check.
+A combined optional adapter also checks the returned mean and uncertainty with
+the linear-bracket executable and verifies the reported interpolation weight.
+The represented equations have unique outputs between their endpoint values;
+nonnegative endpoint uncertainty stays nonnegative. The caller supplies both
+checker binaries, and source authenticity and host encoding remain assumptions.
 
 In the pinned native source, the 5,000–15,000 BP row selection and branch
 comparisons produce a different between-knot operator. The comparison uses
