@@ -5,7 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#1794](https://github.com/bijux/bijux-pollenomics/pull/1794) — formal consumer checkout measurement
 
 - Allow an explicitly dispatched sparse consumer checkout experiment while retaining the independent full-checkout reference and the regular PR gate.
-- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted timings and production equivalence remain to be established.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); four sparse hosted shards timed out during partial-clone checkout, so full parity and a speedup remain unproven.
 
 ### [#1793](https://github.com/bijux/bijux-pollenomics/pull/1793) — native pollen co-detection witnesses
 
