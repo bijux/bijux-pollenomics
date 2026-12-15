@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1810](https://github.com/bijux/bijux-pollenomics/pull/1810) — Nordic baseline method consistency
+
+- Check captured mean, nearest-site and inverse-distance selections and represented weights against their shared donor roster, including ties and zero-distance cases.
+- Advance [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504); the host-side comparison does not independently authenticate source donors, geometry or producer.
+
 ### [#1809](https://github.com/bijux/bijux-pollenomics/pull/1809) — chronology certificate graph identity
 
 - Compare source-reachable node and transition identities between the chronology path-count and score certificates, in addition to their path totals.

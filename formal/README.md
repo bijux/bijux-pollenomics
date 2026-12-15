@@ -14,6 +14,11 @@ compares a caller-pinned result manifest, candidate roster, prediction table,
 country prediction records and explicit refusals before invoking the checker.
 It checks the selected country scope and records the number of rational checks;
 missing or duplicated target/method rows and changed table values are refused.
+The account also compares each captured mean, nearest-site and inverse-distance
+triple against the mean row's donor roster, distances and compositions. It checks
+recorded ties, zero-distance selection and represented weights; this is a
+host-side cross-method consistency check, not independent donor or geometry
+verification.
 A manifest pin identifies bytes, not the original source or producer. Python
 float decoding, rational encoding, executable identity, input acquisition,
 method-specific donor selection, physical correspondence and scientific

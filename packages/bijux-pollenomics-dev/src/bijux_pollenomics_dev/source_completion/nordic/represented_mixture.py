@@ -9,7 +9,9 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
-_METHODS = frozenset({"training_mean", "nearest_site", "inverse_distance_squared"})
+BASELINE_METHODS = frozenset(
+    {"training_mean", "nearest_site", "inverse_distance_squared"}
+)
 _MAX_DONORS = 1024
 _MAX_TAXA = 256
 
@@ -56,7 +58,7 @@ def mixture_requests(
     sum of the recorded weights. Ridge is not admitted as a mixture.
     """
     validate_tolerance(tolerance)
-    if prediction.get("method") not in _METHODS:
+    if prediction.get("method") not in BASELINE_METHODS:
         raise ValueError("Unsupported represented mixture method")
     axis = prediction.get("taxon_axis")
     values = prediction.get("prediction_fractions")
@@ -162,7 +164,7 @@ def check_represented_mixtures(
             not isinstance(identity[0], str)
             or not identity[0]
             or type(identity[1]) is not int
-            or identity[2] not in _METHODS
+            or identity[2] not in BASELINE_METHODS
         ):
             raise ValueError("Represented mixture prediction identity differs")
         identities.append(identity)
