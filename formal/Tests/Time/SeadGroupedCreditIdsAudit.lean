@@ -1,0 +1,4 @@
+import Pollenomics.Time.SeadGroupedCredit
+open Pollenomics.SeadGroupedCredit
+
+#print axioms Pollenomics.SeadGroupedCredit.source_grouped_ids_total

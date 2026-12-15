@@ -132,6 +132,26 @@ theorem source_grouped_total (n id lo hi denom : Nat) (phases : List (Nat × Nat
   rw [source_claim_credit id lo hi denom phases roster groups distinct member same,
       group_total_preserved]
 
+/-- Sum actual same-bound source claims using the grouped per-claim credit. -/
+theorem source_grouped_ids_total (ids : List Nat) (lo hi denom : Nat)
+    (phases : List (Nat × Nat)) (roster : List (Nat × Nat × Nat)) (groups : List Group)
+    (distinct : (roster.map (fun c => c.1)).Nodup)
+    (members : ∀ id ∈ ids, (id, lo, hi) ∈ roster)
+    (same : expand groups = sourceIntervals roster) :
+    (ids.map (fun id => claimCredit id (coverageRows roster phases denom))).sum =
+      ids.length * groupedCredit denom (phaseTicks phases.reverse) (lo, hi) groups := by
+  induction ids with
+  | nil => simp
+  | cons id rest ih =>
+    have first : (id, lo, hi) ∈ roster := members id (by simp)
+    have remaining : ∀ x ∈ rest, (x, lo, hi) ∈ roster := by
+      intro x hx
+      exact members x (by simp [hx])
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
+    rw [source_grouped_claim_credit id lo hi denom phases roster groups distinct first same,
+      ih remaining]
+    omega
+
 def groupedCheck (roster : List (Nat × Nat × Nat)) (phases : List (Nat × Nat))
     (denom : Nat) (reported totals : List Nat) (groups : List Group) : Bool :=
   sourceCreditCheck roster phases denom reported &&

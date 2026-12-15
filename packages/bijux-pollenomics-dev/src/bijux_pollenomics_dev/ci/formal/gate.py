@@ -40,6 +40,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Time/SeadGroupedCreditIdsAudit.lean",
+        "Pollenomics.SeadGroupedCredit.source_grouped_ids_total",
+        "sead-grouped-credit-ids-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadGroupedCreditAudit.lean",
         "Pollenomics.SeadGroupedCredit.groupedCheck_sound",
         "sead-grouped-credit-axioms.txt",
