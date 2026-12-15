@@ -39,6 +39,10 @@ def test_source_depth_report_exposes_the_complete_retained_cohort() -> None:
         if row["source_reported_name"] == "Epilobium"
     )
     assert len(epilobium["candidate_samples"]) == 134
+    first_candidate = epilobium["candidate_samples"][0]
+    assert first_candidate["witness_positive_unknown_sample_ids"] == [
+        first_candidate["sample_id"]
+    ]
     assert (
         epilobium["candidate_samples"][0]["sample_id"]
         in epilobium["earlier_unknown_sample_ids"]
@@ -353,3 +357,57 @@ def test_native_source_inventory_matches_readiness() -> None:
                     found.add(identity)
     assert found == set(expected)
     assert len(found) == 3103
+
+
+def test_deepest_witness_protocol_rejects_changed_and_missing_rows() -> None:
+    import os
+    import subprocess
+
+    checker = os.environ.get("BIJUX_LRA_DEEPEST_DETECTION_CHECKER")
+    if checker is None:
+        pytest.skip("Compiled deepest-detection checker was not selected")
+    request = {
+        "values": [0, 1, 2],
+        "expected": [0, 2],
+        "witnesses": [[True, False, True], [False, False, True]],
+    }
+
+    def run(payload: object) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [checker],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        return result.returncode, result.stdout
+
+    assert run(request) == (0, b"witnesses-accepted\n")
+    assert run({"values": request["values"], "expected": request["expected"]}) == (
+        0,
+        b"accepted\n",
+    )
+    for witnesses in (
+        [[True, True, True], [False, False, True]],
+        [[True, False, True]],
+        [[False, False, True], [False, False, True]],
+        None,
+    ):
+        assert run(request | {"witnesses": witnesses}) == (1, b"rejected\n")
+
+
+def test_old_checker_acceptance_cannot_claim_witness_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import subprocess
+
+    from bijux_pollenomics_dev.lra_validation.deepest_pollen import (
+        checked_deepest_possibilities,
+    )
+
+    def legacy(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess("old-checker", 0, b"accepted\n", b"")
+
+    monkeypatch.setattr(subprocess, "run", legacy)
+    with pytest.raises(ValueError, match="witnesses"):
+        checked_deepest_possibilities((None, True), "old-checker")

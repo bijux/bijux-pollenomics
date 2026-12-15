@@ -228,9 +228,20 @@ def source_depth_report(
                     "variable_id": variable,
                     "source_reported_name": names[variable],
                     "candidate_samples": [
-                        {"sample_id": sample, "source_depth": depths[sample]}
+                        {
+                            "sample_id": sample,
+                            "source_depth": depths[sample],
+                            "witness_positive_unknown_sample_ids": (
+                                [sample]
+                                if sample in (result.earlier_unknown_sample_ids or ())
+                                else []
+                            ),
+                        }
                         for sample in candidates
                     ],
+                    "no_detection_witness_positive_unknown_sample_ids": (
+                        [] if result.no_detection else None
+                    ),
                     "no_detection_possible": result.no_detection,
                     "earlier_unknown_sample_ids": result.earlier_unknown_sample_ids,
                     "first_reported_positive_sample_id": (
@@ -243,7 +254,7 @@ def source_depth_report(
         sites.append({"site_id": site["site_id"], "variables": variables})
     return {
         "source_identity": readiness["source_identity"],
-        "assumptions": "Independent binary completion of unreported cells in descending source-depth order; no detection is an additional outcome where attainable.",
+        "assumptions": "Independent binary completion of unreported cells in descending source-depth order; no detection is an additional outcome where attainable. Each witness makes the listed unknown sample cells positive and every other unknown cell zero.",
         "checker": {
             "status": "not requested" if checker is None else "accepted",
             "variables_checked": (
@@ -287,7 +298,14 @@ def checked_deepest_possibilities(
     result = deepest_possibilities(states)
     values = [0 if value is None else 2 if value else 1 for value in states]
     expected = [*result.positions, *([len(states)] if result.no_detection else [])]
-    request = {"values": values, "expected": expected}
+    witnesses = [
+        [
+            bool(value) if value is not None else index == i
+            for i, value in enumerate(states)
+        ]
+        for index in expected
+    ]
+    request = {"values": values, "expected": expected, "witnesses": witnesses}
     process = subprocess.run(
         [checker],
         input=json.dumps(request).encode(),
@@ -295,8 +313,10 @@ def checked_deepest_possibilities(
         timeout=60,
         check=False,
     )
-    if (process.returncode, process.stdout) != (0, b"accepted\n"):
-        raise ValueError("Formal deepest-detection checker refused the decoded series")
+    if (process.returncode, process.stdout) != (0, b"witnesses-accepted\n"):
+        raise ValueError(
+            "Formal deepest-detection checker refused the decoded series and witnesses"
+        )
     return result
 
 

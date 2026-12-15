@@ -360,6 +360,16 @@ AUDITS = (
         "deepest-cardinality-index-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/DeepestWitnessAudit.lean",
+        "Pollenomics.Deepest.witnessCheck_sound",
+        "deepest-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/DeepestWitnessBatchAudit.lean",
+        "Pollenomics.Deepest.witnessBatchCheck_sound",
+        "deepest-witness-batch-axioms.txt",
+    ),
+    Audit(
         "Tests/Propagation/DeepestCardinalityAttainableAudit.lean",
         "Pollenomics.Deepest.checked_candidate_attainable",
         "deepest-cardinality-attainable-axioms.txt",
@@ -1483,6 +1493,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_slope_interval.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_native_source_inventory_matches_readiness",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_checked_retained_and_adverse_completions",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_deepest_witness_protocol_rejects_changed_and_missing_rows",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_pollen.py::test_source_depth_report_refuses_a_later_checker_rejection",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_actual_bokesjon_certificate_with_audited_checker",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_bokesjon_certificate.py::test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes",
@@ -1819,6 +1830,10 @@ CHECKERS = (
         "Pollenomics.Commands.Propagation.DeepestDetection",
         "BIJUX_LRA_DEEPEST_DETECTION_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
+                "test_deepest_witness_protocol_rejects_changed_and_missing_rows",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_deepest_pollen",
                 "test_checked_retained_and_adverse_completions",
