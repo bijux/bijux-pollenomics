@@ -125,3 +125,5 @@ import Pollenomics.Time.ChronologyScoreCertificate
 import Pollenomics.Time.ChronologyPathCount
 
 import Pollenomics.Time.ChronologyRanking
+
+import Pollenomics.Time.ChronologyTraceCertificate

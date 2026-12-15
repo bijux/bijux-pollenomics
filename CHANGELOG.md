@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1792](https://github.com/bijux/bijux-pollenomics/pull/1792) — joint chronology score traceback
+
+- Certify node-wise score recurrence and attaining predecessor paths for the represented joint chronology graph.
+- Advance [#1483](https://github.com/bijux/bijux-pollenomics/issues/1483); source construction and physical chronology remain assumptions.
+
 ### [#1791](https://github.com/bijux/bijux-pollenomics/pull/1791) — joint chronology score ordering
 
 - Certify strict paired score ordering on every represented joint chronology and report the retained four-method MAE order.

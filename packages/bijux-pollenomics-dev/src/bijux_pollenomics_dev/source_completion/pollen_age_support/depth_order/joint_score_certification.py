@@ -45,6 +45,7 @@ def certify_abborrtjarne(
     *,
     count_checker: Path | None = None,
     ranking_checker: Path | None = None,
+    trace_checker: Path | None = None,
 ) -> tuple[PairedCertificate, ...]:
     """Rebuild source graph and verify all six paired exact-score certificates.
 
@@ -108,7 +109,11 @@ def certify_abborrtjarne(
             for layer in scores
         )
         bounds = certified_layered_bounds(
-            costs, graph.successors, checker, ranking_checker=ranking_checker
+            costs,
+            graph.successors,
+            checker,
+            ranking_checker=ranking_checker,
+            trace_checker=trace_checker,
         )
         if certified_count is not None:
             if bounds.path_count != certified_count:
@@ -146,6 +151,7 @@ def main() -> None:
     parser.add_argument("--checker", type=Path, required=True)
     parser.add_argument("--count-checker", type=Path)
     parser.add_argument("--ranking-checker", type=Path)
+    parser.add_argument("--trace-checker", type=Path)
     args = parser.parse_args()
     certificates = certify_abborrtjarne(
         args.repository.resolve(),
@@ -154,6 +160,7 @@ def main() -> None:
         ranking_checker=args.ranking_checker.resolve()
         if args.ranking_checker
         else None,
+        trace_checker=args.trace_checker.resolve() if args.trace_checker else None,
     )
 
     def fraction(value: Fraction) -> dict[str, int]:
@@ -176,6 +183,7 @@ def main() -> None:
                         "scored_path_count": item.bounds.path_count,
                         "path_count_certified": item.bounds.path_count_certified,
                         "strict_order": item.bounds.strict_order,
+                        "trace_certified": item.bounds.trace_certified,
                     }
                     for item in certificates
                 ],
