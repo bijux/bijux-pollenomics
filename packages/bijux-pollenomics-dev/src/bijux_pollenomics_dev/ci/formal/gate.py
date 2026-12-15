@@ -1718,6 +1718,16 @@ AUDITS = (
         "reveals-nearest-even-axioms.txt",
     ),
     Audit(
+        "Tests/Time/AdjacentBracketAudit.lean",
+        "Pollenomics.AdjacentBracket.check_sound",
+        "adjacent-bracket-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/AdjacentBracketUniqueAudit.lean",
+        "Pollenomics.AdjacentBracket.check_unique",
+        "adjacent-bracket-unique-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/LinearBracketAudit.lean",
         "Pollenomics.linearBracketCheck_sound",
         "linear-bracket-axioms.txt",
@@ -1858,6 +1868,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_comparison.py::test_checked_retained_common_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_adjacent_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
@@ -2574,6 +2585,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
                 "test_relabel_witnesses_are_allocated_to_source_owners",
+            ),
+        ),
+    ),
+    Checker(
+        "adjacent-bracket-checker",
+        "Pollenomics.Commands.Time.AdjacentBracket",
+        "BIJUX_LRA_ADJACENT_BRACKET_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_age_support.abborrtjarnen_bacon.test_checked_adjacent_bracket",
+                "test_checked_adjacent_brackets",
             ),
         ),
     ),

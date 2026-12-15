@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1846](https://github.com/bijux/bijux-pollenomics/pull/1846) — adjacent calibration knots
+
+- Check neighboring calibration knots and prove the selected pair is unique under the endpoint convention.
+- Advance [#1587](https://github.com/bijux/bijux-pollenomics/issues/1587); source authenticity and native calibration semantics remain separate.
+
 ### [#1845](https://github.com/bijux/bijux-pollenomics/pull/1845) — formal checkout transport comparison
 
 - Add a manual full-checkout and verified same-run Git pack comparison.

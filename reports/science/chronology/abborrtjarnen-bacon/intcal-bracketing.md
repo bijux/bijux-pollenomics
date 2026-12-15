@@ -20,6 +20,9 @@ endpoint uses the final interval. It linearly interpolates the mean and the
 reported uncertainty column independently using exact rational arithmetic.
 It refuses extrapolation. This is a declared bracketing operator; it does not
 replace the native sampler's operator or change previously saved outputs.
+An optional adjacent-bracket adapter checks the returned knot identities and
+endpoint convention with a caller-trusted Lean executable. Source authenticity,
+Python encoding and interpolation values remain separate from that check.
 
 In the pinned native source, the 5,000–15,000 BP row selection and branch
 comparisons produce a different between-knot operator. The comparison uses

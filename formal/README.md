@@ -904,6 +904,16 @@ pinned SHA-256 and checks ordered rows. Sequential capture is not an atomic
 filesystem transaction. Source identity, compiled checker execution and
 scientific interpretation remain distinct claims.
 
+A separate adjacent-bracket checker accepts a represented ordered axis, selected
+index, endpoints and point. It checks strict ordering, neighboring indices and
+the right-interval convention at interior knots, with the last knot assigned to
+the last interval. Lean proves the checked pair is unique under that convention.
+The optional Python adapter checks the observer result before returning it; the
+curve, checker identity and rational-to-integer encoding remain caller premises.
+CI uses synthetic data unless the separately supplied pinned curve is available.
+This does not prove the Python search implementation, interpolation columns,
+native rbacon behavior or any empirical chronology.
+
 ## Joint integer depth gaps
 
 `depth-gap-checker` consumes closed integer-BP bands in declared depth order,
