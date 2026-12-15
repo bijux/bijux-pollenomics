@@ -46,3 +46,22 @@ Without `--checker`, the output explicitly marks the formal roster partition
 as unchecked. This advances [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507).
 Unresolved physical correspondence, other source profiles, downstream impact
 and independent scientific review remain separate work.
+
+For overlapping reported chronology IDs, the comparison also reports literal
+metadata changes and compares chronology controls by `chroncontrolid`, never by
+list position or depth. It preserves missing fields, explicit nulls and nested
+object differences; duplicate control IDs are ambiguous, and missing or null
+control rosters are unavailable. If the formal checker is selected, it also
+checks the partitions of unambiguous reported control IDs when both control
+rosters are available. It does not establish physical identity or prove the
+field comparisons, decoding or source custody.
+
+The retained pair for dataset 21790 has overlapping chronology IDs 12503 and
+12504, with respectively six and seven overlapping control IDs. All 13 controls
+have literal field differences; these include missing-versus-null
+representation and do not by themselves establish a changed date or scientific
+correction. Their source body hashes are
+`f5308ff526fdc375edc3a2605ca7092bea12ddd697dcdba8e7f8dec86f20d174` (current)
+and `659c19153b3f71a61a7dbcdab0817b7407e5a01b5b8a29512b1f042e98580516`
+(provider-frozen). Use the command above with `--dataset-id 21790` to inspect
+individual changes and source receipts.

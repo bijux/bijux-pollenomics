@@ -249,3 +249,85 @@ def test_source_pair_with_changed_owner_is_refused(
         version_delta.compare_archive_versions(
             Path("."), expected_manifest_sha256="0" * 64, dataset_id=12
         )
+
+
+def test_overlapping_chronology_control_ids_preserve_field_differences() -> None:
+    current, frozen = payloads([], [])
+    left = current["data"][0]["site"]["collectionunit"]["chronologies"][0]["chronology"]
+    right = frozen["data"][0]["download"]["chronologies"]["chronologies"][0][
+        "chronology"
+    ]
+    left.update(
+        {
+            "chronologyid": 8,
+            "chronology": {"isdefault": True},
+            "chroncontrols": [
+                {
+                    "chroncontrolid": 1,
+                    "geochron": {"reservoir": None, "geochronage": 5},
+                },
+                {"chroncontrolid": 2, "chroncontrolage": 10},
+            ],
+        }
+    )
+    right.update(
+        {
+            "chronologyid": 8,
+            "chronology": {"isdefault": False},
+            "chroncontrols": [
+                {"chroncontrolid": 2, "chroncontrolage": 10},
+                {"chroncontrolid": 1, "geochron": {"geochronage": 5}},
+            ],
+        }
+    )
+    row = version_delta.compare_payloads(current, frozen)[
+        "overlapping_chronology_fields"
+    ][0]
+    assert row["reported_id"] == 8
+    assert row["changed_fields"]["chronology"]["object_fields"]["isdefault"] == {
+        "current": {"present": True, "value": True},
+        "doi_frozen": {"present": True, "value": False},
+    }
+    controls = row["control_ids"]
+    assert [c["reported_id"] for c in controls["overlapping_ids"]] == [1, 2]
+    assert controls["overlapping_ids"][0]["changed_fields"]["geochron"][
+        "object_fields"
+    ]["reservoir"] == {
+        "current": {"present": True, "value": None},
+        "doi_frozen": {"present": False},
+    }
+    assert controls["overlapping_ids"][1]["changed_fields"] == {}
+    right["chroncontrols"].append(deepcopy(right["chroncontrols"][1]))
+    controls = version_delta.compare_payloads(current, frozen)[
+        "overlapping_chronology_fields"
+    ][0]["control_ids"]
+    assert controls["ambiguous_ids"] == [1]
+    assert [c["reported_id"] for c in controls["overlapping_ids"]] == [2]
+
+
+def test_chronology_unavailable_controls_and_unknown_identities() -> None:
+    current, frozen = payloads([], [])
+    left = current["data"][0]["site"]["collectionunit"]["chronologies"][0]["chronology"]
+    right = frozen["data"][0]["download"]["chronologies"]["chronologies"][0][
+        "chronology"
+    ]
+    right["chronologyid"] = 8
+    left["chroncontrols"] = None
+    result = version_delta.compare_payloads(current, frozen)[
+        "overlapping_chronology_fields"
+    ][0]["control_ids"]
+    assert result == {
+        "status": "roster_unavailable",
+        "current": {"present": True, "value": None},
+        "doi_frozen": {"present": False},
+    }
+    left["chroncontrols"] = [{}, {"chroncontrolid": None}, {"chroncontrolid": 3}]
+    right["chroncontrols"] = []
+    result = version_delta.compare_payloads(current, frozen)[
+        "overlapping_chronology_fields"
+    ][0]["control_ids"]
+    assert result["unresolved_ids"]["current"] == {"missing": 1, "null": 1}
+    assert result["current_only_ids"] == [3]
+    left["chroncontrols"] = [{"chroncontrolid": True}]
+    with pytest.raises(ValueError, match="control ID"):
+        version_delta.compare_payloads(current, frozen)
