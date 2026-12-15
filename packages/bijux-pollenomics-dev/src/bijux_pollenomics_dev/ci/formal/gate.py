@@ -415,6 +415,21 @@ AUDITS = (
         "chronology-trace-command-upper-axioms.txt",
     ),
     Audit(
+        "Tests/Data/NativeRosterCurrentAudit.lean",
+        "Pollenomics.NativeRosterDelta.Command.evaluate_current",
+        "native-roster-delta-current-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/NativeRosterFrozenAudit.lean",
+        "Pollenomics.NativeRosterDelta.Command.evaluate_frozen",
+        "native-roster-delta-frozen-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/NativeRosterDisjointAudit.lean",
+        "Pollenomics.NativeRosterDelta.accepted_disjoint",
+        "native-roster-delta-disjoint-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/PersistenceSeparationAudit.lean",
         "Pollenomics.PersistenceSeparation.accepted_separation",
         "persistence-separation-axioms.txt",
@@ -1615,6 +1630,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_version_rosters.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
@@ -2085,6 +2101,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_trace",
                 "test_retained_six_node_recurrences",
+            ),
+        ),
+    ),
+    Checker(
+        "native-roster-delta-checker",
+        "Pollenomics.Commands.Data.NativeRosterDelta",
+        "BIJUX_LRA_NEOTOMA_ROSTER_DELTA_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",
+                "test_retained_version_rosters_are_checked",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",
+                "test_checker_refuses_missing_forged_and_duplicate_ids",
             ),
         ),
     ),

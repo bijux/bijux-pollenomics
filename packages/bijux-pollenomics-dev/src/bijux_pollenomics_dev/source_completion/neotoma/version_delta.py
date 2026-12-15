@@ -15,6 +15,7 @@ def main() -> None:
     parser.add_argument("archive", type=Path)
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--dataset-id", required=True, type=int)
+    parser.add_argument("--checker", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -22,6 +23,7 @@ def main() -> None:
                 args.archive.resolve(),
                 expected_manifest_sha256=args.manifest_sha256,
                 dataset_id=args.dataset_id,
+                checker=args.checker.resolve() if args.checker else None,
             ),
             indent=2,
             allow_nan=False,

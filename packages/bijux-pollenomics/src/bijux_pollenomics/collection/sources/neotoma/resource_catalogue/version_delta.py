@@ -6,6 +6,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from .archive.reader import read_neotoma_source_archive_resource
@@ -322,8 +323,55 @@ def compare_payloads(current: dict[str, Any], frozen: dict[str, Any]) -> dict[st
     }
 
 
+def _check_reported_rosters(
+    current: dict[str, Any],
+    frozen: dict[str, Any],
+    result: dict[str, Any],
+    checker: Path,
+) -> None:
+    live_site = current["data"][0]["site"]
+    frozen_download = frozen["data"][0]["download"]
+    live_samples, _ = _sample_roster(live_site["collectionunit"]["dataset"]["samples"])
+    frozen_samples, _ = _sample_roster(frozen_download["data"]["samples"])
+    live_chronologies, _ = _chronology_ids(live_site["collectionunit"]["chronologies"])
+    frozen_chronologies, _ = _chronology_ids(
+        frozen_download["chronologies"]["chronologies"]
+    )
+    rosters = []
+    for name, first, second in (
+        ("sample_ids", sorted(live_samples), sorted(frozen_samples)),
+        ("chronology_ids", live_chronologies, frozen_chronologies),
+    ):
+        partition = result[name]
+        rosters.append(
+            {
+                "current": first,
+                "frozen": second,
+                "both": partition["both_reported_ids"],
+                "currentOnly": partition["current_only_ids"],
+                "frozenOnly": partition["frozen_only_ids"],
+            }
+        )
+    completed = subprocess.run(
+        [str(checker)],
+        input=json.dumps({"rosters": rosters}).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (completed.returncode, completed.stdout) != (
+        0,
+        b"native-roster-delta-accepted\n",
+    ):
+        raise ValueError("Formal native roster delta checker refused")
+
+
 def compare_archive_versions(
-    directory: Path, *, expected_manifest_sha256: str, dataset_id: int
+    directory: Path,
+    *,
+    expected_manifest_sha256: str,
+    dataset_id: int,
+    checker: Path | None = None,
 ) -> dict[str, Any]:
     """Read one authenticated source pair and compare its represented native IDs."""
     sides = {
@@ -349,7 +397,12 @@ def compare_archive_versions(
     ):
         raise ValueError("Version-pair native profiles are unsupported")
     result = compare_payloads(current["native_payload"], frozen["native_payload"])
+    if checker is not None:
+        _check_reported_rosters(
+            current["native_payload"], frozen["native_payload"], result, checker
+        )
     return {
+        "formal_roster_partition_checked": checker is not None,
         "archive_manifest_sha256": expected_manifest_sha256,
         "dataset_id": dataset_id,
         "site_id": current["site_id"],
