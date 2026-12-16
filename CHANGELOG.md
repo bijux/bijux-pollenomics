@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1963](https://github.com/bijux/bijux-pollenomics/pull/1963) — rational anchor share bounds
+
+- Prove conditional anchor-share endpoint bounds for rational completions with positive denominators and exact cross-products.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); host encoding, source authenticity and physical validity remain unverified.
+
 ### [#1961](https://github.com/bijux/bijux-pollenomics/pull/1961) — frozen Nordic score inputs
 
 - Bind the retained Swedish lake and Neotoma wrapper routes to verified freeze, manifest, prediction, metadata and outcome bytes, with focused CI coverage.
