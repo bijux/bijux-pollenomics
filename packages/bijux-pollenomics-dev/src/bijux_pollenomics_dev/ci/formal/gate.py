@@ -611,6 +611,11 @@ AUDITS = (
         "pollen-codetection-roster-axioms.txt",
     ),
     Audit(
+        "Tests/Data/PollenFrequencyBoundsAudit.lean",
+        "Pollenomics.PollenMissingCompletion.Command.evaluate_frequency",
+        "pollen-frequency-bounds-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenJointWitnessAudit.lean",
         "Pollenomics.PollenCodetection.Command.evaluate_joint_witness",
         "pollen-joint-witness-axioms.txt",
@@ -2712,6 +2717,14 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
                 "test_missing_completion_checker_controls",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_frequency_bounds_cover_the_complete_reported_sample_roster",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_frequency_checker_refuses_forged_denominator_and_completions",
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",

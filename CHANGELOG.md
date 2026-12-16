@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1987](https://github.com/bijux/bijux-pollenomics/pull/1987) — pollen witness frequency bounds
+
+- Check the represented sample denominator and attainable per-pair bounds under missing-cell completions.
+- Advance [#1505](https://github.com/bijux/bijux-pollenomics/issues/1505); the bounds are not population probabilities or ecological absence.
+
 ### [#1986](https://github.com/bijux/bijux-pollenomics/pull/1986) — shared scenario frontiers
 
 - Check complete finite country decline-count frontiers and feasible shared histories against represented input totals.

@@ -6,7 +6,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 import subprocess
-from typing import Any
+from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.neotoma import is_native_pollen
 from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import (
@@ -310,6 +310,27 @@ def select_report(
     }
 
 
+def _selected_bin(report: dict[str, Any], dataset: str, bin_id: int) -> dict[str, Any]:
+    if (
+        type(dataset) is not str
+        or not dataset
+        or dataset != dataset.strip()
+        or type(bin_id) is not int
+    ):
+        raise ValueError("Exact dataset and integer bin identities are required")
+    matching = [
+        b
+        for b in report["bins"]
+        if type(b["dataset_id"]) is str
+        and type(b["bin_id"]) is int
+        and b["dataset_id"] == dataset
+        and b["bin_id"] == bin_id
+    ]
+    if len(matching) != 1:
+        raise ValueError("Exactly one dataset and bin identity is required")
+    return cast(dict[str, Any], matching[0])
+
+
 def checked_joint_witnesses(
     report: dict[str, Any],
     *,
@@ -324,29 +345,12 @@ def checked_joint_witnesses(
     list means only no reported same-sample positives among these samples.
     """
     if (
-        type(dataset) is not str
-        or not dataset
-        or dataset != dataset.strip()
-        or type(bin_id) is not int
-    ):
-        raise ValueError("Exact dataset and integer bin identities are required")
-    if (
         len(taxa) != 3
         or any(type(value) is not int or value <= 0 for value in taxa)
         or len(set(taxa)) != 3
     ):
         raise ValueError("Three distinct positive native taxon identities required")
-    matching = [
-        b
-        for b in report["bins"]
-        if type(b["dataset_id"]) is str
-        and type(b["bin_id"]) is int
-        and b["dataset_id"] == dataset
-        and b["bin_id"] == bin_id
-    ]
-    if len(matching) != 1:
-        raise ValueError("Exactly one dataset and bin identity is required")
-    bin_record = matching[0]
+    bin_record = _selected_bin(report, dataset, bin_id)
     if any(taxon not in bin_record["taxa"] for taxon in taxa):
         raise ValueError("Each requested taxon must occur in the represented bin")
     witnesses = [
@@ -377,6 +381,133 @@ def checked_joint_witnesses(
     }
 
 
+def checked_frequency_bounds(
+    report: dict[str, Any],
+    *,
+    dataset: str,
+    bin_id: int,
+    taxa: tuple[int, int],
+    checker: Path,
+) -> dict[str, Any]:
+    """Check per-pair bounds and compatible completions for the represented roster.
+
+    The caller owns report custody. Completions are conditional possibilities,
+    not observed zeros, probabilities or ecological absence.
+    """
+    if (
+        len(taxa) != 2
+        or any(type(t) is not int or t <= 0 for t in taxa)
+        or taxa[0] >= taxa[1]
+    ):
+        raise ValueError("Two increasing positive native taxon identities are required")
+    bin_record = _selected_bin(report, dataset, bin_id)
+    matches = [
+        row
+        for row in bin_record["rows"]
+        if type(row["left"]) is int
+        and type(row["right"]) is int
+        and (row["left"], row["right"]) == taxa
+    ]
+    if len(matches) != 1:
+        raise ValueError("Exactly one represented taxon pair is required")
+    observed = bin_record["observations"]
+    positive = bin_record["samples"]
+    if any(type(row["id"]) is not int or row["id"] <= 0 for row in positive) or any(
+        type(row["sample_id"]) is not int or row["sample_id"] <= 0 for row in observed
+    ):
+        raise ValueError("Exact positive native sample identities required")
+    if len({row["id"] for row in positive}) != len(positive):
+        raise ValueError("Distinct native sample identities required")
+    if [row["sample_id"] for row in observed] != [row["id"] for row in positive]:
+        raise ValueError("Reported and positive sample rosters differ")
+    samples = []
+    low = []
+    high = []
+    for observation, sample in zip(observed, positive, strict=True):
+        cells = observation["reported_cells"]
+        if any(
+            type(c["taxon_id"]) is not int
+            or c["taxon_id"] <= 0
+            or type(c["count"]) is not int
+            or c["count"] < 0
+            for c in cells
+        ):
+            raise ValueError("Invalid reported pollen cell")
+        if any(type(taxon) is not int or taxon <= 0 for taxon in sample["taxa"]):
+            raise ValueError("Exact positive native taxon identities required")
+        ids = [c["taxon_id"] for c in cells]
+        if (
+            len(ids) != len(set(ids))
+            or sorted(c["taxon_id"] for c in cells if c["count"] > 0) != sample["taxa"]
+        ):
+            raise ValueError("Reported and positive pollen cells differ")
+        values = {c["taxon_id"]: c["count"] > 0 for c in cells}
+        samples.append(
+            {
+                "id": observation["sample_id"],
+                "cells": [
+                    {"taxon": c["taxon_id"], "positive": c["count"] > 0} for c in cells
+                ],
+            }
+        )
+        low.append(
+            {
+                "id": sample["id"],
+                "left": values.get(taxa[0], False),
+                "right": values.get(taxa[1], False),
+            }
+        )
+        high.append(
+            {
+                "id": sample["id"],
+                "left": values.get(taxa[0], True),
+                "right": values.get(taxa[1], True),
+            }
+        )
+    minimum = sum(row["left"] and row["right"] for row in low)
+    maximum = sum(row["left"] and row["right"] for row in high)
+    possible = [row["id"] for row in high if row["left"] and row["right"]]
+    request = {
+        "bins": [
+            {
+                "samples": samples,
+                "rows": [
+                    {"left": taxa[0], "right": taxa[1], "possibleWitnesses": possible}
+                ],
+            }
+        ],
+        "frequency": {
+            "bin": 0,
+            "row": 0,
+            "denominator": len(samples),
+            "minimum": minimum,
+            "maximum": maximum,
+            "lowerCompletion": low,
+            "upperCompletion": high,
+        },
+    }
+    response = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (response.returncode, response.stdout) != (0, b"frequency-accepted\n"):
+        raise ValueError("Formal frequency checker refused")
+    return {
+        "dataset_id": dataset,
+        "bin_id": bin_id,
+        "taxa": list(taxa),
+        "denominator": len(samples),
+        "minimum": minimum,
+        "maximum": maximum,
+        "lower_completion": low,
+        "upper_completion": high,
+        "scope": "Bounds and full-roster assignments are conditional missing-cell completions; they are not observed zeros, ecological absence or probabilities. Different pair queries need not share one completion.",
+    }
+
+
 def main() -> None:
     """Print checked source evidence, optionally selecting one dataset and bin."""
     import argparse
@@ -388,9 +519,14 @@ def main() -> None:
     parser.add_argument("--dataset")
     parser.add_argument("--bin", type=int)
     parser.add_argument("--joint-taxa", nargs=3, type=int, metavar=("A", "B", "C"))
+    parser.add_argument("--frequency-taxa", nargs=2, type=int, metavar=("A", "B"))
     args = parser.parse_args()
-    if args.joint_taxa is not None and (args.dataset is None or args.bin is None):
-        parser.error("--joint-taxa requires --dataset and --bin")
+    if (args.joint_taxa is not None or args.frequency_taxa is not None) and (
+        args.dataset is None or args.bin is None
+    ):
+        parser.error("Taxon queries require --dataset and --bin")
+    if args.frequency_taxa is not None and args.completion_checker is None:
+        parser.error("--frequency-taxa requires --completion-checker")
     report = select_report(
         source_report(
             args.repository.resolve(),
@@ -410,6 +546,19 @@ def main() -> None:
             bin_id=args.bin,
             taxa=(args.joint_taxa[0], args.joint_taxa[1], args.joint_taxa[2]),
             checker=args.checker.resolve(),
+        )
+    if args.frequency_taxa is not None:
+        assert (
+            args.dataset is not None
+            and args.bin is not None
+            and args.completion_checker is not None
+        )
+        report["frequency_query"] = checked_frequency_bounds(
+            report,
+            dataset=args.dataset,
+            bin_id=args.bin,
+            taxa=(args.frequency_taxa[0], args.frequency_taxa[1]),
+            checker=args.completion_checker.resolve(),
         )
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
