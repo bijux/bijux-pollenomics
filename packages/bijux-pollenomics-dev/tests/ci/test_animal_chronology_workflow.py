@@ -33,6 +33,7 @@ def test_animal_chronology_workflow_routes_source_and_epoch_controls() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/files.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/tabular.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/config.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/normalization/chronology.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/tables/horse_panels.py",
         "packages/bijux-pollenomics/pyproject.toml",
