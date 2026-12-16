@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1968](https://github.com/bijux/bijux-pollenomics/pull/1968) — strict JSON evidence output
+
+- Reject nested nonfinite values and invalid UTF-8 before the shared JSON writer touches a destination.
+- Close [#1907](https://github.com/bijux/bijux-pollenomics/issues/1907); callers supply explicit missing values and reasons, and later I/O failures remain non-atomic.
+
 ### [#1967](https://github.com/bijux/bijux-pollenomics/pull/1967) — product-backed spatial refusals
 
 - Preserve reader-checked joint-product refusal rows and masses in spatial uncertainty, with owned receipts and preflight validation.
