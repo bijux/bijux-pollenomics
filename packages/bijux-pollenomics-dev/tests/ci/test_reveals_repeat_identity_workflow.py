@@ -8,6 +8,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
 TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_pollen_percentage_contract.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_pollen_contracts.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_supplied_pollen_contract.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_repeat_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_nested_draw_labels.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_owned_inputs.py",
@@ -22,6 +25,7 @@ def test_repeat_identity_route_and_consumers() -> None:
     document = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
     paths = document["on"]["pull_request"]["paths"]
     for changed in (
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/supplied_pollen.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/regional.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/typed_identity.py",

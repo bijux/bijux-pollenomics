@@ -228,3 +228,85 @@ def test_reveals_checks_each_sample_and_uses_its_declared_draws() -> None:
             input_ownership="snapshot",
             supplied_pollen_contract=PROFILE,
         )
+
+
+def test_supplied_pollen_helpers_reject_masks_before_coercion() -> None:
+    from bijux_pollenomics_lra.models.supplied_pollen import validate_percentage_pollen
+
+    masked = np.ma.array([60, 40], mask=[True, False])
+    with pytest.raises(ValidationError, match="masked"):
+        validate_percentage_pollen(masked, (2,))
+    with pytest.raises(ValidationError, match="masked"):
+        validate_percentage_pollen([masked], (1, 2))
+    with pytest.raises(ValidationError, match="masked"):
+        validate_fixed_total_pollen([[60, 40]], [[masked]], (1, 1, 2))
+    with pytest.raises(ValidationError, match="masked"):
+        validate_fixed_total_pollen([masked], [[[60, 40]]], (1, 1, 2))
+    validate_percentage_pollen(np.ma.array([60, 40], mask=False), (2,))
+    validate_fixed_total_pollen([[60, 40]], [[[60, 40]]], (1, 1, 2))
+
+
+def test_fixed_total_helper_refuses_collapsed_sample_taxon_axes() -> None:
+    with pytest.raises(ValidationError, match="axes"):
+        validate_fixed_total_pollen([[1, 2], [3, 4]], [3, 7], (2,))
+    with pytest.raises(ValidationError, match="axes"):
+        validate_fixed_total_pollen([[1, 2]], 3, ())
+
+
+@pytest.mark.parametrize("profile", [PROFILE, "percentage-composition-v1"])
+def test_snapshot_consumers_refuse_masked_declared_draws(profile: str) -> None:
+    local, regional, params, rings = _inputs()
+    values = [5, 3, 0] if profile == PROFILE else [60, 40, 0]
+    regional_draws = np.ma.array([[values]], mask=[[[True, False, False]]])
+    with pytest.raises(ValidationError):
+        run_reveals(
+            regional,
+            params,
+            RevealsConfig("lake", 300, iterations=1, stochastic=False),
+            pollen_draws=regional_draws,
+            input_ownership="snapshot",
+            supplied_pollen_contract=profile,
+        )
+    local_draws = np.ma.array(
+        np.tile(values, (1, 10, 1)),
+        mask=np.tile([True, False, False], (1, 10, 1)),
+    )
+    with pytest.raises(ValidationError):
+        run_love(
+            local,
+            regional,
+            params,
+            rings,
+            LoveConfig(
+                "analytical", "lake", 300, 12.9, 10, repeats=1, stochastic=False
+            ),
+            local_count_draws=local_draws,
+            input_ownership="snapshot",
+            supplied_pollen_contract=profile,
+        )
+
+
+def test_snapshot_consumers_refuse_collapsed_declared_draws() -> None:
+    local, regional, params, rings = _inputs()
+    with pytest.raises(ValidationError):
+        run_reveals(
+            regional,
+            params,
+            RevealsConfig("lake", 300, iterations=1, stochastic=False),
+            pollen_draws=np.array([5, 3, 0]),
+            input_ownership="snapshot",
+            supplied_pollen_contract=PROFILE,
+        )
+    with pytest.raises(ValidationError):
+        run_love(
+            local,
+            regional,
+            params,
+            rings,
+            LoveConfig(
+                "analytical", "lake", 300, 12.9, 10, repeats=1, stochastic=False
+            ),
+            local_count_draws=np.array([5, 3, 0]),
+            input_ownership="snapshot",
+            supplied_pollen_contract=PROFILE,
+        )
