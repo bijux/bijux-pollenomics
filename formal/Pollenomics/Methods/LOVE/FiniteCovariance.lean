@@ -175,6 +175,29 @@ theorem finiteCovariance_psd (draws : List (List Int)) (axes : List Nat)
       w i * finiteCovarianceNumerator draws i j * w j)) := by
   exact gram_psd draws axes (centered draws (fun row index => row.getD index 0)) w
 
+/-- The centered axis total records deviations from the population's mean total. -/
+theorem centered_axis_residual (draws : List α) (axes : List β)
+    (raw : α → β → Int) (d : α) :
+    total axes (centered draws raw d) =
+      (draws.length : Int) * total axes (raw d) -
+        total draws (fun e => total axes (raw e)) := by
+  unfold centered
+  rw [total_sub, total_mul_left, total_swap]
+
+/-- A covariance numerator row sum is determined by centered closure residuals. -/
+theorem finiteCovariance_row_residual (draws : List (List Int)) (axes : List Nat)
+    (i : Nat) :
+    total axes (fun j => finiteCovarianceNumerator draws i j) =
+      total draws (fun row =>
+        centered draws (fun r k => r.getD k 0) row i *
+          ((draws.length : Int) * total axes (fun k => row.getD k 0) -
+            total draws (fun r => total axes (fun k => r.getD k 0)))) := by
+  unfold finiteCovarianceNumerator gram
+  rw [total_swap]
+  congr 1
+  funext row
+  rw [total_mul_left, centered_axis_residual]
+
 /-- Exact per-row closure implies each covariance numerator row sums to zero. -/
 theorem finiteCovariance_rows_zero (draws : List (List Int)) (axes : List Nat)
     (scale : Int)
