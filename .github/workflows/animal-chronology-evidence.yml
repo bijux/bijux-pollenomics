@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/**'
       - 'packages/bijux-pollenomics/tests/conftest.py'
       - 'packages/bijux-pollenomics/tests/unit/conftest.py'
