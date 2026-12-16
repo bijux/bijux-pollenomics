@@ -37,6 +37,71 @@ def test_path_count_matches_exhaustive_graphs() -> None:
         checked_path_count(admitted, (((0, 0), (0,), ()), edges[1]), binary)
 
 
+def test_set_graph_mode_refuses_ambiguous_list_certificates() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_CHRONOLOGY_PATH_COUNT_CHECKER"))
+    good = {
+        "adjacency": [[]],
+        "finals": [0],
+        "starts": [0],
+        "table": [[1]],
+        "depth": 0,
+        "total": 1,
+    }
+    cases = [
+        good | {"starts": [0, 0], "total": 2},
+        good | {"finals": [0, 0]},
+        good | {"finals": [0, 9]},
+        good | {"finals": [], "table": [], "total": 0},
+        good | {"finals": [], "table": [[]], "total": 0},
+        good | {"table": [[1], [9]]},
+        {
+            "adjacency": [[1, 1], []],
+            "finals": [1],
+            "starts": [0],
+            "table": [[0, 1], [2, 0]],
+            "depth": 1,
+            "total": 2,
+        },
+    ]
+
+    def execute(value: dict[str, object]) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [str(binary)],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        return result.returncode, result.stdout
+
+    assert execute(good) == (0, b"accepted\n")
+    assert execute(good | {"set_graph": False}) == (0, b"accepted\n")
+    assert execute(good | {"set_graph": True}) == (0, b"set-graph-accepted\n")
+    for value in cases:
+        assert execute(value) == (0, b"accepted\n")
+        assert execute(value | {"set_graph": True}) == (1, b"rejected\n")
+    assert execute(good | {"set_graph": "true"}) == (1, b"rejected\n")
+
+
+def test_set_graph_host_preserves_empty_and_unordered_graphs() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_CHRONOLOGY_PATH_COUNT_CHECKER"))
+    assert checked_path_count(((False,),), (), binary) == 0
+    assert checked_path_count(((True,),), (), binary) == 1
+    assert checked_path_count(((True,), (False,)), (((0,),),), binary) == 0
+    assert checked_path_count(((True,), (True, True)), (((1, 0),),), binary) == 2
+
+
+def test_set_graph_host_rejects_legacy_acknowledgement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def legacy(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(args=[], returncode=0, stdout=b"accepted\n")
+
+    monkeypatch.setattr(subprocess, "run", legacy)
+    with pytest.raises(ValueError, match="checker refused"):
+        checked_path_count(((True,),), (), Path("legacy-checker"))
+
+
 def test_count_checker_rejects_altered_table_and_transition(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

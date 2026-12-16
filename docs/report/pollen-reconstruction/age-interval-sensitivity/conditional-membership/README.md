@@ -96,7 +96,14 @@ probability that a method is best.
 The optional `--count-checker /path/to/chronology-path-count-checker` also
 checks a separate recurrence certificate for the number of represented scored
 paths. The output marks whether that checker was selected. It proves the
-number of routes in the supplied graph. The host also compares the layer-local
+number of routes in the supplied graph. The host requests the set-graph
+certificate mode, which requires unique starts, finals and outgoing edges,
+in-range finals, and a complete recurrence table. It accepts a distinct
+response from a checker that supports this mode; older checker executables
+are refused. This mode still treats node identities as supplied, and does not
+prove that the supplied graph is layered or that different represented nodes
+are different physical observations.
+The host also compares the layer-local
 nodes, transitions, starts and finals reachable from the source for the count
 and score certificates; equal totals alone do not establish graph identity.
 This comparison is host-side, not a Lean proof of source identity. Source

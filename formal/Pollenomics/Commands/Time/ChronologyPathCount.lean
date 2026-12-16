@@ -8,12 +8,19 @@ theorem evaluate_sound (c : Certificate) (accepted : check c = true) :
 
 def run : IO UInt32 := do
   let input ← (← IO.getStdin).readToEnd
-  let decoded : Except String Certificate := do
+  let decoded : Except String (Certificate × Bool) := do
     let json ← Json.parse input
-    fromJson? json
+    let c ← fromJson? json
+    let setGraph ← match json.getObjVal? "set_graph" with
+      | .error _ => pure false
+      | .ok _ => json.getObjValAs? Bool "set_graph"
+    return (c, setGraph)
   match decoded with
-  | .ok c =>
-    if check c then IO.println "accepted"; return 0
+  | .ok (c, setGraph) =>
+    if setGraph then
+      if setGraphCheck c then IO.println "set-graph-accepted"; return 0
+      else IO.println "rejected"; return 1
+    else if check c then IO.println "accepted"; return 0
     else IO.println "rejected"; return 1
   | .error _ => IO.println "rejected"; return 1
 end Pollenomics.ChronologyCount.Command
