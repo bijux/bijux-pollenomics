@@ -1820,3 +1820,21 @@ The host normalizes its rational values before encoding; the theorem does not
 prove that host conversion, source identity, model determinism, executable
 custody or physical cover is correct. A caller must establish packet rights
 and the claimed fixed-site model independently.
+
+## LandClim support sign reversals
+
+The support-sign checker verifies an exact telescoping identity and the
+strict sign-reversal condition for four supplied means encoded with one
+positive denominator. A reversal occurs when the matched change has one
+strict sign and the combined support contribution exceeds it in the opposite
+direction. Zero changes are not reversals. The checker refuses an empty batch;
+it reads JSON before checking and is intended for trusted local inputs.
+
+The source test builds rational means from keyed retained cells and their
+represented binary64 areas, checks the host decomposition and submits only
+comparisons with a nonempty shared support. Empty intersections remain
+unavailable. Python supplies cell identities, weight construction and the
+encoding, and the checker does not authenticate them. The area values are
+represented computations, not enclosures of spherical geometry. The result
+is a comparison of modeled supports, not evidence of land conversion or a
+causal effect.

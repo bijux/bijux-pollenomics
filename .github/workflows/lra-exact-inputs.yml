@@ -354,6 +354,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/scientific_replay/test_joint_site_current.py'
       - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/**'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py'

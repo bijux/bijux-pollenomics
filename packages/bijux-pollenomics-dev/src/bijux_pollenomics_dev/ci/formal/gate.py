@@ -1481,6 +1481,11 @@ AUDITS = (
         "hyde-trajectory-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/SupportSignReversalAudit.lean",
+        "Pollenomics.SupportSignReversal.check_sound",
+        "support-sign-reversal-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -2096,6 +2101,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_distance_interval_sensitivity.py",
@@ -3289,6 +3295,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_conditioned_covariance_cross_product_scales_match",
+            ),
+        ),
+    ),
+    Checker(
+        "support-sign-reversal-checker",
+        "Pollenomics.Commands.Statistics.SupportSignReversal",
+        "BIJUX_LRA_LANDCLIM_SUPPORT_SIGN_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_support_identity_witness",
+                "test_compiled_support_signs_on_retained_cells",
             ),
         ),
     ),
