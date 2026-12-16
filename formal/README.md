@@ -1177,6 +1177,39 @@ not an admitted event or a bounded date. Empty input stays empty and negative
 BP values are not capped. The checker does not prove the coalescing, claim
 withdrawal or allocation algorithms.
 
+## Conditional distance-interval candidates
+
+The distance-interval checker proves possible nearest candidates and necessarily
+unique minima for nonempty, uniquely identified lists of nonnegative closed
+integer intervals. A candidate can tie for the minimum exactly when its lower
+endpoint is no greater than every rival's upper endpoint; it is uniquely minimal
+in every completion exactly when its upper endpoint is strictly below every
+rival's lower endpoint. Rival order does not affect either result. The proof
+assumes independently selectable interval values and checks the supplied roster;
+it does not establish that any real-world distance lies within its interval.
+
+The Swedish source consumer applies three illustrative independent perturbations
+of the existing computed point-label distances: zero, ±1 metre and ±1 kilometre.
+It encloses each represented binary64 result outward in integer micrometres and
+uses the pinned source-point roster. This outward rounding can make the possible
+candidate set larger than the corresponding exact real-valued scenario. Of 68 evaluated sites, 62 have a necessarily
+unique lead in the first two scenarios and 58 in the last; nine sites without
+point geometry remain unevaluated. Site 28857 retains HOLK, KALV and TRAL in
+each scenario; sites 28860, 28871, 30418 and 3104 gain additional candidates
+only in the kilometre scenario. These perturbations are sensitivity scenarios,
+not measured coordinate errors. Source identity, distance calculation, rounding
+into intervals, geographic uncertainty and core identity remain host assumptions.
+No pollen sample or radius transfer is admitted.
+
+With a gate-owned Lean build, reproduce the checked result as an artifact:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src python -m \
+  bijux_pollenomics_dev.source_completion.neotoma.landclim_distance_sensitivity \
+  --repository . --checker "$LEAN_BUILD_ROOT/.lake/build/bin/distance-intervals-checker" \
+  > artifacts/landclim-distance-sensitivity.json
+```
+
 ## Source-point coincidence
 
 The point-coincidence checker verifies, for each supplied integer-coordinate
