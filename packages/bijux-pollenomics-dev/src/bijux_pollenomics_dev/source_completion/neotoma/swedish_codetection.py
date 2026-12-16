@@ -520,6 +520,12 @@ def main() -> None:
     parser.add_argument("--bin", type=int)
     parser.add_argument("--joint-taxa", nargs=3, type=int, metavar=("A", "B", "C"))
     parser.add_argument("--frequency-taxa", nargs=2, type=int, metavar=("A", "B"))
+    parser.add_argument(
+        "--model-weights", nargs=3, type=int, metavar=("TOTAL", "A", "B")
+    )
+    parser.add_argument("--model-draws", type=int)
+    parser.add_argument("--model-samples", type=int)
+    parser.add_argument("--model-checker", type=Path)
     args = parser.parse_args()
     if (args.joint_taxa is not None or args.frequency_taxa is not None) and (
         args.dataset is None or args.bin is None
@@ -527,6 +533,18 @@ def main() -> None:
         parser.error("Taxon queries require --dataset and --bin")
     if args.frequency_taxa is not None and args.completion_checker is None:
         parser.error("--frequency-taxa requires --completion-checker")
+    model_fields = (
+        args.model_weights,
+        args.model_draws,
+        args.model_samples,
+        args.model_checker,
+    )
+    if any(value is not None for value in model_fields) and (
+        any(value is None for value in model_fields) or args.frequency_taxa is None
+    ):
+        parser.error(
+            "The declared model requires frequency taxa, weights, draws, samples and checker"
+        )
     report = select_report(
         source_report(
             args.repository.resolve(),
@@ -560,6 +578,30 @@ def main() -> None:
             taxa=(args.frequency_taxa[0], args.frequency_taxa[1]),
             checker=args.completion_checker.resolve(),
         )
+    if args.model_weights is not None:
+        from .categorical_effort import checked_model
+
+        assert (
+            args.model_draws is not None
+            and args.model_samples is not None
+            and args.model_checker is not None
+        )
+        assert args.frequency_taxa is not None
+        if args.model_samples != report["frequency_query"]["denominator"]:
+            raise ValueError(
+                "Declared model samples must match the represented sample roster"
+            )
+        report["hypothetical_model"] = {
+            "taxa": list(args.frequency_taxa),
+            **checked_model(
+                total=args.model_weights[0],
+                first=args.model_weights[1],
+                second=args.model_weights[2],
+                draws=args.model_draws,
+                samples=args.model_samples,
+                checker=args.model_checker.resolve(),
+            ),
+        }
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

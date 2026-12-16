@@ -611,6 +611,16 @@ AUDITS = (
         "pollen-codetection-roster-axioms.txt",
     ),
     Audit(
+        "Tests/Data/PollenCategoricalCovarianceAudit.lean",
+        "Pollenomics.PollenCategoricalDetection.checked_covariance",
+        "pollen-categorical-covariance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PollenCategoricalFormulaAudit.lean",
+        "Pollenomics.PollenCategoricalDetection.checked_formula",
+        "pollen-categorical-formula-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenFrequencyBoundsAudit.lean",
         "Pollenomics.PollenMissingCompletion.Command.evaluate_frequency",
         "pollen-frequency-bounds-axioms.txt",
@@ -2049,6 +2059,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_version_rosters.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_categorical_effort.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_path_count.py",
@@ -2706,6 +2717,25 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_persistence_formal",
                 "test_separation_refuses_wrong_site_equal_age_and_target_training",
+            ),
+        ),
+    ),
+    Checker(
+        "pollen-categorical-detection-checker",
+        "Pollenomics.Commands.Data.PollenCategoricalDetection",
+        "BIJUX_LRA_POLLEN_CATEGORICAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_categorical_effort",
+                "test_exact_model_matches_enumerated_categorical_draws",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_categorical_effort",
+                "test_categorical_checker_refuses_invalid_and_changed_claims",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_categorical_effort",
+                "test_retained_source_cli_keeps_model_and_witnesses_separate",
             ),
         ),
     ),

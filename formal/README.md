@@ -1706,3 +1706,24 @@ scenario history. It does not authenticate raster masks, source truth, Python
 encoding, JSON/OS behavior or the supplied executable, and it gives no scenario
 probabilities. The source rights declarations conflict and redistribution
 review remains pending; the checker receipt does not resolve those rights.
+
+## Declared categorical pollen effort
+
+An optional model assumes independent categorical draws with replacement,
+independent samples, and the same declared draw count in every sample. Exact
+rational inputs describe the two category weights and a remaining category;
+they are caller assumptions rather than estimates from native observations.
+The model distinguishes joint detection within a sample, at least one such
+sample, and pooled-only detection across samples. A synthetic exhaustive
+sample-space test checks the formula derivation. Lean checks the represented
+integer formulas and proves their detection covariance is nonpositive for
+admitted weights. This sign can arise from categorical competition without
+establishing ecological antagonism.
+
+The source consumer keeps this hypothetical model separate from its native
+sample witnesses and missing-cell completions, requiring the declared model
+sample count to match the selected represented roster. That match does not
+establish equal effort, independence or the categorical law. The checker
+reports an unsupported resource profile above total 1000, 600 draws, 128
+samples, or 1200 draw-sample products. Host encoding, probability-law
+construction, executable custody and ecological validity remain separate.

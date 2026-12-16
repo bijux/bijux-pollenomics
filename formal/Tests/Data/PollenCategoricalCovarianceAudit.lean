@@ -1,0 +1,3 @@
+import Pollenomics.Data.PollenCategoricalDetection
+
+#print axioms Pollenomics.PollenCategoricalDetection.checked_covariance
