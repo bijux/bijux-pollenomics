@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2001](https://github.com/bijux/bijux-pollenomics/pull/2001) — pollen exclusion priority
+
+- Compare represented first-failure buckets, overlapping predicate totals and a hypothetical alternate priority with checked conservation and retention.
+- Advance [#1048](https://github.com/bijux/bijux-pollenomics/issues/1048); missing mass remains unknown and other cohorts remain open.
+
 ### [#2000](https://github.com/bijux/bijux-pollenomics/pull/2000) — chronology maximum-chain witnesses
 
 - Check positive maximum-chain membership witnesses for represented chronology bands using the existing depth-order checker.
