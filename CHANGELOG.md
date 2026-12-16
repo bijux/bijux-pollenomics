@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1961](https://github.com/bijux/bijux-pollenomics/pull/1961) — frozen Nordic score inputs
+
+- Bind Swedish lake and Neotoma frozen scoring to the verified freeze, manifest, prediction, metadata and outcome bytes, with focused CI coverage.
+- Advance [#1081](https://github.com/bijux/bijux-pollenomics/issues/1081); source authenticity and byte-exact reproduction of historical score products remain unresolved.
+
 ### [#1960](https://github.com/bijux/bijux-pollenomics/pull/1960) — Swedish direct-pollen score integrity
 
 - Group current comparisons by admitted site ID and independently reconcile scores and rankings against captured prediction and observation bytes.
