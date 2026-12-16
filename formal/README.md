@@ -1417,6 +1417,18 @@ calling the checker. Source coefficient identity, the physical interpretation
 of shares, and refinement of the Python adapter remain caller obligations;
 the theorem does not prove interval attainability or a continuous model.
 
+The anchor-share checker also checks tight conditional bounds for `B1/K` when
+`B1 + B2 = K`, using exact rational coefficient boxes and explicit feasible
+endpoint witnesses. The native source consumer returns these narrower bounds;
+the certificate checks that its reported values match the proved witnesses.
+For the six retained target–taxon boxes, both bounds are tighter than the
+previous conservative enclosure. In the two SOLSOE83 boxes the resulting
+widths are approximately 69.5% and 63.8% of the previous widths. These are
+box-conditional results, not measured improvements in integration accuracy:
+source identity, input enclosures, host encoding, model applicability and
+physical attainment remain premises. The enclosing coefficient boxes retain
+their existing numerical integration and rounding uncertainty.
+
 The closed-cover sharpness results use two explicit distinct rational cover
 families. For every integer `n > 1`, their selected weights approach the two
 ordered shares within `1/n`; the formulas retain exact positive denominators.

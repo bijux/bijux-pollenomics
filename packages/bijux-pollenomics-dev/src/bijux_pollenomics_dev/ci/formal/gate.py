@@ -41,6 +41,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/AnchorShareAudit.lean",
+        "Pollenomics.AnchorShare.check_sound",
+        "anchor-share-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DistanceIntervalsCheckAudit.lean",
         "Pollenomics.DistanceIntervals.check_sound",
         "distance-intervals-check-axioms.txt",
@@ -1941,6 +1946,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_distance_interval_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_ridge_residual.py",
@@ -2418,6 +2424,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_ridge_residual",
                 "test_replayed_swedish_fit",
+            ),
+        ),
+    ),
+    Checker(
+        "anchor-share-checker",
+        "Pollenomics.Commands.Statistics.AnchorShare",
+        "BIJUX_LRA_ANCHOR_SHARE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_anchor_share",
+                "test_anchor_share_protocol",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_anchor_share",
+                "test_source_anchor_shares_are_checked",
             ),
         ),
     ),
