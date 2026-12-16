@@ -3446,3 +3446,17 @@ def test_landclim_window_sample_support_sources_trigger_formal_workflow() -> Non
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_english_radial_order_sources_trigger_formal_workflow() -> None:
+    """Route the pinned finite ring account and checker consumers."""
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Statistics/RadialOrder.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_distance_order.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_radial_order_certificate.py",
+        "docs/report/pollen-reconstruction/author-lra-constrained/circular-receiver-domain/report.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

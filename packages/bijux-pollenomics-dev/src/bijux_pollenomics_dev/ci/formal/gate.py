@@ -41,6 +41,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/RadialOrderAudit.lean",
+        "Pollenomics.RadialOrder.check_sound",
+        "ring-cumulative-order-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/RadialOrderBatchAudit.lean",
+        "Pollenomics.RadialOrder.batch_sound",
+        "ring-cumulative-order-batch-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AnchorShareRefinedAudit.lean",
         "Pollenomics.AnchorShare.refined_scale",
         "anchor-share-refined-axioms.txt",
@@ -2385,6 +2395,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_species_bundle_contract.py::AdnaNormalizationUnitTests::test_species_normalization_bundle_builds_project_and_study_summaries_for_horse",
     "packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py::test_complete_date_tokens_and_censored_claims_preserve_evidence",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_access/test_access.py::test_review_calendar_day_must_not_follow_utc_access_start",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_radial_order_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_english_distance_order.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_partial_period_reconciliation_retained.py::test_retained_source_reconciliation_preserves_eleven_sole_label_sites",
@@ -2406,6 +2417,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "ring-cumulative-order-checker",
+        "Pollenomics.Commands.Statistics.RadialOrder",
+        "BIJUX_LRA_RING_CUMULATIVE_ORDER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_radial_order_certificate",
+                "test_compiled_ring_order_binds_pinned_receiver",
+            ),
+        ),
+    ),
     Checker(
         "sead-source-key-ranges-checker",
         "Pollenomics.Commands.Source.Sead.SourceKeyRanges",
