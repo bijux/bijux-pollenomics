@@ -1684,3 +1684,19 @@ and `(B,C)` in three different samples are a counterexample. An empty triple
 witness list concerns reported positives in represented samples; it does not
 resolve missing cells or establish ecological absence. Source identity, host
 encoding, the JSON/runtime bridge and executable custody remain separate.
+
+## Shared HYDE scenario frontier
+
+The shared-frontier checker exhaustively checks seven-step scenario histories
+with a bounded number of switches, and verifies both the complete nondominated
+country decline-count vectors and a feasible history for each vector. The
+source consumer binds the retained country totals, country/ISO roster, years,
+scenario order and exact integer encoding to a content digest. The account
+counts strict declines, not area lost; the retained source-derived frontier is
+computed locally rather than published here.
+
+The result concerns the recorded country totals and a hypothetical shared
+scenario history. It does not authenticate raster masks, source truth, Python
+encoding, JSON/OS behavior or the supplied executable, and it gives no scenario
+probabilities. The source rights declarations conflict and redistribution
+review remains pending; the checker receipt does not resolve those rights.

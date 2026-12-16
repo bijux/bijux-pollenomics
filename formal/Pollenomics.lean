@@ -164,3 +164,5 @@ import Pollenomics.Time.CanonicalInteger
 import Pollenomics.Data.PollenJointWitness
 
 import Pollenomics.Data.ConditionalUnionFinite
+
+import Pollenomics.Data.HydeSharedFrontier

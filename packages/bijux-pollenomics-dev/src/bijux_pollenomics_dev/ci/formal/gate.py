@@ -1416,6 +1416,16 @@ AUDITS = (
         "hyde-scenario-check-axioms.txt",
     ),
     Audit(
+        "Tests/Data/HydeSharedFrontierAudit.lean",
+        "Pollenomics.HydeSharedFrontier.checked_frontier_exact",
+        "hyde-shared-frontier-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/HydeSharedFrontierWitnessAudit.lean",
+        "Pollenomics.HydeSharedFrontier.checked_witness",
+        "hyde-shared-frontier-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/HydeTrajectoryAudit.lean",
         "Pollenomics.HydeTrajectories.solve_correct",
         "hyde-trajectory-axioms.txt",
@@ -2172,6 +2182,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_trajectory_sensitivity.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_shared_frontier.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_partial_panel_completion.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
@@ -2940,6 +2951,25 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
                 "test_checked_retained_proxy_join_and_quality_counts",
+            ),
+        ),
+    ),
+    Checker(
+        "hyde-shared-frontier-checker",
+        "Pollenomics.Commands.Data.HydeSharedFrontier",
+        "BIJUX_LRA_HYDE_SHARED_FRONTIER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.land_use.test_hyde_shared_frontier",
+                "test_retained_shared_frontier_and_cli",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.land_use.test_hyde_shared_frontier",
+                "test_all_supported_budgets_and_source_refusals",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.land_use.test_hyde_shared_frontier",
+                "test_checker_rejects_incomplete_frontier_and_forged_histories",
             ),
         ),
     ),

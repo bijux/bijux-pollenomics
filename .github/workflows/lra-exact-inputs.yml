@@ -393,6 +393,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_direction.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_trajectory_sensitivity.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_shared_frontier.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_shared_frontier.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_scenario_support.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_trajectory_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/hyde_country_cropland.py'
