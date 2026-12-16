@@ -8,6 +8,9 @@ from xml.etree import ElementTree
 import pytest
 
 from bijux_pollenomics_dev.ci.formal import consumer_cost_profile as profile
+from bijux_pollenomics_dev.ci.formal.consumer_aggregation import (
+    validate_distributed_results,
+)
 from bijux_pollenomics_dev.ci.formal.consumer_cost_profile import (
     build_report,
     cost_hints,
@@ -279,7 +282,7 @@ def test_report_reads_the_junit_bytes_that_passed_validation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     make_run(tmp_path)
-    validate = profile.validate_distributed_results
+    validate = validate_distributed_results
     path = tmp_path / "formal-consumer-0/junit.xml"
 
     def validate_then_change(
