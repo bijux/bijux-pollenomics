@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1986](https://github.com/bijux/bijux-pollenomics/pull/1986) — shared scenario frontiers
+
+- Check complete finite country decline-count frontiers and feasible shared histories against represented input totals.
+- Advance [#1419](https://github.com/bijux/bijux-pollenomics/issues/1419); raster masks, source truth and redistribution rights remain unverified.
+
 ### [#1985](https://github.com/bijux/bijux-pollenomics/pull/1985) — finite cereal union witnesses
 
 - Check a proposed cereal union against a hypothetical finite owner capacity and construct compatible witness sets for retained KRAG counts.
