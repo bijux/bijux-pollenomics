@@ -31,6 +31,35 @@ def test_retained_persistence_separation() -> None:
     assert result["prepared_training_roster"]["prediction_rows"] == 153
     assert result["matched_count"] == 48
     assert result["matched_by_site"] == {"13338": 19, "28869": 18, "28872": 11}
+    json.dumps(result, allow_nan=False)
+    if not any(
+        detail["zero_probability_positive_count"]
+        and detail["count_conditioned_deviance"] is None
+        for row in result["records"]
+        if row["status"] == "matched"
+        for detail in row["score_details"].values()
+    ):
+        pytest.fail("Retained support disposition was not preserved", pytrace=False)
+    for site, methods in result["score_support_by_site"].items():
+        matched = [
+            row
+            for row in result["records"]
+            if row["status"] == "matched" and row["site_id"] == site
+        ]
+        for method, totals in methods.items():
+            details = [row["score_details"][method] for row in matched]
+            if (
+                totals["matched_bins"] != len(matched)
+                or totals["zero_probability_positive_count_bins"]
+                != sum(detail["zero_probability_positive_count"] for detail in details)
+                or totals["zero_probability_positive_count_taxon_cells"]
+                != sum(
+                    detail["zero_probability_positive_count_taxa"] for detail in details
+                )
+            ):
+                pytest.fail(
+                    "Retained support totals do not match scored rows", pytrace=False
+                )
 
 
 def test_separation_refuses_wrong_site_equal_age_and_target_training() -> None:

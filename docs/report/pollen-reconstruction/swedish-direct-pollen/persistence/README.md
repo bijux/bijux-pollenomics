@@ -27,6 +27,15 @@ exposed groups; independence and a representative population are unverified.
 The 31-target denominator is the retained prepared subcomposition, not all
 native pollen taxa or evidence that unreported taxa were absent.
 
+The emitted account also reports stable Hellinger distances on the same
+matched bins and a per-site, per-method tally of taxon cells where a positive
+observed count has zero predicted probability. Each affected bin retains a
+null deviance and an explicit flag. Under a literal conditional multinomial
+model these observations have zero likelihood; no pseudocount or smoothing is
+introduced. True zero counts at zero probability are not failures. These
+conditional support dispositions do not invalidate the reported compositional
+MAE or Hellinger distances and do not imply a different prediction population.
+
 The maintained preparation reproduced the retained outcome and site metadata
 bytes. The comparison also pins the prepared training profiles and independently
 reconstructs the positive-count training roster for each declared candidate bin.
