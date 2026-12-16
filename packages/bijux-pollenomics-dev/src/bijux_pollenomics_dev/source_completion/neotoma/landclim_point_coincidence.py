@@ -31,6 +31,7 @@ def integer(value: Decimal) -> int:
 
 
 def encoded_point(point: tuple[Decimal, Decimal]) -> dict[str, int]:
+    """Encode a represented longitude and latitude on the declared scale."""
     return {"longitude": integer(point[0]), "latitude": integer(point[1])}
 
 
