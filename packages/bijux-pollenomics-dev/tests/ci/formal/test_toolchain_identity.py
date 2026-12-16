@@ -196,3 +196,25 @@ def test_receipt_does_not_record_toolchain_changed_after_build_check(
     with pytest.raises(ValueError, match="changed before the build receipt"):
         gate.record_build_receipt(ROOT / "formal", build, expected_toolchain=checked)
     assert receipt.read_text() == '{"status":"running"}'
+
+
+def test_receipt_refuses_changed_lake_environment_policy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    output = build / ".lake/build/bin/checker"
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"compiled")
+    gate.record_build_receipt(ROOT / "formal", build)
+    original = gate._digest_file
+
+    def changed(path: Path) -> str:
+        if path.name == "lake_environment.py":
+            return "0" * 64
+        return original(path)
+
+    monkeypatch.setattr(gate, "_digest_file", changed)
+    with pytest.raises(ValueError, match="build receipt"):
+        gate.validate_build_receipt(ROOT / "formal", build)

@@ -20,7 +20,7 @@ import tempfile
 import tomllib
 from xml.etree import ElementTree
 
-from bijux_pollenomics_dev.ci.formal import dependency_graph
+from bijux_pollenomics_dev.ci.formal import dependency_graph, lake_environment
 from bijux_pollenomics_dev.ci.formal.axioms import check
 from bijux_pollenomics_dev.ci.formal.consumer_shards import MAX_EXPERIMENTAL_WORKERS
 
@@ -4149,6 +4149,17 @@ def validate_module_reachability(build: Path) -> None:
     pending.extend(
         Path(item["root"].replace(".", "/") + ".lean") for item in executables
     )
+    selected = toolchain_identity(build)
+    executables = selected.get("executables")
+    if not isinstance(executables, dict) or not isinstance(
+        executables.get("lean"), dict
+    ):
+        raise ValueError("Selected Lean identity is invalid")
+    lean = executables["lean"]
+    if not isinstance(lean.get("path"), str) or not isinstance(lean.get("sha256"), str):
+        raise ValueError("Selected Lean identity is invalid")
+    lean_path = Path(lean["path"])
+    environment = lake_environment.lake_environment(build, lean_path, lean["sha256"])
     reached: set[Path] = set()
     lib = (build / ".lake/build/lib/lean").resolve()
     while pending:
@@ -4161,8 +4172,9 @@ def validate_module_reachability(build: Path) -> None:
             raise ValueError(f"Formal module object is missing: {source}")
         reached.add(source)
         result = subprocess.run(
-            ["lake", "env", "lean", "--deps", source.as_posix()],
+            [str(lean_path), "--deps", source.as_posix()],
             cwd=build,
+            env=environment,
             check=True,
             capture_output=True,
             text=True,
@@ -4189,6 +4201,11 @@ def validate_module_reachability(build: Path) -> None:
     if expected != reached:
         missing = ", ".join(sorted(path.as_posix() for path in expected - reached))
         raise ValueError(f"Formal modules are outside default build roots: {missing}")
+    if (
+        lake_environment.lake_environment(build, lean_path, lean["sha256"])
+        != environment
+    ):
+        raise ValueError("Lake environment changed during dependency checks")
 
 
 def _digest_file(path: Path) -> str:
@@ -4353,6 +4370,9 @@ def _receipt(formal: Path, build: Path) -> dict[str, object]:
         "axiom_policy": _digest_file(Path(__file__).with_name("axioms.py")),
         "dependency_policy": _digest_file(
             Path(__file__).with_name("dependency_graph.py")
+        ),
+        "lake_environment_policy": _digest_file(
+            Path(__file__).with_name("lake_environment.py")
         ),
         "validator_test": _digest_file(
             ROOT / "packages/bijux-pollenomics-dev/tests/ci/formal/test_axioms.py"
