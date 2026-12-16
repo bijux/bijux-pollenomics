@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2009](https://github.com/bijux/bijux-pollenomics/pull/2009) — window reassignment bound
+
+- Check public aggregate window counts and prove a conditional lower bound on departing represented count mass.
+- Advance [#1086](https://github.com/bijux/bijux-pollenomics/issues/1086); the private sample-level join and chronology accuracy remain unverified.
+
 ### [#2008](https://github.com/bijux/bijux-pollenomics/pull/2008) — additive love shell splitting
 
 - Prove represented forward-response preservation under an explicit per-taxon additive kernel split and check a nonadditive counterexample.

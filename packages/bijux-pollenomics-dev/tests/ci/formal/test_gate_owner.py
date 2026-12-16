@@ -669,6 +669,19 @@ def test_love_shell_additivity_inputs_trigger_exact_checks() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
 
 
+def test_tibetanus_reassignment_inputs_trigger_exact_checks() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Statistics/WindowReassignment.lean",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_source_chronology/sources.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_source_chronology/summary.py",
+        "docs/report/pollen-reconstruction/tibetanus-point-age-sensitivity/report.json",
+        "docs/report/pollen-reconstruction/tibetanus-point-age-sensitivity/inputs/retained-source-identities.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+
+
 def test_love_signed_panel_inputs_trigger_exact_checks() -> None:
     paths = _workflow_paths()
     for changed in (

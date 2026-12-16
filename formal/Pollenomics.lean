@@ -1,3 +1,4 @@
+import Pollenomics.Statistics.WindowReassignment
 import Pollenomics.Methods.LOVE.SignedPanel
 import Pollenomics.Methods.LOVE.GroupedConditioning
 import Pollenomics.Statistics.SupportSignReversal
