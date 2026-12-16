@@ -1,5 +1,18 @@
 # Formal proof workspace
 
+## Shared SEAD support allocations
+
+The coverage-credit checker can validate one supplied allocation of each
+represented supported year across its source claims. Every year has unit
+credit, off-support claims receive zero, and all reported claim totals come
+from the same allocation. This is a witness check: refusal does not establish
+that no other allocation exists. Credits describe represented source support,
+not probability, dating precision or continuous occupation. Source identity,
+Python rational encoding, checker executable custody and the scientific
+meaning of the input claims remain premises. Common-denominator construction
+has no resource bound and is intended for trusted local inputs; the checker
+timeout does not limit work performed by Python before process launch.
+
 ## Represented spatial baseline mixtures
 
 The represented-mixture checker bounds the exact difference between a captured

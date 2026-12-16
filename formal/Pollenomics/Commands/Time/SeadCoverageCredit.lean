@@ -1,10 +1,11 @@
-import Pollenomics.Time.SeadCoverageBounds
+import Pollenomics.Time.SeadJointCredit
 import Pollenomics.Time.SeadGroupedCredit
 
 open Lean
 open Pollenomics.SeadCoverageCredit
 open Pollenomics.SeadCoverageBounds
 open Pollenomics.SeadGroupedCredit
+open Pollenomics.SeadJointCredit
 
 structure CreditRequest where
   roster : List (Nat × Nat × Nat)
@@ -29,6 +30,20 @@ structure GroupedRequest where
   reported : List Nat
   totals : List Nat
   groups : List Group
+  deriving FromJson
+
+structure JointRequest where
+  roster : List (Nat × Nat × Nat)
+  phases : List (Nat × Nat)
+  denom : Nat
+  reported : List Nat
+  rows : List (List Nat)
+  totals : List Nat
+  deriving FromJson
+
+structure JointBatch where
+  mode : String
+  requests : List JointRequest
   deriving FromJson
 
 structure GroupedBatch where
@@ -61,6 +76,15 @@ def main : IO UInt32 := do
       | .ok requests => accepted (requests.all (fun r => sourceCreditCheck r.roster r.phases r.denom r.reported))
     | .obj _ =>
       match json.getObjValAs? String "mode" with
+      | .ok "joint" =>
+        match (fromJson? json : Except String JointBatch) with
+        | .error _ => accepted false
+        | .ok batch =>
+          if !batch.requests.isEmpty && batch.requests.all (fun r =>
+              jointCheck r.roster r.phases r.denom r.reported r.rows r.totals) then
+            IO.println "joint-accepted"
+            return 0
+          else accepted false
       | .ok "grouped" =>
         match (fromJson? json : Except String GroupedBatch) with
         | .error _ => accepted false

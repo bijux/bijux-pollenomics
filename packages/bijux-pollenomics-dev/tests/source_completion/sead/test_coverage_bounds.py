@@ -11,6 +11,7 @@ from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
     CoverageAccount,
     check_coverage_bounds,
     check_coverage_credits,
+    check_joint_coverage_allocation,
 )
 from bijux_pollenomics_dev.source_completion.sead.site_support import site_support
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
@@ -18,6 +19,7 @@ from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
     _check_interval_batch,
     diagnostics,
     retained,
+    retained_site_claims,
 )
 
 
@@ -91,3 +93,96 @@ def test_checked_retained_coverage_bounds() -> None:
     for payload in payloads:
         with pytest.raises(ValueError, match="checker refused"):
             _check_interval_batch(payload, checker, "checker refused")
+
+
+def test_joint_allocation_witness() -> None:
+    selected = os.environ.get("BIJUX_LRA_SEAD_COVERAGE_CREDIT_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD coverage checker was not selected")
+    checker = Path(selected)
+    claims = (Claim("a", 1, 1), Claim("b", 1, 1))
+    native = diagnostics(claims)
+    account = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    row = {"a": Fraction(7, 10), "b": Fraction(3, 10)}
+    assert check_joint_coverage_allocation(account, {1: row}, checker) == row
+    with pytest.raises(ValueError, match="checker refused"):
+        check_joint_coverage_allocation(
+            account, {1: {"a": Fraction(7, 10), "b": Fraction(7, 10)}}, checker
+        )
+    for bad in ({}, {1: row, 2: row}, {1: {"a": Fraction(1)}}):
+        with pytest.raises(ValueError):
+            check_joint_coverage_allocation(account, bad, checker)
+    mixed = (Claim("a", 1, 1), Claim("b", 3, 3))
+    native = diagnostics(mixed)
+    account = CoverageAccount(
+        mixed, native["support"], native["phases"], native["credit"]
+    )
+    valid = {
+        1: {"a": Fraction(1), "b": Fraction(0)},
+        3: {"a": Fraction(0), "b": Fraction(1)},
+    }
+    assert check_joint_coverage_allocation(account, valid, checker) == {"a": 1, "b": 1}
+    swapped = {1: valid[3], 3: valid[1]}
+    with pytest.raises(ValueError, match="checker refused"):
+        check_joint_coverage_allocation(account, swapped, checker)
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    _, retained_claims = retained_site_claims(root, "3946")
+    native = diagnostics(retained_claims)
+    account = CoverageAccount(
+        retained_claims, native["support"], native["phases"], native["credit"]
+    )
+    allocation = {
+        tick: {
+            claim.identity: Fraction(1, len(supporters))
+            if claim.identity in supporters
+            else Fraction()
+            for claim in retained_claims
+        }
+        for tick, supporters in account.support.items()
+    }
+    assert (
+        check_joint_coverage_allocation(account, allocation, checker) == account.credit
+    )
+
+    import json
+    import subprocess
+
+    base = {
+        "roster": [(0, (1, 1)), (1, (1, 1))],
+        "phases": [(1, 1)],
+        "denom": 10,
+        "reported": [5, 5],
+        "rows": [[7, 3]],
+        "totals": [7, 3],
+    }
+    for request in (
+        {**base, "totals": [3, 7]},
+        {**base, "rows": []},
+        {key: value for key, value in base.items() if key != "totals"},
+    ):
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps({"mode": "joint", "requests": [request]}).encode(),
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode != 0
+    for payload in (
+        {"mode": "joint", "requests": []},
+        {"mode": "joint", "requests": None},
+        {"mode": "joint"},
+    ):
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode != 0

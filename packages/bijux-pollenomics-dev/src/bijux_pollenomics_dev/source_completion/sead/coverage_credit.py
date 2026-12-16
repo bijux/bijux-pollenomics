@@ -5,8 +5,10 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
+import json
 from math import lcm
 from pathlib import Path
+import subprocess
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
@@ -163,3 +165,56 @@ def check_grouped_coverage_credits(
         "SEAD grouped coverage checker refused account",
     )
     return results
+
+
+def check_joint_coverage_allocation(
+    account: CoverageAccount, allocations: dict[int, dict[str, Fraction]], checker: Path
+) -> dict[str, Fraction]:
+    """Check one common allocation; rejection does not prove infeasibility.
+
+    Credits describe represented source-year support, not event probability or
+    continuous occupation. The caller supplies the source account and witness.
+    Common-denominator construction has no resource bound for untrusted input.
+    """
+    requests, _ = _prepare_accounts([account], include_bounds=False)
+    request = requests[0]
+    if set(allocations) != set(account.support) or any(
+        type(tick) is not int for tick in allocations
+    ):
+        raise ValueError("Allocation must represent every supported year exactly")
+    ordered = sorted(account.claims, key=lambda c: (c.start, c.end, c.identity))
+    ids = [claim.identity for claim in ordered]
+    for row in allocations.values():
+        if set(row) != set(ids) or any(
+            not isinstance(value, Fraction) or value < 0 for value in row.values()
+        ):
+            raise ValueError("Allocation rows require nonnegative exact claim credits")
+    denominator = lcm(
+        cast(int, request["denom"]),
+        *(value.denominator for row in allocations.values() for value in row.values()),
+    )
+    ticks = [tick for lo, hi in reversed(account.phases) for tick in range(lo, hi + 1)]
+    rows = [
+        [int(allocations[tick][identity] * denominator) for identity in ids]
+        for tick in ticks
+    ]
+    totals = [
+        sum((allocations[tick][identity] for tick in ticks), Fraction())
+        for identity in ids
+    ]
+    request["denom"] = denominator
+    request["reported"] = [
+        int(account.credit[identity] * denominator) for identity in ids
+    ]
+    request["rows"] = rows
+    request["totals"] = [int(value * denominator) for value in totals]
+    process = subprocess.run(
+        [str(checker)],
+        input=json.dumps({"mode": "joint", "requests": requests}).encode(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if (process.returncode, process.stdout) != (0, b"joint-accepted\n"):
+        raise ValueError("SEAD joint coverage allocation checker refused witness")
+    return dict(zip(ids, totals, strict=True))
