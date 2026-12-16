@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1983](https://github.com/bijux/bijux-pollenomics/pull/1983) — canonical age-window witnesses
+
+- Bind canonical signed-integer witnesses to checked age-window batch decisions and the Bökesjön consumer while preserving legacy requests.
+- Advance [#1584](https://github.com/bijux/bijux-pollenomics/issues/1584); JSON parsing, runtime trust and biological validity remain outside the proof.
+
 ### [#1982](https://github.com/bijux/bijux-pollenomics/pull/1982) — weighted covariance witnesses
 
 - Check represented fraction-weight covariance witnesses with a distinct acknowledgment and preserve the unweighted checker response.
