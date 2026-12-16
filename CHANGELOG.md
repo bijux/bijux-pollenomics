@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1977](https://github.com/bijux/bijux-pollenomics/pull/1977) — animal chronology source evidence
+
+- Run retained horse and sheep chronology controls with isolated source-bound and legacy epoch tests.
+- Advance [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360); default importer adoption and governed publication remain open.
+
 ### [#1976](https://github.com/bijux/bijux-pollenomics/pull/1976) — set-graph chronology path counts
 
 - Add a checked set-graph path-count mode and require its acknowledgement in the chronology host.
