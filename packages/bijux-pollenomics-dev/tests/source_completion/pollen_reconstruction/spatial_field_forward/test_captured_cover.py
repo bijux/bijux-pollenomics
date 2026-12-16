@@ -182,3 +182,114 @@ def test_fixed_site_cover_consistency_uses_declared_inputs() -> None:
     del missing["contexts"][0]["training"][0]["counts"]
     with pytest.raises(ValueError, match="fixed-site inputs"):
         check(missing)
+
+
+def test_fixed_site_formal_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Bind represented repeated inputs and preserve the caller's model premise."""
+    from copy import deepcopy
+    import subprocess
+
+    name = os.environ.get("BIJUX_LRA_FIXED_COVER_IDENTITY_CHECKER")
+    cover_name = os.environ.get("BIJUX_LRA_CLOSED_COVER_CHECKER")
+    if name is None or cover_name is None:
+        pytest.skip("Both fixed-cover and closed-cover checkers are required")
+    binary = Path(name)
+    packet = _packet()
+    covers = {"BOKE": [0.2, 0.8], "BUS": [0.3, 0.7], "SOLSOE83": [0.4, 0.6]}
+    for context in packet["contexts"]:
+        for anchor in context["training"]:
+            anchor["counts"] = [10, 20]
+            anchor["homogeneous_factors"] = [1.0, 2.0]
+            anchor["cover"] = covers[anchor["core"]][:]
+    raw = json.dumps(packet).encode()
+    ordinary = subprocess.run
+    payloads: list[dict[str, Any]] = []
+
+    def observe(args: Any, **kwargs: Any) -> Any:
+        if args[0] == str(binary):
+            payloads.append(json.loads(kwargs["input"]))
+        return ordinary(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", observe)
+    rows = compare_capture(
+        raw,
+        sha256(raw).hexdigest(),
+        PROTOCOL,
+        PROTOCOL_HASH,
+        Path(cover_name),
+        fixed_site_cover_inputs=True,
+        identity_checker=binary,
+    )
+    assert len(rows) == 18 and len(payloads) == 1
+    request = payloads[0]
+    entries = request["entries"]
+    first, second = next(
+        (i, j)
+        for i in range(len(entries))
+        for j in range(i + 1, len(entries))
+        if entries[i]["key"] == entries[j]["key"]
+    )
+
+    def run(value: dict[str, Any]) -> tuple[int, bytes]:
+        result = ordinary(
+            [str(binary)],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        return result.returncode, result.stdout
+
+    assert run(request) == (0, b"fixed-cover-identity-accepted\n")
+    changed = deepcopy(request)
+    changed["entries"][second]["cover"][0]["numerator"] += 1
+    assert run(changed) == (1, b"rejected\n")
+    changed["entries"][second]["key"]["counts"][0] += 1
+    assert run(changed) == (0, b"fixed-cover-identity-accepted\n")
+    changed = deepcopy(request)
+    changed["entries"][first]["key"]["factors"][0]["denominator"] = 0
+    assert run(changed) == (1, b"rejected\n")
+    changed = deepcopy(request)
+    changed["entries"][first]["key"]["samples"].append(
+        changed["entries"][first]["key"]["samples"][0]
+    )
+    assert run(changed) == (1, b"rejected\n")
+    assert run({"entries": []}) == (1, b"rejected\n")
+    assert run({"entries": request["entries"] * 4}) == (1, b"rejected\n")
+    noncanonical = deepcopy(request)
+    value = noncanonical["entries"][second]["cover"][0]
+    value["numerator"] *= 2
+    value["denominator"] *= 2
+    assert run(noncanonical) == (1, b"rejected\n")
+    changed_owner = deepcopy(request)
+    changed_owner["entries"][second]["cover"][0]["numerator"] += 1
+    changed_owner["entries"][second]["key"]["dataset"] += 1000000
+    assert run(changed_owner) == (0, b"fixed-cover-identity-accepted\n")
+
+    def legacy_response(args: Any, **kwargs: Any) -> Any:
+        if args[0] == str(binary):
+            return subprocess.CompletedProcess(args, 0, b"accepted\n", b"")
+        return ordinary(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", legacy_response)
+    with pytest.raises(ValueError, match="identity checker refused"):
+        compare_capture(
+            raw,
+            sha256(raw).hexdigest(),
+            PROTOCOL,
+            PROTOCOL_HASH,
+            Path(cover_name),
+            fixed_site_cover_inputs=True,
+            identity_checker=binary,
+        )
+    with pytest.raises(ValueError, match="requires.*fixed-site"):
+        compare_capture(
+            raw,
+            sha256(raw).hexdigest(),
+            PROTOCOL,
+            PROTOCOL_HASH,
+            Path(cover_name),
+            identity_checker=binary,
+        )

@@ -621,6 +621,11 @@ AUDITS = (
         "pollen-categorical-formula-axioms.txt",
     ),
     Audit(
+        "Tests/Data/FixedCoverIdentityAudit.lean",
+        "Pollenomics.FixedCoverIdentity.check_sound",
+        "fixed-cover-identity-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenFrequencyBoundsAudit.lean",
         "Pollenomics.PollenMissingCompletion.Command.evaluate_frequency",
         "pollen-frequency-bounds-axioms.txt",
@@ -2717,6 +2722,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_persistence_formal",
                 "test_separation_refuses_wrong_site_equal_age_and_target_training",
+            ),
+        ),
+    ),
+    Checker(
+        "fixed-cover-identity-checker",
+        "Pollenomics.Commands.Data.FixedCoverIdentity",
+        "BIJUX_LRA_FIXED_COVER_IDENTITY_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_captured_cover",
+                "test_fixed_site_formal_identity",
             ),
         ),
     ),

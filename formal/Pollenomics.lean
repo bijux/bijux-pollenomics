@@ -170,3 +170,5 @@ import Pollenomics.Data.HydeSharedFrontier
 import Pollenomics.Data.PollenFrequencyBounds
 
 import Pollenomics.Data.PollenCategoricalDetection
+
+import Pollenomics.Data.FixedCoverIdentity
