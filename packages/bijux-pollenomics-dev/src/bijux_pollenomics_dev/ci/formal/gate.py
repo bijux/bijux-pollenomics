@@ -611,6 +611,11 @@ AUDITS = (
         "pollen-codetection-roster-axioms.txt",
     ),
     Audit(
+        "Tests/Data/PollenJointWitnessAudit.lean",
+        "Pollenomics.PollenCodetection.Command.evaluate_joint_witness",
+        "pollen-joint-witness-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenCodetectionWitnessAudit.lean",
         "Pollenomics.PollenCodetection.Command.evaluate_witness",
         "pollen-codetection-witness-axioms.txt",
@@ -2706,6 +2711,14 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
                 "test_checker_refuses_forged_witness_roster_and_sample",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_three_pair_witnesses_do_not_imply_a_common_sample",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",
+                "test_joint_checker_rejects_forgery_and_keeps_legacy_protocol",
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_swedish_codetection",

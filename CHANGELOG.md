@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1984](https://github.com/bijux/bijux-pollenomics/pull/1984) — three-taxon sample witnesses
+
+- Check explicit three-taxon same-sample witnesses against a selected Swedish source-report bin and the co-detection checker.
+- Advance [#1505](https://github.com/bijux/bijux-pollenomics/issues/1505); no reported witness does not establish ecological absence.
+
 ### [#1983](https://github.com/bijux/bijux-pollenomics/pull/1983) — canonical age-window witnesses
 
 - Bind canonical signed-integer witnesses to checked age-window batch decisions and the Bökesjön consumer while preserving legacy requests.
