@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.BoundedPopulationVariance
+#print axioms Pollenomics.BoundedPopulationVariance.violation_excludes_law

@@ -1261,6 +1261,21 @@ AUDITS = (
         "pairwise-covariance-upper-admission-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/BoundedPopulationExclusionAudit.lean",
+        "Pollenomics.BoundedPopulationVariance.violation_excludes_law",
+        "bounded-population-exclusion-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/BoundedPopulationLawAudit.lean",
+        "Pollenomics.BoundedPopulationVariance.population_bound",
+        "bounded-population-law-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/BoundedPopulationCheckAudit.lean",
+        "Pollenomics.BoundedPopulationVariance.check_sound",
+        "bounded-population-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FiniteDrawVarianceBoundAudit.lean",
         "Pollenomics.FiniteDrawVariance.centered_variance_bound",
         "finite-draw-variance-bound-axioms.txt",
@@ -2292,6 +2307,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_nearest_even.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_finite_direction.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_finite_draw_variance.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_bounded_population.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_pairwise_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
@@ -2341,6 +2357,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_checked_key_ranges",
                 "test_retained_acquisition_roster",
+            ),
+        ),
+    ),
+    Checker(
+        "bounded-population-variance-checker",
+        "Pollenomics.Commands.Statistics.BoundedPopulationVariance",
+        "BIJUX_LRA_BOUNDED_POPULATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.pft_covariance.test_bounded_population",
+                "test_checked_pinned_population_screen",
             ),
         ),
     ),
