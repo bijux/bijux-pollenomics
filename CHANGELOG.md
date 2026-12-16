@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1964](https://github.com/bijux/bijux-pollenomics/pull/1964) — REVEALS paired repeat identities
+
+- Refuse mismatched labelled count and PPE repeat indexes and record versioned per-sample typed-axis receipts for accepted pairs.
+- Advance [#1843](https://github.com/bijux/bijux-pollenomics/issues/1843); borrowed inputs remain non-atomic, and paired positional calls gain a provenance field that changes manifest identity.
+
 ### [#1963](https://github.com/bijux/bijux-pollenomics/pull/1963) — rational anchor share bounds
 
 - Prove conditional anchor-share endpoint bounds for rational completions with positive denominators and exact cross-products.
