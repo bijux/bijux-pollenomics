@@ -77,6 +77,19 @@ intermediate or on arbitrary real-valued kernel error. These relative
 changes do not establish regional representativeness, empirical accuracy, or
 an uncertainty distribution.
 
+A fresh `assess_with_response` call returns a versioned, content-hashed
+represented response profile for each window at each tested endpoint and
+shared baseline. The historical retained result was not regenerated and does
+not contain these profiles.
+Each receipt includes the pinned protocol identity, ordered taxa, PPE and
+fall speeds, receptor geometry, kernel settings, deposited factors and both
+rounded and exact represented effective responses. The comparator consumes the
+recorded PPE and deposition values. The checker baseline uses ratios of
+rounded binary64 PPE × deposition products; the comparator's exact reference
+uses products of the two represented factors. These are distinct quantities.
+The digest identifies the receipt's represented content; it does not establish
+source authority, executable identity, kernel accuracy, or empirical validity.
+
 ## Actual execution and independent check
 
 Both actual jobs used frozen committed HEAD `bb7ea494d38cba97a7f5c40909ae7d127c100d58`, with stable index, consumed code/protocol and original source bytes. The producer ran once, terminal **28435f**, exit zero, `/usr/bin/time -l` **0.35 s**, peak RSS **137,560,064 bytes**. Its 274,758-byte result has SHA-256 `7d19b911ffe54c0fe97b2de973bc85b7150ded6e37550d571ff838b108353c30` and remains under `artifacts/physical-core/krageholm-regional-source-support/native-run/`; exact invocation, environment and terminal facts are adjacent under `native-execution/`.
