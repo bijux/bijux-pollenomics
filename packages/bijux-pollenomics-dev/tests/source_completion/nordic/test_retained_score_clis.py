@@ -1,7 +1,8 @@
-"""Check fixed scoring routes with fixture source CLIs; no score is computed."""
+"""Check fixed scoring routes and retained frozen score replays."""
 
 from __future__ import annotations
 
+import csv
 import gzip
 import hashlib
 import importlib.util
@@ -9,6 +10,7 @@ import json
 from pathlib import Path
 import runpy
 import sys
+import tempfile
 from types import ModuleType, SimpleNamespace
 
 import pytest
@@ -422,3 +424,52 @@ def test_wrapper_to_real_cli_refuses_metadata_swap(
     with pytest.raises(ValueError, match="target metadata changed"):
         route.run(repository, repository / "artifacts/result")
     assert not (repository / "artifacts/result").exists()
+
+
+@pytest.mark.parametrize(
+    "route, sites, rows",
+    [(swedish_core_scores, 1, 66), (swedish_lake_scores, 3, 189)],
+)
+def test_retained_frozen_cohort_scores_through_real_cli(
+    route: ModuleType, sites: int, rows: int
+) -> None:
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    prepared = repository / route.PREPARED
+    freeze = json.loads((prepared / "prediction-freeze.json").read_bytes())
+    with tempfile.TemporaryDirectory(
+        prefix="nordic-frozen-replay-", dir=repository / "artifacts"
+    ) as workspace:
+        output = Path(workspace) / "source-products"
+        route.run(repository, output)
+        assert {path.name for path in output.iterdir()} == {
+            "coverage.csv",
+            "report.json",
+            "scores.csv",
+            "site-scores.csv",
+            "taxon-diagnostics.csv",
+        }
+        report = json.loads((output / "report.json").read_bytes())
+        assert report["score_rows"] == rows
+        assert report["site_score_rows"] == 3 * sites
+        assert report["taxon_diagnostic_rows"] == 93
+        assert report["country_source_denominators"]["SE"]["sites"] == sites
+        assert (
+            report["input_manifest_sha256"] == freeze["prepared_input_manifest_sha256"]
+        )
+        assert report["prediction_sha256"]["SE"] == freeze["prediction_sha256"]
+        with (output / "scores.csv").open(newline="", encoding="utf-8") as stream:
+            scored = list(csv.DictReader(stream))
+        assert len(scored) == rows
+        assert len({row["site_id"] for row in scored}) == sites
+        assert {row["prediction_sha256"] for row in scored} == {
+            freeze["prediction_sha256"]
+        }
+        assert {row["method"] for row in scored} == {
+            "training_mean",
+            "nearest_site",
+            "inverse_distance_squared",
+        }
