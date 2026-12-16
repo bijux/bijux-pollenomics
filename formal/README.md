@@ -1448,8 +1448,14 @@ The anchor-share checker checks conditional bounds for `B1/K` when
 `B1 + B2 = K` on the supplied common integer scale, including feasible endpoint
 witnesses. The native source consumer calculates the corresponding rational
 box extrema exactly, and the certificate checks that its returned values match
-those witnesses. Lean proves the ordering for integer completions at the supplied
-scale; a lifting theorem for all finer rational completions is not yet supplied.
+those witnesses. The executable checks the box and endpoint witnesses, not
+individual rational points. Under separately supplied feasibility and
+positive-denominator premises,
+Lean also proves the ordering for rational completions represented by integer
+numerators and positive denominators, provided the scaled box and total
+constraints hold. This uses exact cross-products and does not require rounding.
+The correspondence between host rational encoding and these Lean premises is
+not itself verified.
 For the six retained target–taxon boxes, both bounds are tighter than the
 previous conservative enclosure. In the two SOLSOE83 boxes the resulting
 widths are approximately 69.5% and 63.8% of the previous widths. These are
