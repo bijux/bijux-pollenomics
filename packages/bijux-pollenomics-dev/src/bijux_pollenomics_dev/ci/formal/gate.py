@@ -1884,6 +1884,11 @@ AUDITS = (
         "finite-panel-check-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/SignedPanelClosureAudit.lean",
+        "Pollenomics.LoveSignedPanel.check_closes",
+        "love-signed-panel-closure-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/FinitePanelRationalClosureAudit.lean",
         "Pollenomics.FinitePanelNormalization.arbitrary_denominator_closure",
         "finite-panel-rational-closure-axioms.txt",
@@ -3306,6 +3311,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_support_identity_witness",
                 "test_compiled_support_signs_on_retained_cells",
+            ),
+        ),
+    ),
+    Checker(
+        "love-signed-panel-checker",
+        "Pollenomics.Commands.Methods.LOVE.SignedPanel",
+        "BIJUX_LRA_LOVE_SIGNED_PANEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
+                "test_signed_panel_closure_on_actual_love_consumer",
             ),
         ),
     ),

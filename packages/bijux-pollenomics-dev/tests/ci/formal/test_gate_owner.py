@@ -657,6 +657,18 @@ def test_sead_withdrawal_sources_trigger_exact_input_checks() -> None:
         assert any(_matches_workflow_path(pattern, root + name) for pattern in paths)
 
 
+def test_love_signed_panel_inputs_trigger_exact_checks() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Methods/LOVE/SignedPanel.lean",
+        "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_equation.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/analytical.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/local.py",
+        "reports/science/analytical-love-ring-sensitivity/source-trace-cells.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+
+
 def test_landclim_support_reversal_inputs_trigger_exact_checks() -> None:
     paths = _workflow_paths()
     for changed in (
