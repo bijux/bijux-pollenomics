@@ -2926,6 +2926,14 @@ CHECKERS = (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
                 "test_working_response_ratio_box_matches_reveals_consumer",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_window_profiles_bind_the_inputs_consumed",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_checked_krageholm_sensitivity",
+                "test_rounded_product_and_represented_factor_ratios_are_distinct",
+            ),
         ),
     ),
     Checker(
