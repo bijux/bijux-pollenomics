@@ -83,7 +83,7 @@ def test_distance_intervals_protocol() -> None:
         assert run(binary, [changed]).returncode != 0
     assert run(binary, []).returncode != 0
     intervals = [(lo, hi) for lo in range(4) for hi in range(lo, 4)]
-    exhaustive = []
+    exhaustive: list[dict[str, Any]] = []
     for (lo, hi), (rlo, rhi) in product(intervals, repeat=2):
         choices = [(x, y) for x in range(lo, hi + 1) for y in range(rlo, rhi + 1)]
         exhaustive.append(
