@@ -118,4 +118,77 @@ theorem check_sound (r : Claim) (accepted : check r = true) (x y : Int)
     high.1, high.2.1, high.2.2.1, high.2.2.2.1, high.2.2.2.2.1,
     high.2.2.2.2.2.1, high.2.2.2.2.2.2.1, high.2.2.2.2.2.2.2⟩
 
+/-- Every positive integer refinement of the supplied coefficient scale obeys
+    the same endpoint bounds, by direct cross multiplication. -/
+theorem refined_scale (r : Claim) (accepted : check r = true) (scale x y : Int)
+    (positive : 0 < scale)
+    (xa : r.firstLower * scale ≤ x) (xb : x ≤ r.firstUpper * scale)
+    (yc : r.secondLower * scale ≤ y) (yd : y ≤ r.secondUpper * scale)
+    (sumLow : r.totalLower * scale ≤ x+y)
+    (sumHigh : x+y ≤ r.totalUpper * scale) :
+    r.lowFirst * (x+y) ≤ x * (r.lowFirst+r.lowSecond) ∧
+    x * (r.highFirst+r.highSecond) ≤ r.highFirst * (x+y) := by
+  have hv : valid r := of_decide_eq_true accepted
+  rcases hv with ⟨a, c, ab, cd, kp, kk, intersectionLow, intersectionHigh, lf, ls, hf, hs⟩
+  have scaleNonnegative : 0 ≤ scale := by omega
+  have lowNonnegative : 0 ≤ r.lowFirst := by rw [lf]; omega
+  have lowSecondNonnegative : 0 ≤ r.lowSecond := by
+    rw [ls, lf, Int.max_def, Int.min_def]
+    split <;> split <;> omega
+  have lowFirstLe : r.lowFirst * scale ≤ x := by
+    rw [lf, Int.max_def]
+    split <;> simp_all only [Int.sub_mul] <;> omega
+  have lowSecondGe : y ≤ r.lowSecond * scale := by
+    rw [ls, Int.min_def]
+    split <;> simp_all only [Int.sub_mul] <;> omega
+  have highFirstGe : x ≤ r.highFirst * scale := by
+    rw [hf, Int.min_def]
+    split <;> simp_all only [Int.sub_mul] <;> omega
+  have highSecondLe : r.highSecond * scale ≤ y := by
+    rw [hs, Int.max_def]
+    split <;> simp_all only [Int.sub_mul] <;> omega
+  have xNonnegative : 0 ≤ x := by
+    have z := Int.mul_nonneg a scaleNonnegative
+    omega
+  have yNonnegative : 0 ≤ y := by
+    have z := Int.mul_nonneg c scaleNonnegative
+    omega
+  have lowScaled : (r.lowFirst * scale) * (x+y) ≤ x * ((r.lowFirst * scale) + (r.lowSecond * scale)) :=
+    fraction_order _ _ _ _ (Int.mul_nonneg lowNonnegative scaleNonnegative) (Int.mul_nonneg lowSecondNonnegative scaleNonnegative) lowFirstLe lowSecondGe
+  have highScaled : x * ((r.highFirst * scale) + (r.highSecond * scale)) ≤ (r.highFirst * scale) * (x+y) :=
+    fraction_order _ _ _ _ xNonnegative (by
+      have h := Int.mul_nonneg c scaleNonnegative
+      omega) highFirstGe highSecondLe
+  constructor
+  · apply Int.le_of_mul_le_mul_right ?_ positive
+    simpa only [Int.add_mul, Int.mul_add, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using lowScaled
+  · apply Int.le_of_mul_le_mul_right ?_ positive
+    simpa only [Int.add_mul, Int.mul_add, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using highScaled
+
+/-- Rational completions specified by signed numerators and positive denominators
+    obey the bounds on the exact common denominator, with no rounding. -/
+theorem rational_pair_bounds (r : Claim) (accepted : check r = true)
+    (xn yn xd yd : Int) (xdPos : 0 < xd) (ydPos : 0 < yd)
+    (xa : r.firstLower * xd ≤ xn) (xb : xn ≤ r.firstUpper * xd)
+    (yc : r.secondLower * yd ≤ yn) (ydBound : yn ≤ r.secondUpper * yd)
+    (sumLow : r.totalLower * (xd * yd) ≤ xn * yd + yn * xd)
+    (sumHigh : xn * yd + yn * xd ≤ r.totalUpper * (xd * yd)) :
+    r.lowFirst * (xn * yd + yn * xd) ≤ (xn * yd) * (r.lowFirst + r.lowSecond) ∧
+    (xn * yd) * (r.highFirst + r.highSecond) ≤ r.highFirst * (xn * yd + yn * xd) := by
+  have xlo : r.firstLower * (xd * yd) ≤ xn * yd := by
+    have h := Int.mul_le_mul_of_nonneg_right xa (show 0 ≤ yd by omega)
+    simpa only [Int.mul_assoc] using h
+  have xhi : xn * yd ≤ r.firstUpper * (xd * yd) := by
+    have h := Int.mul_le_mul_of_nonneg_right xb (show 0 ≤ yd by omega)
+    simpa only [Int.mul_assoc] using h
+  have ylo : r.secondLower * (xd * yd) ≤ yn * xd := by
+    have h := Int.mul_le_mul_of_nonneg_right yc (show 0 ≤ xd by omega)
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using h
+  have yhi : yn * xd ≤ r.secondUpper * (xd * yd) := by
+    have h := Int.mul_le_mul_of_nonneg_right ydBound (show 0 ≤ xd by omega)
+    simpa only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm] using h
+  exact refined_scale r accepted (xd * yd) (xn * yd) (yn * xd)
+    (Int.mul_pos xdPos ydPos) xlo xhi ylo yhi sumLow sumHigh
+
+
 end Pollenomics.AnchorShare

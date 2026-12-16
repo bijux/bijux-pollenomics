@@ -204,4 +204,54 @@ def test_checked_reader_prints_source_bound_cases() -> None:
         for core in ("BOKE", "BUS", "SOLSOE83")
         for taxon in ("Betula", "Ulmus")
     }
-    assert "Finer rational completions" in payload["scope"]
+    assert "rational points satisfying additional premises" in payload["scope"]
+
+
+def test_retained_anchor_boxes_bound_finer_rational_completions() -> None:
+    raw = SOURCE.read_bytes()
+    off_grid = 0
+    for bounds in closed_cover.retained_coefficients(raw, SHA).values():
+        claim = bridge._encode(bounds)
+        low, high = closed_cover.extremal_coefficients(bounds)
+        scale = F(claim["lowFirst"], 1) / low.first if low.first else None
+        if scale is None:
+            scale = F(claim["lowSecond"], 1) / low.second
+        assert scale.denominator == 1 and scale > 0
+        # Unequal rational denominators need not lie on the host's integer grid.
+        for blend in (F(1, 3), F(2, 5), F(4, 7)):
+            x = scale * (blend * low.first + (1 - blend) * high.first)
+            y = scale * (blend * low.second + (1 - blend) * high.second)
+            off_grid += int(x.denominator > 1 or y.denominator > 1)
+            assert claim["firstLower"] <= x <= claim["firstUpper"]
+            assert claim["secondLower"] <= y <= claim["secondUpper"]
+            assert claim["totalLower"] <= x + y <= claim["totalUpper"]
+            assert claim["lowFirst"] * (x + y) <= x * (
+                claim["lowFirst"] + claim["lowSecond"]
+            )
+            assert x * (claim["highFirst"] + claim["highSecond"]) <= claim[
+                "highFirst"
+            ] * (x + y)
+    assert off_grid > 0
+
+
+def test_retained_box_distinct_denominator_point_has_positive_totals() -> None:
+    bounds = closed_cover.retained_coefficients(SOURCE.read_bytes(), SHA)[
+        ("BOKE", "Betula")
+    ]
+    claim = bridge._encode(bounds)
+    low, high = closed_cover.extremal_coefficients(bounds)
+    scale = F(claim["lowFirst"]) / low.first
+    blend = F(1, 6)
+    x = scale * (blend * low.first + (1 - blend) * high.first)
+    y = scale * (blend * low.second + (1 - blend) * high.second)
+    assert (x.denominator, y.denominator) == (3, 6)
+    assert claim["lowFirst"] + claim["lowSecond"] > 0
+    assert claim["highFirst"] + claim["highSecond"] > 0
+    assert x + y > 0
+    assert claim["firstLower"] <= x <= claim["firstUpper"]
+    assert claim["secondLower"] <= y <= claim["secondUpper"]
+    assert claim["totalLower"] <= x + y <= claim["totalUpper"]
+    assert claim["lowFirst"] * (x + y) <= x * (claim["lowFirst"] + claim["lowSecond"])
+    assert x * (claim["highFirst"] + claim["highSecond"]) <= claim["highFirst"] * (
+        x + y
+    )

@@ -40,8 +40,10 @@ def checked_shares(
 ) -> dict[tuple[str, str], closed_cover.Interval]:
     """Check witnesses on a common integer scale before returning host extrema.
 
-    The host owns rational encoding; the proof orders integer completions at
-    that scale and does not establish a lifting theorem for finer rationals.
+    The executable checks the encoded box and endpoint witnesses. The proof
+    bounds rational points satisfying additional inequalities as premises; it
+    does not check those points. Source interpretation and the host-to-Lean
+    encoding correspondence remain premises.
     """
     coefficients = closed_cover.retained_coefficients(raw, expected_sha256)
     selected = sorted(coefficients.items())
@@ -94,8 +96,8 @@ def main() -> None:
             for (core, taxon), value in sorted(shares.items())
         ],
         "scope": (
-            "The checker orders integer completions at the supplied common scale. "
-            "Finer rational completions, source identity, integration and rounding "
+            "The checker admits encoded boxes and endpoint witnesses. The proof bounds rational points satisfying additional premises. "
+            "Host-to-Lean encoding correspondence, source identity, integration and rounding "
             "accuracy, model applicability and physical attainment remain outside "
             "the Lean guarantee."
         ),

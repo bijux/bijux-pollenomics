@@ -41,6 +41,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/AnchorShareRefinedAudit.lean",
+        "Pollenomics.AnchorShare.refined_scale",
+        "anchor-share-refined-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/AnchorShareRationalAudit.lean",
+        "Pollenomics.AnchorShare.rational_pair_bounds",
+        "anchor-share-rational-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AnchorShareAudit.lean",
         "Pollenomics.AnchorShare.check_sound",
         "anchor-share-axioms.txt",
