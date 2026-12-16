@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1972](https://github.com/bijux/bijux-pollenomics/pull/1972) — covariance numerator scaling
+
+- Prove exact integer relationships between centered Gram and cross-product covariance numerators, including independent column scaling.
+- Advance [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052); representation, rounding and source validity remain separate premises.
+
 ### [#1971](https://github.com/bijux/bijux-pollenomics/pull/1971) — conditioned covariance row residuals
 
 - Prove an exact covariance numerator row-residual identity and exercise synthetic conditioned draws through the existing checker.
