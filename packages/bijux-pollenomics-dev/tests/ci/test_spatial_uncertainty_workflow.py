@@ -8,6 +8,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/spatial-uncertainty.yml"
 TESTS = (
+    "packages/bijux-pollenomics/tests/unit/core/test_json_output.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_uncertainty.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_law_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_joint_population.py",
