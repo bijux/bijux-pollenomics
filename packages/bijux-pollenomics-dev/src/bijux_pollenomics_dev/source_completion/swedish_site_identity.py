@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from decimal import Decimal
 import hashlib
 import json
 from math import asin, cos, radians, sin, sqrt
@@ -39,12 +40,12 @@ def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 6371.0088 * angle
 
 
-def point_geometry(payload: dict[str, object]) -> tuple[float, float] | None:
-    """Read point coordinates only when source geometry is complete."""
+def _exact_point(payload: dict[str, object]) -> tuple[Decimal, Decimal] | None:
+    """Preserve the numeric tokens in a complete source point."""
     raw = payload.get("geography")
     if not isinstance(raw, str):
         return None
-    geometry = json.loads(raw)
+    geometry = json.loads(raw, parse_float=Decimal, parse_int=Decimal)
     if geometry.get("type") != "Point":
         return None
     if geometry.get("crs", {}).get("properties", {}).get("name") != "EPSG:4326":
@@ -52,10 +53,47 @@ def point_geometry(payload: dict[str, object]) -> tuple[float, float] | None:
     coordinates = geometry["coordinates"]
     if len(coordinates) != 2:
         raise ValueError("Neotoma point axis differs")
-    longitude, latitude = map(float, coordinates)
-    if not (-180 <= longitude <= 180 and -90 <= latitude <= 90):
+    longitude, latitude = coordinates
+    if (
+        not isinstance(longitude, Decimal)
+        or not isinstance(latitude, Decimal)
+        or not longitude.is_finite()
+        or not latitude.is_finite()
+        or not (-180 <= longitude <= 180 and -90 <= latitude <= 90)
+    ):
         raise ValueError("Neotoma point is outside geographic bounds")
     return longitude, latitude
+
+
+def point_geometry(payload: dict[str, object]) -> tuple[float, float] | None:
+    """Read point coordinates only when source geometry is complete."""
+    point = _exact_point(payload)
+    return (float(point[0]), float(point[1])) if point is not None else None
+
+
+def _nearest_leads(
+    point: tuple[float, float] | None,
+    exact_point: tuple[Decimal, Decimal] | None,
+    sites: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], float | None, str]:
+    """Keep equal unrounded distances and identify source-coordinate ties."""
+    if point is None or exact_point is None or not sites:
+        return [], None, "not_evaluated"
+    distances = [(distance_km(point, site["point"]), site) for site in sites]
+    minimum = min(distance for distance, _ in distances)
+    leads = sorted(
+        (site for distance, site in distances if distance == minimum),
+        key=lambda site: (site["sequence"], site["row"]),
+    )
+    if len(leads) > 1:
+        status = (
+            "represented_coordinate_tie"
+            if all(site["point_exact"] == leads[0]["point_exact"] for site in leads)
+            else "computed_distance_tie"
+        )
+    else:
+        status = "single_computed_lead"
+    return leads, minimum, status
 
 
 def sheet_rows(archive: ZipFile, member: str) -> list[tuple[int, dict[str, str]]]:
@@ -119,6 +157,13 @@ def published_sites(workbook: Path, receipt_path: Path) -> list[dict[str, Any]]:
     for row_number, row in rows[1:]:
         if row.get("I") != "Sweden":
             continue
+        longitude, latitude = Decimal(row["E"]), Decimal(row["F"])
+        if (
+            not longitude.is_finite()
+            or not latitude.is_finite()
+            or not (-180 <= longitude <= 180 and -90 <= latitude <= 90)
+        ):
+            raise ValueError("Published Swedish point is outside geographic bounds")
         result.append(
             {
                 "row": row_number,
@@ -126,11 +171,15 @@ def published_sites(workbook: Path, receipt_path: Path) -> list[dict[str, Any]]:
                 "sequence": row["B"],
                 "site_type": row.get("C"),
                 "radius_m": row.get("D"),
-                "point": (float(row["E"]), float(row["F"])),
+                "point": (float(longitude), float(latitude)),
+                "point_exact": (longitude, latitude),
                 "grid": row.get("H"),
                 "count_availability_label": row.get("K"),
             }
         )
+    sequences = [site["sequence"] for site in result]
+    if len(sequences) != len(set(sequences)):
+        raise ValueError("Published Swedish sequence identity is duplicated")
     return result
 
 
@@ -155,22 +204,21 @@ def compare(
     for site_id in sorted(selected, key=lambda value: int(value.rsplit(":", 1)[1])):
         source = source_sites[site_id]["source_payload"]
         name = source["sitename"]
-        point = point_geometry(source)
+        exact_point = _exact_point(source)
+        point = (float(exact_point[0]), float(exact_point[1])) if exact_point else None
         namesakes = [
             site
             for site in landclim
             if normalized_name(str(site["name"])) == normalized_name(name)
         ]
-        nearest = (
-            min(landclim, key=lambda site: distance_km(point, site["point"]))
-            if point
-            else None
+        nearest_leads, nearest_distance, nearest_status = _nearest_leads(
+            point, exact_point, landclim
         )
-        name_match = (
-            min(namesakes, key=lambda site: distance_km(point, site["point"]))
-            if point and namesakes
-            else None
+        name_leads, name_distance, name_status = _nearest_leads(
+            point, exact_point, namesakes
         )
+        nearest = nearest_leads[0] if len(nearest_leads) == 1 else None
+        name_match = name_leads[0] if len(name_leads) == 1 else None
         rows.append(
             {
                 "neotoma_site_id": site_id,
@@ -180,18 +228,33 @@ def compare(
                 "neotoma_altitude_m": source.get("altitude"),
                 "neotoma_geometry_type": "Point" if point else "non_point_or_missing",
                 "nearest_landclim_sequence": nearest["sequence"] if nearest else None,
-                "nearest_landclim_distance_km": round(
-                    distance_km(point, nearest["point"]), 6
-                )
-                if nearest and point is not None
-                else None,
+                "nearest_landclim_candidates": [
+                    site["sequence"] for site in nearest_leads
+                ],
+                "nearest_landclim_candidate_rows": [
+                    {"sequence": site["sequence"], "source_row": site["row"]}
+                    for site in nearest_leads
+                ],
+                "nearest_landclim_status": nearest_status,
+                "nearest_landclim_target_coincident": (
+                    any(site["point_exact"] == exact_point for site in nearest_leads)
+                    if exact_point is not None
+                    else None
+                ),
+                "nearest_landclim_distance_km": (
+                    round(nearest_distance, 6) if nearest_distance is not None else None
+                ),
                 "same_name_count": len(namesakes),
                 "same_name_sequence": name_match["sequence"] if name_match else None,
-                "same_name_distance_km": round(
-                    distance_km(point, name_match["point"]), 6
-                )
-                if name_match and point is not None
-                else None,
+                "same_name_candidates": [site["sequence"] for site in name_leads],
+                "same_name_candidate_rows": [
+                    {"sequence": site["sequence"], "source_row": site["row"]}
+                    for site in name_leads
+                ],
+                "same_name_status": name_status,
+                "same_name_distance_km": (
+                    round(name_distance, 6) if name_distance is not None else None
+                ),
                 "same_name_radius_m": name_match["radius_m"] if name_match else None,
                 "same_name_site_type": name_match["site_type"] if name_match else None,
                 "same_name_source_row": name_match["row"] if name_match else None,
@@ -208,7 +271,7 @@ def compare(
     if klot["same_name_sequence"] != "KLO":
         raise ValueError("Klotjärnen source comparison did not close")
     report = {
-        "schema_version": "swedish-cross-source-site-comparison.v1",
+        "schema_version": "swedish-cross-source-site-comparison.v2",
         "landclim_workbook_sha256": digest(workbook),
         "landclim_receipt_sha256": digest(receipt_path),
         "neotoma_projection_sha256": digest(projection_path),
@@ -232,6 +295,12 @@ def compare(
             and row["same_name_distance_km"] < 1
             for row in rows
         ),
+        "nearest_tied_sites": sum(
+            len(row["nearest_landclim_candidates"]) > 1 for row in rows
+        ),
+        "same_name_tied_sites": sum(
+            len(row["same_name_candidates"]) > 1 for row in rows
+        ),
         "identity_admitted": 0,
         "lra_samples_admitted": 0,
         "klotjarnen": klot,
@@ -254,9 +323,58 @@ def main() -> int:
     with (output / "site-comparison.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            writer.writerow(
+                {
+                    key: json.dumps(value, ensure_ascii=False)
+                    if isinstance(value, list)
+                    else value
+                    for key, value in row.items()
+                }
+            )
     (output / "report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    )
+    tied = [
+        row
+        for row in rows
+        if len(row["nearest_landclim_candidates"]) > 1
+        or len(row["same_name_candidates"]) > 1
+    ]
+    tie_report = {
+        "schema_version": "swedish-site-nearest-ties.v1",
+        "producer_sha256": digest(Path(__file__)),
+        "landclim_workbook_sha256": report["landclim_workbook_sha256"],
+        "landclim_receipt_sha256": report["landclim_receipt_sha256"],
+        "neotoma_projection_sha256": report["neotoma_projection_sha256"],
+        "neotoma_sites_part_sha256": report["neotoma_sites_part_sha256"],
+        "candidate_sites": report["neotoma_swedish_candidate_sites"],
+        "point_sites": report["neotoma_point_sites"],
+        "landclim_sequences": report["landclim_swedish_sequences"],
+        "nearest_tied_sites": report["nearest_tied_sites"],
+        "same_name_tied_sites": report["same_name_tied_sites"],
+        "tied_sites": [
+            {
+                "neotoma_site_id": row["neotoma_site_id"],
+                "candidates": row["nearest_landclim_candidate_rows"],
+                "status": row["nearest_landclim_status"],
+                "target_coincident": row["nearest_landclim_target_coincident"],
+                "distance_km_display": row["nearest_landclim_distance_km"],
+                "same_name_candidates": row["same_name_candidate_rows"],
+                "same_name_status": row["same_name_status"],
+                "identity_decision": row["identity_decision"],
+                "radius_transfer": row["radius_transfer"],
+            }
+            for row in tied
+        ],
+        "scope": (
+            "Ties in the unrounded computed distance; represented coordinate "
+            "equality identifies equal source point labels, not physical identity "
+            "or coordinate uncertainty. Other numerical near-ties are unresolved."
+        ),
+    }
+    (output / "nearest-ties.json").write_text(
+        json.dumps(tie_report, indent=2, ensure_ascii=False) + "\n"
     )
     klot = report["klotjarnen"]
     (output / "REPORT.md").write_text(
