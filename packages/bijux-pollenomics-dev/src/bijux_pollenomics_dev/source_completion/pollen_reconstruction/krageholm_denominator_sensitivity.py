@@ -169,6 +169,52 @@ def assess(
     return {"source": SOURCE.copy(), "roster": roster, "comparisons": pairs}
 
 
+def _window_response_profile(
+    profile: dict[str, Any],
+    window: list[int],
+    scenario: str,
+    role: str,
+    scale: float,
+    ppe: tuple[float, float],
+    kernels: tuple[float, float],
+    kernel_inputs: dict[str, Any],
+) -> dict[str, Any]:
+    """Record the represented inputs used for one consumer call.
+
+    The source profile and kernel values are caller-trusted; a content digest
+    identifies represented inputs and does not authenticate their scientific origin.
+    """
+    represented_ppe = (ppe[0] * scale, ppe[1])
+    exact = [
+        Fraction.from_float(p) * Fraction.from_float(k)
+        for p, k in zip(represented_ppe, kernels, strict=True)
+    ]
+    content = {
+        "schema": "krageholm-window-response-profile.v1",
+        "source_profile_sha256": PROFILE_SHA256,
+        "taxa": list(profile["axis"]),
+        "fall_speed_m_s": [
+            float(row["fallspeed_m_s"]) for row in profile["parameters"]
+        ],
+        "window_bp": window,
+        "scenario": scenario,
+        "role": role,
+        "focal_ppe_scale_binary64": scale,
+        "ppe_binary64": list(represented_ppe),
+        "kernel_inputs": kernel_inputs.copy(),
+        "deposition_binary64": list(kernels),
+        "rounded_effective_binary64": [
+            p * k for p, k in zip(represented_ppe, kernels, strict=True)
+        ],
+        "exact_represented_effective": [str(value) for value in exact],
+        "exact_represented_ratio": str(exact[0] / exact[1]),
+    }
+    encoded = json.dumps(
+        content, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    return {"content": content, "sha256": hashlib.sha256(encoded).hexdigest()}
+
+
 def _response_sensitivity(
     result: dict[str, Any], profile_bytes: bytes, *, ratio_checker: Path
 ) -> dict[str, Any]:
@@ -194,9 +240,23 @@ def _response_sensitivity(
     parameters = profile["parameters"]
     if [row["taxon"] for row in parameters] != profile["axis"]:
         raise ValueError("Working response taxon axis differs")
+    kernel_inputs: dict[str, Any] = {
+        "receptor": "lake",
+        "diameter_m": 1674,
+        "method": "gpm neutral",
+        "cutoff_m": 100_000,
+        "wind_speed_m_s": 3,
+    }
     deposition = [
         float(
-            DispersalFactorK(row["fallspeed_m_s"], "lake", 1674, "gpm neutral", 100_000)
+            DispersalFactorK(
+                row["fallspeed_m_s"],
+                kernel_inputs["receptor"],
+                kernel_inputs["diameter_m"],
+                kernel_inputs["method"],
+                kernel_inputs["cutoff_m"],
+                kernel_inputs["wind_speed_m_s"],
+            )
         )
         for row in parameters
     ]
@@ -235,18 +295,40 @@ def _response_sensitivity(
         _run_checker(ratio_checker, payload)
         younger, older = (a, b), (c, d)
         directions = {}
+        response_profiles = {}
         for name, young_scale, old_scale in (
             ("lower", 1.1, 0.9),
             ("shared", 1.0, 1.0),
             ("upper", 0.9, 1.1),
         ):
+            young_profile = _window_response_profile(
+                profile,
+                pair["younger_window"],
+                name,
+                "younger",
+                young_scale,
+                ppe,
+                kernels,
+                kernel_inputs,
+            )
+            old_profile = _window_response_profile(
+                profile,
+                pair["older_window"],
+                name,
+                "older",
+                old_scale,
+                ppe,
+                kernels,
+                kernel_inputs,
+            )
+            response_profiles[name] = {"younger": young_profile, "older": old_profile}
             directions[name] = compare_reveals_direction(
                 younger,
                 older,
-                (ppe[0] * young_scale, ppe[1]),
-                (ppe[0] * old_scale, ppe[1]),
-                kernels,
-                kernels,
+                tuple(young_profile["content"]["ppe_binary64"]),
+                tuple(old_profile["content"]["ppe_binary64"]),
+                tuple(young_profile["content"]["deposition_binary64"]),
+                tuple(old_profile["content"]["deposition_binary64"]),
             )
         expected_shared = _sign(ad - cb)
         expected_endpoints = {1: (1, 1), 2: (-1, -1), 3: (-1, 1)}
@@ -262,6 +344,7 @@ def _response_sensitivity(
             {
                 "checker": payload,
                 "represented_directions": directions,
+                "window_response_profiles": response_profiles,
                 "younger_window": pair["younger_window"],
                 "older_window": pair["older_window"],
             }
