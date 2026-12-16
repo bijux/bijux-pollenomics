@@ -1,0 +1,61 @@
+name: animal chronology evidence
+
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/**'
+      - 'packages/bijux-pollenomics/tests/unit/adna/**'
+      - 'packages/bijux-pollenomics/tests/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/conftest.py'
+      - 'data/adna/governance/source_library/papers/10.1126-science.aao3297/supplementary/aao3297_tables15.xlsx'
+      - 'data/adna/governance/source_library/papers/10.1038-s41586-021-04018-9/supplementary/41586_2021_4018_MOESM5_ESM.xlsx'
+      - 'data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM4_ESM.zip'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_animal_chronology_workflow.py'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'packages/bijux-pollenomics-lra/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'uv.lock'
+      - '.github/workflows/animal-chronology-evidence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  animal-chronology:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Animal chronology source evidence"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: Install locked developer dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/animal-chronology-python
+        run: uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+      - name: Check source-bound and legacy chronology
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          BIJUX_HORSE_PANEL_SOURCE: data/adna/governance/source_library/papers/10.1126-science.aao3297/supplementary/aao3297_tables15.xlsx
+          BIJUX_HORSE_NATURE_SOURCE: data/adna/governance/source_library/papers/10.1038-s41586-021-04018-9/supplementary/41586_2021_4018_MOESM5_ESM.xlsx
+          BIJUX_SHEEP_SOURCE: data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM4_ESM.zip
+        run: >-
+          artifacts/animal-chronology-python/bin/python -m pytest -c configs/pytest.ini -q
+          -o cache_dir=artifacts/animal-chronology-pytest-cache
+          --basetemp=artifacts/animal-chronology-pytest
+          packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_tip_age.py
+          packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_horse_contextual_age.py
+          packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/tables/test_sheep_date_evidence.py
+          packages/bijux-pollenomics/tests/unit/adna/projects/evidence/chronology/test_elapsed_age_evidence.py
+          packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_dated_interval_evidence.py
+          packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_uncertainty.py
+          packages/bijux-pollenomics-dev/tests/ci/test_animal_chronology_workflow.py
