@@ -69,6 +69,7 @@ def check_finite_owner(
 
 
 def main() -> None:
+    """Check one hypothetical finite cereal union from the command line."""
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
