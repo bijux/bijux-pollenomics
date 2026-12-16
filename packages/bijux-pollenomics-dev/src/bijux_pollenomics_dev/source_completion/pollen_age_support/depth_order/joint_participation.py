@@ -26,18 +26,50 @@ class MembershipParticipation:
         return "optional"
 
 
-def membership_participation(
+def _membership_participation(
     graph: JointBlockGraph,
     *,
     costs: tuple[tuple[Fraction | None, ...], ...] | None = None,
     optimum: Literal["minimum", "maximum"] | None = None,
-) -> tuple[MembershipParticipation, ...]:
+) -> tuple[tuple[MembershipParticipation, ...], Fraction | None]:
     """Count represented complete paths containing each native sample in each bin.
 
     With costs, only scored nodes and paths attaining the specified exact
     additive extremum are counted. Counts concern graph paths, not probabilities.
     Source identity and the graph's physical completeness remain caller duties.
     """
+    if not graph.layers or any(not layer for layer in graph.layers):
+        raise ValueError("No complete chronology path")
+    if (
+        len(graph.bins) != len(graph.layers)
+        or len({bin_.bin_id for bin_ in graph.bins}) != len(graph.bins)
+        or len(graph.successors) != len(graph.layers) - 1
+        or any(
+            len(edges) != len(graph.layers[k])
+            or any(
+                type(destination) is not int
+                or not 0 <= destination < len(graph.layers[k + 1])
+                for destinations in edges
+                for destination in destinations
+            )
+            for k, edges in enumerate(graph.successors)
+        )
+    ):
+        raise ValueError("Chronology graph axes or successor indices differ")
+    sample_ids = graph.sample_ids
+    if len(sample_ids) != len(set(sample_ids)):
+        raise ValueError("Chronology sample roster must be unique")
+    known_samples = set(sample_ids)
+    for layer in graph.layers:
+        for block in layer:
+            selected = block.selection.selected_sample_ids
+            if (
+                len(selected) != len(set(selected))
+                or not set(selected) <= known_samples
+            ):
+                raise ValueError(
+                    "Chronology node membership must contain unique known samples"
+                )
     if (costs is None) != (optimum is None):
         raise ValueError("Exact costs and an extremum must be supplied together")
     if optimum not in (None, "minimum", "maximum"):
@@ -57,8 +89,6 @@ def membership_participation(
         )
     ):
         raise ValueError("Chronology score axis differs")
-    if not graph.layers or any(not layer for layer in graph.layers):
-        raise ValueError("No complete chronology path")
     sign = -1 if optimum == "maximum" else 1
     normalized = tuple(
         tuple(None if v is None else v * sign for v in row) for row in costs
@@ -125,10 +155,10 @@ def membership_participation(
         if optimum is None
         else sum(entry[2] for entry in forward[-1] if entry[1] == best)
     )
-    sample_ids = sorted(graph.sample_ids)
+    sorted_sample_ids = sorted(sample_ids)
     result: list[MembershipParticipation] = []
     for k, (bin_, layer) in enumerate(zip(graph.bins, graph.layers, strict=True)):
-        memberships = dict.fromkeys(sample_ids, 0)
+        memberships = dict.fromkeys(sorted_sample_ids, 0)
         for i, block in enumerate(layer):
             left_count, left_best, left_ways = forward[k][i]
             right_count, right_best, right_ways = backward[k][i]
@@ -150,4 +180,26 @@ def membership_participation(
             MembershipParticipation(bin_.bin_id, sample_id, count, total)
             for sample_id, count in memberships.items()
         )
-    return tuple(result)
+    return tuple(result), (best * sign if optimum is not None else None)
+
+
+def membership_participation(
+    graph: JointBlockGraph,
+    *,
+    costs: tuple[tuple[Fraction | None, ...], ...] | None = None,
+    optimum: Literal["minimum", "maximum"] | None = None,
+) -> tuple[MembershipParticipation, ...]:
+    """Return represented path-membership counts for all or exact-optimal paths."""
+    return _membership_participation(graph, costs=costs, optimum=optimum)[0]
+
+
+def extremal_membership_participation(
+    graph: JointBlockGraph,
+    costs: tuple[tuple[Fraction | None, ...], ...],
+    optimum: Literal["minimum", "maximum"],
+) -> tuple[Fraction, tuple[MembershipParticipation, ...]]:
+    """Return the exact attained score and membership counts from one traversal."""
+    rows, score = _membership_participation(graph, costs=costs, optimum=optimum)
+    if score is None:
+        raise ValueError("Exact costs and an extremum are required")
+    return score, rows
