@@ -11,6 +11,7 @@ TESTS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_uncertainty.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_law_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_joint_population.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_product_spatial_handoff.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_contracts.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_statistics.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_reading.py",

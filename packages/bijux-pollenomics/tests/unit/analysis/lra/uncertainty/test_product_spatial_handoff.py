@@ -23,7 +23,7 @@ from bijux_pollenomics.analysis.lra_validation.contracts import (
     ValidationRefusal,
     manifest_sha256,
 )
-from bijux_pollenomics.analysis.lra_validation.spatial import (
+from bijux_pollenomics.analysis.lra_validation.spatial.uncertainty import (
     ProductRefusalSelection,
     ProductUnavailableSpatialDraw,
     product_unavailable_draws,
@@ -357,6 +357,97 @@ def test_legacy_subclasses_remain_usable_without_product_receipts() -> None:
     object.__setattr__(restored, "source_row_json", invalid_raw)
     with pytest.raises(ValidationRefusal, match="known upstream refusal"):
         run((restored,))
+
+
+def test_manual_receipts_are_validated_before_any_fit_or_forward(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fractions import Fraction
+
+    from bijux_pollenomics.analysis.lra_validation.spatial import UnavailableSpatialDraw
+    from bijux_pollenomics.analysis.lra_validation.spatial.uncertainty import (
+        workflow as spatial_workflow,
+    )
+
+    class ContradictoryManual(UnavailableSpatialDraw):
+        def as_dict(self) -> dict[str, object]:
+            return {**super().as_dict(), "source_row": {"reason_code": "different"}}
+
+    first = atom("first", Fraction(1, 2), 0.8)
+    row = canonical(
+        {
+            "draw_id": "second",
+            "bin_id": "source",
+            "mass": {"numerator": 1, "denominator": 2},
+            "status": "refused",
+            "reason_code": "missing_role_in_bin",
+        }
+    ).decode()
+    second = ContradictoryManual(
+        row,
+        "c" * 64,
+        "time",
+        first.input_ids,
+        first.input_lineage,
+        first.admitted_external_ids,
+    )
+    calls: list[str] = []
+
+    def forbidden_fit(*args: Any, **kwargs: Any) -> Any:
+        calls.append("fit")
+        raise AssertionError("fit must not run")
+
+    def forbidden_forward(*args: Any, **kwargs: Any) -> Any:
+        calls.append("forward")
+        raise AssertionError("forward must not run")
+
+    monkeypatch.setattr(spatial_workflow, "fit_spatial_model", forbidden_fit)
+    with pytest.raises(ValidationRefusal, match="preserve their base fields"):
+        run((first, second), forward_model=forbidden_forward)
+    assert calls == []
+
+
+def test_manual_receipt_identity_survives_callback_mutation() -> None:
+    from fractions import Fraction
+
+    from bijux_pollenomics.analysis.lra_validation.spatial import UnavailableSpatialDraw
+
+    from ...lra_validation.test_spatial.test_uncertainty import ForwardResult
+
+    first = atom("first", Fraction(1, 2), 0.8)
+    source = {
+        "draw_id": "second",
+        "bin_id": "source",
+        "mass": {"numerator": 1, "denominator": 2},
+        "status": "refused",
+        "reason_code": "missing_role_in_bin",
+    }
+    second = UnavailableSpatialDraw(
+        canonical(source).decode(),
+        "c" * 64,
+        "time",
+        first.input_ids,
+        first.input_lineage,
+        first.admitted_external_ids,
+    )
+
+    def mutate(cover: Any, *args: Any) -> Any:
+        changed = {
+            **source,
+            "draw_id": "mutated",
+            "mass": {"numerator": 1, "denominator": 3},
+        }
+        object.__setattr__(second, "source_row_json", canonical(changed).decode())
+        object.__setattr__(second, "source_evidence_sha256", "d" * 64)
+        return ForwardResult(cover)
+
+    result = run((first, second), forward_model=mutate)
+    row = result["rows"][1]
+    assert row["draw_id"] == "second"
+    assert row["mass"] == {"numerator": 1, "denominator": 2}
+    assert row["source_evidence_sha256"] == "c" * 64
+    assert row["upstream"]["source_row"] == source
+    assert row["atom_sha256"] == manifest_sha256(row["upstream"])
 
 
 @pytest.mark.parametrize("schema", ["lra-joint-product.v2", "lra-joint-product.v3"])
