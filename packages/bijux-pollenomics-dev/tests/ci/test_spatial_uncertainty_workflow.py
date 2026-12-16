@@ -8,6 +8,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/spatial-uncertainty.yml"
 TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_love_covariance_admission.py",
     "packages/bijux-pollenomics/tests/unit/core/test_json_output.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_uncertainty.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_law_identity.py",
@@ -39,6 +40,9 @@ def test_spatial_uncertainty_route_and_consumers() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/uncertainty/workflow.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/paired.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/composition.py",
+        "packages/bijux-pollenomics-lra/tests/conftest.py",
+        "packages/bijux-pollenomics-lra/tests/unit/conftest.py",
         "packages/bijux-pollenomics/tests/conftest.py",
         "packages/bijux-pollenomics/tests/unit/conftest.py",
         "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
