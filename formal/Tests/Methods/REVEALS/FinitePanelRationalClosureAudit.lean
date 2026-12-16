@@ -1,0 +1,3 @@
+import Pollenomics.Methods.REVEALS.FinitePanelNormalization
+
+#print axioms Pollenomics.FinitePanelNormalization.arbitrary_denominator_closure

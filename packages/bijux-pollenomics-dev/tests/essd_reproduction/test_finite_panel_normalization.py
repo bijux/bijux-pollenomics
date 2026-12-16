@@ -82,10 +82,35 @@ def check(payload: dict[str, Any]) -> str:
 
 
 def test_exact_panel_controls_and_bounded_refusal() -> None:
+    if not os.environ.get("BIJUX_LRA_FINITE_PANEL_CHECKER"):
+        pytest.skip("Compiled finite-panel checker was not selected")
     names = ["birch", "pine", "grass"]
     counts, ppe, dep = [8, 2, 0], [2.0, 1.0, 1.0], [1.0, 2.0, 3.0]
     base = request(names, counts, ppe, dep)
     assert check(base) == "accepted"
+    varied = deepcopy(base)
+    for index, entry in enumerate(varied["entries"]):
+        represented = Fraction(entry["shareNum"], entry["shareDen"])
+        entry["shareNum"] = represented.numerator * (index + 2)
+        entry["shareDen"] = represented.denominator * (index + 2)
+    assert len({entry["shareDen"] for entry in varied["entries"]}) > 1
+    assert (
+        sum(
+            (
+                Fraction(entry["shareNum"], entry["shareDen"])
+                for entry in varied["entries"]
+            ),
+            Fraction(),
+        )
+        == 1
+    )
+    assert check(varied) == "accepted"
+    changed_denominator = deepcopy(varied)
+    changed_denominator["entries"][0]["shareDen"] += 1
+    assert check(changed_denominator) == "rejected"
+    zero_denominator = deepcopy(varied)
+    zero_denominator["entries"][0]["shareDen"] = 0
+    assert check(zero_denominator) == "rejected"
     assert check(request(names[::-1], counts[::-1], ppe[::-1], dep[::-1])) == "accepted"
     assert check(request(names, [n * 7 for n in counts], ppe, dep)) == "accepted"
     for change in ("factor", "share", "duplicate", "zero"):
@@ -174,7 +199,9 @@ def test_retained_abborrtjarnen_two_taxon_inverse_forward() -> None:
     productivity = {row["taxon"]: float(row["ppe"]) for row in config["parameters"]}
     ppe = [productivity[name] for name in names]
     deposition = [float(factors[name]) for name in names]
-    for row, score in zip(predictions["folds"], scores["folds"], strict=True):
+    for fold_index, (row, score) in enumerate(
+        zip(predictions["folds"], scores["folds"], strict=True)
+    ):
         assert (row["window"], row["train"], row["target"]) == (
             score["window"],
             score["train"],
@@ -183,6 +210,29 @@ def test_retained_abborrtjarnen_two_taxon_inverse_forward() -> None:
         counts = row["train_counts"]
         panel = request(names, counts, ppe, deposition)
         assert check(panel) == "accepted"
+        if fold_index == 0:
+            varied_panel = deepcopy(panel)
+            for index, entry in enumerate(varied_panel["entries"]):
+                represented = Fraction(entry["shareNum"], entry["shareDen"])
+                entry["shareNum"] = represented.numerator * (index + 2)
+                entry["shareDen"] = represented.denominator * (index + 2)
+            if len({entry["shareDen"] for entry in varied_panel["entries"]}) < 2:
+                pytest.fail(
+                    "retained panel did not exercise distinct denominators",
+                    pytrace=False,
+                )
+            assert check(varied_panel) == "accepted"
+            if (
+                sum(
+                    (
+                        Fraction(entry["shareNum"], entry["shareDen"])
+                        for entry in varied_panel["entries"]
+                    ),
+                    Fraction(),
+                )
+                != 1
+            ):
+                pytest.fail("retained panel failed exact closure", pytrace=False)
         cover, forward, direct = replay["_predict_training"](counts, deposition, ppe)
         np.testing.assert_allclose(cover, row["reveals"], rtol=0, atol=1e-12)
         np.testing.assert_allclose(forward, direct, rtol=0, atol=1e-12)

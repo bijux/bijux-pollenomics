@@ -1879,6 +1879,11 @@ AUDITS = (
         "finite-panel-check-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/FinitePanelRationalClosureAudit.lean",
+        "Pollenomics.FinitePanelNormalization.arbitrary_denominator_closure",
+        "finite-panel-rational-closure-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/FinitePanelClosureAudit.lean",
         "Pollenomics.FinitePanelNormalization.common_denominator_closure",
         "finite-panel-closure-axioms.txt",
@@ -3595,6 +3600,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_finite_panel_normalization",
                 "test_retained_abborrtjarnen_two_taxon_inverse_forward",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_finite_panel_normalization",
+                "test_exact_panel_controls_and_bounded_refusal",
             ),
         ),
     ),
