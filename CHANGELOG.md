@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1994](https://github.com/bijux/bijux-pollenomics/pull/1994) — inverse calibration branch sensitivity
+
+- Check an exact represented inverse mean-slope ratio for one selected nonflat interior calibration branch.
+- Advance [#1587](https://github.com/bijux/bijux-pollenomics/issues/1587); global inverse uniqueness and posterior inference remain outside the result.
+
 ### [#1993](https://github.com/bijux/bijux-pollenomics/pull/1993) — runtime mixture sum replay
 
 - Replay represented Nordic mixture sums under an explicit current-interpreter profile while preserving the historical left-fold profile.
