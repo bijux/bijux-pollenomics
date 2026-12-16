@@ -69,16 +69,63 @@ def test_empty_real_manifest_and_order_independent_changes() -> None:
     )
 
 
-def test_qualified_aliases_remain_distinct_in_this_exact_token_comparison() -> None:
+@pytest.mark.parametrize("side", ["previous", "current"])
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "spelling", ["ENA:PRJEB10854", "ena: PRJEB10854", " PRJEB10854 "]
+)
+def test_recognized_project_aliases_in_one_manifest_are_refused(
+    side: str, reverse: bool, spelling: str
+) -> None:
     manifest = build_species_project_manifest("horse")
-    original = manifest.projects[0]
-    qualified = replace(original, project_accession="ENA:" + original.project_accession)
-    previous = replace(manifest, projects=(original,))
-    current = replace(manifest, projects=(qualified,))
-    result = build_species_manifest_diff(previous, current)
-    assert [row.project_accession for row in result.removed_projects] == [
-        original.project_accession
-    ]
-    assert [row.project_accession for row in result.added_projects] == [
-        qualified.project_accession
-    ]
+    row = replace(manifest.projects[0], project_accession="PRJEB10854")
+    alias = replace(row, project_accession=spelling)
+    rows = (alias, row) if reverse else (row, alias)
+    bad = replace(manifest, projects=rows)
+    valid = replace(manifest, projects=(row,))
+    with pytest.raises(ValueError, match=f"aliases in {side} manifest"):
+        build_species_manifest_diff(
+            bad if side == "previous" else valid, bad if side == "current" else valid
+        )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_recognized_alias_across_snapshots_is_refused(reverse: bool) -> None:
+    manifest = build_species_project_manifest("horse")
+    row = replace(manifest.projects[0], project_accession="PRJEB10854")
+    raw = replace(manifest, projects=(row,))
+    qualified = replace(
+        manifest, projects=(replace(row, project_accession="ENA:PRJEB10854"),)
+    )
+    with pytest.raises(ValueError, match="aliases across manifests"):
+        build_species_manifest_diff(
+            qualified if reverse else raw, raw if reverse else qualified
+        )
+    assert not build_species_manifest_diff(qualified, qualified).changed_projects
+
+
+def test_distinct_families_and_unrecognized_tokens_remain_distinct() -> None:
+    manifest = build_species_project_manifest("horse")
+    row = manifest.projects[0]
+    tokens = ("PRJEB10854", "SRP10854", "ENA:not-an-accession", "not-an-accession")
+    complete = replace(
+        manifest,
+        projects=tuple(replace(row, project_accession=token) for token in tokens),
+    )
+    result = build_species_manifest_diff(complete, complete)
+    assert (
+        not result.added_projects
+        and not result.removed_projects
+        and not result.changed_projects
+    )
+
+
+def test_tracked_species_builders_remain_comparable() -> None:
+    from bijux_pollenomics.adna.species.tracked_species import TRACKED_ADNA_SPECIES
+
+    for species in TRACKED_ADNA_SPECIES:
+        manifest = build_species_project_manifest(species)
+        result = build_species_manifest_diff(manifest, manifest)
+        assert not result.added_projects
+        assert not result.removed_projects
+        assert not result.changed_projects
