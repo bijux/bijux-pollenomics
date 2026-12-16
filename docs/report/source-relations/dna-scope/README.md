@@ -91,6 +91,16 @@ python -m bijux_pollenomics.adna.projects.sample_master.cross_project_ownership 
   --master-bundle-sha256 0207b260f30758673b08a12c8f0d3e595aca086fcb4d14f1369673d27e0f35d1
 ```
 
+Each candidate observation retains its source-native identity kind or an
+explicit missing, null or unrecognized status, alongside its source lineage.
+The account also reconciles saved recovered-count declarations against rows
+under the current producer rule that excludes experiment-only identities.
+When any row kind is unknown, that comparison is inconclusive. The rule is a
+conditional interpretation of the pinned documents; matching numbers do not
+establish which historical producer created them or how many distinct animals
+they represent. Readers that require an exact output field set must accommodate
+the added identity-kind and conditional reconciliation fields.
+
 The bundle digest is SHA-256 over UTF-8 lines, sorted by project accession,
 each consisting of the accession, a tab, that master's lowercase SHA-256 and a
 newline. The source artifacts, their rights and individual identity decisions

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1999](https://github.com/bijux/bijux-pollenomics/pull/1999) — cross-project owner reconciliation
+
+- Reconcile represented row counts under the current producer rule and retain native kind and source lineage for candidate records.
+- Advance [#1506](https://github.com/bijux/bijux-pollenomics/issues/1506); unknown kinds remain inconclusive and candidate matches do not establish biological identity.
+
 ### [#1998](https://github.com/bijux/bijux-pollenomics/pull/1998) — unresolved frozen chronologies
 
 - Preserve qualified frozen null chronology wrappers as unresolved in the Neotoma source-version comparison and test the archive path.
