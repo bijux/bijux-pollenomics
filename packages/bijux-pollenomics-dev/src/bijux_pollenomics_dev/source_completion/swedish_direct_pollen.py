@@ -772,9 +772,83 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
     )
 
 
+def _summarize_scores(
+    score_rows: list[dict[str, Any]], targets: dict[str, str], bins: set[int]
+) -> dict[str, dict[str, Any]]:
+    """Aggregate each complete method/bin roster by admitted site ID."""
+    owners = list(targets.values())
+    if (
+        not targets
+        or any(not owner for owner in owners)
+        or len(owners) != len(set(owners))
+    ):
+        raise ValueError("Swedish target admitted site IDship differs")
+    expected = {
+        (method, dataset, bin_id)
+        for method in METHODS
+        for dataset in targets
+        for bin_id in bins
+    }
+    observed = [
+        (row["candidate_id"], row["target_dataset_id"], row["bin_id"])
+        for row in score_rows
+    ]
+    if not bins or len(observed) != len(expected) or set(observed) != expected:
+        raise ValueError("Swedish score owner/bin roster differs")
+    if any(
+        row["target_site_id"] != targets[row["target_dataset_id"]]
+        or row["status"] != "scored"
+        for row in score_rows
+    ):
+        raise ValueError("Swedish score owner or status differs")
+    candidate_stats: dict[str, dict[str, Any]] = {}
+    for method in METHODS:
+        rows = sorted(
+            (row for row in score_rows if row["candidate_id"] == method),
+            key=lambda row: (row["target_dataset_id"], row["bin_id"]),
+        )
+        by_site: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for row in rows:
+            by_site[row["target_site_id"]].append(row)
+        site_macro = {
+            site_id: {
+                "site_labels": sorted({row["target_site"] for row in site_rows}),
+                "dataset_ids": sorted({row["target_dataset_id"] for row in site_rows}),
+                "site_macro_mae_fraction": sum(row["mae_fraction"] for row in site_rows)
+                / len(site_rows),
+                "site_macro_hellinger": sum(
+                    row["hellinger_distance"] for row in site_rows
+                )
+                / len(site_rows),
+                "scored_bins": len(site_rows),
+            }
+            for site_id, site_rows in by_site.items()
+        }
+        candidate_stats[method] = {
+            "site_grouping_schema": "neotoma-site-id.v1",
+            "attempted": len(rows),
+            "scored": len(rows),
+            "site_macro_mae_fraction": sum(
+                x["site_macro_mae_fraction"] for x in site_macro.values()
+            )
+            / len(site_macro),
+            "site_macro_hellinger": sum(
+                x["site_macro_hellinger"] for x in site_macro.values()
+            )
+            / len(site_macro),
+            "per_site": site_macro,
+        }
+    return candidate_stats
+
+
 def score(workdir: Path) -> None:
     """Score frozen Swedish predictions on eligible observed pollen."""
     profiles = _load_profiles(workdir)
+    owner_ids = [profile["site_id"] for profile in profiles.values()]
+    if any(not isinstance(owner, str) or not owner for owner in owner_ids) or len(
+        owner_ids
+    ) != len(set(owner_ids)):
+        raise ValueError("Swedish target admitted site IDship differs")
     common_bins = set.intersection(*(set(value["bins"]) for value in profiles.values()))
     if not common_bins:
         raise ValueError("Swedish prepared profiles have no common bins")
@@ -881,37 +955,11 @@ def score(workdir: Path) -> None:
     _write_csv(
         workdir / "predictions-scored.csv", list(prediction_rows[0]), prediction_rows
     )
-    candidate_stats: dict[str, dict[str, Any]] = {}
-    for method in METHODS:
-        rows = [row for row in score_rows if row["candidate_id"] == method]
-        by_site: dict[str, list[dict[str, Any]]] = defaultdict(list)
-        for row in rows:
-            by_site[row["target_site"]].append(row)
-        site_macro = {
-            site: {
-                "site_macro_mae_fraction": sum(row["mae_fraction"] for row in site_rows)
-                / len(site_rows),
-                "site_macro_hellinger": sum(
-                    row["hellinger_distance"] for row in site_rows
-                )
-                / len(site_rows),
-                "scored_bins": len(site_rows),
-            }
-            for site, site_rows in by_site.items()
-        }
-        candidate_stats[method] = {
-            "attempted": len(rows),
-            "scored": sum(row["status"] == "scored" for row in rows),
-            "site_macro_mae_fraction": sum(
-                x["site_macro_mae_fraction"] for x in site_macro.values()
-            )
-            / len(site_macro),
-            "site_macro_hellinger": sum(
-                x["site_macro_hellinger"] for x in site_macro.values()
-            )
-            / len(site_macro),
-            "per_site": site_macro,
-        }
+    candidate_stats = _summarize_scores(
+        score_rows,
+        {dataset: profile["site_id"] for dataset, profile in profiles.items()},
+        {int(bin_id) for bin_id in common_bins},
+    )
     (workdir / "summary.json").write_text(
         json.dumps(candidate_stats, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

@@ -1946,6 +1946,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_distance_interval_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py",

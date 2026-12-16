@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from typing import Any
@@ -18,6 +16,11 @@ from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
 )
 from bijux_pollenomics_dev.ci.report_rebuild.evidence import producer_input_identity
 from bijux_pollenomics_dev.ci.report_rebuild.qualified_sources import _regular_path
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score_review import (
+    _csv_rows,
+    _json_unique,
+    review_scored_products,
+)
 
 FAMILY = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
 RAW = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")
@@ -124,9 +127,9 @@ def _files(stage: Path) -> dict[str, Path]:
     return files
 
 
-def _review_prepared(repository: Path, stage: Path) -> None:
-    manifest = json.loads(_regular_path(stage / "input-manifest.json").read_bytes())
-    config = json.loads((repository / FAMILY / "config.json").read_bytes())
+def _review_prepared(repository: Path, prepared: dict[str, bytes]) -> None:
+    manifest = _json_unique(prepared["input-manifest.json"])
+    config = _json_unique((repository / FAMILY / "config.json").read_bytes())
     if (
         manifest.get("schema_version") != "swedish-direct-pollen-input-manifest.v1"
         or manifest.get("source_files")
@@ -147,27 +150,31 @@ def _review_prepared(repository: Path, stage: Path) -> None:
 
 
 def _review_results(
-    repository: Path, files: dict[str, Path], frozen: dict[str, str]
+    repository: Path,
+    files: dict[str, bytes],
+    frozen: dict[str, str],
+    prepared: dict[str, str] | None = None,
 ) -> None:
-    config = json.loads((repository / FAMILY / "config.json").read_bytes())
+    config = _json_unique((repository / FAMILY / "config.json").read_bytes())
     bins = {int(value) for value in config["common_age_bin_ids"]}
     taxa = set(config["closed_taxa"])
-    with files["cohort.csv"].open(newline="") as stream:
-        cohort = list(csv.DictReader(stream))
+    cohort = _csv_rows(files["cohort.csv"], "cohort.csv")
     if (
         len(cohort) != 3
         or {row["neotoma_dataset_id"] for row in cohort} != set(TARGETS)
         or any(
-            json.loads(files[f"prepared/dataset-{dataset_id}.json"].read_bytes()).get(
-                "site_id"
-            )
+            row["neotoma_site_id"] != TARGETS[row["neotoma_dataset_id"]]
+            for row in cohort
+        )
+        or any(
+            _json_unique(files[f"prepared/dataset-{dataset_id}.json"]).get("site_id")
             != site_id
             for dataset_id, site_id in TARGETS.items()
         )
     ):
         raise ValueError("Swedish direct-pollen prepared site population differs")
     for dataset_id, site_id in TARGETS.items():
-        prediction = json.loads(files[f"predictions/site-{site_id}.json"].read_bytes())
+        prediction = _json_unique(files[f"predictions/site-{site_id}.json"])
         rows = prediction["predictions"]
         if (
             prediction.get("target_dataset_id") != dataset_id
@@ -190,11 +197,9 @@ def _review_results(
             raise ValueError(
                 "Swedish direct-pollen held-out prediction population differs"
             )
-    with files["scores.csv"].open(newline="") as stream:
-        scores = list(csv.DictReader(stream))
-    with files["predictions-scored.csv"].open(newline="") as stream:
-        scored = list(csv.DictReader(stream))
-    summary = json.loads(files["summary.json"].read_bytes())
+    scores = _csv_rows(files["scores.csv"], "scores.csv")
+    scored = _csv_rows(files["predictions-scored.csv"], "predictions-scored.csv")
+    summary = _json_unique(files["summary.json"])
     expected_keys = {
         (method, dataset_id, bin_id)
         for method in METHODS
@@ -241,6 +246,7 @@ def _review_results(
         raise ValueError(
             "Swedish direct-pollen score denominator or prediction identity differs"
         )
+    review_scored_products(files, frozen, TARGETS, METHODS, bins, taxa, prepared)
 
 
 def run(repository: Path, output: Path) -> dict[str, Any]:
@@ -261,7 +267,16 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     }
     before = producer_input_identity(inputs, repository)
     _run(repository, stage, "prepare")
-    _review_prepared(repository, stage)
+    prepared_snapshot = {
+        name: _regular_path(stage / name).read_bytes() for name in PREPARED
+    }
+    _review_prepared(repository, prepared_snapshot)
+    prepared = {
+        dataset_id: hashlib.sha256(
+            prepared_snapshot[f"prepared/dataset-{dataset_id}.json"]
+        ).hexdigest()
+        for dataset_id in TARGETS
+    }
     frozen: dict[str, str] = {}
     for dataset_id in TARGETS:
         target = _regular_path(stage / f"prepared/dataset-{dataset_id}.json")
@@ -284,29 +299,41 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         )
         frozen[dataset_id] = _sha(prediction)
     _run(repository, stage, "score")
+    if prepared != {
+        dataset_id: _sha(_regular_path(stage / f"prepared/dataset-{dataset_id}.json"))
+        for dataset_id in TARGETS
+    }:
+        raise ValueError(
+            "Swedish direct-pollen prepared observation changed during scoring"
+        )
     if frozen != {
         dataset_id: _sha(_regular_path(stage / f"predictions/site-{site_id}.json"))
         for dataset_id, site_id in TARGETS.items()
     }:
         raise ValueError("Swedish direct-pollen prediction changed after scoring")
-    files = _files(stage)
-    _review_results(repository, files, frozen)
+    files = {name: path.read_bytes() for name, path in _files(stage).items()}
+    if any(files[name] != prepared_snapshot[name] for name in PREPARED):
+        raise ValueError("Swedish direct-pollen prepared snapshot differs")
+    _review_results(repository, files, frozen, prepared)
     if producer_input_identity(inputs, repository) != before:
         raise ValueError("Swedish direct-pollen original source changed during run")
     destination.mkdir()
     for relative in PRODUCTS:
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(files[relative], target)
-        if _sha(target) != _sha(files[relative]):
+        target.write_bytes(files[relative])
+        if _sha(target) != hashlib.sha256(files[relative]).hexdigest():
             raise ValueError("Swedish direct-pollen copied product differs")
     result = {
         "schema_version": "swedish-direct-pollen-source-consumer.v1",
         "source_identity": before,
         "complete_stage_sha256": {
-            path: _sha(value) for path, value in sorted(files.items())
+            path: hashlib.sha256(value).hexdigest()
+            for path, value in sorted(files.items())
         },
-        "result_sha256": {path: _sha(destination / path) for path in PRODUCTS},
+        "result_sha256": {
+            path: hashlib.sha256(files[path]).hexdigest() for path in PRODUCTS
+        },
         "frozen_prediction_sha256": frozen,
         "scope": "Previously exposed three-site observed-pollen development comparison; no LRA or independent vegetation validation.",
     }
