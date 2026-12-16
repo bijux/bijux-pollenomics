@@ -103,21 +103,10 @@ def test_retained_arithmetic_pins_are_owned_and_identify_both_freezes() -> None:
         ).hexdigest()
         for cohort in cohorts
     }
-    assert identities == RETAINED_HELLINGER_FREEZES
+    assert identities == set(RETAINED_HELLINGER_FREEZES)
     inventory = json.loads((ROOT / "configs/ci/report-ownership.json").read_text())
 
-    def entries(value):
-        if isinstance(value, dict):
-            yield value
-            for child in value.values():
-                yield from entries(child)
-        elif isinstance(value, list):
-            for child in value:
-                yield from entries(child)
-
-    owners = {
-        item["owner_id"]: item for item in entries(inventory) if "owner_id" in item
-    }
+    owners = {item["owner_id"]: item for item in inventory["owners"]}
     scorer = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_author_target_pollen.py"
     for cohort in cohorts:
         assert (
