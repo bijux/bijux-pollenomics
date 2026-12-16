@@ -348,9 +348,14 @@ def read_contributions(
             if sampled_order_checker is not None:
                 from .sampled_order import check_sampled_order
 
+                checked = check_sampled_order(
+                    curve_source, curve, sampled_order_checker
+                )
                 curve["exact_adjacent_check"] = (
                     "verified"
-                    if check_sampled_order(curve_source, curve, sampled_order_checker)
+                    if checked
+                    else "vacuous_no_comparisons"
+                    if curve["adjacent_comparisons"] == 0
                     else "unresolved"
                 )
                 if _pinned_bytes(repository / source, size, digest) != raw:

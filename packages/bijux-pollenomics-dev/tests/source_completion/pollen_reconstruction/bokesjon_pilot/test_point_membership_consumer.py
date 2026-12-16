@@ -109,6 +109,7 @@ def _synthetic_account() -> tuple[dict[str, Any], dict[str, Any]]:
         "rows": [
             {
                 "site": {
+                    "siteid": 28872,
                     "dataset": {"datasetid": 54001},
                     "collectionunit": {
                         "collectionunitid": 39241,
@@ -405,3 +406,136 @@ def test_compiled_checker_runs_through_actual_product_consumer(
         assert receipt.stdout == (
             b"point-window-batch-accepted\n" if accepted else b"rejected\n"
         )
+
+
+@pytest.mark.parametrize("field", ["site", "outer_dataset", "core", "inner_dataset"])
+@pytest.mark.parametrize("kind", ["changed", "float"])
+def test_point_identity_refused_before_checker(
+    monkeypatch: pytest.MonkeyPatch, field: str, kind: str
+) -> None:
+    raw, account = _synthetic_account()
+    site = raw["rows"][0]["site"]
+    target, key = {
+        "site": (site, "siteid"),
+        "outer_dataset": (site["dataset"], "datasetid"),
+        "core": (site["collectionunit"], "collectionunitid"),
+        "inner_dataset": (site["collectionunit"]["dataset"], "datasetid"),
+    }[field]
+    target[key] = target[key] + 1 if kind == "changed" else float(target[key])
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(subprocess, "run", _checker_double(calls))
+    with pytest.raises(ValueError, match="point check"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+    assert calls == []
+
+
+def test_point_check_detects_changed_site_during_checker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, account = _synthetic_account()
+    ordinary = _checker_double([])
+
+    def changed(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        raw["rows"][0]["site"]["siteid"] = 28873
+        return ordinary(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", changed)
+    with pytest.raises(ValueError, match="changed"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "chronology",
+        "source_owner",
+        "account_owner",
+        "selected_owner",
+        "claim_chronology",
+    ],
+)
+def test_point_refuses_float_identity_aliases_before_checker(
+    monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    raw, account = _synthetic_account()
+    source = raw["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    if field == "chronology":
+        account["chronology_id"] = float(account["chronology_id"])
+    elif field == "source_owner":
+        source[0]["sampleid"] = float(source[0]["sampleid"])
+    elif field == "account_owner":
+        account["age_accounting"][0]["sample_id"] = float(
+            account["age_accounting"][0]["sample_id"]
+        )
+    elif field == "selected_owner":
+        account["selected_sample_ids"][0] = float(account["selected_sample_ids"][0])
+    else:
+        source[0]["ages"][0]["chronologyid"] = float(
+            source[0]["ages"][0]["chronologyid"]
+        )
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(subprocess, "run", _checker_double(calls))
+    with pytest.raises(ValueError, match="point check"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+    assert not calls
+
+
+@pytest.mark.parametrize(
+    "field", ["outer_dataset", "core", "inner_dataset", "owner", "claim_chronology"]
+)
+def test_point_refuses_identity_type_change_during_check(
+    monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    raw, account = _synthetic_account()
+    site = raw["rows"][0]["site"]
+    sample = site["collectionunit"]["dataset"]["samples"][0]
+    target, key = {
+        "outer_dataset": (site["dataset"], "datasetid"),
+        "core": (site["collectionunit"], "collectionunitid"),
+        "inner_dataset": (site["collectionunit"]["dataset"], "datasetid"),
+        "owner": (sample, "sampleid"),
+        "claim_chronology": (sample["ages"][0], "chronologyid"),
+    }[field]
+    ordinary = _checker_double([])
+
+    def changed(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        target[key] = float(target[key])
+        return ordinary(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", changed)
+    with pytest.raises(ValueError, match="changed"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+
+
+@pytest.mark.parametrize(
+    "field", ["account_claim_chronology", "account_claim_age", "window"]
+)
+def test_point_refuses_numeric_alias_in_account_claim(
+    monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    raw, account = _synthetic_account()
+    if field == "window":
+        account["window"][0] = float(account["window"][0])
+    else:
+        claim = account["age_accounting"][0]["selected_age_matches"][0]
+        key = "chronologyid" if field == "account_claim_chronology" else "age"
+        claim[key] = float(claim[key])
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(subprocess, "run", _checker_double(calls))
+    with pytest.raises(ValueError, match="point check"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+    assert not calls
+
+
+def test_point_refuses_duplicate_numeric_alias_dataset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, account = _synthetic_account()
+    duplicate = deepcopy(raw["rows"][0])
+    duplicate["site"]["dataset"]["datasetid"] = 54001.0
+    raw["rows"].append(duplicate)
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(subprocess, "run", _checker_double(calls))
+    with pytest.raises(ValueError, match="identity"):
+        point_membership.check_bokesjon_points(raw, account, Path("checker"))
+    assert not calls
