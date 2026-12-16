@@ -1269,6 +1269,15 @@ input and environment, not a performance guarantee.
 
 ## Conditioned LOVE draw covariance
 
+The covariance helper accepts only recognized draw statuses and requires each
+ring to be either unsupported for every draw or supported across its draw
+population. Components marked valid must be finite fractions between zero and
+one. The supplied taxon axis may be a subset, so this check does not establish
+that component totals close to one or that the selected mass is at most one.
+Both cover-closing helpers require a Boolean ring mask matching the ring axis.
+These admission checks do not validate the underlying model or authenticate
+its source draws.
+
 LOVE sample standard deviations also use a scaled-difference calculation when
 their preliminary binary64 variance may be subnormal. This reduces loss from
 squaring tiny differences; unrepresentable nonzero results remain missing.

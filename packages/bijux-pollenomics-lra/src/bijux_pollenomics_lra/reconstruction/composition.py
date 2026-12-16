@@ -53,10 +53,34 @@ def _exact_covariance_column(
     return cache[index]
 
 
+_DRAW_STATUSES = frozenset(
+    {"valid", "unsupported", "nonfinite", "zero_positive_mass", "support_unresolved"}
+)
+
+
+def _ring_mask(samples: np.ndarray, valid_rings: np.ndarray) -> np.ndarray:
+    """Require one explicit Boolean support decision for every ring."""
+    mask = np.asarray(valid_rings)
+    if (
+        samples.ndim != 3
+        or mask.dtype != np.dtype(bool)
+        or mask.shape != (samples.shape[1],)
+    ):
+        raise ValidationError(
+            "LOVE cover requires a Boolean mask matching the ring axis"
+        )
+    return mask
+
+
 def conditioned_draw_covariance(
     cover: np.ndarray, status: np.ndarray, taxa: list[str]
 ) -> pd.DataFrame:
-    """Return per-ring sample covariance over complete valid conditioned draws."""
+    """Return sample covariance over valid draws and supplied component axes.
+
+    Supplied axes may be a subset, so full compositional closure is not asserted.
+    Every selected component must be a finite fraction in [0, 1]. No
+    total-mass or closure test is performed for the selected axes.
+    """
     if (
         cover.ndim != 3
         or status.shape != cover.shape[:2]
@@ -64,6 +88,11 @@ def conditioned_draw_covariance(
         or len(set(taxa)) != len(taxa)
     ):
         raise ValidationError("LOVE covariance draw or taxon axes differ")
+    if not np.isin(status, tuple(_DRAW_STATUSES)).all():
+        raise ValidationError("Unknown LOVE covariance draw status")
+    unsupported = status == "unsupported"
+    if np.any(unsupported.any(axis=0) & ~unsupported.all(axis=0)):
+        raise ValidationError("LOVE ring support must be consistent across draws")
     if cover.shape[1] * len(taxa) ** 2 > MAX_COVARIANCE_ENTRIES:
         raise ValidationError(
             "LOVE covariance exceeds the 100000-entry output limit",
@@ -79,6 +108,10 @@ def conditioned_draw_covariance(
         count = int(valid.sum())
         if not np.isfinite(selected).all():
             raise ValidationError("Valid LOVE covariance draws must be finite")
+        if ((selected < 0) | (selected > 1)).any():
+            raise ValidationError(
+                "Valid LOVE covariance components must be fractions in [0, 1]"
+            )
         width = len(taxa)
         exact_work = count * (width + width * (width + 1) // 2)
         all_constant = count > 1 and not np.any(selected != selected[0])
@@ -180,6 +213,7 @@ def condition_love_cover(
     Refuse the population if numerical closure loses a surviving positive
     component, retaining every draw status in the exception.
     """
+    valid_rings = _ring_mask(samples, valid_rings)
     cover = np.full_like(samples, np.nan, dtype=float)
     status = np.full(samples.shape[:2], "unsupported", dtype="<U18")
     empty_rings = []
@@ -221,6 +255,7 @@ def close_love_cover(samples: np.ndarray, valid_rings: np.ndarray) -> np.ndarray
     Raw equation values are never modified or used to impute absent support.
     A surviving positive component that rounds to zero refuses the result.
     """
+    valid_rings = _ring_mask(samples, valid_rings)
     supported = samples[:, valid_rings, :]
     if not np.isfinite(supported).all():
         raise ValidationError(
