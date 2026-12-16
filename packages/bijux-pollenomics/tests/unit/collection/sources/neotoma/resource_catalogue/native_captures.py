@@ -32,6 +32,9 @@ def catalogue_sources(tmp_path: Path) -> Callable[..., dict[str, Any]]:
         capture_resources: bool = True,
         large_integer: bool = False,
         chronology_metadata: object = _DEFAULT_SOURCE_COLLECTION,
+        frozen_chronology_metadata: object = _DEFAULT_SOURCE_COLLECTION,
+        frozen_dataset_wrapper: bool = False,
+        frozen_site_offset: int = 0,
         sample_metadata: object = _DEFAULT_SOURCE_COLLECTION,
         source_database: str | None = None,
         auxiliary_role: str = "development_resource_discovery",
@@ -164,22 +167,41 @@ def catalogue_sources(tmp_path: Path) -> Callable[..., dict[str, Any]]:
                 if sample_metadata is not _DEFAULT_SOURCE_COLLECTION:
                     samples = sample_metadata
                 if "/frozen/" in url:
+                    frozen_site = site + frozen_site_offset
+                    frozen_metadata = (
+                        {
+                            "dataset": {
+                                "site": {
+                                    "siteid": frozen_site,
+                                    "collectionunitid": unit,
+                                },
+                                "dataset": native_dataset(identity),
+                            }
+                        }
+                        if frozen_dataset_wrapper
+                        else {
+                            "site": {
+                                "siteid": site,
+                                "dataset": native_dataset(identity),
+                                "collectionunit": {"collectionunitid": unit},
+                            }
+                        }
+                    )
                     document = {
                         "status": "success",
                         "data": [
                             {
                                 "download": {
                                     "data": {
-                                        "site": {
-                                            "siteid": site,
-                                            "dataset": native_dataset(identity),
-                                            "collectionunit": {
-                                                "collectionunitid": unit
-                                            },
-                                        },
+                                        **frozen_metadata,
                                         "samples": samples,
                                     },
-                                    "chronologies": {"chronologies": []},
+                                    "chronologies": {
+                                        "chronologies": []
+                                        if frozen_chronology_metadata
+                                        is _DEFAULT_SOURCE_COLLECTION
+                                        else frozen_chronology_metadata
+                                    },
                                 }
                             }
                         ],

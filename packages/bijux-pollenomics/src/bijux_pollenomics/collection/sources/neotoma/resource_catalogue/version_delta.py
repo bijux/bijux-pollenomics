@@ -35,13 +35,20 @@ def _sample_roster(samples: object) -> tuple[dict[int, dict[str, Any]], dict[str
     return identified, unresolved
 
 
-def _chronology_ids(entries: object) -> tuple[list[int], dict[str, int]]:
+def _chronology_ids(
+    entries: object, *, allow_null_wrapper: bool = False
+) -> tuple[list[int], dict[str, int]]:
     if not isinstance(entries, list):
         raise ValueError("Native chronology roster must be a list")
     values: list[int] = []
-    unresolved = {"missing": 0, "null": 0}
+    unresolved = {"missing": 0, "null": 0, "null_wrapper": 0}
     for entry in entries:
-        if not isinstance(entry, dict) or not isinstance(entry.get("chronology"), dict):
+        if not isinstance(entry, dict) or "chronology" not in entry:
+            raise ValueError("Native chronology entry must contain a wrapper")
+        if entry["chronology"] is None and allow_null_wrapper:
+            unresolved["null_wrapper"] += 1
+            continue
+        if not isinstance(entry["chronology"], dict):
             raise ValueError("Native chronology entry must contain an object")
         if "chronologyid" not in entry["chronology"]:
             unresolved["missing"] += 1
@@ -142,20 +149,24 @@ def _controls_delta(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
     }
 
 
-def _chronology_entries(entries: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+def _chronology_entries(
+    entries: list[dict[str, Any]], *, allow_null_wrapper: bool = False
+) -> dict[int, dict[str, Any]]:
     """Index only valid native identities, after the shared roster validation."""
-    _chronology_ids(entries)
+    _chronology_ids(entries, allow_null_wrapper=allow_null_wrapper)
     return {
         entry["chronology"]["chronologyid"]: entry["chronology"]
         for entry in entries
-        if entry["chronology"].get("chronologyid") is not None
+        if isinstance(entry["chronology"], dict)
+        and entry["chronology"].get("chronologyid") is not None
     }
 
 
 def _overlapping_chronologies(
     first: list[dict[str, Any]], second: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    left, right = _chronology_entries(first), _chronology_entries(second)
+    left = _chronology_entries(first)
+    right = _chronology_entries(second, allow_null_wrapper=True)
     return [
         {
             "reported_id": identity,
@@ -403,7 +414,9 @@ def compare_payloads(current: dict[str, Any], frozen: dict[str, Any]) -> dict[st
     live_by_id, live_unresolved = _sample_roster(live_samples)
     frozen_by_id, frozen_unresolved = _sample_roster(frozen_samples)
     live_chron, live_chron_unresolved = _chronology_ids(live_chronologies)
-    frozen_chron, frozen_chron_unresolved = _chronology_ids(frozen_chronologies)
+    frozen_chron, frozen_chron_unresolved = _chronology_ids(
+        frozen_chronologies, allow_null_wrapper=True
+    )
     return {
         "sample_ids": _partition(set(live_by_id), set(frozen_by_id)),
         "overlapping_id_fields": _sample_fields(live_by_id, frozen_by_id),
@@ -448,7 +461,7 @@ def _check_reported_rosters(
     frozen_samples, _ = _sample_roster(frozen_download["data"]["samples"])
     live_chronologies, _ = _chronology_ids(live_site["collectionunit"]["chronologies"])
     frozen_chronologies, _ = _chronology_ids(
-        frozen_download["chronologies"]["chronologies"]
+        frozen_download["chronologies"]["chronologies"], allow_null_wrapper=True
     )
     rosters = []
     for name, first, second in (
@@ -467,7 +480,7 @@ def _check_reported_rosters(
         )
     live_entries = _chronology_entries(live_site["collectionunit"]["chronologies"])
     frozen_entries = _chronology_entries(
-        frozen_download["chronologies"]["chronologies"]
+        frozen_download["chronologies"]["chronologies"], allow_null_wrapper=True
     )
     rows = result["overlapping_chronology_fields"]
     if [row["reported_id"] for row in rows] != sorted(

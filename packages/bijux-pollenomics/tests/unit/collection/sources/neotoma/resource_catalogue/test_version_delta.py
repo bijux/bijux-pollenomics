@@ -331,3 +331,47 @@ def test_chronology_unavailable_controls_and_unknown_identities() -> None:
     left["chroncontrols"] = [{"chroncontrolid": True}]
     with pytest.raises(ValueError, match="control ID"):
         version_delta.compare_payloads(current, frozen)
+
+
+def test_frozen_null_wrapper_is_unresolved_and_not_an_id() -> None:
+    """Preserve null wrappers separately from missing or null chronology IDs."""
+    current, frozen = payloads([], [])
+    entries = frozen["data"][0]["download"]["chronologies"]["chronologies"]
+    entries.extend(
+        [
+            {"chronology": None},
+            {"chronology": {"chronologyid": None}},
+            {"chronology": {}},
+        ]
+    )
+    result = version_delta.compare_payloads(current, frozen)
+    assert result["chronology_identity_unresolved"]["doi_frozen"] == {
+        "missing": 1,
+        "null": 1,
+        "null_wrapper": 1,
+    }
+    assert result["chronology_ids"]["frozen_only_ids"] == [9]
+    entries.reverse()
+    assert version_delta.compare_payloads(current, frozen) == result
+
+
+@pytest.mark.parametrize("bad", [{}, {"chronology": []}, {"chronology": False}, None])
+def test_frozen_malformed_chronology_wrappers_are_refused(bad: object) -> None:
+    current, frozen = payloads([], [])
+    frozen["data"][0]["download"]["chronologies"]["chronologies"].append(bad)
+    with pytest.raises(ValueError, match="chronology entry"):
+        version_delta.compare_payloads(current, frozen)
+
+
+def test_frozen_duplicate_id_and_current_null_wrapper_are_refused() -> None:
+    current, frozen = payloads([], [])
+    entries = frozen["data"][0]["download"]["chronologies"]["chronologies"]
+    entries.extend([{"chronology": None}, {"chronology": {"chronologyid": 9}}])
+    with pytest.raises(ValueError, match="duplicate native chronology"):
+        version_delta.compare_payloads(current, frozen)
+    current, frozen = payloads([], [])
+    current["data"][0]["site"]["collectionunit"]["chronologies"].append(
+        {"chronology": None}
+    )
+    with pytest.raises(ValueError, match="chronology entry"):
+        version_delta.compare_payloads(current, frozen)
