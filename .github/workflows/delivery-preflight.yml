@@ -10,6 +10,7 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/governance/reviews.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/governance/test_project_manifest_diff.py'
       - 'packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_project_manifest_diff_custody.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/report_rebuild/source_contracts/test_execution_helper_batches.py'
       - 'packages/bijux-pollenomics-dev/pyproject.toml'
       - 'packages/bijux-pollenomics-lra/pyproject.toml'
       - 'packages/bijux-pollenomics/pyproject.toml'

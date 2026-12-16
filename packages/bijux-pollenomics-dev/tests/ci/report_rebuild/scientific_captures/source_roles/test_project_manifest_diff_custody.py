@@ -328,6 +328,7 @@ def test_delivery_workflow_selects_the_diff_and_custody_controls() -> None:
     for changed in (
         *tests,
         SOURCE,
+        "packages/bijux-pollenomics-dev/tests/ci/report_rebuild/source_contracts/test_execution_helper_batches.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/project_manifest_diff.py",
     ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
