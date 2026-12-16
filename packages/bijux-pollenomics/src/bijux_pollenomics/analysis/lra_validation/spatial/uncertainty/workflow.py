@@ -69,6 +69,13 @@ def propagate_withheld_spatial_draws(
     Atom IDs/masses and their paired contexts remain explicit; no draws or source
     distributions are generated here. Any refused mass suppresses unconditional
     moments. Counting-process draws require the separate observation workflow.
+
+    The v2 result includes the requested predictor roster and a limited PPE
+    consistency observation. It has a different schema and result digest from
+    v1; external v1-only readers require an update. Equality among available
+    PPE values does not authenticate source evidence or establish the
+    uncertainty law, including unavailable atoms. Bundled parameter identity
+    variation is reported separately and cannot be attributed solely to PPE.
     """
     sha256(law_evidence_sha256)
     require(
@@ -238,6 +245,27 @@ def propagate_withheld_spatial_draws(
             admitted_external_ids=draw.admitted_external_ids,
             training_admission=admission,
         )
+    # PPE is directly represented; bundled parameter IDs need not identify PPE alone.
+    if available:
+        first_ids = available[0].forward.parameter_input_ids
+        bundled_ids = (
+            "no_observed_variation_among_available_atoms"
+            if all(draw.forward.parameter_input_ids == first_ids for draw in available)
+            else "observed_variation_among_available_atoms"
+        )
+    else:
+        bundled_ids = "not_assessed_no_available_atoms"
+    if "ppe" not in omitted_sources:
+        ppe_comparison = "not_assessed_ppe_propagated"
+    elif not available:
+        ppe_comparison = "not_assessed_no_available_atoms"
+    else:
+        baseline_ppe = canonical_json(available[0].forward.ppe)
+        require(
+            all(canonical_json(draw.forward.ppe) == baseline_ppe for draw in available),
+            "Omitted ppe has differing represented values in available atoms",
+        )
+        ppe_comparison = "no_observed_variation_among_available_atoms"
     rows = []
     coordinates = [
         {"role": role, "taxon": taxon, "unit": "fraction"}
@@ -336,7 +364,7 @@ def propagate_withheld_spatial_draws(
             row.update(status="refused", reason_code=exc.reason_code, detail=str(exc))
         rows.append(row)
     payload: dict[str, Any] = {
-        "schema_version": "lra-withheld-spatial-joint-uncertainty.v1",
+        "schema_version": "lra-withheld-spatial-joint-uncertainty.v2",
         "fold": fold.as_dict(),
         "training_admission": admission.as_dict(),
         "site_records": [
@@ -349,6 +377,7 @@ def propagate_withheld_spatial_draws(
             for record in site_records
         ],
         "target_group_id": target_group_id,
+        "predictor_group_ids": predictor_group_ids,
         "temporal_support_id": temporal_support_id,
         "target_coordinate": coordinate.as_dict(),
         "configuration": config.as_dict(),
@@ -362,6 +391,13 @@ def propagate_withheld_spatial_draws(
         ],
         "upstream_declared_sources": upstream_sources,
         "omitted_sources": omitted_sources,
+        "omission_consistency": {
+            "ppe_comparison": ppe_comparison,
+            "bundled_parameter_id_comparison": bundled_ids,
+            "available_atoms": len(available),
+            "unavailable_atoms": len(draws) - len(available),
+            "scope": "PPE values and bundled parameter IDs among available atoms only; identity variation is not attributed to PPE, and no source or uncertainty law is authenticated.",
+        },
         "law_authenticity_verified": False,
         "uncertainty_kind": "supplied_finite_law_pushforward",
         "empirical_coverage_verified": False,

@@ -79,6 +79,16 @@ def test_serialized_upstream_refusal_retains_original_mass_and_cause(
         result["summary"]["mean"] is None
         and result["summary"]["population_covariance"] is None
     )
+    assert (
+        result["omission_consistency"]["ppe_comparison"]
+        == "no_observed_variation_among_available_atoms"
+    )
+    assert result["omission_consistency"]["available_atoms"] == 1
+    assert (
+        result["omission_consistency"]["bundled_parameter_id_comparison"]
+        == "no_observed_variation_among_available_atoms"
+    )
+    assert result["omission_consistency"]["unavailable_atoms"] == 1
     assert result["temporal_support_id"] == "time"
     assert all(row["bin_id"] == "time" for row in result["rows"])
 
@@ -106,6 +116,21 @@ def test_all_upstream_atoms_unavailable_need_no_fabricated_numerical_context(
         and result["summary"]["population_covariance"] is None
     )
     assert result["summary"]["coordinates"] is None
+    from .test_uncertainty import GROUPS
+
+    assert result["predictor_group_ids"] == GROUPS
+    assert json.loads(result["canonical_result_json"])["predictor_group_ids"] == list(
+        GROUPS
+    )
+    assert (
+        result["omission_consistency"]["ppe_comparison"]
+        == "not_assessed_no_available_atoms"
+    )
+    assert (
+        result["omission_consistency"]["bundled_parameter_id_comparison"]
+        == "not_assessed_no_available_atoms"
+    )
+    assert result["omission_consistency"]["unavailable_atoms"] == 2
     assert result["temporal_support_id"] == "time"
 
 

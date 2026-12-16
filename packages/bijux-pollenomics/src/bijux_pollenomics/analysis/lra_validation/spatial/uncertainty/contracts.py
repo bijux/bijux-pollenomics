@@ -10,6 +10,7 @@ import re
 from ....lra.engine.errors import LRARefusal
 from ....lra.uncertainty.contracts import NUMERICAL_REASONS
 from ....lra.uncertainty.contracts import mass as joint_mass
+from ....lra.uncertainty.contracts import parse_json as parse_joint_json
 from ...contracts import (
     ValidationRefusal,
     canonical_json,
@@ -182,8 +183,8 @@ class UnavailableSpatialDraw:
         )
         required_identity(self.temporal_support_id)
         try:
-            row = json.loads(self.source_row_json)
-            require(type(row) is dict, "Upstream row must be a serialized object")
+            encoded_row = self.source_row_json.encode("utf-8")
+            row = parse_joint_json(encoded_row)
             required_identity(row["draw_id"])
             required_identity(row["bin_id"])
             joint_mass(row["mass"])
@@ -212,7 +213,7 @@ class UnavailableSpatialDraw:
                     "Preserve the original typed numerical refusal envelope",
                 )
             canonical_json(row)
-        except (KeyError, TypeError, ValueError, LRARefusal) as exc:
+        except (KeyError, TypeError, ValueError, RecursionError, LRARefusal) as exc:
             if isinstance(exc, ValidationRefusal):
                 raise
             raise ValidationRefusal("invalid_spatial_draw_plan", str(exc)) from exc
