@@ -6,6 +6,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -416,10 +417,22 @@ def score(
     predictions: Path,
     output: Path,
     countries: tuple[str, ...] = COUNTRIES,
+    *,
+    expected_freeze_sha256: str | None = None,
 ) -> None:
     """Score frozen country predictions against exact target pollen counts."""
     manifest_path = prepared / "input-manifest.json"
-    manifest = json.loads(manifest_path.read_text())
+    manifest_bytes = manifest_path.read_bytes()
+    manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+    freeze: dict[str, Any] | None = None
+    if expected_freeze_sha256 is not None:
+        freeze_bytes = (prepared / "prediction-freeze.json").read_bytes()
+        if hashlib.sha256(freeze_bytes).hexdigest() != expected_freeze_sha256:
+            raise ValueError("prediction freeze changed before scoring")
+        freeze = json.loads(freeze_bytes)
+        if freeze.get("prepared_input_manifest_sha256") != manifest_digest:
+            raise ValueError("frozen input manifest changed before scoring")
+    manifest = json.loads(manifest_bytes)
     axis = manifest["axis"]
     scored: list[dict[str, Any]] = []
     coverage: list[dict[str, Any]] = []
@@ -428,23 +441,33 @@ def score(
     prediction_hashes: dict[str, str] = {}
     for country in countries:
         path = predictions / f"predictions-{country}.json.gz"
-        payload = _compressed_read(path)
+        prediction_bytes = path.read_bytes()
+        prediction_digest = hashlib.sha256(prediction_bytes).hexdigest()
+        if freeze is not None and (
+            freeze.get("prediction_file") != path.relative_to(prepared).as_posix()
+            or freeze.get("prediction_sha256") != prediction_digest
+        ):
+            raise ValueError("frozen prediction changed before scoring")
+        payload = json.loads(gzip.decompress(prediction_bytes))
         if payload["country"] != country or payload["axis"] != axis:
             raise ValueError("country prediction identity changed")
-        prediction_hashes[country] = _sha(path)
+        prediction_hashes[country] = prediction_digest
         outcome_path = prepared / "sealed-outcomes" / f"outcomes-{country}.json.gz"
+        outcome_bytes = outcome_path.read_bytes()
         if (
-            _sha(outcome_path)
+            hashlib.sha256(outcome_bytes).hexdigest()
             != manifest["produced_file_sha256"][str(outcome_path.relative_to(prepared))]
         ):
             raise ValueError("sealed target outcomes changed")
-        outcomes = _compressed_read(outcome_path)
-        metadata = _compressed_read(prepared / "inputs" / f"metadata-{country}.json.gz")
+        outcomes = json.loads(gzip.decompress(outcome_bytes))
+        metadata_path = prepared / "inputs" / f"metadata-{country}.json.gz"
+        metadata_bytes = metadata_path.read_bytes()
         if (
-            _sha(prepared / "inputs" / f"metadata-{country}.json.gz")
+            hashlib.sha256(metadata_bytes).hexdigest()
             != manifest["produced_file_sha256"][f"inputs/metadata-{country}.json.gz"]
         ):
             raise ValueError("target metadata changed")
+        metadata = json.loads(gzip.decompress(metadata_bytes))
         cells = [cell for bins in outcomes.values() for cell in bins.values()]
         country_denominators[country] = {
             "sites": len(metadata["sites"]),
@@ -621,7 +644,7 @@ def score(
             "schema_version": "nordic-author-target-pollen-study.v1",
             "axis": axis,
             "methods": BASELINE_METHODS,
-            "input_manifest_sha256": _sha(manifest_path),
+            "input_manifest_sha256": manifest_digest,
             "prediction_sha256": prediction_hashes,
             "scores_sha256": _sha(score_path),
             "coverage_sha256": _sha(coverage_path),

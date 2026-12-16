@@ -292,6 +292,7 @@ def main() -> None:
     parser.add_argument("--author-source-root", type=Path)
     parser.add_argument("--prepared", type=Path)
     parser.add_argument("--predictions", type=Path)
+    parser.add_argument("--freeze-sha256")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.stage == "prepare":
@@ -305,7 +306,13 @@ def main() -> None:
     else:
         if args.prepared is None or args.predictions is None:
             parser.error("score requires --prepared and --predictions")
-        score(args.prepared, args.predictions, args.output, countries=("SE",))
+        score(
+            args.prepared,
+            args.predictions,
+            args.output,
+            countries=("SE",),
+            expected_freeze_sha256=args.freeze_sha256,
+        )
 
 
 if __name__ == "__main__":

@@ -10,7 +10,6 @@ from pathlib import Path
 import runpy
 import stat
 import sys
-from typing import Any
 
 SOURCE_ROOT = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion"
@@ -64,20 +63,6 @@ def _exact_files(directory: Path, expected: set[str], repository: Path) -> None:
         _regular(directory / name, repository)
 
 
-def _json(path: Path, repository: Path) -> dict[str, Any]:
-    value = json.loads(_regular(path, repository).read_bytes())
-    if not isinstance(value, dict):
-        raise ValueError("retained score JSON is not an object")
-    return value
-
-
-def _prediction(path: Path, repository: Path) -> dict[str, Any]:
-    value = json.loads(gzip.decompress(_regular(path, repository).read_bytes()))
-    if not isinstance(value, dict):
-        raise ValueError("retained prediction is not an object")
-    return value
-
-
 def score_to_artifacts(
     repository: Path, output: Path, source_relative: Path, prepared_relative: Path
 ) -> None:
@@ -115,7 +100,12 @@ def score_to_artifacts(
         raise ValueError("absent repository artifact destination required")
 
     manifest_path = prepared / "input-manifest.json"
-    manifest = _json(manifest_path, repository)
+    manifest_bytes = _regular(manifest_path, repository).read_bytes()
+    manifest = json.loads(manifest_bytes)
+    if not isinstance(manifest, dict):
+        raise ValueError("retained score JSON is not an object")
+    manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+    freeze_digest: str | None = None
     axis = manifest.get("axis")
     produced = manifest.get("produced_file_sha256")
     if (
@@ -141,11 +131,17 @@ def score_to_artifacts(
         metadata = prepared / "inputs" / f"metadata-{country}.json.gz"
         outcome = prepared / "sealed-outcomes" / f"outcomes-{country}.json.gz"
         prediction = prepared / "predictions" / f"predictions-{country}.json.gz"
+        digests = {}
         for path in (metadata, outcome):
             relative = path.relative_to(prepared).as_posix()
-            if _sha(_regular(path, repository)) != produced.get(relative):
+            digests[relative] = _sha(_regular(path, repository))
+            if digests[relative] != produced.get(relative):
                 raise ValueError("retained score metadata or sealed outcome differs")
-        payload = _prediction(prediction, repository)
+        prediction_bytes = _regular(prediction, repository).read_bytes()
+        prediction_digest = hashlib.sha256(prediction_bytes).hexdigest()
+        payload = json.loads(gzip.decompress(prediction_bytes))
+        if not isinstance(payload, dict):
+            raise ValueError("retained prediction is not an object")
         if (
             payload.get("country") != country
             or payload.get("axis") != axis
@@ -159,17 +155,38 @@ def score_to_artifacts(
         ):
             raise ValueError("retained prediction identity or target seal differs")
         if prepared_relative.name in FROZEN:
-            freeze = _json(prepared / "prediction-freeze.json", repository)
+            freeze_bytes = _regular(
+                prepared / "prediction-freeze.json", repository
+            ).read_bytes()
+            freeze = json.loads(freeze_bytes)
+            if not isinstance(freeze, dict):
+                raise ValueError("retained prediction freeze is not an object")
+            freeze_digest = hashlib.sha256(freeze_bytes).hexdigest()
             protocol_path = prepared / "protocol.json"
-            protocol = _json(protocol_path, repository)
+            protocol_bytes = _regular(protocol_path, repository).read_bytes()
+            protocol = json.loads(protocol_bytes)
+            if not isinstance(protocol, dict):
+                raise ValueError("retained protocol is not an object")
+            protocol_digest = hashlib.sha256(protocol_bytes).hexdigest()
+            metadata_digest = digests[metadata.relative_to(prepared).as_posix()]
+            metadata_pin = freeze.get("metadata_sha256")
+            expected_schema = {
+                "swedish-lake-transfer": "swedish-lake-pollen-prediction-freeze.v1",
+                "swedish-neotoma-holdout": "swedish-neotoma-pollen-prediction-freeze.v1",
+            }[prepared_relative.name]
             if (
-                freeze.get("prediction_file")
+                freeze.get("schema_version") != expected_schema
+                or (
+                    prepared_relative.name == "swedish-lake-transfer"
+                    and metadata_pin is None
+                )
+                or ("metadata_sha256" in freeze and metadata_pin != metadata_digest)
+                or freeze.get("prediction_file")
                 != prediction.relative_to(prepared).as_posix()
-                or freeze.get("prediction_sha256") != _sha(prediction)
-                or freeze.get("prepared_input_manifest_sha256") != _sha(manifest_path)
-                or freeze.get("protocol_sha256") != _sha(protocol_path)
-                or manifest.get("protocol_sha256") != _sha(protocol_path)
-                or freeze.get("metadata_sha256", _sha(metadata)) != _sha(metadata)
+                or freeze.get("prediction_sha256") != prediction_digest
+                or freeze.get("prepared_input_manifest_sha256") != manifest_digest
+                or freeze.get("protocol_sha256") != protocol_digest
+                or manifest.get("protocol_sha256") != protocol_digest
                 or freeze.get("training_sha256")
                 != produced.get(f"inputs/training-{country}.json.gz")
                 or freeze.get("target_pollen_counts_read_by_predictor") is not False
@@ -197,6 +214,8 @@ def score_to_artifacts(
             "--output",
             str(destination),
         ]
+        if freeze_digest is not None:
+            sys.argv.extend(["--freeze-sha256", freeze_digest])
         runpy.run_module(module, run_name="__main__")
     finally:
         sys.argv = original_argv
