@@ -1672,7 +1672,13 @@ The pollen missing-completion checker certifies candidate same-sample witnesses
 for supplied Boolean observations: an unreported cell may be completed either
 way, while a reported zero cannot be positive. Its theorem concerns the finite
 request, not source authentication, the host's count encoding, the identity of
-the executable, or ecological occurrence.
+the executable, or ecological occurrence. An optional pair-frequency request
+also checks the full represented sample denominator and two complete compatible
+assignments that attain its minimum and maximum joint-positive counts. Lean
+bounds every compatible assignment between those endpoints. Missing cells in
+these assignments are hypothetical, not observations; neither the counts nor
+their ratios estimate a population frequency or a probability. Each pair is a
+separate completion question and different pairs need not share one assignment.
 
 The pollen co-detection checker also accepts explicit three-taxon queries over a
 previously represented bin and verifies the complete ordered list of samples

@@ -1,4 +1,4 @@
-import Pollenomics.Data.PollenMissingCompletion
+import Pollenomics.Data.PollenFrequencyBounds
 
 open Lean Pollenomics.PollenMissingCompletion
 
@@ -23,14 +23,47 @@ theorem evaluate_row (request : Request) (accepted : evaluate request = true)
   simp only [Bool.and_eq_true] at binAccepted
   exact checkBin_row bin binAccepted.2 row rowMember id
 
+def evaluateFrequency (request : Request) (claim : Pollenomics.PollenFrequencyBounds.Claim) : Bool :=
+  evaluate request && Pollenomics.PollenFrequencyBounds.check request.bins claim
+
+theorem evaluate_frequency (request : Request) (claim : Pollenomics.PollenFrequencyBounds.Claim)
+    (bin : Bin) (row : Pair) (selectedBin : request.bins[claim.bin]? = some bin)
+    (selectedRow : bin.rows[claim.row]? = some row)
+    (accepted : evaluateFrequency request claim = true) (l r : Sample → Bool)
+    (admitted : ∀ sample ∈ bin.samples,
+      compatible (value sample row.left) (l sample) = true ∧
+      compatible (value sample row.right) (r sample) = true) :
+    claim.denominator = bin.samples.length ∧
+    claim.lowerCompletion = Pollenomics.PollenFrequencyBounds.roster bin.samples row.left row.right Pollenomics.PollenFrequencyBounds.lower ∧
+    claim.upperCompletion = Pollenomics.PollenFrequencyBounds.roster bin.samples row.left row.right Pollenomics.PollenFrequencyBounds.upper ∧
+    (∀ sample ∈ bin.samples,
+      compatible (value sample row.left) (Pollenomics.PollenFrequencyBounds.lower (value sample row.left)) = true ∧
+      compatible (value sample row.right) (Pollenomics.PollenFrequencyBounds.lower (value sample row.right)) = true ∧
+      compatible (value sample row.left) (Pollenomics.PollenFrequencyBounds.upper (value sample row.left)) = true ∧
+      compatible (value sample row.right) (Pollenomics.PollenFrequencyBounds.upper (value sample row.right)) = true) ∧
+    claim.minimum ≤ Pollenomics.PollenFrequencyBounds.count bin.samples l r ∧
+    Pollenomics.PollenFrequencyBounds.count bin.samples l r ≤ claim.maximum := by
+  simp only [evaluateFrequency, Bool.and_eq_true] at accepted
+  exact Pollenomics.PollenFrequencyBounds.checked_bounds request.bins claim bin row selectedBin
+    selectedRow accepted.2 l r admitted
+
 def run : IO UInt32 := do
   let input ← (← IO.getStdin).readToEnd
-  let decoded : Except String Request := do
+  let decoded : Except String (Request × Option Pollenomics.PollenFrequencyBounds.Claim) := do
     let json ← Json.parse input
-    fromJson? json
+    let request ← fromJson? json
+    let claim ← match json.getObjVal? "frequency" with
+      | .error _ => pure none
+      | .ok _ => some <$> json.getObjValAs? Pollenomics.PollenFrequencyBounds.Claim "frequency"
+    pure (request, claim)
   match decoded with
-  | .ok request =>
-    if evaluate request then IO.println "completion-accepted"; return 0
+  | .ok (request, claim) =>
+    let accepted := match claim with
+      | none => evaluate request
+      | some c => evaluateFrequency request c
+    if accepted then
+      IO.println (if claim.isSome then "frequency-accepted" else "completion-accepted")
+      return 0
     else IO.println "rejected"; return 1
   | .error _ => IO.println "rejected"; return 1
 end Pollenomics.PollenMissingCompletion.Command

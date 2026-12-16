@@ -339,6 +339,39 @@ def test_retained_missing_completion_support() -> None:
     assert sum(row["completion_status"] == "possible" for row in pooled_only) == 7018
     assert all(row["possible_witnesses"] for row in pooled_only)
     assert report["completion_check"] == "checked-represented-samples"
+    selected = source.select_report(report, dataset="54001", bin_id=1)
+    frequency = source.checked_frequency_bounds(
+        selected, dataset="54001", bin_id=1, taxa=(391, 3727), checker=completion
+    )
+    assert frequency["denominator"] == 5
+    assert frequency["minimum"] == 0
+    assert frequency["maximum"] >= frequency["minimum"]
+    import sys
+
+    cli = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            source.__name__,
+            str(ROOT),
+            "--checker",
+            str(binary),
+            "--completion-checker",
+            str(completion),
+            "--dataset",
+            "54001",
+            "--bin",
+            "1",
+            "--frequency-taxa",
+            "391",
+            "3727",
+        ],
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    assert cli.returncode == 0, cli.stderr.decode()
+    assert json.loads(cli.stdout)["frequency_query"] == frequency
     assert (
         source.select_report(report, dataset="54001", bin_id=1)["completion_check"]
         == "checked-represented-samples"
@@ -522,3 +555,125 @@ def test_joint_checker_rejects_forgery_and_keeps_legacy_protocol() -> None:
         changed = deepcopy(request)
         changed["joint_queries"] = malformed
         assert run(changed) == (1, b"rejected\n")
+
+
+def test_frequency_bounds_cover_the_complete_reported_sample_roster() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_POLLEN_MISSING_COMPLETION_CHECKER"))
+    observed = source.classify_bin(
+        ((1, ((10, 1), (20, 2))), (2, ((10, 1), (20, 0))), (3, ((10, 1),)), (4, ()))
+    )
+    report = {"bins": [{"dataset_id": "a", "bin_id": 1, **observed}]}
+    result = source.checked_frequency_bounds(
+        report, dataset="a", bin_id=1, taxa=(10, 20), checker=binary
+    )
+    assert (result["denominator"], result["minimum"], result["maximum"]) == (4, 1, 3)
+    assert [row["id"] for row in result["lower_completion"]] == [1, 2, 3, 4]
+    assert [row["id"] for row in result["upper_completion"]] == [1, 2, 3, 4]
+    assert result["lower_completion"][2]["right"] is False
+    assert result["upper_completion"][2]["right"] is True
+    assert result["upper_completion"][1]["right"] is False
+    from itertools import product
+
+    compatible_counts = {
+        1 + int(right3) + int(left4 and right4)
+        for right3, left4, right4 in product((False, True), repeat=3)
+    }
+    assert (min(compatible_counts), max(compatible_counts)) == (
+        result["minimum"],
+        result["maximum"],
+    )
+    for taxa in ((10, 10), (20, 10), (10, 999)):
+        with pytest.raises(ValueError):
+            source.checked_frequency_bounds(
+                report, dataset="a", bin_id=1, taxa=taxa, checker=binary
+            )
+    altered = deepcopy(report)
+    altered["bins"][0]["samples"][0]["id"] = True
+    with pytest.raises(ValueError, match="identities"):
+        source.checked_frequency_bounds(
+            altered, dataset="a", bin_id=1, taxa=(10, 20), checker=binary
+        )
+    altered = deepcopy(report)
+    altered["bins"][0]["observations"].pop()
+    with pytest.raises(ValueError, match="rosters differ"):
+        source.checked_frequency_bounds(
+            altered, dataset="a", bin_id=1, taxa=(10, 20), checker=binary
+        )
+    altered = deepcopy(report)
+    altered["bins"][0]["observations"][0]["reported_cells"][0]["count"] = 0
+    with pytest.raises(ValueError, match="cells differ"):
+        source.checked_frequency_bounds(
+            altered, dataset="a", bin_id=1, taxa=(10, 20), checker=binary
+        )
+
+
+def test_frequency_checker_refuses_forged_denominator_and_completions() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_POLLEN_MISSING_COMPLETION_CHECKER"))
+    request: dict[str, Any] = {
+        "bins": [
+            {
+                "samples": [{"id": 1, "cells": [{"taxon": 10, "positive": True}]}],
+                "rows": [{"left": 10, "right": 20, "possibleWitnesses": [1]}],
+            }
+        ],
+        "frequency": {
+            "bin": 0,
+            "row": 0,
+            "denominator": 1,
+            "minimum": 0,
+            "maximum": 1,
+            "lowerCompletion": [{"id": 1, "left": True, "right": False}],
+            "upperCompletion": [{"id": 1, "left": True, "right": True}],
+        },
+    }
+
+    def run(value: dict[str, Any]) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [str(binary)],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        return result.returncode, result.stdout
+
+    assert run(request) == (0, b"frequency-accepted\n")
+    for field, value in (
+        ("denominator", 2),
+        ("minimum", 1),
+        ("maximum", 0),
+        ("bin", 1),
+        ("row", 1),
+        ("lowerCompletion", []),
+    ):
+        changed = deepcopy(request)
+        changed["frequency"][field] = value
+        assert run(changed) == (1, b"rejected\n")
+    changed = deepcopy(request)
+    changed["frequency"]["upperCompletion"][0]["left"] = False
+    assert run(changed) == (1, b"rejected\n")
+    for malformed in (None, dict[str, object](), "bad"):
+        changed = deepcopy(request)
+        changed["frequency"] = malformed
+        assert run(changed) == (1, b"rejected\n")
+    legacy = deepcopy(request)
+    del legacy["frequency"]
+    assert run(legacy) == (0, b"completion-accepted\n")
+
+
+def test_frequency_host_refuses_legacy_checker_acknowledgment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed = source.classify_bin(((1, ((10, 1), (20, 1))),))
+    report = {"bins": [{"dataset_id": "a", "bin_id": 1, **observed}]}
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda args, **kwargs: subprocess.CompletedProcess(
+            args, 0, b"completion-accepted\n", b""
+        ),
+    )
+    with pytest.raises(ValueError, match="checker refused"):
+        source.checked_frequency_bounds(
+            report, dataset="a", bin_id=1, taxa=(10, 20), checker=Path("legacy")
+        )

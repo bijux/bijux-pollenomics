@@ -166,3 +166,5 @@ import Pollenomics.Data.PollenJointWitness
 import Pollenomics.Data.ConditionalUnionFinite
 
 import Pollenomics.Data.HydeSharedFrontier
+
+import Pollenomics.Data.PollenFrequencyBounds
