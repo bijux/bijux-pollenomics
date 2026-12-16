@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1980](https://github.com/bijux/bijux-pollenomics/pull/1980) — consumer status policy validation
+
+- Validate dynamic pull request consumer shards and guarded dispatch-only jobs without allowing unresolved matrix dimensions to hide checks.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); CI timing targets remain open.
+
 ### [#1979](https://github.com/bijux/bijux-pollenomics/pull/1979) — fraction-weight covariance bounds
 
 - Prove common-denominator alignment and a nonnegative scaled quadratic for represented finite covariance weights, with governed audits and a consumer-side exact-fraction control.
