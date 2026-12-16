@@ -1,0 +1,3 @@
+import Pollenomics.Methods.LOVE.GroupedConditioning
+
+#print axioms Pollenomics.LoveGroupedConditioning.checked_sign_homogeneous_agreement

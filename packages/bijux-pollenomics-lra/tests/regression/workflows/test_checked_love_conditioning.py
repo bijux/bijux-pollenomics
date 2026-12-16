@@ -132,3 +132,179 @@ def test_conditioning_precedes_averaging_and_refuses_zero_mass() -> None:
     with pytest.raises(LoveCoverDrawError) as failure:
         condition_love_cover(np.array([[[-1.0, 0.0]]]), np.array([True]))
     assert failure.value.reason_code == "no_valid_love_cover_draws"
+
+
+def test_grouped_conditioning_on_actual_love_consumer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Compare two grouping orders for the actual signed LOVE draw population."""
+    import csv
+    import hashlib
+    import io
+    import warnings
+
+    selected = os.environ.get("BIJUX_LRA_LOVE_GROUPED_CONDITIONING_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled grouped conditioning checker was not selected")
+    executable = Path(selected)
+
+    def request(groups: list[list[float]]) -> dict[str, Any]:
+        fractions = [
+            [Fraction.from_float(float(value)) for value in group] for group in groups
+        ]
+        scale = math.lcm(*(value.denominator for group in fractions for value in group))
+        encoded = [
+            [value.numerator * (scale // value.denominator) for value in group]
+            for group in fractions
+        ]
+        post = [sum(max(value, 0) for value in group) for group in encoded]
+        pre = [max(sum(group), 0) for group in encoded]
+        return {
+            "groups": encoded,
+            "post": post,
+            "pre": pre,
+            "postTotal": sum(post),
+            "preTotal": sum(pre),
+        }
+
+    def bind_groups(
+        names: tuple[str, ...], values: np.ndarray, layout: tuple[tuple[str, ...], ...]
+    ) -> list[list[float]]:
+        flattened = tuple(name for group in layout for name in group)
+        if (
+            len(names) != len(values)
+            or len(set(names)) != len(names)
+            or flattened != names
+        ):
+            raise ValueError("Grouped taxon roster differs")
+        positions = {name: index for index, name in enumerate(names)}
+        return [[float(values[positions[name]]) for name in group] for group in layout]
+
+    control = request([[-1.0, 2.0], [1.0]])
+    assert _check(executable, control)
+    assert Fraction(control["post"][0], control["postTotal"]) == Fraction(2, 3)
+    assert Fraction(control["pre"][0], control["preTotal"]) == Fraction(1, 2)
+    positive = request([[1.0, 2.0], [3.0]])
+    assert _check(executable, positive)
+    assert (
+        positive["post"] == positive["pre"]
+        and positive["postTotal"] == positive["preTotal"]
+    )
+    homogeneous = request([[-2.0, -1.0], [3.0, 4.0]])
+    assert _check(executable, homogeneous)
+    assert homogeneous["post"] == homogeneous["pre"]
+    assert homogeneous["postTotal"] == homogeneous["preTotal"]
+    assert not _check(executable, request([]))
+    assert not _check(executable, request([[], [1.0]]))
+    assert not _check(executable, request([[-1.0], [0.0]]))
+    assert not _check(executable, request([[-2.0, 1.0]]))
+    invalid = dict(control)
+    invalid["post"] = [1, 1]
+    assert not _check(executable, invalid)
+    invalid = dict(control)
+    invalid["groups"] = [[-1, 3], [1]]
+    assert not _check(executable, invalid)
+    grouped_raw = np.array([[[1.0, 1.0]]])
+    grouped_result, grouped_status = condition_love_cover(grouped_raw, np.array([True]))
+    assert grouped_status.tolist() == [["valid"]]
+    np.testing.assert_allclose(grouped_result[0, 0], [0.5, 0.5], rtol=0, atol=1e-15)
+    ungrouped_result, _ = condition_love_cover(
+        np.array([[[-1.0, 2.0, 1.0]]]), np.array([True])
+    )
+    np.testing.assert_allclose(
+        [sum(ungrouped_result[0, 0, :2]), ungrouped_result[0, 0, 2]],
+        [2 / 3, 1 / 3],
+        rtol=0,
+        atol=1e-15,
+    )
+    with pytest.raises(LoveCoverDrawError):
+        condition_love_cover(np.array([[[-1.0, 0.0]]]), np.array([True]))
+
+    pollen, regional, parameters, rings = load_love_example()
+    axis = tuple(str(name) for name in pollen.columns[1:])
+    if (
+        tuple(parameters["ppes"]["Taxon"]) != axis
+        or tuple(regional.columns[1:]) != axis
+    ):
+        pytest.fail("LOVE input taxon axis differs", pytrace=False)
+    trace = Path(
+        "reports/science/analytical-love-ring-sensitivity/source-trace-cells.csv"
+    ).read_bytes()
+    if (
+        hashlib.sha256(trace).hexdigest()
+        != "67ee3cc858b18b5b5c5383b7a99a683d397e8886b521bb4ae92458f0767747b6"
+    ):
+        pytest.fail("LOVE source trace identity differs", pytrace=False)
+    trace_rows = [
+        row
+        for row in csv.DictReader(io.StringIO(trace.decode("utf-8"), newline=""))
+        if row["scenario"] == "baseline"
+    ]
+    if len(trace_rows) != 100:
+        pytest.fail("LOVE source trace shape differs", pytrace=False)
+    for ring in range(1, 11):
+        rows = [row for row in trace_rows if int(row["ring"]) == ring]
+        if tuple(row["taxon"] for row in rows) != axis or any(
+            bool(row["mean"]) != (ring > 7) for row in rows
+        ):
+            pytest.fail(
+                "LOVE source trace roster or missingness differs", pytrace=False
+            )
+    layout = (axis[:2], axis[2:])
+    for bad_layout in ((axis[:1] + axis[:1], axis[2:]), (axis[:1], axis[2:])):
+        with pytest.raises(ValueError, match="roster"):
+            bind_groups(axis, np.ones(len(axis)), bad_layout)
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        10,
+        repeats=1,
+        stochastic=False,
+        retain_samples=True,
+    )
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="All-NaN slice encountered")
+        result = local.run_love(pollen, regional, parameters["ppes"], rings, config)
+    raw = result.samples["raw_cover"]
+    conditioned = result.samples["cover"]
+    assert raw.shape == conditioned.shape == (1, 10, len(axis))
+    assert result.auxiliary["valid_ring"].tolist() == [False] * 7 + [True] * 3
+    for ring in range(7, 10):
+        baseline = [row for row in trace_rows if int(row["ring"]) == ring + 1]
+        if tuple(row["taxon"] for row in baseline) != axis or any(
+            not row["mean"] for row in baseline
+        ):
+            pytest.fail("LOVE source trace axis differs", pytrace=False)
+        values = raw[0, ring]
+        if not np.allclose(
+            values, [float(row["mean"]) for row in baseline], rtol=0, atol=1e-10
+        ):
+            pytest.fail("LOVE source trace values differ", pytrace=False)
+        groups = bind_groups(axis, values, layout)
+        witness = request(groups)
+        if not _check(executable, witness):
+            pytest.fail(
+                "Grouped conditioning checker refused source draw", pytrace=False
+            )
+        post = witness["post"]
+        post_total = witness["postTotal"]
+        assert isinstance(post, list) and isinstance(post_total, int)
+        np.testing.assert_allclose(
+            [sum(conditioned[0, ring, :2]), sum(conditioned[0, ring, 2:])],
+            [post[0] / post_total, post[1] / post_total],
+            rtol=0,
+            atol=1e-12,
+        )
+        grouped = np.array([[[sum(group) for group in groups]]])
+        grouped_cover, grouped_status = condition_love_cover(grouped, np.array([True]))
+        assert grouped_status.tolist() == [["valid"]]
+        pre, pre_total = witness["pre"], witness["preTotal"]
+        assert isinstance(pre, list) and isinstance(pre_total, int)
+        np.testing.assert_allclose(
+            grouped_cover[0, 0],
+            [pre[0] / pre_total, pre[1] / pre_total],
+            rtol=0,
+            atol=1e-12,
+        )
