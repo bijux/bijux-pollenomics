@@ -216,19 +216,23 @@ verifies that an unused-variable control is rejected. `lean-test` runs the same
 strict examples and named axiom audits as `lean-audits`. Four declaration-local
 constructor-name exceptions preserve the existing `zero` named argument in
 LOVE draw accounting; other warnings remain enabled. Lean's dependency parser
-also checks that the public root and proof modules do not directly import
-command modules. This check does not establish transitive dependency closure
-or identify unused imports. The build also checks source-level reachability of authored
-`Pollenomics` modules from the current library root and default checker roots,
-using Lean's direct dependency output. Audits in `Tests` have their own gate;
-the reachability check does not prove compiled objects match their sources or
-cover arbitrary Lake configurations. This route does not
-certify the scientific pipeline as a whole.
+also checks the owned dependency graph from the public root and every proof
+module. A path from a proof root to a command module is refused, as are missing
+owned sources or objects. Command entry points may import proof modules; the
+public library root remains an intentional export. The build separately checks
+source-level reachability of authored `Pollenomics` modules from the current
+library root and default checker roots, using Lean's dependency output. Audits
+in `Tests` have their own gate. The pinned `lake shake --keep-public` cannot
+assess unused imports here: it requires Lean's `module` declaration, which
+these files do not use. No import is removed on that basis. These checks do
+not establish source-to-object equivalence, external dependency closure,
+arbitrary Lake configurations or scientific validity of the full pipeline.
 
-Local build receipts fingerprint the resolved `lean`, `lake` and
-`leanchecker` executables, the selected Lean shared runtime and the compiled
-proof tree. Checker consumers load the receipt-bound runtime from the build
-tree with inherited loader overrides removed. Direct Bökesjön certificate
+Local build receipts fingerprint the gate runner and dependency-graph policy,
+the resolved `lean`, `lake` and `leanchecker` executables, the selected Lean
+shared runtime and the compiled proof tree. Checker consumers load the
+receipt-bound runtime from the build tree with inherited loader overrides
+removed. Direct Bökesjön certificate
 issuance also requires that controlled loader environment. The receipt does not
 authenticate other shared libraries, the complete toolchain installation or
 operating-system dependencies. Local toolchains remain trusted. Hosted CI

@@ -20,6 +20,7 @@ import tempfile
 import tomllib
 from xml.etree import ElementTree
 
+from bijux_pollenomics_dev.ci.formal import dependency_graph
 from bijux_pollenomics_dev.ci.formal.axioms import check
 from bijux_pollenomics_dev.ci.formal.consumer_shards import MAX_EXPERIMENTAL_WORKERS
 
@@ -4319,6 +4320,9 @@ def _receipt(formal: Path, build: Path) -> dict[str, object]:
         "toolchain": toolchain_identity(build),
         "runner": _digest_file(Path(__file__)),
         "axiom_policy": _digest_file(Path(__file__).with_name("axioms.py")),
+        "dependency_policy": _digest_file(
+            Path(__file__).with_name("dependency_graph.py")
+        ),
         "validator_test": _digest_file(
             ROOT / "packages/bijux-pollenomics-dev/tests/ci/formal/test_axioms.py"
         ),
@@ -4452,27 +4456,23 @@ def _run_lean_batch(
 
 
 def validate_proof_imports(build: Path, sources: tuple[Path, ...]) -> None:
-    """Reject direct imports of command entry points by proof library sources."""
-    command_root = (build / ".lake/build/lib/lean/Pollenomics/Commands").resolve()
+    """Reject transitive owned proof dependencies on command entry points."""
     selected = tuple(
         source.relative_to(build).as_posix()
         for source in sources
         if source.relative_to(build).parts[0] != "Tests"
-        and source.relative_to(build).parts[:2] != ("Pollenomics", "Commands")
+        and not dependency_graph.is_command_source(source.relative_to(build).as_posix())
     )
+    proof_sources = set(selected)
+    graph: dict[str, list[str]] = {}
 
-    def validate(source: str, result: subprocess.CompletedProcess[str]) -> None:
-        dependencies = result.stdout.splitlines()
-        if not dependencies or any(
-            not Path(item).is_absolute() for item in dependencies
-        ):
-            raise ValueError(f"Invalid Lean dependency output: {source}")
-        if any(
-            Path(item).resolve().is_relative_to(command_root) for item in dependencies
-        ):
-            raise ValueError(f"Proof source imports a command module: {source}")
+    def collect(source: str, result: subprocess.CompletedProcess[str]) -> None:
+        graph[source] = dependency_graph.owned_dependencies(
+            build, proof_sources, source, result.stdout
+        )
 
-    _run_lean_batch(build, selected, ("--deps",), validate)
+    _run_lean_batch(build, selected, ("--deps",), collect)
+    dependency_graph.validate_proof_graph(graph)
 
 
 def run_lint(
