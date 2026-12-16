@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2012](https://github.com/bijux/bijux-pollenomics/pull/2012) — finite cumulative ring order
+
+- Certify cumulative ordering for represented four-ring responses under common nonincreasing weights.
+- Advance [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034); physical kernel accuracy and deposition support remain unverified.
+
 ### [#2011](https://github.com/bijux/bijux-pollenomics/pull/2011) — landclim window sample bounds
 
 - Certify a conditional minimum sample roster for represented disjoint windows on a selected integer lattice.
