@@ -1307,6 +1307,15 @@ existing Lean checker. Python separately checks the row-residual identity for
 those values and an exactly closed control. This does not certify a retained
 scientific cohort, floating-point matrix row sums, or source correctness.
 
+A separate synthetic 31-taxon run exercises the public analytical LOVE
+workflow and encodes its six valid conditioned draws for one ring. The finite
+checker validates the complete exact integer covariance numerator and sample
+denominator; the test compares all 961 rounded entries with both the workflow
+table and its saved CSV. It refuses altered matrix and denominator witnesses.
+The checker does not verify Python's input encoding, the source model, or
+exact positive semidefiniteness after binary64 rounding. Its Gram theorem
+uses integer weight vectors; it does not itself quantify over real weights.
+
 For integer draw representations, Lean also proves that the centered Gram
 numerator is the cross-product numerator multiplied by the draw count, and
 that independent integer rescaling of two columns rescales that cross
