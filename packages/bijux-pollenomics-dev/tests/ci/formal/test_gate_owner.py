@@ -3429,3 +3429,20 @@ def test_native_measure_disposition_sources_trigger_the_exact_input_workflow() -
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_landclim_window_sample_support_sources_trigger_formal_workflow() -> None:
+    """Keep the source-bound window sample consumer in the formal route."""
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Time/DepthOrder.lean",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/window_sample_support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/window_evidence.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_sample_support.py",
+        "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        "data/landclim/provenance/landclim-raw-predecessor.json",
+        "data/landclim/normalized/nordic_pollen_site_sequences.geojson",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

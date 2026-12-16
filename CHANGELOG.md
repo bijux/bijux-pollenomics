@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2011](https://github.com/bijux/bijux-pollenomics/pull/2011) — landclim window sample bounds
+
+- Certify a conditional minimum sample roster for represented disjoint windows on a selected integer lattice.
+- Advance [#1345](https://github.com/bijux/bijux-pollenomics/issues/1345); window meaning, source truth and chronology remain unverified.
+
 ### [#2010](https://github.com/bijux/bijux-pollenomics/pull/2010) — nordic observation dispositions
 
 - Check represented first-failure dispositions and reconcile the pinned Nordic observation strata with their existing account.

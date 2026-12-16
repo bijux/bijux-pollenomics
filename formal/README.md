@@ -1942,3 +1942,22 @@ strata, so distinct-sample counts cannot be added across strata. The check does
 not establish LRA eligibility or the scientific interpretation of a record.
 Its JSON input is read before the batch-size check and is intended for trusted
 local use.
+
+## Conditional sample counts for LandClim windows
+
+For a caller-selected positive integer lattice, the LandClim window sample
+screen represents each marked half-open window as a closed integer band. The
+existing depth-order checker certifies that those bands form a separated chain;
+its generated lower-end ticks are proof witnesses, not observed sample ages.
+The checked chain has a minimum hitting-roster size equal to its length.
+
+The source consumer compares this lower bound to the workbook's reported
+nPollenSamples field, independently of nTWs. A smaller count conflicts with
+the combined assumptions that each marked window contains a roster sample,
+the reported count bounds that roster, each sample has one selected point age
+on the chosen lattice, and the hypothetical half-open convention applies. A
+sample with two possible ages in different windows does not satisfy this
+single-valued assumption. A sufficient count is
+inconclusive. Missing or malformed sample counts remain unavailable; no
+membership, flag meaning, age accuracy, source authentication, or chronology
+correction is inferred.
