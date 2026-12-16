@@ -1486,6 +1486,21 @@ AUDITS = (
         "disposition-mass-axioms.txt",
     ),
     Audit(
+        "Tests/Data/DispositionPriorityAudit.lean",
+        "Pollenomics.Disposition.priorityCheck_sound",
+        "disposition-priority-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/DispositionSwappedMassAudit.lean",
+        "Pollenomics.Disposition.swapped_mass_conservation",
+        "disposition-swapped-mass-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/DispositionSwappedRetentionAudit.lean",
+        "Pollenomics.Disposition.swapped_retention",
+        "disposition-swapped-retention-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionCheckAudit.lean",
         "Pollenomics.Disposition.check_sound",
         "disposition-check-axioms.txt",
@@ -3280,6 +3295,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.essd_reproduction.author_preparation_cells.test_cell_correspondence",
                 "test_checked_disposition_ledger_adversaries",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.author_preparation_cells.test_cell_correspondence",
+                "test_checked_priority_overlap_and_per_record_retention",
             ),
         ),
     ),
