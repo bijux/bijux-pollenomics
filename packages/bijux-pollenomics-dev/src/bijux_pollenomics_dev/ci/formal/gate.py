@@ -1506,6 +1506,11 @@ AUDITS = (
         "window-reassignment-axioms.txt",
     ),
     Audit(
+        "Tests/Data/NativeMeasureDispositionAudit.lean",
+        "Pollenomics.NativeMeasureDisposition.check_sound",
+        "native-measure-disposition-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -2127,6 +2132,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py",
@@ -3354,6 +3360,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_source_chronology",
                 "test_compiled_reassignment_bounds_from_retained_aggregates",
+            ),
+        ),
+    ),
+    Checker(
+        "native-measure-disposition-checker",
+        "Pollenomics.Commands.Data.NativeMeasureDisposition",
+        "BIJUX_LRA_NATIVE_MEASURE_DISPOSITION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_native_measure_dispositions",
+                "test_compiled_native_measure_first_failure_on_pinned_rows",
             ),
         ),
     ),

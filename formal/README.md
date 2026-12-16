@@ -1926,3 +1926,19 @@ the aggregate bound as actual reassigned counts depends on a complete,
 unchanged-count sample assignment. Missing windows are not substituted with
 zero. The checker reads JSON before validation and is intended for trusted
 local inputs; no executable resource bound is claimed.
+
+## Nordic native measure dispositions
+
+The native measure checker verifies the first failing predicate and conservation
+of observation counts for ordered batches of at most 512 represented records.
+The host supplies the six predicate flags and sequential numeric identifiers;
+the Python source test independently checks literal observation identifier
+uniqueness across batches and reconciles the represented groups with the pinned
+Nordic source-measure report. It reads the pinned cohort and relational inputs,
+but does not authenticate the historical producer or establish source truth.
+
+Counts refer to observations, not pollen grains. Samples may occur in several
+strata, so distinct-sample counts cannot be added across strata. The check does
+not establish LRA eligibility or the scientific interpretation of a record.
+Its JSON input is read before the batch-size check and is intended for trusted
+local use.
