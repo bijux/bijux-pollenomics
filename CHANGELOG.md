@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1942](https://github.com/bijux/bijux-pollenomics/pull/1942) — tied Swedish site leads
+
+- Preserve tied computed nearest and same-name leads with their workbook row identities, while retaining the earlier ledger as historical evidence.
+- Advance [#1425](https://github.com/bijux/bijux-pollenomics/issues/1425); physical identity, coordinate uncertainty and the formal spatial interval bridge remain unresolved.
+
 ### [#1941](https://github.com/bijux/bijux-pollenomics/pull/1941) — concurrent formal proof rechecks
 
 - Run the source reachability and independent kernel checks together after the proof build; require both before issuing a build receipt.

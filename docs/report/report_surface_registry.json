@@ -1,6 +1,6 @@
 {
   "schema_version": "report-surface-registry.v2",
-  "surface_count": 2273,
+  "surface_count": 2274,
   "inventory_scope": "all input files plus generated navigation pages; registry metadata excluded",
   "validation_scope": "path inventory and Markdown structure; machine outputs retain their domain manifests",
   "excluded_metadata_paths": [
@@ -11,14 +11,14 @@
   ],
   "family_counts": {
     "caveats": 10,
-    "maintenance": 1317,
+    "maintenance": 1318,
     "maps": 88,
     "portal": 2,
     "reviews": 37,
     "scopes": 819
   },
   "audience_counts": {
-    "maintainer_diagnostic": 1319,
+    "maintainer_diagnostic": 1320,
     "public_reading_surface": 828,
     "scientific_review_surface": 126
   },
@@ -28,7 +28,7 @@
     "finland": 14,
     "nordic": 540,
     "norway": 14,
-    "report_root": 1369,
+    "report_root": 1370,
     "sweden": 55,
     "world": 165
   },
@@ -23243,6 +23243,18 @@
     },
     {
       "repository_path": "docs/report/source-relations/neotoma/landclim-site-identity/manifest.json",
+      "family": "maintenance",
+      "family_label": "Maintainer truth surfaces",
+      "audience": "maintainer_diagnostic",
+      "audience_label": "Maintainer diagnostic",
+      "format": "json",
+      "geography": "report_root",
+      "caution_level": "high",
+      "explanation": "Maintainer-facing truth or governance surface.",
+      "reader_route": "maintainer_truth"
+    },
+    {
+      "repository_path": "docs/report/source-relations/neotoma/landclim-site-identity/nearest-ties.json",
       "family": "maintenance",
       "family_label": "Maintainer truth surfaces",
       "audience": "maintainer_diagnostic",

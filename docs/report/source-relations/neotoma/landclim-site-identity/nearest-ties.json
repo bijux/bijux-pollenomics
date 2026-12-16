@@ -1,0 +1,169 @@
+{
+  "schema_version": "swedish-site-nearest-ties.v1",
+  "producer_sha256": "5f4934bf777871724f3e7093a6b2ae6775705424a4187ea2b22fe06aa1df8fc5",
+  "landclim_workbook_sha256": "2d4a0cf1401e36c2606f7761cecc85c4bbc15272460c2a4926cb1702d4565ebb",
+  "landclim_receipt_sha256": "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e",
+  "neotoma_projection_sha256": "26135d91bbe5d729dcca3a1f6f0ea69f5cec4dc00a54a6dd740d5004d4e4b809",
+  "neotoma_sites_part_sha256": "b6ca4e49d0aec59aee576fc540c77b6c2e21601ce28338227e98717ee0bb93e9",
+  "candidate_sites": 77,
+  "point_sites": 68,
+  "landclim_sequences": 84,
+  "nearest_tied_sites": 6,
+  "same_name_tied_sites": 1,
+  "tied_sites": [
+    {
+      "neotoma_site_id": "neotoma:site:3102",
+      "candidates": [
+        {
+          "sequence": "FARSK",
+          "source_row": 985
+        },
+        {
+          "sequence": "Farske",
+          "source_row": 986
+        }
+      ],
+      "status": "represented_coordinate_tie",
+      "target_coincident": false,
+      "distance_km_display": 0.927296,
+      "same_name_candidates": [
+        {
+          "sequence": "FARSK",
+          "source_row": 985
+        }
+      ],
+      "same_name_status": "single_computed_lead",
+      "identity_decision": "not_established",
+      "radius_transfer": "refused"
+    },
+    {
+      "neotoma_site_id": "neotoma:site:3435",
+      "candidates": [
+        {
+          "sequence": "OSIN",
+          "source_row": 1020
+        },
+        {
+          "sequence": "OSUT",
+          "source_row": 1021
+        }
+      ],
+      "status": "represented_coordinate_tie",
+      "target_coincident": false,
+      "distance_km_display": 14.857757,
+      "same_name_candidates": [],
+      "same_name_status": "not_evaluated",
+      "identity_decision": "not_established",
+      "radius_transfer": "refused"
+    },
+    {
+      "neotoma_site_id": "neotoma:site:28144",
+      "candidates": [
+        {
+          "sequence": "BAD",
+          "source_row": 1007
+        },
+        {
+          "sequence": "VoNj",
+          "source_row": 1012
+        }
+      ],
+      "status": "represented_coordinate_tie",
+      "target_coincident": false,
+      "distance_km_display": 2.296165,
+      "same_name_candidates": [
+        {
+          "sequence": "BAD",
+          "source_row": 1007
+        }
+      ],
+      "same_name_status": "single_computed_lead",
+      "identity_decision": "not_established",
+      "radius_transfer": "refused"
+    },
+    {
+      "neotoma_site_id": "neotoma:site:28857",
+      "candidates": [
+        {
+          "sequence": "HOLK",
+          "source_row": 998
+        },
+        {
+          "sequence": "KALV",
+          "source_row": 1000
+        },
+        {
+          "sequence": "TRAL",
+          "source_row": 1044
+        }
+      ],
+      "status": "represented_coordinate_tie",
+      "target_coincident": true,
+      "distance_km_display": 0.0,
+      "same_name_candidates": [
+        {
+          "sequence": "TRAL",
+          "source_row": 1044
+        }
+      ],
+      "same_name_status": "single_computed_lead",
+      "identity_decision": "not_established",
+      "radius_transfer": "refused"
+    },
+    {
+      "neotoma_site_id": "neotoma:site:28859",
+      "candidates": [
+        {
+          "sequence": "BAD",
+          "source_row": 1007
+        },
+        {
+          "sequence": "VoNj",
+          "source_row": 1012
+        }
+      ],
+      "status": "represented_coordinate_tie",
+      "target_coincident": false,
+      "distance_km_display": 1.559761,
+      "same_name_candidates": [
+        {
+          "sequence": "VoNj",
+          "source_row": 1012
+        }
+      ],
+      "same_name_status": "single_computed_lead",
+      "identity_decision": "not_established",
+      "radius_transfer": "refused"
+    },
+    {
+      "neotoma_site_id": "neotoma:site:28874",
+      "candidates": [
+        {
+          "sequence": "STOR",
+          "source_row": 1033
+        },
+        {
+          "sequence": "STORA",
+          "source_row": 1034
+        }
+      ],
+      "status": "represented_coordinate_tie",
+      "target_coincident": false,
+      "distance_km_display": 2.110801,
+      "same_name_candidates": [
+        {
+          "sequence": "STOR",
+          "source_row": 1033
+        },
+        {
+          "sequence": "STORA",
+          "source_row": 1034
+        }
+      ],
+      "same_name_status": "represented_coordinate_tie",
+      "identity_decision": "not_established",
+      "radius_transfer": "refused"
+    }
+  ],
+  "scope": "Ties in the unrounded computed distance; represented coordinate equality identifies equal source point labels, not physical identity or coordinate uncertainty. Other numerical near-ties are unresolved."
+}
