@@ -496,6 +496,11 @@ AUDITS = (
         "chronology-count-axioms.txt",
     ),
     Audit(
+        "Tests/Time/ChronologySetGraphCountAudit.lean",
+        "Pollenomics.ChronologyCount.setGraphCheck_sound",
+        "chronology-set-graph-count-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/ChronologyCountRecurrenceAudit.lean",
         "Pollenomics.ChronologyCount.table_counts_routes",
         "chronology-count-recurrence-axioms.txt",
@@ -2567,6 +2572,14 @@ CHECKERS = (
         "Pollenomics.Commands.Time.ChronologyPathCount",
         "BIJUX_LRA_CHRONOLOGY_PATH_COUNT_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_path_count",
+                "test_set_graph_mode_refuses_ambiguous_list_certificates",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_path_count",
+                "test_set_graph_host_preserves_empty_and_unordered_graphs",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_chronology_path_count",
                 "test_count_checker_rejects_altered_table_and_transition",

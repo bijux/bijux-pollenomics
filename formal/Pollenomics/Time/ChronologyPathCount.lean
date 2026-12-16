@@ -102,6 +102,27 @@ theorem check_sound (c : Certificate) (accepted : check c = true) :
   rw [← same]
   simpa using accepted.2
 
+/-- Set-like graph identities and a complete table for the represented depth. -/
+def setGraphWellFormed (c : Certificate) : Prop :=
+  c.starts.Nodup ∧ c.finals.Nodup ∧
+  (∀ n ∈ c.finals, n < c.adjacency.length) ∧
+  (∀ row ∈ c.adjacency, row.Nodup) ∧
+  c.table.length = c.depth + 1 ∧
+  (∀ row ∈ c.table, row.length = c.adjacency.length)
+
+instance (c : Certificate) : Decidable (setGraphWellFormed c) := by
+  unfold setGraphWellFormed
+  infer_instance
+
+def setGraphCheck (c : Certificate) : Bool := decide (setGraphWellFormed c) && check c
+
+/-- An accepted set-graph certificate counts the same represented paths. -/
+theorem setGraphCheck_sound (c : Certificate) (accepted : setGraphCheck c = true) :
+    setGraphWellFormed c ∧
+      ((c.starts.map (fun n => (routes (next c) c.finals.contains c.depth n).length)).sum) = c.total := by
+  simp only [setGraphCheck, Bool.and_eq_true, decide_eq_true_eq] at accepted
+  exact ⟨accepted.1, check_sound c accepted.2⟩
+
 #print axioms Pollenomics.ChronologyCount.check_sound
 #print axioms Pollenomics.ChronologyCount.count_routes
 #print axioms Pollenomics.ChronologyCount.table_counts_routes

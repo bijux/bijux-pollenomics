@@ -80,6 +80,7 @@ def checked_path_count_with_identity(
         "table": table,
         "depth": len(admitted) - 1,
         "total": total,
+        "set_graph": True,
     }
     response = subprocess.run(
         [str(checker)],
@@ -88,6 +89,6 @@ def checked_path_count_with_identity(
         check=False,
         timeout=60,
     )
-    if (response.returncode, response.stdout) != (0, b"accepted\n"):
+    if (response.returncode, response.stdout) != (0, b"set-graph-accepted\n"):
         raise ValueError("Formal chronology path-count checker refused")
     return CheckedPathCount(total, reachable_identity(nodes, adjacency, starts, finals))

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1976](https://github.com/bijux/bijux-pollenomics/pull/1976) — set-graph chronology path counts
+
+- Add a checked set-graph path-count mode and require its acknowledgement in the chronology host.
+- Advance [#1584](https://github.com/bijux/bijux-pollenomics/issues/1584); parser correctness, graph layering and physical chronology completeness remain unproved.
+
 ### [#1975](https://github.com/bijux/bijux-pollenomics/pull/1975) — Krageholm response profiles
 
 - Bind each tested response scenario to the represented per-window parameters used by the REVEALS comparison.
