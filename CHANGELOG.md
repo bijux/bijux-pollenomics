@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1998](https://github.com/bijux/bijux-pollenomics/pull/1998) — unresolved frozen chronologies
+
+- Preserve qualified frozen null chronology wrappers as unresolved in the Neotoma source-version comparison and test the archive path.
+- Advance [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507); the additive count does not establish physical identity or source correspondence.
+
 ### [#1997](https://github.com/bijux/bijux-pollenomics/pull/1997) — native browser integer verification
 
 - Exercise Neotoma native JSON integers through decoding and the Node source-record export, including safe and refused boundaries.

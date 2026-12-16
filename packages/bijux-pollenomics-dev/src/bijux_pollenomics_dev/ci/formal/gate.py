@@ -2097,6 +2097,10 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture_account.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_version_rosters.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/resource_catalogue/reading/source_archive/selected/test_version_delta_null.py",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/resource_catalogue/test_version_delta.py::test_frozen_null_wrapper_is_unresolved_and_not_an_id",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/resource_catalogue/test_version_delta.py::test_frozen_malformed_chronology_wrappers_are_refused",
+    "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/resource_catalogue/test_version_delta.py::test_frozen_duplicate_id_and_current_null_wrapper_are_refused",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_swedish_persistence_support.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
@@ -2750,6 +2754,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",
                 "test_retained_version_rosters_are_checked",
+            ),
+            (
+                "packages.bijux-pollenomics.tests.unit.collection.sources.neotoma.resource_catalogue.reading.source_archive.selected.test_version_delta_null",
+                "test_archive_comparison_preserves_unresolved_frozen_chronologies",
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_neotoma_version_rosters",

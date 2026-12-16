@@ -65,3 +65,13 @@ correction. Their source body hashes are
 and `659c19153b3f71a61a7dbcdab0817b7407e5a01b5b8a29512b1f042e98580516`
 (provider-frozen). Use the command above with `--dataset-id 21790` to inspect
 individual changes and source receipts.
+
+A qualified frozen dataset can include an explicit null chronology wrapper.
+The comparison counts this as `null_wrapper`, separately from an object whose
+reported chronology ID is missing or null; it never adds an unknown row to a
+reported-ID partition. Missing or malformed wrappers and duplicate reported
+IDs remain refused. This adds a `null_wrapper` count to both epoch summaries,
+including zero, so consumers that require an exact field set need to allow the
+additional field. Current-source null wrappers remain outside this comparator's
+admitted profile. The checker validates reported-ID partitions, not the meaning
+or source custody of unresolved rows.
