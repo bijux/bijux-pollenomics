@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.validation import _reject_masked_values
 
 FIXED_TOTAL_POLLEN_COUNTS = "fixed-total-counts-v1"
 POLLEN_PERCENTAGE_COMPOSITION = "percentage-composition-v1"
@@ -17,8 +18,10 @@ def validate_percentage_pollen(draws: object, expected_shape: tuple[int, ...]) -
     """Admit percentage-point vectors without modifying or rescaling them.
 
     Closure is checked against 100 with an absolute tolerance of 1e-10
-    percentage points on exact represented binary64 values.
+    percentage points on exact represented binary64 values. Masked values are
+    unresolved and refused before conversion.
     """
+    _reject_masked_values(draws, "Percentage pollen draws")
     values = np.asarray(draws, dtype=object)
     if values.shape != expected_shape or not expected_shape or expected_shape[-1] == 0:
         raise ValidationError("Percentage pollen draw axes differ from expected axes")
@@ -78,12 +81,16 @@ def validate_fixed_total_pollen(
     """Check each positional draw against its observed sample's total and support.
 
     The leading draw axis indexes observed samples. Other leading axes index
-    repeats or rings. Exact integer sums avoid binary64 summation loss.
+    repeats or rings. Exact integer sums avoid binary64 summation loss. Masked
+    values are unresolved and refused before conversion.
     """
+    _reject_masked_values(observed, "Observed pollen counts")
+    _reject_masked_values(draws, "Fixed-total pollen draws")
     source = np.asarray(observed, dtype=object)
     values = np.asarray(draws, dtype=object)
     if (
         source.ndim != 2
+        or values.ndim < 2
         or values.shape != expected_shape
         or values.shape[0] != source.shape[0]
         or values.shape[-1] != source.shape[1]

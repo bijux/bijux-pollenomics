@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2002](https://github.com/bijux/bijux-pollenomics/pull/2002) — supplied pollen input integrity
+
+- Refuse masked supplied values before coercion and reject collapsed fixed-total draw axes with a validation error.
+- Advance [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037); broader sampling semantics remain open.
+
 ### [#2001](https://github.com/bijux/bijux-pollenomics/pull/2001) — pollen exclusion priority
 
 - Compare represented first-failure buckets, overlapping predicate totals and a hypothetical alternate priority with checked conservation and retention.
