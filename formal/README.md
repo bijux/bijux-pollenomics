@@ -221,8 +221,10 @@ module. A path from a proof root to a command module is refused, as are missing
 owned sources or objects. Command entry points may import proof modules; the
 public library root remains an intentional export. The build separately checks
 source-level reachability of authored `Pollenomics` modules from the current
-library root and default checker roots, using Lean's dependency output. Audits
-in `Tests` have their own gate. The pinned `lake shake --keep-public` cannot
+library root and default checker roots, using Lean's dependency output. After
+the build, this reachability check and the independent kernel recheck run
+concurrently; both must finish successfully before the build receipt is issued.
+Audits in `Tests` have their own gate. The pinned `lake shake --keep-public` cannot
 assess unused imports here: it requires Lean's `module` declaration, which
 these files do not use. No import is removed on that basis. These checks do
 not establish source-to-object equivalence, external dependency closure,

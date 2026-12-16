@@ -4617,8 +4617,14 @@ def run_build(build: Path) -> None:
         _receipt_path(build, name).write_text('{"status":"running"}', encoding="utf-8")
     selected_toolchain = toolchain_identity(build)
     subprocess.run(["lake", "build"], cwd=build, check=True)
-    validate_module_reachability(build)
-    subprocess.run(["lake", "env", "leanchecker"], cwd=build, check=True)
+    # Both checks read the completed build. Neither can publish a receipt alone.
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        reachability = executor.submit(validate_module_reachability, build)
+        kernel = executor.submit(
+            subprocess.run, ["lake", "env", "leanchecker"], cwd=build, check=True
+        )
+        reachability.result()
+        kernel.result()
     if toolchain_identity(build) != selected_toolchain:
         raise ValueError("Lean toolchain changed during build")
     _install_shared_runtime(build, selected_toolchain)
