@@ -55,6 +55,14 @@ class SourceRouteTests(unittest.TestCase):
                 dest = stage / relative
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, dest)
+            # This is a mocked fresh run; the retained manifest belongs to a
+            # different historical runner and is not rewritten at its source.
+            manifest_path = stage / "input-manifest.json"
+            manifest = json.loads(manifest_path.read_bytes())
+            manifest["runner_sha256"] = sha(self.repository / subject.ORIGINAL)
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+            )
         elif command == "predict":
             assert target is not None
             withheld = stage / f".withheld-dataset-{target}.json"
@@ -91,9 +99,43 @@ class SourceRouteTests(unittest.TestCase):
         self.assertEqual(len(result["complete_stage_sha256"]), 13)
         self.assertFalse((self.output / "REPORT.md").exists())
         for relative in subject.PRODUCTS:
+            if relative == "input-manifest.json":
+                manifest = json.loads((self.output / relative).read_bytes())
+                self.assertEqual(
+                    manifest["runner_sha256"], sha(self.repository / subject.ORIGINAL)
+                )
+                continue
             self.assertEqual(
                 sha(self.output / relative), sha(ROOT / subject.FAMILY / relative)
             )
+
+    def test_publication_uses_reviewed_bytes_when_stage_changes(self) -> None:
+        review = subject._review_results
+        stage = self.repository / "artifacts/source/retained-work"
+
+        def alter_after_review(
+            repository: Path,
+            files: dict[str, bytes],
+            frozen: dict[str, str],
+            prepared: dict[str, str] | None = None,
+        ) -> None:
+            review(repository, files, frozen, prepared)
+            (stage / "cohort.csv").write_text("altered after review\n")
+            (stage / "scores.csv").write_text("altered after review\n")
+
+        with (
+            patch.object(subject, "_run", side_effect=self.original_stage),
+            patch.object(subject, "_review_results", side_effect=alter_after_review),
+        ):
+            result = subject.run(self.repository, self.output)
+        for relative in ("cohort.csv", "scores.csv"):
+            self.assertEqual(
+                sha(self.output / relative), sha(ROOT / subject.FAMILY / relative)
+            )
+            self.assertEqual(
+                result["complete_stage_sha256"][relative], sha(self.output / relative)
+            )
+            self.assertNotEqual(sha(stage / relative), sha(self.output / relative))
 
     def test_target_profile_access_is_physically_refused_during_prediction(
         self,
@@ -171,6 +213,21 @@ class SourceRouteTests(unittest.TestCase):
         with (
             patch.object(subject, "_run", side_effect=duplicated),
             self.assertRaisesRegex(ValueError, "score denominator"),
+        ):
+            subject.run(self.repository, self.output)
+
+    def test_prepared_observation_changed_during_scoring_is_refused(self) -> None:
+        def changed(
+            repository: Path, stage: Path, command: str, target: str | None = None
+        ) -> None:
+            self.original_stage(repository, stage, command, target)
+            if command == "score":
+                path = stage / "prepared/dataset-19913.json"
+                path.write_text(path.read_text() + "\n")
+
+        with (
+            patch.object(subject, "_run", side_effect=changed),
+            self.assertRaisesRegex(ValueError, "prepared observation changed"),
         ):
             subject.run(self.repository, self.output)
 

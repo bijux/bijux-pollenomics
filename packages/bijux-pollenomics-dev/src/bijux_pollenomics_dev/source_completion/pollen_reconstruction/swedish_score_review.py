@@ -1,0 +1,399 @@
+"""Independently review represented Swedish direct-pollen score products."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+import csv
+import hashlib
+import io
+import json
+import math
+from typing import Any
+
+CSV_SCHEMAS: dict[str, tuple[str, ...]] = {
+    "cohort.csv": (
+        "site",
+        "neotoma_dataset_id",
+        "neotoma_site_id",
+        "collection_unit",
+        "source_file",
+        "source_database",
+        "dataset_doi",
+        "dataset_pi",
+        "collection_date",
+        "latitude_wgs84",
+        "longitude_wgs84",
+        "chronology_id",
+        "chronology_name",
+        "age_units",
+        "age_point_min_cal_bp",
+        "age_point_max_cal_bp",
+        "sample_age_uncertainty",
+        "sample_count",
+        "native_nisp_count",
+        "closed_taxon_nisp_count",
+        "excluded_nisp_count",
+        "closed_taxon_share",
+        "allowed_use",
+        "pollen_ready",
+        "lra_ready",
+        "basin_radius",
+        "ppe_fall_speed",
+    ),
+    "scores.csv": (
+        "candidate_id",
+        "target_dataset_id",
+        "target_site_id",
+        "target_site",
+        "bin_id",
+        "bin_lower_cal_bp",
+        "bin_upper_cal_bp_exclusive",
+        "target_sample_count",
+        "target_closed_nisp_count",
+        "target_all_nisp_count",
+        "target_excluded_nisp_count",
+        "status",
+        "mae_fraction",
+        "hellinger_distance",
+        "training_dataset_ids",
+        "prediction_sha256",
+    ),
+    "predictions-scored.csv": (
+        "candidate_id",
+        "target_dataset_id",
+        "target_site_id",
+        "bin_id",
+        "taxon",
+        "observed_count",
+        "predicted_fraction",
+        "target_outcome_opened_after_saved_prediction",
+    ),
+}
+
+
+def _csv_rows(content: bytes, name: str) -> list[dict[str, str]]:
+    """Read one exact schema without accepting ambiguous field names or rows."""
+    with io.StringIO(content.decode("utf-8"), newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        if tuple(reader.fieldnames or ()) != CSV_SCHEMAS[name]:
+            raise ValueError(f"Swedish {name} CSV header differs")
+        rows = list(reader)
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError(f"Swedish {name} CSV row width differs")
+    return rows
+
+
+def _json_unique(content: bytes) -> Any:
+    """Reject duplicate object names at every depth before interpreting JSON."""
+
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Swedish JSON object contains duplicate key: {key}")
+            result[key] = value
+        return result
+
+    return json.loads(content, object_pairs_hook=unique)
+
+
+def _close(actual: object, expected: float, context: str, *, legacy: bool) -> None:
+    if isinstance(actual, bool):
+        raise ValueError(f"Swedish {context} is not numeric")
+    try:
+        number = float(actual)  # type: ignore[arg-type]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Swedish {context} is not numeric") from exc
+    matches = (
+        math.isclose(number, expected, rel_tol=1e-14, abs_tol=0)
+        if legacy
+        else number == expected
+    )
+    if not math.isfinite(number) or not matches:
+        raise ValueError(f"Swedish {context} differs from frozen source")
+
+
+def _hellinger(predicted: list[float], observed: list[float]) -> float:
+    """Retain represented root differences without cancellation or underflow."""
+    if len(predicted) != len(observed) or not predicted:
+        raise ValueError("Swedish Hellinger axes differ")
+    return math.hypot(
+        *(
+            (p - o) / (math.sqrt(p) + math.sqrt(o)) if p or o else 0.0
+            for p, o in zip(predicted, observed, strict=True)
+        )
+    ) / math.sqrt(2.0)
+
+
+def _check_ranking(
+    expected: dict[str, float], reported: dict[str, float], *, legacy: bool
+) -> None:
+    """Reject changed ordering and historical differences below comparison precision."""
+    methods = sorted(expected)
+    for index, left in enumerate(methods):
+        for right in methods[index + 1 :]:
+            a, b = expected[left], expected[right]
+            x, y = reported[left], reported[right]
+            if legacy and math.isclose(a, b, rel_tol=2e-14, abs_tol=0):
+                raise ValueError("Swedish historical ranking is numerically unresolved")
+            if (a < b) != (x < y) or (a > b) != (x > y):
+                raise ValueError("Swedish reported ranking differs")
+
+
+def review_scored_products(
+    files: dict[str, bytes],
+    frozen: dict[str, str],
+    targets: dict[str, str],
+    methods: set[str],
+    bins: set[int],
+    taxa: set[str],
+    prepared: dict[str, str] | None = None,
+) -> None:
+    """Reconstruct scores from frozen predictions and prepared observed counts.
+
+    The prior caller owns source authentication, physical custody and roster
+    selection. This review checks their represented numerical correspondence.
+    """
+    profiles: dict[str, Any] = {}
+    predictions: dict[tuple[str, str, int], dict[str, Any]] = {}
+    schemas = set()
+    for dataset, owner in targets.items():
+        profile_bytes = files[f"prepared/dataset-{dataset}.json"]
+        if (
+            prepared is not None
+            and hashlib.sha256(profile_bytes).hexdigest() != prepared[dataset]
+        ):
+            raise ValueError("Swedish prepared observation snapshot differs")
+        profile = _json_unique(profile_bytes)
+        if profile.get("dataset_id") != dataset or profile.get("site_id") != owner:
+            raise ValueError("Swedish profile owner differs")
+        profiles[dataset] = profile
+        raw_prediction = files[f"predictions/site-{owner}.json"]
+        if hashlib.sha256(raw_prediction).hexdigest() != frozen[dataset]:
+            raise ValueError("Swedish frozen prediction identity differs")
+        prediction = _json_unique(raw_prediction)
+        schema = prediction.get("schema_version")
+        posture = prediction.get("evidence_posture")
+        if schema == "swedish-direct-pollen-held-out-predictions.v1":
+            if posture is not None:
+                raise ValueError("Historical Swedish prediction posture differs")
+        elif schema == "swedish-direct-pollen-held-out-predictions.v2":
+            if posture != "prior_exposed_development_not_confirmatory":
+                raise ValueError("Swedish prediction posture differs")
+        else:
+            raise ValueError("Swedish prediction source version is unknown")
+        schemas.add(schema)
+        if (
+            prediction.get("target_dataset_id") != dataset
+            or prediction.get("target_site_id") != owner
+        ):
+            raise ValueError("Swedish prediction owner differs")
+        train_ids = sorted(set(targets) - {dataset})
+        train_sites = [targets[item] for item in train_ids]
+        fit_keys = set()
+        for fit in prediction["fit_records"]:
+            fit_key = (fit["method"], int(fit["bin_id"]))
+            if (
+                fit_key in fit_keys
+                or fit.get("training_dataset_ids") != train_ids
+                or fit.get("training_site_ids") != train_sites
+            ):
+                raise ValueError("Swedish fit identity or training roster differs")
+            fit_keys.add(fit_key)
+        if fit_keys != {(method, bin_id) for method in methods for bin_id in bins}:
+            raise ValueError("Swedish fit roster differs")
+        for row in prediction["predictions"]:
+            key = (row["candidate_id"], dataset, int(row["bin_id"]))
+            if key in predictions:
+                raise ValueError("Swedish prediction identity is duplicated")
+            if (
+                row.get("target_dataset_id") != dataset
+                or row.get("target_site_id") != owner
+                or row.get("training_dataset_ids") != train_ids
+                or row.get("taxon_denominator") != sorted(taxa)
+                or row.get("target_outcome_input")
+                != "target count profile was not opened by this prediction process"
+            ):
+                raise ValueError(
+                    "Swedish prediction owner, training roster or taxon denominator differs"
+                )
+            predictions[key] = row
+    if schemas not in (
+        {"swedish-direct-pollen-held-out-predictions.v1"},
+        {"swedish-direct-pollen-held-out-predictions.v2"},
+    ):
+        raise ValueError("Swedish prediction source versions differ")
+    legacy = schemas == {"swedish-direct-pollen-held-out-predictions.v1"}
+    expected = {(m, d, b) for m in methods for d in targets for b in bins}
+    if set(predictions) != expected:
+        raise ValueError("Swedish prediction roster differs")
+    details = _csv_rows(files["predictions-scored.csv"], "predictions-scored.csv")
+    lookup = {}
+    for row in details:
+        detail_key = (
+            row["candidate_id"],
+            row["target_dataset_id"],
+            int(row["bin_id"]),
+            row["taxon"],
+        )
+        if detail_key in lookup:
+            raise ValueError("Swedish scored taxon identity is duplicated")
+        lookup[detail_key] = row
+    if set(lookup) != {(*key, t) for key in expected for t in taxa}:
+        raise ValueError("Swedish scored taxon roster differs")
+    scores = _csv_rows(files["scores.csv"], "scores.csv")
+    rows = {}
+    for row in scores:
+        key = (row["candidate_id"], row["target_dataset_id"], int(row["bin_id"]))
+        if key in rows:
+            raise ValueError("Swedish score identity is duplicated")
+        rows[key] = row
+    if set(rows) != expected:
+        raise ValueError("Swedish score roster differs")
+    reconstructed: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
+    for method, dataset, bin_id in sorted(expected):
+        profile = profiles[dataset]
+        observed = profile["bins"][str(bin_id)]
+        counts = observed["counts"]
+        fractions = predictions[(method, dataset, bin_id)]["predicted_fractions"]
+        if set(counts) != taxa or set(fractions) != taxa:
+            raise ValueError("Swedish score taxon denominator differs")
+        if any(type(value) is not int or value < 0 for value in counts.values()):
+            raise ValueError("Swedish source counts are invalid")
+        total = sum(counts.values())
+        if total <= 0 or total > 2**53 or observed.get("closed_nisp_count") != total:
+            raise ValueError("Swedish source count total is invalid")
+        if (
+            type(observed["all_nisp_count"]) is not int
+            or observed["all_nisp_count"] < total
+            or type(observed["sample_count"]) is not int
+            or observed["sample_count"] <= 0
+        ):
+            raise ValueError("Swedish source denominators are invalid")
+        if any(type(value) not in (int, float) for value in fractions.values()):
+            raise ValueError("Swedish prediction fractions must be numeric")
+        vector = [float(fractions[t]) for t in sorted(taxa)]
+        if any(
+            not math.isfinite(p) or not 0 <= p <= 1 for p in vector
+        ) or not math.isclose(math.fsum(vector), 1, rel_tol=0, abs_tol=1e-9):
+            raise ValueError("Swedish prediction composition is invalid")
+        errors = []
+        observed_values = []
+        for taxon in sorted(taxa):
+            detail = lookup[(method, dataset, bin_id, taxon)]
+            expected_count = counts[taxon]
+            p = float(fractions[taxon])
+            if (
+                detail["target_site_id"] != targets[dataset]
+                or detail["observed_count"] != str(expected_count)
+                or detail["target_outcome_opened_after_saved_prediction"] != "True"
+            ):
+                raise ValueError("Swedish scored observation differs from source")
+            try:
+                saved_fraction = float(detail["predicted_fraction"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Swedish scored prediction is invalid") from exc
+            if not math.isfinite(saved_fraction) or saved_fraction != p:
+                raise ValueError("Swedish scored prediction differs from frozen source")
+            o = expected_count / total
+            errors.append(abs(p - o))
+            observed_values.append(o)
+        mae = sum(errors) / len(errors)
+        hellinger = _hellinger(vector, observed_values)
+        row = rows[(method, dataset, bin_id)]
+        if (
+            row["status"] != "scored"
+            or row["target_site_id"] != targets[dataset]
+            or row["target_site"] != profile["site"]
+            or row["prediction_sha256"] != frozen[dataset]
+            or row["target_closed_nisp_count"] != str(total)
+            or row["target_all_nisp_count"] != str(observed["all_nisp_count"])
+            or row["target_excluded_nisp_count"]
+            != str(observed["all_nisp_count"] - total)
+            or row["target_sample_count"] != str(observed["sample_count"])
+            or row["bin_lower_cal_bp"] != str(bin_id * 500)
+            or row["bin_upper_cal_bp_exclusive"] != str((bin_id + 1) * 500)
+            or row["training_dataset_ids"]
+            != ";".join(predictions[(method, dataset, bin_id)]["training_dataset_ids"])
+        ):
+            raise ValueError("Swedish score owner or denominator differs")
+        _close(row["mae_fraction"], mae, "MAE", legacy=legacy)
+        _close(
+            row["hellinger_distance"], hellinger, "Hellinger distance", legacy=legacy
+        )
+        reconstructed[(method, targets[dataset])].append((mae, hellinger))
+    summary = _json_unique(files["summary.json"])
+    if set(summary) != methods:
+        raise ValueError("Swedish summary methods differ")
+    labels = {owner: profiles[dataset]["site"] for dataset, owner in targets.items()}
+    if any(not isinstance(value, str) or not value for value in labels.values()):
+        raise ValueError("Swedish site labels are missing")
+    if legacy and len(set(labels.values())) != len(labels):
+        raise ValueError("Swedish historical labels cannot identify owners")
+    expected_maes: dict[str, float] = {}
+    reported_maes: dict[str, float] = {}
+    expected_hellingers: dict[str, float] = {}
+    reported_hellingers: dict[str, float] = {}
+    for method in methods:
+        entry = summary[method]
+        if (
+            not legacy and entry.get("site_grouping_schema") != "neotoma-site-id.v1"
+        ) or (legacy and "site_grouping_schema" in entry):
+            raise ValueError("Swedish summary grouping schema differs")
+        if entry["attempted"] != len(targets) * len(bins) or entry["scored"] != len(
+            targets
+        ) * len(bins):
+            raise ValueError("Swedish summary denominator differs")
+        site_means = {}
+        for owner in targets.values():
+            values = reconstructed[(method, owner)]
+            if len(values) != len(bins):
+                raise ValueError("Swedish owner bin roster differs")
+            site_means[owner] = (
+                sum(v[0] for v in values) / len(values),
+                sum(v[1] for v in values) / len(values),
+            )
+        by_site = entry["per_site"]
+        if set(by_site) != (set(labels.values()) if legacy else set(targets.values())):
+            raise ValueError("Swedish summary admitted site IDs differ")
+        for dataset, owner in targets.items():
+            site = by_site[labels[owner] if legacy else owner]
+            if site["scored_bins"] != len(bins):
+                raise ValueError("Swedish summary site bin count differs")
+            if not legacy and (
+                site.get("site_labels") != [labels[owner]]
+                or site.get("dataset_ids") != [dataset]
+            ):
+                raise ValueError("Swedish summary owner metadata differs")
+            _close(
+                site["site_macro_mae_fraction"],
+                site_means[owner][0],
+                "site MAE",
+                legacy=legacy,
+            )
+            _close(
+                site["site_macro_hellinger"],
+                site_means[owner][1],
+                "site Hellinger",
+                legacy=legacy,
+            )
+        expected_maes[method] = sum(v[0] for v in site_means.values()) / len(site_means)
+        expected_hellingers[method] = sum(v[1] for v in site_means.values()) / len(
+            site_means
+        )
+        _close(
+            entry["site_macro_mae_fraction"],
+            expected_maes[method],
+            "macro MAE",
+            legacy=legacy,
+        )
+        _close(
+            entry["site_macro_hellinger"],
+            expected_hellingers[method],
+            "macro Hellinger",
+            legacy=legacy,
+        )
+        reported_maes[method] = float(entry["site_macro_mae_fraction"])
+        reported_hellingers[method] = float(entry["site_macro_hellinger"])
+    _check_ranking(expected_maes, reported_maes, legacy=legacy)
+    _check_ranking(expected_hellingers, reported_hellingers, legacy=legacy)
