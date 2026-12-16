@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1960](https://github.com/bijux/bijux-pollenomics/pull/1960) — Swedish direct-pollen score integrity
+
+- Group current comparisons by admitted site ID and independently reconcile scores and rankings against captured prediction and observation bytes.
+- Advance [#1847](https://github.com/bijux/bijux-pollenomics/issues/1847) and [#1811](https://github.com/bijux/bijux-pollenomics/issues/1811); raw-source authentication, physical identity and wider frozen-input controls remain unresolved.
+
 ### [#1959](https://github.com/bijux/bijux-pollenomics/pull/1959) — qualified formal timing evidence
 
 - Qualify advisory consumer timings against supplied reference, audit, shard and result evidence before calculating hints.
