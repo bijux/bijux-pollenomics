@@ -115,6 +115,39 @@ def test_retained_swedish_source_witnesses_and_bin_identity(
     assert pair["witnesses"] == []
     assert report["taxon_names"][391] == "Amaranthaceae"
     assert report["taxon_names"][3727] == "Acer campestre-type"
+    triple = tuple(boke["taxa"][:3])
+    joint = source.checked_joint_witnesses(
+        report, dataset="54001", bin_id=1, taxa=triple, checker=binary
+    )
+    assert joint["witnesses"] == [
+        sample["id"]
+        for sample in boke["samples"]
+        if all(taxon in sample["taxa"] for taxon in triple)
+    ]
+    assert joint["dataset_id"] == "54001" and joint["bin_id"] == 1
+    import sys
+
+    cli = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            source.__name__,
+            str(ROOT),
+            "--checker",
+            str(binary),
+            "--dataset",
+            "54001",
+            "--bin",
+            "1",
+            "--joint-taxa",
+            *(str(t) for t in triple),
+        ],
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    assert cli.returncode == 0, cli.stderr.decode()
+    assert json.loads(cli.stdout)["joint_query"] == joint
     selected = source.select_report(report, dataset="54001", bin_id=1)
     assert (selected["sample_count"], selected["bin_count"]) == (5, 1)
     assert selected["pooled_without_reported_witness"] == 884
@@ -381,3 +414,102 @@ def test_cli_forwards_optional_completion_checker(
     source.main()
     assert received["checker"] == Path("completion").resolve()
     assert json.loads(capsys.readouterr().out)["bins"] == []
+
+
+def test_three_pair_witnesses_do_not_imply_a_common_sample() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_POLLEN_CODETECTION_CHECKER"))
+    observed = source.classify_bin(
+        (
+            (1, ((10, 1), (20, 1))),
+            (2, ((10, 1), (30, 1))),
+            (3, ((20, 1), (30, 1))),
+        )
+    )
+    assert all(row["witnesses"] for row in observed["rows"])
+    report = {"bins": [{"dataset_id": "a", "bin_id": 7, **observed}]}
+    joint = source.checked_joint_witnesses(
+        report, dataset="a", bin_id=7, taxa=(10, 20, 30), checker=binary
+    )
+    assert joint["witnesses"] == []
+    with_same = source.classify_bin(
+        (
+            (1, ((10, 1), (20, 1))),
+            (2, ((10, 1), (20, 1), (30, 1))),
+            (3, ((10, 1), (20, 1), (30, 0))),
+        )
+    )
+    report["bins"][0] = {"dataset_id": "a", "bin_id": 7, **with_same}
+    assert source.checked_joint_witnesses(
+        report, dataset="a", bin_id=7, taxa=(10, 20, 30), checker=binary
+    )["witnesses"] == [2]
+    for bad in ((10, 10, 30), (10, 20, 999), (True, 20, 30)):
+        with pytest.raises(ValueError):
+            source.checked_joint_witnesses(
+                report, dataset="a", bin_id=7, taxa=bad, checker=binary
+            )
+    with pytest.raises(ValueError, match="dataset and bin"):
+        source.checked_joint_witnesses(
+            report, dataset="a", bin_id=8, taxa=(10, 20, 30), checker=binary
+        )
+    for invalid in (True, 7.0):
+        with pytest.raises(ValueError, match="identities"):
+            source.checked_joint_witnesses(
+                report, dataset="a", bin_id=invalid, taxa=(10, 20, 30), checker=binary
+            )
+    for invalid in ("", " a "):
+        with pytest.raises(ValueError, match="identities"):
+            source.checked_joint_witnesses(
+                report, dataset=invalid, bin_id=7, taxa=(10, 20, 30), checker=binary
+            )
+    aliased = deepcopy(report)
+    aliased["bins"][0]["bin_id"] = True
+    with pytest.raises(ValueError, match="dataset and bin"):
+        source.checked_joint_witnesses(
+            aliased, dataset="a", bin_id=1, taxa=(10, 20, 30), checker=binary
+        )
+    duplicate = deepcopy(report)
+    duplicate["bins"].append(deepcopy(duplicate["bins"][0]))
+    with pytest.raises(ValueError, match="dataset and bin"):
+        source.checked_joint_witnesses(
+            duplicate, dataset="a", bin_id=7, taxa=(10, 20, 30), checker=binary
+        )
+
+
+def test_joint_checker_rejects_forgery_and_keeps_legacy_protocol() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_POLLEN_CODETECTION_CHECKER"))
+    bin_ = source.classify_bin(((1, ((10, 1), (20, 1), (30, 1))),))
+    request = {
+        "bins": [{k: bin_[k] for k in ("taxa", "samples", "rows")}],
+        "joint_queries": [{"bin": 0, "taxa": [10, 20, 30], "witnesses": [1]}],
+    }
+
+    def run(value: dict[str, Any]) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [str(binary)],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        return result.returncode, result.stdout
+
+    assert run(request) == (0, b"codetection-joint-accepted\n")
+    legacy = deepcopy(request)
+    del legacy["joint_queries"]
+    assert run(legacy) == (0, b"codetection-accepted\n")
+    for field, value in (
+        ("witnesses", []),
+        ("taxa", [10, 10, 30]),
+        ("taxa", [10, 20, 999]),
+        ("bin", 1),
+    ):
+        changed = deepcopy(request)
+        changed["joint_queries"][0][field] = value
+        assert run(changed) == (1, b"rejected\n")
+    changed = deepcopy(request)
+    changed["bins"][0]["samples"].append(deepcopy(changed["bins"][0]["samples"][0]))
+    assert run(changed) == (1, b"rejected\n")
+    for malformed in (None, [], "bad"):
+        changed = deepcopy(request)
+        changed["joint_queries"] = malformed
+        assert run(changed) == (1, b"rejected\n")

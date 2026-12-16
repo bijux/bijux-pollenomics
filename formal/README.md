@@ -1668,3 +1668,14 @@ for supplied Boolean observations: an unreported cell may be completed either
 way, while a reported zero cannot be positive. Its theorem concerns the finite
 request, not source authentication, the host's count encoding, the identity of
 the executable, or ecological occurrence.
+
+The pollen co-detection checker also accepts explicit three-taxon queries over a
+previously represented bin and verifies the complete ordered list of samples
+with all three reported-positive cells. Its distinct acknowledgment prevents a
+legacy checker from silently accepting the extended request. The Swedish source
+account can issue a query for a named dataset and bin without enumerating all
+possible triples. Pairwise witnesses need not share a sample: `(A,B)`, `(A,C)`
+and `(B,C)` in three different samples are a counterexample. An empty triple
+witness list concerns reported positives in represented samples; it does not
+resolve missing cells or establish ecological absence. Source identity, host
+encoding, the JSON/runtime bridge and executable custody remain separate.

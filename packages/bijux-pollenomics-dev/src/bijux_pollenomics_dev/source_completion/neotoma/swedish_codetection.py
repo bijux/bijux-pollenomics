@@ -310,6 +310,73 @@ def select_report(
     }
 
 
+def checked_joint_witnesses(
+    report: dict[str, Any],
+    *,
+    dataset: str,
+    bin_id: int,
+    taxa: tuple[int, int, int],
+    checker: Path,
+) -> dict[str, Any]:
+    """Check one represented three-taxon query without enumerating all triples.
+
+    The caller owns source custody for the supplied report. An empty witness
+    list means only no reported same-sample positives among these samples.
+    """
+    if (
+        type(dataset) is not str
+        or not dataset
+        or dataset != dataset.strip()
+        or type(bin_id) is not int
+    ):
+        raise ValueError("Exact dataset and integer bin identities are required")
+    if (
+        len(taxa) != 3
+        or any(type(value) is not int or value <= 0 for value in taxa)
+        or len(set(taxa)) != 3
+    ):
+        raise ValueError("Three distinct positive native taxon identities required")
+    matching = [
+        b
+        for b in report["bins"]
+        if type(b["dataset_id"]) is str
+        and type(b["bin_id"]) is int
+        and b["dataset_id"] == dataset
+        and b["bin_id"] == bin_id
+    ]
+    if len(matching) != 1:
+        raise ValueError("Exactly one dataset and bin identity is required")
+    bin_record = matching[0]
+    if any(taxon not in bin_record["taxa"] for taxon in taxa):
+        raise ValueError("Each requested taxon must occur in the represented bin")
+    witnesses = [
+        sample["id"]
+        for sample in bin_record["samples"]
+        if all(taxon in sample["taxa"] for taxon in taxa)
+    ]
+    query = {"bin": 0, "taxa": list(taxa), "witnesses": witnesses}
+    request = {
+        "bins": [{key: bin_record[key] for key in ("taxa", "samples", "rows")}],
+        "joint_queries": [query],
+    }
+    response = subprocess.run(
+        [str(checker)],
+        input=json.dumps(request).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (response.returncode, response.stdout) != (0, b"codetection-joint-accepted\n"):
+        raise ValueError("Formal joint witness checker refused")
+    return {
+        "dataset_id": dataset,
+        "bin_id": bin_id,
+        "taxa": list(taxa),
+        "witnesses": witnesses,
+        "scope": "Reported positive cells among represented samples; missing cells and ecological absence are not resolved.",
+    }
+
+
 def main() -> None:
     """Print checked source evidence, optionally selecting one dataset and bin."""
     import argparse
@@ -320,7 +387,10 @@ def main() -> None:
     parser.add_argument("--completion-checker", type=Path)
     parser.add_argument("--dataset")
     parser.add_argument("--bin", type=int)
+    parser.add_argument("--joint-taxa", nargs=3, type=int, metavar=("A", "B", "C"))
     args = parser.parse_args()
+    if args.joint_taxa is not None and (args.dataset is None or args.bin is None):
+        parser.error("--joint-taxa requires --dataset and --bin")
     report = select_report(
         source_report(
             args.repository.resolve(),
@@ -332,6 +402,15 @@ def main() -> None:
         dataset=args.dataset,
         bin_id=args.bin,
     )
+    if args.joint_taxa is not None:
+        assert args.dataset is not None and args.bin is not None
+        report["joint_query"] = checked_joint_witnesses(
+            report,
+            dataset=args.dataset,
+            bin_id=args.bin,
+            taxa=(args.joint_taxa[0], args.joint_taxa[1], args.joint_taxa[2]),
+            checker=args.checker.resolve(),
+        )
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

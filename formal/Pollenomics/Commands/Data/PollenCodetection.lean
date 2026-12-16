@@ -1,4 +1,5 @@
 import Pollenomics.Data.PollenCodetection
+import Pollenomics.Data.PollenJointWitness
 open Lean Pollenomics.PollenCodetection
 namespace Pollenomics.PollenCodetection.Command
 structure Request where
@@ -25,14 +26,36 @@ theorem evaluate_witness (r : Request) (accepted : evaluate r = true) (b : Bin) 
       sample.id = id ∧ row.left ∈ sample.taxa ∧ row.right ∈ sample.taxa :=
   checked_witness b (evaluate_bin r accepted b member) row inRows id
 
+def evaluateJoint (r : Request) (queries : List Pollenomics.PollenJointWitness.Query) : Bool :=
+  evaluate r && !queries.isEmpty && queries.all (Pollenomics.PollenJointWitness.checkQuery r.bins)
+
+theorem evaluate_joint_witness (r : Request) (queries : List Pollenomics.PollenJointWitness.Query)
+    (q : Pollenomics.PollenJointWitness.Query) (bin : Bin) (id : Nat)
+    (member : q ∈ queries) (index : r.bins[q.bin]? = some bin)
+    (accepted : evaluateJoint r queries = true) :
+    id ∈ q.witnesses ↔ ∃ sample ∈ bin.samples,
+      sample.id = id ∧ ∀ taxon ∈ q.taxa, taxon ∈ sample.taxa := by
+  simp only [evaluateJoint, Bool.and_eq_true] at accepted
+  have query := (List.all_eq_true.mp accepted.2) q member
+  exact Pollenomics.PollenJointWitness.checked_witness r.bins q bin index query id
+
 def run : IO UInt32 := do
   let input ← (← IO.getStdin).readToEnd
-  let decoded : Except String Request := do
+  let decoded : Except String (Request × Option (List Pollenomics.PollenJointWitness.Query)) := do
     let json ← Json.parse input
-    fromJson? json
+    let request ← fromJson? json
+    let queries ← match json.getObjVal? "joint_queries" with
+      | .error _ => pure none
+      | .ok _ => some <$> json.getObjValAs? (List Pollenomics.PollenJointWitness.Query) "joint_queries"
+    pure (request, queries)
   match decoded with
-  | .ok r =>
-    if evaluate r then IO.println "codetection-accepted"; return 0
+  | .ok (r, queries) =>
+    let accepted := match queries with
+      | none => evaluate r
+      | some qs => evaluateJoint r qs
+    if accepted then
+      IO.println (if queries.isSome then "codetection-joint-accepted" else "codetection-accepted")
+      return 0
     else IO.println "rejected"; return 1
   | .error _ => IO.println "rejected"; return 1
 end Pollenomics.PollenCodetection.Command
