@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2003](https://github.com/bijux/bijux-pollenomics/pull/2003) — finite-panel rational closure
+
+- Prove exact closure for checker-accepted finite panels with differing positive share denominators.
+- Advance [#1050](https://github.com/bijux/bijux-pollenomics/issues/1050); the theorem does not establish binary64 accuracy or source correctness.
+
 ### [#2002](https://github.com/bijux/bijux-pollenomics/pull/2002) — supplied pollen input integrity
 
 - Refuse masked supplied values before coercion and reject collapsed fixed-total draw axes with a validation error.
