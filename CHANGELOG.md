@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1969](https://github.com/bijux/bijux-pollenomics/pull/1969) — project manifest accession identity
+
+- Reject repeated exact project accession strings in either side of a species manifest diff, and preserve a bounded historical source-custody record.
+- Advance [#1951](https://github.com/bijux/bijux-pollenomics/issues/1951); prefixed and unprefixed accession aliases remain distinct and require further qualification.
+
 ### [#1968](https://github.com/bijux/bijux-pollenomics/pull/1968) — strict JSON evidence output
 
 - Reject nested nonfinite values and invalid UTF-8 before the shared JSON writer touches a destination.
