@@ -26,8 +26,10 @@ from .contracts import (
     CONDITIONED_SOURCES,
     UPSTREAM_SOURCES,
     JointSpatialDraw,
+    ProductUnavailableSpatialDraw,
     UnavailableSpatialDraw,
     require,
+    revalidate_product_unavailable_draws,
     sha256,
 )
 
@@ -97,10 +99,15 @@ def propagate_withheld_spatial_draws(
         and 1 <= len(draws) <= 64
         and all(
             isinstance(draw, (JointSpatialDraw, UnavailableSpatialDraw))
+            and (
+                not isinstance(draw, ProductUnavailableSpatialDraw)
+                or type(draw) is ProductUnavailableSpatialDraw
+            )
             for draw in draws
         ),
         "Require 1–64 immutable coupled atoms",
     )
+    draws = revalidate_product_unavailable_draws(draws)
     require(
         type(draw_ids) is tuple
         and draw_ids == tuple(draw.draw_id for draw in draws)
@@ -287,11 +294,28 @@ def propagate_withheld_spatial_draws(
         }
         if isinstance(draw, UnavailableSpatialDraw):
             upstream = json.loads(draw.source_row_json)
+            if type(draw) is ProductUnavailableSpatialDraw:
+                source_receipt = UnavailableSpatialDraw.as_dict(draw)
+                source_receipt["source_product"] = {
+                    "schema_version": draw._product_schema,
+                    "manifest_sha256": draw.source_evidence_sha256,
+                    "verification": "joint_reader_checked_against_caller_supplied_digest",
+                    "verification_time_scope": "at_consumption",
+                    "source_authority_verified": False,
+                }
+            else:
+                source_receipt = draw.as_dict()
+                require(
+                    type(source_receipt) is dict
+                    and "source_product" not in source_receipt,
+                    "Manual unavailable draws cannot claim a checked source product",
+                )
+            row["atom_sha256"] = manifest_sha256(source_receipt)
             row.update(
                 status=upstream["status"],
                 reason_code=upstream["reason_code"],
                 refusal_stage="upstream",
-                upstream=draw.as_dict(),
+                upstream=source_receipt,
             )
             rows.append(row)
             continue
