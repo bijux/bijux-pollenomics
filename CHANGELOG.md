@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1952](https://github.com/bijux/bijux-pollenomics/pull/1952) — complementary anchor share bounds
+
+- Compute exact conditional anchor-share bounds with feasible coefficient witnesses and check the native results against Lean.
+- Advance [#1420](https://github.com/bijux/bijux-pollenomics/issues/1420); source enclosure accuracy and physical attainment remain assumptions.
+
 ### [#1946](https://github.com/bijux/bijux-pollenomics/pull/1946) — conditional distance candidates
 
 - Certify possible and necessarily unique interval minima and apply illustrative distance perturbations to the pinned Swedish site roster.
