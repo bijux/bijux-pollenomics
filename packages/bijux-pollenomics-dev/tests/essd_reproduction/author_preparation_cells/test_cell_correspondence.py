@@ -124,6 +124,8 @@ def verify_dispositions(
     lookup: list[tuple[str, str]],
     crosswalk: dict[str, str],
     bins: list[Decimal],
+    *,
+    priority: bool = False,
 ) -> None:
     """Shadow host classification with a bounded Lean-checked ledger per batch."""
     checker = os.environ["BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER"]
@@ -139,6 +141,9 @@ def verify_dispositions(
         source = []
         expected = []
         claimed = [0] * 6
+        alternate = [0] * 6
+        overlaps = [0] * 4
+        swapped = []
         for row, (identity, amount, disposition) in zip(rows, entries, strict=True):
             target = first.get(row.native.rstrip())
             window = bisect_right(bins, row.age) - 1
@@ -160,17 +165,50 @@ def verify_dispositions(
                 }
             )
             claimed[disposition] += encode_count(amount) or 0
+            flags = source[-1]
+            alternate_category = (
+                0
+                if row.amount is None
+                else 2
+                if flags["excluded"]
+                else 1
+                if flags["outside"]
+                else 3
+                if flags["unmapped"]
+                else 4
+                if flags["unparameterized"]
+                else 5
+            )
+            swapped.append(
+                {
+                    "id": ids[identity],
+                    "amount": encode_count(amount),
+                    "category": alternate_category,
+                }
+            )
+            alternate[alternate_category] += encode_count(amount) or 0
+            for index, name in enumerate(
+                ("outside", "excluded", "unmapped", "unparameterized")
+            ):
+                if flags[name]:
+                    overlaps[index] += encode_count(row.amount) or 0
+        request = {"source": source, "observed": expected, "claimed": claimed}
+        if priority:
+            request["priority"] = {
+                "swapped": swapped,
+                "alternate": alternate,
+                "overlap": overlaps,
+            }
         result = subprocess.run(
             [checker],
-            input=json.dumps(
-                {"source": source, "observed": expected, "claimed": claimed}
-            ),
+            input=json.dumps(request),
             text=True,
             capture_output=True,
             check=False,
             timeout=30,
         )
-        if result.returncode != 0 or result.stdout != "accepted\n":
+        accepted = "priority-accepted\n" if priority else "accepted\n"
+        if result.returncode != 0 or result.stdout != accepted:
             raise ValueError("disposition checker rejected the source ledger")
 
 
@@ -362,7 +400,9 @@ def test_retained_author_preparation_cells() -> None:
     ledger: list[tuple[tuple[str, int, int], Decimal | None, int]] = []
     projected, totals, missing = project(observations, lookup, crosswalk, bins, ledger)
     if os.environ.get("BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER"):
-        verify_dispositions(observations, ledger, lookup, crosswalk, bins)
+        verify_dispositions(
+            observations, ledger, lookup, crosswalk, bins, priority=True
+        )
     # Unrepresented projected cells have numerical zero; missing source cells
     # remain counted separately and are not claimed as observed zeros.
     complete = {key: projected.get(key, Decimal(0)) for key in prepared}
@@ -382,3 +422,85 @@ def test_retained_author_preparation_cells() -> None:
     assert hashlib.sha256(manifest_path.read_bytes()).hexdigest() == MANIFEST
     for name, digest in manifest["files"].items():
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
+
+
+def test_checked_priority_overlap_and_per_record_retention() -> None:
+    checker = os.environ.get("BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER")
+    if checker is None:
+        pytest.skip("disposition checker not selected")
+    source: list[dict[str, object]] = [
+        {
+            "id": 0,
+            "amount": 7,
+            "outside": True,
+            "excluded": True,
+            "unmapped": False,
+            "unparameterized": True,
+        },
+        {
+            "id": 1,
+            "amount": 3,
+            "outside": False,
+            "excluded": False,
+            "unmapped": False,
+            "unparameterized": False,
+        },
+        {
+            "id": 2,
+            "amount": None,
+            "outside": True,
+            "excluded": True,
+            "unmapped": False,
+            "unparameterized": False,
+        },
+        {
+            "id": 3,
+            "amount": 0,
+            "outside": False,
+            "excluded": False,
+            "unmapped": False,
+            "unparameterized": False,
+        },
+    ]
+    original = [
+        {"id": i, "amount": row["amount"], "category": c}
+        for i, (row, c) in enumerate(zip(source, (1, 5, 0, 5), strict=True))
+    ]
+    swapped = [
+        {**entry, "category": c}
+        for entry, c in zip(original, (2, 5, 0, 5), strict=True)
+    ]
+    request = {
+        "source": source,
+        "observed": original,
+        "claimed": [0, 7, 0, 0, 0, 3],
+        "priority": {
+            "swapped": swapped,
+            "alternate": [0, 0, 7, 0, 0, 3],
+            "overlap": [7, 7, 0, 7],
+        },
+    }
+
+    def invoke(payload: dict[str, object]) -> tuple[int, str]:
+        result = subprocess.run(
+            [checker],
+            input=json.dumps(payload),
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        return result.returncode, result.stdout
+
+    assert invoke(request) == (0, "priority-accepted\n")
+    assert invoke(
+        {key: value for key, value in request.items() if key != "priority"}
+    ) == (0, "accepted\n")
+    for bad in (
+        None,
+        {},
+        {"swapped": swapped, "alternate": [0] * 6, "overlap": [7, 7, 0, 7]},
+        {"swapped": original, "alternate": [0, 0, 7, 0, 0, 3], "overlap": [7, 7, 0, 7]},
+        {"swapped": swapped, "alternate": [0, 0, 7, 0, 0, 3], "overlap": [7, 0, 0, 7]},
+    ):
+        assert invoke({**request, "priority": bad}) == (1, "rejected\n")

@@ -1040,6 +1040,17 @@ does not authenticate source files, mappings, identity encoding or the actual
 production consumer. The replay verifies its pinned source assets separately.
 This does not establish a missing-count bound or certify other source cohorts.
 
+An optional priority comparison checks a second per-record ledger and bucket
+mass after exchanging only the outside-window and exclusion rule order. The
+retained category is unchanged for each represented record, and both bucket
+vectors conserve represented mass. Separate predicate totals include every
+record satisfying each flag; these totals may overlap and must not be summed
+as a partition. A missing amount contributes zero represented mass to these
+arithmetic sums, but its unknown value is not an observed zero. The alternate
+order is a hypothetical sensitivity comparison, not a change to the production
+policy. The 17-site source replay requires the pinned author-reference capsule;
+hosted tests without that optional capsule cover synthetic inputs only.
+
 ## Exact calibration-curve brackets
 
 The linear bracket checker accepts already-decoded integers on a common positive
