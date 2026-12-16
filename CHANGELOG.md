@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1945](https://github.com/bijux/bijux-pollenomics/pull/1945) — verified Lean archive transport
+
+- Add an opt-in hosted comparison of the official Lean download and checksum-verified cache transport.
+- Investigate [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); production formal CI does not yet use the cache.
+
 ### [#1943](https://github.com/bijux/bijux-pollenomics/pull/1943) — represented source point coincidences
 
 - Check exact encoded point-label coincidences and permutation invariance against the pinned Swedish source roster, leaving nine missing points unevaluated.
