@@ -228,6 +228,7 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/swedish_codetection.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/swedish_persistence.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_swedish_persistence_support.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/captured_target_trace.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/baseline_donor_removal.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_baseline_donor_removal.py'

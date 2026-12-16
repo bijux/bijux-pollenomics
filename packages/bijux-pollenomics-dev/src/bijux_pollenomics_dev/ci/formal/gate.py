@@ -2098,6 +2098,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture_account.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_neotoma_version_rosters.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_persistence_formal.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_swedish_persistence_support.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_categorical_effort.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",

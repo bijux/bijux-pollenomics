@@ -10,7 +10,11 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
-from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
+from bijux_pollenomics.analysis.lra_validation.metrics import (
+    closed_composition,
+    hellinger_distance,
+    score_pollen,
+)
 
 ROOT = Path("docs/report/regions/nordic/swedish-author-target-pollen")
 OUTCOMES_INPUT = "sealed-outcomes/outcomes-SE.json.gz"
@@ -162,12 +166,37 @@ def compare(
                         }
                     )
                     losses = {}
+                    scores = {}
+                    observed = {
+                        taxon: count / sum(target_counts.values())
+                        for taxon, count in target_counts.items()
+                    }
                     for method, candidate in candidates.items():
-                        value = score_pollen(candidate, target_counts)
+                        represented = closed_composition(candidate)
+                        value = score_pollen(represented, target_counts)
                         if value.status != "scored" or value.mae_fraction is None:
                             raise ValueError("Retained pollen score was refused")
                         losses[method] = value.mae_fraction
-                    record.update(status="matched", losses=losses)
+                        impossible_cells = sum(
+                            target_counts[taxon] > 0 and represented[taxon] == 0
+                            for taxon in axis
+                        )
+                        if (
+                            bool(impossible_cells)
+                            != value.zero_probability_positive_count
+                        ):
+                            raise ValueError(
+                                "Pollen support disposition differs from scorer"
+                            )
+                        scores[method] = {
+                            "hellinger_distance": hellinger_distance(
+                                candidate, observed
+                            ),
+                            "count_conditioned_deviance": value.count_conditioned_deviance,
+                            "zero_probability_positive_count": value.zero_probability_positive_count,
+                            "zero_probability_positive_count_taxa": impossible_cells,
+                        }
+                    record.update(status="matched", losses=losses, score_details=scores)
                     grouped[site].append(record)
                     for method in METHODS:
                         proof_rows.append(
@@ -211,6 +240,42 @@ def compare(
         if site_scores
         else {}
     )
+    site_hellinger = {
+        site: {
+            method: sum(
+                row["score_details"][method]["hellinger_distance"] for row in rows
+            )
+            / len(rows)
+            for method in ("persistence", *METHODS)
+        }
+        for site, rows in sorted(grouped.items())
+    }
+    macro_hellinger = (
+        {
+            method: sum(site[method] for site in site_hellinger.values())
+            / len(site_hellinger)
+            for method in ("persistence", *METHODS)
+        }
+        if site_hellinger
+        else {}
+    )
+    support_by_site = {
+        site: {
+            method: {
+                "matched_bins": len(grouped.get(site, ())),
+                "zero_probability_positive_count_bins": sum(
+                    row["score_details"][method]["zero_probability_positive_count"]
+                    for row in grouped.get(site, ())
+                ),
+                "zero_probability_positive_count_taxon_cells": sum(
+                    row["score_details"][method]["zero_probability_positive_count_taxa"]
+                    for row in grouped.get(site, ())
+                ),
+            }
+            for method in ("persistence", *METHODS)
+        }
+        for site in sorted(OWNERS)
+    }
     return {
         "records": records,
         "formal_separation_checked": checker is not None and bool(proof_rows),
@@ -220,6 +285,14 @@ def compare(
         },
         "site_mae_fraction": site_scores,
         "site_macro_mae_fraction": summaries,
+        "site_hellinger_distance": site_hellinger,
+        "site_macro_hellinger_distance": macro_hellinger,
+        "score_support_by_site": support_by_site,
+        "score_scope": (
+            "Matched observed-pollen subcomposition only. Positive observed counts "
+            "with zero predicted probability have null deviance and zero likelihood "
+            "under a literal conditional multinomial model; no smoothing is assumed."
+        ),
         "site_macro_persistence_minus_spatial": {
             method: summaries["persistence"] - summaries[method] for method in METHODS
         }

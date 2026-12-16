@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1996](https://github.com/bijux/bijux-pollenomics/pull/1996) — persistence support diagnostics
+
+- Report matched-bin Hellinger distances and per-site, per-method zero-probability support dispositions without smoothing.
+- Advance [#1503](https://github.com/bijux/bijux-pollenomics/issues/1503); the pollen comparison does not establish independent ecological validation.
+
 ### [#1995](https://github.com/bijux/bijux-pollenomics/pull/1995) — bounded population moments
 
 - Check a conditional bounded-population moment screen and finite-law exclusion at a represented common scale.
