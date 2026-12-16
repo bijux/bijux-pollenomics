@@ -1868,3 +1868,24 @@ The host supplies the axis and encodings; Lean does not authenticate source
 identity or derive correction factors. Agreement of floating execution uses a
 stated numerical tolerance, not a proved error bound. Exact signed closure does
 not establish physical validity, nonnegative cover, or validity after clipping.
+
+## Grouped LOVE conditioning
+
+The grouped-conditioning checker compares two operations on the same supplied
+signed groups: clamping each component before grouping, and grouping signed
+components before clamping. Each order must have positive surviving mass and
+passes the existing conditioning checker. The theorem proves equality of the
+group numerators and their positive denominators when each group contains only
+nonnegative or only nonpositive components. This is sufficient, not a claim
+that every agreeing grouping has that property. Mixed signs can produce
+different normalized outputs; neither ordering is selected as ecological
+policy by this check.
+
+The source test uses an explicitly hypothetical first-two/rest grouping on
+three supported C0023 example rings, checks that the Python host maps each
+named taxon exactly once, and compares with the actual conditioning consumer.
+The checker receives represented values and groups, not authenticated taxon
+identities or source provenance. Its input is intended for trusted local use
+and is read before validation without an executable resource bound. Exact
+arithmetic does not prove floating error bounds, the source geometry, or the
+scientific admissibility of a grouping.

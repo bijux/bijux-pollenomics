@@ -1486,6 +1486,16 @@ AUDITS = (
         "support-sign-reversal-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/GroupedConditioningAudit.lean",
+        "Pollenomics.LoveGroupedConditioning.check_sound",
+        "love-grouped-conditioning-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/GroupedAgreementAudit.lean",
+        "Pollenomics.LoveGroupedConditioning.checked_sign_homogeneous_agreement",
+        "love-grouped-agreement-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -3545,6 +3555,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_covariance",
                 "test_actual_love_covariance_has_exact_three_draw_gram_witness",
+            ),
+        ),
+    ),
+    Checker(
+        "love-grouped-conditioning-checker",
+        "Pollenomics.Commands.Methods.LOVE.GroupedConditioning",
+        "BIJUX_LRA_LOVE_GROUPED_CONDITIONING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_conditioning",
+                "test_grouped_conditioning_on_actual_love_consumer",
             ),
         ),
     ),
