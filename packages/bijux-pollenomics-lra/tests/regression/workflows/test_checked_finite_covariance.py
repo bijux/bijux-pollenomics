@@ -52,8 +52,9 @@ def checked(executable: Path, payload: dict[str, Any]) -> bool:
         timeout=60,
         check=False,
     )
+    accepted = b"weighted-accepted\n" if "weighted" in payload else b"accepted\n"
     assert (result.returncode, result.stdout) in (
-        (0, b"accepted\n"),
+        (0, accepted),
         (1, b"rejected\n"),
     )
     return result.returncode == 0
@@ -303,8 +304,8 @@ def test_love_workflow_full_covariance_matches_finite_certificate(
     executable = Path(configured)
     assert checked(executable, witness)
 
-    # This consumer-side calculation exercises the fraction-pair interpretation
-    # on the checked matrix; Lean does not verify Python's encoding.
+    # The checker binds this fraction-pair quadratic to the represented matrix;
+    # the host's mapping from consumed binary64 values remains a premise.
     weights = [Fraction((-1 if i % 2 else 1) * (i + 1), i % 7 + 2) for i in range(31)]
     common = math.prod(weight.denominator for weight in weights)
     scaled = [weight.numerator * (common // weight.denominator) for weight in weights]
@@ -322,6 +323,41 @@ def test_love_workflow_full_covariance_matches_finite_certificate(
         for j in range(31)
     )
     assert represented == direct and represented >= 0
+    witness["weighted"] = {
+        "weights": [
+            {"numerator": item.numerator, "denominator": item.denominator}
+            for item in weights
+        ],
+        "numerator": numerator,
+        "denominator": witness["denominator"] * common * common,
+    }
+    assert checked(executable, witness)
+    for mutate in (
+        "zero_denominator",
+        "missing_weight",
+        "wrong_weight",
+        "wrong_quadratic",
+    ):
+        changed = deepcopy(witness)
+        if mutate == "zero_denominator":
+            changed["weighted"]["weights"][0]["denominator"] = 0
+        elif mutate == "missing_weight":
+            changed["weighted"]["weights"].pop()
+        elif mutate == "wrong_weight":
+            changed["weighted"]["weights"][0]["numerator"] += 1
+        else:
+            changed["weighted"]["numerator"] += 1
+        assert not checked(executable, changed)
+    for malformed in (None, "invalid", {}, {"weights": []}):
+        changed = deepcopy(witness)
+        changed["weighted"] = malformed
+        assert not checked(executable, changed)
+    changed = deepcopy(witness)
+    changed["weighted"]["weights"][0]["denominator"] = -1
+    assert not checked(executable, changed)
+    changed = deepcopy(witness)
+    changed["weighted"]["denominator"] += 1
+    assert not checked(executable, changed)
     changed = deepcopy(witness)
     changed["matrix"][0][1] += 1
     assert not checked(executable, changed)

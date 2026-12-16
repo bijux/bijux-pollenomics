@@ -1,0 +1,3 @@
+import Pollenomics.Methods.LOVE.FiniteCovarianceWeights
+
+#print axioms Pollenomics.FiniteCovarianceWeights.weightedCovarianceCheck_sound

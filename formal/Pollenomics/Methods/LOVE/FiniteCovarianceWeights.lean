@@ -120,3 +120,30 @@ theorem checked_scaled_quadratic (draws : List (List Int)) (width scale : Nat)
     exact finiteCovariance_psd draws (List.range width) (scaledWeight weights)
 
 end Pollenomics.FiniteCovarianceWeights
+
+namespace Pollenomics.FiniteCovarianceWeights
+open Pollenomics.FiniteCovariance
+
+def weightedCovarianceCheck (draws : List (List Int)) (width scale : Nat)
+    (sample : Bool) (matrix : List (List Int)) (denominator : Int)
+    (weights : List (Int × Nat)) (numerator weightedDenominator : Int) : Bool :=
+  finiteCovarianceCheck draws width scale sample matrix denominator &&
+    decide (weights.length = width) && weights.all (fun w => decide (0 < w.2)) &&
+    decide (representedQuadratic matrix width weights = numerator) &&
+    decide (denominator * ((align weights).1 : Int) * ((align weights).1 : Int) = weightedDenominator)
+
+theorem weightedCovarianceCheck_sound (draws : List (List Int)) (width scale : Nat)
+    (sample : Bool) (matrix : List (List Int)) (denominator : Int)
+    (weights : List (Int × Nat)) (numerator weightedDenominator : Int)
+    (accepted : weightedCovarianceCheck draws width scale sample matrix denominator
+      weights numerator weightedDenominator = true) :
+    0 ≤ numerator ∧ 0 < weightedDenominator := by
+  simp only [weightedCovarianceCheck, Bool.and_eq_true, decide_eq_true_eq,
+    List.all_eq_true] at accepted
+  obtain ⟨⟨⟨⟨hcheck, hlength⟩, hpositive⟩, hnumerator⟩, hdenominator⟩ := accepted
+  have result := checked_scaled_quadratic draws width scale sample matrix denominator
+    weights hlength hpositive hcheck
+  rw [← hnumerator, ← hdenominator]
+  exact ⟨result.2.2.2.2, result.2.2.2.1⟩
+
+end Pollenomics.FiniteCovarianceWeights
