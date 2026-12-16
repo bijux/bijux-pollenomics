@@ -1889,3 +1889,21 @@ identities or source provenance. Its input is intended for trusted local use
 and is read before validation without an executable resource bound. Exact
 arithmetic does not prove floating error bounds, the source geometry, or the
 scientific admissibility of a grouping.
+
+## Additive LOVE shell split
+
+The forward-mass library proves that splitting a shell leaves each represented
+mass, the total, and the normalized response unchanged when each taxon's parent
+kernel is exactly the sum of its two supplied child kernels and the same
+terrestrial fraction, cover, productivity, regional mass and other-shell terms
+are retained. The normalized claim requires a positive total. The theorem does
+not derive physical kernel additivity or authenticate axes.
+
+The C0024 consumer test uses a hypothetical equal kernel split of a nonzero
+represented shell and submits both representations to the existing forward-mass
+checker. Its positive areas `(2, 1, 1)` are a synthetic premise, not measured
+C0024 geometry. The test separately refuses a zero hypothetical child area and
+checks a nonadditive synthetic counterexample; zero terrestrial fraction remains
+a distinct valid input. Floating execution is compared within a tolerance and
+is not proved correctly rounded. No physical sub-shell kernel, RSAP or ecological
+interpretation follows from the arithmetic identity.

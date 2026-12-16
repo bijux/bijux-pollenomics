@@ -1496,6 +1496,11 @@ AUDITS = (
         "love-grouped-agreement-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/ForwardShellAdditivityAudit.lean",
+        "Pollenomics.additive_shell_normalized",
+        "love-forward-shell-additivity-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",

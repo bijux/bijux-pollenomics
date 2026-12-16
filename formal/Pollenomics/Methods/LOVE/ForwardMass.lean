@@ -66,4 +66,53 @@ theorem forward_zero_fraction (cover ppe kernel : Nat) :
 theorem forward_zero_kernel (cover ppe fraction : Nat) :
     cover * ppe * (fraction * 0) = 0 := by simp
 
+
+/-- A taxon's represented regional and other-shell mass plus one shell kernel. -/
+structure SplitShellTaxon where
+  regional : Nat
+  cover : Nat
+  productivity : Nat
+  other : Nat
+  parentKernel : Nat
+  leftKernel : Nat
+  rightKernel : Nat
+
+/-- Original and split numerators retain the same regional and other-shell terms. -/
+def parentShellMass (fraction : Nat) (row : SplitShellTaxon) : Nat :=
+  row.regional + row.cover * row.productivity * (row.other + fraction * row.parentKernel)
+
+def splitShellMass (fraction : Nat) (row : SplitShellTaxon) : Nat :=
+  row.regional + row.cover * row.productivity *
+    (row.other + fraction * row.leftKernel + fraction * row.rightKernel)
+
+/-- An additive kernel split preserves every represented taxon mass. -/
+theorem additive_shell_mass (fraction : Nat) (row : SplitShellTaxon)
+    (additive : row.parentKernel = row.leftKernel + row.rightKernel) :
+    parentShellMass fraction row = splitShellMass fraction row := by
+  simp [parentShellMass, splitShellMass, additive, Nat.mul_add, Nat.add_assoc]
+
+/-- The full numerator axis and its sum are unchanged under per-taxon additive splits. -/
+theorem additive_shell_panel (fraction : Nat) (rows : List SplitShellTaxon)
+    (additive : ∀ row ∈ rows, row.parentKernel = row.leftKernel + row.rightKernel) :
+    rows.map (parentShellMass fraction) = rows.map (splitShellMass fraction) ∧
+    (rows.map (parentShellMass fraction)).sum = (rows.map (splitShellMass fraction)).sum := by
+  have same : rows.map (parentShellMass fraction) = rows.map (splitShellMass fraction) := by
+    apply List.map_congr_left
+    intro row member
+    exact additive_shell_mass fraction row (additive row member)
+  exact ⟨same, by rw [same]⟩
+
+/-- Equal positive totals retain each represented normalized response. -/
+theorem additive_shell_normalized (fraction : Nat) (rows : List SplitShellTaxon)
+    (additive : ∀ row ∈ rows, row.parentKernel = row.leftKernel + row.rightKernel)
+    (positive : 0 < (rows.map (parentShellMass fraction)).sum)
+    (row : SplitShellTaxon) (member : row ∈ rows) :
+    0 < (rows.map (splitShellMass fraction)).sum ∧
+    parentShellMass fraction row * (rows.map (splitShellMass fraction)).sum =
+      splitShellMass fraction row * (rows.map (parentShellMass fraction)).sum := by
+  have panel := additive_shell_panel fraction rows additive
+  have one := additive_shell_mass fraction row (additive row member)
+  rw [← panel.2, ← one]
+  exact ⟨positive, rfl⟩
+
 end Pollenomics

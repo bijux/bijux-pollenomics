@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2008](https://github.com/bijux/bijux-pollenomics/pull/2008) — additive love shell splitting
+
+- Prove represented forward-response preservation under an explicit per-taxon additive kernel split and check a nonadditive counterexample.
+- Advance [#1063](https://github.com/bijux/bijux-pollenomics/issues/1063); physical kernel additivity and source-axis accuracy remain unproved.
+
 ### [#2007](https://github.com/bijux/bijux-pollenomics/pull/2007) — grouped love conditioning
 
 - Compare grouping before and after conditioning represented signed values, including cancellation and zero-survivor controls.
