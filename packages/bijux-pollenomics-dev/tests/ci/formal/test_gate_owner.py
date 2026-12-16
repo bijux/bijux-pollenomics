@@ -657,6 +657,18 @@ def test_sead_withdrawal_sources_trigger_exact_input_checks() -> None:
         assert any(_matches_workflow_path(pattern, root + name) for pattern in paths)
 
 
+def test_love_shell_additivity_inputs_trigger_exact_checks() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Methods/LOVE/ForwardMass.lean",
+        "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_love_forward_mass.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/forward.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/optimized.py",
+        "data/method-certification/source-locked-linux-r/reference-bundle/oracle/C0024.csv",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+
+
 def test_love_signed_panel_inputs_trigger_exact_checks() -> None:
     paths = _workflow_paths()
     for changed in (

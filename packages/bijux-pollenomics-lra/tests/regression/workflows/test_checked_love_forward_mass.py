@@ -144,6 +144,44 @@ def checked(executable: Path, payload: object) -> bool:
     return result.returncode == 0
 
 
+def split_hypothetical_shell(
+    kernels: np.ndarray,
+    fractions: np.ndarray,
+    ring_names: list[str],
+    index: int,
+    areas: tuple[Fraction, Fraction, Fraction],
+) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """Split a represented kernel exactly under an explicit positive-area premise."""
+    parent, left, right = areas
+    if min(parent, left, right) <= 0 or left + right != parent:
+        raise ValueError("Hypothetical shell areas must be positive and additive")
+    if not 0 <= index < len(ring_names) or len(ring_names) != len(fractions):
+        raise ValueError("Shell axis differs")
+    half = kernels[index] / 2
+    if any(
+        Fraction.from_float(float(value)) * 2 != Fraction.from_float(float(original))
+        for value, original in zip(half, kernels[index], strict=True)
+    ):
+        raise ValueError("Shell kernel split is not exactly represented")
+    split_kernels = np.concatenate(
+        (kernels[:index], half[None, :], half[None, :], kernels[index + 1 :]), axis=0
+    )
+    split_fractions = np.concatenate(
+        (
+            fractions[:index],
+            fractions[index : index + 1],
+            fractions[index : index + 1],
+            fractions[index + 1 :],
+        )
+    )
+    split_names = (
+        ring_names[:index]
+        + [ring_names[index] + ":left", ring_names[index] + ":right"]
+        + ring_names[index + 1 :]
+    )
+    return split_kernels, split_fractions, split_names
+
+
 def test_c0024_forward_mass_and_axis_binding(monkeypatch: pytest.MonkeyPatch) -> None:
     checker = os.environ.get("BIJUX_LRA_FORWARD_MASS_CHECKER")
     if checker is None:
@@ -220,6 +258,7 @@ def test_c0024_forward_mass_and_axis_binding(monkeypatch: pytest.MonkeyPatch) ->
     assert len(captures) == 32
     executable = Path(checker)
     admitted_public = refused_public = 0
+    split_checked = False
     for arrays, actual_local, actual_total in captures:
         cover, regional, kernels, fractions, ppe = arrays
         ring_names = source_rings[: len(fractions)]
@@ -268,11 +307,102 @@ def test_c0024_forward_mass_and_axis_binding(monkeypatch: pytest.MonkeyPatch) ->
                 atol=1e-15,
             )
             admitted_public += 1
+            if not split_checked and np.any(
+                (fractions > 0) & np.any(kernels > 0, axis=1)
+            ):
+                shell = int(
+                    np.flatnonzero((fractions > 0) & np.any(kernels > 0, axis=1))[0]
+                )
+                split_k, split_f, split_names = split_hypothetical_shell(
+                    kernels,
+                    fractions,
+                    ring_names,
+                    shell,
+                    (Fraction(2), Fraction(1), Fraction(1)),
+                )
+                split_payload = request(
+                    cover, regional, split_k, split_f, ppe, taxa, split_names
+                )
+                require_source_axes(split_payload, taxa, split_names)
+                assert checked(executable, split_payload)
+                split_exact = [
+                    Fraction(value, split_payload["denominator"])
+                    for value in split_payload["masses"]
+                ]
+                assert split_exact == exact_mass
+                split_result = forward_deposition(
+                    cover, regional, split_k, split_f, ppe
+                )
+                np.testing.assert_allclose(
+                    split_result.pollen_fraction,
+                    public.pollen_fraction,
+                    rtol=1e-12,
+                    atol=1e-15,
+                )
+                changed_split = deepcopy(split_payload)
+                changed_split["taxa"][0]["kernels"][shell] += 1
+                assert not checked(executable, changed_split)
+                with pytest.raises(ValueError, match="positive and additive"):
+                    split_hypothetical_shell(
+                        kernels,
+                        fractions,
+                        ring_names,
+                        shell,
+                        (Fraction(1), Fraction(0), Fraction(1)),
+                    )
+                split_checked = True
         else:
             with pytest.raises(ValidationError, match="terrestrial_fraction"):
                 forward_deposition(cover, regional, kernels, fractions, ppe)
             refused_public += 1
-    assert admitted_public and refused_public
+    assert admitted_public and refused_public and split_checked
+    # These synthetic kernels deliberately violate the additive split premise.
+    synthetic_cover = np.array([0.5, 0.5])
+    synthetic_regional = np.array([0.0, 0.0])
+    synthetic_ppe = np.array([1.0, 1.0])
+    parent = forward_deposition(
+        synthetic_cover,
+        synthetic_regional,
+        np.array([[2.0, 1.0]]),
+        np.array([1.0]),
+        synthetic_ppe,
+    )
+    nonadditive = forward_deposition(
+        synthetic_cover,
+        synthetic_regional,
+        np.array([[1.0, 0.5], [1.0, 1.0]]),
+        np.array([1.0, 1.0]),
+        synthetic_ppe,
+    )
+    assert not np.allclose(parent.pollen_fraction, nonadditive.pollen_fraction)
+    original_synthetic = request(
+        synthetic_cover,
+        synthetic_regional,
+        np.array([[2.0, 1.0]]),
+        np.array([1.0]),
+        synthetic_ppe,
+        ["a", "b"],
+        ["shell"],
+    )
+    changed_synthetic = request(
+        synthetic_cover,
+        synthetic_regional,
+        np.array([[1.0, 0.5], [1.0, 1.0]]),
+        np.array([1.0, 1.0]),
+        synthetic_ppe,
+        ["a", "b"],
+        ["left", "right"],
+    )
+    assert checked(executable, original_synthetic) and checked(
+        executable, changed_synthetic
+    )
+    assert [
+        Fraction(value, original_synthetic["denominator"])
+        for value in original_synthetic["masses"]
+    ] != [
+        Fraction(value, changed_synthetic["denominator"])
+        for value in changed_synthetic["masses"]
+    ]
     first = captures[0][0]
     original = request(
         first[0],
