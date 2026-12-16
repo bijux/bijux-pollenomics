@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2007](https://github.com/bijux/bijux-pollenomics/pull/2007) — grouped love conditioning
+
+- Compare grouping before and after conditioning represented signed values, including cancellation and zero-survivor controls.
+- Advance [#1085](https://github.com/bijux/bijux-pollenomics/issues/1085); grouping and source interpretation remain host premises.
+
 ### [#2006](https://github.com/bijux/bijux-pollenomics/pull/2006) — signed love panel closure
 
 - Check an ordered finite LOVE panel against the scalar equation and prove exact closure for represented signed values.
