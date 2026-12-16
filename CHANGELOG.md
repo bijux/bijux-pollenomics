@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1993](https://github.com/bijux/bijux-pollenomics/pull/1993) — runtime mixture sum replay
+
+- Replay represented Nordic mixture sums under an explicit current-interpreter profile while preserving the historical left-fold profile.
+- Advance [#1830](https://github.com/bijux/bijux-pollenomics/issues/1830); historical runtime provenance and denominator-formation error remain unverified.
+
 ### [#1992](https://github.com/bijux/bijux-pollenomics/pull/1992) — shared SEAD credit conservation
 
 - Screen complete claim totals against a necessary conservation condition for shared per-year allocations.
