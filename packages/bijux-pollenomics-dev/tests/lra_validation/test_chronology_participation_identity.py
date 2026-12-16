@@ -4,6 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -15,6 +16,7 @@ from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.extr
     DepthCountSample,
 )
 from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.joint_allocations import (
+    JointBlockGraph,
     joint_block_graph,
 )
 from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.joint_participation import (
@@ -27,7 +29,7 @@ from bijux_pollenomics_dev.source_completion.pollen_age_support.joint_membership
 )
 
 
-def fixture():
+def fixture() -> tuple[JointBlockGraph, list[list[Any]]]:
     rows = [
         DepthCountSample(
             MarginalAgeCountSample(str(i), Decimal(0), Decimal(2), 1, 2), Decimal(i)
