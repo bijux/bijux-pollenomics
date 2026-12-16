@@ -1307,6 +1307,16 @@ existing Lean checker. Python separately checks the row-residual identity for
 those values and an exactly closed control. This does not certify a retained
 scientific cohort, floating-point matrix row sums, or source correctness.
 
+For integer draw representations, Lean also proves that the centered Gram
+numerator is the cross-product numerator multiplied by the draw count, and
+that independent integer rescaling of two columns rescales that cross
+numerator by the product of their factors. A synthetic real-conditioner test
+compares the two production covariance algorithms with exact fractions and an
+existing matrix checker, including unequal column denominators and numerical
+underflow. The proof does not verify the Python representation or establish a
+general binary64 rounding bound; the source population and numerical backend
+remain separate premises.
+
 On the synthetic test `test_actual_love_reports_large_conditioned_covariance`
 with seed 42, 31 taxa, 1,000 draws and ten supported rings, the
 actual analytical LOVE workflow and its saved covariance table produced 9,610
