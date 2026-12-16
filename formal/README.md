@@ -463,10 +463,11 @@ request. These are checker limits, not scientific exclusions.
 The Lean development proves general member bounds, uniqueness of rational
 shares by cross multiplication, permutation preservation of an admitted panel,
 and preservation of its shares under common positive integer count scaling.
-It also proves exact closure when all supplied share denominators equal the
-panel total, as in the consumer bridge; arbitrary equivalent denominator
-representations are accepted by the checker but not covered by that closure
-theorem. The scaling theorem is about the mathematical predicate: a scaled
+It also proves exact closure for every checker-accepted panel with positive,
+possibly different share denominators. The proof encodes the finite sum as an
+unreduced fraction whose numerator equals its positive denominator. This product
+construction is a mathematical witness; the executable does not evaluate it,
+and the product can exceed a single field's size limit. The scaling theorem is about the mathematical predicate: a scaled
 request may exceed the executable's integer or byte limit. From the checked
 factor equations, a
 finite-sum theorem shows that closing exact forward contributions recovers the

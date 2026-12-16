@@ -147,6 +147,73 @@ theorem common_denominator_closure (entries : List Entry) (scale total : Nat)
     simpa [common e member] using relation
   rw [same, ← sum]
 
+/-- Add represented rational shares without reducing their denominators. -/
+def shareSum : List Entry → Nat × Nat
+  | [] => (0, 1)
+  | e :: rest =>
+    let tail := shareSum rest
+    (e.shareNum * tail.2 + tail.1 * e.shareDen, e.shareDen * tail.2)
+
+/-- The encoded sum retains every individual share equation at a common scale. -/
+theorem shareSum_relation (entries : List Entry) (total : Nat)
+    (relations : ∀ e ∈ entries, e.shareNum * total = e.weight * e.shareDen) :
+    (shareSum entries).1 * total = (shareSum entries).2 * (entries.map (·.weight)).sum := by
+  induction entries with
+  | nil => simp [shareSum]
+  | cons e rest ih =>
+    have first := relations e (by simp)
+    have remaining : ∀ row ∈ rest, row.shareNum * total = row.weight * row.shareDen := by
+      intro row member
+      exact relations row (by simp [member])
+    have tail := ih remaining
+    simp only [shareSum, List.map_cons, List.sum_cons]
+    calc
+      (e.shareNum * (shareSum rest).2 + (shareSum rest).1 * e.shareDen) * total =
+          (e.shareNum * total) * (shareSum rest).2 +
+            ((shareSum rest).1 * total) * e.shareDen := by
+              simp [Nat.mul_add, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+      _ = (e.weight * e.shareDen) * (shareSum rest).2 +
+            ((shareSum rest).2 * (rest.map (·.weight)).sum) * e.shareDen := by
+              rw [first, tail]
+      _ = (e.shareDen * (shareSum rest).2) *
+            (e.weight + (rest.map (·.weight)).sum) := by
+              simp [Nat.mul_add, Nat.mul_assoc, Nat.mul_comm]
+
+/-- A finite sum of positive represented denominators has positive denominator. -/
+theorem shareSum_den_positive (entries : List Entry)
+    (positive : ∀ e ∈ entries, 0 < e.shareDen) : 0 < (shareSum entries).2 := by
+  induction entries with
+  | nil => simp [shareSum]
+  | cons e rest ih =>
+    have first := positive e (by simp)
+    have remaining : ∀ row ∈ rest, 0 < row.shareDen := by
+      intro row member
+      exact positive row (by simp [member])
+    simp only [shareSum]
+    exact Nat.mul_pos first (ih remaining)
+
+/-- Every admitted set of represented shares sums exactly to one, even when
+    its positive share denominators differ. -/
+theorem arbitrary_denominator_closure (entries : List Entry) (scale total : Nat)
+    (accepted : panelCheck entries scale total = true) :
+    0 < (shareSum entries).2 ∧ (shareSum entries).1 = (shareSum entries).2 := by
+  obtain ⟨_, _, _, _, totalPositive, sum, valid⟩ := panelCheck_sound entries scale total accepted
+  have relations : ∀ e ∈ entries, e.shareNum * total = e.weight * e.shareDen := by
+    intro e member
+    have checked := (List.all_eq_true.mp valid) e member
+    unfold entryValid at checked
+    exact (of_decide_eq_true checked).2.2.2.2.2.2.2
+  have positive : ∀ e ∈ entries, 0 < e.shareDen := by
+    intro e member
+    have checked := (List.all_eq_true.mp valid) e member
+    unfold entryValid at checked
+    exact (of_decide_eq_true checked).2.2.2.2.2.1
+  refine ⟨shareSum_den_positive entries positive, ?_⟩
+  apply Nat.mul_right_cancel totalPositive
+  have relation := shareSum_relation entries total relations
+  rw [← sum] at relation
+  exact relation
+
 /-- Permuting complete taxon records preserves the checked shares and admission. -/
 theorem panelCheck_permuted {left right : List Entry} (p : left.Perm right)
     (scale total : Nat) (accepted : panelCheck left scale total = true) :
