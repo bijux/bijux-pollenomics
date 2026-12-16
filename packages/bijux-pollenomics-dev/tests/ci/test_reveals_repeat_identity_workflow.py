@@ -1,0 +1,58 @@
+"""Keep paired REVEALS repeat identity and host consumers on a small CI route."""
+
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[4]
+WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
+TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_repeat_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_nested_draw_labels.py",
+    "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_owned_inputs.py",
+    "packages/bijux-pollenomics-lra/tests/unit/provenance/test_typed_identity.py",
+    "packages/bijux-pollenomics-lra/tests/unit/outputs/test_result_bundle_custody.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_paired_pollen_contracts.py",
+    "packages/bijux-pollenomics-dev/tests/ci/test_reveals_repeat_identity_workflow.py",
+)
+
+
+def test_repeat_identity_route_and_consumers() -> None:
+    document = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = document["on"]["pull_request"]["paths"]
+    for changed in (
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/regional.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/typed_identity.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/configuration.py",
+        "packages/bijux-pollenomics-lra/tests/conftest.py",
+        "packages/bijux-pollenomics-lra/tests/unit/conftest.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/execution/adapter.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
+        "packages/bijux-pollenomics/pyproject.toml",
+        "packages/bijux-pollenomics-lra/pyproject.toml",
+        "packages/bijux-pollenomics-dev/pyproject.toml",
+        "configs/pytest.ini",
+        "pyproject.toml",
+        "uv.lock",
+        WORKFLOW,
+        *TESTS,
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    job = document["jobs"]["repeat-identity"]
+    steps = job["steps"]
+    install = next(
+        step for step in steps if step.get("name") == "Install locked test dependencies"
+    )
+    assert "uv sync --frozen" in install["run"]
+    test = next(
+        step
+        for step in steps
+        if step.get("name") == "Check repeat identity and consumers"
+    )
+    command = test["run"]
+    assert all(path in command for path in TESTS)
+    assert "-m pytest" in command and "--basetemp=artifacts/" in command
+    assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
