@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2004](https://github.com/bijux/bijux-pollenomics/pull/2004) — landclim support sign reversal
+
+- Check sign reversal between represented full-support and keyed-intersection means before display rounding; preserve empty intersections as unavailable.
+- Advance [#1067](https://github.com/bijux/bijux-pollenomics/issues/1067); source mapping and geometric accuracy remain outside the proof.
+
 ### [#2003](https://github.com/bijux/bijux-pollenomics/pull/2003) — finite-panel rational closure
 
 - Prove exact closure for checker-accepted finite panels with differing positive share denominators.
