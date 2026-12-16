@@ -1939,6 +1939,11 @@ AUDITS = (
         "reveals-nearest-even-axioms.txt",
     ),
     Audit(
+        "Tests/Time/InverseCalibrationAudit.lean",
+        "Pollenomics.InverseCalibration.checked_branch",
+        "inverse-calibration-branch-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AdjacentBracketAudit.lean",
         "Pollenomics.AdjacentBracket.check_sound",
         "adjacent-bracket-axioms.txt",
@@ -2207,6 +2212,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_binary64.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_calibration.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_inverse_calibration.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py",
     "-c",
     "configs/pytest.ini",
@@ -3162,6 +3168,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_binary64",
                 "test_bokesjon_float_fields_and_binary64_boundaries",
+            ),
+        ),
+    ),
+    Checker(
+        "inverse-calibration-checker",
+        "Pollenomics.Commands.Time.InverseCalibration",
+        "BIJUX_LRA_INVERSE_CALIBRATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_age_support.abborrtjarnen_bacon.test_inverse_calibration",
+                "test_inverse_calibration_branch",
             ),
         ),
     ),

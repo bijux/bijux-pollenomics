@@ -1,5 +1,20 @@
 # Formal proof workspace
 
+## Selected inverse calibration branches
+
+The inverse-calibration checker binds one interior point and nonflat mean
+segment to its exact represented age-width / mean-difference ratio. The host
+first checks source-adjacent knot selection and forward interpolation; the
+returned ratio has units of calendar BP years per radiocarbon-mean year. Knot
+endpoints and flat mean segments are refused. A separate selected segment can
+have the same interpolated mean and uncertainty with a different inverse
+slope, so this is not a globally unique inverse. The Lean theorem establishes
+exact cross-products and the represented branch relation, not an analytic
+derivative theorem, source authentication, an error-law inversion or a
+posterior. Source curve bytes, rational encoding and checker identity remain
+caller premises. The source-enabled test requires `BIJUX_INTCAL20_CURVE`;
+without it, the hosted test exercises synthetic branches only.
+
 ## Shared SEAD support allocations
 
 The coverage-credit checker can validate one supplied allocation of each
