@@ -1,5 +1,21 @@
 # Formal proof workspace
 
+## Conditional bounded population moments
+
+A finite nonnegative weighted law with positive total weight and represented
+values between zero and a shared upper limit satisfies the population-variance
+mean bound. A separate integer checker compares one represented mean and
+uncertainty against the 0–100 bound. The source adapter reads the same
+digest-checked LandClim archive byte snapshot for both native tokens. The source
+labels its uncertainty as standard error; interpreting it as population SD
+and assuming 0–100 units are explicit hypothetical premises. Sample SD has a
+different denominator and is not screened by this profile. A passing marginal
+bound does not establish joint realizability. The finite-law theorem excludes a
+law encoded at its specified common weight/value scale when the integer screen
+fails. General rational rescaling, exact host encoding and the connection to
+any source population remain premises. Source identity is a byte pin, not source
+authentication or a claim of scientific error.
+
 ## Selected inverse calibration branches
 
 The inverse-calibration checker binds one interior point and nonflat mean

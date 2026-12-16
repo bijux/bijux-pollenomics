@@ -404,6 +404,8 @@ on:
       - 'docs/report/regions/nordic/hyde-country-cropland/grid-conservation/report.json'
       - 'docs/report/regions/nordic/hyde-country-cropland/grid-conservation/grid-conservation.csv'
       - 'docs/report/regions/nordic/hyde-country-cropland/country-years.csv'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_crosswalk.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_uncertainty_bounds.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/nordic_coupled/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/physical_forward/inputs.py'

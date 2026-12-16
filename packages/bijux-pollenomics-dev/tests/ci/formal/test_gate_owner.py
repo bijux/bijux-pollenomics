@@ -1036,6 +1036,8 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
         "reports/science/pollen-reconstruction/krageholm-regional-source-support/protocol.json",
         "reports/science/pollen-reconstruction/krageholm-regional-coupled/protocol.json",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/rounding_sensitivity.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_crosswalk.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_uncertainty_bounds.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/aggregation.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/directional_change.py",
