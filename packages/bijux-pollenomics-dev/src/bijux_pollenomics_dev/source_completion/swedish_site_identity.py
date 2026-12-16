@@ -40,7 +40,7 @@ def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 6371.0088 * angle
 
 
-def _exact_point(payload: dict[str, object]) -> tuple[Decimal, Decimal] | None:
+def exact_point_geometry(payload: dict[str, object]) -> tuple[Decimal, Decimal] | None:
     """Preserve the numeric tokens in a complete source point."""
     raw = payload.get("geography")
     if not isinstance(raw, str):
@@ -67,7 +67,7 @@ def _exact_point(payload: dict[str, object]) -> tuple[Decimal, Decimal] | None:
 
 def point_geometry(payload: dict[str, object]) -> tuple[float, float] | None:
     """Read point coordinates only when source geometry is complete."""
-    point = _exact_point(payload)
+    point = exact_point_geometry(payload)
     return (float(point[0]), float(point[1])) if point is not None else None
 
 
@@ -204,7 +204,7 @@ def compare(
     for site_id in sorted(selected, key=lambda value: int(value.rsplit(":", 1)[1])):
         source = source_sites[site_id]["source_payload"]
         name = source["sitename"]
-        exact_point = _exact_point(source)
+        exact_point = exact_point_geometry(source)
         point = (float(exact_point[0]), float(exact_point[1])) if exact_point else None
         namesakes = [
             site

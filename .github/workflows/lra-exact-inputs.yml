@@ -3,6 +3,12 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/landclim_point_coincidence.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_site_identity.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py'
+      - 'data/landclim/raw/landclim_ii_site_metadata.xlsx'
+      - 'data/neotoma/relational/surfaces/sites/part-00001.json'
+      - 'docs/report/source-relations/neotoma/lra-prerequisites/projection.json'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_ridge/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_ridge_residual.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py'
