@@ -1297,6 +1297,16 @@ nonzero covariance that underflows binary64 is also unresolved. A constant
 column or an independently certified exact zero remains zero. These limits
 bound this calculation, not the statistical uncertainty in the underlying model.
 
+For exact common-scale integer draws, the finite-covariance proof also relates
+each numerator row sum to the centered totals of the represented draw rows.
+It does not require those totals to be equal: equal totals make the row sum
+zero, while differing totals can produce a nonzero row sum. A synthetic test
+conditions raw draws using the LOVE implementation, encodes the resulting
+binary64 values exactly, and checks their matrix and denominator with the
+existing Lean checker. Python separately checks the row-residual identity for
+those values and an exactly closed control. This does not certify a retained
+scientific cohort, floating-point matrix row sums, or source correctness.
+
 On the synthetic test `test_actual_love_reports_large_conditioned_covariance`
 with seed 42, 31 taxa, 1,000 draws and ten supported rings, the
 actual analytical LOVE workflow and its saved covariance table produced 9,610
