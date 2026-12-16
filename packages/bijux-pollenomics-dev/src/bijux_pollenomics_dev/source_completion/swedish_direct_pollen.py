@@ -782,7 +782,7 @@ def _summarize_scores(
         or any(not owner for owner in owners)
         or len(owners) != len(set(owners))
     ):
-        raise ValueError("Swedish target admitted site IDship differs")
+        raise ValueError("Swedish target site IDs differ")
     expected = {
         (method, dataset, bin_id)
         for method in METHODS
@@ -848,7 +848,7 @@ def score(workdir: Path) -> None:
     if any(not isinstance(owner, str) or not owner for owner in owner_ids) or len(
         owner_ids
     ) != len(set(owner_ids)):
-        raise ValueError("Swedish target admitted site IDship differs")
+        raise ValueError("Swedish target site IDs differ")
     common_bins = set.intersection(*(set(value["bins"]) for value in profiles.values()))
     if not common_bins:
         raise ValueError("Swedish prepared profiles have no common bins")
