@@ -248,23 +248,45 @@ def build_species_manifest_diff(
 
     Even identical repeats are refused: the diff accounts for a project once,
     and does not silently collapse or choose among caller-supplied evidence.
-    Accessions are compared as exact strings; aliases are not resolved here.
+    Known project references with different spellings are refused when they
+    resolve to the same family and accession; opaque tokens remain exact.
     """
     if previous.species_latin_name != current.species_latin_name:
         raise ValueError("Manifest diffs require the same species identity")
 
     def indexed(
         manifest: AdnaSpeciesProjectManifest, side: str
-    ) -> dict[str, AdnaSpeciesProjectRow]:
-        rows: dict[str, AdnaSpeciesProjectRow] = {}
-        for row in manifest.projects:
-            if row.project_accession in rows:
-                raise ValueError(f"Duplicate project accession in {side} manifest")
-            rows[row.project_accession] = row
-        return rows
+    ) -> tuple[dict[str, AdnaSpeciesProjectRow], dict[tuple[str, str], str]]:
+        from ..sources.accessions import resolve_accession_reference
 
-    previous_rows = indexed(previous, "previous")
-    current_rows = indexed(current, "current")
+        rows: dict[str, AdnaSpeciesProjectRow] = {}
+        identities: dict[tuple[str, str], str] = {}
+        for row in manifest.projects:
+            token = row.project_accession
+            if token in rows:
+                raise ValueError(f"Duplicate project accession in {side} manifest")
+            rows[token] = row
+            try:
+                reference = resolve_accession_reference(token)
+            except ValueError:
+                continue
+            if reference.family not in {"ena_project", "bioproject", "sra_project"}:
+                continue
+            identity = (reference.family, reference.accession)
+            if identity in identities and identities[identity] != token:
+                raise ValueError(
+                    f"Ambiguous project accession aliases in {side} manifest"
+                )
+            identities[identity] = token
+        return rows, identities
+
+    previous_rows, previous_identities = indexed(previous, "previous")
+    current_rows, current_identities = indexed(current, "current")
+    if any(
+        previous_identities[key] != current_identities[key]
+        for key in previous_identities.keys() & current_identities.keys()
+    ):
+        raise ValueError("Ambiguous project accession aliases across manifests")
     added = tuple(
         current_rows[accession]
         for accession in sorted(set(current_rows) - set(previous_rows))
