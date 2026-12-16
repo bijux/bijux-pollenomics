@@ -12,6 +12,7 @@ from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
     check_coverage_bounds,
     check_coverage_credits,
     check_joint_coverage_allocation,
+    check_joint_credit_conservation,
 )
 from bijux_pollenomics_dev.source_completion.sead.site_support import site_support
 from bijux_pollenomics_dev.source_completion.sead.temporal_support import (
@@ -182,6 +183,91 @@ def test_joint_allocation_witness() -> None:
         result = subprocess.run(
             [str(checker)],
             input=json.dumps(payload).encode(),
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode != 0
+
+
+def test_joint_conservation_screen() -> None:
+    """Only mismatched complete totals prove a shared assignment impossible."""
+    selected = os.environ.get("BIJUX_LRA_SEAD_COVERAGE_CREDIT_CHECKER")
+    if not selected:
+        pytest.skip("Compiled SEAD coverage checker was not selected")
+    checker = Path(selected)
+    claims = (Claim("a", 1, 1), Claim("b", 1, 1))
+    native = diagnostics(claims)
+    account = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    assert (
+        check_joint_credit_conservation(
+            account, {"a": Fraction(7, 10), "b": Fraction(7, 10)}, checker
+        )
+        == "impossible"
+    )
+    assert (
+        check_joint_credit_conservation(
+            account, {"a": Fraction(7, 10), "b": Fraction(3, 10)}, checker
+        )
+        == "inconclusive"
+    )
+    for bad in (
+        {"a": Fraction(1)},
+        {"a": Fraction(1), "b": Fraction(-1)},
+        {"a": True, "b": Fraction(0)},
+    ):
+        with pytest.raises(ValueError):
+            check_joint_credit_conservation(account, bad, checker)  # type: ignore[arg-type]
+    # Each owner has a different year; this conserves the aggregate but is impossible.
+    disjoint = (Claim("a", 1, 1), Claim("b", 3, 3))
+    native = diagnostics(disjoint)
+    account = CoverageAccount(
+        disjoint, native["support"], native["phases"], native["credit"]
+    )
+    assert (
+        check_joint_credit_conservation(
+            account, {"a": Fraction(2), "b": Fraction()}, checker
+        )
+        == "inconclusive"
+    )
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    root = Path(os.environ.get("BIJUX_SEAD_SUPPORT_SOURCE", str(repository)))
+    _, retained_claims = retained_site_claims(root, "3946")
+    native = diagnostics(retained_claims)
+    account = CoverageAccount(
+        retained_claims, native["support"], native["phases"], native["credit"]
+    )
+    assert (
+        check_joint_credit_conservation(account, account.credit, checker)
+        == "inconclusive"
+    )
+    changed = dict(account.credit)
+    changed[retained_claims[0].identity] += Fraction(1, 3)
+    assert check_joint_credit_conservation(account, changed, checker) == "impossible"
+    import json
+    import subprocess
+
+    base = {
+        "mode": "conservation",
+        "roster": [(0, (1, 1)), (1, (1, 1))],
+        "phases": [(1, 1)],
+        "denom": 10,
+        "reported": [5, 5],
+        "totals": [7, 7],
+    }
+    for request in (
+        {**base, "totals": [7]},
+        {**base, "reported": [4, 5]},
+        {key: value for key, value in base.items() if key != "totals"},
+    ):
+        result = subprocess.run(
+            [str(checker)],
+            input=json.dumps(request).encode(),
             capture_output=True,
             check=False,
         )

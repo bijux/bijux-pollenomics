@@ -88,6 +88,7 @@ import Pollenomics.Time.SeadPhaseUniqueness
 import Pollenomics.Time.SeadCoverageCredit
 import Pollenomics.Time.SeadCoverageBounds
 import Pollenomics.Time.SeadJointCredit
+import Pollenomics.Time.SeadJointCreditConservation
 import Pollenomics.Time.SeadGapCardinality
 import Pollenomics.Time.SeadClaimCover
 import Pollenomics.Time.SeadCoverNecessity

@@ -1,4 +1,4 @@
-import Pollenomics.Time.SeadJointCredit
+import Pollenomics.Time.SeadJointCreditConservation
 import Pollenomics.Time.SeadGroupedCredit
 
 open Lean
@@ -6,6 +6,7 @@ open Pollenomics.SeadCoverageCredit
 open Pollenomics.SeadCoverageBounds
 open Pollenomics.SeadGroupedCredit
 open Pollenomics.SeadJointCredit
+open Pollenomics.SeadJointCreditConservation
 
 structure CreditRequest where
   roster : List (Nat × Nat × Nat)
@@ -38,6 +39,14 @@ structure JointRequest where
   denom : Nat
   reported : List Nat
   rows : List (List Nat)
+  totals : List Nat
+  deriving FromJson
+
+structure ConservationRequest where
+  roster : List (Nat × Nat × Nat)
+  phases : List (Nat × Nat)
+  denom : Nat
+  reported : List Nat
   totals : List Nat
   deriving FromJson
 
@@ -76,6 +85,18 @@ def main : IO UInt32 := do
       | .ok requests => accepted (requests.all (fun r => sourceCreditCheck r.roster r.phases r.denom r.reported))
     | .obj _ =>
       match json.getObjValAs? String "mode" with
+      | .ok "conservation" =>
+        match (fromJson? json : Except String ConservationRequest) with
+        | .error _ => accepted false
+        | .ok r =>
+          if !(sourceCreditCheck r.roster r.phases r.denom r.reported) || r.totals.length != r.roster.length then
+            accepted false
+          else if impossibleCheck r.roster r.phases r.denom r.reported r.totals then
+            IO.println "conservation-impossible"
+            return 0
+          else
+            IO.println "conservation-inconclusive"
+            return 0
       | .ok "joint" =>
         match (fromJson? json : Except String JointBatch) with
         | .error _ => accepted false

@@ -9,7 +9,7 @@ import json
 from math import lcm
 from pathlib import Path
 import subprocess
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 if TYPE_CHECKING:
     from bijux_pollenomics_dev.source_completion.sead.temporal_support import Claim
@@ -218,3 +218,45 @@ def check_joint_coverage_allocation(
     if (process.returncode, process.stdout) != (0, b"joint-accepted\n"):
         raise ValueError("SEAD joint coverage allocation checker refused witness")
     return dict(zip(ids, totals, strict=True))
+
+
+def check_joint_credit_conservation(
+    account: CoverageAccount, totals: dict[str, Fraction], checker: Path
+) -> Literal["impossible", "inconclusive"]:
+    """Screen a complete claim-total roster for necessary conservation.
+
+    Equal totals remain inconclusive: they do not establish an assignment.
+    Source support is not event probability or evidence of occupation. The
+    common-denominator construction is unbounded and requires trusted input.
+    """
+    requests, _ = _prepare_accounts([account], include_bounds=False)
+    request = requests[0]
+    ordered = sorted(account.claims, key=lambda c: (c.start, c.end, c.identity))
+    ids = [claim.identity for claim in ordered]
+    if set(totals) != set(ids) or any(
+        type(value) is not Fraction or value < 0 for value in totals.values()
+    ):
+        raise ValueError(
+            "Claim totals require the complete roster and nonnegative fractions"
+        )
+    denom = lcm(
+        cast(int, request["denom"]), *(value.denominator for value in totals.values())
+    )
+    request["denom"] = denom
+    request["reported"] = [int(account.credit[identity] * denom) for identity in ids]
+    request["totals"] = [int(totals[identity] * denom) for identity in ids]
+    try:
+        process = subprocess.run(
+            [str(checker)],
+            input=json.dumps({"mode": "conservation", **request}).encode(),
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise ValueError("SEAD conservation checker could not run") from error
+    if (process.returncode, process.stdout) == (0, b"conservation-impossible\n"):
+        return "impossible"
+    if (process.returncode, process.stdout) == (0, b"conservation-inconclusive\n"):
+        return "inconclusive"
+    raise ValueError("SEAD conservation checker refused account")
