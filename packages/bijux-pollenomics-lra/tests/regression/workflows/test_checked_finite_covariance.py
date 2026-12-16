@@ -6,6 +6,7 @@ from copy import deepcopy
 from fractions import Fraction
 from itertools import product
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -301,6 +302,26 @@ def test_love_workflow_full_covariance_matches_finite_certificate(
     witness = request(selected, sample=True)
     executable = Path(configured)
     assert checked(executable, witness)
+
+    # This consumer-side calculation exercises the fraction-pair interpretation
+    # on the checked matrix; Lean does not verify Python's encoding.
+    weights = [Fraction((-1 if i % 2 else 1) * (i + 1), i % 7 + 2) for i in range(31)]
+    common = math.prod(weight.denominator for weight in weights)
+    scaled = [weight.numerator * (common // weight.denominator) for weight in weights]
+    numerator = sum(
+        scaled[i] * witness["matrix"][i][j] * scaled[j]
+        for i in range(31)
+        for j in range(31)
+    )
+    represented = Fraction(numerator, witness["denominator"] * common * common)
+    direct = sum(
+        weights[i]
+        * Fraction(witness["matrix"][i][j], witness["denominator"])
+        * weights[j]
+        for i in range(31)
+        for j in range(31)
+    )
+    assert represented == direct and represented >= 0
     changed = deepcopy(witness)
     changed["matrix"][0][1] += 1
     assert not checked(executable, changed)

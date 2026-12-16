@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1979](https://github.com/bijux/bijux-pollenomics/pull/1979) — fraction-weight covariance bounds
+
+- Prove common-denominator alignment and a nonnegative scaled quadratic for represented finite covariance weights, with governed audits and a consumer-side exact-fraction control.
+- Advance [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052); arbitrary real weights, Python encoding and rounded covariance remain outside the proof.
+
 ### [#1978](https://github.com/bijux/bijux-pollenomics/pull/1978) — LOVE covariance consumer evidence
 
 - Check the full synthetic 31-taxon LOVE covariance and saved CSV against a finite certificate, and route larger-axis controls through the governed gate.

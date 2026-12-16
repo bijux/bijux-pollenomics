@@ -1313,8 +1313,18 @@ checker validates the complete exact integer covariance numerator and sample
 denominator; the test compares all 961 rounded entries with both the workflow
 table and its saved CSV. It refuses altered matrix and denominator witnesses.
 The checker does not verify Python's input encoding, the source model, or
-exact positive semidefiniteness after binary64 rounding. Its Gram theorem
-uses integer weight vectors; it does not itself quantify over real weights.
+exact positive semidefiniteness after binary64 rounding.
+
+The finite proof also accepts an ordered vector of integer numerator and
+positive denominator pairs. It constructs a common denominator and proves
+that every aligned numerator preserves its original fraction by cross
+multiplication. For a checker-accepted covariance matrix, the resulting
+quadratic numerator is nonnegative and its combined denominator is positive.
+A synthetic consumer test compares this fraction-pair calculation with
+Python exact fractions on the checked LOVE matrix. The formal alignment is a
+product-of-denominators witness, not an efficient production encoder. Its
+claim is stated using integer pairs; it does not establish a theorem over
+Lean `Rat`, real weights, or floating-point positive semidefiniteness.
 
 For integer draw representations, Lean also proves that the centered Gram
 numerator is the cross-product numerator multiplied by the draw count, and

@@ -1549,6 +1549,16 @@ AUDITS = (
         "love-finite-covariance-closure-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceWeightsAudit.lean",
+        "Pollenomics.FiniteCovarianceWeights.checked_scaled_quadratic",
+        "love-finite-covariance-weights-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceWeightAlignmentAudit.lean",
+        "Pollenomics.FiniteCovarianceWeights.align_correct",
+        "love-finite-covariance-weight-alignment-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/LOVE/FiniteCovarianceResidualAudit.lean",
         "Pollenomics.FiniteCovariance.finiteCovariance_row_residual",
         "love-finite-covariance-residual-axioms.txt",
