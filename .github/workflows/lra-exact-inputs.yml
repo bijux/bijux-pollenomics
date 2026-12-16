@@ -250,6 +250,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_author_target_pollen.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_categorical_effort.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/categorical_effort.py'
       - 'data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json'
       - 'docs/report/regions/nordic/author-target-pollen/input-manifest.json'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/depth_order/joint_allocations.py'

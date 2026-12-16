@@ -168,3 +168,5 @@ import Pollenomics.Data.ConditionalUnionFinite
 import Pollenomics.Data.HydeSharedFrontier
 
 import Pollenomics.Data.PollenFrequencyBounds
+
+import Pollenomics.Data.PollenCategoricalDetection

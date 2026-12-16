@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1988](https://github.com/bijux/bijux-pollenomics/pull/1988) — categorical pollen detection
+
+- Check represented detection formulas and covariance sign under a caller-declared IID categorical-effort model.
+- Advance [#1505](https://github.com/bijux/bijux-pollenomics/issues/1505); the sampling law and ecological interpretation remain assumptions.
+
 ### [#1987](https://github.com/bijux/bijux-pollenomics/pull/1987) — pollen witness frequency bounds
 
 - Check the represented sample denominator and attainable per-pair bounds under missing-cell completions.
