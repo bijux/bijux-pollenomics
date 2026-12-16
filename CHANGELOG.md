@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1941](https://github.com/bijux/bijux-pollenomics/pull/1941) — concurrent formal proof rechecks
+
+- Run the source reachability and independent kernel checks together after the proof build; require both before issuing a build receipt.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted timing and the complete exact-input performance target remain to be verified.
+
 ### [#1938](https://github.com/bijux/bijux-pollenomics/pull/1938) — formal proof dependency closure
 
 - Check the owned Lean proof dependency graph for paths to command modules and refuse missing or malformed owned dependencies.
