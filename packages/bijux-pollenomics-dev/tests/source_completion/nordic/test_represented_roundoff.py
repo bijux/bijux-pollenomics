@@ -15,7 +15,7 @@ def prediction() -> dict[str, Any]:
     return {
         "method": "training_mean",
         "taxon_axis": ["A"],
-        "prediction_fractions": {"A": sum(values) / 3},
+        "prediction_fractions": {"A": ((0.0 + values[0]) + values[1] + values[2]) / 3},
         "training_group_ids": ["a", "b", "c"],
         "baseline_contributors": {
             "weight_sum": 3.0,
@@ -97,3 +97,83 @@ def test_nonfinite_intermediate_is_refused() -> None:
     row["baseline_contributors"]["weight_sum"] = 1e308
     with pytest.raises(ValueError, match="accumulation is not finite"):
         observed_roundoff(row)
+
+
+def test_runtime_profile_replays_actual_baseline_grid() -> None:
+    """Use the producer's selected ordered donors and binary64 output."""
+    from itertools import product
+
+    from bijux_pollenomics.analysis.lra_validation import Fold, predict_spatial_baseline
+
+    fold = Fold("held-out", ("r:a", "r:b", "r:c"), ("r:z",), ("a", "b", "c"), ("z",))
+    for values in product(range(1, 10), repeat=3):
+        compositions = {
+            group: {"A": number / 10, "B": 1 - number / 10}
+            for group, number in reversed(
+                list(zip(("a", "b", "c"), values, strict=True))
+            )
+        }
+        for distances in (
+            {"a": 1.0, "b": 1.0, "c": 1.0},
+            {"a": 1.0, "b": 2.0, "c": 3.0},
+        ):
+            for method in ("training_mean", "nearest_site", "inverse_distance_squared"):
+                result = predict_spatial_baseline(
+                    fold,
+                    compositions,
+                    method=method,
+                    input_ids=fold.train_record_ids,
+                    dependency_graph=dict.fromkeys(fold.train_record_ids, ()),
+                    distances_km=distances,
+                )
+                weights = dict(result.selected_weights)
+                selected = dict(result.selected_compositions)
+                row = {
+                    "method": method,
+                    "taxon_axis": ["A", "B"],
+                    "prediction_fractions": dict(result.fractions),
+                    "training_group_ids": list(fold.train_group_ids),
+                    "baseline_contributors": {
+                        "weight_sum": result.weight_sum,
+                        "contributors": [
+                            {
+                                "group_id": group,
+                                "unnormalized_weight": weights[group],
+                                "closed_composition": dict(selected[group]),
+                            }
+                            for group in result.selected_group_ids
+                        ],
+                    },
+                }
+                checked = observed_roundoff(row, profile="runtime-python-sum-v1")
+                assert all(
+                    item.actual_error <= item.absolute_bound
+                    for item in checked.values()
+                )
+
+
+def test_runtime_profile_refuses_reordered_donors() -> None:
+    """Producer group order is part of the represented reduction input."""
+    row = prediction()
+    row["baseline_contributors"]["contributors"].reverse()
+    with pytest.raises(ValueError, match="ordered donors"):
+        observed_roundoff(row, profile="runtime-python-sum-v1")
+
+
+def test_runtime_profile_replays_python_sum_and_refuses_changed_denominator() -> None:
+    """A saved value must match the selected runtime and its ordered weights."""
+    import math
+
+    row = prediction()
+    values = (0.1, 0.2, 0.3)
+    runtime_value = sum(values) / 3
+    legacy_value = ((0.0 + values[0]) + values[1] + values[2]) / 3
+    row["prediction_fractions"]["A"] = runtime_value
+    result = observed_roundoff(row, profile="runtime-python-sum-v1")["A"]
+    assert result.actual_error <= result.absolute_bound
+    if runtime_value != legacy_value:
+        with pytest.raises(ValueError, match="roundoff replay"):
+            observed_roundoff(row)
+    row["baseline_contributors"]["weight_sum"] = math.nextafter(3.0, math.inf)
+    with pytest.raises(ValueError, match="denominator differs"):
+        observed_roundoff(row, profile="runtime-python-sum-v1")

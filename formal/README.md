@@ -48,6 +48,15 @@ scenarios. It first requires the captured original to match its reconstruction;
 fewer than two remaining groups is refused. These are conditional hypothetical
 changes to represented inputs, not native producer replays or causal effects.
 
+The opt-in `runtime-python-sum-v1` roundoff profile replays Python's `sum`
+using the executing interpreter and records its version and implementation.
+It measures one aggregate reduction error against the exact represented
+products, not the internal summation steps. The error bound divides by the
+recorded represented denominator and does not bound rounding in its creation.
+Neither interpreter metadata nor a matching result authenticates the original
+capture's runtime. The default left-fold profile remains available for its
+specified historical arithmetic; callers must select the supported profile.
+
 The optional `--include-roundoff` account replays the represented arithmetic
 and sums exact rational errors measured at each product, addition and division.
 It reports a data-specific absolute bound and whether that bound fits the

@@ -2349,6 +2349,10 @@ CHECKERS = (
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_observed_roundoff_checker",
+                "test_runtime_sum_country_writer_and_certificate",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic.test_observed_roundoff_checker",
                 "test_checker_refuses_mutated_residual",
             ),
             (

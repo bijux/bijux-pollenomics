@@ -19,7 +19,7 @@ def row() -> dict[str, object]:
     return {
         "method": "training_mean",
         "taxon_axis": ["A"],
-        "prediction_fractions": {"A": sum(values) / 3},
+        "prediction_fractions": {"A": ((0.0 + values[0]) + values[1] + values[2]) / 3},
         "training_group_ids": ["a", "b", "c"],
         "baseline_contributors": {
             "weight_sum": 3.0,
@@ -81,3 +81,80 @@ def test_certificate_refuses_a_measurement_with_changed_bound() -> None:
     changed = replace(measurement, absolute_bound=Fraction(0))
     with pytest.raises(ValueError, match="does not match"):
         roundoff_certificate(changed, Fraction(1, 10**12))
+
+
+def test_runtime_sum_country_writer_and_certificate(tmp_path: Path) -> None:
+    """Replay actual writer products using the executing interpreter's sum."""
+    import json
+    import math
+
+    from bijux_pollenomics_dev.source_completion import nordic_direct_pollen as nordic
+
+    binary = checker(os.environ.get("BIJUX_LRA_NORDIC_ROUNDOFF_CHECKER"))
+    inputs = tmp_path / "inputs"
+    inputs.mkdir()
+    for coordinates in ((56.0, 56.0, 56.0), (56.0, 57.0, 59.0)):
+        training = {}
+        for group, latitude, count in zip(
+            ("c", "a", "b"), coordinates, (3, 1, 2), strict=True
+        ):
+            training[f"group:{group}"] = {
+                "group_id": f"group:{group}",
+                "site_id": f"site:{group}",
+                "record_id": f"record:{group}",
+                "coordinate": {"latitude": latitude, "longitude": 10.0},
+                "bins": {
+                    "0": {
+                        "closed_nisp": 10,
+                        "counts": {
+                            name: count
+                            if name == "Alnus"
+                            else 10 - count
+                            if name == "Betula"
+                            else 0
+                            for name in nordic.TAXA
+                        },
+                    }
+                },
+            }
+        (inputs / "training-DK.json").write_text(json.dumps(training))
+        (inputs / "metadata-DK.json").write_text(
+            json.dumps(
+                {
+                    "sites": [
+                        {
+                            "site_id": "target",
+                            "site_name": "synthetic",
+                            "group_id": "group:target",
+                            "coordinate": {"latitude": 55.0, "longitude": 10.0},
+                            "candidate_bin_ids": ["0"],
+                        }
+                    ]
+                }
+            )
+        )
+        nordic.predict_country(tmp_path, "DK")
+        payload = json.loads((tmp_path / "predictions-DK.json").read_text())
+        rows = [
+            r for r in payload["predictions"] if r["method"] in nordic.BASELINE_METHODS
+        ]
+        assert len(rows) == 3
+        for row in rows:
+            ids = [
+                item["group_id"]
+                for item in row["baseline_contributors"]["contributors"]
+            ]
+            assert ids == sorted(ids)
+            summary = summarize_observed_roundoff(
+                [row],
+                Fraction(1, 10**12),
+                checker=binary,
+                profile="runtime-python-sum-v1",
+            )
+            assert summary["error_decomposition_certified"] is True
+            assert summary["reduction_profile"] == "runtime-python-sum-v1"
+            changed = json.loads(json.dumps(row))
+            value = changed["prediction_fractions"]["Alnus"]
+            changed["prediction_fractions"]["Alnus"] = math.nextafter(value, math.inf)
+            with pytest.raises(ValueError, match="roundoff replay"):
+                observed_roundoff(changed, profile="runtime-python-sum-v1")

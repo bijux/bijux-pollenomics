@@ -22,7 +22,7 @@ from .represented_mixture import (
     check_represented_mixtures,
     validate_tolerance,
 )
-from .represented_roundoff import summarize_observed_roundoff
+from .represented_roundoff import RoundoffProfile, summarize_observed_roundoff
 
 _METHODS = BASELINE_METHODS | {"clr_rbf_ridge"}
 
@@ -78,6 +78,7 @@ def check_captured_mixtures(
     include_removal: bool = False,
     include_roundoff: bool = False,
     roundoff_checker: Path | None = None,
+    roundoff_profile: RoundoffProfile = "left-fold-binary64-v1",
     target: tuple[str, str, int] | None = None,
 ) -> dict[str, object]:
     """Check captured baseline rows against manifest-bound roster and values.
@@ -86,6 +87,10 @@ def check_captured_mixtures(
     authenticity. The caller supplies the country scope and checker identity.
     """
     validate_tolerance(tolerance)
+    if roundoff_profile not in ("left-fold-binary64-v1", "runtime-python-sum-v1"):
+        raise ValueError("Unsupported roundoff reduction profile")
+    if roundoff_profile != "left-fold-binary64-v1" and not include_roundoff:
+        raise ValueError("Roundoff profile requires the roundoff account")
     if roundoff_checker is not None and not include_roundoff:
         raise ValueError("Roundoff checker requires the roundoff account")
     if (
@@ -320,7 +325,7 @@ def check_captured_mixtures(
             country_result["donor_removal"] = summaries
         if include_roundoff:
             country_result["observed_roundoff"] = summarize_observed_roundoff(
-                selected, tolerance, checker=roundoff_checker
+                selected, tolerance, checker=roundoff_checker, profile=roundoff_profile
             )
         result[country] = country_result
     account: dict[str, object] = {
@@ -355,6 +360,11 @@ def main() -> None:
     parser.add_argument("--include-removal", action="store_true")
     parser.add_argument("--include-roundoff", action="store_true")
     parser.add_argument("--roundoff-checker", type=Path)
+    parser.add_argument(
+        "--roundoff-profile",
+        choices=("left-fold-binary64-v1", "runtime-python-sum-v1"),
+        default="left-fold-binary64-v1",
+    )
     parser.add_argument("--target-country")
     parser.add_argument("--target-site")
     parser.add_argument("--target-bin", type=int)
@@ -374,6 +384,7 @@ def main() -> None:
         include_removal=args.include_removal,
         include_roundoff=args.include_roundoff,
         roundoff_checker=args.roundoff_checker,
+        roundoff_profile=args.roundoff_profile,
         target=target,
     )
     print(json.dumps(result, sort_keys=True))
