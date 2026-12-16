@@ -305,10 +305,19 @@ def propagate_withheld_spatial_draws(
                 }
             else:
                 source_receipt = draw.as_dict()
+                base_receipt = UnavailableSpatialDraw.as_dict(draw)
                 require(
                     type(source_receipt) is dict
                     and "source_product" not in source_receipt,
                     "Manual unavailable draws cannot claim a checked source product",
+                )
+                require(
+                    base_receipt.keys() <= source_receipt.keys()
+                    and canonical_json(
+                        {key: source_receipt[key] for key in base_receipt}
+                    )
+                    == canonical_json(base_receipt),
+                    "Manual unavailable draws must preserve their base fields",
                 )
             row["atom_sha256"] = manifest_sha256(source_receipt)
             row.update(

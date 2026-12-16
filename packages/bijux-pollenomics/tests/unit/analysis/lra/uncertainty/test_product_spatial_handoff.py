@@ -318,6 +318,46 @@ def test_legacy_subclasses_remain_usable_without_product_receipts() -> None:
     with pytest.raises(ValidationRefusal, match="cannot claim"):
         run((fake,))
 
+    class ContradictoryManual(UnavailableSpatialDraw):
+        def as_dict(self) -> dict[str, object]:
+            receipt = super().as_dict()
+            receipt["source_row"] = {"reason_code": "different"}
+            return receipt
+
+    contradictory = ContradictoryManual(
+        raw,
+        "c" * 64,
+        "time",
+        original.input_ids,
+        original.input_lineage,
+        original.admitted_external_ids,
+    )
+    with pytest.raises(ValidationRefusal, match="preserve their base fields"):
+        run((contradictory,))
+
+    class WidenedManual(UnavailableSpatialDraw):
+        def _allows_reason(self, reason: object) -> bool:
+            return True
+
+    invalid = json.loads(raw)
+    invalid["reason_code"] = "unrepresentable_child_cover"
+    invalid_raw = canonical(invalid).decode()
+    with pytest.raises(ValidationRefusal, match="known upstream refusal"):
+        WidenedManual(
+            invalid_raw,
+            "c" * 64,
+            "time",
+            original.input_ids,
+            original.input_lineage,
+            original.admitted_external_ids,
+        )
+    restored = object.__new__(WidenedManual)
+    for field in fields(UnavailableSpatialDraw):
+        object.__setattr__(restored, field.name, getattr(manual, field.name))
+    object.__setattr__(restored, "source_row_json", invalid_raw)
+    with pytest.raises(ValidationRefusal, match="known upstream refusal"):
+        run((restored,))
+
 
 @pytest.mark.parametrize("schema", ["lra-joint-product.v2", "lra-joint-product.v3"])
 def test_unrepresentable_child_remains_unadmitted_without_positive_fixture(

@@ -192,7 +192,18 @@ class UnavailableSpatialDraw:
             joint_mass(row["mass"])
             status, reason = row["status"], row["reason_code"]
             require(
-                (status == "refused" and self._allows_reason(reason))
+                (
+                    status == "refused"
+                    and (
+                        UnavailableSpatialDraw._allows_reason(self, reason)
+                        or (
+                            type(self) is ProductUnavailableSpatialDraw
+                            and ProductUnavailableSpatialDraw._allows_reason(
+                                self, reason
+                            )
+                        )
+                    )
+                )
                 or (status == "not_run" and reason == "interrupted"),
                 "Require an original known upstream refusal or interruption",
             )
@@ -414,7 +425,9 @@ def revalidate_product_unavailable_draws(
     owned: list[JointSpatialDraw | UnavailableSpatialDraw] = []
     for draw in draws:
         if not isinstance(draw, ProductUnavailableSpatialDraw):
-            # Legacy manual and joint subclasses retain their prior behavior.
+            # Validate manual objects even when deserialization bypassed init.
+            if isinstance(draw, UnavailableSpatialDraw):
+                UnavailableSpatialDraw.__post_init__(draw)
             owned.append(draw)
             continue
         require(
