@@ -230,3 +230,27 @@ def test_cli_publishes_source_bound_ties(
     ]
     assert target["target_coincident"] is True
     assert target["radius_transfer"] == "refused"
+
+
+def test_normalized_projection_matches_published_workbook_at_declared_precision() -> (
+    None
+):
+    from collections import Counter
+    import csv
+
+    workbook = ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx"
+    receipt = ROOT / "data/landclim/raw/landclim_sources.json"
+    sites = owner.published_sites(workbook, receipt)
+    expected = {f"937075:{site['sequence']}": site["point_exact"] for site in sites}
+    projection = ROOT / "data/landclim/normalized/nordic_pollen_site_sequences.csv"
+    with projection.open(newline="") as stream:
+        selected = [
+            row for row in csv.DictReader(stream) if row["record_id"] in expected
+        ]
+    assert Counter(row["record_id"] for row in selected) == Counter(expected.keys())
+    quantum = Decimal("0.000001")
+    for row in selected:
+        source_point = expected[row["record_id"]]
+        assert (Decimal(row["longitude"]), Decimal(row["latitude"])) == tuple(
+            value.quantize(quantum) for value in source_point
+        )
