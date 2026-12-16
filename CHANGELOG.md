@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2000](https://github.com/bijux/bijux-pollenomics/pull/2000) — chronology maximum-chain witnesses
+
+- Check positive maximum-chain membership witnesses for represented chronology bands using the existing depth-order checker.
+- Advance [#1562](https://github.com/bijux/bijux-pollenomics/issues/1562); unwitnessed cases remain unresolved and the result is not a posterior.
+
 ### [#1999](https://github.com/bijux/bijux-pollenomics/pull/1999) — cross-project owner reconciliation
 
 - Reconcile represented row counts under the current producer rule and retain native kind and source lineage for candidate records.

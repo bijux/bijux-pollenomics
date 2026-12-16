@@ -155,6 +155,16 @@ closed marginal bands. The consumer reports the collection-unit and chronology
 identities and the comparable claims' source age metadata. The retained report
 does not specify a depth unit; depths are used only for their ordering.
 
+The separate `retained_membership` consumer constructs a proposed maximum chain
+through each represented band and submits each full-length proposal with the
+global hitting bound to the existing depth-order checker. A successful check
+witnesses that the represented band occurs in some maximum chain; an unwitnessed
+band remains unresolved. Together with an independently checked deletion result,
+a positive witness and an equal reduced maximum identify a band appearing in
+some but not all maxima. Python supplies the source-to-band and depth-order
+mapping; neither source custody nor the caller-supplied checker is authenticated
+by these checks. This does not count maxima or establish a posterior chronology.
+
 The HYDE scenario-support checker proves a lower bound on cells that cannot
 satisfy lower ≤ base ≤ upper from the three zero counts, and constructs nested
 0/1 supports that attain the bound for arbitrary feasible counts. The bound

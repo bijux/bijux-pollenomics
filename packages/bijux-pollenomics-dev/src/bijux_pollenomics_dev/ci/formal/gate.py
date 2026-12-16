@@ -2257,6 +2257,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_depth_order_certifies_real_chains_and_rejects_touching",
     "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_cross_core_order.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_band_necessity.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/chronology/test_band_membership.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_checked_native_calendar_order.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra_validation/evaluation/observation_sources/test_sources.py::test_checked_native_row_ownership_at_public_reader",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_extended_scalar_identity.py",
@@ -3461,6 +3462,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_chronology",
                 "test_compiled_depth_order_certifies_real_chains_and_rejects_touching",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.chronology.test_band_membership",
+                "test_compiled_membership_witnesses_bind_retained_chains",
             ),
         ),
     ),
