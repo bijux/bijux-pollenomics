@@ -322,7 +322,7 @@ def test_compiled_checker_runs_through_actual_product_consumer(
     def signed(value: int) -> dict[str, object]:
         return {"negative": value < 0, "magnitude": abs(value)}
 
-    canonical = {
+    canonical: dict[str, Any] = {
         **inside,
         "canonical": {
             key: signed(inside[key])
@@ -343,11 +343,11 @@ def test_compiled_checker_runs_through_actual_product_consumer(
             [selected], input=json.dumps([modified]).encode(), capture_output=True
         )
         assert (refused.returncode, refused.stdout) == (1, b"rejected\n")
-    zero = {"numerator": 0, "denominator": 1, "lower": -1, "upper": 1, "selected": True}
+    zero: dict[str, Any] = {"numerator": 0, "denominator": 1, "lower": -1, "upper": 1, "selected": True}
     zero["canonical"] = {
         key: signed(zero[key]) for key in ("numerator", "denominator", "lower", "upper")
     }
-    negative = {
+    negative: dict[str, Any] = {
         "numerator": -1,
         "denominator": 1,
         "lower": -2,
