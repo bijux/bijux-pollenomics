@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1992](https://github.com/bijux/bijux-pollenomics/pull/1992) — shared SEAD credit conservation
+
+- Screen complete claim totals against a necessary conservation condition for shared per-year allocations.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); matching totals do not establish feasibility.
+
 ### [#1991](https://github.com/bijux/bijux-pollenomics/pull/1991) — shared SEAD credit allocations
 
 - Check a supplied shared per-year allocation against supported SEAD claims and requested credits.
