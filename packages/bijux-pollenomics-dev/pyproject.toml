@@ -93,7 +93,8 @@ raw-options = { git_describe_command = "git describe --dirty --tags --long --mat
 # Exact, populated PFT-position header in the archived ESSD output; unresolved.
 # Preserve literal EMB matrix keys and Khodzal basin codes from retained sources.
 # ND denotes N*D in the receiver-angle denominator.
-ignore-words-list = "ISTS,dokument,composit,larg,smal,burnin,nd"
+# TRAL is the published LandClim sequence identifier for Trälhultet.
+ignore-words-list = "ISTS,dokument,composit,larg,smal,burnin,nd,tral"
 
 [tool.bijux_pollenomics.architecture]
 responsibility = "maintainer checks, docs integrity, release support"

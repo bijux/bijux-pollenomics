@@ -17,7 +17,8 @@ SECURITY_SELF_MAKE = $(MAKE) -f "$(MONOREPO_ROOT)/makes/packages/bijux-pollenomi
 ENABLE_PYDOCSTYLE := 1
 # ISTS is an archived LandClim header; dokument is part of the official SLU source URL.
 # Composit is a retained EMB matrix key; LARG and SMAL are native Khodzal basin codes.
-CODESPELL = $(VENV_PYTHON) -m codespell_lib --ignore-words-list=ists,dokument,composit,larg,smal
+# TRAL is the published LandClim sequence identifier for Trälhultet.
+CODESPELL = $(VENV_PYTHON) -m codespell_lib --ignore-words-list=ists,dokument,composit,larg,smal,tral
 SKIP_MYPY := 0
 PACKAGE_ALL_TARGETS := clean install test lint quality security build sbom
 
