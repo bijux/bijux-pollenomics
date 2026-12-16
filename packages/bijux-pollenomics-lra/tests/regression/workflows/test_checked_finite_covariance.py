@@ -156,3 +156,40 @@ def test_larger_taxon_axis_uses_one_retained_population() -> None:
         )
     with pytest.raises(ValidationError, match="taxon axes differ"):
         conditioned_draw_covariance(cover, status, taxa[:-1] + taxa[:1])
+
+
+def test_row_sums_follow_represented_conditioned_closure_residuals() -> None:
+    """Check synthetic conditioned values; the checker validates matrix and scale."""
+    configured = os.environ.get("BIJUX_LRA_FINITE_COVARIANCE_CHECKER")
+    if configured is None:
+        pytest.skip("compiled finite covariance checker not supplied")
+    executable = Path(configured)
+    raw = np.array([[[1.0, 2.0, 4.0]], [[1.0, 3.0, 2.0]]])
+    cover, status = condition_love_cover(raw, np.array([True]))
+    assert (status == "valid").all()
+    actual = cover[:, 0, :]
+    exactly_closed = np.array([[0.25, 0.75], [0.5, 0.5]])
+    for values, nonzero_expected in ((actual, True), (exactly_closed, False)):
+        witness = request(values, sample=True)
+        assert checked(executable, witness)
+        draws = witness["draws"]
+        matrix = witness["matrix"]
+        count = len(draws)
+        width = witness["width"]
+        row_totals = [sum(row) for row in draws]
+        residuals = [count * value - sum(row_totals) for value in row_totals]
+        expected = [
+            sum(
+                (count * row[i] - sum(other[i] for other in draws)) * residual
+                for row, residual in zip(draws, residuals, strict=True)
+            )
+            for i in range(width)
+        ]
+        assert [sum(row) for row in matrix] == expected
+        assert any(value != 0 for value in expected) is nonzero_expected
+        changed = deepcopy(witness)
+        changed["matrix"][0][0] += 1
+        assert not checked(executable, changed)
+        changed = deepcopy(witness)
+        changed["denominator"] += 1
+        assert not checked(executable, changed)

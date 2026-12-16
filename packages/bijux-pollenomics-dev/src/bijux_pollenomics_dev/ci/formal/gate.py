@@ -1544,6 +1544,11 @@ AUDITS = (
         "love-finite-covariance-closure-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceResidualAudit.lean",
+        "Pollenomics.FiniteCovariance.finiteCovariance_row_residual",
+        "love-finite-covariance-residual-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/ConditionalUnionAudit.lean",
         "Pollenomics.conditionalUnion_bounds",
         "conditional-union-axioms.txt",
@@ -3006,6 +3011,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_actual_conditioned_finite_covariance_witness",
+            ),
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
+                "test_row_sums_follow_represented_conditioned_closure_residuals",
             ),
         ),
     ),

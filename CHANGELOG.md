@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1971](https://github.com/bijux/bijux-pollenomics/pull/1971) — conditioned covariance row residuals
+
+- Prove an exact covariance numerator row-residual identity and exercise synthetic conditioned draws through the existing checker.
+- Advance [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052); the proof does not establish rounded output row sums or source correctness.
+
 ### [#1970](https://github.com/bijux/bijux-pollenomics/pull/1970) — conditioned LOVE covariance admission
 
 - Validate draw statuses, ring support and component bounds before covariance, and require Boolean support masks in both cover-closing helpers.
