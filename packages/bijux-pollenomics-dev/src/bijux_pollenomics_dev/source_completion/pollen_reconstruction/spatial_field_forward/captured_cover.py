@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.closed_cover import (
@@ -61,6 +62,7 @@ def compare_capture(
     checker: Path,
     *,
     fixed_site_cover_inputs: bool = False,
+    identity_checker: Path | None = None,
 ) -> tuple[CoverEvidence, ...]:
     """Authenticate a caller-supplied packet, then compare its represented values.
 
@@ -71,6 +73,8 @@ def compare_capture(
     the captured owner, window, samples, counts, factors and PPE all match.
     The caller must establish that this deterministic model applies.
     """
+    if identity_checker is not None and not fixed_site_cover_inputs:
+        raise ValueError("Identity checker requires the declared fixed-site contract")
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("Capture digest differs")
     if hashlib.sha256(protocol_raw).hexdigest() != protocol_sha256:
@@ -112,6 +116,7 @@ def compare_capture(
     out = []
     seen = set()
     cover_by_input: dict[tuple[object, ...], tuple[Fraction, ...]] = {}
+    identity_entries: list[dict[str, Any]] = []
     for context in packet["contexts"]:
         key = context["context_id"]
         if key not in expected or key in seen:
@@ -175,6 +180,30 @@ def compare_capture(
                     tuple(ppe),
                 )
                 represented = tuple(cover_values)
+                if identity_checker is not None:
+
+                    def rational(value: Fraction) -> dict[str, int]:
+                        return {
+                            "numerator": value.numerator,
+                            "denominator": value.denominator,
+                        }
+
+                    identity_entries.append(
+                        {
+                            "key": {
+                                "core": anchor["core"],
+                                "site": anchor["site_id"],
+                                "dataset": anchor["dataset_id"],
+                                "unit": anchor["collection_unit_id"],
+                                "window": window,
+                                "samples": anchor["sample_ids"],
+                                "counts": counts,
+                                "factors": [rational(value) for value in fixed_factors],
+                                "ppe": [rational(value) for value in ppe],
+                            },
+                            "cover": [rational(value) for value in cover_values],
+                        }
+                    )
                 previous = cover_by_input.setdefault(identity, represented)
                 if previous != represented:
                     raise ValueError(
@@ -215,4 +244,20 @@ def compare_capture(
         )
     if seen != expected:
         raise ValueError("Context roster incomplete")
+    if identity_checker is not None:
+        try:
+            response = subprocess.run(
+                [str(identity_checker)],
+                input=json.dumps({"entries": identity_entries}).encode(),
+                capture_output=True,
+                check=False,
+                timeout=30,
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise ValueError("Fixed-cover identity checker could not run") from error
+        if (response.returncode, response.stdout) != (
+            0,
+            b"fixed-cover-identity-accepted\n",
+        ):
+            raise ValueError("Fixed-cover identity checker refused")
     return tuple(out)

@@ -1727,3 +1727,18 @@ establish equal effort, independence or the categorical law. The checker
 reports an unsupported resource profile above total 1000, 600 draws, 128
 samples, or 1200 draw-sample products. Host encoding, probability-law
 construction, executable custody and ecological validity remain separate.
+
+## Fixed-site cover identity
+
+The fixed-cover identity checker compares encoded owner, window, sample roster,
+counts, homogeneous factors and PPE across represented training entries. It
+verifies that entries with identical encoded inputs have identical encoded
+covers. The capture comparison can request this check only when the caller
+declares the deterministic fixed-site input contract; distinct inputs and
+fold-specific models are not conflated.
+
+The proof concerns structural equality of supplied rational representations.
+The host normalizes its rational values before encoding; the theorem does not
+prove that host conversion, source identity, model determinism, executable
+custody or physical cover is correct. A caller must establish packet rights
+and the claimed fixed-site model independently.
