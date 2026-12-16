@@ -8,7 +8,6 @@ import pytest
 from bijux_pollenomics.collection.sources.neotoma.client import (
     decode_neotoma_json_object,
 )
-
 from tests.support.neotoma.relational_shapes import nested, rows
 
 from ...evidence_projection.neotoma_metadata.test_chronology_models import (
