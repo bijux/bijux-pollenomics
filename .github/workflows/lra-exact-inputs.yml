@@ -3,6 +3,8 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/landclim_distance_sensitivity.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_distance_interval_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/landclim_point_coincidence.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_site_identity.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py'

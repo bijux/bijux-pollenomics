@@ -41,6 +41,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/DistanceIntervalsCheckAudit.lean",
+        "Pollenomics.DistanceIntervals.check_sound",
+        "distance-intervals-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/DistanceIntervalsPermutationAudit.lean",
+        "Pollenomics.DistanceIntervals.candidates_permutation",
+        "distance-intervals-permutation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/DistanceIntervalsUniquePermutationAudit.lean",
+        "Pollenomics.DistanceIntervals.unique_permutation",
+        "distance-intervals-unique-permutation-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RidgeResidualCheckAudit.lean",
         "Pollenomics.RidgeResidual.check_sound",
         "ridge-residual-check-axioms.txt",
@@ -1926,6 +1941,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_distance_interval_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_ridge_residual.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_oldest_cattle.py",
@@ -2402,6 +2418,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_ridge_residual",
                 "test_replayed_swedish_fit",
+            ),
+        ),
+    ),
+    Checker(
+        "distance-intervals-checker",
+        "Pollenomics.Commands.Data.DistanceIntervals",
+        "BIJUX_LRA_DISTANCE_INTERVALS_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_distance_interval_sensitivity",
+                "test_distance_intervals_protocol",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_distance_interval_sensitivity",
+                "test_checked_source_sensitivity",
             ),
         ),
     ),

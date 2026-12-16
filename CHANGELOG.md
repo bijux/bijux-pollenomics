@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1946](https://github.com/bijux/bijux-pollenomics/pull/1946) — conditional distance candidates
+
+- Certify possible and necessarily unique interval minima and apply illustrative distance perturbations to the pinned Swedish site roster.
+- Advance [#1425](https://github.com/bijux/bijux-pollenomics/issues/1425); geographic uncertainty, host distance arithmetic and physical identity remain unverified.
+
 ### [#1943](https://github.com/bijux/bijux-pollenomics/pull/1943) — represented source point coincidences
 
 - Check exact encoded point-label coincidences and permutation invariance against the pinned Swedish source roster, leaving nine missing points unevaluated.
