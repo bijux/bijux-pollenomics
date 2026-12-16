@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1978](https://github.com/bijux/bijux-pollenomics/pull/1978) — LOVE covariance consumer evidence
+
+- Check the full synthetic 31-taxon LOVE covariance and saved CSV against a finite certificate, and route larger-axis controls through the governed gate.
+- Advance [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052); real-weight proof and scientific source validity remain open.
+
 ### [#1977](https://github.com/bijux/bijux-pollenomics/pull/1977) — animal chronology source evidence
 
 - Run retained horse and sheep chronology controls with isolated source-bound and legacy epoch tests.
