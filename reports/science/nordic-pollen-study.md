@@ -740,6 +740,38 @@ untouched and is not certified by the new fit's residual. The retained
 [study](../../docs/report/pollen-reconstruction/swedish-direct-pollen/REPORT.md)
 and its source attribution remain the context for both comparisons.
 
+## Retained Swedish score arithmetic
+
+The retained three-lake and Storasjö score owners use the
+`source-compatible-22c6e480` Hellinger arithmetic profile only for their
+exactly identified historical prediction freezes. On the tested host this
+produces the retained score bytes; it does not establish the original scoring
+procedure or authenticate when or how predictions were produced. Direct scoring
+uses the stable default. These retained owner wrappers refuse a new or modified
+freeze until its arithmetic policy is reviewed; they do not silently apply the
+historical profile to new inputs.
+
+The historical profile subtracts rounded square roots and squares their
+differences. Small nonzero distances can round to zero or underflow. The stable
+profile reduces these losses in the tested cases and is used for new
+calculations; the two profiles may differ in low-order digits. A refreshed freeze requires an explicit
+review of its arithmetic policy rather than an automatic historical replay.
+The historical report pages retain their original direct `score` examples.
+Those commands now use the stable default and may differ from retained bytes.
+To replay the current retained owners from the repository root, use:
+
+```sh
+.venv/bin/python -m bijux_pollenomics_dev.source_completion.nordic.swedish_lake_scores \
+  --repository "$PWD" --output "$PWD/artifacts/swedish-lake-retained-scores"
+.venv/bin/python -m bijux_pollenomics_dev.source_completion.nordic.swedish_core_scores \
+  --repository "$PWD" --output "$PWD/artifacts/swedish-core-retained-scores"
+```
+
+Use absent output directories. Byte equality observed on one Python/runtime and
+platform does not establish portable bit-for-bit reproducibility. These are
+prior-exposed observed-pollen results, not independent vegetation or LRA
+validation.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

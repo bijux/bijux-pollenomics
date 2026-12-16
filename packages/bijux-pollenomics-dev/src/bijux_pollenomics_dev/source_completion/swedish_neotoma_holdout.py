@@ -306,6 +306,7 @@ def main() -> None:
     parser.add_argument("--prepared", type=Path)
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--freeze-sha256")
+    parser.add_argument("--retained-hellinger", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.stage == "prepare":
@@ -325,6 +326,7 @@ def main() -> None:
             args.output,
             countries=("SE",),
             expected_freeze_sha256=args.freeze_sha256,
+            retained_hellinger=args.retained_hellinger,
         )
 
 

@@ -156,6 +156,7 @@ def _fake_source(
                         repository / route.PREPARED / "prediction-freeze.json"
                     ).read_bytes()
                 ).hexdigest(),
+                "--retained-hellinger",
             ]
         assert sys.argv == expected
         calls.append(module)
@@ -412,6 +413,12 @@ def test_wrapper_to_real_cli_refuses_metadata_swap(
     monkeypatch.setattr(
         importlib.util, "find_spec", lambda _: SimpleNamespace(origin=str(source))
     )
+    fake_freeze = (repository / route.PREPARED / "prediction-freeze.json").read_bytes()
+    monkeypatch.setattr(
+        scoring,
+        "RETAINED_HELLINGER_FREEZES",
+        frozenset({hashlib.sha256(fake_freeze).hexdigest()}),
+    )
 
     def swap_and_execute(name: str, *, run_name: str) -> None:
         assert name.endswith(module_name) and run_name == "__main__"
@@ -452,6 +459,16 @@ def test_retained_frozen_cohort_scores_through_real_cli(
             "site-scores.csv",
             "taxon-diagnostics.csv",
         }
+        for filename in (
+            "coverage.csv",
+            "report.json",
+            "scores.csv",
+            "site-scores.csv",
+            "taxon-diagnostics.csv",
+        ):
+            assert (output / filename).read_bytes() == (
+                prepared / filename
+            ).read_bytes()
         report = json.loads((output / "report.json").read_bytes())
         assert report["score_rows"] == rows
         assert report["site_score_rows"] == 3 * sites
@@ -473,3 +490,128 @@ def test_retained_frozen_cohort_scores_through_real_cli(
             "nearest_site",
             "inverse_distance_squared",
         }
+
+
+def test_historical_profile_requires_one_of_the_retained_freezes(
+    tmp_path: Path,
+) -> None:
+    for identity in (None, "0" * 64):
+        with pytest.raises(ValueError, match="recognized historical freeze"):
+            scoring.score(
+                tmp_path,
+                tmp_path,
+                tmp_path / "output",
+                ("SE",),
+                expected_freeze_sha256=identity,
+                retained_hellinger=True,
+            )
+    assert not (tmp_path / "output").exists()
+
+
+def test_default_scoring_keeps_stable_hellinger_arithmetic() -> None:
+    from inspect import signature
+    from math import inf, nextafter
+    from bijux_pollenomics.analysis.lra_validation.metrics import hellinger_distance
+
+    assert signature(scoring.score).parameters["retained_hellinger"].default is False
+    x = 0.125
+    y = nextafter(x, inf)
+    predicted = {"a": x, "b": 1 - x}
+    observed = {"a": y, "b": 1 - y}
+    assert hellinger_distance(predicted, observed) > 0
+    assert (
+        hellinger_distance(
+            predicted, observed, arithmetic_profile="source-compatible-22c6e480"
+        )
+        == 0
+    )
+
+
+@pytest.mark.parametrize(
+    "cohort,site,method",
+    [
+        ("swedish-lake-transfer", "neotoma:site:28866", "nearest_site"),
+        ("swedish-neotoma-holdout", "neotoma:site:28874", "training_mean"),
+    ],
+)
+def test_direct_scoring_of_new_freeze_uses_stable_profile_and_retained_mode_refuses(
+    tmp_path: Path, cohort: str, site: str, method: str
+) -> None:
+    import shutil
+
+    from bijux_pollenomics.analysis.lra_validation.metrics import hellinger_distance
+
+    repository = next(
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "packages/bijux-pollenomics/pyproject.toml").is_file()
+    )
+    original = repository / "docs/report/regions/nordic" / cohort
+    prepared = tmp_path / "new-freeze"
+    shutil.copytree(original, prepared)
+    freeze = prepared / "prediction-freeze.json"
+    historical_identity = hashlib.sha256(freeze.read_bytes()).hexdigest()
+    freeze.write_bytes(freeze.read_bytes() + b" ")
+    new_identity = hashlib.sha256(freeze.read_bytes()).hexdigest()
+
+    with pytest.raises(ValueError, match="recognized historical freeze"):
+        scoring.score(
+            prepared,
+            prepared / "predictions",
+            tmp_path / "refused",
+            ("SE",),
+            expected_freeze_sha256=new_identity,
+            retained_hellinger=True,
+        )
+    with pytest.raises(ValueError, match="prediction freeze changed"):
+        scoring.score(
+            prepared,
+            prepared / "predictions",
+            tmp_path / "spoofed",
+            ("SE",),
+            expected_freeze_sha256=historical_identity,
+            retained_hellinger=True,
+        )
+    assert not (tmp_path / "refused").exists()
+    assert not (tmp_path / "spoofed").exists()
+
+    output = tmp_path / "stable"
+    scoring.score(
+        prepared,
+        prepared / "predictions",
+        output,
+        ("SE",),
+        expected_freeze_sha256=new_identity,
+    )
+    predictions = json.loads(
+        gzip.decompress((prepared / "predictions/predictions-SE.json.gz").read_bytes())
+    )
+    outcomes = json.loads(
+        gzip.decompress((prepared / "sealed-outcomes/outcomes-SE.json.gz").read_bytes())
+    )
+    prediction = next(
+        row
+        for row in predictions["predictions"]
+        if row["site_id"] == site and row["bin_id"] == 0 and row["method"] == method
+    )
+    outcome = outcomes[f"SE:{site}"]["0"]
+    observed = {
+        name: count / outcome["closed_nisp"]
+        for name, count in outcome["counts"].items()
+    }
+    stable = hellinger_distance(prediction["fractions"], observed)
+    old = hellinger_distance(
+        prediction["fractions"],
+        observed,
+        arithmetic_profile="source-compatible-22c6e480",
+    )
+    assert stable != old
+    with (output / "scores.csv").open(newline="", encoding="utf-8") as stream:
+        result = next(
+            row
+            for row in csv.DictReader(stream)
+            if row["site_id"] == site
+            and row["bin_id"] == "0"
+            and row["method"] == method
+        )
+    assert float(result["hellinger_distance"]) == stable
