@@ -1,10 +1,16 @@
 name: Formal checkout transport comparison
 on:
   workflow_dispatch:
+    inputs:
+      lean_archive:
+        description: Measure verified Lean archive cache on this workflow ref
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   source-pack:
+    if: ${{ !inputs.lean_archive }}
     name: Prepare exact source pack
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -24,6 +30,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
   full-checkout:
+    if: ${{ !inputs.lean_archive }}
     name: Measure full checkout
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -44,6 +51,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
   pack-checkout:
+    if: ${{ !inputs.lean_archive }}
     name: Measure verified pack checkout
     needs: source-pack
     runs-on: ubuntu-24.04
@@ -76,6 +84,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
   compare:
+    if: ${{ !inputs.lean_archive }}
     name: Compare tracked checkout identities
     needs: [full-checkout, pack-checkout]
     runs-on: ubuntu-24.04
@@ -94,3 +103,91 @@ jobs:
           set -euo pipefail
           cmp full/tree.txt packed/tree.txt
           cmp full/index.sha256 packed/index.sha256
+  lean-archive:
+    name: Compare verified Lean archive transport
+    if: ${{ inputs.lean_archive }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            .github/actions/formal-proof-build
+            formal
+            packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+      - name: Install the official archive without a cache
+        uses: ./.github/actions/formal-proof-build
+        with:
+          rebuild: 'false'
+      - name: Record the verified cold archive identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import hashlib, json, re, stat
+          from pathlib import Path
+          action = Path('.github/actions/formal-proof-build/action.yml').read_text()
+          digests = re.findall(r"[0-9a-f]{64}", action)
+          sizes = re.findall(r' -eq ([0-9]+)', action)
+          if len(digests) != 1 or len(sizes) != 1:
+              raise SystemExit('Pinned archive metadata is ambiguous')
+          archive = Path('artifacts/lean-toolchain/lean.tar.zst')
+          metadata = archive.lstat()
+          if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+              raise SystemExit('Cold archive is not an independent regular file')
+          if metadata.st_size != int(sizes[0]):
+              raise SystemExit('Cold archive size differs')
+          with archive.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != digests[0]:
+              raise SystemExit('Cold archive digest differs')
+          output = Path('artifacts/lean-cache-qualification')
+          output.mkdir(parents=True, exist_ok=True)
+          (output / 'identity.json').write_text(json.dumps({'size': metadata.st_size, 'sha256': digest}) + '\n')
+          PYTHON
+      - name: Save the verified archive for this qualification
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: artifacts/lean-toolchain/lean.tar.zst
+          key: lean-archive-qualification-${{ github.sha }}
+      - name: Remove the verified local copy
+        shell: bash
+        run: rm -- artifacts/lean-toolchain/lean.tar.zst
+      - name: Restore the archive from the cache
+        id: restored
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: artifacts/lean-toolchain/lean.tar.zst
+          key: lean-archive-qualification-${{ github.sha }}
+          fail-on-cache-miss: true
+      - name: Verify and extract the restored archive
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.restored.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          test "$CACHE_HIT" = true
+          python3 - <<'PYTHON'
+          import hashlib, json, stat
+          from pathlib import Path
+          expected = json.loads(Path('artifacts/lean-cache-qualification/identity.json').read_text())
+          archive = Path('artifacts/lean-toolchain/lean.tar.zst')
+          metadata = archive.lstat()
+          if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+              raise SystemExit('Restored archive is not an independent regular file')
+          if metadata.st_size != expected['size']:
+              raise SystemExit('Restored archive size differs')
+          with archive.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != expected['sha256']:
+              raise SystemExit('Restored archive digest differs')
+          PYTHON
+          mkdir -p artifacts/lean-cache-qualification/warm
+          tar --zstd -xf artifacts/lean-toolchain/lean.tar.zst -C artifacts/lean-cache-qualification/warm
+          artifacts/lean-cache-qualification/warm/lean-4.28.0-linux/bin/lean --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-archive-qualification
+          path: artifacts/lean-cache-qualification/identity.json
+          if-no-files-found: error
+          retention-days: 1
