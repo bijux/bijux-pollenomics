@@ -5,12 +5,20 @@ on:
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/geojson.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/text.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/config.py'
       - 'packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/evidence_richness/inputs.py'
       - 'packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_neotoma_note_identity.py'
       - 'packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_report/support.py'
       - 'packages/bijux-pollenomics/tests/support/neotoma/**'
+      - 'packages/bijux-pollenomics/tests/unit/reporting/**'
+      - 'packages/bijux-pollenomics/tests/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_neotoma_native_identity_route.py'
       - 'packages/bijux-pollenomics/pyproject.toml'
       - 'packages/bijux-pollenomics-dev/pyproject.toml'
       - 'configs/pytest.ini'
@@ -34,6 +42,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.21.0'
       - name: Check native identities through both intake paths
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -41,4 +52,4 @@ jobs:
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/neotoma-identity-python
         run: |
           uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_dataset_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_site_unit_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_sample_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_flat_site_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_flat_inventory_descendant_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_flat_count_integrity.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/site_inventory/test_sample_membership.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/site_inventory/test_geography_reconciliation.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/site_inventory/test_geography_workflow_route.py packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_neotoma_note_identity.py --basetemp=artifacts/neotoma-identity-pytest
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_dataset_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_site_unit_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/test_sample_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_flat_site_identity_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_flat_inventory_descendant_precision.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/workflow/test_flat_count_integrity.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/site_inventory/test_sample_membership.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/site_inventory/test_geography_reconciliation.py packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/site_inventory/test_geography_workflow_route.py packages/bijux-pollenomics/tests/unit/analysis/fieldwork/evidence_richness/test_neotoma_note_identity.py packages/bijux-pollenomics/tests/unit/reporting/map_document/browser_semantics/source_context/test_neotoma_integer_export.py packages/bijux-pollenomics-dev/tests/ci/test_neotoma_native_identity_route.py --basetemp=artifacts/neotoma-identity-pytest

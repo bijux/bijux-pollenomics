@@ -5,6 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.client import (
+    decode_neotoma_json_object,
+)
 from tests.support.neotoma.relational_shapes import nested, rows
 
 from ...evidence_projection.neotoma_metadata.test_chronology_models import (
@@ -24,20 +27,27 @@ def source_with_observation(value: int) -> dict[str, object]:
     return source
 
 
+def native_json_observation(value: int) -> dict[str, object]:
+    """Decode a native integer token before materialization and export."""
+    content = json.dumps({"data": [source_with_observation(value)]}).encode("utf-8")
+    payload = decode_neotoma_json_object(content)
+    return rows(payload["data"])[0]
+
+
 @pytest.mark.parametrize("value", [-(2**53 - 1), -1, 0, 2**53 - 1])
 def test_safe_integer_observations_survive_browser_export(
     tmp_path: Path, value: int
 ) -> None:
-    tabs, _ = materialized(tmp_path, source_with_observation(value))
+    tabs, _ = materialized(tmp_path, native_json_observation(value))
     result = run_node_json(
         diagram_script()
         + source_export_script()
         + "const tabs="
         + json.dumps(tabs)
         + ";const payload=buildSourcePollenRecordExport({kind:'point',recordId:'neotoma:site:20',detailTabs:tabs},{},decodeDetailTableRow);"
-        + "console.log(JSON.stringify(payload.pollen_observations.records.map(row=>row.source_value)));"
+        + "console.log(JSON.stringify(payload.pollen_observations.records.filter(row=>row.sample_id==='neotoma:sample:9202' && row.variable_id==='neotoma:variable:1947').map(row=>({value:row.source_value,type:typeof row.source_value}))));"
     )
-    assert value in result
+    assert result == [{"value": value, "type": "number"}]
 
 
 @pytest.mark.parametrize("value", [-(2**53), 2**53, 2**53 + 1])
@@ -45,7 +55,7 @@ def test_unsafe_integer_observations_are_refused_before_browser_projection(
     tmp_path: Path, value: int
 ) -> None:
     with pytest.raises(ValueError, match="JavaScript safe integer"):
-        materialized(tmp_path, source_with_observation(value))
+        materialized(tmp_path, native_json_observation(value))
 
 
 def test_nested_integer_guard_preserves_boolean_and_float_values() -> None:
