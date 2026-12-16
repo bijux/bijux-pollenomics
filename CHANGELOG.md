@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1959](https://github.com/bijux/bijux-pollenomics/pull/1959) — qualified formal timing evidence
+
+- Qualify advisory consumer timings against supplied reference, audit, shard and result evidence before calculating hints.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); artifact authenticity and a measured CI speedup remain unresolved.
+
 ### [#1952](https://github.com/bijux/bijux-pollenomics/pull/1952) — complementary anchor share bounds
 
 - Compute exact conditional anchor-share bounds with feasible coefficient witnesses and check the native results against Lean.
