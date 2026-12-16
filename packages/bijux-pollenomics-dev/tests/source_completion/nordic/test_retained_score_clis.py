@@ -511,6 +511,7 @@ def test_historical_profile_requires_one_of_the_retained_freezes(
 def test_default_scoring_keeps_stable_hellinger_arithmetic() -> None:
     from inspect import signature
     from math import inf, nextafter
+
     from bijux_pollenomics.analysis.lra_validation.metrics import hellinger_distance
 
     assert signature(scoring.score).parameters["retained_hellinger"].default is False

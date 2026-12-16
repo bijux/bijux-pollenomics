@@ -103,7 +103,7 @@ def test_retained_arithmetic_pins_are_owned_and_identify_both_freezes() -> None:
         ).hexdigest()
         for cohort in cohorts
     }
-    assert RETAINED_HELLINGER_FREEZES == identities
+    assert identities == RETAINED_HELLINGER_FREEZES
     inventory = json.loads((ROOT / "configs/ci/report-ownership.json").read_text())
 
     def entries(value):
