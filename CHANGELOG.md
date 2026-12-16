@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1966](https://github.com/bijux/bijux-pollenomics/pull/1966) — spatial uncertainty input evidence
+
+- Preserve the requested predictor roster, reject ambiguous upstream JSON and qualify represented PPE consistency across available atoms.
+- Advance [#1552](https://github.com/bijux/bijux-pollenomics/issues/1552); the v2 result changes canonical hashes and does not authenticate unavailable inputs or the uncertainty law.
+
 ### [#1965](https://github.com/bijux/bijux-pollenomics/pull/1965) — retained Nordic score replay
 
 - Reproduce the two retained Swedish score owners with an explicitly selected historical Hellinger profile while preserving the stable default for direct scoring.
