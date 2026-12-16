@@ -1554,6 +1554,11 @@ AUDITS = (
         "love-finite-covariance-weights-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceWeightedCheckAudit.lean",
+        "Pollenomics.FiniteCovarianceWeights.weightedCovarianceCheck_sound",
+        "love-finite-covariance-weighted-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/LOVE/FiniteCovarianceWeightAlignmentAudit.lean",
         "Pollenomics.FiniteCovarianceWeights.align_correct",
         "love-finite-covariance-weight-alignment-axioms.txt",

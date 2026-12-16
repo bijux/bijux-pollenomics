@@ -1320,8 +1320,11 @@ positive denominator pairs. It constructs a common denominator and proves
 that every aligned numerator preserves its original fraction by cross
 multiplication. For a checker-accepted covariance matrix, the resulting
 quadratic numerator is nonnegative and its combined denominator is positive.
-A synthetic consumer test compares this fraction-pair calculation with
-Python exact fractions on the checked LOVE matrix. The formal alignment is a
+The optional weighted checker request validates the ordered fraction pairs,
+the represented matrix, and the supplied quadratic numerator and denominator;
+it returns a distinct acknowledgment when all agree. A synthetic consumer
+test compares that checked quadratic with Python exact fractions on the LOVE
+matrix. The formal alignment is a
 product-of-denominators witness, not an efficient production encoder. Its
 claim is stated using integer pairs; it does not establish a theorem over
 Lean `Rat`, real weights, or floating-point positive semidefiniteness.
