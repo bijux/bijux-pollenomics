@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1970](https://github.com/bijux/bijux-pollenomics/pull/1970) — conditioned LOVE covariance admission
+
+- Validate draw statuses, ring support and component bounds before covariance, and require Boolean support masks in both cover-closing helpers.
+- Advance [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052); subset mass, exact closure and source authenticity remain unverified.
+
 ### [#1969](https://github.com/bijux/bijux-pollenomics/pull/1969) — project manifest accession identity
 
 - Reject repeated exact project accession strings in either side of a species manifest diff, and preserve a bounded historical source-custody record.
