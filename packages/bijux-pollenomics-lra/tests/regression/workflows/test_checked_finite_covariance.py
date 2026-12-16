@@ -193,3 +193,59 @@ def test_row_sums_follow_represented_conditioned_closure_residuals() -> None:
         changed = deepcopy(witness)
         changed["denominator"] += 1
         assert not checked(executable, changed)
+
+
+def test_conditioned_covariance_cross_product_scales_match() -> None:
+    """Compare real backends and the checker on represented synthetic draws."""
+    from bijux_pollenomics_lra.reconstruction.covariance import (
+        exact_binary64_sample_covariance,
+        integer_binary64_sample_covariance,
+    )
+
+    configured = os.environ.get("BIJUX_LRA_FINITE_COVARIANCE_CHECKER")
+    if configured is None:
+        pytest.skip("compiled finite covariance checker not supplied")
+    raw = np.array([[[1.0, 2.0, 4.0]], [[1.0, 3.0, 2.0]], [[1.0, 1.0, 2.0]]])
+    cover, status = condition_love_cover(raw, np.array([True]))
+    assert (status == "valid").all()
+    values = cover[:, 0, :]
+    witness = request(values, sample=True)
+    assert checked(Path(configured), witness)
+    fractions = [[Fraction.from_float(float(x)) for x in row] for row in values]
+    scales = [
+        max(row[i].denominator for row in fractions) for i in range(values.shape[1])
+    ]
+    assert len(set(scales)) > 1
+    common = witness["scale"]
+    n = len(fractions)
+    expected_values = np.empty((values.shape[1], values.shape[1]))
+    for i in range(values.shape[1]):
+        for j in range(values.shape[1]):
+            left = [int(row[i] * scales[i]) for row in fractions]
+            right = [int(row[j] * scales[j]) for row in fractions]
+            cross = n * sum(a * b for a, b in zip(left, right, strict=True)) - sum(
+                left
+            ) * sum(right)
+            multiplier = (common // scales[i]) * (common // scales[j])
+            assert witness["matrix"][i][j] == n * multiplier * cross
+            expected = Fraction(cross, n * (n - 1) * scales[i] * scales[j])
+            assert expected == Fraction(witness["matrix"][i][j], witness["denominator"])
+            expected_values[i, j] = float(expected)
+    exact = exact_binary64_sample_covariance(values)
+    integer = integer_binary64_sample_covariance(values, max_operand_bits=2048)
+    assert integer is not None
+    np.testing.assert_array_equal(exact, expected_values)
+    np.testing.assert_array_equal(integer, expected_values)
+    assert integer_binary64_sample_covariance(values, max_operand_bits=1) is None
+    tiny = np.array([[0.5, 0.0], [0.5, 1e-200]])
+    tiny_exact = exact_binary64_sample_covariance(tiny)
+    tiny_integer = integer_binary64_sample_covariance(tiny, max_operand_bits=2048)
+    assert tiny_integer is not None
+    np.testing.assert_array_equal(tiny_exact, tiny_integer)
+    assert tiny_exact[0, 0] == 0.0 and np.isnan(tiny_exact[1, 1])
+    changed = deepcopy(witness)
+    changed["matrix"][0][1] += 1
+    assert not checked(Path(configured), changed)
+    changed = deepcopy(witness)
+    changed["denominator"] += 1
+    assert not checked(Path(configured), changed)
