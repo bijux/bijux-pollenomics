@@ -12,6 +12,8 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     anchor_share_certificate as bridge,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     closed_cover,
 )
 
@@ -157,3 +159,17 @@ def test_anchor_coefficients_reject_invalid_pairs() -> None:
             closed_cover.AnchorCoefficients(first, second)
     with pytest.raises(ValueError, match="exact fractions"):
         closed_cover.AnchorCoefficients(1.0, F(1))  # type: ignore[arg-type]
+
+
+def test_retained_boxes_narrow_the_prior_conservative_enclosure() -> None:
+    coefficients = closed_cover.retained_coefficients(SOURCE.read_bytes(), SHA)
+    widths = {}
+    for key, bounds in coefficients.items():
+        k, first, second = bounds["K"], bounds["B1"], bounds["B2"]
+        old_lower = max(first.lower / k.upper, 1 - second.upper / k.lower, F(0))
+        old_upper = min(first.upper / k.lower, 1 - second.lower / k.upper, F(1))
+        revised = closed_cover.first_share(bounds)
+        assert old_lower < revised.lower <= revised.upper < old_upper
+        widths[key] = (revised.upper - revised.lower) / (old_upper - old_lower)
+    assert F("0.694") < widths[("SOLSOE83", "Betula")] < F("0.696")
+    assert F("0.637") < widths[("SOLSOE83", "Ulmus")] < F("0.639")
