@@ -2250,6 +2250,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_sample_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_reveals_direction_resolution.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_optional_age_extrema.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_deepest_cardinality.py",
@@ -3565,6 +3566,10 @@ CHECKERS = (
         "Pollenomics.Commands.Time.DepthOrder",
         "BIJUX_LRA_DEPTH_ORDER_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.landclim.test_window_sample_support",
+                "test_compiled_sample_count_support_for_retained_and_synthetic_windows",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.lra_validation.test_depth_chronology",
                 "test_compiled_depth_order_certifies_real_chains_and_rejects_touching",
