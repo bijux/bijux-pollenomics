@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1995](https://github.com/bijux/bijux-pollenomics/pull/1995) — bounded population moments
+
+- Check a conditional bounded-population moment screen and finite-law exclusion at a represented common scale.
+- Advance [#1297](https://github.com/bijux/bijux-pollenomics/issues/1297); treating the source standard error as population SD remains hypothetical.
+
 ### [#1994](https://github.com/bijux/bijux-pollenomics/pull/1994) — inverse calibration branch sensitivity
 
 - Check an exact represented inverse mean-slope ratio for one selected nonflat interior calibration branch.
