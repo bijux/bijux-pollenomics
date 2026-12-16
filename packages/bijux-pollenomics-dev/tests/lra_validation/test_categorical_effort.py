@@ -163,6 +163,10 @@ def test_retained_source_cli_keeps_model_and_witnesses_separate() -> None:
     result = subprocess.run(args, capture_output=True, check=False, timeout=60)
     assert result.returncode == 0, result.stderr.decode()
     report = json.loads(result.stdout)
+    direct = checked_model(
+        total=3, first=1, second=1, draws=1, samples=5, checker=Path(model)
+    )
+    assert report["hypothetical_model"] == {"taxa": [391, 3727], **direct}
     assert (
         report["frequency_query"]["denominator"]
         == report["hypothetical_model"]["parameters"]["samples"]
