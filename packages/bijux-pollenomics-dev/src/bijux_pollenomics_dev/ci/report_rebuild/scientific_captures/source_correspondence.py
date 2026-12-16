@@ -93,6 +93,10 @@ from .source_roles.numerical_precision import (
     METRICS_SOURCE,
     validated_hellinger_precision_source,
 )
+from .source_roles.project_manifest_diff import (
+    PROJECT_MANIFEST_DIFF_SOURCE,
+    validated_project_manifest_diff_source,
+)
 from .source_roles.propagation_qualification import (
     PROPAGATION_QUALIFICATION_SOURCE,
     validated_propagation_qualification_source,
@@ -691,6 +695,10 @@ def validated_current_scientific_source(
         and hashlib.sha256(body).hexdigest() == historical["sha256"]
     ):
         return None
+    if name == PROJECT_MANIFEST_DIFF_SOURCE:
+        return validated_project_manifest_diff_source(
+            repository, historical, logical, source_buffer
+        )
     if name == NEOTOMA_COUNTRY_JSON_SOURCE:
         return validated_neotoma_country_json_source(
             repository, historical, logical, source_buffer
