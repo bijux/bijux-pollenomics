@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from fractions import Fraction
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -288,3 +289,96 @@ def test_working_profile_refuses_checked_scenario_sign_mismatch(
             relabel_checker=relabel,
             ratio_checker=ratio,
         )
+
+
+def test_window_profiles_bind_the_inputs_consumed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, protocol, panel, relabel = inputs()
+    ratio = Path(os.environ["BIJUX_LRA_TWO_TAXON_RATIO_CHECKER"])
+    observed = []
+    original = direction.compare_reveals_direction
+
+    def capture(*args: Any, **kwargs: Any) -> int:
+        observed.append(args)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(sensitivity, "compare_reveals_direction", capture)
+    result = assess_with_response(
+        raw,
+        protocol,
+        (ROOT / PROFILE).read_bytes(),
+        panel_checker=panel,
+        relabel_checker=relabel,
+        ratio_checker=ratio,
+    )["response"]
+    for pair_index, pair in enumerate(result["comparisons"]):
+        for scenario_index, name in enumerate(("lower", "shared", "upper")):
+            call = observed[pair_index * 3 + scenario_index]
+            for offset, side in enumerate(("younger", "older")):
+                receipt = pair["window_response_profiles"][name][side]
+                content = receipt["content"]
+                encoded = json.dumps(
+                    content, sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode("utf-8")
+                assert hashlib.sha256(encoded).hexdigest() == receipt["sha256"]
+                assert content["window_bp"] == pair[f"{side}_window"]
+                assert content["scenario"] == name
+                assert content["role"] == side
+                assert tuple(content["ppe_binary64"]) == call[2 + offset]
+                assert tuple(content["deposition_binary64"]) == call[4 + offset]
+                assert content["source_profile_sha256"] == sensitivity.PROFILE_SHA256
+                assert content["kernel_inputs"]["wind_speed_m_s"] == 3
+                exact = [
+                    Fraction.from_float(p) * Fraction.from_float(k)
+                    for p, k in zip(call[2 + offset], call[4 + offset], strict=True)
+                ]
+                assert content["exact_represented_ratio"] == str(exact[0] / exact[1])
+                for field, replacement in (
+                    ("window_bp", [1, 2]),
+                    ("scenario", "altered"),
+                    ("role", "altered"),
+                    ("ppe_binary64", [1.0, 1.0]),
+                    ("deposition_binary64", [1.0, 1.0]),
+                    ("source_profile_sha256", "0" * 64),
+                ):
+                    changed = deepcopy(content)
+                    changed[field] = replacement
+                    other = json.dumps(
+                        changed, sort_keys=True, separators=(",", ":"), allow_nan=False
+                    ).encode("utf-8")
+                    assert hashlib.sha256(other).hexdigest() != receipt["sha256"]
+    assert len(observed) == 15
+
+
+def test_rounded_product_and_represented_factor_ratios_are_distinct() -> None:
+    ppe = (0.1, 0.2)
+    kernels = (0.3, 0.7)
+    receipt = sensitivity._window_response_profile(
+        {
+            "axis": ["Betula", "Ulmus"],
+            "parameters": [{"fallspeed_m_s": 0.024}, {"fallspeed_m_s": 0.032}],
+        },
+        [1, 2],
+        "shared",
+        "younger",
+        1.0,
+        ppe,
+        kernels,
+        {
+            "receptor": "lake",
+            "diameter_m": 1674,
+            "method": "gpm neutral",
+            "cutoff_m": 100000,
+            "wind_speed_m_s": 3,
+        },
+    )["content"]
+    rounded = receipt["rounded_effective_binary64"]
+    rounded_ratio = Fraction.from_float(rounded[0]) / Fraction.from_float(rounded[1])
+    represented_ratio = Fraction(receipt["exact_represented_ratio"])
+    assert rounded_ratio != represented_ratio
+    assert represented_ratio == (
+        Fraction.from_float(ppe[0])
+        * Fraction.from_float(kernels[0])
+        / (Fraction.from_float(ppe[1]) * Fraction.from_float(kernels[1]))
+    )
