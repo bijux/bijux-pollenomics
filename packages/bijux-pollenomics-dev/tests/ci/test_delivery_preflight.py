@@ -806,3 +806,29 @@ def test_workflow_rename_and_deletion_keep_workflow_path(
             check=True,
         )
     assert workflow in delivery_preflight._changes(tmp_path, base)
+
+
+def test_workflow_routes_cross_project_owner_reconciliation() -> None:
+    """Source, pinned inputs and tests trigger the actual owner test."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    document = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = document["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_cross_project_ownership.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/cross_project_ownership.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/models.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/service.py",
+        "data/adna/governance/source_library/project_sample_master_completeness.csv",
+        "data/adna/governance/source_library/projects/example/sample_master.json",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    steps = document["jobs"]["delivery-preflight-tests"]["steps"]
+    assert any(selected in step.get("run", "") for step in steps)

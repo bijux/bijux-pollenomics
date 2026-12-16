@@ -14,6 +14,8 @@ from typing import Any, NoReturn
 
 from bijux_pollenomics.core.filesystem import read_regular_file
 
+from .models import ADNA_SOURCE_NATIVE_IDENTITY_KINDS
+
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
@@ -34,8 +36,32 @@ def _digest(value: str) -> str:
     return value
 
 
-def _observation_key(row: dict[str, str]) -> tuple[str, str]:
+def _observation_key(row: dict[str, Any]) -> tuple[str, str]:
     return row["project_accession"], row["repo_stable_sample_id"]
+
+
+def _native_kind(row: dict[str, Any]) -> tuple[str, str | None]:
+    if "source_native_identity_kind" not in row:
+        return "missing", None
+    value = row["source_native_identity_kind"]
+    if value is None:
+        return "null", None
+    if not isinstance(value, str):
+        raise ValueError("Native identity kind must be text, null or missing")
+    if value not in ADNA_SOURCE_NATIVE_IDENTITY_KINDS:
+        return "unrecognized", value
+    return "reported", value
+
+
+def _lineage_field(row: dict[str, Any], field: str) -> dict[str, str | None]:
+    if field not in row:
+        return {"status": "missing", "value": None}
+    value = row[field]
+    if value is None:
+        return {"status": "null", "value": None}
+    if not isinstance(value, str):
+        raise ValueError("Sample lineage must be text, null or missing")
+    return {"status": "reported", "value": value}
 
 
 def build_cross_project_owner_candidates(
@@ -95,9 +121,10 @@ def build_cross_project_owner_candidates(
     ).encode("utf-8")
     if sha256(inventory).hexdigest() != _digest(master_bundle_sha256):
         raise ValueError("Project masters differ from their bundle pin")
-    groups: dict[str, list[dict[str, str]]] = defaultdict(list)
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     identities: set[tuple[str, str]] = set()
     count_mismatches: list[dict[str, Any]] = []
+    row_reconciliation: list[dict[str, Any]] = []
     unresolved: list[dict[str, Any]] = []
     row_count = 0
     for project, raw in raw_masters.items():
@@ -126,9 +153,23 @@ def build_cross_project_owner_candidates(
                     "master_rows": len(document["rows"]),
                 }
             )
+        known_recovered = 0
+        experiments = 0
+        unknown_kinds = 0
         for row in document["rows"]:
             if not isinstance(row, dict) or row.get("project_accession") != project:
                 raise ValueError("Sample row project differs")
+            kind_status, kind = _native_kind(row)
+            if kind_status != "reported":
+                unknown_kinds += 1
+            elif kind == "sequencing_experiment_accession":
+                experiments += 1
+            else:
+                known_recovered += 1
+            kind_fields = {
+                "source_native_identity_kind": kind,
+                "source_native_identity_kind_status": kind_status,
+            }
             stable = row.get("repo_stable_sample_id")
             native = row.get("archive_native_sample_id")
             if (
@@ -147,6 +188,11 @@ def build_cross_project_owner_candidates(
                         "repo_stable_sample_id": stable,
                         "source_field_present": present,
                         "archive_native_sample_id": None,
+                        **kind_fields,
+                        "source_lineage": {
+                            "path": _lineage_field(row, "sample_lineage_path"),
+                            "locator": _lineage_field(row, "sample_lineage_locator"),
+                        },
                         "reason": "native_id_null"
                         if present
                         else "native_id_missing_field",
@@ -168,6 +214,11 @@ def build_cross_project_owner_candidates(
                         "repo_stable_sample_id": stable,
                         "source_field_present": True,
                         "archive_native_sample_id": literal_native,
+                        **kind_fields,
+                        "source_lineage": {
+                            "path": _lineage_field(row, "sample_lineage_path"),
+                            "locator": _lineage_field(row, "sample_lineage_locator"),
+                        },
                         "reason": "multiple_native_values"
                         if "||" in native
                         else "native_id_unavailable",
@@ -187,9 +238,40 @@ def build_cross_project_owner_candidates(
                 {
                     "project_accession": project,
                     "repo_stable_sample_id": stable,
+                    **kind_fields,
                     **{field: row[field] for field in fields},
                 }
             )
+        row_reconciliation.append(
+            {
+                "project_accession": project,
+                "rule": "non_experiment_identity_kind",
+                "scope": "conditional_on_current_producer_rule_not_historical_custody",
+                "roster_recovered": declared,
+                "master_recovered": recovered,
+                "master_rows": len(document["rows"]),
+                "known_recovered_rows": known_recovered,
+                "experiment_rows": experiments,
+                "unknown_kind_rows": unknown_kinds,
+                "row_count_status": "inconclusive"
+                if unknown_kinds
+                else "complete_kind_roster",
+                "master_comparison": (
+                    "inconclusive"
+                    if unknown_kinds
+                    else "matches"
+                    if recovered == known_recovered
+                    else "differs"
+                ),
+                "roster_comparison": (
+                    "inconclusive"
+                    if unknown_kinds
+                    else "matches"
+                    if declared == known_recovered
+                    else "differs"
+                ),
+            }
+        )
     candidates: list[dict[str, Any]] = []
     for native_id in sorted(groups):
         observations = groups[native_id]
@@ -208,6 +290,7 @@ def build_cross_project_owner_candidates(
         "project_count": len(roster),
         "master_row_count": row_count,
         "recovered_count_mismatches": count_mismatches,
+        "conditional_row_reconciliation": row_reconciliation,
         "candidate_group_count": len(candidates),
         "candidate_observation_count": sum(
             len(group["observations"]) for group in candidates
@@ -218,13 +301,14 @@ def build_cross_project_owner_candidates(
             if len({row["project_accession"] for row in rows}) == 1
         ),
         "unresolved_native_identity_count": len(unresolved),
-        "unresolved_native_identities": unresolved,
+        "unresolved_native_identities": sorted(unresolved, key=_observation_key),
         "candidates": candidates,
-        "limitations": "Exact shared source IDs are candidate links only, not confirmed specimen identity or independence. Master and roster counts come from separately saved artifacts; this output does not infer a distinct-specimen denominator or establish source rights.",
+        "limitations": "Exact shared source IDs are candidate links only, not confirmed specimen identity or independence. Master and roster counts come from separately saved artifacts. Row reconciliation applies the current non-experiment rule conditionally; historic producer identity and unknown row kinds remain unresolved. This output does not infer a distinct-specimen denominator or establish source rights.",
     }
 
 
 def main() -> None:
+    """Print the pinned candidate account for independent review."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data_root", type=Path)
     parser.add_argument("--roster-sha256", required=True)

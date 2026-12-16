@@ -270,3 +270,134 @@ def test_native_id_whitespace_is_not_a_cross_project_join(tmp_path: Path) -> Non
     )
     assert report["candidate_group_count"] == 0
     assert report["single_project_observation_count"] == 2
+
+
+def test_row_counts_reconcile_beyond_agreeing_declarations(tmp_path: Path) -> None:
+    """Matching declarations can still disagree with represented eligible rows."""
+    data, _, _ = fixture(tmp_path)
+    root = data / "adna/governance/source_library"
+    roster_path = root / "project_sample_master_completeness.csv"
+    roster = b"project_accession,recovered_sample_count\nP1,2\nP2,0\n"
+    roster_path.write_bytes(roster)
+    for project, recovered, kind in (
+        ("P1", 2, "biological_sample"),
+        ("P2", 0, "sequencing_experiment_accession"),
+    ):
+        path = root / "projects" / project / "sample_master.json"
+        document = json.loads(path.read_bytes())
+        document["recovered_sample_count"] = recovered
+        document["rows"][0]["source_native_identity_kind"] = kind
+        path.write_text(json.dumps(document))
+    result = owner.build_cross_project_owner_candidates(
+        data,
+        roster_sha256=sha256(roster).hexdigest(),
+        master_bundle_sha256=bundle(root),
+    )
+    assert result["recovered_count_mismatches"] == []
+    rows = {
+        row["project_accession"]: row
+        for row in result["conditional_row_reconciliation"]
+    }
+    assert rows["P1"]["known_recovered_rows"] == 1
+    assert (
+        rows["P1"]["roster_comparison"] == rows["P1"]["master_comparison"] == "differs"
+    )
+    assert rows["P2"]["experiment_rows"] == 1
+    assert (
+        rows["P2"]["roster_comparison"] == rows["P2"]["master_comparison"] == "matches"
+    )
+    candidate = result["candidates"][0]
+    assert candidate["relationship"] == "candidate"
+    assert [
+        row["source_native_identity_kind"] for row in candidate["observations"]
+    ] == ["biological_sample", "sequencing_experiment_accession"]
+    assert all(
+        row["sample_lineage_path"] == "source" for row in candidate["observations"]
+    )
+
+
+def test_unknown_kinds_are_inconclusive_and_keep_source_lineage(tmp_path: Path) -> None:
+    """Missing, null and unrecognized kinds must not become recovered samples."""
+    data, roster, _ = fixture(tmp_path)
+    root = data / "adna/governance/source_library"
+    path = root / "projects/P1/sample_master.json"
+    document = json.loads(path.read_bytes())
+    document["rows"][0]["source_native_identity_kind"] = None
+    extra = dict(
+        document["rows"][0],
+        repo_stable_sample_id="P1:b",
+        source_native_identity_kind="unknown-kind",
+        archive_native_sample_id=None,
+    )
+    extra.pop("sample_lineage_path")
+    extra["sample_lineage_locator"] = None
+    document["rows"].append(extra)
+    path.write_text(json.dumps(document))
+    result = owner.build_cross_project_owner_candidates(
+        data, roster_sha256=roster, master_bundle_sha256=bundle(root)
+    )
+    first = next(
+        row
+        for row in result["conditional_row_reconciliation"]
+        if row["project_accession"] == "P1"
+    )
+    assert first["unknown_kind_rows"] == 2
+    assert (
+        first["row_count_status"]
+        == first["master_comparison"]
+        == first["roster_comparison"]
+        == "inconclusive"
+    )
+    candidate = result["candidates"][0]["observations"]
+    assert [row["source_native_identity_kind_status"] for row in candidate] == [
+        "null",
+        "missing",
+    ]
+    unresolved = result["unresolved_native_identities"][0]
+    assert unresolved["source_native_identity_kind_status"] == "unrecognized"
+    assert unresolved["source_lineage"]["path"]["status"] == "missing"
+    assert unresolved["source_lineage"]["locator"]["status"] == "null"
+    document["rows"].reverse()
+    path.write_text(json.dumps(document))
+    reordered = owner.build_cross_project_owner_candidates(
+        data, roster_sha256=roster, master_bundle_sha256=bundle(root)
+    )
+    assert (
+        reordered["conditional_row_reconciliation"]
+        == result["conditional_row_reconciliation"]
+    )
+    assert reordered["candidates"] == result["candidates"]
+    assert (
+        reordered["unresolved_native_identities"]
+        == result["unresolved_native_identities"]
+    )
+    document["rows"][0]["sample_lineage_locator"] = []
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="lineage"):
+        owner.build_cross_project_owner_candidates(
+            data, roster_sha256=roster, master_bundle_sha256=bundle(root)
+        )
+
+
+def test_empty_and_malformed_identity_kinds_are_not_silently_recovered(
+    tmp_path: Path,
+) -> None:
+    """An empty kind is unknown and a non-text kind is malformed."""
+    data, roster, _ = fixture(tmp_path)
+    root = data / "adna/governance/source_library"
+    path = root / "projects/P1/sample_master.json"
+    document = json.loads(path.read_bytes())
+    document["rows"][0]["source_native_identity_kind"] = ""
+    path.write_text(json.dumps(document))
+    result = owner.build_cross_project_owner_candidates(
+        data, roster_sha256=roster, master_bundle_sha256=bundle(root)
+    )
+    first = result["conditional_row_reconciliation"][0]
+    assert first["unknown_kind_rows"] == 1
+    assert first["row_count_status"] == "inconclusive"
+    document["rows"][0]["source_native_identity_kind"] = False
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="Native identity kind"):
+        owner.build_cross_project_owner_candidates(
+            data, roster_sha256=roster, master_bundle_sha256=bundle(root)
+        )

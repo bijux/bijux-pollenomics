@@ -18,6 +18,12 @@ on:
       - 'docs/report/pollen-reconstruction/age-interval-sensitivity/age-bin-support.csv'
       - 'docs/report/pollen-reconstruction/age-interval-sensitivity/config.json'
       - 'docs/report/pollen-reconstruction/age-interval-sensitivity/predictions/site-13338.json'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/cross_project_ownership.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/models.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/projects/sample_master/service.py'
+      - 'packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_cross_project_ownership.py'
+      - 'data/adna/governance/source_library/project_sample_master_completeness.csv'
+      - 'data/adna/governance/source_library/projects/**/sample_master.json'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/governance/reviews.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/sources/accessions.py'
       - 'packages/bijux-pollenomics/tests/unit/adna/governance/test_project_manifest_diff.py'
@@ -78,4 +84,5 @@ jobs:
           packages/bijux-pollenomics-dev/tests/lra_validation/test_abborrtjarne_participation.py
           packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_participation_identity.py
           packages/bijux-pollenomics/tests/unit/adna/governance/test_project_manifest_diff.py
+          packages/bijux-pollenomics/tests/unit/adna/projects/sample_master/test_cross_project_ownership.py
           packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_project_manifest_diff_custody.py
