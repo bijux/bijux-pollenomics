@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1974](https://github.com/bijux/bijux-pollenomics/pull/1974) — project accession alias identity
+
+- Reject ambiguous recognized project accession aliases within and across manifest snapshots.
+- Close [#1951](https://github.com/bijux/bijux-pollenomics/issues/1951); unknown tokens remain opaque, and project identity does not establish specimen identity.
+
 ### [#1973](https://github.com/bijux/bijux-pollenomics/pull/1973) — chronology participation evidence
 
 - Bind represented graph and score identities to exact extremal path-participation counts and reject malformed graph inputs.
