@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1997](https://github.com/bijux/bijux-pollenomics/pull/1997) — native browser integer verification
+
+- Exercise Neotoma native JSON integers through decoding and the Node source-record export, including safe and refused boundaries.
+- Complete [#1661](https://github.com/bijux/bijux-pollenomics/issues/1661) with focused pull-request coverage; provider occurrence and formal adapter correspondence remain unproved.
+
 ### [#1996](https://github.com/bijux/bijux-pollenomics/pull/1996) — persistence support diagnostics
 
 - Report matched-bin Hellinger distances and per-site, per-method zero-probability support dispositions without smoothing.
