@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1967](https://github.com/bijux/bijux-pollenomics/pull/1967) — product-backed spatial refusals
+
+- Preserve reader-checked joint-product refusal rows and masses in spatial uncertainty, with owned receipts and preflight validation.
+- Advance [#1552](https://github.com/bijux/bijux-pollenomics/issues/1552); source authority, target-support mapping and unrepresentable-child admission remain unverified.
+
 ### [#1966](https://github.com/bijux/bijux-pollenomics/pull/1966) — spatial uncertainty input evidence
 
 - Preserve the requested predictor roster, reject ambiguous upstream JSON and qualify represented PPE consistency across available atoms.
