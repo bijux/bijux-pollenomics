@@ -244,12 +244,27 @@ def build_species_manifest_diff(
     previous: AdnaSpeciesProjectManifest,
     current: AdnaSpeciesProjectManifest,
 ) -> AdnaSpeciesManifestDiff:
-    """Build a precise added/removed/changed diff for one species project manifest."""
+    """Compare one species; each side must have exactly one row per accession.
+
+    Even identical repeats are refused: the diff accounts for a project once,
+    and does not silently collapse or choose among caller-supplied evidence.
+    Accessions are compared as exact strings; aliases are not resolved here.
+    """
     if previous.species_latin_name != current.species_latin_name:
         raise ValueError("Manifest diffs require the same species identity")
 
-    previous_rows = {row.project_accession: row for row in previous.projects}
-    current_rows = {row.project_accession: row for row in current.projects}
+    def indexed(
+        manifest: AdnaSpeciesProjectManifest, side: str
+    ) -> dict[str, AdnaSpeciesProjectRow]:
+        rows: dict[str, AdnaSpeciesProjectRow] = {}
+        for row in manifest.projects:
+            if row.project_accession in rows:
+                raise ValueError(f"Duplicate project accession in {side} manifest")
+            rows[row.project_accession] = row
+        return rows
+
+    previous_rows = indexed(previous, "previous")
+    current_rows = indexed(current, "current")
     added = tuple(
         current_rows[accession]
         for accession in sorted(set(current_rows) - set(previous_rows))
