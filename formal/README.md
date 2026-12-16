@@ -6,7 +6,10 @@ The coverage-credit checker can validate one supplied allocation of each
 represented supported year across its source claims. Every year has unit
 credit, off-support claims receive zero, and all reported claim totals come
 from the same allocation. This is a witness check: refusal does not establish
-that no other allocation exists. Credits describe represented source support,
+that no other allocation exists. A separate conservation screen proves that
+complete claim totals whose sum differs from the number of supported years
+cannot arise from a shared allocation. Matching the sum is inconclusive: it
+does not establish feasibility or individual support. Credits describe represented source support,
 not probability, dating precision or continuous occupation. Source identity,
 Python rational encoding, checker executable custody and the scientific
 meaning of the input claims remain premises. Common-denominator construction

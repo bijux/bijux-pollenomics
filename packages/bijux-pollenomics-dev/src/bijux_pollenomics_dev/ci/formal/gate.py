@@ -1281,6 +1281,11 @@ AUDITS = (
         "composition-moments-covariance-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadJointCreditConservationAudit.lean",
+        "Pollenomics.SeadJointCreditConservation.impossibleCheck_sound",
+        "sead-joint-credit-conservation-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/SeadJointCreditAudit.lean",
         "Pollenomics.SeadJointCredit.jointCheck_sound",
         "sead-joint-credit-axioms.txt",
@@ -2193,6 +2198,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py::test_checked_retained_grouped_coverage_credit",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_bounds.py::test_checked_retained_coverage_bounds",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_bounds.py::test_joint_allocation_witness",
+    "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_bounds.py::test_joint_conservation_screen",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_temporal_support.py::test_retained_source_coalescence_splits_attribution_and_from",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_comparison.py::test_checked_retained_common_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
@@ -2959,6 +2965,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_bounds",
                 "test_joint_allocation_witness",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_coverage_bounds",
+                "test_joint_conservation_screen",
             ),
         ),
     ),
