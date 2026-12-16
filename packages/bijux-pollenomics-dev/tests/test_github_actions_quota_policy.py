@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+import pytest
 import yaml
 
 from bijux_pollenomics.config import DEFAULT_PUBLISHED_COUNTRIES
@@ -25,12 +26,23 @@ PULL_REQUEST_EVENTS = {
     "pull_request_review",
     "pull_request_target",
 }
+FORMAL_SHARD_EXPRESSION = "${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.compare_twelve_shards) && '[0,1,2,3,4,5,6,7,8,9,10,11]' || '[0,1,2,3,4,5,6,7]') }}"
+FORMAL_DISPATCH_GUARD = "${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.INPUT) }}"
+FORMAL_DISPATCH_JOBS = {
+    "checkout-pack-source": "compare_pack_consumers",
+    "packed-consumer-shards": "compare_pack_consumers",
+    "packed-consumer-comparison": "compare_pack_consumers",
+    "serial-reference": "serial_reference",
+    "serial-comparison": "serial_reference",
+}
 RULESET_PATH = REPO_ROOT / ".github" / "rulesets" / "main-branch-protection.json"
 STATUS_DOCUMENTATION_PATH = REPO_ROOT / ".github" / "required-status-checks.md"
 
 
 def declared_matrix_values(value: object) -> object:
-    """Resolve the report planner's declared dynamic scope dimension exactly."""
+    """Resolve known dynamic dimensions for pull-request events only."""
+    if value == FORMAL_SHARD_EXPRESSION:
+        return [str(shard) for shard in range(8)]
     if value != "${{ fromJSON(needs.rebuild-plan.outputs.scope_partitions) }}":
         return value
     policy = json.loads(
@@ -62,10 +74,12 @@ def matrix_replacements(
     replacements: list[dict[str, str]] = []
     dimensions: list[list[str]] = []
     for key in matrix_keys:
-        values = declared_matrix_values(matrix.get(key))
-        if not isinstance(values, list):
-            dimensions = []
-            break
+        if key not in matrix:
+            continue
+        values = declared_matrix_values(matrix[key])
+        assert isinstance(values, list), (
+            f"{workflow_name} job {job_name} matrix must resolve {key}"
+        )
         assert all(isinstance(value, str) for value in values)
         dimensions.append(values)
 
@@ -131,6 +145,11 @@ def pull_request_check_names() -> set[str]:
             assert isinstance(job, dict), (
                 f"{path.name} job {job_name} must be a mapping"
             )
+            if path.name == "lra-exact-inputs.yml" and job_name in FORMAL_DISPATCH_JOBS:
+                assert job.get("if") == FORMAL_DISPATCH_GUARD.replace(
+                    "inputs.INPUT", f"inputs.{FORMAL_DISPATCH_JOBS[job_name]}"
+                ), f"{job_name} dispatch guard changed; review PR eligibility"
+                continue
             check_name = job.get("name", job_name)
             assert isinstance(check_name, str)
             check_name = check_name.removeprefix(DEPENDABOT_NAME_PREFIX)
@@ -296,3 +315,100 @@ def test_dependency_notice_is_bounded_read_only_and_cannot_merge() -> None:
         steps = job["steps"]
         assert isinstance(steps, list)
         assert all(isinstance(step, dict) and "uses" not in step for step in steps)
+
+
+def test_formal_consumer_matrix_uses_only_pull_request_shards() -> None:
+    names = pull_request_check_names()
+    assert {f"formal consumer shard {i}" for i in range(8)} <= names
+    assert not {f"formal consumer shard {i}" for i in range(8, 12)} & names
+    assert "formal packed consumer shard 0" not in names
+    assert "formal serial reference" not in names
+
+
+def test_changed_dynamic_matrix_is_not_guessed() -> None:
+    with pytest.raises(AssertionError, match="matrix must resolve shard"):
+        matrix_replacements(
+            matrix={
+                "shard": FORMAL_SHARD_EXPRESSION.replace("0,1,2,3,4,5,6,7]", "0,1]")
+            },
+            matrix_keys=["shard"],
+            workflow_name="lra-exact-inputs.yml",
+            job_name="consumer-shards",
+        )
+
+
+def test_changed_formal_dispatch_guard_requires_review(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    document = {
+        "on": {"pull_request": {}},
+        "jobs": {"serial-reference": {"if": "true"}},
+    }
+    monkeypatch.setattr(
+        __import__(__name__, fromlist=["workflow_documents"]),
+        "workflow_documents",
+        lambda: [(Path("lra-exact-inputs.yml"), document)],
+    )
+    with pytest.raises(AssertionError, match="dispatch guard changed"):
+        pull_request_check_names()
+
+
+def test_delivery_preflight_runs_status_policy_for_its_inputs() -> None:
+    workflow = dict(workflow_documents())[
+        REPO_ROOT / ".github/workflows/delivery-preflight.yml"
+    ]
+    events = workflow["on"]
+    assert isinstance(events, dict)
+    pull_request = events["pull_request"]
+    assert isinstance(pull_request, dict)
+    paths = pull_request["paths"]
+    assert isinstance(paths, list)
+    assert {
+        ".github/workflows/**",
+        ".github/rulesets/main-branch-protection.json",
+        ".github/required-status-checks.md",
+        "packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py",
+        "configs/ci/reproducible-report-build.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/bundles/report_partitions/**",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/config.py",
+    } <= set(paths)
+    jobs = workflow["jobs"]
+    assert isinstance(jobs, dict)
+    steps = jobs["delivery-preflight-tests"]["steps"]
+    assert any(
+        "packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py"
+        in str(step.get("run", ""))
+        for step in steps
+    )
+
+
+def test_unknown_dimension_cannot_be_hidden_by_include() -> None:
+    with pytest.raises(AssertionError, match="matrix must resolve shard"):
+        matrix_replacements(
+            matrix={"shard": "${{ unknown }}", "include": [{"shard": "0"}]},
+            matrix_keys=["shard"],
+            workflow_name="lra-exact-inputs.yml",
+            job_name="consumer-shards",
+        )
+
+
+def test_include_only_matrix_remains_supported() -> None:
+    assert matrix_replacements(
+        matrix={"include": [{"shard": "alpha"}, {"shard": "beta"}]},
+        matrix_keys=["shard"],
+        workflow_name="fixture.yml",
+        job_name="fixture",
+    ) == [{"shard": "alpha"}, {"shard": "beta"}]
+
+
+def test_missing_axis_does_not_hide_an_unknown_present_axis() -> None:
+    with pytest.raises(AssertionError, match="matrix must resolve shard"):
+        matrix_replacements(
+            matrix={
+                "shard": "${{ unknown }}",
+                "include": [{"lane": "x", "shard": "0"}],
+            },
+            matrix_keys=["lane", "shard"],
+            workflow_name="fixture.yml",
+            job_name="fixture",
+        )

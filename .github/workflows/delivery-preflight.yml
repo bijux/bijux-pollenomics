@@ -34,7 +34,13 @@ on:
       - 'reports/verify.py'
       - 'reports/science/pollen-reconstruction/bokesjon-pilot/README.md'
       - 'uv.lock'
-      - '.github/workflows/delivery-preflight.yml'
+      - '.github/workflows/**'
+      - '.github/rulesets/main-branch-protection.json'
+      - '.github/required-status-checks.md'
+      - 'packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py'
+      - 'configs/ci/reproducible-report-build.json'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/bundles/report_partitions/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/config.py'
   workflow_dispatch:
 
 permissions:
@@ -67,6 +73,7 @@ jobs:
           -o cache_dir=artifacts/delivery-preflight-pytest-cache
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
+          packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/depth_order/test_joint_participation.py
           packages/bijux-pollenomics-dev/tests/lra_validation/test_abborrtjarne_participation.py
           packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_participation_identity.py
