@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1991](https://github.com/bijux/bijux-pollenomics/pull/1991) — shared SEAD credit allocations
+
+- Check a supplied shared per-year allocation against supported SEAD claims and requested credits.
+- Advance [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423); rejection is not a proof of infeasibility, and provider interpretation remains open.
+
 ### [#1989](https://github.com/bijux/bijux-pollenomics/pull/1989) — fixed cover identity
 
 - Check repeated represented fixed-site identities and encoded cover pairs with an opt-in formal certificate.
