@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1989](https://github.com/bijux/bijux-pollenomics/pull/1989) — fixed cover identity
+
+- Check repeated represented fixed-site identities and encoded cover pairs with an opt-in formal certificate.
+- Advance [#1804](https://github.com/bijux/bijux-pollenomics/issues/1804); source custody and deterministic-model applicability remain premises.
+
 ### [#1988](https://github.com/bijux/bijux-pollenomics/pull/1988) — categorical pollen detection
 
 - Check represented detection formulas and covariance sign under a caller-declared IID categorical-effort model.
