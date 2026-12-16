@@ -19,6 +19,25 @@ labels do not establish a shared physical site or core, and other numerical
 near-ties and coordinate uncertainty are not resolved. The original ledger,
 report and manifest remain as the recorded earlier comparison.
 
+A source-bound Lean checker also compares exact integer encodings of the point
+labels. On the pinned roster it finds the same HOLK/KALV/TRAL coordinate
+match at site 28857 among 68 evaluated points and 84 workbook sequences; nine
+of the 77 selected sites have no point and remain unevaluated. The checker
+verifies the represented equality and candidate roster under the supplied host
+encoding. It does not verify haversine arithmetic, geographic uncertainty,
+source rights or physical core identity. See the [formal account](../../../../../formal/README.md#source-point-coincidence)
+for the assumptions and how to build the checker.
+
+With a gate-owned Lean build at `LEAN_BUILD_ROOT`, the source-bound consumer
+can reproduce the result under `artifacts/`:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src python -m \
+  bijux_pollenomics_dev.source_completion.neotoma.landclim_point_coincidence \
+  --repository . --checker "$LEAN_BUILD_ROOT/.lake/build/bin/point-coincidence-checker" \
+  > artifacts/source-point-coincidence.json
+```
+
 Klotjärnen illustrates the boundary. The Neotoma point for site 13336 and the
 LandClim `KLO` point are 6.773038 km apart, despite the shared name. The
 published 56 m `siteradius` cannot be assigned to that Neotoma core. The

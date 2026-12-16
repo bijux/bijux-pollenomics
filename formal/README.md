@@ -1177,6 +1177,24 @@ not an admitted event or a bounded date. Empty input stays empty and negative
 BP values are not capped. The checker does not prove the coalescing, claim
 withdrawal or allocation algorithms.
 
+## Source-point coincidence
+
+The point-coincidence checker verifies, for each supplied integer-coordinate
+roster, that the reported identities are exactly those whose represented
+point equals the target and that identities are unique. It also proves that
+permuting the roster preserves the selected records. A separate conditional
+lemma gives minimality for an arbitrary nonnegative, self-zero integer-valued
+distance; it does not establish properties of the host's haversine code.
+
+The Swedish source consumer encodes the pinned workbook and Neotoma point
+labels as exact multiples of 10^-15 degrees, refusing values that cannot be
+encoded exactly. It submits the 68 selected point geometries against 84
+published sequences; nine sites without points remain unevaluated. The host
+owns source identity, decimal decoding, roster selection and the supplied
+checker binary. Equal represented labels do not establish common physical
+locations or cores, coordinate precision, geographic uncertainty or pollen
+transfer authority.
+
 ## Neotoma signed optional age extrema
 
 The optional-age checker validates the represented minimum youngest and maximum

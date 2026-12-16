@@ -1,0 +1,2 @@
+import Pollenomics.Data.PointCoincidence
+#print axioms Pollenomics.PointCoincidence.coincident_is_nearest

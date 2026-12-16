@@ -56,6 +56,21 @@ AUDITS = (
         "ridge-residual-unique-axioms.txt",
     ),
     Audit(
+        "Tests/Data/PointCoincidenceCheckAudit.lean",
+        "Pollenomics.PointCoincidence.check_sound",
+        "point-coincidence-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PointCoincidencePermutationAudit.lean",
+        "Pollenomics.PointCoincidence.permutation",
+        "point-coincidence-permutation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/PointCoincidenceMinimumAudit.lean",
+        "Pollenomics.PointCoincidence.coincident_is_nearest",
+        "point-coincidence-minimum-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/IntervalWinnersCheckAudit.lean",
         "Pollenomics.IntervalWinners.check_sound",
         "interval-winners-check-axioms.txt",
@@ -1911,6 +1926,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_ridge_residual.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_oldest_cattle.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py::test_fractional_source_count_is_not_rounded_to_an_integer",
@@ -2386,6 +2402,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_ridge_residual",
                 "test_replayed_swedish_fit",
+            ),
+        ),
+    ),
+    Checker(
+        "point-coincidence-checker",
+        "Pollenomics.Commands.Data.PointCoincidence",
+        "BIJUX_LRA_POINT_COINCIDENCE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_landclim_point_coincidence",
+                "test_coincidence_checker_protocol",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_landclim_point_coincidence",
+                "test_source_coincidence_consumer",
             ),
         ),
     ),

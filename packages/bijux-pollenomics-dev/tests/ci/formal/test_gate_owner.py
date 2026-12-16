@@ -3325,3 +3325,19 @@ def test_consumer_selectors_do_not_repeat_explicit_nodes() -> None:
         if "::" in selector and selector.split("::", 1)[0] in whole_files
     ]
     assert not redundant
+
+
+def test_point_coincidence_sources_trigger_the_exact_input_workflow() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/landclim_point_coincidence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_site_identity.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_landclim_point_coincidence.py",
+        "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        "data/landclim/raw/landclim_sources.json",
+        "data/neotoma/relational/surfaces/sites/part-00001.json",
+        "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
