@@ -10,6 +10,7 @@ on:
       - 'packages/bijux-pollenomics-lra/src/**'
       - 'packages/bijux-pollenomics/tests/conftest.py'
       - 'packages/bijux-pollenomics/tests/unit/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/core/test_json_output.py'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/support.py'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/**'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/**'
@@ -63,4 +64,5 @@ jobs:
             packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_statistics.py \
             packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_reading.py \
             packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_product_spatial_handoff.py \
+            packages/bijux-pollenomics/tests/unit/core/test_json_output.py \
             packages/bijux-pollenomics-dev/tests/ci/test_spatial_uncertainty_workflow.py
