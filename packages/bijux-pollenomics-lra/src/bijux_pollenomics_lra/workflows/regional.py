@@ -54,9 +54,9 @@ def run_reveals(
     keys with identical typed index values, order, dtype, class and name within
     each sample; arrays denote positional pairing and record `positional-v1`.
     This changes manifest and content identity even when numerical results agree.
-    The typed identity supports
-    plain Index and RangeIndex with supported scalar labels and dtype metadata;
-    a range index differs from an explicit integer index.
+    The typed identity supports plain Index and RangeIndex with supported scalar
+    labels and index dtypes; dtype metadata and unsupported index types are
+    refused. A range index differs from an explicit integer index.
     Borrowed inputs can change concurrently; their manifest is not an atomic
     snapshot of consumed values, and unsupported typed input metadata is
     reported as a provenance refusal rather than an input identity. The
