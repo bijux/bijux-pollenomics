@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1975](https://github.com/bijux/bijux-pollenomics/pull/1975) — Krageholm response profiles
+
+- Bind each tested response scenario to the represented per-window parameters used by the REVEALS comparison.
+- Close [#1247](https://github.com/bijux/bijux-pollenomics/issues/1247); the retained historical result remains unchanged and the profile hashes do not authenticate sources or ecological validity.
+
 ### [#1974](https://github.com/bijux/bijux-pollenomics/pull/1974) — project accession alias identity
 
 - Reject ambiguous recognized project accession aliases within and across manifest snapshots.
