@@ -183,3 +183,121 @@ def test_changed_support_weights_and_missing_cohorts_are_not_silent() -> None:
         _witness(old, new, {**weights, "b": Fraction(0)})
     absent = _witness({}, new, {"b": Fraction(2), "c": Fraction(3)})
     assert absent["difference_pp"] is None and absent["within_cell_pp"] is None
+
+
+def test_compiled_support_signs_on_retained_cells() -> None:
+    """Check represented support reversal, keeping absent intersections unavailable."""
+    import json
+    from math import lcm
+    import subprocess
+
+    checker = os.environ.get("BIJUX_LRA_LANDCLIM_SUPPORT_SIGN_CHECKER")
+    if not checker:
+        pytest.skip("Compiled support-sign checker was not selected")
+
+    def encoded(witness: dict[str, Fraction | None]) -> dict[str, object] | None:
+        names = (
+            "older_mean",
+            "older_intersection_mean",
+            "younger_intersection_mean",
+            "younger_mean",
+        )
+        values = [witness[name] for name in names]
+        if any(value is None for value in values):
+            return None
+        exact = [value for value in values if value is not None]
+        denominator = lcm(*(value.denominator for value in exact))
+        old, shared_old, shared_new, new = [int(value * denominator) for value in exact]
+        net, matched = new - old, shared_new - shared_old
+        support = (shared_old - old) + (new - shared_new)
+        return {
+            "denominator": denominator,
+            "older": old,
+            "olderShared": shared_old,
+            "youngerShared": shared_new,
+            "younger": new,
+            "net": net,
+            "matched": matched,
+            "support": support,
+            "reversed": (matched > 0 > net) or (matched < 0 < net),
+        }
+
+    def check(rows: list[dict[str, object]]) -> tuple[int, str]:
+        result = subprocess.run(
+            [checker],
+            input=json.dumps({"rows": rows}),
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        return result.returncode, result.stdout
+
+    root = Path(os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path.cwd())).resolve()
+    paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
+    before = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths}
+    cells = load_cells(root)
+    reconcile_published_cells(root, cells)
+    rows: list[dict[str, object]] = []
+    unavailable = 0
+    for index in range(len(WINDOWS) - 1):
+        older, younger = WINDOWS[index + 1], WINDOWS[index]
+        result = decompose(cells, older, younger)
+        for band in range(5):
+            old, new = (
+                _population(cells, older, band),
+                _population(cells, younger, band),
+            )
+            weights = {
+                key: Fraction.from_float(cell_area_km2(cell.latitude))
+                for key, cell in (old | new).items()
+            }
+            for metric in result[band]["metrics"]:
+                _compare(result[band], old, new, metric, weights)
+
+                def value(cell: CellWindow, name: str) -> Fraction:
+                    component = classify_means(cell.estimates)[name]
+                    if component is None:
+                        raise ValueError("Represented metric is unavailable")
+                    return Fraction.from_float(component)
+
+                old_values = {key: value(cell, metric) for key, cell in old.items()}
+                new_values = {key: value(cell, metric) for key, cell in new.items()}
+                item = encoded(_witness(old_values, new_values, weights))
+                if item is None:
+                    unavailable += 1
+                else:
+                    rows.append(item)
+    assert unavailable == 50
+    assert len(rows) == 1150
+    assert sum(row["reversed"] is True for row in rows) == 41
+    assert check(rows) == (0, "accepted\n")
+    assert before == {
+        p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths
+    }
+
+    control = encoded(
+        _witness({"a": Fraction(1)}, {"a": Fraction(1)}, {"a": Fraction(1)})
+    )
+    assert control is not None and control["reversed"] is False
+    assert check([control]) == (0, "accepted\n")
+    changed = dict(control)
+    changed["reversed"] = True
+    assert check([changed]) == (1, "rejected\n")
+    changed = dict(control)
+    changed["denominator"] = 0
+    assert check([changed]) == (1, "rejected\n")
+    changed = dict(control)
+    changed["support"] = 1
+    assert check([changed]) == (1, "rejected\n")
+    assert check([]) == (1, "rejected\n")
+    assert (
+        encoded(
+            _witness(
+                {"a": Fraction(1)},
+                {"b": Fraction(2)},
+                {"a": Fraction(1), "b": Fraction(1)},
+            )
+        )
+        is None
+    )

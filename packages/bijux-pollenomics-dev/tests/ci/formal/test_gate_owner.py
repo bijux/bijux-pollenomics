@@ -657,6 +657,21 @@ def test_sead_withdrawal_sources_trigger_exact_input_checks() -> None:
         assert any(_matches_workflow_path(pattern, root + name) for pattern in paths)
 
 
+def test_landclim_support_reversal_inputs_trigger_exact_checks() -> None:
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Statistics/SupportSignReversal.lean",
+        "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/support_decomposition.py",
+        "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
+        "data/landclim/provenance/landclim-raw-predecessor.json",
+        "data/landclim/raw/landclim_ii_reveals_results.zip",
+        "data/boundaries/normalized/nordic_country_boundaries.geojson",
+        "data/boundaries/raw/sweden.geojson",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+
+
 @pytest.mark.parametrize("case", ("missing", "different-build", "matching-build"))
 def test_distributed_worker_requires_matching_audit_artifact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
