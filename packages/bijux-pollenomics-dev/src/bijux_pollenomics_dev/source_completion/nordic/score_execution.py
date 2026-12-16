@@ -215,7 +215,7 @@ def score_to_artifacts(
             str(destination),
         ]
         if freeze_digest is not None:
-            sys.argv.extend(["--freeze-sha256", freeze_digest])
+            sys.argv.extend(["--freeze-sha256", freeze_digest, "--retained-hellinger"])
         runpy.run_module(module, run_name="__main__")
     finally:
         sys.argv = original_argv

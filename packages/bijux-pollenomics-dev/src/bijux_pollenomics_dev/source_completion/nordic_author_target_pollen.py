@@ -412,6 +412,15 @@ def predict(
         )
 
 
+# Only these exact retained freezes use the historical score arithmetic.
+RETAINED_HELLINGER_FREEZES = frozenset(
+    {
+        "3aa60965e7d79b02674a0a61d8806e267bc04a7e2d37df711feb003ef289f18a",
+        "008c83b3b65065e808cd89a98c1b9903cc7b9e8815e698d67c5f2e176476add0",
+    }
+)
+
+
 def score(
     prepared: Path,
     predictions: Path,
@@ -419,8 +428,13 @@ def score(
     countries: tuple[str, ...] = COUNTRIES,
     *,
     expected_freeze_sha256: str | None = None,
+    retained_hellinger: bool = False,
 ) -> None:
     """Score frozen country predictions against exact target pollen counts."""
+    if retained_hellinger and expected_freeze_sha256 not in RETAINED_HELLINGER_FREEZES:
+        raise ValueError(
+            "retained Hellinger profile requires a recognized historical freeze"
+        )
     manifest_path = prepared / "input-manifest.json"
     manifest_bytes = manifest_path.read_bytes()
     manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
@@ -525,7 +539,15 @@ def score(
                     "method": row["method"],
                     "status": result.status,
                     "mae_fraction": result.mae_fraction,
-                    "hellinger_distance": hellinger_distance(estimate, observed),
+                    "hellinger_distance": hellinger_distance(
+                        estimate,
+                        observed,
+                        arithmetic_profile=(
+                            "source-compatible-22c6e480"
+                            if retained_hellinger
+                            else "stable"
+                        ),
+                    ),
                     "target_sample_count": target["sample_count"],
                     "target_assigned_nisp": target["closed_nisp"],
                     "target_native_nisp": target["all_pollen_nisp"],

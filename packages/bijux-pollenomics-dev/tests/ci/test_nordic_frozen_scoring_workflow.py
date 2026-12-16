@@ -51,6 +51,7 @@ def test_frozen_scoring_workflow_routes_consumers_and_runs_regressions() -> None
         "docs/report/regions/nordic/swedish-neotoma-holdout/predictions/unexpected.json.gz",
         "docs/report/regions/nordic/swedish-neotoma-holdout/sealed-outcomes/outcomes-SE.json.gz",
         "docs/report/regions/nordic/swedish-neotoma-holdout/sealed-outcomes/unexpected.json.gz",
+        "configs/ci/report-ownership.json",
         TEST,
         ROUTING_TEST,
         WORKFLOW,
@@ -66,3 +67,49 @@ def test_frozen_scoring_workflow_routes_consumers_and_runs_regressions() -> None
     assert ROUTING_TEST in command
     assert "-m pytest" in command
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
+
+
+def test_all_retained_score_products_trigger_frozen_scoring() -> None:
+    document = yaml.load(
+        (ROOT / WORKFLOW).read_text(encoding="utf-8"), Loader=yaml.BaseLoader
+    )
+    paths = document["on"]["pull_request"]["paths"]
+    for cohort in ("swedish-lake-transfer", "swedish-neotoma-holdout"):
+        for name in (
+            "coverage.csv",
+            "report.json",
+            "scores.csv",
+            "site-scores.csv",
+            "taxon-diagnostics.csv",
+        ):
+            changed = f"docs/report/regions/nordic/{cohort}/{name}"
+            assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+
+
+def test_retained_arithmetic_pins_are_owned_and_identify_both_freezes() -> None:
+    import hashlib
+    import json
+
+    from bijux_pollenomics_dev.source_completion.nordic_author_target_pollen import (
+        RETAINED_HELLINGER_FREEZES,
+    )
+
+    cohorts = ("swedish-lake-transfer", "swedish-neotoma-holdout")
+    identities = {
+        hashlib.sha256(
+            (
+                ROOT / "docs/report/regions/nordic" / cohort / "prediction-freeze.json"
+            ).read_bytes()
+        ).hexdigest()
+        for cohort in cohorts
+    }
+    assert identities == set(RETAINED_HELLINGER_FREEZES)
+    inventory = json.loads((ROOT / "configs/ci/report-ownership.json").read_text())
+
+    owners = {item["owner_id"]: item for item in inventory["owners"]}
+    scorer = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_author_target_pollen.py"
+    for cohort in cohorts:
+        assert (
+            scorer
+            in owners[f"regions/nordic/{cohort}/scored-products"]["producer_paths"]
+        )

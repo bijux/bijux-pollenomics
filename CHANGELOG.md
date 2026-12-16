@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1965](https://github.com/bijux/bijux-pollenomics/pull/1965) — retained Nordic score replay
+
+- Reproduce the two retained Swedish score owners with an explicitly selected historical Hellinger profile while preserving the stable default for direct scoring.
+- Advance [#1081](https://github.com/bijux/bijux-pollenomics/issues/1081); byte reproduction remains runtime-dependent and does not establish source authenticity or scientific validation.
+
 ### [#1964](https://github.com/bijux/bijux-pollenomics/pull/1964) — REVEALS paired repeat identities
 
 - Refuse mismatched labelled count and PPE repeat indexes and record versioned per-sample typed-axis receipts for accepted pairs.
