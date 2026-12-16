@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2010](https://github.com/bijux/bijux-pollenomics/pull/2010) — nordic observation dispositions
+
+- Check represented first-failure dispositions and reconcile the pinned Nordic observation strata with their existing account.
+- Advance [#1048](https://github.com/bijux/bijux-pollenomics/issues/1048); observation counts do not establish grain totals, source truth or scientific eligibility.
+
 ### [#2009](https://github.com/bijux/bijux-pollenomics/pull/2009) — window reassignment bound
 
 - Check public aggregate window counts and prove a conditional lower bound on departing represented count mass.
