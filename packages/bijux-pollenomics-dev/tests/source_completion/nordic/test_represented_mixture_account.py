@@ -387,3 +387,28 @@ def test_roundoff_checker_is_explicit_and_source_bound(tmp_path: Path) -> None:
     countries = result["countries"]
     assert isinstance(countries, dict)
     assert countries["DK"]["observed_roundoff"]["error_decomposition_certified"] is True
+    runtime = check_captured_mixtures(
+        tmp_path,
+        expected_manifest_sha256=digest,
+        expected_countries=("DK",),
+        checker=Path(mixture),
+        tolerance=Fraction(0),
+        include_roundoff=True,
+        roundoff_checker=Path(roundoff),
+        roundoff_profile="runtime-python-sum-v1",
+    )
+    countries = runtime["countries"]
+    assert isinstance(countries, dict)
+    assert (
+        countries["DK"]["observed_roundoff"]["reduction_profile"]
+        == "runtime-python-sum-v1"
+    )
+    with pytest.raises(ValueError, match="requires the roundoff account"):
+        check_captured_mixtures(
+            tmp_path,
+            expected_manifest_sha256=digest,
+            expected_countries=("DK",),
+            checker=Path(mixture),
+            tolerance=Fraction(0),
+            roundoff_profile="runtime-python-sum-v1",
+        )

@@ -7,7 +7,8 @@ import math
 from math import lcm
 from pathlib import Path
 import subprocess
-from typing import Any
+import sys
+from typing import Any, Literal
 
 from .represented_mixture import mixture_requests, validate_tolerance
 
@@ -23,24 +24,53 @@ class ObservedRoundoff:
     operation_errors: tuple[Fraction, ...] = ()
 
 
-def observed_roundoff(prediction: dict[str, Any]) -> dict[str, ObservedRoundoff]:
+RoundoffProfile = Literal["left-fold-binary64-v1", "runtime-python-sum-v1"]
+
+
+def observed_roundoff(
+    prediction: dict[str, Any], *, profile: RoundoffProfile = "left-fold-binary64-v1"
+) -> dict[str, ObservedRoundoff]:
     """Bound one captured prediction using the replayed host operations.
 
     Product, addition and division errors are measured as exact differences
     between represented binary64 values and their rational operations. The
-    captured output must match this replay. The bound is data- and runtime-
-    specific; it is not an a priori IEEE error theorem or a source certificate.
+    captured output must match this replay. The runtime profile measures the
+    aggregate reduction, not individual internal additions. The bound uses the
+    supplied represented denominator and excludes its own rounding error.
+    Runtime and source-capture provenance remain caller obligations.
     """
+    if profile not in ("left-fold-binary64-v1", "runtime-python-sum-v1"):
+        raise ValueError("Unsupported roundoff reduction profile")
     mixture_requests(prediction, Fraction())
     section = prediction["baseline_contributors"]
     donors = section["contributors"]
+    if profile == "runtime-python-sum-v1":
+        ids = [donor["group_id"] for donor in donors]
+        if ids != sorted(ids):
+            raise ValueError("Runtime replay requires the producer's ordered donors")
     denominator = float(section["weight_sum"])
+    if profile == "runtime-python-sum-v1":
+        weights = [float(donor["unnormalized_weight"]) for donor in donors]
+        if prediction["method"] in {"training_mean", "nearest_site"} and any(
+            weight != 1.0 for weight in weights
+        ):
+            raise ValueError("Runtime replay requires unit weights for this baseline")
+        expected_denominator = (
+            float(len(weights))
+            if prediction["method"] in {"training_mean", "nearest_site"}
+            else sum(weights)
+        )
+        if denominator != expected_denominator:
+            raise ValueError(
+                "Runtime replay denominator differs from the ordered weights"
+            )
     exact_denominator = Fraction.from_float(denominator)
     result: dict[str, ObservedRoundoff] = {}
     for taxon in prediction["taxon_axis"]:
         total = 0.0
         exact_sum = Fraction()
         operation_errors: list[Fraction] = []
+        products: list[float] = []
         for donor in donors:
             value = float(donor["closed_composition"][taxon])
             weight = float(donor["unnormalized_weight"])
@@ -51,19 +81,32 @@ def observed_roundoff(prediction: dict[str, Any]) -> dict[str, ObservedRoundoff]
             operation_errors.append(
                 (Fraction.from_float(product) - exact_product) / exact_denominator
             )
-            updated = total + product
-            if not math.isfinite(updated):
+            products.append(product)
+            if profile == "left-fold-binary64-v1":
+                updated = total + product
+                if not math.isfinite(updated):
+                    raise ValueError("Roundoff replay accumulation is not finite")
+                operation_errors.append(
+                    (
+                        Fraction.from_float(updated)
+                        - Fraction.from_float(total)
+                        - Fraction.from_float(product)
+                    )
+                    / exact_denominator
+                )
+                total = updated
+            exact_sum += exact_product
+        if profile == "runtime-python-sum-v1":
+            total = sum(products)
+            if not math.isfinite(total):
                 raise ValueError("Roundoff replay accumulation is not finite")
             operation_errors.append(
                 (
-                    Fraction.from_float(updated)
-                    - Fraction.from_float(total)
-                    - Fraction.from_float(product)
+                    Fraction.from_float(total)
+                    - sum(map(Fraction.from_float, products), Fraction())
                 )
                 / exact_denominator
             )
-            total = updated
-            exact_sum += exact_product
         represented = total / denominator
         if not math.isfinite(represented):
             raise ValueError("Roundoff replay output is not finite")
@@ -93,15 +136,18 @@ def summarize_observed_roundoff(
     tolerance: Fraction,
     *,
     checker: Path | None = None,
+    profile: RoundoffProfile = "left-fold-binary64-v1",
 ) -> dict[str, object]:
     """Summarize exact observed bounds without claiming success for an empty roster."""
     validate_tolerance(tolerance)
+    if profile not in ("left-fold-binary64-v1", "runtime-python-sum-v1"):
+        raise ValueError("Unsupported roundoff reduction profile")
     count = 0
     maximum_error = Fraction()
     maximum_bound = Fraction()
     pending: list[dict[str, object]] = []
     for row in predictions:
-        for measurement in observed_roundoff(row).values():
+        for measurement in observed_roundoff(row, profile=profile).values():
             count += 1
             maximum_error = max(maximum_error, measurement.actual_error)
             maximum_bound = max(maximum_bound, measurement.absolute_bound)
@@ -118,6 +164,12 @@ def summarize_observed_roundoff(
         "maximum_bound": str(maximum_bound),
         "bound_within_tolerance": maximum_bound <= tolerance if count else None,
     }
+    if profile == "runtime-python-sum-v1":
+        summary["reduction_profile"] = profile
+        summary["replay_runtime"] = {
+            "implementation": sys.implementation.name,
+            "version": ".".join(str(part) for part in sys.version_info[:3]),
+        }
     if checker is not None:
         summary["error_decomposition_certified"] = bool(count)
     return summary
