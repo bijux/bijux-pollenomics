@@ -166,6 +166,11 @@ def typed_canonical_json(value: Any) -> str:
     return _json([TYPED_IDENTITY_VERSION, _typed(value, set())])
 
 
+def typed_axis_canonical_json(value: pd.Index) -> str:
+    """Return the versioned typed identity of a supported ordered index."""
+    return _json([TYPED_IDENTITY_VERSION, _axis(value, set())])
+
+
 def typed_sha256_object(value: Any) -> str:
     """Hash typed value identity; this is not a hash of original source bytes."""
     return hashlib.sha256(typed_canonical_json(value).encode("utf-8")).hexdigest()
