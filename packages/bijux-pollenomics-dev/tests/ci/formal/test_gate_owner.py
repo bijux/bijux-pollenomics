@@ -3412,3 +3412,20 @@ def test_point_coincidence_sources_trigger_the_exact_input_workflow() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_native_measure_disposition_sources_trigger_the_exact_input_workflow() -> None:
+    """Keep the represented Nordic source and its checker in the gate route."""
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Data/NativeMeasureDisposition.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/direct_pollen_measure_strata.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
+        "docs/report/regions/nordic/direct-pollen/manifest.json",
+        "docs/report/regions/nordic/direct-pollen/source-measures/report.json",
+        "docs/report/source-relations/neotoma/pollen-screen/report.json",
+        "data/neotoma/relational/surfaces/observations/part-00001.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
