@@ -158,3 +158,5 @@ import Pollenomics.Data.NativeRosterDelta
 import Pollenomics.Statistics.RepresentedMixture
 
 import Pollenomics.Statistics.ObservedRoundoff
+
+import Pollenomics.Time.CanonicalInteger

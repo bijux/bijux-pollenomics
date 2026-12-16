@@ -10,6 +10,11 @@ from typing import Any
 from .checked_binary64 import check_float_encodings
 
 
+def _canonical_integer(value: int) -> dict[str, object]:
+    """Represent a signed integer uniquely, with a nonnegative zero."""
+    return {"negative": value < 0, "magnitude": abs(value)}
+
+
 def check_bokesjon_points(
     raw: dict[str, Any],
     account: dict[str, Any],
@@ -92,6 +97,12 @@ def check_bokesjon_points(
                 "lower": 2700,
                 "upper": 3200,
                 "selected": row["disposition"] == "in_window",
+                "canonical": {
+                    "numerator": _canonical_integer(exact.numerator),
+                    "denominator": _canonical_integer(exact.denominator),
+                    "lower": _canonical_integer(2700),
+                    "upper": _canonical_integer(3200),
+                },
             }
         )
     try:
@@ -104,7 +115,10 @@ def check_bokesjon_points(
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ValueError("Bokesjon point check could not run") from error
-    if result.returncode != 0 or result.stdout != b"point-window-batch-accepted\n":
+    if (
+        result.returncode != 0
+        or result.stdout != b"point-window-canonical-batch-accepted\n"
+    ):
         raise ValueError("Bokesjon point check refused the audited dispositions")
     if binary64_checker is not None and float_witnesses:
         check_float_encodings(float_witnesses, binary64_checker)

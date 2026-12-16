@@ -537,6 +537,15 @@ premise. They do not turn a point estimate into an age interval or a probability
 The point command also accepts a nonempty batch of at most 256 requests. Its
 distinct receipt is emitted only when every supplied decision passes; the batch
 theorem carries the individual inside and outside guarantees to each member.
+A canonical batch additionally supplies each signed integer as a sign and a
+natural magnitude; negative zero is refused. Lean proves encoding and decoding
+round-trip and binds each supplied representation and point decision in the
+accepted batch. The Bökesjön consumer requires the distinct canonical receipt;
+an older checker cannot silently satisfy that request. Legacy batches remain
+accepted under their original receipt. Uniqueness concerns the decoded pair,
+not JSON bytes or object shape; additional fields and duplicate-key handling
+are not established by the theorem. The JSON parser, host encoding and
+executable remain tested boundaries rather than proved correspondence.
 
 The CI shadow reads the retained public Neotoma Bökesjön pollen dataset
 54001 and uses its native audit owner for the 2700–3200 cal BP window. It checks

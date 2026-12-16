@@ -40,12 +40,17 @@ def _checker_double(
                 < request["upper"]
             )
             == request["selected"]
+            and all(
+                request["canonical"][key]
+                == {"negative": request[key] < 0, "magnitude": abs(request[key])}
+                for key in ("numerator", "denominator", "lower", "upper")
+            )
             for request in requests
         )
         return subprocess.CompletedProcess(
             args,
             0 if accepted else 1,
-            b"point-window-batch-accepted\n" if accepted else b"rejected\n",
+            b"point-window-canonical-batch-accepted\n" if accepted else b"rejected\n",
             b"",
         )
 
@@ -130,6 +135,21 @@ def _synthetic_account() -> tuple[dict[str, Any], dict[str, Any]]:
         ],
     }
     return raw, account
+
+
+def test_legacy_batch_acknowledgment_cannot_satisfy_canonical_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, account = _synthetic_account()
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda args, **_kwargs: subprocess.CompletedProcess(
+            args, 0, b"point-window-batch-accepted\n", b""
+        ),
+    )
+    with pytest.raises(ValueError, match="refused"):
+        point_membership.check_bokesjon_points(raw, account, Path("legacy-checker"))
 
 
 @pytest.mark.parametrize(
@@ -298,6 +318,70 @@ def test_compiled_checker_runs_through_actual_product_consumer(
         "upper": 4,
         "selected": False,
     }
+
+    def signed(value: int) -> dict[str, object]:
+        return {"negative": value < 0, "magnitude": abs(value)}
+
+    canonical = {
+        **inside,
+        "canonical": {
+            key: signed(inside[key])
+            for key in ("numerator", "denominator", "lower", "upper")
+        },
+    }
+    valid = original(
+        [selected], input=json.dumps([canonical]).encode(), capture_output=True
+    )
+    assert (valid.returncode, valid.stdout) == (
+        0,
+        b"point-window-canonical-batch-accepted\n",
+    )
+    for field in ("numerator", "denominator", "lower", "upper"):
+        modified = deepcopy(canonical)
+        modified["canonical"][field]["magnitude"] += 1
+        refused = original(
+            [selected], input=json.dumps([modified]).encode(), capture_output=True
+        )
+        assert (refused.returncode, refused.stdout) == (1, b"rejected\n")
+    zero = {"numerator": 0, "denominator": 1, "lower": -1, "upper": 1, "selected": True}
+    zero["canonical"] = {
+        key: signed(zero[key]) for key in ("numerator", "denominator", "lower", "upper")
+    }
+    negative = {
+        "numerator": -1,
+        "denominator": 1,
+        "lower": -2,
+        "upper": 0,
+        "selected": True,
+    }
+    negative["canonical"] = {
+        key: signed(negative[key])
+        for key in ("numerator", "denominator", "lower", "upper")
+    }
+    for valid_request in (zero, negative):
+        receipt = original(
+            [selected], input=json.dumps([valid_request]).encode(), capture_output=True
+        )
+        assert (receipt.returncode, receipt.stdout) == (
+            0,
+            b"point-window-canonical-batch-accepted\n",
+        )
+    zero["canonical"]["numerator"]["negative"] = True
+    for single in ({**inside, "canonical": None}, canonical):
+        refused = original(
+            [selected], input=json.dumps(single).encode(), capture_output=True
+        )
+        assert (refused.returncode, refused.stdout) == (1, b"rejected\n")
+    legacy_single = original(
+        [selected], input=json.dumps(inside).encode(), capture_output=True
+    )
+    assert (legacy_single.returncode, legacy_single.stdout) == (0, b"accepted\n")
+    for payload in ([zero], [inside, canonical], [{**inside, "canonical": None}]):
+        refused = original(
+            [selected], input=json.dumps(payload).encode(), capture_output=True
+        )
+        assert (refused.returncode, refused.stdout) == (1, b"rejected\n")
+
     for requests, accepted in (
         ([inside, outside], True),
         ([inside] * 256, True),

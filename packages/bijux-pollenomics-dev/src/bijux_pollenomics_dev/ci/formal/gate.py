@@ -1609,6 +1609,16 @@ AUDITS = (
         "marginal-window-verdict-axioms.txt",
     ),
     Audit(
+        "Tests/Time/CanonicalIntegerRoundTripAudit.lean",
+        "Pollenomics.CanonicalInteger.decode_encode",
+        "canonical-integer-round-trip-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/CanonicalPointBatchAudit.lean",
+        "Pollenomics.PointWindowCommand.canonicalBatchCheck_sound",
+        "canonical-point-batch-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/PointWindowBatchAudit.lean",
         "Pollenomics.PointWindowCommand.batch_sound",
         "point-window-batch-axioms.txt",
