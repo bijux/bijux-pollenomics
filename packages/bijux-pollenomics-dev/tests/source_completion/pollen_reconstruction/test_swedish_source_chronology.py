@@ -268,3 +268,107 @@ def test_source_tamper_at_promotion_removes_only_owned_output(
     with pytest.raises(ValueError, match="source bytes changed"):
         producer.publish(retained_repository, retained_repository / "artifacts/output")
     assert not (retained_repository / "artifacts/output").exists()
+
+
+def test_compiled_reassignment_bounds_from_retained_aggregates() -> None:
+    """Check public window aggregates, without inventing a private owner join."""
+    import json
+    import subprocess
+    from typing import Any, cast
+
+    selected = os.environ.get("BIJUX_LRA_WINDOW_REASSIGNMENT_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled window reassignment checker was not selected")
+    repository = Path(__file__).resolve().parents[5]
+    inputs = load_inputs(repository)
+    report = inputs["report.json"]
+    summarize(report, inputs["execution/read-only-diagnostic.json"])
+    comparisons = cast(list[dict[str, Any]], report["chronology_comparisons"])
+    assert len(comparisons) == 4
+    aggregate_reference: list[dict[str, Any]] | None = None
+
+    def send(payload: dict[str, Any]) -> bool:
+        output = subprocess.run(
+            [selected],
+            input=json.dumps(payload).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        if (output.returncode, output.stdout) not in (
+            (0, b"accepted\n"),
+            (1, b"rejected\n"),
+        ):
+            pytest.fail("Window reassignment checker response differs", pytrace=False)
+        return output.returncode == 0
+
+    for comparison in comparisons:
+        taxa = comparison["parameter_taxa"]
+        windows = comparison["windows"]
+        assert len(windows) == 23 and len(taxa) == len(set(taxa))
+        channels: dict[str, list[dict[str, Any]]] = {"all": [], "residual": []}
+        channels.update({f"taxon:{name}": [] for name in taxa})
+        for window in windows:
+            assert window["native"] is not None and window["alternative"] is not None
+            low, high = window["window_cal_bp"]
+            assert type(low) in (int, float) and type(high) in (int, float)
+            assert float(low).is_integer() and float(high).is_integer() and low < high
+            name = f"{int(low)}:{int(high)}"
+            old, new = window["native"], window["alternative"]
+            for side in (old, new):
+                panel = side["hypothesized_panel_counts"][0]
+                assert len(panel) == len(taxa)
+                assert all(type(value) is int and value >= 0 for value in panel)
+                assert type(side["unparameterized_reported_NISP_sum"]) is int
+                assert (
+                    sum(panel) + side["unparameterized_reported_NISP_sum"]
+                    == side["reported_all_pollen_NISP_sum"]
+                )
+            for key, first, second in (
+                (
+                    "all",
+                    old["reported_all_pollen_NISP_sum"],
+                    new["reported_all_pollen_NISP_sum"],
+                ),
+                (
+                    "residual",
+                    old["unparameterized_reported_NISP_sum"],
+                    new["unparameterized_reported_NISP_sum"],
+                ),
+                *(
+                    (
+                        f"taxon:{taxon}",
+                        old["hypothesized_panel_counts"][0][index],
+                        new["hypothesized_panel_counts"][0][index],
+                    )
+                    for index, taxon in enumerate(taxa)
+                ),
+            ):
+                assert (
+                    type(first) is int
+                    and type(second) is int
+                    and first >= 0
+                    and second >= 0
+                )
+                channels[key].append({"name": name, "old": first, "new": second})
+        all_rows = channels["all"]
+        if aggregate_reference is None:
+            aggregate_reference = all_rows
+        else:
+            assert all_rows == aggregate_reference
+        for rows in channels.values():
+            assert len({row["name"] for row in rows}) == len(rows) == 23
+            assert sum(row["old"] for row in rows) == sum(row["new"] for row in rows)
+            bound = sum(max(row["old"] - row["new"], 0) for row in rows)
+            assert send({"rows": rows, "bound": bound})
+    assert aggregate_reference is not None
+    assert sum(row["old"] for row in aggregate_reference) == 43851
+    assert sum(max(row["old"] - row["new"], 0) for row in aggregate_reference) == 6476
+
+    control = [{"name": "a", "old": 4, "new": 1}, {"name": "b", "old": 0, "new": 3}]
+    assert send({"rows": control, "bound": 3})
+    assert not send({"rows": control, "bound": 4})
+    assert not send({"rows": control[:1], "bound": 3})
+    assert not send({"rows": [control[0], control[0]], "bound": 0})
+    assert not send({"rows": [], "bound": 0})
+    assert send({"rows": [{"name": "a", "old": 0, "new": 0}], "bound": 0})

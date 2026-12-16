@@ -1501,6 +1501,11 @@ AUDITS = (
         "love-forward-shell-additivity-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/WindowReassignmentAudit.lean",
+        "Pollenomics.WindowReassignment.partition_lower_bound",
+        "window-reassignment-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -2121,6 +2126,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py",
@@ -3337,6 +3343,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
                 "test_signed_panel_closure_on_actual_love_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "window-reassignment-checker",
+        "Pollenomics.Commands.Statistics.WindowReassignment",
+        "BIJUX_LRA_WINDOW_REASSIGNMENT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_source_chronology",
+                "test_compiled_reassignment_bounds_from_retained_aggregates",
             ),
         ),
     ),

@@ -1907,3 +1907,22 @@ checks a nonadditive synthetic counterexample; zero terrestrial fraction remains
 a distinct valid input. Floating execution is compared within a tolerance and
 is not proved correctly rounded. No physical sub-shell kernel, RSAP or ecological
 interpretation follows from the arithmetic identity.
+
+## Conditional window reassignment bound
+
+The window-reassignment checker verifies a nonempty unique named window axis,
+equal reported total mass in both assignments, and the sum of positive
+old-minus-new window differences. The theorem shows that this sum lower-bounds
+any departing mass satisfying the supplied per-window inequality; a second
+theorem derives that inequality from a complete retained/departed/arrived mass
+partition. The checker does not construct or authenticate that partition.
+
+The Tibetanus test uses the pinned public aggregate report and its existing
+source-summary checks for each of four parameter scenarios, checking total,
+per-taxon and residual mass separately. This does not recover or verify the
+private sample-level chronology join, identify moved samples, establish either
+chronology, or prove that the supplied counts are source truth. Interpreting
+the aggregate bound as actual reassigned counts depends on a complete,
+unchanged-count sample assignment. Missing windows are not substituted with
+zero. The checker reads JSON before validation and is intended for trusted
+local inputs; no executable resource bound is claimed.
