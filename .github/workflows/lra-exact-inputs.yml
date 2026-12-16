@@ -3,6 +3,9 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'reports/science/pollen-reconstruction/spatial-field-forward/continuous-receiver/receiver-angle-moments-result.json'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/anchor_share_certificate.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/landclim_distance_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_distance_interval_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/landclim_point_coincidence.py'

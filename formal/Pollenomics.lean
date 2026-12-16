@@ -110,6 +110,7 @@ import Pollenomics.Time.CommonIntercept
 import Pollenomics.Time.DepthSourceRoster
 
 import Pollenomics.Statistics.AngularMask
+import Pollenomics.Statistics.AnchorShare
 import Pollenomics.Statistics.ClosedCover
 import Pollenomics.Statistics.ClosedCoverSharpness
 import Pollenomics.Statistics.ClosedCoverMinimax
