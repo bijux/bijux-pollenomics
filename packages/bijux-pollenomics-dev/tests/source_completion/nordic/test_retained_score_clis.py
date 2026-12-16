@@ -315,8 +315,8 @@ def test_source_refusal_restores_argv(
 
 @pytest.mark.parametrize("route", [swedish_core_scores, swedish_lake_scores])
 def test_real_scorer_rejects_each_input_swapped_after_wrapper_validation(
-    tmp_path, monkeypatch, route
-):
+    tmp_path: Path, route: ModuleType
+) -> None:
     repository = fixture_repository(tmp_path, route)
     prepared = repository / route.PREPARED
     freeze = (prepared / "prediction-freeze.json").read_bytes()
@@ -343,7 +343,9 @@ def test_real_scorer_rejects_each_input_swapped_after_wrapper_validation(
         ("sealed-outcomes/outcomes-SE.json.gz", "sealed target outcomes changed"),
     ],
 )
-def test_real_scorer_rejects_mutated_snapshots(tmp_path, filename, message):
+def test_real_scorer_rejects_mutated_snapshots(
+    tmp_path: Path, filename: str, message: str
+) -> None:
     repository = fixture_repository(tmp_path, swedish_core_scores)
     prepared = repository / swedish_core_scores.PREPARED
     freeze = (prepared / "prediction-freeze.json").read_bytes()
@@ -363,7 +365,7 @@ def test_real_scorer_rejects_mutated_snapshots(tmp_path, filename, message):
     assert not (repository / "artifacts/result").exists()
 
 
-def test_metadata_with_null_explicit_pin_is_rejected(tmp_path, monkeypatch):
+def test_metadata_with_null_explicit_pin_is_rejected(tmp_path: Path) -> None:
     route = swedish_core_scores
     repository = fixture_repository(tmp_path, route)
     freeze = repository / route.PREPARED / "prediction-freeze.json"
@@ -374,7 +376,7 @@ def test_metadata_with_null_explicit_pin_is_rejected(tmp_path, monkeypatch):
         route.run(repository, repository / "artifacts/source-products")
 
 
-def test_lake_explicit_pin_is_required(tmp_path):
+def test_lake_explicit_pin_is_required(tmp_path: Path) -> None:
     route = swedish_lake_scores
     repository = fixture_repository(tmp_path, route)
     freeze = repository / route.PREPARED / "prediction-freeze.json"
@@ -393,8 +395,8 @@ def test_lake_explicit_pin_is_required(tmp_path):
     ],
 )
 def test_wrapper_to_real_cli_refuses_metadata_swap(
-    tmp_path, monkeypatch, route, module_name
-):
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, route: ModuleType, module_name: str
+) -> None:
     import importlib
     import importlib.util
     import runpy
@@ -409,7 +411,7 @@ def test_wrapper_to_real_cli_refuses_metadata_swap(
         importlib.util, "find_spec", lambda _: SimpleNamespace(origin=str(source))
     )
 
-    def swap_and_execute(name, *, run_name):
+    def swap_and_execute(name: str, *, run_name: str) -> None:
         assert name.endswith(module_name) and run_name == "__main__"
         (repository / route.PREPARED / "inputs/metadata-SE.json.gz").write_bytes(
             b"swapped"
