@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2005](https://github.com/bijux/bijux-pollenomics/pull/2005) — bokesjon chronology identities
+
+- Bind point-age checks to typed source identities and report singleton sampled ordering as vacuous with no checker comparisons.
+- Advance [#1049](https://github.com/bijux/bijux-pollenomics/issues/1049); source snapshots are not atomic and KRAG interval obligations remain open.
+
 ### [#2004](https://github.com/bijux/bijux-pollenomics/pull/2004) — landclim support sign reversal
 
 - Check sign reversal between represented full-support and keyed-intersection means before display rounding; preserve empty intersections as unavailable.
