@@ -38,7 +38,11 @@ def _encode(bounds: dict[str, closed_cover.Interval]) -> dict[str, int]:
 def checked_shares(
     raw: bytes, expected_sha256: str, checker: Path
 ) -> dict[tuple[str, str], closed_cover.Interval]:
-    """Publish share extrema only after the supplied checker accepts every box."""
+    """Check witnesses on a common integer scale before returning host extrema.
+
+    The host owns rational encoding; the proof orders integer completions at
+    that scale and does not establish a lifting theorem for finer rationals.
+    """
     coefficients = closed_cover.retained_coefficients(raw, expected_sha256)
     selected = sorted(coefficients.items())
     claims = [_encode(bounds) for _, bounds in selected]
@@ -60,3 +64,44 @@ def checked_shares(
     if result.returncode != 0 or result.stdout != b"anchor-share-accepted\n":
         raise ValueError("Anchor share checker refused")
     return shares
+
+
+def main() -> None:
+    """Print source-bound rational intervals after the supplied checker accepts."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", required=True, type=Path)
+    parser.add_argument("--sha256", required=True)
+    parser.add_argument("--checker", required=True, type=Path)
+    args = parser.parse_args()
+    shares = checked_shares(args.source.read_bytes(), args.sha256, args.checker)
+    result = {
+        "source_sha256": args.sha256,
+        "cases": [
+            {
+                "core": core,
+                "taxon": taxon,
+                "lower": {
+                    "numerator": value.lower.numerator,
+                    "denominator": value.lower.denominator,
+                },
+                "upper": {
+                    "numerator": value.upper.numerator,
+                    "denominator": value.upper.denominator,
+                },
+            }
+            for (core, taxon), value in sorted(shares.items())
+        ],
+        "scope": (
+            "The checker orders integer completions at the supplied common scale. "
+            "Finer rational completions, source identity, integration and rounding "
+            "accuracy, model applicability and physical attainment remain outside "
+            "the Lean guarantee."
+        ),
+    }
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

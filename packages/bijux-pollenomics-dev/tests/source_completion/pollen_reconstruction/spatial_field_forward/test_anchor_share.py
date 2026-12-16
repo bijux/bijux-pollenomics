@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
@@ -173,3 +174,34 @@ def test_retained_boxes_narrow_the_prior_conservative_enclosure() -> None:
         widths[key] = (revised.upper - revised.lower) / (old_upper - old_lower)
     assert F("0.694") < widths[("SOLSOE83", "Betula")] < F("0.696")
     assert F("0.637") < widths[("SOLSOE83", "Ulmus")] < F("0.639")
+
+
+def test_checked_reader_prints_source_bound_cases() -> None:
+    binary = checker(os.environ.get("BIJUX_LRA_ANCHOR_SHARE_CHECKER"))
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            bridge.__name__,
+            "--source",
+            str(SOURCE),
+            "--sha256",
+            SHA,
+            "--checker",
+            str(binary),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    payload = json.loads(result.stdout)
+    assert payload["source_sha256"] == SHA
+    assert len(payload["cases"]) == 6
+    assert {(row["core"], row["taxon"]) for row in payload["cases"]} == {
+        (core, taxon)
+        for core in ("BOKE", "BUS", "SOLSOE83")
+        for taxon in ("Betula", "Ulmus")
+    }
+    assert "Finer rational completions" in payload["scope"]
