@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1982](https://github.com/bijux/bijux-pollenomics/pull/1982) — weighted covariance witnesses
+
+- Check represented fraction-weight covariance witnesses with a distinct acknowledgment and preserve the unweighted checker response.
+- Advance [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052); Python encoding, arbitrary real weights and floating-point PSD remain outside the proof.
+
 ### [#1980](https://github.com/bijux/bijux-pollenomics/pull/1980) — consumer status policy validation
 
 - Validate dynamic pull request consumer shards and guarded dispatch-only jobs without allowing unresolved matrix dimensions to hide checks.
