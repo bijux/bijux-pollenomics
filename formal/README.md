@@ -1838,3 +1838,15 @@ encoding, and the checker does not authenticate them. The area values are
 represented computations, not enclosures of spherical geometry. The result
 is a comparison of modeled supports, not evidence of land conversion or a
 causal effect.
+
+## Bökesjön sampled-age comparison
+
+The Bökesjön point consumer checks the represented site, dataset, collection,
+chronology and sample identities before submitting its point-age decisions.
+The sampled-order consumer compares adjacent represented points only. One
+complete owner has a vacuous nondecreasing order with zero comparisons; the
+reader records `vacuous_no_comparisons` and does not claim a checker launch.
+Typed source and account comparisons detect changes observed during checking,
+but do not create an atomic snapshot or exclude change-and-restore. These
+checks do not establish an age-depth model, interval membership probability,
+or the outstanding KRAG source reconciliation.

@@ -232,3 +232,91 @@ def test_compiled_sampled_order_consumer() -> None:
     ] = 1
     with pytest.raises(ValueError, match="chronology"):
         check_sampled_order(doc, account, checker)
+
+
+def test_singleton_order_is_vacuous_without_checker() -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sampled_order import (
+        check_sampled_order,
+    )
+
+    doc = _document()
+    samples = doc["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    del samples[1:]
+    account = sampled_age_depth.summarize(doc)
+    assert account["order_status"] == "nondecreasing"
+    assert account["adjacent_comparisons"] == 0
+    assert not check_sampled_order(doc, account, Path("absent-checker"))
+
+
+def test_public_reader_labels_singleton_without_checker_execution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json
+
+    root = Path(__file__).resolve().parents[6]
+    original = sample_contributions._pinned_bytes
+
+    def singleton(path: Path, size: int, digest: str) -> bytes:
+        raw = original(path, size, digest)
+        document = json.loads(raw)
+        site = next(
+            row["site"]
+            for row in document["rows"]
+            if row["site"]["dataset"]["datasetid"] == 54001
+        )
+        samples = site["collectionunit"]["dataset"]["samples"]
+        del samples[1:]
+        return json.dumps(document).encode()
+
+    monkeypatch.setattr(sample_contributions, "_pinned_bytes", singleton)
+    # Isolate the curve's status; the retained contribution summary requires its
+    # own complete source roster and is not satisfied by this synthetic slice.
+    monkeypatch.setattr(
+        sample_contributions, "summarize_contributions", lambda _native: {}
+    )
+    result = sample_contributions.read_contributions(
+        root,
+        sites=("BOKE",),
+        include_sampled_age_depth=True,
+        sampled_order_checker=Path("absent-checker"),
+    )
+    curve = result["sites"]["BOKE"]["sampled_age_depth"]
+    assert curve["source_sample_count"] == 1
+    assert curve["adjacent_comparisons"] == 0
+    assert curve["exact_adjacent_check"] == "vacuous_no_comparisons"
+
+
+@pytest.mark.parametrize(
+    "field", ["site", "outer_dataset", "core", "inner_dataset", "model", "claim"]
+)
+def test_sampled_curve_refuses_float_identity_alias(field: str) -> None:
+    doc = _document()
+    site = doc["rows"][0]["site"]
+    core = site["collectionunit"]
+    target, key = {
+        "site": (site, "siteid"),
+        "outer_dataset": (site["dataset"], "datasetid"),
+        "core": (core, "collectionunitid"),
+        "inner_dataset": (core["dataset"], "datasetid"),
+        "model": (core["chronologies"][0]["chronology"], "chronologyid"),
+        "claim": (core["dataset"]["samples"][0]["ages"][0], "chronologyid"),
+    }[field]
+    target[key] = float(target[key])
+    with pytest.raises(ValueError, match="identity|source site"):
+        sampled_age_depth.summarize(doc)
+
+
+@pytest.mark.parametrize("kind", ["dataset", "model"])
+def test_sampled_curve_refuses_duplicate_numeric_alias(kind: str) -> None:
+    doc = _document()
+    if kind == "dataset":
+        duplicate = deepcopy(doc["rows"][0])
+        duplicate["site"]["dataset"]["datasetid"] = 54001.0
+        doc["rows"].append(duplicate)
+    else:
+        models = doc["rows"][0]["site"]["collectionunit"]["chronologies"]
+        duplicate = deepcopy(models[0])
+        duplicate["chronology"]["chronologyid"] = 38422.0
+        models.append(duplicate)
+    with pytest.raises(ValueError, match="identity"):
+        sampled_age_depth.summarize(doc)

@@ -19,6 +19,8 @@ def check_sampled_order(
     Source identity, the full owner roster and their source values are checked by
     rederiving the account. The checker establishes only exact pair comparisons;
     it does not authenticate source data or establish chronology uncertainty.
+    A single owner is vacuously ordered but has no checked comparison and
+    returns False without launching a checker.
     """
     before_document = deepcopy(document)
     before_account = deepcopy(account)
@@ -27,6 +29,8 @@ def check_sampled_order(
     if account["order_status"] in ("unknown_support", "ambiguous_depth"):
         return False
     rows = account["owners"]
+    if len(rows) < 2:
+        return False
     inversions = []
     ties = 0
     for a, b in zip(rows, rows[1:], strict=False):

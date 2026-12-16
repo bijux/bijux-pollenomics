@@ -13,20 +13,43 @@ def _numeric(value: object) -> bool:
 
 def summarize(document: dict[str, Any]) -> dict[str, Any]:
     """Keep every owner and compare selected point ages by native depth."""
+    if any(
+        row["site"]["dataset"]["datasetid"] == 54001
+        and type(row["site"]["dataset"]["datasetid"]) is not int
+        for row in document["rows"]
+    ):
+        raise ValueError("Bokesjon source dataset identity differs")
     sites = [
         row["site"]
         for row in document["rows"]
-        if row["site"]["dataset"]["datasetid"] == 54001
+        if type(row["site"]["dataset"]["datasetid"]) is int
+        and row["site"]["dataset"]["datasetid"] == 54001
     ]
-    if len(sites) != 1 or sites[0]["siteid"] != 28872:
+    if (
+        len(sites) != 1
+        or type(sites[0]["siteid"]) is not int
+        or sites[0]["siteid"] != 28872
+    ):
         raise ValueError("Sampled curve source site or dataset differs")
     core = sites[0]["collectionunit"]
-    if core["collectionunitid"] != 39241 or core["dataset"]["datasetid"] != 54001:
+    if (
+        type(core["collectionunitid"]) is not int
+        or core["collectionunitid"] != 39241
+        or type(core["dataset"]["datasetid"]) is not int
+        or core["dataset"]["datasetid"] != 54001
+    ):
         raise ValueError("Sampled curve core identity differs")
+    if any(
+        row["chronology"]["chronologyid"] == 38422
+        and type(row["chronology"]["chronologyid"]) is not int
+        for row in core["chronologies"]
+    ):
+        raise ValueError("Sampled curve chronology identity differs")
     models = [
         row["chronology"]
         for row in core["chronologies"]
-        if row["chronology"]["chronologyid"] == 38422
+        if type(row["chronology"]["chronologyid"]) is int
+        and row["chronology"]["chronologyid"] == 38422
     ]
     if (
         len(models) != 1
@@ -45,6 +68,12 @@ def summarize(document: dict[str, Any]) -> dict[str, Any]:
     depth_by_owner: dict[int, Decimal] = {}
     for sample in samples:
         depth = sample.get("depth")
+        if any(
+            row.get("chronologyid") == 38422
+            and type(row.get("chronologyid")) is not int
+            for row in sample["ages"]
+        ):
+            raise ValueError("Sampled curve chronology identity differs")
         claims = [row for row in sample["ages"] if row.get("chronologyid") == 38422]
         selected = claims[0] if len(claims) == 1 else {}
         age = selected.get("age")
