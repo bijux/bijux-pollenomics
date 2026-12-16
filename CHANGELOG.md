@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1973](https://github.com/bijux/bijux-pollenomics/pull/1973) — chronology participation evidence
+
+- Bind represented graph and score identities to exact extremal path-participation counts and reject malformed graph inputs.
+- Close [#1806](https://github.com/bijux/bijux-pollenomics/issues/1806) for the represented graph; the counts do not establish chronology probabilities, physical completeness or source authenticity.
+
 ### [#1972](https://github.com/bijux/bijux-pollenomics/pull/1972) — covariance numerator scaling
 
 - Prove exact integer relationships between centered Gram and cross-product covariance numerators, including independent column scaling.

@@ -288,6 +288,15 @@ does not establish a better chronology, independent accuracy or LRA inputs.
 
 A [conditional membership account](../../../report/pollen-reconstruction/age-interval-sensitivity/conditional-membership/README.md) also bounds the fraction of all native pollen counts represented by the selected 16 taxa, using the same 107 samples. Its four per-bin lower and upper bounds are separate limits. A [joint-membership check](../../../report/pollen-reconstruction/age-interval-sensitivity/joint-membership/report.json) finds that none of the 16 combinations of those endpoints can occur together when each sample has one possible age within its reported interval. The individual bounds remain valid, but combining their endpoints would imply incompatible sample assignments. These conditional count-fraction checks supply neither age probabilities nor reconstructed vegetation.
 
+A separate participation account counts sample-bin memberships across the
+represented complete joint paths and across paths attaining each paired score
+extremum. Each stated extremum is the exact represented left-minus-right
+mean taxon MAE with equal bin weights and frozen predictions. Graph and score
+identities bind the represented memberships, edge multiplicities and exact
+scored inputs; source-file pins identify the bytes read. These identities do not authenticate the original observations,
+prove that the chronology graph is complete, or turn path counts into age
+probabilities. The score comparison uses the previously frozen predictions.
+
 For the Norwegian Dalmutladdo core, a separate
 [age-interval support check](../../../report/regions/nordic/dalmutladdo-age-interval-sensitivity/README.md)
 keeps only two of 72 pollen samples: their full reported LegacyAge 95%
