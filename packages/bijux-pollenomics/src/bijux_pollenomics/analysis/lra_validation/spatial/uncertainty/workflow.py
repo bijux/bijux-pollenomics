@@ -26,8 +26,10 @@ from .contracts import (
     CONDITIONED_SOURCES,
     UPSTREAM_SOURCES,
     JointSpatialDraw,
+    ProductUnavailableSpatialDraw,
     UnavailableSpatialDraw,
     require,
+    revalidate_product_unavailable_draws,
     sha256,
 )
 
@@ -97,18 +99,65 @@ def propagate_withheld_spatial_draws(
         and 1 <= len(draws) <= 64
         and all(
             isinstance(draw, (JointSpatialDraw, UnavailableSpatialDraw))
+            and (
+                not isinstance(draw, ProductUnavailableSpatialDraw)
+                or type(draw) is ProductUnavailableSpatialDraw
+            )
             for draw in draws
         ),
         "Require 1–64 immutable coupled atoms",
     )
+    draws = revalidate_product_unavailable_draws(draws)
+    # Freeze and validate every unavailable receipt before any numerical callback.
+    unavailable_receipts: list[dict[str, Any] | None] = []
+    for draw in draws:
+        if not isinstance(draw, UnavailableSpatialDraw):
+            unavailable_receipts.append(None)
+            continue
+        if type(draw) is ProductUnavailableSpatialDraw:
+            source_receipt = UnavailableSpatialDraw.as_dict(draw)
+            source_receipt["source_product"] = {
+                "schema_version": draw._product_schema,
+                "manifest_sha256": draw.source_evidence_sha256,
+                "verification": "joint_reader_checked_against_caller_supplied_digest",
+                "verification_time_scope": "at_consumption",
+                "source_authority_verified": False,
+            }
+        else:
+            source_receipt = draw.as_dict()
+            base_receipt = UnavailableSpatialDraw.as_dict(draw)
+            require(
+                type(source_receipt) is dict and "source_product" not in source_receipt,
+                "Manual unavailable draws cannot claim a checked source product",
+            )
+            require(
+                base_receipt.keys() <= source_receipt.keys()
+                and canonical_json({key: source_receipt[key] for key in base_receipt})
+                == canonical_json(base_receipt),
+                "Manual unavailable draws must preserve their base fields",
+            )
+        unavailable_receipts.append(json.loads(canonical_json(source_receipt)))
+    captured_ids = tuple(
+        receipt["source_row"]["draw_id"] if receipt is not None else draw.draw_id
+        for draw, receipt in zip(draws, unavailable_receipts, strict=True)
+    )
+    captured_masses = tuple(
+        Fraction(
+            receipt["source_row"]["mass"]["numerator"],
+            receipt["source_row"]["mass"]["denominator"],
+        )
+        if receipt is not None
+        else draw.mass
+        for draw, receipt in zip(draws, unavailable_receipts, strict=True)
+    )
     require(
         type(draw_ids) is tuple
-        and draw_ids == tuple(draw.draw_id for draw in draws)
+        and draw_ids == captured_ids
         and len(set(draw_ids)) == len(draw_ids),
         "Frozen complete draw axis/order mismatch",
     )
     require(
-        sum((draw.mass for draw in draws), Fraction()) == 1,
+        sum(captured_masses, Fraction()) == 1,
         "Exact complete joint mass must equal one",
     )
     require(
@@ -272,26 +321,38 @@ def propagate_withheld_spatial_draws(
         for role in ("vegetation", "pollen")
         for taxon in taxa
     ]
-    for draw in draws:
+    for draw, source_receipt, captured_id, captured_mass in zip(
+        draws, unavailable_receipts, captured_ids, captured_masses, strict=True
+    ):
         row: dict[str, Any] = {
-            "draw_id": draw.draw_id,
+            "draw_id": captured_id,
             "bin_id": temporal_support_id,
             "mass": {
-                "numerator": draw.mass.numerator,
-                "denominator": draw.mass.denominator,
+                "numerator": captured_mass.numerator,
+                "denominator": captured_mass.denominator,
             },
-            "atom_sha256": draw.sha256,
-            "source_evidence_sha256": draw.source_evidence_sha256,
+            "atom_sha256": (
+                manifest_sha256(source_receipt)
+                if source_receipt is not None
+                else draw.sha256
+            ),
+            "source_evidence_sha256": (
+                source_receipt["source_evidence_sha256"]
+                if source_receipt is not None
+                else draw.source_evidence_sha256
+            ),
             "spatial_fit_attempted": False,
             "forward_attempted": False,
         }
         if isinstance(draw, UnavailableSpatialDraw):
-            upstream = json.loads(draw.source_row_json)
+            assert source_receipt is not None
+            upstream = source_receipt["source_row"]
+            row["atom_sha256"] = manifest_sha256(source_receipt)
             row.update(
                 status=upstream["status"],
                 reason_code=upstream["reason_code"],
                 refusal_stage="upstream",
-                upstream=draw.as_dict(),
+                upstream=source_receipt,
             )
             rows.append(row)
             continue

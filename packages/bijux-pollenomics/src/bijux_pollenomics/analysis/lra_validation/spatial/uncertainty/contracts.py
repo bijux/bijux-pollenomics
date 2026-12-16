@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 import json
+from pathlib import Path
 import re
+from typing import Any
 
 from ....lra.engine.errors import LRARefusal
 from ....lra.uncertainty.contracts import NUMERICAL_REASONS
@@ -192,13 +194,15 @@ class UnavailableSpatialDraw:
             require(
                 (
                     status == "refused"
-                    and reason
-                    in {
-                        "missing_role_in_bin",
-                        "ambiguous_role_in_bin",
-                        "nonfinite_child_cover",
-                        "numerical_refusal",
-                    }
+                    and (
+                        UnavailableSpatialDraw._allows_reason(self, reason)
+                        or (
+                            type(self) is ProductUnavailableSpatialDraw
+                            and ProductUnavailableSpatialDraw._allows_reason(
+                                self, reason
+                            )
+                        )
+                    )
                 )
                 or (status == "not_run" and reason == "interrupted"),
                 "Require an original known upstream refusal or interruption",
@@ -242,6 +246,14 @@ class UnavailableSpatialDraw:
             for identity in identities:
                 required_identity(identity)
 
+    def _allows_reason(self, reason: object) -> bool:
+        return reason in {
+            "missing_role_in_bin",
+            "ambiguous_role_in_bin",
+            "nonfinite_child_cover",
+            "numerical_refusal",
+        }
+
     @property
     def draw_id(self) -> str:
         return str(json.loads(self.source_row_json)["draw_id"])
@@ -263,3 +275,222 @@ class UnavailableSpatialDraw:
     @property
     def sha256(self) -> str:
         return manifest_sha256(self.as_dict())
+
+
+@dataclass(frozen=True)
+class ProductUnavailableSpatialDraw(UnavailableSpatialDraw):
+    """Preserve a refusal checked against a caller-pinned joint product.
+
+    The source reader checks the product against the supplied digest at
+    construction time. Its filesystem inventory is not atomic and cannot
+    exclude change-and-restore. This is not independent source authentication;
+    mapping the source bin to target support remains the caller's obligation.
+    The product path is never included in the serialized draw.
+    """
+
+    product_directory: Path = field(repr=False, compare=False)
+    _product_schema: str = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        from ....lra.uncertainty.reading import read_joint_lra_ensemble
+
+        try:
+            product = read_joint_lra_ensemble(
+                self.product_directory,
+                expected_manifest_sha256=self.source_evidence_sha256,
+            )
+            manifest = product.manifest()
+            row = parse_joint_json(self.source_row_json.encode("utf-8"))
+            matches = [
+                candidate
+                for candidate in manifest["rows"]
+                if candidate["draw_id"] == row["draw_id"]
+                and candidate["bin_id"] == row["bin_id"]
+            ]
+            require(
+                len(matches) == 1 and canonical_json(matches[0]) == canonical_json(row),
+                "Joint product row identity differs",
+            )
+            object.__setattr__(self, "_product_schema", manifest["schema_version"])
+        except (LRARefusal, KeyError, TypeError, ValueError, RecursionError) as exc:
+            raise ValidationRefusal(
+                "invalid_spatial_draw_plan",
+                "Pinned joint product or selected row refused",
+            ) from exc
+        super().__post_init__()
+
+    def _allows_reason(self, reason: object) -> bool:
+        return super()._allows_reason(reason) or (
+            reason == "missing_child_cover"
+            and self._product_schema == "lra-joint-product.v3"
+        )
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            **super().as_dict(),
+            "source_product": {
+                "schema_version": self._product_schema,
+                "manifest_sha256": self.source_evidence_sha256,
+                "verification": "unverified_object_claim",
+                "source_authority_verified": False,
+            },
+        }
+
+
+@dataclass(frozen=True)
+class ProductRefusalSelection:
+    """Identify a source row and the caller-admitted target support/lineage."""
+
+    draw_id: str
+    source_bin_id: str
+    temporal_support_id: str
+    input_ids: tuple[str, ...]
+    input_lineage: tuple[tuple[str, tuple[str, ...]], ...]
+    admitted_external_ids: tuple[str, ...]
+
+
+def product_unavailable_draws(
+    directory: Path,
+    expected_manifest_sha256: str,
+    selections: tuple[ProductRefusalSelection, ...],
+) -> tuple[ProductUnavailableSpatialDraw, ...]:
+    """Check one caller-pinned product once, then select its unavailable rows.
+
+    This records a point-in-time reader check against the caller's digest. Its
+    filesystem inventory is not atomic and cannot exclude change-and-restore.
+    It does not authenticate source authority, verify a temporal mapping, or
+    keep the product unchanged after the read. No caller-supplied verification token
+    or preconstructed product is accepted.
+    """
+    from ....lra.uncertainty.reading import read_joint_lra_ensemble
+
+    require(
+        type(selections) is tuple
+        and 1 <= len(selections) <= 64
+        and all(type(selection) is ProductRefusalSelection for selection in selections),
+        "Require 1–64 explicit product-row selections",
+    )
+    keys = [(selection.draw_id, selection.source_bin_id) for selection in selections]
+    require(len(keys) == len(set(keys)), "Duplicate product-row selection")
+    try:
+        product = read_joint_lra_ensemble(
+            directory, expected_manifest_sha256=expected_manifest_sha256
+        )
+        manifest = product.manifest()
+        result: list[ProductUnavailableSpatialDraw] = []
+        for selection in selections:
+            matches = [
+                row
+                for row in manifest["rows"]
+                if row["draw_id"] == selection.draw_id
+                and row["bin_id"] == selection.source_bin_id
+            ]
+            require(len(matches) == 1, "Product-row selection is missing or ambiguous")
+            draw = object.__new__(ProductUnavailableSpatialDraw)
+            for name, value in (
+                ("source_row_json", canonical_json(matches[0])),
+                ("source_evidence_sha256", expected_manifest_sha256),
+                ("temporal_support_id", selection.temporal_support_id),
+                ("input_ids", selection.input_ids),
+                ("input_lineage", selection.input_lineage),
+                ("admitted_external_ids", selection.admitted_external_ids),
+                ("product_directory", directory),
+                ("_product_schema", manifest["schema_version"]),
+            ):
+                object.__setattr__(draw, name, value)
+            # Validate the normal immutable-row contract without rereading the
+            # product; all row bytes above came from this invocation's snapshot.
+            UnavailableSpatialDraw.__post_init__(draw)
+            result.append(draw)
+        return tuple(result)
+    except (LRARefusal, KeyError, TypeError, ValueError, RecursionError) as exc:
+        raise ValidationRefusal(
+            "invalid_spatial_draw_plan", "Pinned joint product or selection refused"
+        ) from exc
+
+
+def revalidate_product_unavailable_draws(
+    draws: tuple[JointSpatialDraw | UnavailableSpatialDraw, ...],
+) -> tuple[JointSpatialDraw | UnavailableSpatialDraw, ...]:
+    """Capture owned product rows after one reader check per distinct product.
+
+    Each product's caller-supplied digest is checked at consumption time. The
+    returned rows and schema come from the reader's immutable manifest snapshot.
+    Target support and lineage are captured independently and remain caller
+    premises; source authority and later changes remain outside the claim.
+    """
+    from ....lra.uncertainty.reading import read_joint_lra_ensemble
+
+    manifests: dict[tuple[Path, str], dict[str, Any]] = {}
+    owned: list[JointSpatialDraw | UnavailableSpatialDraw] = []
+    for draw in draws:
+        if not isinstance(draw, ProductUnavailableSpatialDraw):
+            # Validate manual objects even when deserialization bypassed init.
+            if isinstance(draw, UnavailableSpatialDraw):
+                UnavailableSpatialDraw.__post_init__(draw)
+            owned.append(draw)
+            continue
+        require(
+            type(draw) is ProductUnavailableSpatialDraw,
+            "Product-backed draw subclasses are unsupported",
+        )
+        try:
+            # Snapshot caller fields before the reader or other callbacks run.
+            directory = draw.product_directory
+            source_sha = draw.source_evidence_sha256
+            claimed_row = draw.source_row_json
+            claimed_schema = draw._product_schema
+            target_support = draw.temporal_support_id
+            input_ids = draw.input_ids
+            input_lineage = draw.input_lineage
+            external_ids = draw.admitted_external_ids
+            key = (directory, source_sha)
+            if key not in manifests:
+                product = read_joint_lra_ensemble(
+                    directory, expected_manifest_sha256=source_sha
+                )
+                manifests[key] = product.manifest()
+            manifest = manifests[key]
+            row = parse_joint_json(claimed_row.encode("utf-8"))
+            source_rows = manifest["rows"]
+            require(type(source_rows) is list, "Joint source rows are malformed")
+            matches = [
+                candidate
+                for candidate in source_rows
+                if candidate["draw_id"] == row["draw_id"]
+                and candidate["bin_id"] == row["bin_id"]
+            ]
+            require(
+                len(matches) == 1
+                and canonical_json(matches[0]) == canonical_json(row)
+                and manifest["schema_version"] == claimed_schema,
+                "Joint product row or version differs",
+            )
+            snapshot = object.__new__(ProductUnavailableSpatialDraw)
+            for name, value in (
+                ("source_row_json", canonical_json(matches[0])),
+                ("source_evidence_sha256", source_sha),
+                ("temporal_support_id", target_support),
+                ("input_ids", input_ids),
+                ("input_lineage", input_lineage),
+                ("admitted_external_ids", external_ids),
+                ("product_directory", directory),
+                ("_product_schema", manifest["schema_version"]),
+            ):
+                object.__setattr__(snapshot, name, value)
+            # Pickled/exact-class objects can bypass their constructor: recheck
+            # the base immutable identity and reason contract on owned fields.
+            UnavailableSpatialDraw.__post_init__(snapshot)
+            owned.append(snapshot)
+        except (
+            LRARefusal,
+            AttributeError,
+            KeyError,
+            TypeError,
+            ValueError,
+            RecursionError,
+        ) as exc:
+            raise ValidationRefusal(
+                "invalid_spatial_draw_plan", "Pinned joint product or row refused"
+            ) from exc
+    return tuple(owned)
