@@ -1,0 +1,65 @@
+name: Spatial uncertainty evidence
+
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/**'
+      - 'packages/bijux-pollenomics-lra/src/**'
+      - 'packages/bijux-pollenomics/tests/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/conftest.py'
+      - 'packages/bijux-pollenomics/tests/unit/analysis/lra/support.py'
+      - 'packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/**'
+      - 'packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/**'
+      - 'packages/bijux-pollenomics-dev/tests/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_spatial_uncertainty_workflow.py'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'packages/bijux-pollenomics-lra/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/spatial-uncertainty.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spatial-uncertainty:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Spatial uncertainty evidence"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install locked test dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/spatial-uncertainty-python
+        run: uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+      - name: Check spatial uncertainty and source contracts
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src:${{ github.workspace }}/packages/bijux-pollenomics/src:${{ github.workspace }}/packages/bijux-pollenomics-lra/src
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          artifacts/spatial-uncertainty-python/bin/python -m pytest -c configs/pytest.ini -q \
+            --rootdir="$GITHUB_WORKSPACE" -o cache_dir=artifacts/spatial-uncertainty-cache \
+            --basetemp=artifacts/spatial-uncertainty-tests \
+            packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_uncertainty.py \
+            packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_law_identity.py \
+            packages/bijux-pollenomics/tests/unit/analysis/lra_validation/test_spatial/test_joint_population.py \
+            packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_contracts.py \
+            packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_statistics.py \
+            packages/bijux-pollenomics/tests/unit/analysis/lra/uncertainty/test_reading.py \
+            packages/bijux-pollenomics-dev/tests/ci/test_spatial_uncertainty_workflow.py
