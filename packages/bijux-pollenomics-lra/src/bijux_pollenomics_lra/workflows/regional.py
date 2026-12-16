@@ -29,7 +29,10 @@ from bijux_pollenomics_lra.models.validation import (
 )
 from bijux_pollenomics_lra.provenance.content_identity import seal_reveals_result
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
-from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+from bijux_pollenomics_lra.reconstruction.regional import (
+    _reconstruct_frame,
+    _validate_repeat_pairing,
+)
 from bijux_pollenomics_lra.workflows.reveals_input_capture import capture_reveals_inputs
 
 
@@ -46,8 +49,20 @@ def run_reveals(
 ) -> RevealsResult:
     """Run a Python regional REVEALS reconstruction.
 
-    Borrowed per-sample DataFrame draws must all carry the pollen taxon columns
-    in order; snapshot ownership accepts positional draw arrays, not DataFrames.
+    Borrowed per-sample DataFrame draws must carry the pollen taxon columns.
+    When both draws are supplied, labelled pairs need unique, nonmissing repeat
+    keys with identical typed index values, order, dtype, class and name within
+    each sample; arrays denote positional pairing and record `positional-v1`.
+    This changes manifest and content identity even when numerical results agree.
+    The typed identity supports plain Index and RangeIndex with supported scalar
+    labels and index dtypes; dtype metadata and unsupported index types are
+    refused. A range index differs from an explicit integer index.
+    Borrowed inputs can change concurrently; their manifest is not an atomic
+    snapshot of consumed values, and unsupported typed input metadata is
+    reported as a provenance refusal rather than an input identity. The
+    per-sample repeat-axis receipt records only represented index identities;
+    it does not establish sample source identity or shared scientific dependence.
+    Snapshot ownership accepts positional draw arrays, not DataFrames.
 
     Sample coordinates are numeric output labels, not inferred ages or source
     IDs. Distinct known source values that collapse to one binary64 label and
@@ -120,6 +135,7 @@ def run_reveals(
             **entropy_receipt(),
             "paired_ppe_draws": ppe_draws is not None,
             "paired_pollen_draws": pollen_draws is not None,
+            **_validate_repeat_pairing(pollen_draws, ppe_draws),
             **(
                 {"supplied_pollen_contract": supplied_pollen_contract}
                 if supplied_pollen_contract is not None

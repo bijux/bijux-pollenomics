@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from decimal import Decimal
 from fractions import Fraction
+from hashlib import sha256
 from pathlib import Path
 from typing import cast
 import warnings
@@ -31,6 +32,11 @@ from bijux_pollenomics_lra.models.validation import (
     normalise_parameters,
     rng_from,
     vector,
+)
+from bijux_pollenomics_lra.provenance.typed_identity import (
+    TYPED_IDENTITY_VERSION,
+    TypedIdentityError,
+    typed_axis_canonical_json,
 )
 from bijux_pollenomics_lra.reconstruction.draws import (
     _multinomial_pollen_total,
@@ -486,6 +492,72 @@ def _validate_sample_draw_taxa(value: object, taxa: list[str], name: str) -> Non
             pending.extend(children)
 
 
+def _validate_repeat_pairing(
+    pollen_draws: object, ppe_draws: object
+) -> dict[str, object]:
+    """Preserve per-sample repeat ownership before labelled axes are discarded."""
+
+    def labelled(value: object) -> bool:
+        return bool(
+            isinstance(value, (list, tuple))
+            and value
+            and all(isinstance(item, pd.DataFrame) for item in value)
+        )
+
+    if pollen_draws is None or ppe_draws is None:
+        return {}
+    pollen_labelled = labelled(pollen_draws)
+    ppe_labelled = labelled(ppe_draws)
+    identities: list[list[str]] = []
+    for value, is_labelled in (
+        (pollen_draws, pollen_labelled),
+        (ppe_draws, ppe_labelled),
+    ):
+        keys: list[str] = []
+        if is_labelled:
+            assert isinstance(value, (list, tuple))
+            for frame in value:
+                index = frame.index
+                if (
+                    isinstance(index, pd.MultiIndex)
+                    or not index.is_unique
+                    or index.hasnans
+                ):
+                    raise ValidationError(
+                        "REVEALS repeat labels must be unique, present, and one-dimensional"
+                    )
+                try:
+                    keys.append(typed_axis_canonical_json(index))
+                except TypedIdentityError as error:
+                    raise ValidationError(
+                        "REVEALS repeat label type or metadata is unsupported"
+                    ) from error
+        identities.append(keys)
+    if pollen_labelled != ppe_labelled:
+        raise ValidationError(
+            "REVEALS paired draws cannot mix labelled and positional repeat identities"
+        )
+    if not pollen_labelled:
+        return {"repeat_pairing": "positional-v1"}
+    assert isinstance(pollen_draws, (list, tuple)) and isinstance(
+        ppe_draws, (list, tuple)
+    )
+    if identities[0] != identities[1]:
+        raise ValidationError(
+            "REVEALS paired repeat labels or order differ within a sample"
+        )
+    return {
+        "repeat_pairing": "labelled-ordered-v1",
+        "repeat_axis_identity": {
+            "typed_identity_version": TYPED_IDENTITY_VERSION,
+            "algorithm": "sha256",
+            "sample_ordered_sha256": [
+                sha256(key.encode("utf-8")).hexdigest() for key in identities[0]
+            ],
+        },
+    }
+
+
 def _reconstruct_frame(
     pollen: pd.DataFrame,
     params: pd.DataFrame,
@@ -512,6 +584,7 @@ def _reconstruct_frame(
     taxa = list(map(str, pollen_table.columns[1:]))
     _validate_sample_draw_taxa(ppe_draws, taxa, "ppe_draws")
     _validate_sample_draw_taxa(pollen_draws, taxa, "pollen_draws")
+    _validate_repeat_pairing(pollen_draws, ppe_draws)
     parameter_table = normalise_parameters(
         params,
         taxa,
