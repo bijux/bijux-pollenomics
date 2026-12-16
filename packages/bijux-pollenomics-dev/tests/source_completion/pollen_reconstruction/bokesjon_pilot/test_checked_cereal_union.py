@@ -123,3 +123,149 @@ def test_krag_conditional_cereal_union_shadow() -> None:
         altered = deepcopy(complete)
         altered["rows"][index][endpoint] = wrong
         assert not _check(executable, altered)
+
+
+def test_finite_owner_union_uses_retained_rows_and_declared_capacity() -> None:
+    import sys
+
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.finite_cereal_union import (
+        check_finite_owner,
+    )
+
+    selected = os.environ.get("BIJUX_LRA_CEREAL_UNION_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled conditional union checker was not selected")
+    binary = Path(selected)
+    for target in (6, 7):
+        result = check_finite_owner(
+            Path.cwd(), owner=233253, capacity=7, target=target, checker=binary
+        )
+        assert (
+            result["cereal_undifferentiated_count"],
+            result["cereal_type_count"],
+            result["target_union"],
+        ) == (
+            1,
+            6,
+            target,
+        )
+        assert (
+            result["source_sha256"]
+            == "93a673c6fa66522667be2292cda076489330cbe1b5da8cea6b000d9c124c10cc"
+        )
+    assert (
+        check_finite_owner(
+            Path.cwd(), owner=233253, capacity=6, target=6, checker=binary
+        )["target_union"]
+        == 6
+    )
+    for owner, capacity, target in (
+        (233253, 6, 7),
+        (233253, 7, 5),
+        (233254, 20, 11),
+        (999, 7, 6),
+    ):
+        with pytest.raises(ValueError):
+            check_finite_owner(
+                Path.cwd(),
+                owner=owner,
+                capacity=capacity,
+                target=target,
+                checker=binary,
+            )
+    cli = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.finite_cereal_union",
+            str(Path.cwd()),
+            "--checker",
+            str(binary),
+            "--owner",
+            "233255",
+            "--capacity",
+            "7",
+            "--target",
+            "7",
+        ],
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert cli.returncode == 0, cli.stderr.decode()
+    assert json.loads(cli.stdout)["sample_id"] == 233255
+
+
+def test_finite_owner_checker_refuses_changed_owner_bounds_and_protocol() -> None:
+    selected = os.environ.get("BIJUX_LRA_CEREAL_UNION_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled conditional union checker was not selected")
+    binary = Path(selected)
+    row = {"owner": 1, "first": 2, "second": 3, "lower": 3, "upper": 5}
+    request: dict[str, Any] = {
+        "rows": [row],
+        "disjoint": True,
+        "lower": 3,
+        "upper": 5,
+        "finite_owner": {"row": 0, "owner": 1, "capacity": 4, "target": 4},
+    }
+
+    def run(value: dict[str, Any]) -> tuple[int, bytes]:
+        result = subprocess.run(
+            [str(binary)],
+            input=json.dumps(value).encode(),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        return result.returncode, result.stdout
+
+    assert run(request) == (0, b"finite-owner-accepted\n")
+    fully_overlapping = deepcopy(request)
+    fully_overlapping["finite_owner"].update(capacity=3, target=3)
+    assert run(fully_overlapping) == (0, b"finite-owner-accepted\n")
+    for field, value in (
+        ("owner", 2),
+        ("row", 1),
+        ("capacity", 3),
+        ("target", 2),
+        ("target", 6),
+    ):
+        changed = deepcopy(request)
+        changed["finite_owner"][field] = value
+        assert run(changed) == (1, b"rejected\n")
+    for bad in (None, dict[str, object](), "bad"):
+        changed = deepcopy(request)
+        changed["finite_owner"] = bad
+        assert run(changed) == (1, b"rejected\n")
+    legacy = deepcopy(request)
+    del legacy["finite_owner"]
+    assert run(legacy) == (0, b"accepted\n")
+    empty = {
+        "rows": [{"owner": 1, "first": 0, "second": 0, "lower": 0, "upper": 0}],
+        "disjoint": True,
+        "lower": 0,
+        "upper": 0,
+        "finite_owner": {"row": 0, "owner": 1, "capacity": 0, "target": 0},
+    }
+    assert run(empty) == (0, b"finite-owner-accepted\n")
+
+
+def test_legacy_checker_acknowledgment_cannot_qualify_finite_owner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.finite_cereal_union import (
+        check_finite_owner,
+    )
+
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda args, **_kwargs: subprocess.CompletedProcess(
+            args, 0, b"accepted\n", b""
+        ),
+    )
+    with pytest.raises(ValueError, match="checker refused"):
+        check_finite_owner(
+            Path.cwd(), owner=233253, capacity=7, target=6, checker=Path("legacy")
+        )

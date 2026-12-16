@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1985](https://github.com/bijux/bijux-pollenomics/pull/1985) — finite cereal union witnesses
+
+- Check a proposed cereal union against a hypothetical finite owner capacity and construct compatible witness sets for retained KRAG counts.
+- Advance [#1621](https://github.com/bijux/bijux-pollenomics/issues/1621); capacity and owner disjointness remain assumptions.
+
 ### [#1984](https://github.com/bijux/bijux-pollenomics/pull/1984) — three-taxon sample witnesses
 
 - Check explicit three-taxon same-sample witnesses against a selected Swedish source-report bin and the co-detection checker.

@@ -1196,6 +1196,11 @@ AUDITS = (
         "angular-partition-parent-bridge-axioms.txt",
     ),
     Audit(
+        "Tests/Data/ConditionalUnionFiniteAudit.lean",
+        "conditionalUnionFiniteCheck_sound",
+        "conditional-union-finite-owner-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/ConditionalUnionAttainmentAudit.lean",
         "Pollenomics.ConditionalUnionSharp.checked_row_attains",
         "conditional-union-attainment-axioms.txt",
@@ -3125,6 +3130,14 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_cereal_union",
                 "test_krag_conditional_cereal_union_shadow",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_cereal_union",
+                "test_finite_owner_union_uses_retained_rows_and_declared_capacity",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_cereal_union",
+                "test_finite_owner_checker_refuses_changed_owner_bounds_and_protocol",
             ),
         ),
     ),
