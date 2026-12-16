@@ -5,11 +5,13 @@ from __future__ import annotations
 import csv
 from fractions import Fraction
 import hashlib
+import io
 import json
 import math
 import os
 from pathlib import Path
 import subprocess
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -174,3 +176,173 @@ def test_signed_equation_checks_actual_love_and_retained_r(
     ):
         if _request(executable, invalid):
             pytest.fail("LOVE equation checker accepted an altered signed witness")
+
+
+def test_signed_panel_closure_on_actual_love_consumer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Bind a represented signed panel to the actual analytical consumer inputs."""
+    from copy import deepcopy
+    import warnings
+
+    from bijux_pollenomics_lra.api import LoveConfig, run_love
+
+    selected = os.environ.get("BIJUX_LRA_LOVE_SIGNED_PANEL_CHECKER")
+    if selected is None:
+        pytest.skip("Compiled signed panel checker was not selected")
+    executable = Path(selected)
+    local, regional, parameters, rings = load_love_example()
+    axis = tuple(str(value) for value in local.columns[1:])
+    owner = analytical._lov_arrays
+    checked: list[dict[str, Any]] = []
+    outputs: list[np.ndarray] = []
+
+    def panel_request(
+        names: tuple[str, ...],
+        expected_axis: tuple[str, ...],
+        requests: list[dict[str, int]],
+    ) -> dict[str, Any]:
+        if names != expected_axis or len(names) != len(requests):
+            raise ValueError("Signed panel taxon axis differs")
+        if not requests:
+            raise ValueError("Signed panel is empty")
+        total = requests[0]["total"]
+        region_sum = requests[0]["regionSum"]
+        region_den = requests[0]["regionDen"]
+        if any(
+            (item["total"], item["regionSum"], item["regionDen"])
+            != (total, region_sum, region_den)
+            for item in requests
+        ):
+            raise ValueError("Signed panel shared terms differ")
+        entries = [
+            {
+                "id": name,
+                "weight": row["weight"],
+                "correction": row["correction"],
+                "result": row["weight"] * (region_den + region_sum)
+                - row["correction"] * total,
+            }
+            for name, row in zip(names, requests, strict=True)
+        ]
+        return {
+            "entries": entries,
+            "total": total,
+            "regionSum": region_sum,
+            "regionDen": region_den,
+        }
+
+    def observe(
+        observed: np.ndarray,
+        means: np.ndarray,
+        errors: np.ndarray,
+        use_error: bool,
+        sr: object,
+        generator: np.random.Generator,
+        *,
+        alpha: object | None,
+        counts: object | None,
+    ) -> np.ndarray:
+        if use_error or alpha is not None or counts is not None:
+            pytest.fail("Expected deterministic LOVE inputs")
+        requests, exact = _reference(observed, means, np.asarray(sr, dtype=float))
+        panel = panel_request(axis, axis, requests)
+        if not _request(executable, panel):
+            pytest.fail("Signed panel checker rejected represented consumer inputs")
+        actual = owner(
+            observed,
+            means,
+            errors,
+            use_error,
+            sr,
+            generator,
+            alpha=alpha,
+            counts=counts,
+        )
+        if any(
+            not np.isfinite(value)
+            or abs(Fraction.from_float(float(value)) - expected) > _TOLERANCE
+            for value, expected in zip(actual, exact, strict=True)
+        ):
+            pytest.fail("LOVE result differs from represented signed reference")
+        checked.append(panel)
+        outputs.append(actual.copy())
+        return actual
+
+    monkeypatch.setattr(analytical, "_lov_arrays", observe)
+    trace = Path(
+        "reports/science/analytical-love-ring-sensitivity/source-trace-cells.csv"
+    )
+    trace_bytes = trace.read_bytes()
+    if (
+        hashlib.sha256(trace_bytes).hexdigest()
+        != "67ee3cc858b18b5b5c5383b7a99a683d397e8886b521bb4ae92458f0767747b6"
+    ):
+        pytest.fail("Retained analytical LOVE trace identity differs")
+    trace_rows = [
+        row
+        for row in csv.DictReader(io.StringIO(trace_bytes.decode("utf-8"), newline=""))
+        if row["scenario"] == "baseline"
+    ]
+    if (
+        len(trace_rows) != 100
+        or tuple(parameters["ppes"]["Taxon"]) != axis
+        or tuple(regional.columns[1:]) != axis
+    ):
+        pytest.fail("Retained LOVE source roster differs", pytrace=False)
+    for ring in range(1, 11):
+        group = [row for row in trace_rows if int(row["ring"]) == ring]
+        if tuple(row["taxon"] for row in group) != axis or any(
+            bool(row["mean"]) != (ring > 7) for row in group
+        ):
+            pytest.fail("Retained LOVE ring or taxon roster differs", pytrace=False)
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        10,
+        repeats=1,
+        stochastic=False,
+        analytical_cover_policy="source-raw",
+    )
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="All-NaN slice encountered")
+        result = run_love(local, regional, parameters["ppes"], rings, config)
+    assert result.auxiliary["valid_ring"].tolist() == [False] * 7 + [True] * 3
+    assert len(checked) == len(outputs) == 3
+    assert any(np.any(output < 0) for output in outputs)
+    for index, output in enumerate(outputs):
+        np.testing.assert_array_equal(result.cover["mean"].iloc[index + 7], output)
+        expected_trace = [
+            float(row["mean"]) for row in trace_rows if int(row["ring"]) == index + 8
+        ]
+        if not np.allclose(output, expected_trace, rtol=0, atol=1e-10):
+            pytest.fail("LOVE source trace values differ", pytrace=False)
+
+    payload = checked[0]
+    entries = payload["entries"]
+    assert isinstance(entries, list) and len(entries) >= 2
+    assert (
+        sum(entry["result"] for entry in entries)
+        == payload["total"] * payload["regionDen"]
+    )
+    altered = deepcopy(payload)
+    altered["entries"].pop()
+    assert not _request(executable, altered)
+    altered = deepcopy(payload)
+    altered["entries"][1]["id"] = altered["entries"][0]["id"]
+    assert not _request(executable, altered)
+    altered = deepcopy(payload)
+    altered["entries"][0]["correction"] += 1
+    altered["entries"][1]["correction"] -= 1
+    assert not _request(executable, altered)
+    altered = deepcopy(payload)
+    altered["regionDen"] = 0
+    assert not _request(executable, altered)
+    with pytest.raises(ValueError, match="taxon axis"):
+        panel_request(
+            axis[::-1],
+            axis,
+            _reference(np.ones(len(axis)), np.ones(len(axis)), np.zeros(len(axis)))[0],
+        )

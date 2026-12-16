@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2006](https://github.com/bijux/bijux-pollenomics/pull/2006) — signed love panel closure
+
+- Check an ordered finite LOVE panel against the scalar equation and prove exact closure for represented signed values.
+- Advance [#1051](https://github.com/bijux/bijux-pollenomics/issues/1051); source-factor accuracy, floating-point error and physical validity remain outside the proof.
+
 ### [#2005](https://github.com/bijux/bijux-pollenomics/pull/2005) — bokesjon chronology identities
 
 - Bind point-age checks to typed source identities and report singleton sampled ordering as vacuous with no checker comparisons.

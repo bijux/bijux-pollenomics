@@ -1850,3 +1850,21 @@ Typed source and account comparisons detect changes observed during checking,
 but do not create an atomic snapshot or exclude change-and-restore. These
 checks do not establish an age-depth model, interval membership probability,
 or the outstanding KRAG source reconciliation.
+
+## Signed LOVE panel closure
+
+The signed-panel checker admits a nonempty, uniquely named ordered roster,
+positive shared denominators, the complete supplied local-weight and correction
+sums, and a signed numerator for every taxon. Each row also passes the existing
+scalar LOVE equation checker. The closure theorem shows that the signed
+numerators sum exactly to their common denominator; individual results may be
+negative. Input JSON is intended for trusted local use and is read before
+validation, with no executable resource bound.
+
+A source test captures the actual analytical consumer inputs on the three
+supported C0023 example rings, aligns the taxon axis in Python, and compares
+the results with one pinned trace snapshot and the exact represented equation.
+The host supplies the axis and encodings; Lean does not authenticate source
+identity or derive correction factors. Agreement of floating execution uses a
+stated numerical tolerance, not a proved error bound. Exact signed closure does
+not establish physical validity, nonnegative cover, or validity after clipping.
