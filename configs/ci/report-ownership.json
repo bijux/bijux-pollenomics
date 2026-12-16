@@ -48480,7 +48480,7 @@
       "producer_inputs": [],
       "producer_paths": [],
       "role": "unresolved",
-      "verification": "Retain the earlier comparison of nearest leads and its custody manifest as historical evidence. The current tie-aware producer emits a different schema and does not reproduce these bytes; recover and verify the original producer and input identities before claiming a fresh replay. The earlier scalar lead is not evidence of a unique nearest sequence."
+      "verification": "The earlier report.json and site-comparison.csv were reproduced byte-for-byte using the producer from commit 555345aa9e17eaa02f6e0228b5f87b714b342e56, the source receipt from commit f0a608a3163e2537318ddcc97066fe28cba59359, and the workbook, projection and site hashes in the retained manifest. The current tie-aware producer emits a different schema. Keep custody unresolved until the historical manifest construction and approval are independently bound; the earlier scalar is not evidence of a unique nearest sequence."
     },
     {
       "owner_id": "source-relations/neotoma/legacyage-chronology/depth-allocation/reader-account",
