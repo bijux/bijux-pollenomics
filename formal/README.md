@@ -953,7 +953,12 @@ after pooling category counts; it can be strictly larger. The retained KRAG
 complete rows exercise the construction with their source-bound counts. These
 are conditional witnesses, not claims that particular grains or disjoint owner
 universes have been observed; omitted categories retain their unbounded upper
-limit.
+limit. An optional finite-owner request also accepts a declared capacity and
+candidate union count for a selected fully reported owner. Lean proves that an
+accepted target has constructive category witnesses within that capacity. The
+KRAG source reader can check this hypothetical scenario, but does not measure
+the finite capacity or prove that owners represent disjoint grains. The host,
+JSON/runtime bridge and supplied executable remain separate trust boundaries.
 
 ### Author-cell disposition ledger
 

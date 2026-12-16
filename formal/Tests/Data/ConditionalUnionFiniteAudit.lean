@@ -1,0 +1,3 @@
+import Pollenomics.Commands.Data.ConditionalUnion
+
+#print axioms conditionalUnionFiniteCheck_sound
