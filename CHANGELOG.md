@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#1944](https://github.com/bijux/bijux-pollenomics/pull/1944) — verified Lean dependency environment
+
+- Reuse a toolchain-bound Lake environment across the proof reachability queries and refuse environment or executable drift.
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485); hosted timing and checkout/setup tail delays remain to be evaluated.
+
 ### [#1943](https://github.com/bijux/bijux-pollenomics/pull/1943) — represented source point coincidences
 
 - Check exact encoded point-label coincidences and permutation invariance against the pinned Swedish source roster, leaving nine missing points unevaluated.
