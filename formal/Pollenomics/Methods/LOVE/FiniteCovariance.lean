@@ -153,6 +153,47 @@ theorem centered_closure (draws : List α) (axes : List β)
   rw [total_constant_on draws (fun e => total axes (raw e)) scale closed]
   omega
 
+/-- The centered Gram numerator equals the exact cross-product numerator times n. -/
+theorem centered_gram_cross (draws : List α) (raw : α → β → Int) (i j : β) :
+    gram draws (centered draws raw) i j =
+      (draws.length : Int) *
+        ((draws.length : Int) * total draws (fun d => raw d i * raw d j) -
+          total draws (fun d => raw d i) * total draws (fun d => raw d j)) := by
+  unfold gram centered
+  simp only [Int.sub_mul, Int.mul_sub, total_sub, total_mul_left, total_mul_right]
+  have product_sum :
+      total draws (fun d => (draws.length : Int) * raw d i *
+        ((draws.length : Int) * raw d j)) =
+      ((draws.length : Int) * (draws.length : Int)) *
+        total draws (fun d => raw d i * raw d j) := by
+    calc
+      _ = total draws (fun d => ((draws.length : Int) * (draws.length : Int)) *
+          (raw d i * raw d j)) := by
+            congr 1; funext d; simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+      _ = _ := total_mul_left draws _ _
+  have constant_sum :
+      total draws (fun _ => total draws (fun e => raw e j)) =
+        (draws.length : Int) * total draws (fun e => raw e j) := by
+    exact total_constant_on draws _ _ (by intros; rfl)
+  rw [product_sum, constant_sum]
+  simp only [Int.mul_assoc, Int.mul_left_comm]
+  omega
+
+/-- Independently rescaling two columns rescales their cross numerator. -/
+theorem cross_numerator_scale (draws : List α) (left right : α → Int) (a b : Int) :
+    (draws.length : Int) * total draws (fun d => (a * left d) * (b * right d)) -
+      total draws (fun d => a * left d) * total draws (fun d => b * right d) =
+    (a * b) * ((draws.length : Int) * total draws (fun d => left d * right d) -
+      total draws left * total draws right) := by
+  have product_sum : total draws (fun d => (a * left d) * (b * right d)) =
+      (a * b) * total draws (fun d => left d * right d) := by
+    calc
+      _ = total draws (fun d => (a * b) * (left d * right d)) := by
+        congr 1; funext d; simp only [Int.mul_comm, Int.mul_left_comm]
+      _ = _ := total_mul_left draws _ _
+  rw [product_sum, total_mul_left, total_mul_left]
+  simp only [Int.mul_sub, Int.mul_assoc, Int.mul_left_comm]
+
 /-- A retained row is represented by common-scale integer taxon components. -/
 def finiteCovarianceNumerator (draws : List (List Int)) (i j : Nat) : Int :=
   let raw := fun row index => row.getD index 0
