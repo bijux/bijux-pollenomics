@@ -21,12 +21,13 @@ from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.species.definitions import resolve_species_definition
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def source_bound_epoch() -> Iterator[None]:
     with source_bound_chronology_epoch():
         yield
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_horse_context_and_documented_dating_stay_source_bound() -> None:
     project = next(
         p
@@ -145,6 +146,7 @@ def test_horse_context_and_documented_dating_stay_source_bound() -> None:
     not os.environ.get("BIJUX_HORSE_NATURE_SOURCE"),
     reason="retained workbook not selected",
 )
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_retained_century_death_and_dated_controls() -> None:
     path = Path(os.environ["BIJUX_HORSE_NATURE_SOURCE"])
     assert (

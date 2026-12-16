@@ -16,12 +16,13 @@ from bijux_pollenomics.adna.workflow.normalization.chronology import (
 )
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def source_bound_epoch() -> Iterator[None]:
     with source_bound_chronology_epoch():
         yield
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_undated_direct_method_does_not_reclassify_contextual_interval() -> None:
     samples = cast(
         tuple[AdnaCuratedSampleRow, ...],
@@ -60,6 +61,7 @@ def test_undated_direct_method_does_not_reclassify_contextual_interval() -> None
     assert result.precision_posture == "contextual_interval"
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_numeric_interval_with_unknown_method_stays_unresolved() -> None:
     sample = cast(
         tuple[AdnaCuratedSampleRow, ...], (SimpleNamespace(stable_sample_id="one"),)
@@ -84,6 +86,7 @@ def test_numeric_interval_with_unknown_method_stays_unresolved() -> None:
     assert result.precision_posture == "unresolved"
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_mixed_dated_methods_do_not_label_the_hull_as_direct() -> None:
     samples = cast(
         tuple[AdnaCuratedSampleRow, ...],

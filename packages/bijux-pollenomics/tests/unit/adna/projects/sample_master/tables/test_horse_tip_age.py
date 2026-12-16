@@ -23,7 +23,7 @@ from bijux_pollenomics.adna.species.definitions import resolve_species_definitio
 from bijux_pollenomics.adna.workflow.normalization import normalize_chronology_text
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def source_bound_epoch() -> Iterator[None]:
     with source_bound_chronology_epoch():
         yield
@@ -43,6 +43,7 @@ def build(rows: tuple[tuple[str, ...], ...]) -> tuple[AdnaProjectSampleMasterRow
     )
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_tip_age_text_retains_header_and_cannot_become_bp() -> None:
     rows = build(
         (
@@ -71,6 +72,7 @@ def test_tip_age_text_retains_header_and_cannot_become_bp() -> None:
     not os.environ.get("BIJUX_HORSE_PANEL_SOURCE"),
     reason="retained workbook not selected",
 )
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_retained_horse_panel_ages_remain_unresolved() -> None:
     path = Path(os.environ["BIJUX_HORSE_PANEL_SOURCE"])
     assert (

@@ -15,7 +15,7 @@ from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
 from bijux_pollenomics.adna.projects.sample_master import AdnaProjectSampleMasterRow
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def source_bound_epoch() -> Iterator[None]:
     with source_bound_chronology_epoch():
         yield
@@ -46,6 +46,7 @@ def _master(chronology_text: str) -> AdnaProjectSampleMasterRow:
     )
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_elapsed_age_does_not_inherit_mixed_project_radiocarbon_evidence() -> None:
     source = _resolve_chronology_source(
         master_row=_master("Age (years ago): 5155"),
@@ -59,6 +60,7 @@ def test_elapsed_age_does_not_inherit_mixed_project_radiocarbon_evidence() -> No
     assert source.time_end_bp is None
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_explicit_row_evidence_survives_elapsed_scale_refusal() -> None:
     source = _resolve_chronology_source(
         master_row=replace(
@@ -73,6 +75,7 @@ def test_explicit_row_evidence_survives_elapsed_scale_refusal() -> None:
     assert source.time_end_bp is None
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_explicit_bp_keeps_value_without_inventing_a_method() -> None:
     source = _resolve_chronology_source(
         master_row=_master("5155 BP"),
@@ -85,6 +88,7 @@ def test_explicit_bp_keeps_value_without_inventing_a_method() -> None:
     assert source.time_end_bp == 5155
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_documented_row_method_preserves_direct_dating() -> None:
     source = _resolve_chronology_source(
         master_row=replace(
@@ -97,6 +101,7 @@ def test_documented_row_method_preserves_direct_dating() -> None:
     assert (source.time_start_bp, source.time_end_bp) == (5155, 5155)
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_missing_and_named_period_do_not_inherit_project_method() -> None:
     for text, expected in (
         ("-", "unresolved"),
@@ -120,6 +125,7 @@ def test_missing_and_named_period_do_not_inherit_project_method() -> None:
         ("100 ± -2 BP", "source_chronology_uncertainty_unparsed"),
     ],
 )
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_public_chronology_rows_keep_parser_refusal_unresolved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str, reason: str
 ) -> None:
@@ -150,6 +156,7 @@ def test_public_chronology_rows_keep_parser_refusal_unresolved(
     assert reason in row.review_note
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_public_chronology_keeps_slash_century_context(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -177,6 +184,7 @@ def test_public_chronology_keeps_slash_century_context(
     assert "Chronology parser refusal:" not in row.review_note
 
 
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_complete_date_tokens_and_censored_claims_preserve_evidence() -> None:
     from bijux_pollenomics.adna.workflow.normalization.chronology import (
         normalize_chronology_text,

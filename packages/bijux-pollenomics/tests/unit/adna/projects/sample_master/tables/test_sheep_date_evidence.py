@@ -21,7 +21,7 @@ from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.species.definitions import resolve_species_definition
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def source_bound_epoch() -> Iterator[None]:
     with source_bound_chronology_epoch():
         yield
@@ -30,6 +30,7 @@ def source_bound_epoch() -> Iterator[None]:
 @pytest.mark.skipif(
     not os.environ.get("BIJUX_SHEEP_SOURCE"), reason="retained source not selected"
 )
+@pytest.mark.usefixtures("source_bound_epoch")
 def test_retained_sheep_missing_and_period_dates_do_not_inherit_method() -> None:
     path = Path(os.environ["BIJUX_SHEEP_SOURCE"])
     assert (
