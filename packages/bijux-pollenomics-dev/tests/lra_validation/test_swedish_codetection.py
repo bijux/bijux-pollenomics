@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -451,15 +451,23 @@ def test_three_pair_witnesses_do_not_imply_a_common_sample() -> None:
         source.checked_joint_witnesses(
             report, dataset="a", bin_id=8, taxa=(10, 20, 30), checker=binary
         )
-    for invalid in (True, 7.0):
+    for invalid_bin in (True, 7.0):
         with pytest.raises(ValueError, match="identities"):
             source.checked_joint_witnesses(
-                report, dataset="a", bin_id=invalid, taxa=(10, 20, 30), checker=binary
+                report,
+                dataset="a",
+                bin_id=cast(Any, invalid_bin),
+                taxa=(10, 20, 30),
+                checker=binary,
             )
-    for invalid in ("", " a "):
+    for invalid_dataset in ("", " a "):
         with pytest.raises(ValueError, match="identities"):
             source.checked_joint_witnesses(
-                report, dataset=invalid, bin_id=7, taxa=(10, 20, 30), checker=binary
+                report,
+                dataset=invalid_dataset,
+                bin_id=7,
+                taxa=(10, 20, 30),
+                checker=binary,
             )
     aliased = deepcopy(report)
     aliased["bins"][0]["bin_id"] = True
@@ -478,7 +486,7 @@ def test_three_pair_witnesses_do_not_imply_a_common_sample() -> None:
 def test_joint_checker_rejects_forgery_and_keeps_legacy_protocol() -> None:
     binary = checker(os.environ.get("BIJUX_LRA_POLLEN_CODETECTION_CHECKER"))
     bin_ = source.classify_bin(((1, ((10, 1), (20, 1), (30, 1))),))
-    request = {
+    request: dict[str, Any] = {
         "bins": [{k: bin_[k] for k in ("taxa", "samples", "rows")}],
         "joint_queries": [{"bin": 0, "taxa": [10, 20, 30], "witnesses": [1]}],
     }
@@ -509,7 +517,8 @@ def test_joint_checker_rejects_forgery_and_keeps_legacy_protocol() -> None:
     changed = deepcopy(request)
     changed["bins"][0]["samples"].append(deepcopy(changed["bins"][0]["samples"][0]))
     assert run(changed) == (1, b"rejected\n")
-    for malformed in (None, [], "bad"):
+    malformed_values: tuple[Any, ...] = (None, [], "bad")
+    for malformed in malformed_values:
         changed = deepcopy(request)
         changed["joint_queries"] = malformed
         assert run(changed) == (1, b"rejected\n")
