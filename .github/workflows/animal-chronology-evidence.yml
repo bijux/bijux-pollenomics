@@ -17,6 +17,7 @@ on:
       - 'packages/bijux-pollenomics-dev/pyproject.toml'
       - 'packages/bijux-pollenomics-lra/pyproject.toml'
       - 'configs/pytest.ini'
+      - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/animal-chronology-evidence.yml'
   workflow_dispatch:

@@ -40,6 +40,7 @@ def test_animal_chronology_workflow_routes_source_and_epoch_controls() -> None:
         "packages/bijux-pollenomics-dev/tests/conftest.py",
         "packages/bijux-pollenomics-dev/tests/ci/conftest.py",
         "configs/pytest.ini",
+        "pyproject.toml",
         "uv.lock",
         WORKFLOW,
     ):
