@@ -249,3 +249,107 @@ def test_conditioned_covariance_cross_product_scales_match() -> None:
     changed = deepcopy(witness)
     changed["denominator"] += 1
     assert not checked(Path(configured), changed)
+
+
+def test_love_workflow_full_covariance_matches_finite_certificate(
+    tmp_path: Path,
+) -> None:
+    """Exercise synthetic inputs through LOVE; no retained-source claim is made."""
+    import pandas as pd
+
+    from bijux_pollenomics_lra.api import LoveConfig, run_love
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+
+    configured = os.environ.get("BIJUX_LRA_FINITE_COVARIANCE_CHECKER")
+    if configured is None:
+        pytest.skip("compiled finite covariance checker not supplied")
+    taxa = [f"taxon_{i}" for i in range(31)]
+    pollen = pd.DataFrame([[1, *range(10, 41)]], columns=["coordinate", *taxa])
+    regional = pd.DataFrame([[1, *range(5, 36)]], columns=["coordinate", *taxa])
+    parameters = pd.DataFrame(
+        {
+            "Taxon": taxa,
+            "fallspeed": np.linspace(0.02, 0.06, 31),
+            "ppe": np.linspace(1, 3, 31),
+            "ppe.error": np.linspace(0.1, 0.3, 31),
+        }
+    )
+    _, _, _, rings = load_love_example()
+    result = run_love(
+        pollen,
+        regional,
+        parameters,
+        rings,
+        LoveConfig(
+            "analytical",
+            "lake",
+            300,
+            12.9,
+            17,
+            repeats=6,
+            stochastic=True,
+            seed=42,
+            retain_samples=True,
+            ring_identity_profile="ordered-ring-id-v1",
+        ),
+    )
+    cover = result.samples["cover"]
+    statuses = result.auxiliary["cover_draw_status"].to_numpy()
+    ring = 7
+    selected = cover[statuses[:, ring] == "valid", ring, :]
+    assert selected.shape == (6, 31)
+    witness = request(selected, sample=True)
+    executable = Path(configured)
+    assert checked(executable, witness)
+    changed = deepcopy(witness)
+    changed["matrix"][0][1] += 1
+    assert not checked(executable, changed)
+    changed = deepcopy(witness)
+    changed["denominator"] += 1
+    assert not checked(executable, changed)
+    rows = result.auxiliary["cover_draw_covariance"]
+    saved = result.write(tmp_path / "love")
+    persisted = pd.read_csv(
+        saved / "aux_cover_draw_covariance.csv",
+        index_col=0,
+        float_precision="round_trip",
+    )
+    for table in (rows, persisted):
+        selected_rows = table[table.ring == "ring_8"]
+        assert selected_rows.shape[0] == 31 * 31
+        assert list(
+            zip(selected_rows.taxon_i, selected_rows.taxon_j, strict=True)
+        ) == list(product(taxa, repeat=2))
+        assert (selected_rows.covariance_status == "estimated").all()
+        assert (selected_rows.valid_draws == len(selected)).all()
+        expected = [
+            float(Fraction(witness["matrix"][i][j], witness["denominator"]))
+            for i in range(31)
+            for j in range(31)
+        ]
+        np.testing.assert_array_equal(selected_rows.covariance.to_numpy(), expected)
+
+    # Exercise the same actual workflow population with controlled exclusions;
+    # the original run above did not itself produce failed draws.
+    controlled = selected.copy()
+    controlled[[1, 4]] = np.nan
+    controlled_status = np.array(
+        ["valid", "nonfinite", "valid", "valid", "zero_positive_mass", "valid"]
+    )
+    retained = controlled[controlled_status == "valid"]
+    filtered_witness = request(retained, sample=True)
+    assert checked(executable, filtered_witness)
+    filtered_covariance = conditioned_draw_covariance(
+        controlled[:, None, :], controlled_status[:, None], taxa
+    )
+    assert (filtered_covariance.valid_draws == 4).all()
+    expected_filtered = [
+        float(
+            Fraction(filtered_witness["matrix"][i][j], filtered_witness["denominator"])
+        )
+        for i in range(31)
+        for j in range(31)
+    ]
+    np.testing.assert_array_equal(
+        filtered_covariance.covariance.to_numpy(), expected_filtered
+    )

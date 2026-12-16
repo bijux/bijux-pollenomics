@@ -3041,6 +3041,14 @@ CHECKERS = (
             ),
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
+                "test_larger_taxon_axis_uses_one_retained_population",
+            ),
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
+                "test_love_workflow_full_covariance_matches_finite_certificate",
+            ),
+            (
+                "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_row_sums_follow_represented_conditioned_closure_residuals",
             ),
             (
