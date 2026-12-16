@@ -268,13 +268,40 @@ the third. The estimated slowest shard changed from 70.0 to 60.6 seconds,
 94.2 to 72.0 seconds, and 72.0 to 65.6 seconds across the three held-out
 comparisons. These are scheduling estimates, not measured end-to-end speedups;
 checkout, environment setup, queueing and interactions between tests remain
-outside the estimate. The advisory `consumer_cost_profile` module regenerates
-weights from downloaded shard plans and JUnit reports. It applies the same node
-identity and suite-summary validation as the gate and requires each timed test
-to be observed in every supplied run. It checks report coverage but does not
-authenticate those downloads. The other observations are
+outside the estimate. The other observations are
 [here](https://github.com/bijux/bijux-pollenomics/actions/runs/49524847982) and
 [here](https://github.com/bijux/bijux-pollenomics/actions/runs/49526902111).
+
+The advisory `consumer_cost_profile` derives timings from a full-checkout
+reference plan, audited build and audit receipts, and one plan, checker
+observation and JUnit report for every consumer shard. It validates the retained
+inputs through the distributed aggregation owner before extracting testcase
+seconds from the validated JUnit bytes. Required and undeclared skips, missing or
+extra shards, wrong heads and inconsistent receipts are refused.
+
+For comparison, supply at least two distinct workflow run IDs and artifact
+directories for the same checkout, with matching collected nodes, required nodes,
+checker ownership and identical successful-node sets. The output records the
+checkout SHA, supplied run and attempt labels, observed-node counts, JUnit
+seconds, the three-second selection threshold and decisecond hint units.
+Run labels and artifact contents are not proof of their own provenance: the
+caller must independently authenticate the full-checkout reference, successful
+GitHub jobs, artifact origins and distinct workflow runs. A fabricated or
+truncated reference and workers that agree with it can pass these checks. A
+plan from different cost-hint code can be refused; use the source revision that
+created the observations. These advisory weights do not establish a wall-clock
+speedup, queue time, setup cost or scientific validity.
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src python -m \
+  bijux_pollenomics_dev.ci.formal.consumer_cost_profile --head "$GITHUB_SHA" \
+  --run "$FIRST_RUN_ID:$FIRST_ATTEMPT" artifacts/first-run \
+  --run "$SECOND_RUN_ID:$SECOND_ATTEMPT" artifacts/second-run
+```
+
+For pull requests, the expected checkout SHA in the reference plan may be the
+synthetic merge commit rather than the pull request head. Check it against the
+actual workflow event before running the profile.
 
 For qualification, a manual workflow run can compare the distributed test
 population and skip dispositions with the serial gate, or deliberately fail a
