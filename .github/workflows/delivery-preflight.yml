@@ -3,6 +3,11 @@ name: delivery preflight tests
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/**'
+      - 'docs/report/pollen-reconstruction/swedish-direct-pollen/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/delivery_preflight.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/delivery_source_overlay.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/**'
@@ -96,6 +101,7 @@ jobs:
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_predictions.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_producer.py
+          packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/test_sensitivity.py
           packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_shared_donor_withdrawal.py
           packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/depth_order/test_joint_participation.py

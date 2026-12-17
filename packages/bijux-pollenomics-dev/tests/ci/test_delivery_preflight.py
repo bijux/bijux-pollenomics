@@ -897,3 +897,35 @@ def test_workflow_routes_spatial_normalization_bounds() -> None:
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
     steps = document["jobs"]["delivery-preflight-tests"]["steps"]
     assert all(any(test in step.get("run", "") for step in steps) for test in selected)
+
+
+def test_workflow_routes_swedish_common_panel() -> None:
+    """Route the panel owner, pinned source and actual comparison controls."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    document = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = document["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/test_sensitivity.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/sensitivity.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/source_account.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/configuration.py",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/config.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-19913.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-53995.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-54001.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/scores.csv",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in document["jobs"]["delivery-preflight-tests"]["steps"]
+    )

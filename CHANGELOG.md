@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2017](https://github.com/bijux/bijux-pollenomics/pull/2017) — Swedish common-panel sensitivity
+
+- Assess reclosed Swedish prediction rankings and exact retained fractions against pinned prepared inputs.
+- Advance [#1812](https://github.com/bijux/bijux-pollenomics/issues/1812); source qualification and governed publication remain open.
+
 ### [#2016](https://github.com/bijux/bijux-pollenomics/pull/2016) — spatial normalization enclosure
 
 - Enclose exact represented mass ratios with outward rounding and refuse boxes containing a zero-total realization.
