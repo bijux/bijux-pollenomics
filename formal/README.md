@@ -1961,3 +1961,21 @@ single-valued assumption. A sufficient count is
 inconclusive. Missing or malformed sample counts remain unavailable; no
 membership, flag meaning, age accuracy, source authentication, or chronology
 correction is inferred.
+
+## Finite cumulative ring order
+
+For two positive four-ring vectors, the ring-order checker verifies exact
+cross-multiplied cumulative dominance. Its theorem proves that every common
+nonincreasing integer weight vector preserves that order after normalization.
+A common positive weight scale permits exact rational weights; separate
+positive vector scales are supplied by the Python encoder. The proof concerns
+represented integers, and the encoding and source identities remain host
+premises.
+
+The optional checked English receiver account applies the checker to every
+pair in the single hash-verified retained report snapshot in batches of at most
+128. It neither recomputes the source kernels nor bounds their numerical error.
+The result concerns the represented finite rings, not continuous transport,
+measured vegetation or independent physical validation. The checker reads JSON
+before its batch limit, and integer size and host scaling are not resource
+bounded; use trusted local inputs.

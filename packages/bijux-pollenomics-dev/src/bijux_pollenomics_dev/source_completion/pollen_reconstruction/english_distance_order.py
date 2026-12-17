@@ -45,7 +45,7 @@ def compare_responses(faster: Sequence[object], slower: Sequence[object]) -> str
     return "not_ordered"
 
 
-def inspect_report(path: Path) -> dict[str, Any]:
+def inspect_report(path: Path, *, checker: str | None = None) -> dict[str, Any]:
     """Verify and analyze the pinned report; this does not recompute its kernels."""
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != REPORT_SHA256:
@@ -65,6 +65,7 @@ def inspect_report(path: Path) -> dict[str, Any]:
         raise ValueError("Receiver source identities differ")
     speeds = [_number(row["fallspeed_m_s"]) for row in parameters]
     counts = {"ahead": 0, "tie": 0, "not_ordered": 0}
+    checked_pairs: list[tuple[Sequence[object], Sequence[object]]] = []
     for site, table in tables.items():
         bounds = table["ring_bounds_m"]
         if (
@@ -92,6 +93,13 @@ def inspect_report(path: Path) -> dict[str, Any]:
                     "Equal settling speeds have unequal recorded responses"
                 )
             counts[result] += 1
+            if checker is not None:
+                checked_pairs.append((left, right))
+                if len(checked_pairs) == 128:
+                    checked_response_pairs(checked_pairs, checker)
+                    checked_pairs.clear()
+    if checker is not None and checked_pairs:
+        checked_response_pairs(checked_pairs, checker)
     matrix = tables["author:COMERSLA"]["full_k"]
     abies, castanea = taxa.index("Abies.alba"), taxa.index("Castanea")
     abies_values = [_number(row[abies]) for row in matrix]
@@ -108,3 +116,59 @@ def inspect_report(path: Path) -> dict[str, Any]:
         "comersla_first_ring_abies_minus_castanea": str(contrast),
         "scope": "Exact recorded decimal coefficients normalized within each taxon on four finite rings; no kernel error bound or physical validation.",
     }
+
+
+def checked_response_pairs(
+    pairs: Sequence[tuple[Sequence[object], Sequence[object]]], checker: str
+) -> list[tuple[tuple[int, ...], tuple[int, ...]]]:
+    """Check one bounded batch of represented orders with independent exact scales.
+
+    The certificate concerns supplied four-ring vectors and every common
+    nonincreasing integer weight vector. Source identity, numerical encoding,
+    and physical interpretation remain caller premises. No floating error is
+    certified. Inputs are trusted; integer size is not bounded before encoding.
+    """
+    import math
+    import subprocess
+
+    if not 1 <= len(pairs) <= 128:
+        raise ValueError("Expected a nonempty batch of at most 128 pairs")
+
+    def encode(values: Sequence[object]) -> tuple[int, ...]:
+        numbers = [_number(value) for value in values]
+        scale = math.lcm(*(number.denominator for number in numbers))
+        return tuple(
+            number.numerator * (scale // number.denominator) for number in numbers
+        )
+
+    encoded = []
+    payload = []
+    fields = ("first", "second", "third", "fourth")
+    for faster, slower in pairs:
+        if compare_responses(faster, slower) == "not_ordered":
+            raise ValueError("Represented ring responses are not cumulatively ordered")
+        left, right = encode(faster), encode(slower)
+        encoded.append((left, right))
+        payload.append(
+            {
+                "left": dict(zip(fields, left, strict=True)),
+                "right": dict(zip(fields, right, strict=True)),
+            }
+        )
+    result = subprocess.run(
+        [checker],
+        input=json.dumps({"pairs": payload}).encode(),
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if (result.returncode, result.stdout) != (0, b"accepted\n"):
+        raise ValueError("Formal radial order checker refused")
+    return encoded
+
+
+def checked_response_order(
+    faster: Sequence[object], slower: Sequence[object], checker: str
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Check one represented pair; the theorem applies to common integer weights."""
+    return checked_response_pairs([(faster, slower)], checker)[0]

@@ -181,3 +181,5 @@ import Pollenomics.Data.PollenFrequencyBounds
 import Pollenomics.Data.PollenCategoricalDetection
 
 import Pollenomics.Data.FixedCoverIdentity
+
+import Pollenomics.Statistics.RadialOrder
