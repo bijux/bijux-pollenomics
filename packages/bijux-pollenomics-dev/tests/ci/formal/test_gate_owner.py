@@ -3460,3 +3460,16 @@ def test_english_radial_order_sources_trigger_formal_workflow() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_paired_outcome_sources_trigger_formal_workflow() -> None:
+    """Keep the paired categorical consumer and its owner on the formal route."""
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Statistics/PairedOutcome.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/paired_gain_audit.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

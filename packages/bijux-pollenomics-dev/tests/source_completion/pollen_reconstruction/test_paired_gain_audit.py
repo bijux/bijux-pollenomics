@@ -209,3 +209,58 @@ def test_retained_profiles_when_selected() -> None:
             assert counts["attempted"] == 1024
             assert counts["missing"] == 1024 - defined
             assert counts["losses"] == counts["ties"] == 0
+
+
+def test_compiled_paired_outcome_bounds_and_retained_profiles(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Check represented outcomes; retained profiles are separately optional."""
+    import subprocess
+
+    checker = os.environ.get("BIJUX_LRA_PAIRED_OUTCOME_CHECKER")
+    if not checker:
+        pytest.skip("paired outcome checker not selected")
+    result = audit.win_counts([1.0, -1.0, 0.0, None], checker=checker)
+    assert (result["wins"], result["losses"], result["ties"], result["missing"]) == (
+        1,
+        1,
+        1,
+        1,
+    )
+    assert result["attempted_win_lower"] == 0.25
+    assert result["attempted_win_upper"] == 0.5
+    assert audit.win_counts([None, None], checker=checker)["attempted_win_upper"] == 1
+    assert audit.win_counts([0.0, -0.0], checker=checker)["ties"] == 2
+    assert audit.win_counts([None] * 2048, checker=checker)["missing"] == 2048
+
+    valid = {"codes": [1, 2, 3, 0], "wins": 1, "losses": 1, "ties": 1, "missing": 1}
+    for bad in (
+        {**valid, "wins": 2},
+        {**valid, "losses": 0, "ties": 2},
+        {**valid, "codes": [1, 2, 4, 0]},
+        {**valid, "codes": []},
+        {"codes": [1] * 2049, "wins": 2049, "losses": 0, "ties": 0, "missing": 0},
+        {**valid, "codes": [True, 2, 3, 0]},
+        {**valid, "codes": [-1, 2, 3, 0]},
+        {**valid, "missing": None},
+        {"codes": [1, 2, 3, 0], "wins": 1, "losses": 1, "ties": 1},
+    ):
+        process = subprocess.run(
+            [checker], input=json.dumps(bad).encode(), capture_output=True, check=False
+        )
+        assert process.returncode != 0
+
+    packets = _synthetic()
+    with monkeypatch.context() as context:
+        context.setattr(
+            audit, "_read_object", lambda root, digest, size=None: packets[digest]
+        )
+        checked = audit.audit(Path("unused"), "signed", checker=checker)
+        assert checked == audit.audit(Path("unused"), "signed")
+    selected = os.environ.get("BIJUX_POLLENOMICS_OBJECT_STORE")
+    if selected is not None:
+        root = Path(selected)
+        for profile in ("signed", "conditioned"):
+            assert audit.audit(root, profile, checker=checker) == audit.audit(
+                root, profile
+            )

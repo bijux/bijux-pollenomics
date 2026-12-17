@@ -1,3 +1,4 @@
+import Pollenomics.Statistics.PairedOutcome
 import Pollenomics.Statistics.WindowReassignment
 import Pollenomics.Data.NativeMeasureDisposition
 import Pollenomics.Methods.LOVE.SignedPanel

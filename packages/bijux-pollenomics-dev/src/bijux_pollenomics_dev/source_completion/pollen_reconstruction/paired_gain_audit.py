@@ -10,6 +10,7 @@ from collections.abc import Sequence
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import numpy as np
@@ -21,7 +22,9 @@ RECEIPTS = {
 METHODS = ("training_mean", "nearest_site", "inverse_distance_squared")
 
 
-def win_counts(gains: Sequence[float | None]) -> dict[str, int | float]:
+def win_counts(
+    gains: Sequence[float | None], *, checker: str | None = None
+) -> dict[str, int | float]:
     """Count positive physical gains and bound the fraction of all attempts.
 
     A positive gain means direct MAE exceeds physical MAE; None is unresolved,
@@ -30,17 +33,39 @@ def win_counts(gains: Sequence[float | None]) -> dict[str, int | float]:
     if not gains:
         raise ValueError("A nonempty attempted replicate axis is required")
     wins = losses = ties = missing = 0
+    codes = []
     for value in gains:
         if value is None:
             missing += 1
+            codes.append(0)
         elif type(value) not in (float, int) or not np.isfinite(value):
             raise ValueError("Replicate gains must be finite or missing")
         elif value > 0:
             wins += 1
+            codes.append(1)
         elif value < 0:
             losses += 1
+            codes.append(2)
         else:
             ties += 1
+            codes.append(3)
+    if checker is not None:
+        request = {
+            "codes": codes,
+            "wins": wins,
+            "losses": losses,
+            "ties": ties,
+            "missing": missing,
+        }
+        process = subprocess.run(
+            [checker],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if (process.returncode, process.stdout) != (0, b"accepted\n"):
+            raise ValueError("Formal paired outcome checker refused")
     return {
         "attempted": len(gains),
         "defined": wins + losses + ties,
@@ -82,7 +107,7 @@ def _composition(values: object) -> np.ndarray[Any, Any]:
     return np.asarray(values, dtype=float)
 
 
-def audit(root: Path, profile: str) -> dict[str, Any]:
+def audit(root: Path, profile: str, *, checker: str | None = None) -> dict[str, Any]:
     """Audit one pinned historical population; never combine the two profiles."""
     if profile not in RECEIPTS:
         raise ValueError("Unknown retained profile")
@@ -187,7 +212,7 @@ def audit(root: Path, profile: str) -> dict[str, Any]:
                 if len(physical) == expected_cases
                 else None
             )
-        counts = win_counts(gains)
+        counts = win_counts(gains, checker=checker)
         reference = summary["score_diagnostics"]["aggregate"][method]
         if (
             reference["case_ids"] != ids

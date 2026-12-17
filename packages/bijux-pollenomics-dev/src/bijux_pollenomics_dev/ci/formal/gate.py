@@ -51,6 +51,11 @@ AUDITS = (
         "ring-cumulative-order-batch-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/PairedOutcomeAudit.lean",
+        "Pollenomics.PairedOutcome.check_sound",
+        "paired-outcome-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/AnchorShareRefinedAudit.lean",
         "Pollenomics.AnchorShare.refined_scale",
         "anchor-share-refined-axioms.txt",
@@ -2141,6 +2146,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
@@ -2425,6 +2431,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_english_radial_order_certificate",
                 "test_compiled_ring_order_binds_pinned_receiver",
+            ),
+        ),
+    ),
+    Checker(
+        "paired-outcome-checker",
+        "Pollenomics.Commands.Statistics.PairedOutcome",
+        "BIJUX_LRA_PAIRED_OUTCOME_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_paired_gain_audit",
+                "test_compiled_paired_outcome_bounds_and_retained_profiles",
             ),
         ),
     ),

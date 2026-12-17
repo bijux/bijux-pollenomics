@@ -1979,3 +1979,24 @@ The result concerns the represented finite rings, not continuous transport,
 measured vegetation or independent physical validation. The checker reads JSON
 before its batch limit, and integer size and host scaling are not resource
 bounded; use trusted local inputs.
+
+## Paired finite outcome completions
+
+The paired-outcome checker validates an ordered list of represented win,
+loss, tie and missing categories and its four counts. The theorem bounds the
+number of wins in every completion preserving each defined outcome between
+the observed win count and that count plus the number missing. Both endpoints
+are attainable by unconstrained categorical completions; this does not show
+that either completion is physically possible under a scientific model.
+
+The paired pollen audit optionally sends the categories derived from its
+existing positional score comparisons to this checker. Classification of
+floating scores, the retained object identities and positional pairing are
+host and source premises; equal seeds alone do not establish pairing. The
+reported floating fractions are numerical divisions of the integer endpoints,
+not exact rational outputs proved by Lean. The signed and conditioned profiles
+remain separate finite populations, and the bounds are not superiority
+probabilities. The real retained object store is an optional local input:
+hosted checker coverage without it exercises synthetic data only. The checker
+reads JSON before its 2,048-outcome limit and is intended for trusted local
+inputs.
