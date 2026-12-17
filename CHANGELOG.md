@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2014](https://github.com/bijux/bijux-pollenomics/pull/2014) — shared Nordic donor withdrawal
+
+- Compute exact shared-site withdrawal bounds for the represented Nordic donor rosters and reconcile retained scored identities.
+- Advance [#1833](https://github.com/bijux/bijux-pollenomics/issues/1833); post-withdrawal model and whole-fold outcomes remain unevaluated.
+
 ### [#2013](https://github.com/bijux/bijux-pollenomics/pull/2013) — paired outcome completion bounds
 
 - Certify represented paired-outcome counts and win bounds over categorical completions.

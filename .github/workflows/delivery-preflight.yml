@@ -7,6 +7,9 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/delivery_source_overlay.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/shared_donor_withdrawal.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_shared_donor_withdrawal.py'
+      - 'docs/report/regions/nordic/direct-pollen/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/conftest.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/depth_order/test_joint_participation.py'
@@ -79,6 +82,7 @@ jobs:
           -o cache_dir=artifacts/delivery-preflight-pytest-cache
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
+          packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_shared_donor_withdrawal.py
           packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/depth_order/test_joint_participation.py
           packages/bijux-pollenomics-dev/tests/lra_validation/test_abborrtjarne_participation.py
