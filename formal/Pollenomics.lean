@@ -1,3 +1,4 @@
+import Pollenomics.Statistics.HellingerPanel
 import Pollenomics.Statistics.PairedOutcome
 import Pollenomics.Statistics.WindowReassignment
 import Pollenomics.Data.NativeMeasureDisposition

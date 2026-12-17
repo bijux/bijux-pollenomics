@@ -1501,6 +1501,11 @@ AUDITS = (
         "support-sign-reversal-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/HellingerPanelShareAudit.lean",
+        "Pollenomics.HellingerPanel.checkShare_sound",
+        "hellinger-panel-share-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/LOVE/GroupedConditioningAudit.lean",
         "Pollenomics.LoveGroupedConditioning.check_sound",
         "love-grouped-conditioning-axioms.txt",
@@ -2146,6 +2151,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_hellinger_panel_reweighting.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
@@ -3638,6 +3644,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_covariance",
                 "test_actual_love_covariance_has_exact_three_draw_gram_witness",
+            ),
+        ),
+    ),
+    Checker(
+        "hellinger-panel-checker",
+        "Pollenomics.Commands.Statistics.HellingerPanel",
+        "BIJUX_LRA_HELLINGER_PANEL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_hellinger_panel_reweighting",
+                "test_checked_panel_reweighting_on_actual_barycentre",
             ),
         ),
     ),

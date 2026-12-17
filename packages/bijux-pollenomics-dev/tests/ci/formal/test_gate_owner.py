@@ -3483,3 +3483,25 @@ def test_swedish_persistence_admission_routes_to_formal_consumer() -> None:
     for changed in (source, selected):
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
     assert selected in gate.CONSUMER_ARGS
+
+
+def test_hellinger_panel_owner_triggers_formal_workflow() -> None:
+    """Run the panel witness when its checker, host or scientific owner changes."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    for path in (
+        "formal/Pollenomics/Statistics/HellingerPanel.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/hellinger_panel.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_hellinger_panel_reweighting.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/hellinger.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/contracts.py",
+    ):
+        assert any(fnmatchcase(path, pattern) for pattern in paths), path
