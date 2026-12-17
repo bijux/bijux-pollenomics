@@ -14,7 +14,6 @@ from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
     CellWindow,
     load_cells,
 )
-
 from bijux_pollenomics_dev.landscape_history.landclim.source_correspondence import (
     PREDECESSOR_RECEIPT,
 )
