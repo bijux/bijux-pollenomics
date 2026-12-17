@@ -6,10 +6,10 @@ The values describe represented count profiles, not botanical source truth.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
-from typing import Sequence
 
 
 class ZeroDenominator(ValueError):
