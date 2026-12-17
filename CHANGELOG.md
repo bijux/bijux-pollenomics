@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2016](https://github.com/bijux/bijux-pollenomics/pull/2016) — spatial normalization enclosure
+
+- Enclose exact represented mass ratios with outward rounding and refuse boxes containing a zero-total realization.
+- Complete [#1803](https://github.com/bijux/bijux-pollenomics/issues/1803); the point-factor status is additive and upstream geometry remains a premise.
+
 ### [#2015](https://github.com/bijux/bijux-pollenomics/pull/2015) — Swedish persistence bin admission
 
 - Validate every present pollen bin before deciding comparison eligibility and distinguish missing from zero-total observations.
