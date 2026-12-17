@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2019](https://github.com/bijux/bijux-pollenomics/pull/2019) — development selection score stability
+
+- Assess conditional score-box thresholds with coupled aliases and the retained selection tie rule.
+- Advance [#1617](https://github.com/bijux/bijux-pollenomics/issues/1617); historical source-epoch replay and measured uncertainty remain unqualified.
+
 ### [#2018](https://github.com/bijux/bijux-pollenomics/pull/2018) — LandClim indicator source correspondence
 
 - Reconcile indicator component means, uncertainties and identities with retained published cells before aggregation.
