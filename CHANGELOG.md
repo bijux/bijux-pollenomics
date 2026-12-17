@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2020](https://github.com/bijux/bijux-pollenomics/pull/2020) — Hellinger panel reweighting
+
+- Certify a two-taxon panel-reweighting identity for represented finite integer-root witnesses and exercise the actual barycentre.
+- Advance [#1614](https://github.com/bijux/bijux-pollenomics/issues/1614); general roots, floating-point error and scale limits remain open.
+
 ### [#2019](https://github.com/bijux/bijux-pollenomics/pull/2019) — development selection score stability
 
 - Assess conditional score-box thresholds with coupled aliases and the retained selection tie rule.
