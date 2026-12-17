@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2015](https://github.com/bijux/bijux-pollenomics/pull/2015) — Swedish persistence bin admission
+
+- Validate every present pollen bin before deciding comparison eligibility and distinguish missing from zero-total observations.
+- Complete [#1805](https://github.com/bijux/bijux-pollenomics/issues/1805); two per-record status fields are additive.
+
 ### [#2014](https://github.com/bijux/bijux-pollenomics/pull/2014) — shared Nordic donor withdrawal
 
 - Compute exact shared-site withdrawal bounds for the represented Nordic donor rosters and reconcile retained scored identities.
