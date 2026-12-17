@@ -929,3 +929,35 @@ def test_workflow_routes_swedish_common_panel() -> None:
         selected in step.get("run", "")
         for step in document["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_development_selection_stability() -> None:
+    """Route the selector, pinned account and real selector test fixture."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/development_selection/test_stability.py"
+    for path in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/development_selection/stability.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/development_selection/retained.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_development_setting_selection.py",
+        "reports/science/development-setting-selection/protocol.json",
+        "reports/science/development-setting-selection/source/choice.py",
+        "reports/science/development-setting-selection/source/sources.py",
+        "reports/science/development-setting-selection/source/replay.py",
+        "docs/report/pollen-reconstruction/author-lra-constrained/development-setting-selection/report.json",
+        "docs/report/pollen-reconstruction/author-lra-constrained/nested-transport/source/selection.py",
+    ):
+        assert any(fnmatchcase(path, pattern) for pattern in paths), path
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
