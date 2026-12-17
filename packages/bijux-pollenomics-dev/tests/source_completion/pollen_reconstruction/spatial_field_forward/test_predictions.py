@@ -309,7 +309,9 @@ def test_point_rounding_and_factor_box_relationship() -> None:
     )
     for taxon, pair in zip(geometry["taxa"], factors, strict=True):
         taxon["primary"]["anchor_factors"] = list(pair)
-        taxon["step_bounds"]["anchor_factor_bounds"] = [[value, value] for value in pair]
+        taxon["step_bounds"]["anchor_factor_bounds"] = [
+            [value, value] for value in pair
+        ]
     homogeneous = {"T": [1.0, 1.0], "A": [1.0, 2.0], "B": [1.0, 2.0]}
 
     def family() -> dict[str, Any]:
