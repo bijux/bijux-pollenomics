@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2013](https://github.com/bijux/bijux-pollenomics/pull/2013) — paired outcome completion bounds
+
+- Certify represented paired-outcome counts and win bounds over categorical completions.
+- Advance [#1081](https://github.com/bijux/bijux-pollenomics/issues/1081); pairing provenance and physical attainability remain unverified.
+
 ### [#2012](https://github.com/bijux/bijux-pollenomics/pull/2012) — finite cumulative ring order
 
 - Certify cumulative ordering for represented four-ring responses under common nonincreasing weights.
