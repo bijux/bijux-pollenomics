@@ -832,3 +832,33 @@ def test_workflow_routes_cross_project_owner_reconciliation() -> None:
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
     steps = document["jobs"]["delivery-preflight-tests"]["steps"]
     assert any(selected in step.get("run", "") for step in steps)
+
+
+def test_workflow_routes_nordic_shared_donor_withdrawal() -> None:
+    """Route the source snapshot, population owner and its validation."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    document = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = document["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_shared_donor_withdrawal.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/shared_donor_withdrawal.py",
+        "docs/report/regions/nordic/direct-pollen/manifest.json",
+        "docs/report/regions/nordic/direct-pollen/cohort.csv",
+        "docs/report/regions/nordic/direct-pollen/training-sources.csv",
+        "docs/report/regions/nordic/direct-pollen/predictions-DK.json",
+        "docs/report/regions/nordic/direct-pollen/predictions-FI.json",
+        "docs/report/regions/nordic/direct-pollen/predictions-NO.json",
+        "docs/report/regions/nordic/direct-pollen/predictions.csv",
+        "docs/report/regions/nordic/direct-pollen/scores.csv",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    steps = document["jobs"]["delivery-preflight-tests"]["steps"]
+    assert any(selected in step.get("run", "") for step in steps)
