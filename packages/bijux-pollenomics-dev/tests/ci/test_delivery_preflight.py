@@ -862,3 +862,38 @@ def test_workflow_routes_nordic_shared_donor_withdrawal() -> None:
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
     steps = document["jobs"]["delivery-preflight-tests"]["steps"]
     assert any(selected in step.get("run", "") for step in steps)
+
+
+def test_workflow_routes_spatial_normalization_bounds() -> None:
+    """Route both the prediction and publisher controls with their sources."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    document = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = document["on"]["pull_request"]["paths"]
+    selected = (
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_predictions.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_producer.py",
+    )
+    for changed in (
+        *selected,
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_sources.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/prediction.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/geometry.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/forward.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/covariance.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/errors.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/results.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/validation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
+        "reports/science/pollen-reconstruction/spatial-field-forward/protocol.json",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    steps = document["jobs"]["delivery-preflight-tests"]["steps"]
+    assert all(any(test in step.get("run", "") for step in steps) for test in selected)
