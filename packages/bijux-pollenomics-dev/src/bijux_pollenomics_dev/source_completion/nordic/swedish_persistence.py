@@ -35,10 +35,15 @@ OWNERS = {
 }
 
 
-def _counts(value: dict[str, Any], axis: tuple[str, ...]) -> dict[str, int]:
+def _counts(value: object, axis: tuple[str, ...]) -> dict[str, int]:
+    if not isinstance(value, dict):
+        raise ValueError("Retained target bin must be an object")
     counts = value.get("counts")
     total = value.get("closed_nisp")
-    if not isinstance(counts, dict) or set(counts) != set(axis):
+    if not isinstance(counts, dict):
+        raise ValueError("Retained target taxon axis differs")
+    counts = dict(counts)
+    if set(counts) != set(axis):
         raise ValueError("Retained target taxon axis differs")
     if any(type(count) is not int or count < 0 for count in counts.values()):
         raise ValueError("Target counts must be nonnegative integers")
@@ -118,13 +123,20 @@ def compare(
         ):
             raise ValueError("Prediction declares target leakage")
         predictions[key] = row
-    proof_rows: list[dict[str, Any]] = []
-    records: list[dict[str, Any]] = []
-    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for owner, bins in sorted(outcomes.items()):
+    validated: dict[str, dict[str, dict[str, int]]] = {}
+    for owner, bins in outcomes.items():
         site = owner.removeprefix("SE:")
         if not isinstance(bins, dict) or not set(bins).issubset(rosters[site]):
             raise ValueError("Retained bin identity differs")
+        validated[owner] = {
+            bin_id: _counts(value, axis) for bin_id, value in bins.items()
+        }
+
+    proof_rows: list[dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for owner, bins in sorted(validated.items()):
+        site = owner.removeprefix("SE:")
         for text in sorted(rosters[site], key=int):
             younger = int(text)
             if str(younger) != text:
@@ -140,14 +152,28 @@ def compare(
                 "younger_bin": younger,
                 "older_bin": younger + 1,
                 "spatial_methods_available": available,
+                "target_observation_status": (
+                    "missing"
+                    if target is None
+                    else "positive_total"
+                    if sum(target.values())
+                    else "zero_total"
+                ),
+                "older_observation_status": (
+                    "missing"
+                    if older is None
+                    else "positive_total"
+                    if sum(older.values())
+                    else "zero_total"
+                ),
             }
             if target is None:
                 record["status"] = "missing_target_bin"
             elif older is None:
                 record["status"] = "missing_adjacent_older_bin"
             else:
-                target_counts = _counts(target, axis)
-                older_counts = _counts(older, axis)
+                target_counts = target
+                older_counts = older
                 if not sum(target_counts.values()) or not sum(older_counts.values()):
                     record["status"] = "zero_closed_pollen_total"
                 elif set(available) != set(METHODS):
