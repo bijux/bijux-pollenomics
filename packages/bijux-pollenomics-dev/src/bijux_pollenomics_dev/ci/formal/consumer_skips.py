@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 from bijux_pollenomics_dev.ci.formal.consumer_shards import _junit_cases
 
 ALLOWED_SKIP_REASONS: dict[str, str] = {
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py::test_retained_profiles_when_selected": "Retained object store not selected",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py::test_retained_roster_through_actual_source_and_reconciliation": "set BIJUX_AADR_MOMENT_SOURCE to verified retained source snapshot",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/author_preparation_cells/test_cell_correspondence.py::test_retained_author_preparation_cells": "author-reference capsule not provided",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py::test_retained_hyde_native_scenarios": "Retained HYDE source and compiled checker were not supplied",
