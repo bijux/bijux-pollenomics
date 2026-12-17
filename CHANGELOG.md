@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2018](https://github.com/bijux/bijux-pollenomics/pull/2018) — LandClim indicator source correspondence
+
+- Reconcile indicator component means, uncertainties and identities with retained published cells before aggregation.
+- Complete [#1842](https://github.com/bijux/bijux-pollenomics/issues/1842); input change checks do not establish atomic acquisition.
+
 ### [#2017](https://github.com/bijux/bijux-pollenomics/pull/2017) — Swedish common-panel sensitivity
 
 - Assess reclosed Swedish prediction rankings and exact retained fractions against pinned prepared inputs.
