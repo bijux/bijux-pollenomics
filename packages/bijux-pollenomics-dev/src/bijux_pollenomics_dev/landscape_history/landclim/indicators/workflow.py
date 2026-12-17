@@ -14,6 +14,7 @@ from typing import Any
 from .. import workflow as base_workflow
 from ..classification import CLOSURE_TOLERANCE_PP
 from ..inputs import SOURCE_PATHS, load_cells
+from ..source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
 from .analysis import DEFINITIONS, METRICS, derive_rows
 from .inputs import BASE_CSV, BASE_PATHS, BASE_SHA256, read_base_rows
 
@@ -79,9 +80,13 @@ def run(repository: Path, output: Path, *, baseline: Path | None = None) -> Path
     baseline_pin = _pin(baseline_path, str(baseline_path))
     if baseline_pin["sha256"] != BASE_SHA256:
         raise ValueError("Frozen baseline identity changed")
-    pins = [_pin(repository / name, name) for name in (*SOURCE_PATHS, *BASE_PATHS)]
+    pins = [
+        _pin(repository / name, name)
+        for name in (*SOURCE_PATHS, PREDECESSOR_RECEIPT, *BASE_PATHS)
+    ]
     source_pins = _source_pins()
     cells = load_cells(repository)
+    reconcile_published_cells(repository, cells)
     rows = derive_rows(cells, read_base_rows(baseline_path))
     protocol = {
         "schema_version": "swedish-agricultural-indicators-protocol.v1",
@@ -96,7 +101,7 @@ def run(repository: Path, output: Path, *, baseline: Path | None = None) -> Path
         "definitions": DEFINITIONS,
         "metrics": METRICS,
         "statistics": "Direct weighted component means plus individual-cell minimum/maximum on the same mask. Total extrema are computed directly; never sums of component extrema",
-        "source_guards": "Per-cell31taxon closure and nonnegativity, Cerealia.t+Secale=AL, source OL subset identity; source OL, total cereals and seven-herb mean/min/max agree with all frozen baseline statistics",
+        "source_guards": "Published predecessor and source cohort, per-cell means and standard errors reconciled before aggregation; per-cell31taxon closure and nonnegativity, Cerealia.t+Secale=AL, source OL subset identity; source OL, total cereals and seven-herb mean/min/max agree with all frozen baseline statistics",
         "absolute_tolerance_percentage_points": CLOSURE_TOLERANCE_PP,
         "missing_rule": "Baseline missing and policy-excluded rows remain null; true modeled zero remains numeric zero; zero-mass and no-data refusals unchanged",
         "uncertainty": "No new uncertainty law, standard-error aggregation, covariance or confidence interval. Ranges describe spatial variation of selected source cells",
@@ -115,7 +120,11 @@ def run(repository: Path, output: Path, *, baseline: Path | None = None) -> Path
     )
     _write_csv(output / "trajectories.csv", rows)
     if (
-        pins != [_pin(repository / name, name) for name in (*SOURCE_PATHS, *BASE_PATHS)]
+        pins
+        != [
+            _pin(repository / name, name)
+            for name in (*SOURCE_PATHS, PREDECESSOR_RECEIPT, *BASE_PATHS)
+        ]
         or source_pins != _source_pins()
         or baseline_pin != _pin(baseline_path, str(baseline_path))
     ):
