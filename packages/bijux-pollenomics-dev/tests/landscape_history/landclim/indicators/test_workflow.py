@@ -57,8 +57,11 @@ def test_workflow_rechecks_the_selected_baseline(
         BASE_PATHS,
     )
     from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE_PATHS
+    from bijux_pollenomics_dev.landscape_history.landclim.source_correspondence import (
+        PREDECESSOR_RECEIPT,
+    )
 
-    for name in (*SOURCE_PATHS, *BASE_PATHS):
+    for name in (*SOURCE_PATHS, PREDECESSOR_RECEIPT, *BASE_PATHS):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("retained")
@@ -69,6 +72,7 @@ def test_workflow_rechecks_the_selected_baseline(
         workflow, "BASE_SHA256", hashlib.sha256(b"selected").hexdigest()
     )
     monkeypatch.setattr(workflow, "load_cells", lambda _: ())
+    monkeypatch.setattr(workflow, "reconcile_published_cells", lambda *_: ())
 
     def read_then_change(path: Path) -> list[Any]:
         assert path == selected
@@ -99,9 +103,12 @@ def test_selected_baseline_is_recorded_only_for_explicit_input(
         workflow, "BASE_SHA256", hashlib.sha256(b"baseline").hexdigest()
     )
     monkeypatch.setattr(workflow, "SOURCE_PATHS", ())
+    monkeypatch.setattr(workflow, "PREDECESSOR_RECEIPT", "receipt.json")
+    (tmp_path / "receipt.json").write_text("receipt")
     monkeypatch.setattr(workflow, "BASE_PATHS", ())
     monkeypatch.setattr(workflow, "_source_pins", list)
     monkeypatch.setattr(workflow, "load_cells", lambda _: ())
+    monkeypatch.setattr(workflow, "reconcile_published_cells", lambda *_: ())
     monkeypatch.setattr(workflow, "read_base_rows", lambda _: [])
     monkeypatch.setattr(workflow, "derive_rows", lambda *_: [{"metrics": {}}])
     default_output = tmp_path / "artifacts" / "default"
@@ -116,3 +123,35 @@ def test_selected_baseline_is_recorded_only_for_explicit_input(
         selected_summary["selected_baseline"]["sha256"]
         == hashlib.sha256(b"baseline").hexdigest()
     )
+
+
+def test_workflow_rechecks_predecessor_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A changed receipt cannot be returned as a completed calculation."""
+    from bijux_pollenomics_dev.landscape_history.landclim.indicators import workflow
+
+    receipt = tmp_path / "receipt.json"
+    receipt.write_text("original")
+    baseline = tmp_path / "baseline.csv"
+    baseline.write_text("baseline")
+    monkeypatch.setattr(workflow, "PREDECESSOR_RECEIPT", "receipt.json")
+    monkeypatch.setattr(workflow, "SOURCE_PATHS", ())
+    monkeypatch.setattr(workflow, "BASE_PATHS", ())
+    monkeypatch.setattr(
+        workflow, "BASE_SHA256", hashlib.sha256(b"baseline").hexdigest()
+    )
+    monkeypatch.setattr(workflow, "_source_pins", list)
+    monkeypatch.setattr(workflow, "load_cells", lambda _: ())
+    monkeypatch.setattr(workflow, "reconcile_published_cells", lambda *_: ())
+    monkeypatch.setattr(workflow, "read_base_rows", lambda _: [])
+
+    def change_receipt(*_: object) -> list[dict[str, Any]]:
+        receipt.write_text("changed")
+        return [{"metrics": {}}]
+
+    monkeypatch.setattr(workflow, "derive_rows", change_receipt)
+    output = tmp_path / "artifacts" / "result"
+    with pytest.raises(ValueError, match="changed during execution"):
+        workflow.run(tmp_path, output, baseline=baseline)
+    assert not (output / "summary.json").exists()
