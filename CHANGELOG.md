@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2025](https://github.com/bijux/bijux-pollenomics/pull/2025) — Swedish physical-site evaluation
+
+- Withhold and score Swedish datasets by physical-site owner, with explicit sample and analysis-unit overlap checks.
+- Complete [#1811](https://github.com/bijux/bijux-pollenomics/issues/1811); distinct source IDs do not establish physical sample independence.
+
 ### [#2024](https://github.com/bijux/bijux-pollenomics/pull/2024) — spatial uncertainty source accounting
 
 - Bind supported training-count declarations to verified joint-product inputs and preserve refused probability mass and rosters.
