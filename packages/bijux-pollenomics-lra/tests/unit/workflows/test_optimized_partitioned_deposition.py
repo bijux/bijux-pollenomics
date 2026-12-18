@@ -160,6 +160,29 @@ def test_all_zero_local_land_is_refused() -> None:
     assert error.value.reason_code == "no_valid_local_rings"
 
 
+def test_empty_regional_land_contributes_exactly_zero() -> None:
+    pollen, params, rings, config = _inputs()
+    params["ppe"] = [2.0, 0.5]
+    rings.loc[1:, "terrestrial"] = 0.0
+    love = replace(config.love, optimized_profile=PROFILE)
+    result = run_love(
+        pollen,
+        pollen,
+        params,
+        rings,
+        love,
+        regional_cover_draws=[[0.3, 0.7]],
+        replay_candidates=[[0.6, 0.4]],
+    )
+    k = result.auxiliary["K"].to_numpy()[0]
+    local = np.array([0.6, 0.4]) * np.array([2.0, 0.5]) * k
+    expected = np.round(100 * local / local.sum(), 2)
+    np.testing.assert_allclose(
+        result.pollen_percentages["mean"].iloc[0], expected, atol=1e-10
+    )
+    assert (result.auxiliary["terrestrial_fraction"].to_numpy()[1:] == 0).all()
+
+
 @pytest.mark.parametrize("zero_land", [False, True])
 def test_each_optimized_output_accounts_for_local_and_regional_rings(
     zero_land: bool,
