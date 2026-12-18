@@ -12,9 +12,9 @@ from ..engine.discovery import (
     SERIES_COORDINATE_SEED_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
     UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY,
-    required_capability_for_profile,
     EngineBinding,
     require_binding_capability,
+    required_capability_for_profile,
 )
 from ..engine.errors import LRARefusal
 from ..inputs.validation import ValidatedRequest
