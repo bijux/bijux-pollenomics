@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2024](https://github.com/bijux/bijux-pollenomics/pull/2024) — spatial uncertainty source accounting
+
+- Bind supported training-count declarations to verified joint-product inputs and preserve refused probability mass and rosters.
+- Complete [#1552](https://github.com/bijux/bijux-pollenomics/issues/1552); unsupported forward-source attribution remains explicitly unresolved.
+
 ### [#2023](https://github.com/bijux/bijux-pollenomics/pull/2023) — LOVE physical deposition support
 
 - Add explicit analytical and optimized radial-partition profiles with method-specific kernel boundaries and host capability checks.
