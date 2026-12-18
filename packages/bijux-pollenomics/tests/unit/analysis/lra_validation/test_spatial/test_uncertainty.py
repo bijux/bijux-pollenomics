@@ -104,6 +104,7 @@ def arguments(
         "draw_ids": tuple(d.draw_id for d in draws),
         "draws": draws,
         "law_evidence_sha256": "b" * 64,
+        "declaration_profile": "legacy-unverified-v1",
         "upstream_sources": ("local_reconstruction",),
         "omitted_sources": tuple(
             sorted((UPSTREAM_SOURCES | CONDITIONED_SOURCES) - {"local_reconstruction"})
@@ -164,6 +165,34 @@ def test_failed_mass_is_not_renormalized() -> None:
     assert (
         result["summary"]["mean"] is None
         and result["summary"]["population_covariance"] is None
+    )
+
+
+def test_omitted_training_geometry_is_checked_by_effective_coordinates() -> None:
+    first = atom("d1", Fraction(1, 2), 0.8)
+    second = atom("d2", Fraction(1, 2), 0.6)
+    changed = replace(
+        second,
+        coordinates=tuple(
+            (group, SiteCoordinate(0, 2) if group == G2 else point)
+            for group, point in second.coordinates
+        ),
+    )
+    with pytest.raises(ValidationRefusal, match="Omitted training_geometry"):
+        run((first, changed))
+    propagated = ("local_reconstruction", "training_geometry")
+    result = run(
+        (first, changed),
+        upstream_sources=propagated,
+        omitted_sources=tuple(
+            sorted((UPSTREAM_SOURCES | CONDITIONED_SOURCES) - set(propagated))
+        ),
+    )
+    assert (
+        result["omission_consistency"]["effective_geometry_comparisons"][
+            "training_geometry"
+        ]
+        == "observed_variation_among_available_atoms"
     )
 
 

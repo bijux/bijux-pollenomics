@@ -48,6 +48,38 @@ def test_same_ppe_with_different_bundled_ids_remains_admissible() -> None:
     assert [row["status"] for row in result["rows"]] == ["success", "success"]
 
 
+def test_effective_values_are_bound_without_attributing_upstream_causes() -> None:
+    first = atom("first", Fraction(1, 2), 0.8)
+    second = replace(
+        variant((1.0, 1.0)),
+        compositions=atom("other", Fraction(1, 2), 0.6).compositions,
+    )
+    evidence = run((first, second))["omission_consistency"]
+    assert (
+        evidence["source_attribution"]
+        == "not_established_by_effective_input_comparisons"
+    )
+    values = evidence["represented_inputs"]
+    assert (
+        values["training_compositions"]["comparison"]
+        == "observed_variation_among_available_atoms"
+    )
+    assert values["ppe"]["comparison"] == "no_observed_variation_among_available_atoms"
+    assert [row["draw_id"] for row in values["ppe"]["per_draw"]] == ["first", "other"]
+    assert (
+        len({row["represented_value_sha256"] for row in values["ppe"]["per_draw"]}) == 1
+    )
+    assert (
+        len(
+            {
+                row["represented_value_sha256"]
+                for row in values["training_compositions"]["per_draw"]
+            }
+        )
+        == 2
+    )
+
+
 def test_declared_ppe_propagation_retains_each_coupled_value() -> None:
     second = variant((2.0, 1.0))
     second = replace(
@@ -106,7 +138,7 @@ def test_all_refused_result_keeps_planned_predictor_roster() -> None:
     )
     assert result["omission_consistency"]["available_atoms"] == 1
     assert result["predictor_group_ids"] == GROUPS
-    assert result["schema_version"] == "lra-withheld-spatial-joint-uncertainty.v2"
+    assert result["schema_version"] == "lra-withheld-spatial-joint-uncertainty.v3"
     assert json.loads(result["canonical_result_json"])["predictor_group_ids"] == list(
         GROUPS
     )
