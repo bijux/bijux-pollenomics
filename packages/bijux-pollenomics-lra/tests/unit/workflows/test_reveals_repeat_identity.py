@@ -271,8 +271,8 @@ def test_labelled_capture_binds_values_used_despite_later_caller_mutation(
     monkeypatch: pytest.MonkeyPatch,
     with_attrs: bool,
 ) -> None:
-    import bijux_pollenomics_lra.workflows.regional as owner
     from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+    import bijux_pollenomics_lra.workflows.regional as owner
 
     pollen, params, config, counts, ppe = inputs()
     if with_attrs:
