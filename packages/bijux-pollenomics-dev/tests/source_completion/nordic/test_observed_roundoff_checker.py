@@ -83,8 +83,8 @@ def test_certificate_refuses_a_measurement_with_changed_bound() -> None:
         roundoff_certificate(changed, Fraction(1, 10**12))
 
 
-def test_runtime_sum_country_writer_and_certificate(tmp_path: Path) -> None:
-    """Replay actual writer products using the executing interpreter's sum."""
+def test_left_fold_country_writer_and_certificate(tmp_path: Path) -> None:
+    """Replay the writer's declared ordered reduction and certify its bound."""
     import json
     import math
 
@@ -140,6 +140,10 @@ def test_runtime_sum_country_writer_and_certificate(tmp_path: Path) -> None:
         ]
         assert len(rows) == 3
         for row in rows:
+            assert (
+                row["baseline_contributors"]["reduction_profile"]
+                == "left-fold-binary64-v1"
+            )
             ids = [
                 item["group_id"]
                 for item in row["baseline_contributors"]["contributors"]
@@ -149,12 +153,11 @@ def test_runtime_sum_country_writer_and_certificate(tmp_path: Path) -> None:
                 [row],
                 Fraction(1, 10**12),
                 checker=binary,
-                profile="runtime-python-sum-v1",
+                profile="left-fold-binary64-v1",
             )
             assert summary["error_decomposition_certified"] is True
-            assert summary["reduction_profile"] == "runtime-python-sum-v1"
             changed = json.loads(json.dumps(row))
             value = changed["prediction_fractions"]["Alnus"]
             changed["prediction_fractions"]["Alnus"] = math.nextafter(value, math.inf)
             with pytest.raises(ValueError, match="roundoff replay"):
-                observed_roundoff(changed, profile="runtime-python-sum-v1")
+                observed_roundoff(changed, profile="left-fold-binary64-v1")

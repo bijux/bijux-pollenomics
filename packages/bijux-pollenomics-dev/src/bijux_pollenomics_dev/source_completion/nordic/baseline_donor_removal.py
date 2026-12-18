@@ -6,6 +6,8 @@ from collections.abc import Iterator
 from fractions import Fraction
 from typing import Any
 
+from bijux_pollenomics.analysis.lra_validation.baselines import left_fold_binary64
+
 from .baseline_method_consistency import (
     captured_baseline_weights,
     check_method_consistency,
@@ -14,17 +16,23 @@ from .represented_mixture import BASELINE_METHODS
 
 
 def _predict(
-    donors: dict[str, dict[str, Any]], method: str, axis: list[str]
+    donors: dict[str, dict[str, Any]],
+    method: str,
+    axis: list[str],
+    profile: str = "runtime-python-sum-v1",
 ) -> tuple[dict[str, float], tuple[str, ...]]:
     """Reconstruct the declared baseline arithmetic from supplied captured values."""
     distances = {group: float(item["distance_km"]) for group, item in donors.items()}
     weights = captured_baseline_weights(distances, method)
+    if profile not in {"runtime-python-sum-v1", "left-fold-binary64-v1"}:
+        raise ValueError("Unsupported baseline reduction profile")
+    reduce_values = left_fold_binary64 if profile == "left-fold-binary64-v1" else sum
     selected = tuple(weights)
     if method == "inverse_distance_squared" and min(distances.values()) != 0:
-        denominator = sum(weights.values())
+        denominator = reduce_values(weights.values())
         return (
             {
-                taxon: sum(
+                taxon: reduce_values(
                     donors[group]["closed_composition"][taxon] * weights[group]
                     for group in selected
                 )
@@ -35,7 +43,9 @@ def _predict(
         )
     return (
         {
-            taxon: sum(donors[group]["closed_composition"][taxon] for group in selected)
+            taxon: reduce_values(
+                donors[group]["closed_composition"][taxon] for group in selected
+            )
             / len(selected)
             for taxon in axis
         },
@@ -60,7 +70,10 @@ def donor_removal_counterfactuals(
     }
     axis = reference["taxon_axis"]
     for method in sorted(BASELINE_METHODS):
-        original, selected = _predict(donors, method, axis)
+        profile = rows[method]["baseline_contributors"].get(
+            "reduction_profile", "runtime-python-sum-v1"
+        )
+        original, selected = _predict(donors, method, axis, profile)
         if original != rows[method]["prediction_fractions"]:
             raise ValueError("Captured baseline does not match reconstructed original")
         for group in sorted(donors):
@@ -78,7 +91,7 @@ def donor_removal_counterfactuals(
                     }
                 )
             else:
-                prediction, _ = _predict(kept, method, axis)
+                prediction, _ = _predict(kept, method, axis, profile)
                 largest = max(
                     abs(
                         Fraction.from_float(prediction[taxon])

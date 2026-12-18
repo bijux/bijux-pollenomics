@@ -340,6 +340,7 @@ def test_roundoff_summary_counts_each_captured_taxon(tmp_path: Path) -> None:
         "maximum_error": "0",
         "maximum_bound": "0",
         "bound_within_tolerance": True,
+        "unversioned_taxon_checks": 3,
     }
     assert "a priori bounds remain separate" in str(result["roundoff_scope"])
 

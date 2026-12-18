@@ -803,12 +803,14 @@ def predict_country(workdir: Path, country: str) -> None:
                     dependency_graph=graph,
                     distances_km=distances if method != "training_mean" else None,
                     predictor_group_ids=group_ids,
+                    reduction_profile="left-fold-binary64-v1",
                 )
                 fold_predictions[method] = dict(estimate.fractions)
                 compositions_by_group = dict(estimate.selected_compositions)
                 if estimate.weight_sum is None:
                     raise ValueError("baseline contributor weights are unavailable")
                 baseline_support[method] = {
+                    "reduction_profile": "left-fold-binary64-v1",
                     "training_manifest_sha256": estimate.training_manifest_sha256,
                     "weight_sum": estimate.weight_sum,
                     "distance_used_in_prediction": method != "training_mean",

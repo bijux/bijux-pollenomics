@@ -336,7 +336,7 @@ def check_captured_mixtures(
     }
     if include_roundoff:
         account["roundoff_scope"] = (
-            "host-observed error terms on supplied binary64 values; source identity, host encoding and a priori bounds remain separate"
+            "host-observed error terms on supplied binary64 values; unversioned left-fold captures use the supplied denominator and donor order without verifying the producer trace; source identity, host encoding and a priori bounds remain separate"
         )
     if target is not None:
         if target_trace is None:
