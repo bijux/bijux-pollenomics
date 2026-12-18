@@ -4,6 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -129,7 +130,9 @@ def test_source_diameter_cannot_round_onto_declared_shore(method: str) -> None:
     )
     with pytest.raises(ValidationError, match="exactly representable"):
         replace(
-            config, local_basin_diameter_m=Decimal("20.00000000000000001"), **kwargs
+            cast(Any, config),
+            local_basin_diameter_m=Decimal("20.00000000000000001"),
+            **kwargs,
         )
 
 
