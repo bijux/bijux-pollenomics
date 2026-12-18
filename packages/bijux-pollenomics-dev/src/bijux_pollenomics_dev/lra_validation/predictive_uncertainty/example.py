@@ -273,6 +273,7 @@ def run_example(
             draw_ids=tuple(a.draw_id for a in draws),
             draws=draws,
             law_evidence_sha256=source_sha,
+            declaration_profile="legacy-unverified-v1",
             upstream_sources=tuple(sorted(UPSTREAM_SOURCES)),
             omitted_sources=tuple(sorted(CONDITIONED_SOURCES)),
             forward_model=forward_deposition,

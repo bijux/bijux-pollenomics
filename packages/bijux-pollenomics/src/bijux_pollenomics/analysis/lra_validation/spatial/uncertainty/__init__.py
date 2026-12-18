@@ -7,12 +7,14 @@ from .contracts import (
     UnavailableSpatialDraw,
     product_unavailable_draws,
 )
+from .producer_evidence import TrainingProductSelection
 from .workflow import propagate_withheld_spatial_draws
 
 __all__ = [
     "JointSpatialDraw",
     "ProductUnavailableSpatialDraw",
     "ProductRefusalSelection",
+    "TrainingProductSelection",
     "product_unavailable_draws",
     "UnavailableSpatialDraw",
     "propagate_withheld_spatial_draws",

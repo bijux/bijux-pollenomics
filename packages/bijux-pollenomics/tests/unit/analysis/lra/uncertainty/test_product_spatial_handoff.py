@@ -450,10 +450,64 @@ def test_manual_receipt_identity_survives_callback_mutation() -> None:
     assert row["atom_sha256"] == manifest_sha256(row["upstream"])
 
 
-@pytest.mark.parametrize("schema", ["lra-joint-product.v2", "lra-joint-product.v3"])
-def test_unrepresentable_child_remains_unadmitted_without_positive_fixture(
-    schema: str,
+@requires_engine
+@pytest.mark.parametrize("schema", ["v2", "v3"])
+def test_product_backed_unrepresentable_child_keeps_identity_and_mass(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, schema: str
 ) -> None:
-    draft = object.__new__(ProductUnavailableSpatialDraw)
-    object.__setattr__(draft, "_product_schema", schema)
-    assert draft._allows_reason("unrepresentable_child_cover") is False
+    """Generate and reread a real child; only the numerical value is controlled."""
+    from fractions import Fraction
+
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+    from bijux_pollenomics_lra.workflows import regional
+
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    if schema == "v3":
+        base["configuration"]["love"]["ring_identity_profile"] = "ordered-ring-id-v1"
+        update_base(source, base, plan)
+    original = _reconstruct_frame
+
+    def tiny_percentage(*args: Any, **kwargs: Any) -> Any:
+        table, deposition, samples, pairing = original(*args, **kwargs)
+        table.loc[:, "Alnus.mean"] = np.nextafter(0.0, 1.0)
+        return table, deposition, samples, pairing
+
+    monkeypatch.setattr(regional, "_reconstruct_frame", tiny_percentage)
+    product = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan), input_root=source, destination=tmp_path / "joint"
+    )
+    manifest = product.manifest()
+    assert manifest["schema_version"] == f"lra-joint-product.{schema}"
+    assert all(
+        row["reason_code"] == "unrepresentable_child_cover" for row in manifest["rows"]
+    )
+    selections = []
+    for row in manifest["rows"]:
+        original_atom = atom(row["draw_id"], Fraction(1, 4), 0.8)
+        selections.append(
+            ProductRefusalSelection(
+                row["draw_id"],
+                row["bin_id"],
+                "time",
+                original_atom.input_ids,
+                original_atom.input_lineage,
+                original_atom.admitted_external_ids,
+            )
+        )
+    draws = product_unavailable_draws(
+        product.directory, product.manifest_sha256, tuple(selections)
+    )
+    result = run(draws)
+    assert [row["draw_id"] for row in result["rows"]] == [
+        row["draw_id"] for row in manifest["rows"]
+    ]
+    assert all(
+        row["reason_code"] == "unrepresentable_child_cover" for row in result["rows"]
+    )
+    assert result["summary"]["failed_mass"] == {"numerator": 1, "denominator": 1}
+    assert result["summary"]["mean"] is None
+    mixed = run((atom("available", Fraction(3, 4), 0.8), draws[0]))
+    assert [row["status"] for row in mixed["rows"]] == ["success", "refused"]
+    assert mixed["summary"]["failed_mass"] == {"numerator": 1, "denominator": 4}
+    assert mixed["summary"]["mean"] is None

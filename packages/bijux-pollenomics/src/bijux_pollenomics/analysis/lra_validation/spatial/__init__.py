@@ -6,6 +6,7 @@ from .identifiability import spatial_identifiability
 from .model import FittedSpatialModel, SpatialPrediction, fit_spatial_model
 from .uncertainty import (
     JointSpatialDraw,
+    TrainingProductSelection,
     UnavailableSpatialDraw,
     propagate_withheld_spatial_draws,
 )
@@ -13,6 +14,7 @@ from .uncertainty import (
 __all__ = [
     "FittedSpatialModel",
     "JointSpatialDraw",
+    "TrainingProductSelection",
     "UnavailableSpatialDraw",
     "propagate_withheld_spatial_draws",
     "spatial_identifiability",

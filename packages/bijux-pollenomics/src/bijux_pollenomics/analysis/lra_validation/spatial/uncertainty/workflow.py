@@ -32,6 +32,8 @@ from .contracts import (
     revalidate_product_unavailable_draws,
     sha256,
 )
+from .effective_inputs import effective_input_observations
+from .producer_evidence import TrainingProductSelection, verified_training_components
 
 NUMERICAL_REFUSALS = frozenset(
     {
@@ -64,20 +66,27 @@ def propagate_withheld_spatial_draws(
     upstream_sources: tuple[str, ...],
     omitted_sources: tuple[str, ...],
     forward_model: ForwardModel,
+    unresolved_sources: tuple[str, ...] = (),
+    declaration_profile: str = "producer-bound-v1",
+    training_products: tuple[TrainingProductSelection, ...] = (),
 ) -> dict[str, Any]:
     """Push a supplied finite joint law through training refits and forward calls.
 
-    The caller owns upstream evidence authentication and its joint scientific law.
+    The caller owns upstream scientific source authentication and the joint law.
     Atom IDs/masses and their paired contexts remain explicit; no draws or source
     distributions are generated here. Any refused mass suppresses unconditional
     moments. Counting-process draws require the separate observation workflow.
 
-    The v2 result includes the requested predictor roster and a limited PPE
-    consistency observation. It has a different schema and result digest from
-    v1; external v1-only readers require an update. Equality among available
+    The v3 result includes training-coordinate consistency observations as well
+    as the requested predictor roster and the limited PPE observation. Its
+    schema and result digest differ from earlier versions. Equality among available
     PPE values does not authenticate source evidence or establish the
     uncertainty law, including unavailable atoms. Bundled parameter identity
     variation is reported separately and cannot be attributed solely to PPE.
+    The default profile requires verified training products for declared count
+    sources. Chronology, PPE and other unbound sources must remain unresolved.
+    Explicit ``legacy-unverified-v1`` retains earlier caller declarations without
+    asserting producer correspondence or source attribution.
     """
     sha256(law_evidence_sha256)
     require(
@@ -115,8 +124,8 @@ def propagate_withheld_spatial_draws(
             unavailable_receipts.append(None)
             continue
         if type(draw) is ProductUnavailableSpatialDraw:
-            source_receipt = UnavailableSpatialDraw.as_dict(draw)
-            source_receipt["source_product"] = {
+            initial_receipt = UnavailableSpatialDraw.as_dict(draw)
+            initial_receipt["source_product"] = {
                 "schema_version": draw._product_schema,
                 "manifest_sha256": draw.source_evidence_sha256,
                 "verification": "joint_reader_checked_against_caller_supplied_digest",
@@ -124,19 +133,20 @@ def propagate_withheld_spatial_draws(
                 "source_authority_verified": False,
             }
         else:
-            source_receipt = draw.as_dict()
+            initial_receipt = draw.as_dict()
             base_receipt = UnavailableSpatialDraw.as_dict(draw)
             require(
-                type(source_receipt) is dict and "source_product" not in source_receipt,
+                type(initial_receipt) is dict
+                and "source_product" not in initial_receipt,
                 "Manual unavailable draws cannot claim a checked source product",
             )
             require(
-                base_receipt.keys() <= source_receipt.keys()
-                and canonical_json({key: source_receipt[key] for key in base_receipt})
+                base_receipt.keys() <= initial_receipt.keys()
+                and canonical_json({key: initial_receipt[key] for key in base_receipt})
                 == canonical_json(base_receipt),
                 "Manual unavailable draws must preserve their base fields",
             )
-        unavailable_receipts.append(json.loads(canonical_json(source_receipt)))
+        unavailable_receipts.append(json.loads(canonical_json(initial_receipt)))
     captured_ids = tuple(
         receipt["source_row"]["draw_id"] if receipt is not None else draw.draw_id
         for draw, receipt in zip(draws, unavailable_receipts, strict=True)
@@ -162,7 +172,6 @@ def propagate_withheld_spatial_draws(
     )
     require(
         type(upstream_sources) is tuple
-        and bool(upstream_sources)
         and len(set(upstream_sources)) == len(upstream_sources),
         "Explicit unique upstream uncertainty declarations required",
     )
@@ -172,9 +181,21 @@ def propagate_withheld_spatial_draws(
         "Explicit unique omissions required",
     )
     require(
+        type(unresolved_sources) is tuple
+        and len(set(unresolved_sources)) == len(unresolved_sources)
+        and set(unresolved_sources) <= UPSTREAM_SOURCES,
+        "Explicit unique unresolved upstream sources required",
+    )
+    require(
+        type(declaration_profile) is str
+        and declaration_profile in {"producer-bound-v1", "legacy-unverified-v1"},
+        "Unknown source declaration profile",
+    )
+    require(
         set(upstream_sources) <= UPSTREAM_SOURCES
         and not set(upstream_sources) & set(omitted_sources)
-        and set(upstream_sources) | set(omitted_sources)
+        and not set(unresolved_sources) & (set(upstream_sources) | set(omitted_sources))
+        and set(upstream_sources) | set(omitted_sources) | set(unresolved_sources)
         == UPSTREAM_SOURCES | CONDITIONED_SOURCES,
         "Declare every uncertainty source without unsupported propagation",
     )
@@ -182,6 +203,23 @@ def propagate_withheld_spatial_draws(
         set(CONDITIONED_SOURCES) <= set(omitted_sources),
         "No residual, counting, selection or target-coordinate law is implemented",
     )
+    if declaration_profile == "legacy-unverified-v1":
+        require(
+            not training_products and not unresolved_sources,
+            "Legacy declarations do not admit producer receipts or unresolved sources",
+        )
+    else:
+        unbound = {
+            "forward_geometry",
+            "regional_reconstruction",
+            "local_reconstruction",
+            "chronology",
+            "ppe",
+        }
+        require(
+            unbound <= set(unresolved_sources),
+            "Sources without complete forward provenance must remain unresolved",
+        )
     require(
         type(predictor_group_ids) is tuple
         and predictor_group_ids == tuple(sorted(set(predictor_group_ids)))
@@ -304,7 +342,9 @@ def propagate_withheld_spatial_draws(
         )
     else:
         bundled_ids = "not_assessed_no_available_atoms"
-    if "ppe" not in omitted_sources:
+    if "ppe" in unresolved_sources:
+        ppe_comparison = "not_assessed_ppe_unresolved"
+    elif "ppe" not in omitted_sources:
         ppe_comparison = "not_assessed_ppe_propagated"
     elif not available:
         ppe_comparison = "not_assessed_no_available_atoms"
@@ -315,6 +355,68 @@ def propagate_withheld_spatial_draws(
             "Omitted ppe has differing represented values in available atoms",
         )
         ppe_comparison = "no_observed_variation_among_available_atoms"
+    represented_inputs = effective_input_observations(available)
+    producer_evidence: dict[str, Any] = {}
+    if declaration_profile == "producer-bound-v1":
+        source_claims = {"training_count"} & (
+            set(upstream_sources) | set(omitted_sources)
+        )
+        coordinate_claim = "training_geometry" not in unresolved_sources
+        require(
+            len(available) == len(draws) or not (source_claims or coordinate_claim),
+            "Unavailable atoms require unobservable sources to remain unresolved",
+        )
+        if source_claims:
+            require(
+                bool(available), "Source claims require represented producer inputs"
+            )
+            producer_evidence = verified_training_components(
+                available,
+                training_products,
+                site_records=site_records,
+                admission=admission,
+                temporal_support_id=temporal_support_id,
+            )
+            for source, field in (("training_count", "counts_sha256"),):
+                if source in omitted_sources:
+                    require(
+                        all(
+                            len({item[field] for item in group["draws"]}) <= 1
+                            for group in producer_evidence.values()
+                        ),
+                        f"Omitted {source} differs in verified producer realizations",
+                    )
+        else:
+            require(
+                not training_products,
+                "Unused training product selections are not admitted",
+            )
+    # These are effective values used directly by the spatial fit;
+    # distinct identities can legitimately refer to the same values.
+    effective_comparisons = {}
+    for source, geometry_values in (
+        (
+            "training_geometry",
+            tuple(
+                tuple((group, point.as_dict()) for group, point in draw.coordinates)
+                for draw in available
+            ),
+        ),
+    ):
+        if not geometry_values:
+            effective_comparisons[source] = "not_assessed_no_available_atoms"
+            continue
+        baseline = canonical_json(geometry_values[0])
+        varied = any(canonical_json(value) != baseline for value in geometry_values[1:])
+        require(
+            source not in omitted_sources or not varied,
+            f"Omitted {source} has differing represented values in available atoms",
+        )
+        effective_comparisons[source] = (
+            "observed_variation_among_available_atoms"
+            if varied
+            else "no_observed_variation_among_available_atoms"
+        )
     rows = []
     coordinates = [
         {"role": role, "taxon": taxon, "unit": "fraction"}
@@ -425,7 +527,7 @@ def propagate_withheld_spatial_draws(
             row.update(status="refused", reason_code=exc.reason_code, detail=str(exc))
         rows.append(row)
     payload: dict[str, Any] = {
-        "schema_version": "lra-withheld-spatial-joint-uncertainty.v2",
+        "schema_version": "lra-withheld-spatial-joint-uncertainty.v3",
         "fold": fold.as_dict(),
         "training_admission": admission.as_dict(),
         "site_records": [
@@ -452,12 +554,22 @@ def propagate_withheld_spatial_draws(
         ],
         "upstream_declared_sources": upstream_sources,
         "omitted_sources": omitted_sources,
+        "unresolved_sources": unresolved_sources,
+        "source_declaration_profile": declaration_profile,
+        "training_product_evidence": producer_evidence,
         "omission_consistency": {
             "ppe_comparison": ppe_comparison,
+            "effective_geometry_comparisons": effective_comparisons,
+            "represented_inputs": represented_inputs,
+            "source_attribution": (
+                "verified_training_products_only"
+                if producer_evidence
+                else "not_established_by_effective_input_comparisons"
+            ),
             "bundled_parameter_id_comparison": bundled_ids,
             "available_atoms": len(available),
             "unavailable_atoms": len(draws) - len(available),
-            "scope": "PPE values and bundled parameter IDs among available atoms only; identity variation is not attributed to PPE, and no source or uncertainty law is authenticated.",
+            "scope": "PPE values and training coordinates among available atoms only; identity variation is not attributed to PPE, and no source or uncertainty law is authenticated.",
         },
         "law_authenticity_verified": False,
         "uncertainty_kind": "supplied_finite_law_pushforward",

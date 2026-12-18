@@ -22,6 +22,22 @@ that atom's prediction using its own paired context. Do not independently shuffl
 training and forward axes. All atoms must address one fixed target temporal
 support; chronology-dependent training membership may vary within that support.
 
+The default `producer-bound-v1` declaration profile requires each upstream
+source to be propagated, omitted or unresolved. Training-count declarations
+require a pinned, verified joint product for each training group, with the
+selected draws, bins, site ancestry, ring, taxa and effective inputs checked
+against the supplied law. If any atom is unavailable, training-count and
+training-geometry sources remain unresolved. Forward geometry, regional and
+local reconstruction, chronology and PPE also remain unresolved: the separately
+supplied forward regional input has no producer-bound provenance here. Digests
+identify represented bytes and inputs; they do not authenticate the source or
+establish the scientific law. Effective-input comparisons do not attribute
+observed variation to a particular source.
+
+The explicit `legacy-unverified-v1` profile retains earlier caller declarations
+without claiming producer correspondence. It is used by the constructed example
+below, whose declarations are illustrative rather than verified source claims.
+
 The fold excludes the complete target group, including aliases and derived input
 ancestry. Outcome-free target geography and support are legitimate forward
 inputs. Target pollen, observed count totals and target vegetation labels are

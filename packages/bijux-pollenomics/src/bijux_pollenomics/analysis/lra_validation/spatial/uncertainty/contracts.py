@@ -320,9 +320,17 @@ class ProductUnavailableSpatialDraw(UnavailableSpatialDraw):
         super().__post_init__()
 
     def _allows_reason(self, reason: object) -> bool:
-        return super()._allows_reason(reason) or (
-            reason == "missing_child_cover"
-            and self._product_schema == "lra-joint-product.v3"
+        return (
+            super()._allows_reason(reason)
+            or (
+                reason == "missing_child_cover"
+                and self._product_schema == "lra-joint-product.v3"
+            )
+            or (
+                reason == "unrepresentable_child_cover"
+                and self._product_schema
+                in {"lra-joint-product.v2", "lra-joint-product.v3"}
+            )
         )
 
     def as_dict(self) -> dict[str, object]:

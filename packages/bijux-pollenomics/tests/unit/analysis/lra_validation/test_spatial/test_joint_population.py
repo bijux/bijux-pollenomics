@@ -12,6 +12,10 @@ import pytest
 from bijux_pollenomics.analysis.lra_validation.contracts import ValidationRefusal
 from bijux_pollenomics.analysis.lra_validation.spatial import UnavailableSpatialDraw
 from bijux_pollenomics.analysis.lra_validation.spatial.uncertainty import workflow
+from bijux_pollenomics.analysis.lra_validation.spatial.uncertainty.contracts import (
+    CONDITIONED_SOURCES,
+    UPSTREAM_SOURCES,
+)
 
 from .test_uncertainty import CONTEXT, atom, run
 
@@ -132,6 +136,44 @@ def test_all_upstream_atoms_unavailable_need_no_fabricated_numerical_context(
     )
     assert result["omission_consistency"]["unavailable_atoms"] == 2
     assert result["temporal_support_id"] == "time"
+
+
+@pytest.mark.parametrize("all_unavailable", [False, True])
+def test_unresolved_sources_preserve_partial_or_all_refused_mass(
+    all_unavailable: bool,
+) -> None:
+    first = upstream("d1", Fraction(1, 4))
+    second = (
+        upstream("d2", Fraction(3, 4))
+        if all_unavailable
+        else atom("d2", Fraction(3, 4), 0.6)
+    )
+    result = run(
+        (first, second),
+        declaration_profile="producer-bound-v1",
+        upstream_sources=(),
+        omitted_sources=tuple(sorted(CONDITIONED_SOURCES)),
+        unresolved_sources=tuple(sorted(UPSTREAM_SOURCES)),
+    )
+    assert result["source_declaration_profile"] == "producer-bound-v1"
+    assert frozenset(result["unresolved_sources"]) == UPSTREAM_SOURCES
+    assert result["training_product_evidence"] == {}
+    assert result["summary"]["mean"] is None
+    assert result["summary"]["failed_mass"] == (
+        {"numerator": 1, "denominator": 1}
+        if all_unavailable
+        else {"numerator": 1, "denominator": 4}
+    )
+    assert (
+        result["omission_consistency"]["ppe_comparison"]
+        == "not_assessed_ppe_unresolved"
+    )
+
+
+def test_default_profile_refuses_unverified_source_declarations() -> None:
+    ready = atom("d1", Fraction(1), 0.6)
+    with pytest.raises(ValidationRefusal, match="complete forward provenance"):
+        run((ready,), declaration_profile="producer-bound-v1")
 
 
 @pytest.mark.parametrize(
