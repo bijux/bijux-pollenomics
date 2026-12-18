@@ -21,11 +21,13 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score
     _json_unique,
     review_scored_products,
 )
+from bijux_pollenomics_dev.source_completion.swedish_direct_pollen import _dataset_specs
 from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
     SCHEMA as OWNER_ROSTER_SCHEMA,
+)
+from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
     owner_roster,
 )
-from bijux_pollenomics_dev.source_completion.swedish_direct_pollen import _dataset_specs
 
 FAMILY = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
 RAW = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")

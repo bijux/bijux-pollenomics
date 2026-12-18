@@ -35,6 +35,8 @@ from bijux_pollenomics.collection.sources.neotoma import (
 
 from .swedish_owner_roster import (
     SCHEMA as OWNER_ROSTER_SCHEMA,
+)
+from .swedish_owner_roster import (
     held_out_site,
     owner_roster,
     training_sites,
@@ -283,6 +285,7 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
         bin_all: dict[str, int] = defaultdict(int)
         bin_samples: dict[str, int] = defaultdict(int)
         bin_sample_ids: dict[str, list[int]] = defaultdict(list)
+        bin_analysis_unit_ids: dict[str, list[int]] = defaultdict(list)
         all_taxa: set[str] = set()
         ages: list[float] = []
         chronology: set[tuple[str, str]] = set()
@@ -317,9 +320,18 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
             bin_id = str(int(float(point) // AGE_WIDTH))
             if roster_schema is not None:
                 sample_id = sample.get("sampleid")
-                if type(sample_id) is not int or sample_id <= 0:
-                    raise ValueError("Swedish native sample identity is invalid")
+                analysis_unit_id = sample.get("analysisunitid")
+                if (
+                    type(sample_id) is not int
+                    or sample_id <= 0
+                    or type(analysis_unit_id) is not int
+                    or analysis_unit_id <= 0
+                ):
+                    raise ValueError(
+                        "Swedish native sample or analysis-unit identity is invalid"
+                    )
                 bin_sample_ids[bin_id].append(sample_id)
+                bin_analysis_unit_ids[bin_id].append(analysis_unit_id)
                 bin_counts[bin_id]
             seen: set[str] = set()
             sample_all = 0
@@ -404,7 +416,10 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
                     "sample_count": bin_samples[key],
                     "closed_nisp_count": sum(values.values()),
                     **(
-                        {"native_sample_ids": bin_sample_ids[key]}
+                        {
+                            "native_sample_ids": bin_sample_ids[key],
+                            "native_analysis_unit_ids": bin_analysis_unit_ids[key],
+                        }
                         if roster_schema is not None
                         else {}
                     ),
@@ -1346,10 +1361,10 @@ def score(workdir: Path) -> None:
             f"This is a prior-exposed exploratory physical-site-held-out comparison on a declared {len(taxa)}-taxon observed-pollen subcomposition. It is not an LRA result, vegetation-accuracy estimate or confirmatory test."
         )
         lines[4] = (
-            "Every dataset of the target physical site is withheld from its prediction. Within each training site and bin, counts are pooled only after native sample identities have been checked for overlap. The fixed methods use training mean, nearest site, inverse-distance-squared and CLR/WGS84 RBF-ridge with a training-site distance scale. The target coordinate is allowed; target counts are not prediction inputs."
+            "Every dataset of the target physical site is withheld from its prediction. Within each training site and bin, counts are pooled only after native sample and analysis-unit identities have been checked for overlap. The fixed methods use training mean, nearest site, inverse-distance-squared and CLR/WGS84 RBF-ridge with a training-site distance scale. The target coordinate is allowed; target counts are not prediction inputs."
         )
         lines[6] = (
-            "Scores use the declared exact-name taxon subcomposition and the stated zero-cell interpretation in the input manifest. Native sample IDs distinguish source records; they do not establish physical independence of sediment material."
+            "Scores use the declared exact-name taxon subcomposition and the stated zero-cell interpretation in the input manifest. Distinct native sample and analysis-unit IDs do not establish physical independence of sediment material."
         )
         lines[8] = (
             f"Each method covers {len(profiles)} datasets across {len(set(owner_ids))} physical sites and {len(common_bins)} common bins. Dataset-bin scores are averaged within each site, then sites receive equal weight. These are descriptive observed-pollen comparisons."

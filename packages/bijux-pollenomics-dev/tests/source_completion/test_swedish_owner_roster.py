@@ -27,6 +27,7 @@ def profiles() -> dict[str, dict[str, Any]]:
             "bins": {
                 "0": {
                     "native_sample_ids": [sample],
+                    "native_analysis_unit_ids": [sample + 1000],
                     "sample_count": 1,
                     "counts": {"pollen": 7},
                 }
@@ -48,6 +49,10 @@ def test_holdout_refuses_reassigned_or_overlapping_source_records() -> None:
     roster = owner_roster(profiles(), {"0"})
     roster["sites"]["s2"]["datasets"]["d3"]["0"] = [11]
     with pytest.raises(ValueError, match="overlaps"):
+        held_out_site(roster, "d1")
+    roster = owner_roster(profiles(), {"0"})
+    roster["sites"]["s2"]["analysis_units"]["d3"]["0"] = [1011]
+    with pytest.raises(ValueError, match="analysis-unit roster overlaps"):
         held_out_site(roster, "d1")
 
 
@@ -173,6 +178,7 @@ def test_prediction_excludes_all_target_owner_datasets(tmp_path: Path) -> None:
         dataset_id="d4", site_id="s3", group_id="neotoma-site:s3", latitude=57.0
     )
     values["d4"]["bins"]["0"]["native_sample_ids"] = [14]
+    values["d4"]["bins"]["0"]["native_analysis_unit_ids"] = [1014]
     for profile in values.values():
         profile["bins"]["0"]["counts"] = {"A": 7, "B": 3}
     roster = owner_roster(values, {"0"})
@@ -249,8 +255,6 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
     )
     from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score_review import (
         CSV_SCHEMAS,
-    )
-    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score_review import (
         review_scored_products,
     )
     from bijux_pollenomics_dev.source_completion.swedish_direct_pollen import (
@@ -264,6 +268,7 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
         dataset_id="d4", site_id="s3", group_id="neotoma-site:s3", latitude=57.0
     )
     values["d4"]["bins"]["0"]["native_sample_ids"] = [14]
+    values["d4"]["bins"]["0"]["native_analysis_unit_ids"] = [1014]
     for index, (dataset, profile) in enumerate(values.items(), 1):
         profile["site"] = "alias" if dataset == "d2" else "shared label"
         profile["bins"]["0"].update(
@@ -365,12 +370,28 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
 
 
 @pytest.mark.parametrize(
-    "defect", ["overlap", "coordinate", "owner", "missing", "count"]
+    "defect",
+    [
+        "overlap",
+        "unit_overlap",
+        "unit_missing",
+        "unit_invalid",
+        "coordinate",
+        "owner",
+        "missing",
+        "count",
+    ],
 )
 def test_roster_refuses_ambiguous_source_ownership(defect: str) -> None:
     values = deepcopy(profiles())
     if defect == "overlap":
         values["d2"]["bins"]["0"]["native_sample_ids"] = [11]
+    elif defect == "unit_overlap":
+        values["d2"]["bins"]["0"]["native_analysis_unit_ids"] = [1011]
+    elif defect == "unit_missing":
+        del values["d2"]["bins"]["0"]["native_analysis_unit_ids"]
+    elif defect == "unit_invalid":
+        values["d2"]["bins"]["0"]["native_analysis_unit_ids"] = [0]
     elif defect == "coordinate":
         values["d2"]["latitude"] = 61.0
     elif defect == "owner":

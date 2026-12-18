@@ -1,7 +1,7 @@
 """Exercise physical-site custody through the Swedish source wrapper."""
 
-from pathlib import Path
 import json
+from pathlib import Path
 import shutil
 from typing import Any
 
@@ -77,6 +77,7 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
             samples.append(
                 {
                     "sampleid": int(dataset) * 100 + bin_id,
+                    "analysisunitid": int(dataset) * 1000 + bin_id,
                     "ages": [
                         {
                             "agetype": "Calibrated radiocarbon years BP",
@@ -153,3 +154,13 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
     )
     with pytest.raises(ValueError, match="overlaps"):
         producer.prepare(raw, tmp_path / "overlap", family / "config.json")
+    records["102"]["site"]["collectionunit"]["dataset"]["samples"][0]["sampleid"] = (
+        10200
+    )
+    records["102"]["site"]["collectionunit"]["dataset"]["samples"][0][
+        "analysisunitid"
+    ] = 101000
+    with pytest.raises(ValueError, match="analysis-unit roster overlaps"):
+        producer.prepare(
+            raw, tmp_path / "analysis-unit-overlap", family / "config.json"
+        )
