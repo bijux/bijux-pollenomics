@@ -188,6 +188,8 @@ def run_lra(
             supplied_pollen_contract=regional_pollen_contract,
             input_ownership="snapshot",
         )
+    if joint_values is not None and regional_pollen_draws is not None:
+        regional_kwargs["repeat_pairing_mode"] = "positional"
     regional_result = run_reveals(
         regional_pollen,
         params,

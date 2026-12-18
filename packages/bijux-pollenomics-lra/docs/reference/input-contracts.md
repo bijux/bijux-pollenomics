@@ -186,6 +186,38 @@ changes the recorded representation for those formerly non-executable inputs.
 Direct translated helper functions are private implementation/testing surfaces
 and do not broaden these facade contracts.
 
+## Paired regional repeat identity
+
+When both regional count and PPE draws are supplied as one DataFrame per
+sample, their repeat indexes must be unique, nonmissing and identical in typed
+values, order, class, dtype and name within each sample. The index identifies
+repeats only within that sample; it is not a cross-sample identifier. A mismatch
+is refused rather than silently paired by position.
+
+Unlabelled arrays remain supported, but callers supplying both arrays must now
+declare their positional interpretation explicitly:
+
+```python
+result = run_reveals(
+    pollen, params, config, pollen_draws=count_draws, ppe_draws=ppe_draws,
+    repeat_pairing_mode="positional",
+)
+```
+
+Both arrays retain shape `(samples, iterations, taxa)` and must use the same
+order. Mixed labelled and positional pairs are refused. The paired LRA workflow
+selects positional pairing for the regional arrays it supplies. Calls with a
+single supplied draw input do not require the pairing option.
+
+The paired-input receipt identifies the captured binary64 draws, their taxon
+order and sample coordinate labels; labelled inputs additionally identify their
+typed repeat axes. The sample frame and paired draws are copied before use.
+The copies are sequential rather than atomic, so callers must keep the inputs
+stable during capture. They establish neither source-byte custody nor biological
+dependence. Captured labelled frames exclude DataFrame attributes; unsupported
+mutable objects in positional pairs are refused. The new receipt and mode
+change result provenance identities, without changing earlier manifests.
+
 ## Owned REVEALS inputs
 
 New run manifests preserve the existing `inputs` digests and also record
@@ -221,7 +253,8 @@ changing inputs. Callers must prevent mutation during capture if a coherent
 multi-input instant matters. The returned manifest and results are not an
 external execution attestation. The legacy canonical hashes still stringify
 labels and do not attest original source bytes or typed label identity. The
-default `input_ownership="borrowed"` retains the existing behavior.
+default `input_ownership="borrowed"` retains the existing behavior for other
+inputs; paired regional draws and their sample frame use the capture above.
 
 ## Owned paired inputs
 
