@@ -467,9 +467,9 @@ def test_product_backed_unrepresentable_child_keeps_identity_and_mass(
     original = regional._reconstruct_frame
 
     def tiny_percentage(*args: Any, **kwargs: Any) -> Any:
-        table, deposition, samples = original(*args, **kwargs)
+        table, deposition, samples, pairing = original(*args, **kwargs)
         table.loc[:, "Alnus.mean"] = np.nextafter(0.0, 1.0)
-        return table, deposition, samples
+        return table, deposition, samples, pairing
 
     monkeypatch.setattr(regional, "_reconstruct_frame", tiny_percentage)
     product = run_joint_lra_ensemble(

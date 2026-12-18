@@ -174,8 +174,15 @@ def verified_training_components(
                         "child_scientific_content_sha256": row[
                             "child_scientific_content_sha256"
                         ],
+                        "selected_sample_ids": {
+                            role: request[role]["samples"][0]["sample_id"]
+                            for role in ("local", "regional")
+                        },
                         "counts_sha256": manifest_sha256(
-                            realization["counts_by_sample_id"]
+                            {
+                                role: request[role]["samples"][0]["counts"]
+                                for role in ("local", "regional")
+                            }
                         ),
                         "chronology_sha256": manifest_sha256(
                             realization["ages_by_sample_id"]

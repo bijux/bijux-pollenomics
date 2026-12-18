@@ -39,7 +39,12 @@ from .test_contracts import fixture, requires_engine, update_base
 
 
 @requires_engine
-def test_joint_products_bind_group_draw_bin_taxon_and_cover(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "case", ("varied_counts", "selected_sample", "unselected_counts", "same_counts")
+)
+def test_joint_products_bind_group_draw_bin_taxon_and_cover(
+    tmp_path: Path, case: str
+) -> None:
     products = []
     records = []
     for site in ("site1", "site2"):
@@ -66,10 +71,17 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(tmp_path: Path) -> N
                     renames.get(key, key): value for key, value in row[field].items()
                 }
             if row["draw_id"] == "d0-3":
-                row["counts_by_sample_id"][site + ":local2"] = [2, 2]
-                row["ages_by_sample_id"][site + ":local2"] = 160
+                if case == "varied_counts":
+                    row["counts_by_sample_id"][site + ":local2"] = [2, 2]
+                elif case == "unselected_counts":
+                    row["counts_by_sample_id"][site + ":local1"] = [2, 2]
+                else:
+                    row["ages_by_sample_id"][site + ":local1"] = 150
+                    row["ages_by_sample_id"][site + ":local2"] = 250
                 row["count_realization_id"] = "counts-varied"
                 row["chronology_realization_id"] = "chronology-varied"
+            if case == "same_counts":
+                row["counts_by_sample_id"][site + ":local1"] = [3, 1]
         update_base(source, base, plan)
         products.append(
             run_joint_lra_ensemble(
@@ -171,10 +183,18 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(tmp_path: Path) -> N
     )
     assert set(evidence) == set(products_by_group)
     assert all(len(value["draws"]) == 2 for value in evidence.values())
+    counts_differ = case in {"varied_counts", "selected_sample"}
     assert all(
-        value["draws"][0]["counts_sha256"] != value["draws"][1]["counts_sha256"]
+        (value["draws"][0]["counts_sha256"] != value["draws"][1]["counts_sha256"])
+        == counts_differ
         for value in evidence.values()
     )
+    if case in {"selected_sample", "same_counts"}:
+        assert all(
+            value["draws"][0]["selected_sample_ids"]["local"]
+            != value["draws"][1]["selected_sample_ids"]["local"]
+            for value in evidence.values()
+        )
     assert all(
         value["draws"][0]["ppe_sha256"] != value["draws"][1]["ppe_sha256"]
         for value in evidence.values()
@@ -220,7 +240,12 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(tmp_path: Path) -> N
             "upstream_sources": tuple(item for item in sources if item != source),
             "omitted_sources": tuple(sorted((*CONDITIONED_SOURCES, source))),
         }
-        with pytest.raises(ValidationRefusal, match="Omitted"):
+        if counts_differ:
+            with pytest.raises(ValidationRefusal, match="Omitted"):
+                propagate_withheld_spatial_draws(
+                    fold, fold.test_group_ids[0], SiteCoordinate(0, 2), **inconsistent
+                )
+        else:
             propagate_withheld_spatial_draws(
                 fold, fold.test_group_ids[0], SiteCoordinate(0, 2), **inconsistent
             )
