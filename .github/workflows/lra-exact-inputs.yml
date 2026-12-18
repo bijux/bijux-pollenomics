@@ -477,6 +477,8 @@ on:
       - 'docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json'
       - 'docs/report/pollen-reconstruction/swedish-static-basin-scenarios/assumptions/protocol.json'
       - 'reports/science/pollen-reconstruction/bokesjon-pilot/protocol.json'
+      - 'reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/report.json'
+      - 'data/neotoma/raw/bokesjon-core-sources/basin-sources.json'
       - 'reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json'
       - 'uv.lock'
       - '.github/workflows/lra-exact-inputs.yml'

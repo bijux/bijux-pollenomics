@@ -617,6 +617,11 @@ def run_love(
                     ),
                     "paired_local_count_draws": local_count_draws is not None,
                     **(
+                        {"local_support_by_ring": raw["local_support_by_ring"]}
+                        if "local_support_by_ring" in raw
+                        else {}
+                    ),
+                    **(
                         {"supplied_pollen_contract": supplied_pollen_contract}
                         if supplied_pollen_contract is not None
                         else {}

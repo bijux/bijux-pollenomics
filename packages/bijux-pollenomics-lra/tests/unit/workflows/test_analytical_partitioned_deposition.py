@@ -1,6 +1,7 @@
 """Exercise the declared analytical radial partition through LOVE."""
 
 from dataclasses import replace
+from decimal import Decimal
 import json
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from bijux_pollenomics_lra.api import (
     run_lra,
 )
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
+from bijux_pollenomics_lra.reconstruction import analytical
 
 from .test_analytical_deposition_profile import _inputs
 
@@ -23,7 +25,8 @@ PROFILE = "ordered-radial-partition-v1"
 
 
 @pytest.mark.parametrize(
-    "method", ["gpm neutral", "gpm unstable", "lsm unstable", "1overd"]
+    "method",
+    ["gpm neutral", "gpm unstable", "lsm unstable", "lsm unstable low", "1overd"],
 )
 def test_real_kernel_partitions_at_the_same_radius(method: str) -> None:
     pollen, params, rings, config = _inputs(40.0)
@@ -116,6 +119,38 @@ def test_exact_source_boundary_cannot_round_onto_cutoff() -> None:
         )
 
 
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+def test_source_diameter_cannot_round_onto_declared_shore(method: str) -> None:
+    _, _, _, config = _inputs()
+    kwargs = (
+        {"analytical_deposition_profile": PROFILE}
+        if method == "analytical"
+        else {"method": "optimized", "optimized_profile": PROFILE}
+    )
+    with pytest.raises(ValidationError, match="exactly representable"):
+        replace(
+            config, local_basin_diameter_m=Decimal("20.00000000000000001"), **kwargs
+        )
+
+
+@pytest.mark.parametrize("invalid", [0.0, -1.0, np.nan, np.inf])
+def test_nonempty_partition_refuses_invalid_analytical_factor(
+    invalid: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pollen, params, rings, config = _inputs(40.0)
+    rings.loc[0, "inner"] = 10.0
+    monkeypatch.setattr(analytical, "DispersalFactorK", lambda *_args: invalid)
+    with pytest.raises(ValidationError, match="finite and positive"):
+        run_love(
+            pollen,
+            pollen,
+            params,
+            rings,
+            replace(config, analytical_deposition_profile=PROFILE),
+            regional_cover_draws=[[0.5, 0.5]],
+        )
+
+
 def test_boke_declared_basin_propagates_realized_support_through_paired_workflow() -> (
     None
 ):
@@ -163,6 +198,7 @@ def test_boke_declared_basin_propagates_realized_support_through_paired_workflow
 
 @pytest.mark.parametrize("method", ["analytical", "optimized"])
 def test_retained_boke_geometry_refuses_uncovered_shore(method: str) -> None:
+    """Test the retained report's declared geometry; its request bytes are external."""
     root = Path(__file__).resolve().parents[5]
     report = json.loads(
         (

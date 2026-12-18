@@ -12,6 +12,7 @@ from ..engine.discovery import (
     SERIES_COORDINATE_SEED_CAPABILITY,
     SHARED_LOCAL_DRAW_CAPABILITY,
     UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY,
+    required_capability_for_profile,
     EngineBinding,
     require_binding_capability,
 )
@@ -24,6 +25,12 @@ def _configuration(
 ) -> tuple[Any, Any, Any]:
     supplied = payload["configuration"]
     operation = payload["operation"]
+    capability = required_capability_for_profile(payload["method_profile"])
+    if capability is not None and payload["method_profile"] in {
+        "ordered-radial-analytical-v1",
+        "ordered-radial-optimized-v1",
+    }:
+        require_binding_capability(binding, capability)
     if supplied.get("love", {}).get("optimized_output_policy") == "unrounded-v1":
         require_binding_capability(binding, UNROUNDED_OPTIMIZED_OUTPUT_CAPABILITY)
     if supplied.get("love", {}).get("ring_identity_profile") == "ordered-ring-id-v1":
@@ -139,6 +146,18 @@ def _configuration(
                 "method_profile_configuration_mismatch",
                 "Validated product label and constructed LOVE profile disagree",
             )
+        if love is not None:
+            for label, field in (
+                ("ordered-radial-analytical-v1", "analytical_deposition_profile"),
+                ("ordered-radial-optimized-v1", "optimized_profile"),
+            ):
+                if (payload["method_profile"] == label) != (
+                    getattr(love, field, None) == "ordered-radial-partition-v1"
+                ):
+                    raise LRARefusal(
+                        "method_profile_configuration_mismatch",
+                        "Validated product label and constructed LOVE profile disagree",
+                    )
         if love is not None and (
             love.max_ring > len(payload["rings"])
             or (love.method == "optimized" and love.max_ring >= len(payload["rings"]))
@@ -162,6 +181,8 @@ def _configuration(
         if (
             love is not None
             and love.method == "analytical"
+            and getattr(love, "analytical_deposition_profile", None)
+            != "ordered-radial-partition-v1"
             and payload["rings"][0]["inner_m"]
             <= payload["local"]["basin"]["diameter_m"] / 2
         ):

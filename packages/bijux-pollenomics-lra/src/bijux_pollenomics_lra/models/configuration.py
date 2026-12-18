@@ -15,6 +15,7 @@ from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     fall_speed_bounds,
+    exact_partition_diameter,
     finite_number,
     integer,
     scalar,
@@ -312,11 +313,18 @@ class LoveConfig:
             "regional_basin_diameter_m",
             minimum=10,
         )
-        local_diameter = finite_number(
-            self.local_basin_diameter_m,
-            "local_basin_diameter_m",
-            minimum=0,
-            strict_minimum=True,
+        local_diameter = (
+            exact_partition_diameter(
+                self.local_basin_diameter_m, "local_basin_diameter_m"
+            )
+            if self.analytical_deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+            or optimized_profile == OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value
+            else finite_number(
+                self.local_basin_diameter_m,
+                "local_basin_diameter_m",
+                minimum=0,
+                strict_minimum=True,
+            )
         )
         maximum_ring = integer(self.max_ring, "max_ring")
         repeats = integer(self.repeats, "repeats")
@@ -420,11 +428,17 @@ class RegionalDrawLoveConfig:
             "ordered-ring-id-v1",
         }:
             raise ValidationError("Unknown LOVE ring identity profile")
-        local_diameter = finite_number(
-            self.local_basin_diameter_m,
-            "local_basin_diameter_m",
-            minimum=0,
-            strict_minimum=True,
+        local_diameter = (
+            exact_partition_diameter(
+                self.local_basin_diameter_m, "local_basin_diameter_m"
+            )
+            if self.analytical_deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+            else finite_number(
+                self.local_basin_diameter_m,
+                "local_basin_diameter_m",
+                minimum=0,
+                strict_minimum=True,
+            )
         )
         maximum_ring = integer(self.max_ring, "max_ring")
         repeats = integer(self.repeats, "repeats")

@@ -22,7 +22,7 @@ from bijux_pollenomics_lra.models.validation import (
     _float_array,
     _refuse_lost_pollen_support,
     _validate_draw_taxa,
-    finite_number,
+    exact_partition_diameter,
     frame,
     parameter_value,
     rng_from,
@@ -70,6 +70,7 @@ class OptimizedOutput(TypedDict):
     optimizers: list[OptimizationResult]
     K: pd.DataFrame
     terrestrial_fraction: pd.Series
+    local_support_by_ring: NotRequired[list[dict[str, object]]]
     cover_samples: NotRequired[np.ndarray]
     pollen_samples: NotRequired[np.ndarray]
 
@@ -313,11 +314,8 @@ def LOVEoptim(
             raise ValidationError(
                 "Ordered deposition rings must end within the finite-kernel cutoff"
             )
-        local_diameter = finite_number(
-            parameter_value(lParams, "dBasinLocal"),
-            "dBasinLocal",
-            minimum=0,
-            strict_minimum=True,
+        local_diameter = exact_partition_diameter(
+            parameter_value(lParams, "dBasinLocal"), "dBasinLocal"
         )
         _validate_source_radii(radii, contiguous_shore=local_diameter / 2)
     if scientific_profile:
@@ -548,6 +546,23 @@ def LOVEoptim(
         "K": pd.DataFrame(k_matrix, index=radii["mean"], columns=taxa),
         "terrestrial_fraction": pd.Series(terrestrial_fraction, index=radii["mean"]),
     }
+    if partitioned:
+        result["local_support_by_ring"] = [
+            {
+                "output_ring_index": index + 1,
+                "status": (
+                    "evaluated"
+                    if np.any(terrestrial_fraction[: index + 1] > 0)
+                    else "not_run"
+                ),
+                "reason": (
+                    None
+                    if np.any(terrestrial_fraction[: index + 1] > 0)
+                    else "zero_local_terrestrial_support"
+                ),
+            }
+            for index in range(maximum_ring)
+        ]
     if return_samples:
         result["cover_samples"] = cover_samples
         result["pollen_samples"] = pollen_samples

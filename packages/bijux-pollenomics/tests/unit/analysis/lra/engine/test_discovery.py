@@ -66,6 +66,27 @@ def test_unrounded_capability_rejects_advertisement_without_facade() -> None:
     assert raised.value.reason_code == "lra_extension_capability_invalid"
 
 
+@pytest.mark.parametrize(
+    "capability",
+    [
+        "lra.love.analytical.ordered-radial-partition-v1",
+        "lra.love.optimized.ordered-radial-partition-v1",
+    ],
+)
+def test_ordered_radial_capability_rejects_advertisement_without_facade(
+    capability: str,
+) -> None:
+    distribution, api = _installed()
+    api.extension_descriptor()["capabilities"] = [capability]
+    with (
+        patch.object(metadata, "distribution", return_value=distribution),
+        patch.object(discovery, "import_module", return_value=api),
+        pytest.raises(LRARefusal) as raised,
+    ):
+        load_engine(required_capability=capability)
+    assert raised.value.reason_code == "lra_extension_capability_invalid"
+
+
 def test_missing_extension_has_actionable_reason_without_importing_it() -> None:
     with (
         patch.object(

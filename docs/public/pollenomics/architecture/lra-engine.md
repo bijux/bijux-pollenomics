@@ -179,6 +179,10 @@ manifest records each local and regional ring range. The source-compatible and
 `ring-taxon-preserving` profiles retain their previous kernel arguments. A
 declared scalar partition is conditional on its inputs and does not establish
 geographic overlap, ecological validity or an integration-error bound.
+The host profiles operate on parsed binary64 JSON numbers; they do not recover
+decimal precision already lost when the request was decoded. Direct engine
+calls refuse source diameters and ring boundaries that cannot be represented
+exactly in binary64 before enforcing the partition.
 
 LOVE can opt into `ring_identity_profile="ordered-ring-id-v1"`. This labels
 result axes `ring_1`, `ring_2`, and so on in admitted input order and stores

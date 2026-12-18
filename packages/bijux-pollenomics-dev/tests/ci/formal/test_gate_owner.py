@@ -3505,3 +3505,20 @@ def test_hellinger_panel_owner_triggers_formal_workflow() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/contracts.py",
     ):
         assert any(fnmatchcase(path, pattern) for pattern in paths), path
+
+
+def test_ordered_love_support_runs_with_its_source_inputs() -> None:
+    """Route the real consumers and their source-backed geometry controls."""
+    selected = (
+        "packages/bijux-pollenomics-lra/tests/unit/workflows/test_analytical_partitioned_deposition.py",
+        "packages/bijux-pollenomics-lra/tests/unit/workflows/test_optimized_partitioned_deposition.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_radial_support.py",
+    )
+    inputs = (
+        "reports/science/pollen-reconstruction/bokesjon-pilot/parameter-sensitivity/result/report.json",
+        "data/neotoma/raw/bokesjon-core-sources/basin-sources.json",
+    )
+    paths = _workflow_paths()
+    for path in (*selected, *inputs):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert all(path in gate.CONSUMER_ARGS for path in selected)

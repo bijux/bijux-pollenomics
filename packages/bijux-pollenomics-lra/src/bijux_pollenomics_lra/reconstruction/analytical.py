@@ -22,6 +22,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
+    exact_partition_diameter,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
     _refuse_lost_pollen_support,
@@ -436,11 +437,15 @@ def LOVEr(
         != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     )
     generator = rng_from(rng)
-    local_diameter = finite_number(
-        parameter_value(lParams, "dBasinLocal"),
-        "dBasinLocal",
-        minimum=0,
-        strict_minimum=True,
+    local_diameter = (
+        exact_partition_diameter(parameter_value(lParams, "dBasinLocal"), "dBasinLocal")
+        if deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+        else finite_number(
+            parameter_value(lParams, "dBasinLocal"),
+            "dBasinLocal",
+            minimum=0,
+            strict_minimum=True,
+        )
     )
     method = str(parameter_value(lParams, "dwm", "lsm unstable")).lower()
     fall_speed_bounds(fall_speed_profile, method)

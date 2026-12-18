@@ -182,6 +182,63 @@ def finite_number(
     return numeric
 
 
+def exact_partition_diameter(value: Any, name: str) -> float:
+    """Retain an exact source diameter and shore in the binary64 kernel inputs."""
+    value = scalar(value, name)
+    if isinstance(value, (bool, np.bool_)):
+        raise ValidationError(f"{name} requires an exact numeric diameter")
+    try:
+        if type(value) in (str, bytes):
+            if len(value) > 1024:
+                raise ValueError("source precision limit")
+            value = Decimal(value.decode("ascii") if type(value) is bytes else value)
+        if type(value) is Decimal:
+            exponent = value.as_tuple().exponent
+            if (
+                not value.is_finite()
+                or not isinstance(exponent, int)
+                or abs(exponent) > 1024
+                or len(value.as_tuple().digits) > 1024
+            ):
+                raise ValueError("source precision limit")
+            exact = Fraction(value)
+        elif type(value) is Fraction:
+            exact = value
+        elif type(value) in (int, float) or (
+            isinstance(value, (np.integer, np.floating))
+            and type(value) is value.dtype.type
+        ):
+            numerator, denominator = (
+                value.as_integer_ratio()
+                if isinstance(value, (float, np.floating))
+                else (int(value), 1)
+            )
+            exact = Fraction(numerator, denominator)
+        else:
+            raise TypeError("unsupported diameter type")
+        if max(exact.numerator.bit_length(), exact.denominator.bit_length()) > 4096:
+            raise ValueError("source precision limit")
+        result = float(exact)
+        if (
+            not np.isfinite(result)
+            or result <= 0
+            or Fraction.from_float(result) != exact
+            or Fraction.from_float(result / 2) != exact / 2
+        ):
+            raise ValueError("binary64 changes source diameter or shore")
+        return result
+    except (
+        ValueError,
+        TypeError,
+        OverflowError,
+        InvalidOperation,
+        UnicodeError,
+    ) as error:
+        raise ValidationError(
+            f"{name} and shore must be exactly representable in binary64"
+        ) from error
+
+
 def _reject_complex_values(value: Any, name: str) -> None:
     """Require real measurements before NumPy can discard imaginary components."""
     pending = [value]
