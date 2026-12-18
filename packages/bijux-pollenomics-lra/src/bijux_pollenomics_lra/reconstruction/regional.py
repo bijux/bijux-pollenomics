@@ -37,6 +37,7 @@ from bijux_pollenomics_lra.provenance.typed_identity import (
     TYPED_IDENTITY_VERSION,
     TypedIdentityError,
     typed_axis_canonical_json,
+    typed_sha256_object,
 )
 from bijux_pollenomics_lra.reconstruction.draws import (
     _multinomial_pollen_total,
@@ -579,12 +580,14 @@ def _reconstruct_frame(
     collect_samples: bool,
     fall_speed_profile: str = DEFAULT_FALL_SPEED_PROFILE,
     draw_precision: str = RevealsDrawPrecision.SOURCE_ROUNDED.value,
-) -> tuple[pd.DataFrame, pd.Series, np.ndarray | None]:
+    captured_labelled_draws: bool = False,
+    captured_positional_draws: bool = False,
+) -> tuple[pd.DataFrame, pd.Series, np.ndarray | None, dict[str, object]]:
     pollen_table = frame(pollen, "pollen")
     taxa = list(map(str, pollen_table.columns[1:]))
     _validate_sample_draw_taxa(ppe_draws, taxa, "ppe_draws")
     _validate_sample_draw_taxa(pollen_draws, taxa, "pollen_draws")
-    _validate_repeat_pairing(pollen_draws, ppe_draws)
+    pairing = _validate_repeat_pairing(pollen_draws, ppe_draws)
     parameter_table = normalise_parameters(
         params,
         taxa,
@@ -635,10 +638,47 @@ def _reconstruct_frame(
     if pollen_values is not None and pollen_values.shape != full_shape:
         raise ValidationError(f"pollen_draws must have shape {full_shape}")
 
+    coordinates = _float_array(pollen_table.iloc[:, 0], "pollen coordinate")
+
+    if captured_labelled_draws:
+        assert pollen_values is not None and ppe_values is not None
+        pairing["paired_draw_capture"] = {
+            "version": "reveals-labelled-draw-capture-v1",
+            "typed_identity_version": TYPED_IDENTITY_VERSION,
+            "algorithm": "sha256",
+            "scope": "captured-binary64-draw-values-and-repeat-axes",
+            "excluded_metadata": ["dataframe-attrs"],
+            "sha256": typed_sha256_object(
+                {
+                    "repeat_axis_identity": pairing["repeat_axis_identity"],
+                    "taxa": taxa,
+                    "sample_coordinates": coordinates,
+                    "pollen_values": pollen_values,
+                    "ppe_values": ppe_values,
+                }
+            ),
+        }
+
+    if captured_positional_draws:
+        assert pollen_values is not None and ppe_values is not None
+        pairing["paired_draw_capture"] = {
+            "version": "reveals-positional-draw-capture-v1",
+            "typed_identity_version": TYPED_IDENTITY_VERSION,
+            "algorithm": "sha256",
+            "scope": "captured-binary64-draw-values-and-positional-order",
+            "sha256": typed_sha256_object(
+                {
+                    "taxa": taxa,
+                    "sample_coordinates": coordinates,
+                    "pollen_values": pollen_values,
+                    "ppe_values": ppe_values,
+                }
+            ),
+        }
+
     rows: list[list[object]] = []
     all_samples = np.empty(full_shape, dtype=float) if collect_samples else None
 
-    coordinates = _float_array(pollen_table.iloc[:, 0], "pollen coordinate")
     counts = _pollen_float_array(pollen_table.iloc[:, 1:])
     pollen_rows = np.column_stack((coordinates, counts))
     for sample_index, row in enumerate(pollen_rows):
@@ -692,7 +732,7 @@ def _reconstruct_frame(
             "Numerical functions do not write artifacts; use result.write()"
         )
 
-    return output, deposition_series, all_samples
+    return output, deposition_series, all_samples, pairing
 
 
 def REVEALSinR(
@@ -715,7 +755,7 @@ def REVEALSinR(
     output_dir: str | Path = ".",
 ) -> pd.DataFrame:
     """Return the source-compatible REVEALS result table."""
-    output, _, _ = _reconstruct_frame(
+    output, _, _, _ = _reconstruct_frame(
         pollen,
         params,
         tBasin,

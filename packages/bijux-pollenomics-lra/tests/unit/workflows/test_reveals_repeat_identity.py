@@ -47,7 +47,7 @@ def test_labelled_repeat_order_and_positional_mode(precision: str) -> None:
     original = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
     assert original.manifest.parameters["repeat_pairing"] == "labelled-ordered-v1"
     typed = original.manifest.parameters["typed_input_identity"]
-    assert {"ppe_draws", "pollen_draws"}.issubset(typed["digests"])
+    assert {"captured_ppe_draws", "captured_pollen_draws"}.issubset(typed["digests"])
     with pytest.raises(ValidationError, match="repeat labels or order"):
         run_reveals(
             pollen,
@@ -66,7 +66,12 @@ def test_labelled_repeat_order_and_positional_mode(precision: str) -> None:
     assert original.samples is not None and joint.samples is not None
     np.testing.assert_array_equal(original.samples[:, ::-1, :], joint.samples)
     positional = run_reveals(
-        pollen, params, config, pollen_draws=np.stack(counts), ppe_draws=np.stack(ppe)
+        pollen,
+        params,
+        config,
+        pollen_draws=np.stack(counts),
+        ppe_draws=np.stack(ppe),
+        repeat_pairing_mode="positional",
     )
     assert positional.manifest.parameters["repeat_pairing"] == "positional-v1"
     np.testing.assert_array_equal(original.samples, positional.samples)
@@ -191,7 +196,7 @@ def test_paired_frame_attrs_preserve_explicit_identity_refusal() -> None:
     typed = result.manifest.parameters["typed_input_identity"]
     assert "ppe_draws" not in typed["digests"]
     assert "ppe_draws" in typed["refusals"]
-    assert "attrs" in typed["refusals"]["ppe_draws"]
+    assert "not captured" in typed["refusals"]["ppe_draws"]
     assert ppe[0].attrs == before.attrs
     pd.testing.assert_frame_equal(ppe[0], before)
 
@@ -213,6 +218,10 @@ def test_axis_receipt_distinguishes_typed_keys_even_with_attrs_refusal() -> None
         result = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
         parameters = result.manifest.as_dict()["parameters"]
         assert "ppe_draws" in parameters["typed_input_identity"]["refusals"]
+        assert "captured_ppe_draws" in parameters["typed_input_identity"]["digests"]
+        assert parameters["paired_draw_capture"]["excluded_metadata"] == [
+            "dataframe-attrs"
+        ]
         receipt = parameters["repeat_axis_identity"]
         assert receipt["typed_identity_version"] == TYPED_IDENTITY_VERSION
         assert receipt["algorithm"] == "sha256"
@@ -255,3 +264,189 @@ def test_repeat_axis_receipt_follows_sample_order() -> None:
     ]
     assert len(before) == 2 and before[0] != before[1]
     assert after == before[::-1]
+
+
+@pytest.mark.parametrize("with_attrs", [False, True])
+def test_labelled_capture_binds_values_used_despite_later_caller_mutation(
+    monkeypatch: pytest.MonkeyPatch,
+    with_attrs: bool,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+    import bijux_pollenomics_lra.workflows.regional as owner
+
+    pollen, params, config, counts, ppe = inputs()
+    if with_attrs:
+        ppe[0].attrs["unrepresentable"] = object()
+    baseline = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
+    original = _reconstruct_frame
+
+    def mutate_caller(*args: object, **kwargs: object) -> object:
+        counts[0].iat[0, 0] = 201.0
+        ppe[0].iat[0, 0] = 101.0
+        counts[0].index = ["changed-0", "changed-1", "changed-2"]
+        ppe[0].index = counts[0].index.copy()
+        return original(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(owner, "_reconstruct_frame", mutate_caller)
+    result = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
+    np.testing.assert_array_equal(result.samples, baseline.samples)
+    assert (
+        result.manifest.parameters["paired_draw_capture"]
+        == baseline.manifest.parameters["paired_draw_capture"]
+    )
+    assert (
+        result.manifest.parameters["repeat_axis_identity"]
+        == baseline.manifest.parameters["repeat_axis_identity"]
+    )
+    assert (
+        result.manifest.inputs["captured_ppe_draws"]
+        == baseline.manifest.inputs["captured_ppe_draws"]
+    )
+    assert (
+        result.manifest.inputs["captured_pollen_draws"]
+        == baseline.manifest.inputs["captured_pollen_draws"]
+    )
+    assert (
+        result.manifest.parameters["typed_input_identity"]["digests"][
+            "captured_pollen_draws"
+        ]
+        == baseline.manifest.parameters["typed_input_identity"]["digests"][
+            "captured_pollen_draws"
+        ]
+    )
+
+
+def test_labelled_capture_digest_tracks_values_and_sample_order() -> None:
+    pollen, params, config, counts, ppe = inputs()
+    baseline = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
+    changed = [frame.copy() for frame in ppe]
+    changed[0].iat[0, 0] = 2.0
+    revised = run_reveals(
+        pollen, params, config, pollen_draws=counts, ppe_draws=changed
+    )
+    assert (
+        baseline.manifest.parameters["paired_draw_capture"]
+        != revised.manifest.parameters["paired_draw_capture"]
+    )
+    swapped = run_reveals(
+        pollen.iloc[::-1],
+        params,
+        config,
+        pollen_draws=counts[::-1],
+        ppe_draws=ppe[::-1],
+    )
+    assert (
+        baseline.manifest.parameters["paired_draw_capture"]
+        != swapped.manifest.parameters["paired_draw_capture"]
+    )
+
+
+def test_labelled_capture_refuses_inexact_integer_before_float_promotion() -> None:
+    pollen, params, config, counts, ppe = inputs()
+    counts[0] = counts[0].astype(object)
+    counts[0].iloc[0, 0] = 9007199254740993
+    with pytest.raises(ValidationError, match="integer"):
+        run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
+
+
+def test_positional_pair_requires_explicit_mode_and_captures_consumed_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import bijux_pollenomics_lra.workflows.regional as owner
+
+    pollen, params, config, counts, ppe = inputs()
+    count_values, ppe_values = np.stack(counts), np.stack(ppe)
+    with pytest.raises(ValidationError, match="explicit positional"):
+        run_reveals(
+            pollen, params, config, pollen_draws=count_values, ppe_draws=ppe_values
+        )
+    expected = run_reveals(
+        pollen,
+        params,
+        config,
+        pollen_draws=count_values,
+        ppe_draws=ppe_values,
+        repeat_pairing_mode="positional",
+    )
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+
+    original = _reconstruct_frame
+
+    def mutate_after_reconstruction(*args: object, **kwargs: object) -> object:
+        result = original(*args, **kwargs)  # type: ignore[arg-type]
+        count_values[0, 0, 0] += 9
+        ppe_values[0, 0, 0] += 9
+        return result
+
+    monkeypatch.setattr(owner, "_reconstruct_frame", mutate_after_reconstruction)
+    actual = run_reveals(
+        pollen,
+        params,
+        config,
+        pollen_draws=count_values,
+        ppe_draws=ppe_values,
+        repeat_pairing_mode="positional",
+    )
+    np.testing.assert_array_equal(actual.samples, expected.samples)
+    assert actual.manifest.inputs["ppe_draws"] == expected.manifest.inputs["ppe_draws"]
+    assert (
+        actual.manifest.inputs["pollen_draws"]
+        == expected.manifest.inputs["pollen_draws"]
+    )
+    assert (
+        actual.manifest.parameters["paired_draw_capture"]
+        == expected.manifest.parameters["paired_draw_capture"]
+    )
+
+
+def test_sample_coordinate_receipt_uses_captured_frame(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import bijux_pollenomics_lra.workflows.regional as owner
+
+    pollen, params, config, counts, ppe = inputs()
+    expected = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+
+    original = _reconstruct_frame
+
+    def mutate_after_reconstruction(*args: object, **kwargs: object) -> object:
+        result = original(*args, **kwargs)  # type: ignore[arg-type]
+        pollen.iat[0, 0] = 987654.0
+        return result
+
+    monkeypatch.setattr(owner, "_reconstruct_frame", mutate_after_reconstruction)
+    actual = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
+    assert actual.manifest.inputs["pollen"] == expected.manifest.inputs["pollen"]
+    assert (
+        actual.manifest.parameters["paired_draw_capture"]
+        == expected.manifest.parameters["paired_draw_capture"]
+    )
+    pd.testing.assert_frame_equal(actual.table, expected.table)
+
+
+def test_positional_object_arrays_preserve_valid_values_and_refuse_inexact_counts() -> (
+    None
+):
+    pollen, params, config, counts, ppe = inputs()
+    count_values = np.stack(counts).astype(object)
+    ppe_values = np.stack(ppe).astype(object)
+    result = run_reveals(
+        pollen,
+        params,
+        config,
+        pollen_draws=count_values,
+        ppe_draws=ppe_values,
+        repeat_pairing_mode="positional",
+    )
+    assert result.samples is not None
+    count_values[0, 0, 0] = 9007199254740993
+    with pytest.raises(ValidationError, match="integer"):
+        run_reveals(
+            pollen,
+            params,
+            config,
+            pollen_draws=count_values,
+            ppe_draws=ppe_values,
+            repeat_pairing_mode="positional",
+        )

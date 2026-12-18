@@ -24,7 +24,12 @@ def test_run_reveals_preserves_positive_support_refusal_code() -> None:
     config = RevealsConfig("lake", 300, iterations=2, stochastic=False)
     with pytest.raises(ValidationError, match="positive cover.*underflow") as error:
         run_reveals(
-            pollen, params, config, pollen_draws=pollen_draws, ppe_draws=ppe_draws
+            pollen,
+            params,
+            config,
+            pollen_draws=pollen_draws,
+            ppe_draws=ppe_draws,
+            repeat_pairing_mode="positional",
         )
     assert error.value.reason_code == "positive_reveals_cover_unresolved"
 
@@ -50,7 +55,12 @@ def test_snapshot_is_used_for_calculation_and_manifest_after_caller_mutation(
         "ppe_draws": sha256_object(ppe_draws),
     }
     expected = run_reveals(
-        pollen, params, config, pollen_draws=pollen_draws, ppe_draws=ppe_draws
+        pollen,
+        params,
+        config,
+        pollen_draws=pollen_draws,
+        ppe_draws=ppe_draws,
+        repeat_pairing_mode="positional",
     )
     expected_table = expected.table.copy(deep=True)
     expected_table.index = expected.table.index.copy(deep=True)
@@ -75,6 +85,7 @@ def test_snapshot_is_used_for_calculation_and_manifest_after_caller_mutation(
         pollen_draws=pollen_draws,
         ppe_draws=ppe_draws,
         input_ownership="snapshot",
+        repeat_pairing_mode="positional",
     )
     pd.testing.assert_frame_equal(actual.table, expected_table)
     assert actual.manifest.inputs == prior_hashes

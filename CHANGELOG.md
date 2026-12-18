@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2021](https://github.com/bijux/bijux-pollenomics/pull/2021) — REVEALS paired repeat provenance
+
+- Capture paired count and PPE draws with their sample coordinates and represented repeat identity before reconstruction.
+- Complete [#1843](https://github.com/bijux/bijux-pollenomics/issues/1843); positional pairs require explicit mode, and sequential capture does not establish source custody.
+
 ### [#2020](https://github.com/bijux/bijux-pollenomics/pull/2020) — Hellinger panel reweighting
 
 - Certify a two-taxon panel-reweighting identity for represented finite integer-root witnesses and exercise the actual barycentre.
