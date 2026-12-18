@@ -368,7 +368,9 @@ def test_positional_pair_requires_explicit_mode_and_captures_consumed_values(
         ppe_draws=ppe_values,
         repeat_pairing_mode="positional",
     )
-    original = owner._reconstruct_frame
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+
+    original = _reconstruct_frame
 
     def mutate_after_reconstruction(*args: object, **kwargs: object) -> object:
         result = original(*args, **kwargs)  # type: ignore[arg-type]
@@ -404,11 +406,13 @@ def test_sample_coordinate_receipt_uses_captured_frame(
 
     pollen, params, config, counts, ppe = inputs()
     expected = run_reveals(pollen, params, config, pollen_draws=counts, ppe_draws=ppe)
-    original = owner._reconstruct_frame
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
+
+    original = _reconstruct_frame
 
     def mutate_after_reconstruction(*args: object, **kwargs: object) -> object:
         result = original(*args, **kwargs)  # type: ignore[arg-type]
-        pollen.iat[0, 0] = float(pollen.iat[0, 0]) + 100
+        pollen.iat[0, 0] = 987654.0
         return result
 
     monkeypatch.setattr(owner, "_reconstruct_frame", mutate_after_reconstruction)
