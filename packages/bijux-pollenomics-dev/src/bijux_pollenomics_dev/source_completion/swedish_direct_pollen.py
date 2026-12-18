@@ -10,6 +10,7 @@ from itertools import combinations
 import json
 import math
 from pathlib import Path
+import re
 from statistics import median
 from typing import Any, Literal
 
@@ -30,6 +31,15 @@ from bijux_pollenomics.collection.sources.neotoma import (
     is_native_pollen,
     require_neotoma_point_age,
     validate_neotoma_selected_download,
+)
+
+from .swedish_owner_roster import (
+    SCHEMA as OWNER_ROSTER_SCHEMA,
+)
+from .swedish_owner_roster import (
+    held_out_site,
+    owner_roster,
+    training_sites,
 )
 
 DATASETS = {
@@ -71,6 +81,55 @@ _TRAINING_DISTANCE_DECLARATIONS = frozenset(
         "median positive pairwise training distance",
     }
 )
+
+
+def _dataset_specs(config: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Resolve explicit v3 source identities without changing the fixed legacy cohort."""
+    if config.get("owner_roster_schema") != OWNER_ROSTER_SCHEMA:
+        return DATASETS
+    result: dict[str, dict[str, str]] = {}
+    for dataset, metadata in config["sites"].items():
+        source = metadata.get("source", DATASETS.get(dataset))
+        if not isinstance(source, dict):
+            raise ValueError("Swedish dataset source identity is missing")
+        site = metadata.get("site_id")
+        collection = source.get("collection_unit_id")
+        part = source.get("part")
+        label = metadata.get("label")
+        if (
+            not isinstance(dataset, str)
+            or not re.fullmatch(r"[1-9][0-9]*", dataset)
+            or not isinstance(site, str)
+            or not re.fullmatch(r"[1-9][0-9]*", site)
+            or not isinstance(collection, str)
+            or not re.fullmatch(r"[1-9][0-9]*", collection)
+            or not isinstance(part, str)
+            or not re.fullmatch(r"part-[0-9]+\.json", part)
+            or not isinstance(label, str)
+            or not label
+            or source.get("dataset_type") != "pollen"
+            or source.get("database") != "European Pollen Database"
+            or (
+                dataset in DATASETS
+                and (
+                    site != DATASETS[dataset]["site_id"]
+                    or collection != DATASETS[dataset]["collection_unit_id"]
+                    or part != DATASETS[dataset]["part"]
+                )
+            )
+        ):
+            raise ValueError("Swedish dataset source identity differs")
+        result[dataset] = {
+            "label": label,
+            "site_id": site,
+            "collection_unit_id": collection,
+            "dataset_type": "pollen",
+            "database": "European Pollen Database",
+            "part": part,
+        }
+    if not result:
+        raise ValueError("Swedish dataset source roster is empty")
+    return result
 
 
 def _training_scale(
@@ -155,10 +214,12 @@ def _write_csv(path: Path, fields: list[str], rows: list[dict[str, Any]]) -> Non
         writer.writerows(rows)
 
 
-def _records(data_root: Path) -> dict[str, dict[str, Any]]:
-    wanted = set(DATASETS)
+def _records(
+    data_root: Path, specs: dict[str, dict[str, str]] = DATASETS
+) -> dict[str, dict[str, Any]]:
+    wanted = set(specs)
     result: dict[str, dict[str, Any]] = {}
-    for part in sorted({spec["part"] for spec in DATASETS.values()}):
+    for part in sorted({spec["part"] for spec in specs.values()}):
         payload = json.loads((data_root / part).read_text(encoding="utf-8"))
         for row in payload["rows"]:
             site = row["site"]
@@ -166,7 +227,7 @@ def _records(data_root: Path) -> dict[str, dict[str, Any]]:
             dataset_id = str(dataset.get("datasetid"))
             if dataset_id not in wanted:
                 continue
-            spec = DATASETS[dataset_id]
+            spec = specs[dataset_id]
             validate_neotoma_selected_download(
                 row,
                 expected_dataset_id=int(dataset_id),
@@ -186,21 +247,25 @@ def _records(data_root: Path) -> dict[str, dict[str, Any]]:
 def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
     """Prepare grouped Swedish source observations and fold identities."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    roster_schema = config.get("owner_roster_schema")
+    if roster_schema not in (None, OWNER_ROSTER_SCHEMA):
+        raise ValueError("Unknown Swedish owner roster schema")
     taxa = tuple(config["closed_taxa"])
     if len(taxa) != 16 or len(set(taxa)) != len(taxa):
         raise ValueError(
             "the declared exact-name denominator must contain 16 unique taxa"
         )
-    records = _records(data_root)
+    specs = _dataset_specs(config)
+    records = _records(data_root, specs)
     inventory_rows: list[dict[str, Any]] = []
     exclusions: list[dict[str, Any]] = []
     native_taxa_by_dataset: dict[str, set[str]] = {}
     sample_totals: dict[str, int] = defaultdict(int)
     closed_totals: dict[str, int] = defaultdict(int)
     site_profiles: dict[str, dict[str, Any]] = {}
-    source_files = sorted({spec["part"] for spec in DATASETS.values()})
+    source_files = sorted({spec["part"] for spec in specs.values()})
 
-    for dataset_id, spec in DATASETS.items():
+    for dataset_id, spec in specs.items():
         record = records[dataset_id]
         site, dataset = record["site"], record["dataset"]
         if (
@@ -219,6 +284,8 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
         )
         bin_all: dict[str, int] = defaultdict(int)
         bin_samples: dict[str, int] = defaultdict(int)
+        bin_sample_ids: dict[str, list[int]] = defaultdict(list)
+        bin_analysis_unit_ids: dict[str, list[int]] = defaultdict(list)
         all_taxa: set[str] = set()
         ages: list[float] = []
         chronology: set[tuple[str, str]] = set()
@@ -251,6 +318,21 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
                     "unexpected sample age bounds; update uncertainty accounting"
                 )
             bin_id = str(int(float(point) // AGE_WIDTH))
+            if roster_schema is not None:
+                sample_id = sample.get("sampleid")
+                analysis_unit_id = sample.get("analysisunitid")
+                if (
+                    type(sample_id) is not int
+                    or sample_id <= 0
+                    or type(analysis_unit_id) is not int
+                    or analysis_unit_id <= 0
+                ):
+                    raise ValueError(
+                        "Swedish native sample or analysis-unit identity is invalid"
+                    )
+                bin_sample_ids[bin_id].append(sample_id)
+                bin_analysis_unit_ids[bin_id].append(analysis_unit_id)
+                bin_counts[bin_id]
             seen: set[str] = set()
             sample_all = 0
             for datum in sample.get("datum", []):
@@ -333,6 +415,14 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
                     "all_nisp_count": bin_all[key],
                     "sample_count": bin_samples[key],
                     "closed_nisp_count": sum(values.values()),
+                    **(
+                        {
+                            "native_sample_ids": bin_sample_ids[key],
+                            "native_analysis_unit_ids": bin_analysis_unit_ids[key],
+                        }
+                        if roster_schema is not None
+                        else {}
+                    ),
                 }
                 for key, values in sorted(
                     bin_counts.items(), key=lambda item: int(item[0])
@@ -394,6 +484,14 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
             "shared age bin has zero count on the declared closed taxon axis"
         )
 
+    if roster_schema is not None:
+        roster = owner_roster(site_profiles, common_bins)
+        workdir.mkdir(parents=True, exist_ok=True)
+        (workdir / "owner-roster.json").write_text(
+            json.dumps(roster, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (workdir / "owner-config.json").write_bytes(config_path.read_bytes())
+
     for dataset_id, profile in site_profiles.items():
         target = workdir / "prepared" / f"dataset-{dataset_id}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -406,12 +504,27 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
     (workdir / "input-manifest.json").write_text(
         json.dumps(
             {
-                "schema_version": "swedish-direct-pollen-input-manifest.v1",
+                "schema_version": "swedish-direct-pollen-input-manifest.v2"
+                if roster_schema is not None
+                else "swedish-direct-pollen-input-manifest.v1",
                 "source": "Neotoma API frozen EPD downloads",
                 "source_files": source_hashes,
+                **(
+                    {
+                        "owner_roster_sha256": _sha(workdir / "owner-roster.json"),
+                        "prepared_profile_sha256": {
+                            dataset_id: _sha(
+                                workdir / "prepared" / f"dataset-{dataset_id}.json"
+                            )
+                            for dataset_id in specs
+                        },
+                    }
+                    if roster_schema is not None
+                    else {}
+                ),
                 "config_sha256": _sha(config_path),
                 "runner_sha256": _sha(Path(__file__)),
-                "dataset_ids": list(DATASETS),
+                "dataset_ids": list(specs),
                 "taxon_denominator": taxa,
                 "age_bin_width_cal_bp": AGE_WIDTH,
                 "zero_interpretation": "Neotoma observed-count matrix; unlisted taxon cells are zero-filled for this explicit subcomposition, following the documented Neotoma workflow",
@@ -610,9 +723,251 @@ def _validate_saved_baseline_predictions(
             raise ValueError("Swedish baseline differs from its training-source replay")
 
 
+def _fit_prediction_bin(
+    fold: Fold,
+    compositions: dict[str, dict[str, float]],
+    counts: dict[str, dict[str, int]],
+    coordinates: dict[str, SiteCoordinate],
+    distances: dict[str, float],
+    target_coordinate: SiteCoordinate,
+    target_group: str,
+    target_site: str,
+    bin_id: str,
+    train_ids: list[str],
+    train_sites: list[str],
+    scale: float,
+    provenance: dict[str, Any],
+) -> tuple[dict[str, dict[str, float]], list[dict[str, Any]]]:
+    """Fit the fixed baseline and ridge candidates on one admitted site fold."""
+    graph = dict.fromkeys(fold.train_record_ids, ())
+    values: dict[str, dict[str, float]] = {}
+    fits: list[dict[str, Any]] = []
+    for method in BASELINE_METHODS:
+        result = predict_spatial_baseline(
+            fold,
+            compositions,
+            method=method,
+            input_ids=fold.train_record_ids,
+            dependency_graph=graph,
+            distances_km=distances if method != "training_mean" else None,
+            predictor_group_ids=fold.train_group_ids,
+        )
+        values[method] = dict(result.fractions)
+        fits.append(
+            {
+                "bin_id": int(bin_id),
+                "method": method,
+                "training_dataset_ids": train_ids,
+                "training_site_ids": train_sites,
+                "training_manifest_sha256": result.training_manifest_sha256,
+                "nearest_training_center_km": min(distances.values()),
+            }
+        )
+    fitted = fit_spatial_model(
+        fold,
+        {group: half_count_composition(values) for group, values in counts.items()},
+        coordinates,
+        config=SpatialConfig(
+            scale, 0.01, f"swedish-neotoma-exact-taxon-500bp:{target_site}:{bin_id}"
+        ),
+        input_ids=fold.train_record_ids,
+        dependency_graph=graph,
+    )
+    model = fitted.predict(
+        target_group_id=target_group,
+        coordinate=target_coordinate,
+        support_id=fitted.config.support_id,
+    )
+    values["clr_rbf_ridge"] = dict(model.fractions)
+    fits.append(
+        {
+            "bin_id": int(bin_id),
+            "method": "clr_rbf_ridge",
+            "training_dataset_ids": train_ids,
+            "training_site_ids": train_sites,
+            "model_sha256": fitted.model_sha256,
+            "prediction_sha256": model.prediction_sha256,
+            "length_scale_km": scale,
+            "length_scale_provenance": provenance,
+            "ridge_penalty": 0.01,
+            "zero_handling": "add 0.5 to each declared training taxon only",
+        }
+    )
+    return values, fits
+
+
+def _predict_owner_site(
+    target_dataset_id: str,
+    workdir: Path,
+    config: dict[str, Any],
+    *,
+    publish: bool = True,
+) -> dict[str, Any]:
+    """Predict one dataset while withholding every dataset of its physical site."""
+    roster_path = workdir / "owner-roster.json"
+    manifest = json.loads((workdir / "input-manifest.json").read_text())
+    owner_config = workdir / "owner-config.json"
+    if (
+        manifest.get("owner_roster_sha256") != _sha(roster_path)
+        or manifest.get("config_sha256") != _sha(owner_config)
+        or json.loads(owner_config.read_text()) != config
+    ):
+        raise ValueError("Swedish owner roster or configuration identity differs")
+    roster = json.loads(roster_path.read_text())
+    target_site, target_datasets, assignments = held_out_site(roster, target_dataset_id)
+    all_datasets = set(target_datasets) | {
+        item for values in assignments.values() for item in values
+    }
+    sites = config["sites"]
+    if set(sites) != all_datasets or len(assignments) != 2:
+        raise ValueError("Swedish physical-site fold roster differs")
+    for site, entry in roster["sites"].items():
+        for dataset in entry["datasets"]:
+            declared = sites[dataset]
+            if (
+                declared.get("site_id") != site
+                or declared.get("group_id") != entry["group_id"]
+                or declared.get("record_id") != f"neotoma-dataset:{dataset}"
+                or declared.get("latitude") != entry["latitude"]
+                or declared.get("longitude") != entry["longitude"]
+            ):
+                raise ValueError("Swedish declared owner or coordinate differs")
+    declaration = config["fixed_clr_rbf"]
+    if (
+        declaration.get("distance_scale") not in _TRAINING_DISTANCE_DECLARATIONS
+        or declaration.get("ridge_penalty") != 0.01
+        or declaration.get("training_zero_handling")
+        != "add 0.5 to each declared training taxon only"
+        or declaration.get("target_zero_handling", "none") != "none"
+    ):
+        raise ValueError("Swedish training-scale declaration differs")
+    train_ids = sorted(dataset for values in assignments.values() for dataset in values)
+    profiles = {}
+    for dataset in train_ids:
+        content = (workdir / "prepared" / f"dataset-{dataset}.json").read_bytes()
+        if (
+            hashlib.sha256(content).hexdigest()
+            != manifest["prepared_profile_sha256"][dataset]
+        ):
+            raise ValueError("Swedish training profile identity differs")
+        profiles[dataset] = json.loads(content)
+    taxa = tuple(config["closed_taxa"])
+    if list(taxa) != sorted(set(taxa)):
+        raise ValueError("Swedish declared taxa differ")
+    _, _, training = training_sites(roster, target_dataset_id, profiles, taxa)
+    if roster["common_bins"] != [
+        str(value) for value in sorted(config["common_age_bin_ids"])
+    ]:
+        raise ValueError("Swedish declared common bins differ")
+    locations = {
+        site: SiteCoordinate(item["latitude"], item["longitude"])
+        for site, item in training.items()
+    }
+    ordered_sites = sorted(locations)
+    scale = distance_km(locations[ordered_sites[0]], locations[ordered_sites[1]])
+    if not math.isfinite(scale) or scale <= 0:
+        raise ValueError("Swedish training-site distance must be finite and positive")
+    target = sites[target_dataset_id]
+    target_coordinate = SiteCoordinate(target["latitude"], target["longitude"])
+    provenance = {
+        "rule": "median-positive-pairwise-outer-training-wgs84-km",
+        "target_dataset_id": target_dataset_id,
+        "target_site_id": target_site,
+        "training_dataset_ids": train_ids,
+        "training_site_ids": ordered_sites,
+        "training_group_ids": [training[site]["group_id"] for site in ordered_sites],
+        "pairwise_distances_km": [scale],
+    }
+    predictions: list[dict[str, Any]] = []
+    fit_rows: list[dict[str, Any]] = []
+    for bin_id in roster["common_bins"]:
+        coordinates = {
+            item["group_id"]: locations[site] for site, item in training.items()
+        }
+        distances = {
+            group: distance_km(coordinate, target_coordinate)
+            for group, coordinate in coordinates.items()
+        }
+        fold = Fold(
+            f"swedish-neotoma-site:{target_site}:bin:{bin_id}",
+            tuple(f"neotoma-dataset:{dataset}" for dataset in train_ids),
+            tuple(f"neotoma-dataset:{dataset}" for dataset in target_datasets),
+            tuple(training[site]["group_id"] for site in ordered_sites),
+            (target["group_id"],),
+        )
+        compositions = {}
+        counts = {}
+        for site in ordered_sites:
+            item = training[site]
+            group_counts = item["bins"][bin_id]
+            total = sum(group_counts.values())
+            counts[item["group_id"]] = group_counts
+            compositions[item["group_id"]] = {
+                taxon: group_counts[taxon] / total for taxon in taxa
+            }
+        values, bin_fits = _fit_prediction_bin(
+            fold,
+            compositions,
+            counts,
+            coordinates,
+            distances,
+            target_coordinate,
+            target["group_id"],
+            target_site,
+            bin_id,
+            train_ids,
+            ordered_sites,
+            scale,
+            provenance,
+        )
+        fit_rows.extend(bin_fits)
+        for method, fractions in values.items():
+            predictions.append(
+                {
+                    "candidate_id": method,
+                    "target_dataset_id": target_dataset_id,
+                    "target_site_id": target_site,
+                    "bin_id": int(bin_id),
+                    "target_coordinate_used": target_coordinate.as_dict(),
+                    "target_outcome_input": "target count profile was not opened by this prediction process",
+                    "predicted_fractions": fractions,
+                    "taxon_denominator": taxa,
+                    "training_dataset_ids": train_ids,
+                }
+            )
+    payload = {
+        "schema_version": "swedish-direct-pollen-held-out-predictions.v3",
+        "evidence_posture": "prior_exposed_development_not_confirmatory",
+        "target_dataset_id": target_dataset_id,
+        "target_site_id": target_site,
+        "withheld_dataset_ids": list(target_datasets),
+        "predictions": predictions,
+        "fit_records": fit_rows,
+    }
+    if publish:
+        output_dir = workdir / "predictions"
+        output_dir.mkdir(exist_ok=True)
+        path = output_dir / f"dataset-{target_dataset_id}.json"
+        path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        print(
+            json.dumps(
+                {
+                    "target_dataset_id": target_dataset_id,
+                    "prediction_file": str(path),
+                    "sha256": _sha(path),
+                    "predictions": len(predictions),
+                }
+            )
+        )
+    return payload
+
+
 def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
     """Publish fixed-method predictions for one withheld Swedish dataset."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    if config.get("owner_roster_schema") == OWNER_ROSTER_SCHEMA:
+        _predict_owner_site(target_dataset_id, workdir, config)
+        return
     site_metadata = config["sites"]
     if target_dataset_id not in site_metadata:
         raise ValueError(f"unknown target dataset {target_dataset_id}")
@@ -665,68 +1020,22 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
             tuple(profile["group_id"] for profile in train.values()),
             (target_group,),
         )
-        graph = dict.fromkeys(fold.train_record_ids, ())
-        fold_predictions: dict[str, dict[str, float]] = {}
-        for baseline_method in BASELINE_METHODS:
-            output = predict_spatial_baseline(
-                fold,
-                compositions,
-                method=baseline_method,
-                input_ids=fold.train_record_ids,
-                dependency_graph=graph,
-                distances_km=(
-                    distances if baseline_method != "training_mean" else None
-                ),
-                predictor_group_ids=fold.train_group_ids,
-            )
-            fold_predictions[baseline_method] = dict(output.fractions)
-            fit_rows.append(
-                {
-                    "bin_id": int(bin_id),
-                    "method": baseline_method,
-                    "training_dataset_ids": train_ids,
-                    "training_site_ids": [train[key]["site_id"] for key in train_ids],
-                    "training_manifest_sha256": output.training_manifest_sha256,
-                    "nearest_training_center_km": min(distances.values()),
-                }
-            )
-        fitted = fit_spatial_model(
+        fold_predictions, bin_fits = _fit_prediction_bin(
             fold,
-            {
-                train[key]["group_id"]: half_count_composition(
-                    bin_profiles[key]["counts"]
-                )
-                for key in train_ids
-            },
+            compositions,
+            {train[key]["group_id"]: bin_profiles[key]["counts"] for key in train_ids},
             coordinates,
-            config=SpatialConfig(
-                scale,
-                0.01,
-                f"swedish-neotoma-exact-taxon-500bp:{target['site_id']}:{bin_id}",
-            ),
-            input_ids=fold.train_record_ids,
-            dependency_graph=graph,
+            distances,
+            target_coordinate,
+            target_group,
+            target["site_id"],
+            bin_id,
+            train_ids,
+            [train[key]["site_id"] for key in train_ids],
+            scale,
+            scale_provenance,
         )
-        model_prediction = fitted.predict(
-            target_group_id=target_group,
-            coordinate=target_coordinate,
-            support_id=fitted.config.support_id,
-        )
-        fold_predictions["clr_rbf_ridge"] = dict(model_prediction.fractions)
-        fit_rows.append(
-            {
-                "bin_id": int(bin_id),
-                "method": "clr_rbf_ridge",
-                "training_dataset_ids": train_ids,
-                "training_site_ids": [train[key]["site_id"] for key in train_ids],
-                "model_sha256": fitted.model_sha256,
-                "prediction_sha256": model_prediction.prediction_sha256,
-                "length_scale_km": scale,
-                "length_scale_provenance": scale_provenance,
-                "ridge_penalty": 0.01,
-                "zero_handling": "add 0.5 to each declared training taxon only",
-            }
-        )
+        fit_rows.extend(bin_fits)
         for method, fractions in fold_predictions.items():
             predictions.append(
                 {
@@ -773,14 +1082,18 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
 
 
 def _summarize_scores(
-    score_rows: list[dict[str, Any]], targets: dict[str, str], bins: set[int]
+    score_rows: list[dict[str, Any]],
+    targets: dict[str, str],
+    bins: set[int],
+    *,
+    allow_shared_owner: bool = False,
 ) -> dict[str, dict[str, Any]]:
     """Aggregate each complete method/bin roster by admitted site ID."""
     owners = list(targets.values())
     if (
         not targets
         or any(not owner for owner in owners)
-        or len(owners) != len(set(owners))
+        or (not allow_shared_owner and len(owners) != len(set(owners)))
     ):
         raise ValueError("Swedish target site IDs differ")
     expected = {
@@ -820,12 +1133,27 @@ def _summarize_scores(
                     row["hellinger_distance"] for row in site_rows
                 )
                 / len(site_rows),
-                "scored_bins": len(site_rows),
+                "scored_bins": len(bins) if allow_shared_owner else len(site_rows),
+                **(
+                    {"scored_dataset_bins": len(site_rows)}
+                    if allow_shared_owner
+                    else {}
+                ),
             }
             for site_id, site_rows in by_site.items()
         }
         candidate_stats[method] = {
-            "site_grouping_schema": "neotoma-site-id.v1",
+            "site_grouping_schema": "neotoma-site-id.v2"
+            if allow_shared_owner
+            else "neotoma-site-id.v1",
+            **(
+                {
+                    "physical_sites": len(site_macro),
+                    "site_bins": len(site_macro) * len(bins),
+                }
+                if allow_shared_owner
+                else {}
+            ),
             "attempted": len(rows),
             "scored": len(rows),
             "site_macro_mae_fraction": sum(
@@ -843,11 +1171,40 @@ def _summarize_scores(
 
 def score(workdir: Path) -> None:
     """Score frozen Swedish predictions on eligible observed pollen."""
-    profiles = _load_profiles(workdir)
+    manifest_path = workdir / "input-manifest.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    owner_mode = "owner_roster_sha256" in manifest
+    owner_config: dict[str, Any] | None = None
+    if owner_mode:
+        roster_path = workdir / "owner-roster.json"
+        config_path = workdir / "owner-config.json"
+        if (
+            _sha(roster_path) != manifest["owner_roster_sha256"]
+            or _sha(config_path) != manifest["config_sha256"]
+        ):
+            raise ValueError("Swedish owner roster or configuration identity differs")
+        owner_config = json.loads(config_path.read_text())
+        roster = json.loads(roster_path.read_text())
+        datasets = [
+            dataset
+            for entry in roster["sites"].values()
+            for dataset in entry["datasets"]
+        ]
+        profiles = {}
+        for dataset in datasets:
+            content = (workdir / "prepared" / f"dataset-{dataset}.json").read_bytes()
+            if (
+                hashlib.sha256(content).hexdigest()
+                != manifest["prepared_profile_sha256"][dataset]
+            ):
+                raise ValueError("Swedish prepared profile identity differs")
+            profiles[dataset] = json.loads(content)
+    else:
+        profiles = _load_profiles(workdir)
     owner_ids = [profile["site_id"] for profile in profiles.values()]
-    if any(not isinstance(owner, str) or not owner for owner in owner_ids) or len(
-        owner_ids
-    ) != len(set(owner_ids)):
+    if any(not isinstance(owner, str) or not owner for owner in owner_ids) or (
+        not owner_mode and len(owner_ids) != len(set(owner_ids))
+    ):
         raise ValueError("Swedish target site IDs differ")
     common_bins = set.intersection(*(set(value["bins"]) for value in profiles.values()))
     if not common_bins:
@@ -866,10 +1223,13 @@ def score(workdir: Path) -> None:
     score_rows: list[dict[str, Any]] = []
     prediction_rows: list[dict[str, Any]] = []
     for dataset_id, profile in profiles.items():
+        prediction_name = (
+            f"dataset-{dataset_id}.json"
+            if owner_mode
+            else f"site-{profile['site_id']}.json"
+        )
         saved = json.loads(
-            (workdir / "predictions" / f"site-{profile['site_id']}.json").read_text(
-                encoding="utf-8"
-            )
+            (workdir / "predictions" / prediction_name).read_text(encoding="utf-8")
         )
         if (
             saved["target_dataset_id"] != dataset_id
@@ -878,7 +1238,11 @@ def score(workdir: Path) -> None:
             raise ValueError("prediction identity differs from scored target")
         if (
             saved.get("schema_version")
-            != "swedish-direct-pollen-held-out-predictions.v2"
+            != (
+                "swedish-direct-pollen-held-out-predictions.v3"
+                if owner_mode
+                else "swedish-direct-pollen-held-out-predictions.v2"
+            )
             or saved.get("evidence_posture")
             != "prior_exposed_development_not_confirmatory"
         ):
@@ -897,8 +1261,22 @@ def score(workdir: Path) -> None:
                 )
         if any(row.get("taxon_denominator") != taxa for row in saved["predictions"]):
             raise ValueError("Swedish prediction taxon denominator differs")
-        _validate_saved_fitted_predictions(saved, profiles, dataset_id)
-        _validate_saved_baseline_predictions(saved, profiles, dataset_id)
+        if owner_mode:
+            assert owner_config is not None
+            reconstructed = json.loads(
+                json.dumps(
+                    _predict_owner_site(
+                        dataset_id, workdir, owner_config, publish=False
+                    )
+                )
+            )
+            if reconstructed != saved:
+                raise ValueError(
+                    "Swedish owner-site prediction differs from its training sources"
+                )
+        else:
+            _validate_saved_fitted_predictions(saved, profiles, dataset_id)
+            _validate_saved_baseline_predictions(saved, profiles, dataset_id)
         for prediction in saved["predictions"]:
             counts = profile["bins"][str(prediction["bin_id"])]["counts"]
             total = sum(counts.values())
@@ -934,7 +1312,7 @@ def score(workdir: Path) -> None:
                         prediction["training_dataset_ids"]
                     ),
                     "prediction_sha256": _sha(
-                        workdir / "predictions" / f"site-{profile['site_id']}.json"
+                        workdir / "predictions" / prediction_name
                     ),
                 }
             )
@@ -959,6 +1337,7 @@ def score(workdir: Path) -> None:
         score_rows,
         {dataset: profile["site_id"] for dataset, profile in profiles.items()},
         {int(bin_id) for bin_id in common_bins},
+        allow_shared_owner=owner_mode,
     )
     (workdir / "summary.json").write_text(
         json.dumps(candidate_stats, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -977,6 +1356,19 @@ def score(workdir: Path) -> None:
         "| Candidate | Attempted | Scored | Site-macro MAE (fraction) | Site-macro Hellinger |",
         "|---|---:|---:|---:|---:|",
     ]
+    if owner_mode:
+        lines[2] = (
+            f"This is a prior-exposed exploratory physical-site-held-out comparison on a declared {len(taxa)}-taxon observed-pollen subcomposition. It is not an LRA result, vegetation-accuracy estimate or confirmatory test."
+        )
+        lines[4] = (
+            "Every dataset of the target physical site is withheld from its prediction. Within each training site and bin, counts are pooled only after native sample and analysis-unit identities have been checked for overlap. The fixed methods use training mean, nearest site, inverse-distance-squared and CLR/WGS84 RBF-ridge with a training-site distance scale. The target coordinate is allowed; target counts are not prediction inputs."
+        )
+        lines[6] = (
+            "Scores use the declared exact-name taxon subcomposition and the stated zero-cell interpretation in the input manifest. Distinct native sample and analysis-unit IDs do not establish physical independence of sediment material."
+        )
+        lines[8] = (
+            f"Each method covers {len(profiles)} datasets across {len(set(owner_ids))} physical sites and {len(common_bins)} common bins. Dataset-bin scores are averaged within each site, then sites receive equal weight. These are descriptive observed-pollen comparisons."
+        )
     for method, metrics in candidate_stats.items():
         lines.append(
             f"| {method} | {metrics['attempted']} | {metrics['scored']} | {metrics['site_macro_mae_fraction']:.6f} | {metrics['site_macro_hellinger']:.6f} |"
@@ -995,6 +1387,10 @@ def score(workdir: Path) -> None:
             "Run `prepare`, then one `predict --target-dataset-id ID` for each of `19913`, `53995`, and `54001`, then `score`; see `config.json` and the managed job plans beside this result. The source files and configuration hashes are recorded in `input-manifest.json`.",
         ]
     )
+    if owner_mode:
+        lines[-1] = (
+            "Run `prepare`, then `predict --target-dataset-id ID` for each admitted dataset, then `score`. The input manifest pins the source, configuration and metadata-only owner roster."
+        )
     (workdir / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
         json.dumps(

@@ -168,7 +168,10 @@ def review_scored_products(
         if profile.get("dataset_id") != dataset or profile.get("site_id") != owner:
             raise ValueError("Swedish profile owner differs")
         profiles[dataset] = profile
-        raw_prediction = files[f"predictions/site-{owner}.json"]
+        dataset_path = f"predictions/dataset-{dataset}.json"
+        raw_prediction = files[
+            dataset_path if dataset_path in files else f"predictions/site-{owner}.json"
+        ]
         if hashlib.sha256(raw_prediction).hexdigest() != frozen[dataset]:
             raise ValueError("Swedish frozen prediction identity differs")
         prediction = _json_unique(raw_prediction)
@@ -177,7 +180,10 @@ def review_scored_products(
         if schema == "swedish-direct-pollen-held-out-predictions.v1":
             if posture is not None:
                 raise ValueError("Historical Swedish prediction posture differs")
-        elif schema == "swedish-direct-pollen-held-out-predictions.v2":
+        elif schema in {
+            "swedish-direct-pollen-held-out-predictions.v2",
+            "swedish-direct-pollen-held-out-predictions.v3",
+        }:
             if posture != "prior_exposed_development_not_confirmatory":
                 raise ValueError("Swedish prediction posture differs")
         else:
@@ -188,8 +194,16 @@ def review_scored_products(
             or prediction.get("target_site_id") != owner
         ):
             raise ValueError("Swedish prediction owner differs")
-        train_ids = sorted(set(targets) - {dataset})
-        train_sites = [targets[item] for item in train_ids]
+        owner_mode = schema == "swedish-direct-pollen-held-out-predictions.v3"
+        withheld = sorted(item for item, site in targets.items() if site == owner)
+        train_ids = sorted(set(targets) - (set(withheld) if owner_mode else {dataset}))
+        train_sites = (
+            sorted({targets[item] for item in train_ids})
+            if owner_mode
+            else [targets[item] for item in train_ids]
+        )
+        if owner_mode and prediction.get("withheld_dataset_ids") != withheld:
+            raise ValueError("Swedish withheld site datasets differ")
         fit_keys = set()
         for fit in prediction["fit_records"]:
             fit_key = (fit["method"], int(fit["bin_id"]))
@@ -221,9 +235,11 @@ def review_scored_products(
     if schemas not in (
         {"swedish-direct-pollen-held-out-predictions.v1"},
         {"swedish-direct-pollen-held-out-predictions.v2"},
+        {"swedish-direct-pollen-held-out-predictions.v3"},
     ):
         raise ValueError("Swedish prediction source versions differ")
     legacy = schemas == {"swedish-direct-pollen-held-out-predictions.v1"}
+    owner_mode = schemas == {"swedish-direct-pollen-held-out-predictions.v3"}
     expected = {(m, d, b) for m in methods for d in targets for b in bins}
     if set(predictions) != expected:
         raise ValueError("Swedish prediction roster differs")
@@ -325,10 +341,27 @@ def review_scored_products(
     summary = _json_unique(files["summary.json"])
     if set(summary) != methods:
         raise ValueError("Swedish summary methods differ")
-    labels = {owner: profiles[dataset]["site"] for dataset, owner in targets.items()}
-    if any(not isinstance(value, str) or not value for value in labels.values()):
+    label_sets = {
+        owner: sorted(
+            {
+                profiles[dataset]["site"]
+                for dataset, site in targets.items()
+                if site == owner
+            }
+        )
+        for owner in set(targets.values())
+    }
+    if any(
+        not isinstance(value, str) or not value
+        for values in label_sets.values()
+        for value in values
+    ):
         raise ValueError("Swedish site labels are missing")
-    if legacy and len(set(labels.values())) != len(labels):
+    labels = {owner: values[0] for owner, values in label_sets.items()}
+    if legacy and (
+        any(len(values) != 1 for values in label_sets.values())
+        or len(set(labels.values())) != len(labels)
+    ):
         raise ValueError("Swedish historical labels cannot identify owners")
     expected_maes: dict[str, float] = {}
     reported_maes: dict[str, float] = {}
@@ -337,7 +370,9 @@ def review_scored_products(
     for method in methods:
         entry = summary[method]
         if (
-            not legacy and entry.get("site_grouping_schema") != "neotoma-site-id.v1"
+            not legacy
+            and entry.get("site_grouping_schema")
+            != ("neotoma-site-id.v2" if owner_mode else "neotoma-site-id.v1")
         ) or (legacy and "site_grouping_schema" in entry):
             raise ValueError("Swedish summary grouping schema differs")
         if entry["attempted"] != len(targets) * len(bins) or entry["scored"] != len(
@@ -345,9 +380,13 @@ def review_scored_products(
         ) * len(bins):
             raise ValueError("Swedish summary denominator differs")
         site_means = {}
-        for owner in targets.values():
+        owner_order = list(
+            dict.fromkeys(targets[dataset] for dataset in sorted(targets))
+        )
+        for owner in owner_order:
             values = reconstructed[(method, owner)]
-            if len(values) != len(bins):
+            expected_count = len(bins) * sum(site == owner for site in targets.values())
+            if len(values) != expected_count:
                 raise ValueError("Swedish owner bin roster differs")
             site_means[owner] = (
                 sum(v[0] for v in values) / len(values),
@@ -356,13 +395,26 @@ def review_scored_products(
         by_site = entry["per_site"]
         if set(by_site) != (set(labels.values()) if legacy else set(targets.values())):
             raise ValueError("Swedish summary admitted site IDs differ")
-        for dataset, owner in targets.items():
+        if owner_mode and (
+            entry.get("physical_sites") != len(site_means)
+            or entry.get("site_bins") != len(site_means) * len(bins)
+        ):
+            raise ValueError("Swedish physical-site denominator differs")
+        for owner in site_means:
             site = by_site[labels[owner] if legacy else owner]
             if site["scored_bins"] != len(bins):
                 raise ValueError("Swedish summary site bin count differs")
             if not legacy and (
-                site.get("site_labels") != [labels[owner]]
-                or site.get("dataset_ids") != [dataset]
+                site.get("site_labels") != label_sets[owner]
+                or site.get("dataset_ids")
+                != sorted(
+                    dataset for dataset, site_id in targets.items() if site_id == owner
+                )
+                or (
+                    owner_mode
+                    and site.get("scored_dataset_bins")
+                    != len(bins) * sum(site_id == owner for site_id in targets.values())
+                )
             ):
                 raise ValueError("Swedish summary owner metadata differs")
             _close(

@@ -35,7 +35,11 @@ class SourceRouteTests(unittest.TestCase):
             shutil.rmtree(self.repository)
         self.repository.mkdir()
         (self.repository / "artifacts").mkdir()
-        for relative in (*subject.SOURCE_INPUTS, subject.ORIGINAL):
+        for relative in (
+            *subject.SOURCE_INPUTS,
+            subject.ORIGINAL,
+            subject.OWNER_SOURCE,
+        ):
             target = self.repository / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, target)
