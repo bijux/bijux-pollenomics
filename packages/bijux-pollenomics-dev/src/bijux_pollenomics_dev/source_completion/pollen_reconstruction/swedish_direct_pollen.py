@@ -21,12 +21,20 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score
     _json_unique,
     review_scored_products,
 )
+from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
+    SCHEMA as OWNER_ROSTER_SCHEMA,
+    owner_roster,
+)
+from bijux_pollenomics_dev.source_completion.swedish_direct_pollen import _dataset_specs
 
 FAMILY = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
 RAW = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")
 ORIGINAL = Path(
     "packages/bijux-pollenomics-dev/src/"
     "bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py"
+)
+OWNER_SOURCE = Path(
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_owner_roster.py"
 )
 SOURCE_INPUTS = (RAW / "part-004.json", RAW / "part-008.json", FAMILY / "config.json")
 PREPARED = (
@@ -109,7 +117,7 @@ def _run(
     subprocess.run(argv, cwd=repository, env=env, check=True, timeout=600)
 
 
-def _files(stage: Path) -> dict[str, Path]:
+def _files(stage: Path, expected: tuple[str, ...] = STAGE_FILES) -> dict[str, Path]:
     if not stage.is_dir() or stage.is_symlink() or stage.resolve() != stage:
         raise ValueError("Swedish direct-pollen stage must be a real directory")
     files: dict[str, Path] = {}
@@ -122,7 +130,7 @@ def _files(stage: Path) -> dict[str, Path]:
             files[relative] = path
         else:
             directories.add(relative)
-    if set(files) != set(STAGE_FILES) or directories != {"prepared", "predictions"}:
+    if set(files) != set(expected) or directories != {"prepared", "predictions"}:
         raise ValueError("Swedish direct-pollen stage file population differs")
     return files
 
@@ -130,23 +138,46 @@ def _files(stage: Path) -> dict[str, Path]:
 def _review_prepared(repository: Path, prepared: dict[str, bytes]) -> None:
     manifest = _json_unique(prepared["input-manifest.json"])
     config = _json_unique((repository / FAMILY / "config.json").read_bytes())
+    owner_mode = config.get("owner_roster_schema") == OWNER_ROSTER_SCHEMA
+    targets = config["sites"] if owner_mode else TARGETS
+    source_parts = (
+        sorted({spec["part"] for spec in _dataset_specs(config).values()})
+        if owner_mode
+        else ["part-004.json", "part-008.json"]
+    )
     if (
-        manifest.get("schema_version") != "swedish-direct-pollen-input-manifest.v1"
+        manifest.get("schema_version")
+        != (
+            "swedish-direct-pollen-input-manifest.v2"
+            if owner_mode
+            else "swedish-direct-pollen-input-manifest.v1"
+        )
         or manifest.get("source_files")
-        != {
-            name: _sha(_regular_path(repository / RAW / name))
-            for name in ("part-004.json", "part-008.json")
-        }
+        != {name: _sha(_regular_path(repository / RAW / name)) for name in source_parts}
         or manifest.get("config_sha256")
         != _sha(_regular_path(repository / FAMILY / "config.json"))
         or manifest.get("runner_sha256") != _sha(_regular_path(repository / ORIGINAL))
-        or manifest.get("dataset_ids") != list(TARGETS)
+        or manifest.get("dataset_ids") != list(targets)
         or manifest.get("age_bin_width_cal_bp") != 500
         or tuple(manifest.get("taxon_denominator", ())) != tuple(config["closed_taxa"])
         or len(config["closed_taxa"]) != 16
         or len(config["common_age_bin_ids"]) != 13
     ):
         raise ValueError("Swedish direct-pollen fresh preparation source differs")
+    if owner_mode and (
+        hashlib.sha256(prepared["owner-roster.json"]).hexdigest()
+        != manifest.get("owner_roster_sha256")
+        or prepared["owner-config.json"]
+        != (repository / FAMILY / "config.json").read_bytes()
+        or manifest.get("prepared_profile_sha256")
+        != {
+            dataset: hashlib.sha256(
+                prepared[f"prepared/dataset-{dataset}.json"]
+            ).hexdigest()
+            for dataset in targets
+        }
+    ):
+        raise ValueError("Swedish prepared owner roster identity differs")
 
 
 def _review_results(
@@ -158,29 +189,62 @@ def _review_results(
     config = _json_unique((repository / FAMILY / "config.json").read_bytes())
     bins = {int(value) for value in config["common_age_bin_ids"]}
     taxa = set(config["closed_taxa"])
+    owner_mode = config.get("owner_roster_schema") == OWNER_ROSTER_SCHEMA
+    targets = (
+        {dataset: entry["site_id"] for dataset, entry in config["sites"].items()}
+        if owner_mode
+        else TARGETS
+    )
+    if owner_mode:
+        manifest = _json_unique(files["input-manifest.json"])
+        if (
+            hashlib.sha256(files["owner-roster.json"]).hexdigest()
+            != manifest.get("owner_roster_sha256")
+            or files["owner-config.json"]
+            != (repository / FAMILY / "config.json").read_bytes()
+            or owner_roster(
+                {
+                    dataset: _json_unique(files[f"prepared/dataset-{dataset}.json"])
+                    for dataset in targets
+                },
+                {str(value) for value in bins},
+            )
+            != _json_unique(files["owner-roster.json"])
+        ):
+            raise ValueError("Swedish owner roster source differs")
     cohort = _csv_rows(files["cohort.csv"], "cohort.csv")
     if (
-        len(cohort) != 3
-        or {row["neotoma_dataset_id"] for row in cohort} != set(TARGETS)
+        len(cohort) != len(targets)
+        or {row["neotoma_dataset_id"] for row in cohort} != set(targets)
         or any(
-            row["neotoma_site_id"] != TARGETS[row["neotoma_dataset_id"]]
+            row["neotoma_site_id"] != targets[row["neotoma_dataset_id"]]
             for row in cohort
         )
         or any(
             _json_unique(files[f"prepared/dataset-{dataset_id}.json"]).get("site_id")
             != site_id
-            for dataset_id, site_id in TARGETS.items()
+            for dataset_id, site_id in targets.items()
         )
     ):
         raise ValueError("Swedish direct-pollen prepared site population differs")
-    for dataset_id, site_id in TARGETS.items():
-        prediction = _json_unique(files[f"predictions/site-{site_id}.json"])
+    for dataset_id, site_id in targets.items():
+        prediction_path = (
+            f"predictions/dataset-{dataset_id}.json"
+            if owner_mode
+            else f"predictions/site-{site_id}.json"
+        )
+        prediction = _json_unique(files[prediction_path])
         rows = prediction["predictions"]
+        expected_training = (
+            {item for item, owner in targets.items() if owner != site_id}
+            if owner_mode
+            else set(targets) - {dataset_id}
+        )
         if (
             prediction.get("target_dataset_id") != dataset_id
             or prediction.get("target_site_id") != site_id
-            or len(rows) != 52
-            or len(prediction["fit_records"]) != 52
+            or len(rows) != len(METHODS) * len(bins)
+            or len(prediction["fit_records"]) != len(METHODS) * len(bins)
             or {(row["candidate_id"], int(row["bin_id"])) for row in rows}
             != {(method, bin_id) for method in METHODS for bin_id in bins}
             or any(
@@ -190,8 +254,7 @@ def _review_results(
             )
             or any(set(row["predicted_fractions"]) != taxa for row in rows)
             or any(
-                set(row["training_dataset_ids"]) != set(TARGETS) - {dataset_id}
-                for row in rows
+                set(row["training_dataset_ids"]) != expected_training for row in rows
             )
         ):
             raise ValueError(
@@ -203,7 +266,7 @@ def _review_results(
     expected_keys = {
         (method, dataset_id, bin_id)
         for method in METHODS
-        for dataset_id in TARGETS
+        for dataset_id in targets
         for bin_id in bins
     }
     score_keys = {
@@ -220,10 +283,10 @@ def _review_results(
         for row in scored
     }
     if (
-        len(scores) != 156
-        or len(scored) != 2496
+        len(scores) != len(METHODS) * len(targets) * len(bins)
+        or len(scored) != len(METHODS) * len(targets) * len(bins) * len(taxa)
         or {row["candidate_id"] for row in scores} != METHODS
-        or {row["target_dataset_id"] for row in scores} != set(TARGETS)
+        or {row["target_dataset_id"] for row in scores} != set(targets)
         or {int(row["bin_id"]) for row in scores} != bins
         or score_keys != expected_keys
         or scored_keys
@@ -239,14 +302,15 @@ def _review_results(
         )
         or set(summary) != METHODS
         or any(
-            value["attempted"] != 39 or value["scored"] != 39
+            value["attempted"] != len(targets) * len(bins)
+            or value["scored"] != len(targets) * len(bins)
             for value in summary.values()
         )
     ):
         raise ValueError(
             "Swedish direct-pollen score denominator or prediction identity differs"
         )
-    review_scored_products(files, frozen, TARGETS, METHODS, bins, taxa, prepared)
+    review_scored_products(files, frozen, targets, METHODS, bins, taxa, prepared)
 
 
 def run(repository: Path, output: Path) -> dict[str, Any]:
@@ -261,64 +325,137 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     stage = destination.parent.parent / "retained-work"
     if stage.exists() or stage.is_symlink():
         raise ValueError("Swedish direct-pollen stage destination already exists")
+    config = _json_unique((repository / FAMILY / "config.json").read_bytes())
+    owner_mode = config.get("owner_roster_schema") == OWNER_ROSTER_SCHEMA
+    targets = (
+        {dataset: entry["site_id"] for dataset, entry in config["sites"].items()}
+        if owner_mode
+        else TARGETS
+    )
+    prepared_names = (
+        (
+            "cohort.csv",
+            "exclusions.csv",
+            "input-manifest.json",
+            "owner-roster.json",
+            "owner-config.json",
+            *(f"prepared/dataset-{dataset}.json" for dataset in targets),
+        )
+        if owner_mode
+        else PREPARED
+    )
+    products = (
+        (
+            *prepared_names,
+            *(f"predictions/dataset-{dataset}.json" for dataset in targets),
+            "predictions-scored.csv",
+            "scores.csv",
+            "summary.json",
+        )
+        if owner_mode
+        else PRODUCTS
+    )
+    stage_files = (*products, "REPORT.md")
+    source_inputs = (
+        (
+            *tuple(
+                RAW / part
+                for part in sorted(
+                    {spec["part"] for spec in _dataset_specs(config).values()}
+                )
+            ),
+            FAMILY / "config.json",
+        )
+        if owner_mode
+        else SOURCE_INPUTS
+    )
     inputs = {
         path.as_posix(): _regular_path(repository / path)
-        for path in (*SOURCE_INPUTS, ORIGINAL)
+        for path in (*source_inputs, ORIGINAL, OWNER_SOURCE)
     }
     before = producer_input_identity(inputs, repository)
     _run(repository, stage, "prepare")
     prepared_snapshot = {
-        name: _regular_path(stage / name).read_bytes() for name in PREPARED
+        name: _regular_path(stage / name).read_bytes() for name in prepared_names
     }
     _review_prepared(repository, prepared_snapshot)
     prepared = {
         dataset_id: hashlib.sha256(
             prepared_snapshot[f"prepared/dataset-{dataset_id}.json"]
         ).hexdigest()
-        for dataset_id in TARGETS
+        for dataset_id in targets
     }
     frozen: dict[str, str] = {}
-    for dataset_id in TARGETS:
-        target = _regular_path(stage / f"prepared/dataset-{dataset_id}.json")
-        withheld = stage / f".withheld-dataset-{dataset_id}.json"
-        if withheld.exists() or withheld.is_symlink():
-            raise ValueError("Swedish direct-pollen target custody differs")
-        target_sha = _sha(target)
-        target.rename(withheld)
+    for dataset_id, site_id in targets.items():
+        withheld_ids = (
+            [item for item, owner in targets.items() if owner == site_id]
+            if owner_mode
+            else [dataset_id]
+        )
+        moved: list[tuple[Path, Path, str]] = []
         try:
+            for withheld_id in withheld_ids:
+                target = _regular_path(stage / f"prepared/dataset-{withheld_id}.json")
+                withheld = stage / f".withheld-dataset-{withheld_id}.json"
+                if withheld.exists() or withheld.is_symlink():
+                    raise ValueError("Swedish direct-pollen target custody differs")
+                target_sha = _sha(target)
+                target.rename(withheld)
+                moved.append((target, withheld, target_sha))
             _run(repository, stage, "predict", dataset_id)
-            if target.exists() or target.is_symlink() or _sha(withheld) != target_sha:
+            if any(
+                target.exists() or target.is_symlink() or _sha(withheld) != target_sha
+                for target, withheld, target_sha in moved
+            ):
                 raise ValueError(
                     "Swedish direct-pollen withheld target was opened or altered"
                 )
         finally:
-            if not target.exists() and withheld.is_file() and not withheld.is_symlink():
-                withheld.rename(target)
-        prediction = _regular_path(
-            stage / f"predictions/site-{TARGETS[dataset_id]}.json"
+            for target, withheld, _ in moved:
+                if (
+                    not target.exists()
+                    and withheld.is_file()
+                    and not withheld.is_symlink()
+                ):
+                    withheld.rename(target)
+        prediction_name = (
+            f"dataset-{dataset_id}.json" if owner_mode else f"site-{site_id}.json"
         )
+        prediction = _regular_path(stage / "predictions" / prediction_name)
         frozen[dataset_id] = _sha(prediction)
     _run(repository, stage, "score")
     if prepared != {
         dataset_id: _sha(_regular_path(stage / f"prepared/dataset-{dataset_id}.json"))
-        for dataset_id in TARGETS
+        for dataset_id in targets
     }:
         raise ValueError(
             "Swedish direct-pollen prepared observation changed during scoring"
         )
     if frozen != {
-        dataset_id: _sha(_regular_path(stage / f"predictions/site-{site_id}.json"))
-        for dataset_id, site_id in TARGETS.items()
+        dataset_id: _sha(
+            _regular_path(
+                stage
+                / "predictions"
+                / (
+                    f"dataset-{dataset_id}.json"
+                    if owner_mode
+                    else f"site-{site_id}.json"
+                )
+            )
+        )
+        for dataset_id, site_id in targets.items()
     }:
         raise ValueError("Swedish direct-pollen prediction changed after scoring")
-    files = {name: path.read_bytes() for name, path in _files(stage).items()}
-    if any(files[name] != prepared_snapshot[name] for name in PREPARED):
+    files = {
+        name: path.read_bytes() for name, path in _files(stage, stage_files).items()
+    }
+    if any(files[name] != prepared_snapshot[name] for name in prepared_names):
         raise ValueError("Swedish direct-pollen prepared snapshot differs")
     _review_results(repository, files, frozen, prepared)
     if producer_input_identity(inputs, repository) != before:
         raise ValueError("Swedish direct-pollen original source changed during run")
     destination.mkdir()
-    for relative in PRODUCTS:
+    for relative in products:
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(files[relative])
@@ -332,7 +469,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
             for path, value in sorted(files.items())
         },
         "result_sha256": {
-            path: hashlib.sha256(files[path]).hexdigest() for path in PRODUCTS
+            path: hashlib.sha256(files[path]).hexdigest() for path in products
         },
         "frozen_prediction_sha256": frozen,
         "scope": "Previously exposed three-site observed-pollen development comparison; no LRA or independent vegetation validation.",
