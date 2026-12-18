@@ -92,6 +92,87 @@ def test_host_publishes_declared_support(tmp_path: Path, operation: str) -> None
         assert support["beyond_cutoff_intervals_m"] == []
 
 
+def test_host_publishes_ordered_optimized_profile(tmp_path: Path) -> None:
+    payload = _request(tmp_path)
+    payload["method_profile"] = "ordered-radial-optimized-v1"
+    payload["configuration"]["love"]["optimized_profile"] = (
+        "ordered-radial-partition-v1"
+    )
+    binding = EngineBinding("bijux-pollenomics-lra", "0", "python-numpy-scipy", api)
+    with patch.object(service, "load_engine", return_value=binding):
+        product = service.run_lra_request(
+            payload, input_root=tmp_path, destination=tmp_path / "product"
+        )
+    read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    manifest = json.loads(
+        (product.directory / "numerical/run_manifest.json").read_text()
+    )
+    assert (
+        manifest["parameters"]["effective_regional_extent"]["declared_radial_support"][
+            "uncovered_intervals_m"
+        ]
+        == []
+    )
+
+
+def test_host_publishes_ordered_analytical_profile(tmp_path: Path) -> None:
+    payload = _request(tmp_path)
+    payload["method_profile"] = "ordered-radial-analytical-v1"
+    payload["configuration"].pop("radial_support_contract")
+    payload["configuration"]["reveals"]["region_cutoff_m"] = 100_000
+    love = payload["configuration"]["love"]
+    for key in (
+        "optimized_profile",
+        "optimizer_backend",
+        "optimizer_iterations",
+        "optimizer_max_evaluations",
+        "optimizer_tolerance",
+    ):
+        love.pop(key, None)
+    love.update(
+        method="analytical", analytical_deposition_profile="ordered-radial-partition-v1"
+    )
+    binding = EngineBinding("bijux-pollenomics-lra", "0", "python-numpy-scipy", api)
+    with patch.object(service, "load_engine", return_value=binding):
+        product = service.run_lra_request(
+            payload, input_root=tmp_path, destination=tmp_path / "product"
+        )
+    read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    manifest = json.loads(
+        (product.directory / "numerical/run_manifest.json").read_text()
+    )
+    assert (
+        manifest["parameters"]["effective_regional_extent"]["love_deposition_support"][
+            "kind"
+        ]
+        == "ordered-radial-partition"
+    )
+
+
+@pytest.mark.parametrize("method", ["analytical", "optimized"])
+def test_host_refuses_ordered_profile_with_source_compatible_label(
+    tmp_path: Path, method: str
+) -> None:
+    payload = _request(tmp_path)
+    payload["method_profile"] = "disqover-0.9.14-source-compatible"
+    love = payload["configuration"]["love"]
+    if method == "analytical":
+        love.update(
+            method="analytical",
+            analytical_deposition_profile="ordered-radial-partition-v1",
+        )
+        love.pop("optimized_profile", None)
+    else:
+        love["optimized_profile"] = "ordered-radial-partition-v1"
+    with pytest.raises(LRARefusal) as error:
+        validate_request(payload, input_root=tmp_path)
+    assert error.value.reason_code == "method_profile_configuration_mismatch"
+
+
 def test_host_requires_capability(tmp_path: Path) -> None:
     payload = _request(tmp_path)
     old = ModuleType("old_engine")

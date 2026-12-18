@@ -34,6 +34,10 @@ RADIAL_SUPPORT_CAPABILITY = "lra.paired.declared-radial-support-v1"
 RING_IDENTITY_CAPABILITY = "lra.love.ordered-ring-id-v1"
 OPTIMIZED_RING_TAXON_CAPABILITY = "lra.love.optimized.ring-taxon-preserving"
 OPTIMIZED_RING_TAXON_PROFILE = "ring-taxon-preserving"
+ANALYTICAL_RADIAL_PROFILE = "ordered-radial-analytical-v1"
+OPTIMIZED_RADIAL_PROFILE = "ordered-radial-optimized-v1"
+ANALYTICAL_RADIAL_CAPABILITY = "lra.love.analytical.ordered-radial-partition-v1"
+OPTIMIZED_RADIAL_CAPABILITY = "lra.love.optimized.ordered-radial-partition-v1"
 UNROUNDED_REVEALS_PROFILE = "unrounded-reveals-analytical-v1"
 UNROUNDED_REVEALS_CAPABILITY = "lra.reveals.regional.unrounded-v1"
 _LANDCLIM_FALL_SPEED_PROFILE = "landclimii-2016-gpm-neutral-analytical-v1"
@@ -48,6 +52,8 @@ _OPTIONAL_CAPABILITIES = frozenset(
         JOINT_PPE_CAPABILITY,
         PAIRED_POLLEN_CAPABILITY,
         OPTIMIZED_RING_TAXON_CAPABILITY,
+        ANALYTICAL_RADIAL_CAPABILITY,
+        OPTIMIZED_RADIAL_CAPABILITY,
         RING_IDENTITY_CAPABILITY,
         RADIAL_SUPPORT_CAPABILITY,
         UNROUNDED_REVEALS_CAPABILITY,
@@ -96,6 +102,10 @@ def required_capability_for_profile(method_profile: str) -> str | None:
     """Select an optional facade only for the revised host method profile."""
     if method_profile == OPTIMIZED_RING_TAXON_PROFILE:
         return OPTIMIZED_RING_TAXON_CAPABILITY
+    if method_profile == ANALYTICAL_RADIAL_PROFILE:
+        return ANALYTICAL_RADIAL_CAPABILITY
+    if method_profile == OPTIMIZED_RADIAL_PROFILE:
+        return OPTIMIZED_RADIAL_CAPABILITY
     if method_profile == UNROUNDED_REVEALS_PROFILE:
         return UNROUNDED_REVEALS_CAPABILITY
     return None
@@ -365,6 +375,40 @@ def _require_optional_capability(
             in {field.name for field in fields(config_type)}
             and callable(getattr(api, "run_love", None))
         )
+    elif capability in {ANALYTICAL_RADIAL_CAPABILITY, OPTIMIZED_RADIAL_CAPABILITY}:
+        config_type = getattr(api, "LoveConfig", None)
+        complete = (
+            isinstance(config_type, type)
+            and is_dataclass(config_type)
+            and callable(getattr(api, "run_love", None))
+        )
+        if complete and isinstance(config_type, type):
+            try:
+                analytical = capability == ANALYTICAL_RADIAL_CAPABILITY
+                selected = config_type(
+                    method="analytical" if analytical else "optimized",
+                    regional_basin_type="lake",
+                    regional_basin_diameter_m=300,
+                    local_basin_diameter_m=20.0,
+                    max_ring=1,
+                    repeats=1,
+                    stochastic=False,
+                    **(
+                        {"analytical_deposition_profile": "ordered-radial-partition-v1"}
+                        if analytical
+                        else {"optimized_profile": "ordered-radial-partition-v1"}
+                    ),
+                )
+                field = (
+                    "analytical_deposition_profile"
+                    if analytical
+                    else "optimized_profile"
+                )
+                complete = (
+                    selected.as_dict().get(field) == "ordered-radial-partition-v1"
+                )
+            except Exception:
+                complete = False
     elif capability == OPTIMIZED_RING_TAXON_CAPABILITY:
         config_type = getattr(api, "LoveConfig", None)
         profile_type = getattr(api, "OptimizedLoveProfile", None)

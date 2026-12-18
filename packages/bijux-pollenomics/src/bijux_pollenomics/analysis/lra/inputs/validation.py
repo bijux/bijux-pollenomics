@@ -273,6 +273,25 @@ def _method_profile(payload: dict[str, Any]) -> None:
             "The request method profile must match optimized LOVE configuration",
         )
 
+    partition = "ordered-radial-partition-v1"
+    for method, label, field in (
+        ("analytical", "ordered-radial-analytical-v1", "analytical_deposition_profile"),
+        ("optimized", "ordered-radial-optimized-v1", "optimized_profile"),
+    ):
+        labelled = payload["method_profile"] == label
+        configured = love.get(field) == partition
+        if labelled != configured or (
+            labelled
+            and (
+                payload["operation"] not in {"love", "lra", "series"}
+                or love.get("method") != method
+            )
+        ):
+            _refuse(
+                "method_profile_configuration_mismatch",
+                "Ordered radial method label must match the configured LOVE profile",
+            )
+
     if any(row["fallspeed_m_s"] < 0.01 for row in payload["parameters"]):
         named = "landclimii-2016-gpm-neutral-analytical-v1"
         required = (

@@ -106,6 +106,8 @@ REQUEST_SCHEMA = {
                     "disqover-0.9.14-source-compatible",
                     "ring-taxon-preserving",
                     "unrounded-reveals-analytical-v1",
+                    "ordered-radial-analytical-v1",
+                    "ordered-radial-optimized-v1",
                 ]
             },
             "operation": {"enum": ["reveals", "love", "lra", "series"]},

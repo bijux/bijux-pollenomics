@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2023](https://github.com/bijux/bijux-pollenomics/pull/2023) — LOVE physical deposition support
+
+- Add explicit analytical and optimized radial-partition profiles with method-specific kernel boundaries and host capability checks.
+- Complete [#1034](https://github.com/bijux/bijux-pollenomics/issues/1034); retained BOKE geometry is refused for a declared support gap, not validated as an accepted reconstruction.
+
 ### [#2022](https://github.com/bijux/bijux-pollenomics/pull/2022) — Nordic baseline roundoff replay
 
 - Bind new baseline captures and replay to ordered binary64 reductions and check denominator formation.

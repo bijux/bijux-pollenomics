@@ -8,6 +8,7 @@ from typing import Any
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    PARTITIONED_ANALYTICAL_DEPOSITION,
     LoveConfig,
     LoveMethod,
     OptimizedLoveProfile,
@@ -113,6 +114,11 @@ def love_compatibility_mode(config: LoveConfig | RegionalDrawLoveConfig) -> str:
     """Name the numerical LOVE equations carried into parent manifests."""
     if (
         config.method == LoveMethod.ANALYTICAL.value
+        and config.analytical_deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+    ):
+        return f"analytical-love-{config.analytical_cover_policy}-ordered-radial-partition-v1"
+    if (
+        config.method == LoveMethod.ANALYTICAL.value
         and config.analytical_deposition_profile == "finite-positive-v1"
     ):
         return f"analytical-love-{config.analytical_cover_policy}-finite-positive-deposition-v1"
@@ -124,9 +130,13 @@ def love_compatibility_mode(config: LoveConfig | RegionalDrawLoveConfig) -> str:
     if (
         isinstance(config, LoveConfig)
         and config.method == LoveMethod.OPTIMIZED.value
-        and config.optimized_profile == OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+        and config.optimized_profile
+        in {
+            OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
+            OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value,
+        }
     ):
-        return OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+        return config.optimized_profile
     return COMPATIBILITY_MODE
 
 

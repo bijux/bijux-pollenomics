@@ -154,6 +154,36 @@ including paired engine runs; host selection is not established here. This
 numerical guard does not establish a physical kernel, a
 complete spatial partition, empirical accuracy or historical scientific approval.
 
+The separate analytical profile `ordered-radial-partition-v1` interprets each
+evaluated outer ring radius as the boundary between local and regional
+peatland responses. Local rings must start at the basin shore, be contiguous,
+and end at or before 100 km. It maps those radii to the source kernel's
+method-specific argument convention: GPM peatland uses its diameter argument
+directly, while the other peatland methods use half that argument. Local and
+regional coefficients thus represent the intervals from the shore to the
+outer radius and from that radius to 100 km. A zero-width regional interval
+has a zero coefficient; nonempty intervals require finite positive factors.
+The manifest records the represented intervals for each result. The default
+and `finite-positive-v1` continue to use their historical source geometry.
+This finite numerical convention does not validate the physical transport law,
+land cover, integration error, or correspondence with a measured landscape.
+
+Optimized LOVE offers the distinct `optimized_profile="ordered-radial-partition-v1"`.
+It applies the same method-specific inner-radius convention to each supplied
+ring, requires ordered rings contiguous from the declared shore, and retains
+the ring-taxon and finite-support checks. Rings must end at or below 1,000 km,
+before the compatibility kernel's larger-cutoff convention. In paired runs it requires a matched
+radial-support contract and snapshot ownership. The resulting kernel matrix
+and terrestrial fractions enter the optimized pollen calculation; the paired
+manifest records each local and regional ring range. The source-compatible and
+`ring-taxon-preserving` profiles retain their previous kernel arguments. A
+declared scalar partition is conditional on its inputs and does not establish
+geographic overlap, ecological validity or an integration-error bound.
+The host profiles operate on parsed binary64 JSON numbers; they do not recover
+decimal precision already lost when the request was decoded. Direct engine
+calls refuse source diameters and ring boundaries that cannot be represented
+exactly in binary64 before enforcing the partition.
+
 LOVE can opt into `ring_identity_profile="ordered-ring-id-v1"`. This labels
 result axes `ring_1`, `ring_2`, and so on in admitted input order and stores
 all inner, outer and display-mean radii in metres in a ring geometry table.

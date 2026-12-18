@@ -13,6 +13,7 @@ import pandas as pd
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
 from bijux_pollenomics_lra.models.configuration import (
     FINITE_ANALYTICAL_DEPOSITION,
+    PARTITIONED_ANALYTICAL_DEPOSITION,
     SHARED_LOCAL_DRAW_PROFILE,
     SOURCE_ANALYTICAL_DEPOSITION,
     SOURCE_LOCAL_DRAW_PROFILE,
@@ -26,6 +27,7 @@ from bijux_pollenomics_lra.models.validation import (
     _refuse_lost_pollen_support,
     _reject_nested_taxon_labels,
     _validate_draw_taxa,
+    exact_partition_diameter,
     fall_speed_bounds,
     finite_number,
     frame,
@@ -57,6 +59,11 @@ from bijux_pollenomics_lra.reconstruction.preparation import (
 )
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 from bijux_pollenomics_lra.reconstruction.regional_inputs import _pollen_float_array
+from bijux_pollenomics_lra.reconstruction.ring_geometry import (
+    _exact_radius,
+    _validate_representable_radii,
+    _validate_source_radii,
+)
 
 
 class AnalyticalOutput(TypedDict):
@@ -72,6 +79,7 @@ class AnalyticalOutput(TypedDict):
     Kreg: pd.DataFrame
     Kloc: pd.DataFrame
     valid_ring: pd.Series
+    radial_partition: NotRequired[list[dict[str, object]]]
     samples: NotRequired[np.ndarray]
     local_ppe_realizations: NotRequired[np.ndarray]
     local_count_realizations: NotRequired[np.ndarray]
@@ -365,6 +373,7 @@ def LOVEr(
     if type(deposition_profile) is not str or deposition_profile not in {
         SOURCE_ANALYTICAL_DEPOSITION,
         FINITE_ANALYTICAL_DEPOSITION,
+        PARTITIONED_ANALYTICAL_DEPOSITION,
     }:
         raise ValidationError("Unknown analytical deposition profile")
     if type(local_draw_profile) is not str or local_draw_profile not in {
@@ -428,30 +437,56 @@ def LOVEr(
         != LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     )
     generator = rng_from(rng)
-    local_diameter = finite_number(
-        parameter_value(lParams, "dBasinLocal"),
-        "dBasinLocal",
-        minimum=0,
-        strict_minimum=True,
+    local_diameter = (
+        exact_partition_diameter(parameter_value(lParams, "dBasinLocal"), "dBasinLocal")
+        if deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+        else finite_number(
+            parameter_value(lParams, "dBasinLocal"),
+            "dBasinLocal",
+            minimum=0,
+            strict_minimum=True,
+        )
     )
     method = str(parameter_value(lParams, "dwm", "lsm unstable")).lower()
     fall_speed_bounds(fall_speed_profile, method)
+    partitioned = deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+    if partitioned:
+        _validate_representable_radii(radii.iloc[:maximum_ring])
+        _validate_source_radii(
+            radii.iloc[:maximum_ring], contiguous_shore=local_diameter / 2
+        )
+        if any(
+            _exact_radius(value) > 100_000
+            for value in radii["outer"].iloc[:maximum_ring]
+        ):
+            raise ValidationError(
+                "Analytical rings must end within the regional cutoff"
+            )
 
     regional_k = np.zeros((maximum_ring, len(taxa)), dtype=float)
     local_k = np.zeros_like(regional_k)
+    inner = radii["inner"].to_numpy(dtype=float)[:maximum_ring]
     valid_ring = (
-        radii["inner"].to_numpy(dtype=float)[:maximum_ring] > local_diameter / 2
+        inner >= local_diameter / 2 if partitioned else inner > local_diameter / 2
     )
     for ring_index in range(maximum_ring):
         if not valid_ring[ring_index]:
             continue
-        # Source-compatible geometry: Kreg receives outer radius directly as
-        # dBasin, rather than two times the outer radius.
+        outer = float(radii["outer"].iloc[ring_index])
+        # The compatibility kernel interprets GPM peatland diameter as a
+        # radius; its other peatland methods use half of that argument.
+        local_argument = local_diameter
+        regional_argument = outer
+        if partitioned:
+            local_argument = (
+                local_diameter / 2 if method.startswith("gpm") else local_diameter
+            )
+            regional_argument = outer if method.startswith("gpm") else 2 * outer
         regional_k[ring_index] = [
             DispersalFactorK(
                 fall_speed,
                 "peatland",
-                radii["outer"].iloc[ring_index],
+                regional_argument,
                 method,
                 100_000,
             )
@@ -461,16 +496,21 @@ def LOVEr(
             DispersalFactorK(
                 fall_speed,
                 "peatland",
-                local_diameter,
+                local_argument,
                 method,
-                radii["outer"].iloc[ring_index],
+                outer,
             )
             for fall_speed in fall_speeds
         ]
-        if deposition_profile == FINITE_ANALYTICAL_DEPOSITION and (
+        if deposition_profile != SOURCE_ANALYTICAL_DEPOSITION and (
             not np.isfinite(regional_k[ring_index]).all()
             or not np.isfinite(local_k[ring_index]).all()
-            or np.any(regional_k[ring_index] <= 0)
+            or np.any(regional_k[ring_index] < 0)
+            or (not partitioned and np.any(regional_k[ring_index] == 0))
+            or (partitioned and outer < 100_000 and np.any(regional_k[ring_index] == 0))
+            or (
+                partitioned and outer == 100_000 and np.any(regional_k[ring_index] != 0)
+            )
             or np.any(local_k[ring_index] <= 0)
         ):
             raise ValidationError(
@@ -480,7 +520,11 @@ def LOVEr(
         if fall_speed_profile != DEFAULT_FALL_SPEED_PROFILE and (
             not np.isfinite(regional_k[ring_index]).all()
             or not np.isfinite(local_k[ring_index]).all()
-            or np.any(regional_k[ring_index] <= 0)
+            or np.any(regional_k[ring_index] < 0)
+            or (
+                (not partitioned or outer < 100_000)
+                and np.any(regional_k[ring_index] == 0)
+            )
             or np.any(local_k[ring_index] <= 0)
         ):
             raise ValidationError(
@@ -577,7 +621,7 @@ def LOVEr(
         for ring_index in range(maximum_ring):
             if not valid_ring[ring_index]:
                 continue
-            if deposition_profile == FINITE_ANALYTICAL_DEPOSITION:
+            if deposition_profile != SOURCE_ANALYTICAL_DEPOSITION:
                 with np.errstate(
                     over="ignore", under="ignore", invalid="ignore", divide="ignore"
                 ):
@@ -590,11 +634,17 @@ def LOVEr(
                     not np.isfinite(local_terms).all()
                     or not np.isfinite(regional_terms).all()
                     or np.any(active & (local_terms == 0))
-                    or np.any(active & (regional_terms == 0))
+                    or (
+                        (not partitioned or radii["outer"].iloc[ring_index] < 100_000)
+                        and np.any(active & (regional_terms == 0))
+                    )
                     or not np.isfinite(denominator)
                     or denominator <= 0
                     or not np.isfinite(regional_correction).all()
-                    or np.any(active & (regional_correction == 0))
+                    or (
+                        (not partitioned or radii["outer"].iloc[ring_index] < 100_000)
+                        and np.any(active & (regional_correction == 0))
+                    )
                 ):
                     raise ValidationError(
                         "Analytical LOVE deposition support is numerically unresolved",
@@ -677,6 +727,15 @@ def LOVEr(
         "Kloc": pd.DataFrame(local_k, index=ring_index_values, columns=taxa),
         "valid_ring": pd.Series(valid_ring, index=ring_index_values),
     }
+    if partitioned:
+        result["radial_partition"] = [
+            {
+                "output_ring_index": i + 1,
+                "local_interval_m": [local_diameter / 2, float(outer)],
+                "regional_interval_m": [float(outer), 100_000.0],
+            }
+            for i, outer in enumerate(radii["outer"].iloc[:maximum_ring])
+        ]
     if return_samples:
         result["samples"] = samples
     if local_draw_profile == SHARED_LOCAL_DRAW_PROFILE:

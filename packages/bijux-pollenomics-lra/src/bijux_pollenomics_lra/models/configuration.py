@@ -14,6 +14,7 @@ from bijux_pollenomics_lra.models.spatial_support import RadialSupportContract
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
+    exact_partition_diameter,
     fall_speed_bounds,
     finite_number,
     integer,
@@ -50,6 +51,7 @@ class OptimizedLoveProfile(StrEnum):
 
     DISQOVER_SOURCE = "disqover-0.9.14-source"
     RING_TAXON_PRESERVING = "ring-taxon-preserving"
+    ORDERED_RADIAL_PARTITION = "ordered-radial-partition-v1"
 
 
 class RevealsDrawPrecision(StrEnum):
@@ -79,6 +81,7 @@ SOURCE_OPTIMIZED_OUTPUT = "source-compatible-v1"
 UNROUNDED_OPTIMIZED_OUTPUT = "unrounded-v1"
 SOURCE_ANALYTICAL_DEPOSITION = "source-compatible-v1"
 FINITE_ANALYTICAL_DEPOSITION = "finite-positive-v1"
+PARTITIONED_ANALYTICAL_DEPOSITION = "ordered-radial-partition-v1"
 
 
 def _optimized_output_policy(value: str) -> None:
@@ -101,6 +104,7 @@ def _analytical_deposition_profile(value: str) -> None:
     if type(value) is not str or value not in {
         SOURCE_ANALYTICAL_DEPOSITION,
         FINITE_ANALYTICAL_DEPOSITION,
+        PARTITIONED_ANALYTICAL_DEPOSITION,
     }:
         raise ValidationError("Unknown analytical deposition profile")
 
@@ -281,7 +285,11 @@ class LoveConfig:
             raise ValidationError("Unknown optimized LOVE optimizer backend")
         if self.optimizer_backend == "scipy.slsqp-simplex-uniform" and (
             method != LoveMethod.OPTIMIZED.value
-            or optimized_profile != OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+            or optimized_profile
+            not in {
+                OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
+                OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value,
+            }
         ):
             raise ValidationError(
                 "Simplex SLSQP requires ring-taxon-preserving optimized LOVE"
@@ -305,11 +313,18 @@ class LoveConfig:
             "regional_basin_diameter_m",
             minimum=10,
         )
-        local_diameter = finite_number(
-            self.local_basin_diameter_m,
-            "local_basin_diameter_m",
-            minimum=0,
-            strict_minimum=True,
+        local_diameter = (
+            exact_partition_diameter(
+                self.local_basin_diameter_m, "local_basin_diameter_m"
+            )
+            if self.analytical_deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+            or optimized_profile == OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value
+            else finite_number(
+                self.local_basin_diameter_m,
+                "local_basin_diameter_m",
+                minimum=0,
+                strict_minimum=True,
+            )
         )
         maximum_ring = integer(self.max_ring, "max_ring")
         repeats = integer(self.repeats, "repeats")
@@ -413,11 +428,17 @@ class RegionalDrawLoveConfig:
             "ordered-ring-id-v1",
         }:
             raise ValidationError("Unknown LOVE ring identity profile")
-        local_diameter = finite_number(
-            self.local_basin_diameter_m,
-            "local_basin_diameter_m",
-            minimum=0,
-            strict_minimum=True,
+        local_diameter = (
+            exact_partition_diameter(
+                self.local_basin_diameter_m, "local_basin_diameter_m"
+            )
+            if self.analytical_deposition_profile == PARTITIONED_ANALYTICAL_DEPOSITION
+            else finite_number(
+                self.local_basin_diameter_m,
+                "local_basin_diameter_m",
+                minimum=0,
+                strict_minimum=True,
+            )
         )
         maximum_ring = integer(self.max_ring, "max_ring")
         repeats = integer(self.repeats, "repeats")
@@ -495,6 +516,18 @@ class LRAConfig:
         ):
             raise ValidationError(
                 "Radial support declaration requires coupled optimized LOVE"
+            )
+        if (
+            self.love.method == LoveMethod.OPTIMIZED.value
+            and self.love.optimized_profile
+            == OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value
+            and (
+                self.radial_support_contract is None
+                or self.radial_support_contract.mode != "matched-radii-v1"
+            )
+        ):
+            raise ValidationError(
+                "Ordered optimized deposition requires a matched radial support contract"
             )
         # Analytical Kreg always integrates to the historical 100 km limit.
         # Uncoupled LOVE also estimates its own regional cover at that limit;

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    PARTITIONED_ANALYTICAL_DEPOSITION,
     SHARED_LOCAL_DRAW_PROFILE,
     LoveConfig,
     LoveMethod,
@@ -407,7 +408,17 @@ def run_love(
                             else {}
                         ),
                         "equations": ["Sugita-2007-6", "Sugita-2007-7"],
-                        "source_geometry": "disqover-0.9.14",
+                        "source_geometry": (
+                            "ordered-radial-partition-v1"
+                            if config.analytical_deposition_profile
+                            == PARTITIONED_ANALYTICAL_DEPOSITION
+                            else "disqover-0.9.14"
+                        ),
+                        **(
+                            {"radial_partition": analytical_raw["radial_partition"]}
+                            if "radial_partition" in analytical_raw
+                            else {}
+                        ),
                         **(
                             {
                                 "cover_conditioning": "valid-draws-per-ring",
@@ -569,7 +580,10 @@ def run_love(
                 (
                     "LOVE-optimized-ring-taxon-preserving"
                     if config.optimized_profile
-                    == OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+                    in {
+                        OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
+                        OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value,
+                    }
                     else "LOVE-optimized"
                 ),
                 {
@@ -602,6 +616,11 @@ def run_love(
                         else {}
                     ),
                     "paired_local_count_draws": local_count_draws is not None,
+                    **(
+                        {"local_support_by_ring": raw["local_support_by_ring"]}
+                        if "local_support_by_ring" in raw
+                        else {}
+                    ),
                     **(
                         {"supplied_pollen_contract": supplied_pollen_contract}
                         if supplied_pollen_contract is not None

@@ -92,6 +92,21 @@ def _capture_source_radii(radii: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
+def _validate_representable_radii(radii: pd.DataFrame) -> None:
+    """Refuse boundaries whose exact values change in the kernel's binary64 input."""
+    for column in ("inner", "outer"):
+        for value in radii[column]:
+            exact = _exact_radius(value)
+            try:
+                converted = float(exact)
+            except OverflowError as error:
+                raise ValidationError(
+                    "Ring boundary is not representable as binary64"
+                ) from error
+            if not np.isfinite(converted) or Fraction.from_float(converted) != exact:
+                raise ValidationError("Ring boundary is not representable as binary64")
+
+
 def _validate_source_areas(radii: pd.DataFrame) -> None:
     """Compare source areas before binary64 conversion can erase their order."""
     for supplied_ring, supplied_land in zip(
