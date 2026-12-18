@@ -10,6 +10,8 @@ import subprocess
 import sys
 from typing import Any, Literal
 
+from bijux_pollenomics.analysis.lra_validation.baselines import left_fold_binary64
+
 from .represented_mixture import mixture_requests, validate_tolerance
 
 
@@ -22,6 +24,9 @@ class ObservedRoundoff:
     signed_residual: Fraction = Fraction()
     division_error: Fraction = Fraction()
     operation_errors: tuple[Fraction, ...] = ()
+    denominator_formation_error: Fraction | None = None
+    denominator_effect: Fraction | None = None
+    denominator_aware_bound: Fraction | None = None
 
 
 RoundoffProfile = Literal["left-fold-binary64-v1", "runtime-python-sum-v1"]
@@ -36,7 +41,10 @@ def observed_roundoff(
     between represented binary64 values and their rational operations. The
     captured output must match this replay. The runtime profile measures the
     aggregate reduction, not individual internal additions. The bound uses the
-    supplied represented denominator and excludes its own rounding error.
+    supplied represented denominator. A declared profile additionally exposes
+    denominator formation error and its contribution to a separate bound
+    against the exact sum of the represented input weights. The Lean certificate
+    covers the original represented-denominator decomposition only.
     Runtime and source-capture provenance remain caller obligations.
     """
     if profile not in ("left-fold-binary64-v1", "runtime-python-sum-v1"):
@@ -44,12 +52,15 @@ def observed_roundoff(
     mixture_requests(prediction, Fraction())
     section = prediction["baseline_contributors"]
     donors = section["contributors"]
-    if profile == "runtime-python-sum-v1":
+    declared = section.get("reduction_profile")
+    if declared is not None and declared != profile:
+        raise ValueError("Captured reduction profile differs from replay")
+    if profile == "runtime-python-sum-v1" or declared is not None:
         ids = [donor["group_id"] for donor in donors]
         if ids != sorted(ids):
             raise ValueError("Runtime replay requires the producer's ordered donors")
     denominator = float(section["weight_sum"])
-    if profile == "runtime-python-sum-v1":
+    if profile == "runtime-python-sum-v1" or declared is not None:
         weights = [float(donor["unnormalized_weight"]) for donor in donors]
         if prediction["method"] in {"training_mean", "nearest_site"} and any(
             weight != 1.0 for weight in weights
@@ -58,13 +69,21 @@ def observed_roundoff(
         expected_denominator = (
             float(len(weights))
             if prediction["method"] in {"training_mean", "nearest_site"}
-            else sum(weights)
+            else (
+                sum(weights)
+                if profile == "runtime-python-sum-v1"
+                else left_fold_binary64(weights)
+            )
         )
         if denominator != expected_denominator:
             raise ValueError(
                 "Runtime replay denominator differs from the ordered weights"
             )
     exact_denominator = Fraction.from_float(denominator)
+    exact_weight_sum = sum(
+        (Fraction.from_float(float(donor["unnormalized_weight"])) for donor in donors),
+        Fraction(),
+    )
     result: dict[str, ObservedRoundoff] = {}
     for taxon in prediction["taxon_axis"]:
         total = 0.0
@@ -125,8 +144,28 @@ def observed_roundoff(
             or abs(residual) > bound
         ):
             raise AssertionError("Observed roundoff decomposition differs")
+        denominator_formation_error = None
+        denominator_effect = None
+        denominator_aware_bound = None
+        if declared is not None:
+            if exact_weight_sum <= 0:
+                raise ValueError("Exact represented weight sum must be positive")
+            denominator_formation_error = exact_denominator - exact_weight_sum
+            denominator_effect = (
+                exact_sum / exact_denominator - exact_sum / exact_weight_sum
+            )
+            denominator_aware_bound = bound + abs(denominator_effect)
+            if abs(residual + denominator_effect) > denominator_aware_bound:
+                raise AssertionError("Denominator-aware roundoff bound differs")
         result[taxon] = ObservedRoundoff(
-            abs(residual), bound, residual, division_error, tuple(operation_errors)
+            abs(residual),
+            bound,
+            residual,
+            division_error,
+            tuple(operation_errors),
+            denominator_formation_error,
+            denominator_effect,
+            denominator_aware_bound,
         )
     return result
 
@@ -145,12 +184,25 @@ def summarize_observed_roundoff(
     count = 0
     maximum_error = Fraction()
     maximum_bound = Fraction()
+    denominator_checks = 0
+    maximum_denominator_error = Fraction()
+    maximum_denominator_aware_bound = Fraction()
     pending: list[dict[str, object]] = []
     for row in predictions:
         for measurement in observed_roundoff(row, profile=profile).values():
             count += 1
             maximum_error = max(maximum_error, measurement.actual_error)
             maximum_bound = max(maximum_bound, measurement.absolute_bound)
+            if measurement.denominator_aware_bound is not None:
+                assert measurement.denominator_formation_error is not None
+                denominator_checks += 1
+                maximum_denominator_error = max(
+                    maximum_denominator_error,
+                    abs(measurement.denominator_formation_error),
+                )
+                maximum_denominator_aware_bound = max(
+                    maximum_denominator_aware_bound, measurement.denominator_aware_bound
+                )
             if checker is not None:
                 pending.append(roundoff_certificate(measurement, tolerance))
         if checker is not None and len(pending) >= 256:
@@ -164,6 +216,14 @@ def summarize_observed_roundoff(
         "maximum_bound": str(maximum_bound),
         "bound_within_tolerance": maximum_bound <= tolerance if count else None,
     }
+    if denominator_checks:
+        summary.update(
+            denominator_aware_taxon_checks=denominator_checks,
+            maximum_denominator_formation_error=str(maximum_denominator_error),
+            maximum_denominator_aware_bound=str(maximum_denominator_aware_bound),
+            denominator_aware_bound_within_tolerance=maximum_denominator_aware_bound
+            <= tolerance,
+        )
     if profile == "runtime-python-sum-v1":
         summary["reduction_profile"] = profile
         summary["replay_runtime"] = {

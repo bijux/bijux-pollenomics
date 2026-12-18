@@ -17,6 +17,14 @@ from .metrics import closed_composition
 from .splits import assert_allowed_inputs
 
 
+def left_fold_binary64(values: Iterable[float]) -> float:
+    """Add represented values in order, starting from binary64 positive zero."""
+    total = 0.0
+    for value in values:
+        total = total + value
+    return total
+
+
 @dataclass(frozen=True)
 class BaselinePrediction:
     """A baseline estimate and the represented inputs used to calculate it.
@@ -47,6 +55,9 @@ def predict_spatial_baseline(
     admitted_external_ids: Iterable[str] = (),
     distances_km: Mapping[str, float] | None = None,
     predictor_group_ids: Iterable[str] | None = None,
+    reduction_profile: Literal[
+        "runtime-python-sum-v1", "left-fold-binary64-v1"
+    ] = "runtime-python-sum-v1",
 ) -> BaselinePrediction:
     """Predict compatible cover using explicitly named training-only baselines.
 
@@ -61,9 +72,20 @@ def predict_spatial_baseline(
     The fixed exponent is a declared engineering profile, not a tuned optimum.
     Weights are scaled by the nearest positive distance to avoid overflow. This is a baseline,
     not LOVE at an unobserved site, and has no calibrated uncertainty promise.
+
+    ``left-fold-binary64-v1`` sums binary64 products and weights from positive
+    zero in sorted group order, then performs binary64 division. The default
+    ``runtime-python-sum-v1`` preserves the historical caller behavior, whose
+    reduction depends on the interpreter. A profile is computational provenance,
+    not evidence that the source inputs or scientific assumptions are correct.
     """
     if method not in {"training_mean", "nearest_site", "inverse_distance_squared"}:
         raise ValidationRefusal("unsupported_baseline", "Unknown baseline method")
+    if reduction_profile not in {"runtime-python-sum-v1", "left-fold-binary64-v1"}:
+        raise ValueError("Unsupported baseline reduction profile")
+    reduce_values = (
+        left_fold_binary64 if reduction_profile == "left-fold-binary64-v1" else sum
+    )
     predictor_groups = (
         fold.train_group_ids
         if predictor_group_ids is None
@@ -129,7 +151,10 @@ def predict_spatial_baseline(
         or (distances is not None and distances[key] == nearest)
     )
     values = tuple(
-        (taxon, sum(compositions[key][taxon] for key in selected) / len(selected))
+        (
+            taxon,
+            reduce_values(compositions[key][taxon] for key in selected) / len(selected),
+        )
         for taxon in sorted(taxa)
     )
     weights = dict.fromkeys(selected, 1.0)
@@ -137,11 +162,13 @@ def predict_spatial_baseline(
     if method == "inverse_distance_squared" and nearest != 0:
         assert distances is not None and nearest is not None
         weights = {key: (nearest / distances[key]) ** 2 for key in selected}
-        total_weight = sum(weights.values())
+        total_weight = reduce_values(weights.values())
         values = tuple(
             (
                 taxon,
-                sum(compositions[key][taxon] * weights[key] for key in selected)
+                reduce_values(
+                    compositions[key][taxon] * weights[key] for key in selected
+                )
                 / total_weight,
             )
             for taxon in sorted(taxa)
@@ -155,6 +182,11 @@ def predict_spatial_baseline(
             "allowed_input_closure": closure,
             "input_lineage": {key: sorted(set(graph[key])) for key in closure},
             "distances_km": distances,
+            **(
+                {"reduction_profile": reduction_profile}
+                if reduction_profile != "runtime-python-sum-v1"
+                else {}
+            ),
             **(
                 {"predictor_group_ids": sorted(predictor_groups)}
                 if predictor_group_ids is not None

@@ -1,7 +1,7 @@
 """Exact controls for observed baseline roundoff bounds."""
 
 from fractions import Fraction
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
@@ -99,7 +99,10 @@ def test_nonfinite_intermediate_is_refused() -> None:
         observed_roundoff(row)
 
 
-def test_runtime_profile_replays_actual_baseline_grid() -> None:
+@pytest.mark.parametrize("profile", ["runtime-python-sum-v1", "left-fold-binary64-v1"])
+def test_profile_replays_actual_baseline_grid(
+    profile: Literal["runtime-python-sum-v1", "left-fold-binary64-v1"],
+) -> None:
     """Use the producer's selected ordered donors and binary64 output."""
     from itertools import product
 
@@ -125,6 +128,7 @@ def test_runtime_profile_replays_actual_baseline_grid() -> None:
                     input_ids=fold.train_record_ids,
                     dependency_graph=dict.fromkeys(fold.train_record_ids, ()),
                     distances_km=distances,
+                    reduction_profile=profile,
                 )
                 weights = dict(result.selected_weights)
                 selected = dict(result.selected_compositions)
@@ -135,6 +139,7 @@ def test_runtime_profile_replays_actual_baseline_grid() -> None:
                     "training_group_ids": list(fold.train_group_ids),
                     "baseline_contributors": {
                         "weight_sum": result.weight_sum,
+                        "reduction_profile": profile,
                         "contributors": [
                             {
                                 "group_id": group,
@@ -145,7 +150,7 @@ def test_runtime_profile_replays_actual_baseline_grid() -> None:
                         ],
                     },
                 }
-                checked = observed_roundoff(row, profile="runtime-python-sum-v1")
+                checked = observed_roundoff(row, profile=profile)
                 assert all(
                     item.actual_error <= item.absolute_bound
                     for item in checked.values()
@@ -177,3 +182,79 @@ def test_runtime_profile_replays_python_sum_and_refuses_changed_denominator() ->
     row["baseline_contributors"]["weight_sum"] = math.nextafter(3.0, math.inf)
     with pytest.raises(ValueError, match="denominator differs"):
         observed_roundoff(row, profile="runtime-python-sum-v1")
+
+
+def test_declared_left_fold_binds_order_denominator_and_output() -> None:
+    """The declared deterministic profile admits only its recorded trace."""
+    import math
+
+    row = prediction()
+    section = row["baseline_contributors"]
+    section["reduction_profile"] = "left-fold-binary64-v1"
+    measured = observed_roundoff(row)["A"]
+    assert measured.actual_error <= measured.absolute_bound
+    with pytest.raises(ValueError, match="profile differs"):
+        observed_roundoff(row, profile="runtime-python-sum-v1")
+    section["contributors"].reverse()
+    with pytest.raises(ValueError, match="ordered donors"):
+        observed_roundoff(row)
+    section["contributors"].reverse()
+    section["weight_sum"] = math.nextafter(3.0, math.inf)
+    with pytest.raises(ValueError, match="denominator differs"):
+        observed_roundoff(row)
+    section["weight_sum"] = 3.0
+    row["prediction_fractions"]["A"] = math.nextafter(
+        row["prediction_fractions"]["A"], math.inf
+    )
+    with pytest.raises(ValueError, match="roundoff replay"):
+        observed_roundoff(row)
+
+
+def test_denominator_aware_bound_contains_exact_represented_weight_error() -> None:
+    """Keep denominator formation distinct from the fixed-denominator bound."""
+    from bijux_pollenomics_dev.source_completion.nordic.represented_roundoff import (
+        summarize_observed_roundoff,
+    )
+
+    row = prediction()
+    row["method"] = "inverse_distance_squared"
+    section = row["baseline_contributors"]
+    section["reduction_profile"] = "left-fold-binary64-v1"
+    weights = (1.0, 0.1, 0.2)
+    values = (0.1, 0.2, 0.3)
+    for donor, weight in zip(section["contributors"], weights, strict=True):
+        donor["unnormalized_weight"] = weight
+    denominator = ((0.0 + weights[0]) + weights[1]) + weights[2]
+    numerator = ((0.0 + values[0] * weights[0]) + values[1] * weights[1]) + values[
+        2
+    ] * weights[2]
+    section["weight_sum"] = denominator
+    row["prediction_fractions"]["A"] = numerator / denominator
+    measured = observed_roundoff(row)["A"]
+    exact_weights = sum(map(Fraction.from_float, weights), Fraction())
+    exact_numerator = sum(
+        (
+            Fraction.from_float(v) * Fraction.from_float(w)
+            for v, w in zip(values, weights, strict=True)
+        ),
+        Fraction(),
+    )
+    exact_error = abs(
+        Fraction.from_float(numerator / denominator) - exact_numerator / exact_weights
+    )
+    assert (
+        measured.denominator_formation_error
+        == Fraction.from_float(denominator) - exact_weights
+    )
+    assert measured.denominator_formation_error != 0
+    assert measured.denominator_effect is not None
+    assert measured.denominator_aware_bound is not None
+    assert exact_error <= measured.denominator_aware_bound
+    summary = summarize_observed_roundoff([row], Fraction(1))
+    assert summary["denominator_aware_taxon_checks"] == 1
+    assert summary["maximum_denominator_aware_bound"] == str(
+        measured.denominator_aware_bound
+    )
+    assert summary["maximum_denominator_formation_error"] == str(
+        abs(measured.denominator_formation_error)
+    )
