@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2022](https://github.com/bijux/bijux-pollenomics/pull/2022) — Nordic baseline roundoff replay
+
+- Bind new baseline captures and replay to ordered binary64 reductions and check denominator formation.
+- Complete [#1830](https://github.com/bijux/bijux-pollenomics/issues/1830); historical runtime and unversioned producer traces remain unverified.
+
 ### [#2021](https://github.com/bijux/bijux-pollenomics/pull/2021) — REVEALS paired repeat provenance
 
 - Capture paired count and PPE draws with their sample coordinates and represented repeat identity before reconstruction.
