@@ -457,6 +457,7 @@ def test_product_backed_unrepresentable_child_keeps_identity_and_mass(
 ) -> None:
     """Generate and reread a real child; only the numerical value is controlled."""
     from fractions import Fraction
+
     from bijux_pollenomics_lra.workflows import regional
 
     source = tmp_path / "source"

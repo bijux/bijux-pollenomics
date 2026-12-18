@@ -208,23 +208,23 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(
         "ppe",
     )
     sources = ("training_count",)
-    kwargs = dict(
-        support_id="support",
-        temporal_support_id="target",
-        site_records=records_tuple,
-        config=SpatialConfig(100, 0.1, "support"),
-        predictor_group_ids=tuple(sorted(products_by_group)),
-        draw_ids=tuple(draw.draw_id for draw in draws),
-        draws=tuple(draws),
-        law_evidence_sha256="b" * 64,
-        upstream_sources=sources,
-        omitted_sources=tuple(sorted(CONDITIONED_SOURCES)),
-        unresolved_sources=unresolved,
-        training_products=selections,
-        forward_model=lambda cover, *_: SimpleNamespace(
+    kwargs = {
+        "support_id": "support",
+        "temporal_support_id": "target",
+        "site_records": records_tuple,
+        "config": SpatialConfig(100, 0.1, "support"),
+        "predictor_group_ids": tuple(sorted(products_by_group)),
+        "draw_ids": tuple(draw.draw_id for draw in draws),
+        "draws": tuple(draws),
+        "law_evidence_sha256": "b" * 64,
+        "upstream_sources": sources,
+        "omitted_sources": tuple(sorted(CONDITIONED_SOURCES)),
+        "unresolved_sources": unresolved,
+        "training_products": selections,
+        "forward_model": lambda cover, *_: SimpleNamespace(
             pollen_fraction=cover, method_profile="controlled"
         ),
-    )
+    }
     result = propagate_withheld_spatial_draws(
         fold, fold.test_group_ids[0], SiteCoordinate(0, 2), **kwargs
     )
