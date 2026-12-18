@@ -458,6 +458,7 @@ def test_product_backed_unrepresentable_child_keeps_identity_and_mass(
     """Generate and reread a real child; only the numerical value is controlled."""
     from fractions import Fraction
 
+    from bijux_pollenomics_lra.reconstruction.regional import _reconstruct_frame
     from bijux_pollenomics_lra.workflows import regional
 
     source = tmp_path / "source"
@@ -465,7 +466,7 @@ def test_product_backed_unrepresentable_child_keeps_identity_and_mass(
     if schema == "v3":
         base["configuration"]["love"]["ring_identity_profile"] = "ordered-ring-id-v1"
         update_base(source, base, plan)
-    original = regional._reconstruct_frame
+    original = _reconstruct_frame
 
     def tiny_percentage(*args: Any, **kwargs: Any) -> Any:
         table, deposition, samples, pairing = original(*args, **kwargs)

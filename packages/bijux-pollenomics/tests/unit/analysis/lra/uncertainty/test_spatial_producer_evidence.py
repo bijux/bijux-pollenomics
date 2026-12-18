@@ -4,6 +4,7 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -46,7 +47,7 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(
     tmp_path: Path, case: str
 ) -> None:
     products = []
-    records = []
+    records: list[SiteRecord] = []
     for site in ("site1", "site2"):
         source = tmp_path / site
         base, plan = fixture(source)
@@ -208,7 +209,7 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(
         "ppe",
     )
     sources = ("training_count",)
-    kwargs = {
+    kwargs: dict[str, Any] = {
         "support_id": "support",
         "temporal_support_id": "target",
         "site_records": records_tuple,
@@ -234,11 +235,11 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(
         == "verified_training_products_only"
     )
     assert set(result["training_product_evidence"]) == set(products_by_group)
-    for source in ("training_count",):
+    for source_name in ("training_count",):
         inconsistent = {
             **kwargs,
-            "upstream_sources": tuple(item for item in sources if item != source),
-            "omitted_sources": tuple(sorted((*CONDITIONED_SOURCES, source))),
+            "upstream_sources": tuple(item for item in sources if item != source_name),
+            "omitted_sources": tuple(sorted((*CONDITIONED_SOURCES, source_name))),
         }
         if counts_differ:
             with pytest.raises(ValidationRefusal, match="Omitted"):
@@ -249,11 +250,13 @@ def test_joint_products_bind_group_draw_bin_taxon_and_cover(
             propagate_withheld_spatial_draws(
                 fold, fold.test_group_ids[0], SiteCoordinate(0, 2), **inconsistent
             )
-    for source in ("chronology", "ppe"):
+    for source_name in ("chronology", "ppe"):
         inconsistent = {
             **kwargs,
-            "unresolved_sources": tuple(item for item in unresolved if item != source),
-            "omitted_sources": tuple(sorted((*CONDITIONED_SOURCES, source))),
+            "unresolved_sources": tuple(
+                item for item in unresolved if item != source_name
+            ),
+            "omitted_sources": tuple(sorted((*CONDITIONED_SOURCES, source_name))),
         }
         with pytest.raises(ValidationRefusal, match="complete forward provenance"):
             propagate_withheld_spatial_draws(

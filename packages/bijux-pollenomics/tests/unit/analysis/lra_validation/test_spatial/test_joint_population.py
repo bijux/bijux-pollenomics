@@ -156,7 +156,7 @@ def test_unresolved_sources_preserve_partial_or_all_refused_mass(
         unresolved_sources=tuple(sorted(UPSTREAM_SOURCES)),
     )
     assert result["source_declaration_profile"] == "producer-bound-v1"
-    assert set(result["unresolved_sources"]) == UPSTREAM_SOURCES
+    assert frozenset(result["unresolved_sources"]) == UPSTREAM_SOURCES
     assert result["training_product_evidence"] == {}
     assert result["summary"]["mean"] is None
     assert result["summary"]["failed_mass"] == (
