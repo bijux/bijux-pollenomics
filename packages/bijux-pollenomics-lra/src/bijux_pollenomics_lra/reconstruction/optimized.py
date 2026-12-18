@@ -22,6 +22,7 @@ from bijux_pollenomics_lra.models.validation import (
     _float_array,
     _refuse_lost_pollen_support,
     _validate_draw_taxa,
+    finite_number,
     frame,
     parameter_value,
     rng_from,
@@ -53,7 +54,10 @@ from bijux_pollenomics_lra.reconstruction.inputs import (
 )
 from bijux_pollenomics_lra.reconstruction.ring_geometry import (
     _validate_circular_areas,
+    _exact_radius,
+    _validate_representable_radii,
     _validate_source_areas,
+    _validate_source_radii,
 )
 
 
@@ -185,6 +189,8 @@ def _prepare_objective(
 def calK(
     dfRadii: pd.DataFrame,
     lParams: Mapping[str, object],
+    *,
+    ordered_radial_partition: bool = False,
 ) -> pd.DataFrame:
     """Calculate ring-specific K factors for LOVEoptim.
 
@@ -203,7 +209,11 @@ def calK(
                 DispersalFactorK(
                     fall_speed,
                     "peatland",
-                    2 * float(inner),
+                    (
+                        float(inner)
+                        if ordered_radial_partition and method.lower().startswith("gpm")
+                        else 2 * float(inner)
+                    ),
                     method,
                     float(outer),
                 )
@@ -275,6 +285,8 @@ def LOVEoptim(
         profile = OptimizedLoveProfile(optimized_profile)
     except ValueError as error:
         raise ValidationError("Unknown optimized_profile") from error
+    scientific_profile = profile != OptimizedLoveProfile.DISQOVER_SOURCE
+    partitioned = profile == OptimizedLoveProfile.ORDERED_RADIAL_PARTITION
     (
         local,
         regional,
@@ -295,11 +307,24 @@ def LOVEoptim(
     )
     if not {"ring", "terrestrial"} <= set(radii.columns):
         raise ValidationError("LOVEoptim requires ring and terrestrial columns")
-    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+    if partitioned:
+        _validate_representable_radii(radii)
+        if any(_exact_radius(value) > 1_000_000 for value in radii["outer"]):
+            raise ValidationError(
+                "Ordered deposition rings must end within the finite-kernel cutoff"
+            )
+        local_diameter = finite_number(
+            parameter_value(lParams, "dBasinLocal"),
+            "dBasinLocal",
+            minimum=0,
+            strict_minimum=True,
+        )
+        _validate_source_radii(radii, contiguous_shore=local_diameter / 2)
+    if scientific_profile:
         _validate_source_areas(radii)
     ring_area = vector(radii["ring"], "ring", positive=True)
     terrestrial_area = vector(radii["terrestrial"], "terrestrial", nonnegative=True)
-    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+    if scientific_profile:
         _validate_circular_areas(
             radii["inner"].to_numpy(dtype=float),
             radii["outer"].to_numpy(dtype=float),
@@ -314,12 +339,12 @@ def LOVEoptim(
             stacklevel=2,
         )
 
-    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+    if scientific_profile:
         with np.errstate(under="ignore"):
             terrestrial_fraction = terrestrial_area / ring_area
     else:
         terrestrial_fraction = terrestrial_area / ring_area
-    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING and np.any(
+    if scientific_profile and np.any(
         (terrestrial_area > 0) & (terrestrial_fraction == 0)
     ):
         raise ValidationError(
@@ -346,8 +371,12 @@ def LOVEoptim(
 
     local_params = dict(lParams)
     local_params["fallspeed"] = pd.DataFrame({"Taxon": taxa, "fallspeed": fall_speeds})
-    k_matrix = calK(radii, local_params).to_numpy(dtype=float)
-    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING and (
+    k_matrix = (
+        calK(radii, local_params, ordered_radial_partition=True)
+        if partitioned
+        else calK(radii, local_params)
+    ).to_numpy(dtype=float)
+    if scientific_profile and (
         not np.isfinite(k_matrix).all()
         or np.any(k_matrix < 0)
         or np.any((terrestrial_fraction[:, None] > 0) & (k_matrix == 0))
@@ -357,7 +386,7 @@ def LOVEoptim(
             "and positive for rings with terrestrial support",
             reason_code="unsupported_optimized_deposition_support",
         )
-    if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+    if scientific_profile:
         with np.errstate(under="ignore"):
             supported_k = k_matrix * terrestrial_fraction[:, None]
         if np.any(
@@ -435,7 +464,7 @@ def LOVEoptim(
             if local_fraction.sum() <= 0:
                 continue
             regional_fraction = terrestrial_fraction[ring_index + 1 :]
-            if profile == OptimizedLoveProfile.RING_TAXON_PRESERVING:
+            if scientific_profile:
                 with np.errstate(over="ignore", invalid="ignore"):
                     regional_deposition, _ = _deposition_components(
                         regional_cover,

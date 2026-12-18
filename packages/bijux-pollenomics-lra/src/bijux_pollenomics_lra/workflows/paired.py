@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    PARTITIONED_ANALYTICAL_DEPOSITION,
     SHARED_LOCAL_DRAW_PROFILE,
     LoveMethod,
     LRAConfig,
@@ -261,7 +262,17 @@ def run_lra(
             else "internal-reveals"
         ),
         "love_deposition_support": (
-            {"kind": "historical-analytical", "cutoff_m": 100_000}
+            {
+                "kind": "ordered-radial-partition",
+                "cutoff_m": 100_000,
+                "per_output_partitions": local_result.manifest.parameters[
+                    "radial_partition"
+                ],
+            }
+            if love_config.method == LoveMethod.ANALYTICAL.value
+            and love_config.analytical_deposition_profile
+            == PARTITIONED_ANALYTICAL_DEPOSITION
+            else {"kind": "historical-analytical", "cutoff_m": 100_000}
             if love_config.method == LoveMethod.ANALYTICAL.value
             else {
                 "kind": "supplied-rings",

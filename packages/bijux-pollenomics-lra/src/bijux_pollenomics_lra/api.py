@@ -134,6 +134,8 @@ def extension_descriptor() -> dict[str, Any]:
             "lra.love.analytical.multisite-cover-draws.parameter-identity-v1",
             "lra.love.optimized",
             "lra.love.optimized." + OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
+            "lra.love.optimized." + OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value,
+            "lra.love.analytical.ordered-radial-partition-v1",
             "lra.series.exact-coordinate",
             "lra.series.coordinate-bound-pollen-contracts-v1",
             "lra.series.declared-coordinate-compatibility-v1",

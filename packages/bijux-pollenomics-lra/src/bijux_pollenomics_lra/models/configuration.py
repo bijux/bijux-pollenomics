@@ -50,6 +50,7 @@ class OptimizedLoveProfile(StrEnum):
 
     DISQOVER_SOURCE = "disqover-0.9.14-source"
     RING_TAXON_PRESERVING = "ring-taxon-preserving"
+    ORDERED_RADIAL_PARTITION = "ordered-radial-partition-v1"
 
 
 class RevealsDrawPrecision(StrEnum):
@@ -79,6 +80,7 @@ SOURCE_OPTIMIZED_OUTPUT = "source-compatible-v1"
 UNROUNDED_OPTIMIZED_OUTPUT = "unrounded-v1"
 SOURCE_ANALYTICAL_DEPOSITION = "source-compatible-v1"
 FINITE_ANALYTICAL_DEPOSITION = "finite-positive-v1"
+PARTITIONED_ANALYTICAL_DEPOSITION = "ordered-radial-partition-v1"
 
 
 def _optimized_output_policy(value: str) -> None:
@@ -101,6 +103,7 @@ def _analytical_deposition_profile(value: str) -> None:
     if type(value) is not str or value not in {
         SOURCE_ANALYTICAL_DEPOSITION,
         FINITE_ANALYTICAL_DEPOSITION,
+        PARTITIONED_ANALYTICAL_DEPOSITION,
     }:
         raise ValidationError("Unknown analytical deposition profile")
 
@@ -281,7 +284,11 @@ class LoveConfig:
             raise ValidationError("Unknown optimized LOVE optimizer backend")
         if self.optimizer_backend == "scipy.slsqp-simplex-uniform" and (
             method != LoveMethod.OPTIMIZED.value
-            or optimized_profile != OptimizedLoveProfile.RING_TAXON_PRESERVING.value
+            or optimized_profile
+            not in {
+                OptimizedLoveProfile.RING_TAXON_PRESERVING.value,
+                OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value,
+            }
         ):
             raise ValidationError(
                 "Simplex SLSQP requires ring-taxon-preserving optimized LOVE"
@@ -495,6 +502,18 @@ class LRAConfig:
         ):
             raise ValidationError(
                 "Radial support declaration requires coupled optimized LOVE"
+            )
+        if (
+            self.love.method == LoveMethod.OPTIMIZED.value
+            and self.love.optimized_profile
+            == OptimizedLoveProfile.ORDERED_RADIAL_PARTITION.value
+            and (
+                self.radial_support_contract is None
+                or self.radial_support_contract.mode != "matched-radii-v1"
+            )
+        ):
+            raise ValidationError(
+                "Ordered optimized deposition requires a matched radial support contract"
             )
         # Analytical Kreg always integrates to the historical 100 km limit.
         # Uncoupled LOVE also estimates its own regional cover at that limit;
