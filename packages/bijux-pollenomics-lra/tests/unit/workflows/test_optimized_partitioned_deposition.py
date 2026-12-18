@@ -10,8 +10,8 @@ import pytest
 
 from bijux_pollenomics_lra.api import ValidationError, run_love
 from bijux_pollenomics_lra.dispersal.kernels import DispersalFactorK
-from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
 from bijux_pollenomics_lra.reconstruction import optimized
+from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
 
 from .test_paired_radial_support import _inputs, _run
 

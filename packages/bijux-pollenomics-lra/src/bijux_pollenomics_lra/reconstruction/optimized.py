@@ -53,8 +53,8 @@ from bijux_pollenomics_lra.reconstruction.inputs import (
     _summary_frames,
 )
 from bijux_pollenomics_lra.reconstruction.ring_geometry import (
-    _validate_circular_areas,
     _exact_radius,
+    _validate_circular_areas,
     _validate_representable_radii,
     _validate_source_areas,
     _validate_source_radii,

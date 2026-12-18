@@ -8,10 +8,10 @@ from typing import Any
 import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
+    PARTITIONED_ANALYTICAL_DEPOSITION,
     LoveConfig,
     LoveMethod,
     OptimizedLoveProfile,
-    PARTITIONED_ANALYTICAL_DEPOSITION,
     RegionalDrawLoveConfig,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError

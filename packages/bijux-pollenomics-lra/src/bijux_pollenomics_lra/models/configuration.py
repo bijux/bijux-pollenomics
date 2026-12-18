@@ -14,8 +14,8 @@ from bijux_pollenomics_lra.models.spatial_support import RadialSupportContract
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
-    fall_speed_bounds,
     exact_partition_diameter,
+    fall_speed_bounds,
     finite_number,
     integer,
     scalar,

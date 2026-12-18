@@ -22,12 +22,12 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
-    exact_partition_diameter,
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     _float_array,
     _refuse_lost_pollen_support,
     _reject_nested_taxon_labels,
     _validate_draw_taxa,
+    exact_partition_diameter,
     fall_speed_bounds,
     finite_number,
     frame,
