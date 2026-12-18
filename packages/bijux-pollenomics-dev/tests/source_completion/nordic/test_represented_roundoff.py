@@ -49,6 +49,34 @@ def test_changed_saved_output_refuses_the_roundoff_account() -> None:
         observed_roundoff(row)
 
 
+def test_signed_zero_change_refuses_the_represented_trace() -> None:
+    row = prediction()
+    row["baseline_contributors"]["reduction_profile"] = "left-fold-binary64-v1"
+    for donor in row["baseline_contributors"]["contributors"]:
+        donor["closed_composition"]["A"] = 0.0
+    row["prediction_fractions"]["A"] = 0.0
+    assert observed_roundoff(row)["A"].actual_error == 0
+    row["prediction_fractions"]["A"] = -0.0
+    with pytest.raises(ValueError, match="roundoff replay"):
+        observed_roundoff(row)
+
+
+def test_unversioned_left_fold_reports_conditional_denominator() -> None:
+    from bijux_pollenomics_dev.source_completion.nordic.represented_roundoff import (
+        summarize_observed_roundoff,
+    )
+
+    row = prediction()
+    row["baseline_contributors"]["weight_sum"] = 6.0
+    row["prediction_fractions"]["A"] /= 2
+    summary = summarize_observed_roundoff([row], Fraction(1))
+    assert summary["unversioned_taxon_checks"] == 1
+    assert "denominator_aware_taxon_checks" not in summary
+    row["baseline_contributors"]["reduction_profile"] = "left-fold-binary64-v1"
+    with pytest.raises(ValueError, match="denominator differs"):
+        observed_roundoff(row)
+
+
 def test_weighted_products_and_division_are_bounded() -> None:
     row = prediction()
     row["method"] = "inverse_distance_squared"

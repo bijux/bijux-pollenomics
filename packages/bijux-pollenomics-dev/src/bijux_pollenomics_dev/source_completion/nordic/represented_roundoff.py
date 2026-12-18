@@ -45,6 +45,10 @@ def observed_roundoff(
     denominator formation error and its contribution to a separate bound
     against the exact sum of the represented input weights. The Lean certificate
     covers the original represented-denominator decomposition only.
+    Unversioned left-fold captures are conditional analyses of the supplied
+    denominator and donor order; they do not establish the producer's trace.
+    An unversioned runtime-profile replay additionally checks the denominator
+    and ordering against the current interpreter, not the historical runtime.
     Runtime and source-capture provenance remain caller obligations.
     """
     if profile not in ("left-fold-binary64-v1", "runtime-python-sum-v1"):
@@ -129,7 +133,8 @@ def observed_roundoff(
         represented = total / denominator
         if not math.isfinite(represented):
             raise ValueError("Roundoff replay output is not finite")
-        if represented != prediction["prediction_fractions"][taxon]:
+        captured = float(prediction["prediction_fractions"][taxon])
+        if represented.hex() != captured.hex():
             raise ValueError("Captured prediction differs from roundoff replay")
         division_error = (
             Fraction.from_float(represented)
@@ -185,12 +190,15 @@ def summarize_observed_roundoff(
     maximum_error = Fraction()
     maximum_bound = Fraction()
     denominator_checks = 0
+    unversioned_checks = 0
     maximum_denominator_error = Fraction()
     maximum_denominator_aware_bound = Fraction()
     pending: list[dict[str, object]] = []
     for row in predictions:
         for measurement in observed_roundoff(row, profile=profile).values():
             count += 1
+            if row["baseline_contributors"].get("reduction_profile") is None:
+                unversioned_checks += 1
             maximum_error = max(maximum_error, measurement.actual_error)
             maximum_bound = max(maximum_bound, measurement.absolute_bound)
             if measurement.denominator_aware_bound is not None:
@@ -215,6 +223,7 @@ def summarize_observed_roundoff(
         "maximum_error": str(maximum_error),
         "maximum_bound": str(maximum_bound),
         "bound_within_tolerance": maximum_bound <= tolerance if count else None,
+        "unversioned_taxon_checks": unversioned_checks,
     }
     if denominator_checks:
         summary.update(
