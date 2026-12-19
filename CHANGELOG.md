@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2031](https://github.com/bijux/bijux-pollenomics/pull/2031) — Nordic sequence decimal admission
+
+- Validate source depth and age syntax, retain source-value provenance and compute represented depth gaps exactly.
+- Complete [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858); the checks do not establish source or physical correctness.
+
 ### [#2025](https://github.com/bijux/bijux-pollenomics/pull/2025) — Swedish physical-site evaluation
 
 - Withhold and score Swedish datasets by physical-site owner, with explicit sample and analysis-unit overlap checks.
