@@ -53,6 +53,7 @@ def test_frozen_scoring_workflow_routes_consumers_and_runs_regressions() -> None
         "docs/report/regions/nordic/swedish-neotoma-holdout/sealed-outcomes/unexpected.json.gz",
         "configs/ci/report-ownership.json",
         TEST,
+        "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_sequence_support.py",
         ROUTING_TEST,
         WORKFLOW,
     ):
@@ -64,6 +65,10 @@ def test_frozen_scoring_workflow_routes_consumers_and_runs_regressions() -> None
         if step.get("name") == "Check frozen scoring and workflow routes"
     )
     assert TEST in command
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_sequence_support.py"
+        in command
+    )
     assert ROUTING_TEST in command
     assert "-m pytest" in command
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command

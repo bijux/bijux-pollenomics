@@ -172,3 +172,56 @@ def test_source_revision_guard_binds_the_consumed_count_predicate(
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/sequence_support.py",
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py",
         ]
+
+
+@pytest.mark.parametrize("invalid", ["1__2", "1_2", "1e_2", "1e+_2", "١٢", "12,3"])
+def test_malformed_decimal_depth_refuses_boundary(invalid: str) -> None:
+    result = scope_support([_sample("bad", invalid, 0), _sample("good", 2, 1)], {})
+    assert result["depth_boundary_status"] == "refused"
+    assert result["bottom_sample_id"] is None
+    assert "missing_or_invalid_depth" in result["reason_codes"]
+
+
+@pytest.mark.parametrize("invalid", ["1__2", "1e_2", "1e1001", "NaN", True, None])
+def test_invalid_resolved_age_does_not_pass_age_order(invalid: object) -> None:
+    result = scope_support([_sample("a", 1, invalid), _sample("b", 2, 1)], {})
+    assert result["depth_boundary_status"] == "resolved_native_depth_order"
+    assert result["age_order_status"] == "refused"
+    assert "invalid_resolved_source_age" in result["reason_codes"]
+
+
+def test_decimal_exponents_and_ties_follow_represented_values() -> None:
+    assert _decimal(" +1.25e+2 ") == _decimal(125)
+    assert _decimal(".5") == _decimal("5e-1")
+    duplicate = scope_support([_sample("a", "1.0e1", 0), _sample("b", 10, 1)], {})
+    assert "duplicate_depth" in duplicate["reason_codes"]
+    result = scope_support(
+        [_sample("a", "1e-2", "1e2"), _sample("b", "2e-2", "2e2")], {}
+    )
+    assert result["depth_boundary_status"] == "resolved_native_depth_order"
+    assert result["age_order_status"] == "resolved_source_point_age_order"
+
+
+@pytest.mark.parametrize(
+    "invalid", ["1e1001", "1e-1001", "1" * 1001, "1e" + "0" * 2048]
+)
+def test_out_of_domain_depth_is_refused_without_arithmetic_failure(
+    invalid: str,
+) -> None:
+    result = scope_support([_sample("a", 0, 0), _sample("b", invalid, 1)], {})
+    assert result["depth_boundary_status"] == "refused"
+    assert result["maximum_adjacent_depth_gap_native"] is None
+    assert "missing_or_invalid_depth" in result["reason_codes"]
+
+
+def test_extreme_admitted_depth_gaps_remain_exact() -> None:
+    from decimal import Decimal, localcontext
+
+    for value in ("1e1000", "1e-1000", "1.234567890123456789012345678901"):
+        with localcontext() as context:
+            context.prec = 4
+            context.Emax = 9
+            context.Emin = -9
+            result = scope_support([_sample("a", 0, 0), _sample("b", value, 1)], {})
+        assert result["depth_boundary_status"] == "resolved_native_depth_order"
+        assert Decimal(result["maximum_adjacent_depth_gap_native"]) == Decimal(value)

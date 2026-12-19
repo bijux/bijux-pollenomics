@@ -12,6 +12,7 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_lake_transfer.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_neotoma_holdout.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_retained_score_clis.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_sequence_support.py'
       - 'docs/report/regions/nordic/swedish-lake-transfer/coverage.csv'
       - 'docs/report/regions/nordic/swedish-lake-transfer/report.json'
       - 'docs/report/regions/nordic/swedish-lake-transfer/scores.csv'
@@ -81,4 +82,5 @@ jobs:
             --rootdir="$GITHUB_WORKSPACE" -o cache_dir=artifacts/nordic-frozen-score-cache \
             --basetemp=artifacts/nordic-frozen-score-tests \
             packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_retained_score_clis.py \
+            packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_sequence_support.py \
             packages/bijux-pollenomics-dev/tests/ci/test_nordic_frozen_scoring_workflow.py

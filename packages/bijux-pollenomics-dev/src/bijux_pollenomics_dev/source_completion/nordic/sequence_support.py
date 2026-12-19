@@ -11,11 +11,12 @@ import argparse
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Mapping, Sequence
 import csv
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 import gzip
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import time
 from typing import Any
@@ -36,6 +37,9 @@ RELATIONAL = Path("data/neotoma/relational")
 RAW = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")
 COUNTS = {"SE": (3, 228), "DK": (1, 91), "FI": (28, 1797), "NO": (52, 3544)}
 DEPTH_UNIT = "native_depth_unit_not_explicit_in_payload"
+_DECIMAL_TEXT = re.compile(
+    r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z"
+)
 
 
 def _require(condition: bool, message: str) -> None:
@@ -54,11 +58,42 @@ def _sha(path: Path) -> str:
 def _decimal(value: Any) -> Decimal | None:
     if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         return None
+    if (isinstance(value, int) and value.bit_length() > 3322) or (
+        isinstance(value, str) and len(value) > 2048
+    ):
+        return None
+    text = str(value).strip()
+    if _DECIMAL_TEXT.fullmatch(text) is None:
+        return None
     try:
-        result = Decimal(str(value))
+        result = Decimal(text)
     except InvalidOperation:
         return None
-    return result if result.is_finite() else None
+    if not result.is_finite():
+        return None
+    parts = result.as_tuple()
+    if (
+        not isinstance(parts.exponent, int)
+        or len(parts.digits) > 1000
+        or not -1000 <= parts.exponent <= 1000
+    ):
+        return None
+    if abs(result.adjusted()) > 1000:
+        return None
+    return result
+
+
+def _depth_gap(left: Decimal, right: Decimal) -> Decimal:
+    """Subtract admitted depths exactly without the caller's precision context."""
+    left_exponent, right_exponent = left.as_tuple().exponent, right.as_tuple().exponent
+    assert isinstance(left_exponent, int) and isinstance(right_exponent, int)
+    smallest_exponent = min(left_exponent, right_exponent)
+    largest_adjusted = max(left.adjusted(), right.adjusted())
+    with localcontext() as context:
+        context.prec = max(1, largest_adjusted - smallest_exponent + 2)
+        context.Emax = 999999
+        context.Emin = -999999
+        return right - left
 
 
 def _number(value: Decimal | None) -> str | None:
@@ -213,6 +248,12 @@ def scope_support(
         reasons.append("invalid_native_count")
     if any(row["age_status"] != "resolved_source_age" for row in samples):
         reasons.append("unresolved_source_age")
+    if any(
+        row["age_status"] == "resolved_source_age"
+        and _decimal(row["source_age_bp"]) is None
+        for row in samples
+    ):
+        reasons.append("invalid_resolved_source_age")
     if len({(row["age_type"], row["chronology_id"]) for row in samples}) != 1:
         reasons.append("mixed_source_chronology_or_age_basis")
     ordered = sorted(
@@ -244,7 +285,7 @@ def scope_support(
     ]
     gaps = (
         [
-            right - left
+            _depth_gap(left, right)
             for left, right in zip(valid_depths[:-1], valid_depths[1:], strict=True)
         ]
         if not geometric_refusal
