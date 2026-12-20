@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2075](https://github.com/bijux/bijux-pollenomics/pull/2075) — taxon partition score comparisons
+
+- Derive score coarsening identities and equality conditions with source-connected pollen scorer controls.
+- Complete [#1623](https://github.com/bijux/bijux-pollenomics/issues/1623); preserve zero-support, model and numerical qualifications.
+
 ### [#2074](https://github.com/bijux/bijux-pollenomics/pull/2074) — Bussjösjön inflow sensitivity
 
 - Evaluate conditional count-removal scenarios against the retained point-REVEALS request and fixed response factors.
