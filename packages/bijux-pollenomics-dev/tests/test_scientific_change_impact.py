@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from fnmatch import fnmatchcase
 import hashlib
 import json
@@ -15,6 +16,8 @@ import yaml
 from bijux_pollenomics_dev.ci.path_selection import (
     REQUIRED_SURFACE_IDS,
     ChangeImpactContract,
+    ContractError,
+    Gate,
     load_contract,
     select_changed_paths,
 )
@@ -723,3 +726,56 @@ def test_report_plan_preflights_owner_schedule_before_writing_partition_plan() -
     assert recipe.index(
         "-m bijux_pollenomics_dev.ci.report_rebuild plan"
     ) < recipe.rindex("-m bijux_pollenomics_dev.ci.report_rebuild.scheduling")
+
+
+def test_unassigned_declared_gate_is_refused_and_manual_all_stays_complete(
+    tmp_path: Path,
+) -> None:
+    """A new gate cannot be silently absent from the surface contract."""
+    document = json.loads(CONTRACT_PATH.read_bytes())
+    document["gate_order"].append("new-gate")
+    document["gates"]["new-gate"] = {"availability": "available", "target": "new"}
+    path = tmp_path / "contract.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(ContractError, match="no surface"):
+        load_contract(path)
+
+    base = _contract()
+    manual = replace(
+        base,
+        gate_order=(*base.gate_order, "new-gate"),
+        gates={**base.gates, "new-gate": Gate("new-gate", "available", "new", None)},
+    )
+    impact = select_changed_paths(manual, [], select_all=True)
+    assert impact.selected_gates == manual.gate_order
+    assert not impact.fail_closed
+    assert (
+        select_changed_paths(manual, ["unknown/item"]).selected_gates
+        == impact.selected_gates
+    )
+    assert select_changed_paths(manual, []).selected_gates == impact.selected_gates
+    doc = select_changed_paths(base, ["docs/public/pollenomics/index.md"])
+    assert "documentation-counts-and-claims" in doc.matched_surfaces
+    assert not doc.fail_closed
+
+
+def test_loaded_contract_gate_mapping_cannot_change_after_digest() -> None:
+    contract = _contract()
+    before = select_changed_paths(contract, ["docs/report/example.md"])
+    with pytest.raises(TypeError):
+        contract.gates[contract.gate_order[0]] = Gate("other", "available", "x", None)  # type: ignore[index]
+    after = select_changed_paths(contract, ["docs/report/example.md"])
+    assert after == before
+    assert after.contract_digest == contract.digest
+
+
+def test_contract_rejects_duplicate_authored_keys(tmp_path: Path) -> None:
+    original = CONTRACT_PATH.read_text()
+    assert '"schema_version"' in original
+    duplicate = original.replace(
+        '"schema_version"', '"schema_version": "ignored", "schema_version"', 1
+    )
+    path = tmp_path / "contract.json"
+    path.write_text(duplicate)
+    with pytest.raises(ContractError, match="duplicate contract key"):
+        load_contract(path)
