@@ -175,15 +175,40 @@ def test_empty_cohort_is_unavailable() -> None:
 
 
 def test_reader_figure_and_values_match_source() -> None:
-    """Keep the published graphic and original comparator tied to source values."""
+    """Keep the historical graphic and current comparator tied to source values."""
+    import hashlib
     import json
+    import math
     from pathlib import Path
 
     from bijux_pollenomics_dev.landscape_history.landclim.inputs import load_cells
 
     directory = Path("reports/science/swedish-landscape-history/turnover")
-    result = json.loads((directory / "latitude-boundary.json").read_text())
-    assert result["bands"] == sensitivity(load_cells(Path.cwd()))
+    retained_bytes = (directory / "latitude-boundary.json").read_bytes()
+    assert hashlib.sha256(retained_bytes).hexdigest() == (
+        "8245442f60f5ed4ff2604d82b4cfd4644b31711ed52bdf50902e852097743cf0"
+    )
+    result = json.loads(retained_bytes)
+    current = sensitivity(load_cells(Path.cwd()))
+    assert len(result["bands"]) == len(current)
+    for retained, observed in zip(result["bands"], current, strict=True):
+        assert {k: v for k, v in retained.items() if k != "cancellation_pp"} == {
+            k: v for k, v in observed.items() if k != "cancellation_pp"
+        }
+        if retained["within_cell_pp"] is None:
+            assert retained["cancellation_pp"] is None
+            assert observed["cancellation_pp"] is None
+        else:
+            assert retained["cancellation_pp"] == (
+                retained["within_cell_pp"] - retained["band_mean_pp"]
+            )
+            assert observed["cancellation_pp"] >= 0
+            assert math.isclose(
+                observed["cancellation_pp"],
+                retained["cancellation_pp"],
+                rel_tol=0.0,
+                abs_tol=1e-12,
+            )
     svg = (directory / "latitude-boundary.svg").read_text()
     for row in result["bands"]:
         assert f"{row['cancellation_pp']:.4f} pp · {len(row['grid_ids'])} cells" in svg
