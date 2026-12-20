@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2092](https://github.com/bijux/bijux-pollenomics/pull/2092) — conditional uncertainty screens
+
+- Certify represented variance-floor and adverse-direction screens against the retained Abborrtjärnen moments.
+- Complete [#1249](https://github.com/bijux/bijux-pollenomics/issues/1249); retain same-law, numerical-envelope and source qualifications.
+
 ### [#2091](https://github.com/bijux/bijux-pollenomics/pull/2091) — Bussjösjön binomial calibration
 
 - Certify the conditional 60-grain law and compare retained and current fixed-response reconstruction inputs.

@@ -596,6 +596,16 @@ AUDITS = (
         "binary-grouping-checker-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/ConditionalMomentTailAudit.lean",
+        "Pollenomics.ConditionalMoment.checked_refined_tail",
+        "conditional-moment-tail-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ConditionalMomentFloorAudit.lean",
+        "Pollenomics.ConditionalMoment.checked_floor",
+        "conditional-moment-floor-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/FiniteMomentAudit.lean",
         "Pollenomics.FiniteMoment.checked_finite_below_95",
         "finite-moment-checked-axioms.txt",
@@ -2448,6 +2458,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics/tests/unit/adna/sources/archive/ena/test_fastq_inventory_positions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/aadr/test_json_identity.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/test_uncertainty_screens.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py",
@@ -2929,6 +2940,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.essd_reproduction.pft_covariance.test_group_identification",
                 "test_checker_rejects_changed_bits_duplicate_columns_and_missing_support",
+            ),
+        ),
+    ),
+    Checker(
+        "conditional-moment-checker",
+        "Pollenomics.Commands.Statistics.ConditionalMoment",
+        "BIJUX_LRA_CONDITIONAL_MOMENT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.test_uncertainty_screens",
+                "test_checked_retained_screens_and_adversarial_flags",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.test_uncertainty_screens",
+                "test_inclusive_tail_witness_and_strict_floor_checker",
             ),
         ),
     ),

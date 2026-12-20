@@ -3657,3 +3657,32 @@ def test_swedish_denominator_support_routes_owned_inputs() -> None:
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
     assert test in gate.CONSUMER_ARGS
+
+
+def test_conditional_moment_inputs_and_checker_are_routed() -> None:
+    paths = _workflow_paths()
+    inputs = (
+        "formal/Pollenomics/Statistics/ConditionalMoment.lean",
+        "formal/Pollenomics/Commands/Statistics/ConditionalMoment.lean",
+        "formal/Tests/Statistics/ConditionalMomentTailAudit.lean",
+        "formal/Tests/Statistics/ConditionalMomentFloorAudit.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/uncertainty_screens.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/test_uncertainty_screens.py",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/result.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/contrasts.csv",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/protocol.json",
+    )
+    for changed in inputs:
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    test_file = inputs[5]
+    assert test_file in gate.CONSUMER_ARGS
+    checker = next(
+        item for item in gate.CHECKERS if item.binary == "conditional-moment-checker"
+    )
+    assert checker.env == "BIJUX_LRA_CONDITIONAL_MOMENT_CHECKER"
+    assert {test[1] for test in checker.tests} >= {
+        "test_checked_retained_screens_and_adversarial_flags",
+        "test_inclusive_tail_witness_and_strict_floor_checker",
+    }

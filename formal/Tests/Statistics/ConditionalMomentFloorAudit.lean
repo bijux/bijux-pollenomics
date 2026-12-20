@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.ConditionalMoment
+#print axioms Pollenomics.ConditionalMoment.checked_floor
