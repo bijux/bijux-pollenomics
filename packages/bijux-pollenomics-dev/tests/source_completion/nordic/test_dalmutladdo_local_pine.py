@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics_dev.source_completion.nordic.dalmutladdo_local_pine import (
+    _positive_stomata,
     compare,
     select_window,
-    _positive_stomata,
 )
 
 
