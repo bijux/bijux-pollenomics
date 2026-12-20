@@ -26,7 +26,9 @@ max(0, s-t)^2 <= v <= (s+t)^2.
 ```
 
 The decision uses these exact rational inequalities, including equality; its
-lower and upper variance margins are on the squared RPP scale. The square root
+lower and upper variance margins are on the squared RPP scale. When `s < t`,
+the lower bound zero is imposed by the nonnegative root domain, so a zero lower
+variance margin does not itself mean the tolerance is saturated. The square root
 itself need not be rational. A separate 12-decimal rational enclosure bounds
 it and hence the signed tolerance margin; that enclosure is not substituted
 for the exact squared decision. Exact equality to the printed SD is claimed
