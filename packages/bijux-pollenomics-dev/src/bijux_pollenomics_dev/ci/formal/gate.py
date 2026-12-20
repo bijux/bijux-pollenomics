@@ -1659,6 +1659,16 @@ AUDITS = (
         "se-triangle-disposition-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/WeightedCancellationAudit.lean",
+        "Pollenomics.normalized_and_signed",
+        "weighted-cancellation-attribution-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/WeightedCancellationResidualAudit.lean",
+        "Pollenomics.normalized_source_residual",
+        "weighted-cancellation-source-residual-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/DirectionalCancellationAudit.lean",
         "Pollenomics.directionalCancellationCheck_sound",
         "directional-cancellation-axioms.txt",
@@ -3500,6 +3510,14 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_directional_witness",
                 "test_retained_directional_cancellation_checker",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
+                "test_retained_matched_cancellation_with_compiled_checker",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
+                "test_retained_cohort_has_one_exact_weight_and_taxon_scale",
             ),
         ),
     ),

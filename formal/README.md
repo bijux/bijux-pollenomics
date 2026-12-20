@@ -499,6 +499,17 @@ checks all retained nonempty band/group/transitions. The proof does not verify
 the Python conversion, source closure, binary64 consumer, areas, taxonomy or
 ecological interpretation; production does not run the checker.
 
+The two-axis `weighted_cancellation_attribution` theorem extends the identity
+to finite groups of weighted cell directions and separately expresses the
+unequal-total correction. `normalized_and_signed` gives exact quotient
+equivalence using a positive value scale, the sum of shared cell weights, and a
+common ordered weight roster. `normalized_source_residual` links the pooled
+signed residual to the original scaled taxon values. The
+matched LandClim test supplies keyed source values and area weights and checks
+cell/group and pooled signs with the existing directional executable. The
+formal result does not prove the Python adapter, input identities, float
+rounding, cell geometry or ecological interpretation.
+
 ## Two-taxon REVEALS normalization
 
 `selectedShare_decreases_with_omitted_weight` proves a natural-number
