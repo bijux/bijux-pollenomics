@@ -2495,6 +2495,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_checked_angular_mask.py",
     "packages/bijux-pollenomics/tests/unit/collection/sources/aadr/test_json_identity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/test_uncertainty_screens.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/grouped/test_attenuation.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_projection.py",
     "packages/bijux-pollenomics/tests/unit/adna/species/homo_sapiens/materialization/test_moment_compatibility.py",
     "packages/bijux-pollenomics/tests/unit/adna/workflow/adna_normalization/test_source_bound_locality_view.py",
@@ -3853,6 +3854,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
                 "test_retained_matched_cancellation_with_compiled_checker",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.grouped.test_attenuation",
+                "test_retained_directional_checker_and_identity",
             ),
         ),
     ),

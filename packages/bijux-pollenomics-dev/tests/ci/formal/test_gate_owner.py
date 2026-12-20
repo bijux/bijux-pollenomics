@@ -3704,3 +3704,32 @@ def test_owner_incidence_routes_retained_source_and_checker() -> None:
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
     assert selected in gate.CONSUMER_ARGS
+
+
+def test_grouped_attenuation_sources_and_checker_are_routed() -> None:
+    paths = _workflow_paths()
+    inputs = (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/grouped/attenuation.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/grouped/test_attenuation.py",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/result.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/contrasts.csv",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/protocol.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/grouped/source-result.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/grouped/report.json",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/grouped/contrasts.csv",
+        "reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/grouped/manifest.json",
+    )
+    for changed in inputs:
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    assert inputs[1] in gate.CONSUMER_ARGS
+    checker = next(
+        item
+        for item in gate.CHECKERS
+        if item.binary == "directional-cancellation-checker"
+    )
+    assert (
+        "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.grouped.test_attenuation",
+        "test_retained_directional_checker_and_identity",
+    ) in checker.tests
