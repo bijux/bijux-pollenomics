@@ -9,7 +9,7 @@ historical refusals below retain their distinct laws and denominators.
 | --- | --- |
 | Strict continuous-law coefficient precision | [Six cases, eighteen bounds below `1e-9`](#receiver-angle-study-strict-coefficient-widths), independently replayed on the frozen captured-A law. |
 | Continuous-law development ordering | [Geometry-only contribution scheduling](#contribution-study-independently-separated-continuous-law-scores) separates aggregate centre-minus-spatial MAE/TV: `[0.00102032786791026, 0.00114664850002645]`. BOKE drives the aggregate; spatial remains poorer at BUS and SOLSOE83. |
-| Original exposed development comparison | All 18 held-place/window predictions and 54 matched scores remain. Spatial MAE/TV is `0.204875686`, centre-cover `0.205958107`, direct pollen IDW `0.220493174`; spatial versus centre remains numerically unresolved under the original eight-ring step brackets. |
+| Original exposed development comparison | All 18 held-place/window predictions and 54 matched scores remain. Spatial MAE/TV is `0.204875686`, centre-cover `0.205958107`, direct pollen IDW `0.220493174`; spatial versus centre remains numerically unresolved under the corrected score ranges for the original eight-ring prediction brackets. |
 | Historical and field interpretation | Historical A, qualified physical geometry, measured vegetation and untouched confirmation remain open. Neither numerical result establishes an independent vegetation benchmark or unconditional spatial superiority. |
 
 ## Captured cover closure
@@ -123,6 +123,37 @@ delivers the implementation, protocol and numerical account. Raw execution
 proof is retained through the existing artifact archive; runtime contexts and
 logs are outside the committed numerical summary.
 
+## Corrected score ranges for the original prediction freeze
+
+The historical [score table](scores.csv) and [compact result](result.json) are preserved as originally published. Their score range fields are superseded: 70 of the 162 displayed point/range pairs in 26 of the 54 keyed rows exclude their own recorded point, and the former complement-based range calculation does not enclose both independently represented prediction axes. Consequently the original row ranges and all aggregate and pairwise ranges derived from them are not validated enclosures, even where an individual point happens to lie inside. Their historical separation labels must not be used as numerical evidence.
+
+The original 92,013-byte prediction freeze and 258,956-byte terminal result have been recovered and matched to both SHA-256 and byte-length identities in the preserved compact account. The terminal result binds the original 18 observations to the same source epoch and prediction identity. The maintained scorer has reopened the original two-axis ranges and recomputed all 54 keyed rows; their owner, sample, window and point fields match the historical table. The [corrected score table](corrected-scores.csv) and [corrected summary](corrected-summary.json) are a separately identified derivative; no original input packet or raw count table is republished. Runtime source inputs, attribution and policy receipts are checked against the historical result. The checks are endpoint checks, not an atomic snapshot or a claim of historical HTTP-wire custody.
+
+All 162 corrected point scores lie within their printed ranges. Row bounds enclose both represented axes independently; place, equal-place and difference bounds are recomputed from the exact displayed decimal endpoints and widened outward. Under that fixed-input numerical interpretation, direct-minus-spatial Hellinger is approximately [0.01035458, 0.01467605]; centre-minus-spatial Hellinger is approximately [−0.00123449, 0.00308698] and remains unresolved. These corrected conditional ranges do not establish physical-kernel error, ecological accuracy or jointly attainable endpoints. The separately qualified continuous-law calculation remains a distinct result.
+
+The original protocol's Neotoma/EPD and PANGAEA attribution and its source-use limitations below continue to apply. The original freeze contains count data and remains in the authorized source store. The one selected Nordic metadata coordinate was independently reproduced on this runtime from the pinned public Neotoma polygon; that comparison does not qualify the other author metadata or validate the centroid scientifically.
+
+To repeat this correction with the authorized source store and the two original
+packets, set `BIJUX_SOURCE_ROOT`, `BIJUX_SPATIAL_PREDICTION` and
+`BIJUX_SPATIAL_RESULT` to their respective locations. With this repository's
+development package available, run the maintained scorer into a fresh output:
+
+```sh
+mkdir -p artifacts/jobs
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward.score_correction \
+  --repository "$PWD" --source-root "$BIJUX_SOURCE_ROOT" \
+  --prediction "$BIJUX_SPATIAL_PREDICTION" --result "$BIJUX_SPATIAL_RESULT" \
+  --output "$PWD/artifacts/jobs/spatial-score-correction"
+cmp artifacts/jobs/spatial-score-correction/scores.csv \
+  reports/science/pollen-reconstruction/spatial-field-forward/corrected-scores.csv
+cmp artifacts/jobs/spatial-score-correction/summary.json \
+  reports/science/pollen-reconstruction/spatial-field-forward/corrected-summary.json
+```
+
+The local run requires the declared binary64 rounding profile. Runtime owner
+digests are recorded in the summary; a changed owner or floating-point
+implementation may require a separately qualified reproduction.
+
 ## Original three-place development comparison
 
 ### Checked one-ring forwarding on the same exposed cases
@@ -144,8 +175,8 @@ signed error, MAE or TV, and `5.551115123125783e-17` for Hellinger distance.
 For MAE, five centre-forward rows increased and seven decreased at this
 floating-point scale; six were identical. Four spatial-forward rows decreased
 and 14 were identical. These signs do not establish an improved or worsened
-scientific predictor. The original ranges and their unresolved comparisons
-remain separate from this point-value check.
+scientific predictor. The historical ranges and comparisons are superseded by the corrected
+ranges above and remain separate from this point-value check.
 
 The run used repository revision `2c2ee06033d665aa282076bbbf54de1d2e2ec84b`;
 its prediction and result SHA-256 values were respectively
@@ -227,7 +258,7 @@ The owner requires an absent output under `artifacts/` and verifies its
 declared source identities. An external supervisor is still needed to enforce
 the 180-second process deadline; the memory and output limits are postchecks.
 
-[protocol.json](protocol.json) fixes the question, source identities, original sample IDs, geometry, three prediction families, metrics and resource budgets before execution. [result.json](result.json) exports the compact derived population, geometry and complete-family summaries. [scores.csv](scores.csv) retains every context/family identity, both predicted and observed fractions, both signed errors, all three scalar metrics and their numerical ranges. It contains 54 rows and no copied native count table. Full frozen predictions and the original terminal result remain in `artifacts/physical-core/spatial-field-forward/native-run/`.
+[protocol.json](protocol.json) fixes the question, source identities, original sample IDs, geometry, three prediction families, metrics and resource budgets before execution. [result.json](result.json) exports the compact derived population, geometry and complete-family summaries. [scores.csv](scores.csv) retains every context/family identity, both predicted and observed fractions, both signed errors, all three scalar metrics and their historical, superseded numerical ranges. It contains 54 rows and no copied native count table. The original prediction freeze and terminal result were recovered from the retained historical object store, authenticated against this account, and remain local because they include source counts.
 
 The six native BP windows are [2700,3200), [3200,3700), [3700,4200), [4200,4700), [4700,5200), [5200,5700). Named source point ages remain fixed. AD 1950 is a declared reference interpretation; no CE conversion, chronology refit or age uncertainty was introduced. Every place is excluded from its own field construction, including all SOLSOE81 material from the SOLSOE83 physical place. Two other places supply each target's anchors. Prediction packets contain target geometry and sample identities without matching target counts; the producer closes `prediction-freeze.json` before the separate scorer opens it and receives the target observations. The score rows retain that prediction file's SHA-256.
 
@@ -247,19 +278,19 @@ Literal public means/FSP are Betula 5.106 / 0.024 m/s and Ulmus 1.27 / 0.032 m/s
 
 | Family | Equal-place MAE = TV | Conditional numerical range | Hellinger | Conditional numerical range |
 |---|---:|---:|---:|---:|
-| Direct pollen IDW | 0.220493174 | point only | 0.193455357 | point only |
-| Centre cover IDW + homogeneous forward | 0.205958107 | point only | 0.181866295 | point only |
-| Spatial cover IDW + receiver integration | 0.204875686 | [0.202579820, 0.206656333] | 0.181110167 | [0.179262935, 0.182597856] |
+| Direct pollen IDW | 0.220493174 | See corrected summary | 0.193455357 | See corrected summary |
+| Centre cover IDW + homogeneous forward | 0.205958107 | See corrected summary | 0.181866295 | See corrected summary |
+| Spatial cover IDW + receiver integration | 0.204875686 | See corrected summary | 0.181110167 | See corrected summary |
 
 Signed errors are prediction minus observation. MAE averages absolute errors over the two components; TV is half their sum and coincides here. Hellinger uses the maintained stable implementation. Each place averages its six windows equally, then the three places receive equal weight. All families and metrics remain reported; there was no score-based parameter or metric selection.
 
 | Target | Direct MAE/TV | Centre MAE/TV | Spatial MAE/TV | Spatial numerical range |
 |---|---:|---:|---:|---:|
-| BOKE | 0.251166705 | 0.247605383 | 0.244295509 | [0.238551446, 0.248463109] |
-| BUS | 0.253346274 | 0.253097684 | 0.253160184 | [0.252016940, 0.254334158] |
-| SOLSOE83 | 0.156966544 | 0.117171252 | 0.117171366 | [0.117171073, 0.117171732] |
+| BOKE | 0.251166705 | 0.247605383 | 0.244295509 | See corrected summary |
+| BUS | 0.253346274 | 0.253097684 | 0.253160184 | See corrected summary |
+| SOLSOE83 | 0.156966544 | 0.117171252 | 0.117171366 | See corrected summary |
 
-Direct-minus-spatial aggregate MAE/TV is 0.015617488 with diagnostic range [0.013836841, 0.017913354]; its Hellinger difference is 0.012345190 with range [0.010857501, 0.014192422]. Centre-minus-spatial MAE/TV is 0.001082421 with range [-0.000698226, 0.003378287]; Hellinger is 0.000756127 with range [-0.000731562, 0.002603359]. The latter comparisons remain unresolved. Direct-minus-centre differences are 0.014535068 MAE/TV and 0.011589063 Hellinger, conditional on fixed homogeneous factors. These descriptive numerical comparisons do not establish ecological accuracy.
+Direct-minus-spatial aggregate MAE/TV is 0.015617488 and Hellinger difference is 0.012345190. Centre-minus-spatial MAE/TV is 0.001082421 and Hellinger is 0.000756127; the corrected range for each still contains zero. Direct-minus-centre differences are 0.014535068 MAE/TV and 0.011589063 Hellinger. The [corrected summary](corrected-summary.json) gives the separately recomputed numerical ranges for all metrics and pairs. These descriptive comparisons do not establish ecological accuracy.
 
 Six count-free primary integrals used fixed absolute/relative settings 1e-9/1e-8. Six standalone homogeneous responses keep the baselines independent of new-method failure. Forty-eight unchanged homogeneous ring calls produce the independent eight-log-annulus step brackets. All geometries passed the frozen domain, partition and bracket checks. Maximum absolute partition residual was 2.273181642920008e-13; maximum weighted adaptive error estimate was 2.355850376029061e-10. The full coefficient brackets, widths and separate homogeneous/ring error estimates are exported in `result.json`.
 
@@ -269,7 +300,7 @@ zero response for an anchor whose conditional support was lost. This is a
 numerical refusal, not a physical-kernel certificate; the retained results
 above have not been regenerated by this change.
 
-The step brackets condition on computed homogeneous ring factors. Their widths do not certify the primary tolerance, and adaptive quadrature estimates are nonrigorous. Normalization can enlarge the set of physically compatible coefficients. Probability and score endpoints are conservative diagnostics, not ecological confidence limits or guaranteed true-integral bounds; endpoints need not be physically attainable. The same geometry is shared across six windows, so aggregate endpoints do not identify one jointly attaining model. Printed digits do not establish finer accuracy.
+The step brackets condition on computed homogeneous ring factors. Their widths do not certify the primary tolerance, and adaptive quadrature estimates are nonrigorous. Normalization can enlarge the set of physically compatible coefficients. The corrected score endpoints are conditional numerical diagnostics, not ecological confidence limits or guaranteed true-integral bounds; endpoints need not be physically attainable. The same geometry is shared across six windows, so aggregate endpoints do not identify one jointly attaining model. Printed digits do not establish finer accuracy.
 
 The sole native execution consumed commit `dbe099e7df3718098d0dc13b1412335d44702af5`. Owned tool session 33773 terminated with exit 0 in 4.918875041 s; producer time was 3.009508042 s and geometry time 2.431124708 s. macOS `/usr/bin/time -l` reported peak RSS 295665664 bytes. The two scientific outputs total 350969 bytes, within the 180 s overall / 120 s geometry / 768 MiB posthoc / 10 MB budgets. Exact command, one-thread environment, UTC boundaries and input identities are retained in `artifacts/physical-core/spatial-field-forward/native-execution/execution.json`; stdout and literal time/stderr accompany it.
 
@@ -1039,13 +1070,13 @@ retain their original scopes. No prediction, refit or score was produced.
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** Matched whole-place-excluded predictions retain all family metrics and conservative numerical ranges. The fixed 128-ring finite-mass refinement separates aggregate scores in its own conditional context. Independently replayed continuous captured-A contribution bounds separate all three aggregate family pairs on the same exposed support; BOKE drives the improvement, while spatial remains poorer at BUS and SOLSOE83. The receiver-angle study separately certifies all eighteen strict coefficient widths and positive lower bounds for six frozen captured-A cases.
+**Supported claim.** Matched whole-place-excluded predictions retain all family metrics; their corrected numerical ranges are identified separately from superseded historical endpoints. The fixed 128-ring finite-mass refinement separates aggregate scores in its own conditional context. Independently replayed continuous captured-A contribution bounds separate all three aggregate family pairs on the same exposed support; BOKE drives the improvement, while spatial remains poorer at BUS and SOLSOE83. The receiver-angle study separately certifies all eighteen strict coefficient widths and positive lower bounds for six frozen captured-A cases.
 
 **Unsupported claim.** Measured or jointly fitted vegetation field, untouched confirmation, unconditional spatial superiority, coefficient accuracy outside the six-case captured-A law, authenticated historical floating-kernel bounds, jointly attaining aggregate endpoints, qualified historical basin/core geometry or field accuracy.
 
 **Actual verification performed.** The original producer froze predictions before scoring; independent checks covered source IDs, denominators, folds, projection, formulas and all scores. The finite-mass refinement checked all 768 ring outcomes. The historical two-dimensional, raw-width true-ring and contribution studies retain their independent accounting and distinct precision flags in the sections above. The contribution observer independently separated all nine aggregate pair/metric comparisons. The receiver-angle producer at `59b7165c8871dcb810f2b8d77f32ae215861398e` and observer at `d7ec2f4127420e06369246034a69cfbfedfbce43` close all six cases; the observer independently replays 281 leaves and passes all eighteen width and positivity criteria. Their actual resource observations, exact rational bounds and fixed protocol are linked in the receiver-angle section. This editorial summary does not rerun those consumers.
 
-**Remaining input or review.** Static radii, BUS coordinate ambiguity, inherited source-panel completeness, source chronology/taxon/denominator/parameter transfer and two-stage anchor inversion remain assumptions. Original eight-ring comparisons remain unresolved; finite-mass certificates and later continuous-law results keep their own scopes. Strict coefficient precision is qualified only for the six frozen captured-A cases, without historical-A, native-environment or field qualification. Resolver: Analyst for a predeclared numerical/spatial model question; source and vegetation-reference experts only for historical geometry, ecological accuracy or an admitted field interpretation. Reopen when: A broader numerical claim needs declared support and independently checked bounds; historical or field claims require exact core/geometry support and independent measured targets.
+**Remaining input or review.** Static radii, BUS coordinate ambiguity, inherited source-panel completeness, source chronology/taxon/denominator/parameter transfer and two-stage anchor inversion remain assumptions. The corrected original eight-ring centre-versus-spatial comparisons remain unresolved; finite-mass certificates and later continuous-law results keep their own scopes. Strict coefficient precision is qualified only for the six frozen captured-A cases, without historical-A, native-environment or field qualification. Resolver: Analyst for a predeclared numerical/spatial model question; source and vegetation-reference experts only for historical geometry, ecological accuracy or an admitted field interpretation. Reopen when: A broader numerical claim needs declared support and independently checked bounds; historical or field claims require exact core/geometry support and independent measured targets.
 
 **Cause category.** assumption|algorithm/numerical|comparability
 
