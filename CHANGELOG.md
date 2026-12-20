@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2109](https://github.com/bijux/bijux-pollenomics/pull/2109) — frozen spatial score intervals
+
+- Recompute keyed score intervals from the recovered, hash-matched prediction ranges and supersede the historical interval conclusions.
+- Complete [#1199](https://github.com/bijux/bijux-pollenomics/issues/1199); retain source-rights and numerical qualifications.
+
 ### [#2108](https://github.com/bijux/bijux-pollenomics/pull/2108) — Bussjösjön chronology transfer custody
 
 - Record retained chronology controls and source descriptions without assigning unsupported donor ties or individual proxies.
