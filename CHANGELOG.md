@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2111](https://github.com/bijux/bijux-pollenomics/pull/2111) — North American sample selection
+
+- Document the primary study's annual pollen-sample selection and the unresolved deposit-count discrepancy.
+- Complete [#1126](https://github.com/bijux/bijux-pollenomics/issues/1126); retain the source crosswalk and independent-confirmation limits.
+
 ### [#2110](https://github.com/bijux/bijux-pollenomics/pull/2110) — atlas viewport selection scope
 
 - Make viewport counts and search independent of cached chunks, qualify loaded-selection fit and validate publication identity.
