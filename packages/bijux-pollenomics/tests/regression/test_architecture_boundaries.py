@@ -32,22 +32,6 @@ def _find_forbidden_imports(paths: list[Path], forbidden_pattern: str) -> list[s
     return failures
 
 
-def test_collection_and_publication_import_boundaries_are_separate() -> None:
-    data_failures = _find_forbidden_imports(
-        _python_files(DATA_DOWNLOADER_SRC),
-        r"(^|\n)\s*(from|import)\s+bijux_pollenomics\.reporting(\.|\s|$)",
-    )
-    report_failures = _find_forbidden_imports(
-        _python_files(REPORTING_SRC),
-        r"(^|\n)\s*(from|import)\s+bijux_pollenomics\.collection(\.|\s|$)",
-    )
-
-    failures = data_failures + report_failures
-    assert not failures, "collection/publication boundary violations:\n" + "\n".join(
-        failures
-    )
-
-
 def test_source_resource_publication_avoids_private_collection_helpers() -> None:
     """Atlas source readers use collection owners' public functions."""
     roots = REPORTING_SRC / "map_document" / "source_resources"

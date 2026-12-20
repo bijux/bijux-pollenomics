@@ -15,6 +15,60 @@ complete candidate has been attached. Report callbacks use the same core owner
 through `reporting.bundles.staging.publish_into_staging_dir`. The collection
 workflow does not import the reporting implementation.
 
+## Collection readers in publication
+
+Reporting can consume named source contracts, validated retained-source readers,
+and source-owned transformations. It must not invoke source acquisition or
+import private collection helpers. The collection implementation must not
+depend on reporting. The boundary test checks named static imports, including
+relative imports and imports in package facades. It is not a proof about
+runtime-generated imports, dynamic rebinding, callee behavior, transitive
+dependencies or the scientific validity of returned data. A locally defined
+reader could still call acquisition through another function; source-owner
+review is required to assess that behavior. Named facades must retain their
+declared static source owners. An owner using module-level control flow or
+other unsupported binding forms requires explicit review before its contract
+can be admitted.
+
+The current reader edges have distinct responsibilities:
+
+- Neotoma chronology and site binding use source-reference and geometry
+  checks. Source-resource pages use bounded catalogue, ancestry and ancillary
+  readers, and source JSON decoding. The JSON decoder is a named reader in a
+  client module that also contains network functions; those functions are not
+  admitted to reporting.
+- SEAD chronology overlays use source-owned evidence checks. The partial-period
+  comparison uses source-row refresh and normalization on an in-memory copy;
+  it is a diagnostic, not a source acquisition or publication authorization.
+- RAÄ context reads validated authority snapshots and source-owned inventory
+  contracts. LandClim context checks admitted site-map records. Shared collection
+  contracts supply artifact identities, cardinality and occurrence types.
+
+| Reporting consumer | Collection responsibility |
+| --- | --- |
+| `evidence_projection/neotoma_site_binding` and `neotoma_metadata/chronology` | Site geometry, chronology quality and source-reference validation. |
+| `evidence_projection/sead/chronology_overlay`, `projection` and `partial_period_comparison` | Contextual chronology checks and in-memory site normalization. |
+| `source_resources/catalogue`, `geometry` and `archive_reference` | Native metadata catalogue, literal geometry decoding and validated archive projections. |
+| `source_resources/ancillary/ancestry`, `archives`, `models` and `projection` | Retained ancestry, reference inventories, bindings and source federation readers. |
+| `static_assets/source_resources/ancillary/validation` | Federation schema constants and finite source serialization. |
+| `source_chronology/charcoal` | Native reference identity matching. |
+
+These categories describe the named imports in the boundary test. They do not
+authorize every function in the corresponding source modules, and do not
+convert a capture, acquisition client or report into scientific evidence.
+
+Changes to these named contracts require reviewing the consumer and its source
+semantics. A passing import check does not replace source-specific admission,
+identity, or report verification.
+
+The SEAD readers currently call three specifically qualified functions in the
+acquisition namespace: governed retained-admission validation, site access-link
+formatting, and an integer parser re-exported from the site inventory. The
+boundary test checks those exact caller and symbol identities and the parser's
+declared source owner. Its local-function scan stops at those functions and does
+not follow class methods; it does not prove downstream dependencies or authorize
+other acquisition calls.
+
 Each operation creates an exclusive private candidate and retains its destination
 parent authority. A metadata census seals the completed ordinary namespace before
 attachment; subsequent growth, aliases, physical substitutions and competing
