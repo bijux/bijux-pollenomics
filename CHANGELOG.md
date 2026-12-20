@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2061](https://github.com/bijux/bijux-pollenomics/pull/2061) — Swedish lake chart qualification
+
+- Record the Bökesjön chart lead and per-case limits on physical-core, geometry and rights evidence.
+- Complete [#1730](https://github.com/bijux/bijux-pollenomics/issues/1730); preserve the Östra Ringsjön volume discrepancy as a conditional source lead.
+
 ### [#2060](https://github.com/bijux/bijux-pollenomics/pull/2060) — REVEALS publication profile comparison
 
 - Compare declared single-site and multisite profiles, with an optional source-qualified R reference replay and physical-site identity checks.
