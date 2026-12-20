@@ -107,9 +107,12 @@ def test_zero_certificate_budget_depends_on_taxon_order(
     values = np.array([[0, 2, 2], [2, 0, 0], [4, 2, 2], [2, 4, 4]], dtype=float) / 16
     values = np.column_stack([values, 1 - values.sum(axis=1)])
     assert (values >= 0).all() and (values.sum(axis=1) == 1).all()
+    conditioned, status = composition.condition_love_cover(
+        values[:, None, :], np.array([True])
+    )
+    values = conditioned[:, 0, :]
     assert _sample_covariance(values[:, 0], values[:, 1]) == 0
     assert _sample_covariance(values[:, 0], values[:, 2]) == 0
-    status = np.full((4, 1), "valid")
     original = _by_identity(
         composition.conditioned_draw_covariance(
             values[:, None, :], status, ["a", "b", "c", "other"]
@@ -136,7 +139,7 @@ def test_zero_certificate_budget_depends_on_taxon_order(
 
 
 def test_constant_and_insufficient_populations_remain_distinct() -> None:
-    values = np.full((2, 3, 2), 0.25)
+    values = np.full((2, 3, 2), 0.5)
     status = np.array(
         [["valid", "valid", "unsupported"], ["valid", "nonfinite", "unsupported"]]
     )
