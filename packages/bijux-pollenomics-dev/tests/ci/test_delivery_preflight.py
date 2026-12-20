@@ -1164,3 +1164,34 @@ def test_workflow_routes_paired_figure_sensitivity() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_grouped_response_bounds() -> None:
+    """Route retained BÖKE inputs and grouped-response consumers."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grouped_response_bounds.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/grouped_response_bounds.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/grouped_response.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/rounding_correspondence.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/numerical/deposition_factors.csv",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/numerical/reconstruction.csv",
+        "docs/development/grouped-response-bounds.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
