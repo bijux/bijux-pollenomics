@@ -86,7 +86,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** An independently initialized optimizer first reported success but failed its 1e-6 gradient-gap requirement; the failure remains and a tighter stopping tolerance yields a new 1.4598545251e-7 gap without relaxing acceptance. Guard strip 80–81 m and sources beyond 10,000 m are excluded. No held-out/vegetation score is supplied.
 
-**Matched denominator.** One TW 5 regional/local pair: BECKHAM 699/741 grains and LARKBARR 553/563;30-taxon closure. The distinct 15-site cohort retains 20,573/20,732 after 159 exclusions. Physical capture 20 fall speeds ×3 rings =60 comparisons; one nominal +63 stochastic PPE vectors give 64 fits, with moments excluding the anchor. Regional radius 150 m/cutoff 100,000 m remains a separate hybrid component.
+**Matched denominator.** One TW 5 regional/local pair: BECKHAM 699/741 grains and LARKBARR 553/563; 30-taxon closure. The distinct 15-site cohort retains 20,573/20,732 after 159 exclusions. Physical capture 20 fall speeds ×3 rings =60 comparisons; one nominal +63 stochastic PPE vectors give 64 fits, with moments excluding the anchor. Regional radius 150 m/cutoff 100,000 m remains a separate hybrid component.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/english-receiver-annulus/report.json](report.json) (SHA-256 `55d6a85df0d2f087b6a8254be74a82fa351b6b5f2ecaf02d9df7f3750caa4a64`).
 

@@ -65,7 +65,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Norway retains 94 unscored candidate bins, including empty outcome or insufficient-support cases; outside-axis labels are not interpreted as absent vegetation.
 
-**Matched denominator.** DK 91 samples/1 site/24 scored bins;FI 1,797/28/435;NO 3,544/52/1,084 scored of 1,178 candidate bins. Four methods share the same selected 16-label response.
+**Matched denominator.** DK 91 samples/1 site/24 scored bins; FI 1,797/28/435; NO 3,544/52/1,084 scored of 1,178 candidate bins. Four methods share the same selected 16-label response.
 
 - [Retained qualification evidence: docs/report/regions/nordic/direct-pollen/manifest.json](manifest.json) (SHA-256 `43ec4aa62c1c93c0b3af0da2733706eb68a9685bd3f37b18a3041d22e7382573`).
 

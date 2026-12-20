@@ -28,7 +28,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** Original numerical whole 1 and earlier observer 1 remain literal; later saved-source and saved-ledger observers passed separately. Source-unavailable R zero placeholders and Python missing values are excluded, never observations. No full study, measured vegetation, rights, human or official release acceptance.
 
-**Matched denominator.** 17 sites in 2 grids:9+8, 25 bins, 31 taxa;184/425 supported site-bins, 241 missing;43/50 supported regional bins;14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws.
+**Matched denominator.** 17 sites in 2 grids: 9+8, 25 bins, 31 taxa; 184/425 supported site-bins, 241 missing; 43/50 supported regional bins; 14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-example-reexecution/report.json](report.json) (SHA-256 `4deb4e836c9ef8b81d5c29809bc2df7aed4d9dadef208f1cd866466e17d8b99f`).
 

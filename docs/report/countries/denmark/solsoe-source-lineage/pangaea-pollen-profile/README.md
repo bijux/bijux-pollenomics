@@ -73,7 +73,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Negative or refused result.** The 18 names remain numeric_source_name_candidate_not_ecological_approval; author 79 selection and chronology are unidentified; LRA-admitted 0.
 
-**Matched denominator.** 66 depths×147 parameters=9702 cells;2881 positive observations+6821 zeros;total NISP 128653;129 same-name parameters+18 numeric rename candidates; zero admitted LRA samples.
+**Matched denominator.** 66 depths×147 parameters=9702 cells; 2881 positive observations+6821 zeros; total NISP 128653; 129 same-name parameters+18 numeric rename candidates; zero admitted LRA samples.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/pangaea-pollen-profile/report.json](report.json) (SHA-256 `e71e6ef7fb52afd2abf5540d1a003d4008e9520e58a39980296cba88d1003c2b`).
 

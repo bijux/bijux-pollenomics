@@ -92,9 +92,9 @@ Prior-exposed nested deterministic source-mean plus/minus marginal-SD PPE compar
 
 **Precise next acceptance route.** Review admitted deterministic PPE development evidence within its exact fixed-profile scope; independently admit additional physical-support and untouched-outcome designs before broader ecological or uncertainty acceptance.
 
-**Negative or refused result.** Original nominal fit native 1 and unknown final return/full later origin inventory remain unchanged despite separate saved-product admission. Of 4,992 new PPE attempts, 320 were refused;0 of 45 selected outer dispositions were refused. No absent score or nominal refit is invented.
+**Negative or refused result.** Original nominal fit native 1 and unknown final return/full later origin inventory remain unchanged despite separate saved-product admission. Of 4,992 new PPE attempts, 320 were refused; 0 of 45 selected outer dispositions were refused. No absent score or nominal refit is invented.
 
-**Matched denominator.** Fifteen outer whole-site folds, fourteen inner sites per outer fold, three PPE candidates and three spatial baselines:1,890 inner plus 135 outer candidate slots, 45 selected slots, 4,992 new plus 2,496 retained nominal attempts and 7,488 unique attempts; repeated references are not independent fits or observations.
+**Matched denominator.** Fifteen outer whole-site folds, fourteen inner sites per outer fold, three PPE candidates and three spatial baselines: 1,890 inner plus 135 outer candidate slots, 45 selected slots, 4,992 new plus 2,496 retained nominal attempts and 7,488 unique attempts; repeated references are not independent fits or observations.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/nested-ppe/report.json](report.json) (SHA-256 `514c58e7a0f1f7666b356636b395624c35f43948ba99971521cf3780e75d2fef`).
 

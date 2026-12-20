@@ -23,9 +23,9 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Precise next acceptance route.** Use a declared source-compatible method that meets its own composition contract on authenticated fold inputs, retain its failures and compare only matched estimands. Qualify physical geometry and external vegetation accuracy separately.
 
-**Negative or refused result.** 15/15 analytical folds refuse invalid_composition;54/54 local ring rows contain negative cover and 19 exceed one. The declared analytical route yields no scored prediction.
+**Negative or refused result.** 15/15 analytical folds refuse invalid_composition; 54/54 local ring rows contain negative cover and 19 exceed one. The declared analytical route yields no scored prediction.
 
-**Matched denominator.** Underlying analytical account:15 sites, 31 taxa and 20,732 counts;195 training items completed, 168 cache hits and 27 unique products. This citation surface adds 0 observations, fits or independent checks.
+**Matched denominator.** Underlying analytical account: 15 sites, 31 taxa and 20,732 counts; 195 training items completed, 168 cache hits and 27 unique products. This citation surface adds 0 observations, fits or independent checks.
 
 - [Retained qualification evidence: reports/science/english-analytical-love/README.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/english-analytical-love/README.md).
 

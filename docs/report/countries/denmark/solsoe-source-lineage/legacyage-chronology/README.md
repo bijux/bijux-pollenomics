@@ -84,7 +84,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Negative or refused result.** SOLSOE81 has 9 of 66 point ages outside S5 intervals; the negative-bound sample 352996 remains refused even though its depth and alternative interval match.
 
-**Matched denominator.** Two cores:66/492 S5 depths and 26/185;92 exact joins, 0 unmatched;91 comparable+1 refused. Point intervals:57/66 inside in 1981, 26/26 in 1983. LRA-admitted 0.
+**Matched denominator.** Two cores: 66/492 S5 depths and 26/185; 92 exact joins, 0 unmatched; 91 comparable+1 refused. Point intervals: 57/66 inside in 1981, 26/26 in 1983. LRA-admitted 0.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/legacyage-chronology/report.json](report.json) (SHA-256 `dc06e30d7a290bb81ad6c8f0da1ec3b8a804f883af388692855698e9ee555be2`).
 

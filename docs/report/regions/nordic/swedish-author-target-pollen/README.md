@@ -28,7 +28,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.
 
-**Matched denominator.** Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
+**Matched denominator.** Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
 
 - [Retained qualification evidence: reports/science/sweden-author-pollen.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/sweden-author-pollen.md).
 

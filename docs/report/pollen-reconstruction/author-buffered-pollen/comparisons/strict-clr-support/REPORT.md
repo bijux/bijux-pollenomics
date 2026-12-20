@@ -31,7 +31,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** 0/25 strict CLR fit bins in each grid; no predictions or accuracy scores are produced. Source zeros are retained rather than replaced.
 
-**Matched denominator.** 2 withheld English grids;25 candidate bins per grid;31 required positive taxa. Grid 512 has 4 eligible training sites, 11 bins with any training and 10 with at least 2; grid 562 has 6 sites, 18 and 17 bins respectively. Both have 0 strict-positive fit bins.
+**Matched denominator.** 2 withheld English grids; 25 candidate bins per grid; 31 required positive taxa. Grid 512 has 4 eligible training sites, 11 bins with any training and 10 with at least 2; grid 562 has 6 sites, 18 and 17 bins respectively. Both have 0 strict-positive fit bins.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](../../manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

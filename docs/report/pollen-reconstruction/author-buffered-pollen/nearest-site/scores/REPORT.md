@@ -28,7 +28,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Buffered MAE 0.025285 is poorer than retained within-grid MAE 0.019518 on matched support. 36 unscored targets and differences between within-grid and buffered spatial support remain explicit.
 
-**Matched denominator.** 17 English author sites;2 adjacent outer blocks;31-taxon prepared axis;148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.
+**Matched denominator.** 17 English author sites; 2 adjacent outer blocks; 31-taxon prepared axis; 148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](../../manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

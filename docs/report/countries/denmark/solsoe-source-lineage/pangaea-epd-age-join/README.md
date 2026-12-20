@@ -39,7 +39,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Unsupported claim.** Shared EPD chronology lineage is not independent age validation and absence of other core handles from one 2013 table does not prove they have no chronology elsewhere.
 
-**Actual verification performed.** Read the joined report and exact qualified table descriptor; checked 66+26 matches,all three residual maxima 0.5 BP and the preserved negative-younger-bound identity. No source download or age join was rerun.
+**Actual verification performed.** Read the joined report and exact qualified table descriptor; checked 66+26 matches, all three residual maxima 0.5 BP and the preserved negative-younger-bound identity. No source download or age join was rerun.
 
 **Remaining input or review.** Historical LandClim 79 sample selection, author chronology, basin geometry and qualified source reuse remain unresolved.
 

@@ -14,7 +14,7 @@ The focused certificate and release-gate selection passed **56 tests** in 1.12 s
 
 Numerical/method correspondence reader: source assumptions and historical/independent accuracy acceptance remain separate.
 
-**Supported claim.** This reader describes the required release admission contract:43 core plus 23 domain R cases and a linked native-parity artifact from the same hosted run, attempt and source revision.
+**Supported claim.** This reader describes the required release admission contract: 43 core plus 23 domain R cases and a linked native-parity artifact from the same hosted run, attempt and source revision.
 
 **Unsupported claim.** A documented gate or passing synthetic gate tests is not an actual hosted Linux certificate, scientific source endorsement, measured accuracy result or authority to publish.
 
@@ -28,9 +28,9 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Precise next acceptance route.** Collect the locked Linux source-built R and native-parity artifacts from one actual GitHub run/attempt/source commit, verify provider and source identity, then execute the maintained admission gate before any separately authorized publication.
 
-**Negative or refused result.** The historical 25-core certificate remains historical and insufficient for the 43-core gate;56 focused and 90 full synthetic gate tests are not a replacement hosted certificate.
+**Negative or refused result.** The historical 25-core certificate remains historical and insufficient for the 43-core gate; 56 focused and 90 full synthetic gate tests are not a replacement hosted certificate.
 
-**Matched denominator.** Required artifact scope:43 core R cases, 23 domain cases and matching native-parity identities. Own population: zero new R cases, hosted runs or measured observations.
+**Matched denominator.** Required artifact scope: 43 core R cases, 23 domain cases and matching native-parity identities. Own population: zero new R cases, hosted runs or measured observations.
 
 - [Retained qualification evidence: reports/science/method-correspondence.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/method-correspondence.md).
 

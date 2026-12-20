@@ -59,7 +59,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Negative or refused result.** The prior changed-source run and original 1661 source four-file gap remain explicit. local_linux_arm_is_not_locked_ubuntu_x86_64_ci and github_run_attempt_and_artifact_absent remain refused; neither 44c nor a862 postrun observation is substituted for execution-time identity.
 
-**Matched denominator.** 43 core+23 source-domain cases;2148 executable+3 provisioning files;140 retained execution files and 137 report outputs;127 current source members comprise 120 exact tracked inputs, four fixed reader correspondences, two named literal documentation insertions and one unchanged physical generated 539 resource, plus unchanged Rlock;1227 runtime/2784 library files/38 archives. Zero new hosted runs.
+**Matched denominator.** 43 core+23 source-domain cases; 2148 executable+3 provisioning files; 140 retained execution files and 137 report outputs; 127 current source members comprise 120 exact tracked inputs, four fixed reader correspondences, two named literal documentation insertions and one unchanged physical generated 539 resource, plus unchanged Rlock; 1227 runtime/2784 library files/38 archives. Zero new hosted runs.
 
 - [Retained qualification evidence: docs/report/method-certification/linux-r-oracle/report.json](report.json) (SHA-256 `e67f3d4fb6316094f37b6d3a4a4db7bdb604dba5d564b54522b825ffe62ee1f7`).
 

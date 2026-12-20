@@ -12,7 +12,7 @@ does not admit a physical pollen core or ecological event join.
 
 Bjäresjösjön identity and SEAD context screen; proximity is not a validated pollen/vegetation pair.
 
-**Supported claim.** This citation pointer locates the governed modern-lake and nearby SEAD display-context account; it adds zero new observations,fits or independent scientific checks.
+**Supported claim.** This citation pointer locates the governed modern-lake and nearby SEAD display-context account; it adds zero new observations, fits or independent scientific checks.
 
 **Unsupported claim.** A modern SVAR name/area and nearby display intervals do not identify a physical pollen core, selected age model, ecological event join or source-qualified causal chronology.
 

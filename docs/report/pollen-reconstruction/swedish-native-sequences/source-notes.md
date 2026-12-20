@@ -86,7 +86,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Unreported taxa are not filled with zero. 8 metadata leads across the 3 lakes have point gaps below 0.45 m but do not prove identical original cores/samples. No continuous trajectory, predictive accuracy or LRA result is established.
 
-**Matched denominator.** 3 native datasets 19913/53995/54001;228 source samples;5,464 reported native NISP pollen rows;46 source chronology controls. ABBO’s separate unit/count comparison covers 107 depths and 5 taxa; those are not additional independent samples.
+**Matched denominator.** 3 native datasets 19913/53995/54001; 228 source samples; 5,464 reported native NISP pollen rows; 46 source chronology controls. ABBO’s separate unit/count comparison covers 107 depths and 5 taxa; those are not additional independent samples.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-native-sequences/manifest.json](manifest.json) (SHA-256 `9f9a29740c56ec64dc089e50d57514071146fc3945a90d3e3b270dedfb5e722b`).
 

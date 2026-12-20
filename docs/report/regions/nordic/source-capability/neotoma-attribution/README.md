@@ -179,7 +179,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Skogstjern 245 published spectra versus 236 Neotoma samples remains unreconciled; VasikkasuoII 1991 report cannot stand in for coreI's 1990 original source.
 
-**Matched denominator.** 85 used datasets;79 single provider primaries and six primary-link cases;16 multi-string DOI cases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not;18 dataset union of review cases.
+**Matched denominator.** 85 used datasets; 79 single provider primaries and six primary-link cases; 16 multi-string DOI cases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not; 18 dataset union of review cases.
 
 - [Retained qualification evidence: docs/report/regions/nordic/source-capability/neotoma-attribution/report.json](report.json) (SHA-256 `983286a711b37be4db3dccac200fe24f814ff2b350a906e1a0fd99717104142d`).
 

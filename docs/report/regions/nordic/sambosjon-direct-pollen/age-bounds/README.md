@@ -69,7 +69,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Nominal bin 1 has no wholly contained sample. Boundary touching alone is not counted as crossing or assigned new probability.
 
-**Matched denominator.** 111 samples:58 crossing and 53 contained;22 nominal bins and 21 internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read.
+**Matched denominator.** 111 samples: 58 crossing and 53 contained; 22 nominal bins and 21 internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sambosjon-direct-pollen/age-bounds/report.json](report.json) (SHA-256 `6635c81d545db1114736814e1efcadc8f62c1ce0d6400f1d7f92de685b9a6223`).
 

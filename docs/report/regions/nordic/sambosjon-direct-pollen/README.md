@@ -136,7 +136,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** The nearby SAM join is refused and outside-axis pollen is not absent vegetation; zero failed bins does not mean independent scientific acceptance.
 
-**Matched denominator.** One site 3398/core 4262/dataset 4403;111 samples, 22 bins,three methods/66 predictions;393,822 native NISP=224,291 closed 16-label+169,531 outside; primary MAE 0.022991.
+**Matched denominator.** One site 3398/core 4262/dataset 4403; 111 samples, 22 bins, three methods/66 predictions; 393,822 native NISP=224,291 closed 16-label+169,531 outside; primary MAE 0.022991.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sambosjon-direct-pollen/report.json](report.json) (SHA-256 `410db1760454c74809fb3c60811db159c90e5e35c8bbdd1fb770c8435ff7f4c1`).
 

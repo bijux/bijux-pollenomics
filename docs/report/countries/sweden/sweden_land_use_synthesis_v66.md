@@ -55,21 +55,21 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Supported claim.** This six-target product joins published modeled LandClim windows to spatially nearby numeric-interval SEAD/aDNA context and retains each named lake/wetland decision.
 
-**Unsupported claim.** Modeled percentages are not observed crop acreage; nearby dated context is not proof of cultivation,migration,causation or viable lake coring.
+**Unsupported claim.** Modeled percentages are not observed crop acreage; nearby dated context is not proof of cultivation, migration, causation or viable lake coring.
 
-**Actual verification performed.** Read the machine target decisions and 150 window rows; checked sixcovered targets,zero uncovered, 25 rows per target and separate lake/wetland classes. No country-report producer or ecological validation was rerun.
+**Actual verification performed.** Read the machine target decisions and 150 window rows; checked sixcovered targets, zero uncovered, 25 rows per target and separate lake/wetland classes. No country-report producer or ecological validation was rerun.
 
-**Remaining input or review.** Independent measured vegetation,qualified SEAD/aDNA chronology and source admission,and physical lake/core suitability are needed for stronger historical or sampling claims.
+**Remaining input or review.** Independent measured vegetation, qualified SEAD/aDNA chronology and source admission, and physical lake/core suitability are needed for stronger historical or sampling claims.
 
 **Cause category.** Modeled-grid synthesis with descriptive temporal/spatial context.
 
 **Consequence.** The four modern registered lakes and two archaeological wetlands remain separate target classes; common modeled values are not six independent vegetation measurements.
 
-**Precise next acceptance route.** Reproduce the exact source-bound six-target product,retain refused/no-data windows and contextroles,then qualify independent matched measurements before historical accuracy or causal inference.
+**Precise next acceptance route.** Reproduce the exact source-bound six-target product, retain refused/no-data windows and contextroles, then qualify independent matched measurements before historical accuracy or causal inference.
 
-**Negative or refused result.** Gullåkra and Vesums mossar remain excluded from lake ranking while retained as archaeological wetlands;cross-proxy causal inference and crop-acreage interpretation remain refused.
+**Negative or refused result.** Gullåkra and Vesums mossar remain excluded from lake ranking while retained as archaeological wetlands; cross-proxy causal inference and crop-acreage interpretation remain refused.
 
-**Matched denominator.** 6 targets=4 registered lakes+2 wetland contexts;25 published windows each=150 target-window rows, 6/6 gridcovered, 0 uncovered;20 km context requires numeric interval overlap,not mere proximity.
+**Matched denominator.** 6 targets=4 registered lakes+2 wetland contexts; 25 published windows each=150 target-window rows, 6/6 gridcovered, 0 uncovered; 20 km context requires numeric interval overlap, not mere proximity.
 
 - [Retained qualification evidence: docs/report/countries/sweden/sweden_land_use_synthesis_v66.json](sweden_land_use_synthesis_v66.json) (SHA-256 `c9aa7a1a57aabd0673c4411677da29b8add4a8d604c5db30aab6003a2a4d0380`).
 

@@ -48,7 +48,7 @@ Danish pollen source/age support and distinct source cohort populations.
 
 **Precise next acceptance route.** Resolve native age type/unit/chronology and sample mapping, predeclare a suitable site-held-out protocol, then separately qualify counts, taxa, basin support and rights before LRA.
 
-**Negative or refused result.** Refused 188=187 missing-age-type claims plus one negative-bound calibrated claim;92 uncalibrated Solsø claims remain context, not 91 extra samples.
+**Negative or refused result.** Refused 188=187 missing-age-type claims plus one negative-bound calibrated claim; 92 uncalibrated Solsø claims remain context, not 91 extra samples.
 
 **Matched denominator.** Five sites/279 sample IDs: Solsø92=91 comparable+1 refused; Vejlby 44, Trelde Klint 39, Hollerup 66, Harreskov 38 all refused. Non-Holocene subset 104; LRA-admitted 0.
 

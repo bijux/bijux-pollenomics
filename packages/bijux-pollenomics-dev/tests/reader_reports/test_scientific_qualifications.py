@@ -161,6 +161,23 @@ def test_reviewed_qualification_sentence_boundaries() -> None:
             assert "nominalnative" not in value, (route.reader_path, label)
 
 
+def test_reviewed_punctuation_preserves_structured_values() -> None:
+    values = [
+        value
+        for route in load_routes().values()
+        if route.qualification is not None
+        for _, value in route.qualification.fields
+    ]
+    assert any("claim; 92 uncalibrated Solsø claims" in value for value in values)
+    assert any("requirement refusals, four per row" in value for value in values)
+    assert any("Two cores: 66/492" in value for value in values)
+    assert any(
+        "scientific_acceptance:not_evaluated/native_reuse_admitted:false" in value
+        for value in values
+    )
+    assert any("1,536,418 bytes" in value for value in values)
+
+
 def test_comma_boundary_screen_keeps_thousands_and_accessions() -> None:
     pattern = re.compile(
         r"(?<=[A-Za-z]),(?=\d)|(?<=\d),(?=[A-Za-z])|(?<=\d),(?=\d{1,2}(?!\d))"

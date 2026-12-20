@@ -156,9 +156,9 @@ This temporal physical-development account retains its own conditional predictio
 
 **Precise next acceptance route.** Inspect the shared parameter/policy and all refused request causes; freeze any alternative before execution, preserve full failure accounting and collect actual reader feedback separately.
 
-**Negative or refused result.** TW4:20 completed and 3 optimizer-refused requests, 0 predicted/39 refused slots. TW6:21 completed and 4 optimizer-refused requests, 3 predicted/39 refused slots; no refusal is repaired or dropped.
+**Negative or refused result.** TW4: 20 completed and 3 optimizer-refused requests, 0 predicted/39 refused slots. TW6: 21 completed and 4 optimizer-refused requests, 3 predicted/39 refused slots; no refusal is repaired or dropped.
 
-**Matched denominator.** TW4:13 sites/143 logical/23 unique/39 slots/0 scores. TW6:14 sites/168 logical/25 unique/42 slots/3 scores from one target 3204 counts;27 site-window representations are not 27 independent physical sites.
+**Matched denominator.** TW4: 13 sites/143 logical/23 unique/39 slots/0 scores. TW6: 14 sites/168 logical/25 unique/42 slots/3 scores from one target 3204 counts; 27 site-window representations are not 27 independent physical sites.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/temporal-development/report.json](report.json) (SHA-256 `17b6b96fce90e1fd05fe35621d94b1289ba401c1f9036b874c3c44e0ac882d2f`).
 

@@ -17,19 +17,19 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Supported claim.** This reader correctly reports a blocked lake-ranking surface with zero admitted candidates because the governing normalized SVAR registry is missing.
 
-**Unsupported claim.** A derived review subset is not an authenticated governing lake population and cannot be promoted to ranking,scientific suitability or a sampling recommendation.
+**Unsupported claim.** A derived review subset is not an authenticated governing lake population and cannot be promoted to ranking, scientific suitability or a sampling recommendation.
 
-**Actual verification performed.** Read the machine availability/refusal fields and checked candidate_count 0, emptyassessments,derived_subset_admitted false and the named missing governing surface. No ranking or registry capture was run.
+**Actual verification performed.** Read the machine availability/refusal fields and checked candidate_count 0, emptyassessments, derived_subset_admitted false and the named missing governing surface. No ranking or registry capture was run.
 
-**Remaining input or review.** The exact governing normalized SVAR registry with source identity,coverage and qualified review is missing; source/temporal context approval remains separate.
+**Remaining input or review.** The exact governing normalized SVAR registry with source identity, coverage and qualified review is missing; source/temporal context approval remains separate.
 
 **Cause category.** Absent governing lake-registry authority.
 
 **Consequence.** No admitted lake score or comparative evidence richness exists under the current authority contract; absence of a ranking is preserved.
 
-**Precise next acceptance route.** Authenticate data/svar/normalized/sweden_lake_registry.geojson and its complete native population/custody,then rerun candidate derivation without substituting the derived subset.
+**Precise next acceptance route.** Authenticate data/svar/normalized/sweden_lake_registry.geojson and its complete native population/custody, then rerun candidate derivation without substituting the derived subset.
 
-**Negative or refused result.** availability_status blocked;refusal governing_svar_registry_missing;candidate_source svar_registry_authority_unavailable.
+**Negative or refused result.** availability_status blocked; refusal governing_svar_registry_missing; candidate_source svar_registry_authority_unavailable.
 
 **Matched denominator.** 0 admitted candidates and 0 assessments across declared 10, 20, 30, 40, 50 km bands; source-context record counts are not candidate or independent measurement counts.
 

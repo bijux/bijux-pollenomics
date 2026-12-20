@@ -839,7 +839,7 @@
           "cause_category": "Source age typing and period eligibility, separate from LRA basin/taxon/rights prerequisites.",
           "consequence": "The current Danish observed-pollen result evaluates one selected site, not five-site transfer; zero Danish LRA samples are admitted.",
           "precise_next_acceptance_route": "Resolve native age type/unit/chronology and sample mapping, predeclare a suitable site-held-out protocol, then separately qualify counts, taxa, basin support and rights before LRA.",
-          "negative_or_refused_result": "Refused 188=187 missing-age-type claims plus one negative-bound calibrated claim;92 uncalibrated Solsø claims remain context, not 91 extra samples.",
+          "negative_or_refused_result": "Refused 188=187 missing-age-type claims plus one negative-bound calibrated claim; 92 uncalibrated Solsø claims remain context, not 91 extra samples.",
           "matched_denominator": "Five sites/279 sample IDs: Solsø92=91 comparable+1 refused; Vejlby 44, Trelde Klint 39, Hollerup 66, Harreskov 38 all refused. Non-Holocene subset 104; LRA-admitted 0."
         },
         "evidence_pins": [
@@ -902,13 +902,13 @@
         "fields": {
           "supported_claim": "This prior-exposed one-site development sensitivity reuses 3 fixed methods on the closed 31 author taxonomy targets native-NISP subcomposition under strict full 95%-interval containment.",
           "unsupported_claim": "It supplies neither independent-site uncertainty, an untouched model ranking, measured vegetation accuracy, age posterior, historical LandClim chronology nor LRA admission.",
-          "actual_verification_performed": "Read the retained protocol,report and score/sample ledgers; checked 92 sample decisions, 15 retained in 8 bins and 24 method/bin predictions. No refit, private taxonomy mapping or fresh score producer was run.",
+          "actual_verification_performed": "Read the retained protocol, report and score/sample ledgers; checked 92 sample decisions, 15 retained in 8 bins and 24 method/bin predictions. No refit, private taxonomy mapping or fresh score producer was run.",
           "remaining_input_or_review": "A historical interpretation still needs the 79 author samples/chronology and dated basins; an accuracy claim needs qualified independent observations and a fresh predeclared evaluation.",
           "cause_category": "Prior-exposed restricted-support chronology sensitivity.",
           "consequence": "Nearest-site strict MAE 0.025673 versus parent same-bin 0.025513; differences reflect restricted source composition. The same retained samples stay in their nominal bins, so no improvement can be credited to age reassignment.",
           "precise_next_acceptance_route": "Replay the exact frozen 31 author taxonomy targets protocol/Denmark-excluded predictions before opening observations, then compare strict and nominal scores on identical samples; retain separate 16/31 target denominators.",
-          "negative_or_refused_result": "One negative source-age refusal and 76 crossing intervals remain;16 of 24 parent bins have no retained sample. The source restriction is not repaired by interpolating ages.",
-          "matched_denominator": "92 source samples=91 comparable+1 refused;91=15 contained+76 crossing;15=14 SOLSOE81 + 1 SOLSOE83; 8 of 24 bins supported, 24 reused predictions=3 methods×8 bins;closed 31 author taxonomy targets, not vegetation cover."
+          "negative_or_refused_result": "One negative source-age refusal and 76 crossing intervals remain; 16 of 24 parent bins have no retained sample. The source restriction is not repaired by interpolating ages.",
+          "matched_denominator": "92 source samples=91 comparable+1 refused; 91=15 contained+76 crossing; 15=14 SOLSOE81 + 1 SOLSOE83; 8 of 24 bins supported, 24 reused predictions=3 methods×8 bins; closed 31 author taxonomy targets, not vegetation cover."
         },
         "evidence_pins": [
           {
@@ -952,7 +952,7 @@
           "consequence": "Different point ages can be compared descriptively; agreement does not authorize replacing Neotoma ages or treating alternative model estimates as independent observed truth.",
           "precise_next_acceptance_route": "Use the frozen S5/S6 hashes and exact cm-depth sample IDs to reproduce the join, retain negative_bp, then predeclare any restricted-support sensitivity before scoring.",
           "negative_or_refused_result": "SOLSOE81 has 9 of 66 point ages outside S5 intervals; the negative-bound sample 352996 remains refused even though its depth and alternative interval match.",
-          "matched_denominator": "Two cores:66/492 S5 depths and 26/185;92 exact joins, 0 unmatched;91 comparable+1 refused. Point intervals:57/66 inside in 1981, 26/26 in 1983. LRA-admitted 0."
+          "matched_denominator": "Two cores: 66/492 S5 depths and 26/185; 92 exact joins, 0 unmatched; 91 comparable+1 refused. Point intervals: 57/66 inside in 1981, 26/26 in 1983. LRA-admitted 0."
         },
         "evidence_pins": [
           {
@@ -982,13 +982,13 @@
         "fields": {
           "supported_claim": "This prior-exposed one-site development sensitivity reuses 4 fixed methods on the closed 16 literal pollen labels native-NISP subcomposition under strict full 95%-interval containment.",
           "unsupported_claim": "It supplies neither independent-site uncertainty, an untouched model ranking, measured vegetation accuracy, age posterior, historical LandClim chronology nor LRA admission.",
-          "actual_verification_performed": "Read the retained protocol,report and score/sample ledgers; checked 92 sample decisions, 15 retained in 8 bins and 32 method/bin predictions. No refit, private taxonomy mapping or fresh score producer was run.",
+          "actual_verification_performed": "Read the retained protocol, report and score/sample ledgers; checked 92 sample decisions, 15 retained in 8 bins and 32 method/bin predictions. No refit, private taxonomy mapping or fresh score producer was run.",
           "remaining_input_or_review": "A historical interpretation still needs the 79 author samples/chronology and dated basins; an accuracy claim needs qualified independent observations and a fresh predeclared evaluation.",
           "cause_category": "Prior-exposed restricted-support chronology sensitivity.",
           "consequence": "Nearest-site strict MAE 0.032310 versus parent same-bin 0.032104; all four strict MAEs are slightly worse than their parent same-bin values. The same retained samples stay in their nominal bins, so no improvement can be credited to age reassignment.",
           "precise_next_acceptance_route": "Replay the exact frozen 16 literal pollen labels protocol/Denmark-excluded predictions before opening observations, then compare strict and nominal scores on identical samples; retain separate 16/31 target denominators.",
-          "negative_or_refused_result": "One negative source-age refusal and 76 crossing intervals remain;16 of 24 parent bins have no retained sample. The source restriction is not repaired by interpolating ages.",
-          "matched_denominator": "92 source samples=91 comparable+1 refused;91=15 contained+76 crossing;15=14 SOLSOE81 + 1 SOLSOE83; 8 of 24 bins supported, 32 reused predictions=4 methods×8 bins;closed 16 literal pollen labels, not vegetation cover."
+          "negative_or_refused_result": "One negative source-age refusal and 76 crossing intervals remain; 16 of 24 parent bins have no retained sample. The source restriction is not repaired by interpolating ages.",
+          "matched_denominator": "92 source samples=91 comparable+1 refused; 91=15 contained+76 crossing; 15=14 SOLSOE81 + 1 SOLSOE83; 8 of 24 bins supported, 32 reused predictions=4 methods×8 bins; closed 16 literal pollen labels, not vegetation cover."
         },
         "evidence_pins": [
           {
@@ -1068,7 +1068,7 @@
           "consequence": "The 1981 core lineage is supported, but 65 selected calibrated samples follow MADCAP rather than the collection-unit EPDdefault uncalibrated chronology.",
           "precise_next_acceptance_route": "Resolve the exact qualified primary-age-controls descriptor and its five lineage inputs, execute configured reference/replay, then separately review author chronology and historical physical support.",
           "negative_or_refused_result": "K-3970, K-4012, K-4016, K-5634 lack retained Neotoma controls; one calibrated sample has a negative bound; LRA-admitted 0.",
-          "matched_denominator": "34 primary controls→30 distinct matches→54 of 56 Neotoma control rows(25 EPDdefault+29 MADCAP);66 source samples, 65 calibrated selected, 1 refused;66 uncalibrated context claims are not extra samples."
+          "matched_denominator": "34 primary controls→30 distinct matches→54 of 56 Neotoma control rows(25 EPDdefault+29 MADCAP);66 source samples, 65 calibrated selected, 1 refused; 66 uncalibrated context claims are not extra samples."
         },
         "evidence_pins": [
           {
@@ -1090,7 +1090,7 @@
         "fields": {
           "supported_claim": "The retained published 2013 EPD age table matches 92 distinct Solsø core/depth rows to Neotoma calibrated ages and both bounds within 0.5 BP conversion/rounding.",
           "unsupported_claim": "Shared EPD chronology lineage is not independent age validation and absence of other core handles from one 2013 table does not prove they have no chronology elsewhere.",
-          "actual_verification_performed": "Read the joined report and exact qualified table descriptor; checked 66+26 matches,all three residual maxima 0.5 BP and the preserved negative-younger-bound identity. No source download or age join was rerun.",
+          "actual_verification_performed": "Read the joined report and exact qualified table descriptor; checked 66+26 matches, all three residual maxima 0.5 BP and the preserved negative-younger-bound identity. No source download or age join was rerun.",
           "remaining_input_or_review": "Historical LandClim 79 sample selection, author chronology, basin geometry and qualified source reuse remain unresolved.",
           "cause_category": "Published source-age correspondence, separate from independent chronology and LRA admission.",
           "consequence": "The join corroborates source lineage and its refusal; it does not repair or truncate the negative age bound.",
@@ -1124,7 +1124,7 @@
           "consequence": "Sparse absent Neotoma rows correspond to source zeros here; the all 147 parameter total cannot silently become a terrestrial pollen or author-target denominator.",
           "precise_next_acceptance_route": "Use the separately retained two-product execution/source-custody capsule for this count-lineage result. Review all 18 numerical name candidates under qualified ecological taxonomy, then resolve original 79 sample/chronology selection, dated basin and noncommercial reuse requirements before any LRA admission.",
           "negative_or_refused_result": "The 18 names remain numeric_source_name_candidate_not_ecological_approval; author 79 selection and chronology are unidentified; LRA-admitted 0.",
-          "matched_denominator": "66 depths×147 parameters=9702 cells;2881 positive observations+6821 zeros;total NISP 128653;129 same-name parameters+18 numeric rename candidates; zero admitted LRA samples."
+          "matched_denominator": "66 depths×147 parameters=9702 cells; 2881 positive observations+6821 zeros; total NISP 128653; 129 same-name parameters+18 numeric rename candidates; zero admitted LRA samples."
         },
         "evidence_pins": [
           {
@@ -1634,7 +1634,7 @@
       "scope_reason": "Bjäresjösjön identity and SEAD context screen; proximity is not a validated pollen/vegetation pair.",
       "qualification": {
         "fields": {
-          "supported_claim": "This citation pointer locates the governed modern-lake and nearby SEAD display-context account; it adds zero new observations,fits or independent scientific checks.",
+          "supported_claim": "This citation pointer locates the governed modern-lake and nearby SEAD display-context account; it adds zero new observations, fits or independent scientific checks.",
           "unsupported_claim": "A modern SVAR name/area and nearby display intervals do not identify a physical pollen core, selected age model, ecological event join or source-qualified causal chronology.",
           "actual_verification_performed": "Read the pointer and retained report; pinned the official lake identity and 25-window context account. No registry lookup, SEAD capture or overlap producer was rerun.",
           "remaining_input_or_review": "A physical core identity and selected source age model remain unestablished; SEAD scientific chronology and ecological-event admission remain refused.",
@@ -1667,13 +1667,13 @@
         "fields": {
           "supported_claim": "The retained native replay receipt reports byte-identical six-target 150-window country products and a field-classified comparison with the earlier two-target 50-window product.",
           "unsupported_claim": "A historical product diff or current output equality does not establish past land-cover change, independent vegetation truth or a multi-evidence causal trajectory.",
-          "actual_verification_performed": "Read the retained replay/historical receipts and source-policy bindings; checked native status identical,three outputs and three upstream products,plus reported change categories. No fresh country-report execution was run for this reader.",
+          "actual_verification_performed": "Read the retained replay/historical receipts and source-policy bindings; checked native status identical, three outputs and three upstream products, plus reported change categories. No fresh country-report execution was run for this reader.",
           "remaining_input_or_review": "A current candidate needs its own source-bound execution before a current reproducibility claim; ecological claims additionally need admitted independent observations and chronology.",
           "cause_category": "Retained product reproduction and semantic change accounting, separate from historical causation.",
-          "consequence": "The historical expansion is governed target-selection/presentation: four named lakes added to two wetland contexts. Existing wetland values are retained,not inferred past landscape change.",
-          "precise_next_acceptance_route": "Execute the maintained semantic replay against a frozen coherent candidate and compare all source/policy/output identities; retain separate membership,policy,admission and scientific-result differences.",
+          "consequence": "The historical expansion is governed target-selection/presentation: four named lakes added to two wetland contexts. Existing wetland values are retained, not inferred past landscape change.",
+          "precise_next_acceptance_route": "Execute the maintained semantic replay against a frozen coherent candidate and compare all source/policy/output identities; retain separate membership, policy, admission and scientific-result differences.",
           "negative_or_refused_result": "Retained replay reports zero changes in six categories; historical 106 membership entries plus policy/admission changes remain visible. Historical receipts are not relabelled as current execution.",
-          "matched_denominator": "Current retained 6 targets×25 windows=150 rows versus historical 2×25=50;three output files/three upstream products;7 direct source and 11 policy files are custody counts,not scientific sample support."
+          "matched_denominator": "Current retained 6 targets×25 windows=150 rows versus historical 2×25=50; three output files/three upstream products; 7 direct source and 11 policy files are custody counts, not scientific sample support."
         },
         "evidence_pins": [
           {
@@ -1720,7 +1720,7 @@
           "consequence": "Apparent agreement or contradiction remains source-local description; no independent land-use/vegetation conclusion follows. Separate counting scenario: Only one of 24 Alnus contrasts is directionally resolved under the stated family allocation. A positive contrast means an increase toward older BP bins, not forward-time ecological expansion. Missing bins and twelve unsupported cross-lake relations remain visible.",
           "precise_next_acceptance_route": "Inspect the geodesic report/window ledger and original trajectory separately; qualify source-compatible event chronology, historical basin/core support, independent measurements and rights before any land-use/vegetation interpretation. Separate counting scenario: Inspect pair-counting.json grouped support and all 24 directions; retain admitted versus all-source populations, original age fields and observed source absences before changing response, chronology or ecological interpretation.",
           "negative_or_refused_result": "WGS84 removes 14 features from one BOKE 20 km site in each 0–500 and 500–1,000 BP bin; claim deltas are −18 and −16. The 1,555 undated features remain unresolved. No best coordinate, archaeological event or causal land-use conclusion is selected. Separate counting scenario: Nineteen adjacent contrasts are indeterminate, four unavailable, zero negative; all twelve cross-lake relations unsupported. Forty-one of 121 source objects are outside the admitted pair/bin subset; outside-bin and missing-axis refusal counts overlap and must not be summed as distinct aliquots.",
-          "matched_denominator": "Original two lakes × two taxa / 13 bins / 48 threshold contrasts remain historical. Separate geography scenario:8,799 features = 7,244 numeric + 1,555 unresolved; three centres × two radii × 13 bins × two distance methods = 156 cells; repeated windows/features/sites are not independent observations. Separate counting scenario: New scenario: original family 121 native objects (BUS69/BOKE52); admitted 80 (37/43), pair-count mass 13415, 23 occupied of 26 lake/bin slots, 24 adjacent Alnus contrasts and 12 cross-lake relations. This differs from original 48 all-NISP/closed 16 threshold classes and has no additional independent ecological sites."
+          "matched_denominator": "Original two lakes × two taxa / 13 bins / 48 threshold contrasts remain historical. Separate geography scenario: 8,799 features = 7,244 numeric + 1,555 unresolved; three centres × two radii × 13 bins × two distance methods = 156 cells; repeated windows/features/sites are not independent observations. Separate counting scenario: New scenario: original family 121 native objects (BUS69/BOKE52); admitted 80 (37/43), pair-count mass 13415, 23 occupied of 26 lake/bin slots, 24 adjacent Alnus contrasts and 12 cross-lake relations. This differs from original 48 all-NISP/closed 16 threshold classes and has no additional independent ecological sites."
         },
         "evidence_pins": [
           {
@@ -1804,13 +1804,13 @@
         "fields": {
           "supported_claim": "This citation pointer locates the modeled-cover dependence decision and producer-owned pollen/LandClim input-lineage receipt; it adds zero new model or source checks.",
           "unsupported_claim": "Shared input-site correspondence cannot turn LandClim modeled cover into an independent vegetation reference; exact sample reuse and influence remain separate questions.",
-          "actual_verification_performed": "Read the pointer and retained lineage receipt; checked its three matched sites,six synthesis targets and five targets sharing the BUS/BOKE grid. No source join or model rerun was performed.",
+          "actual_verification_performed": "Read the pointer and retained lineage receipt; checked its three matched sites, six synthesis targets and five targets sharing the BUS/BOKE grid. No source join or model rerun was performed.",
           "remaining_input_or_review": "Exact sample-level reuse/model influence and a genuinely independent measured vegetation reference are required for accuracy claims.",
           "cause_category": "Citation routing to model-input dependence evidence.",
           "consequence": "Agreement between observed pollen and cover reconstructed from related pollen inputs is not independent validation.",
-          "precise_next_acceptance_route": "Inspect the retained site/grid lineage and vegetation-reference decision,then qualify a separate measured reference with matched taxa,geography,time and support before scoring accuracy.",
+          "precise_next_acceptance_route": "Inspect the retained site/grid lineage and vegetation-reference decision, then qualify a separate measured reference with matched taxa, geography, time and support before scoring accuracy.",
           "negative_or_refused_result": "The report answers no independent validation established; source-site matching does not prove exact sample reuse or quantify model influence.",
-          "matched_denominator": "Own experiment population 0;linked 3 matched source sites, 6 targets, 5 targets sharing BUS/BOKE grid; no independent measured-reference sample population."
+          "matched_denominator": "Own experiment population 0; linked 3 matched source sites, 6 targets, 5 targets sharing BUS/BOKE grid; no independent measured-reference sample population."
         },
         "evidence_pins": [
           {
@@ -2003,14 +2003,14 @@
       "qualification": {
         "fields": {
           "supported_claim": "The declared three-profile archaeology-weight sensitivity is explicitly not evaluated because no eligible lake candidates are available.",
-          "unsupported_claim": "Weight 0.07 is a design choice,not an empirically validated optimum; unavailableRAÄcannot be scored as zero or promote a lake.",
+          "unsupported_claim": "Weight 0.07 is a design choice, not an empirically validated optimum; unavailableRAÄcannot be scored as zero or promote a lake.",
           "actual_verification_performed": "Read the report and machine profile declarations; checked candidate_count 0, emptyrows and null maximum rank shift. No ranking or sensitivity run was performed.",
           "remaining_input_or_review": "The governing SVAR registry must be authenticated before candidate admission; archaeology source authority and temporal compatibility need separate review before weighting.",
           "cause_category": "Missing governing candidate authority with refused archaeology scoring.",
           "consequence": "There is no tested rank movement or top 20 selection; SEADcomponent renormalization and displayed design weights cannot imply field suitability.",
-          "precise_next_acceptance_route": "Restore authenticated governing lake registry,admit a documented candidate population,then run all three declared profiles on matched candidates while retaining RAÄdisplay-only/refusal.",
-          "negative_or_refused_result": "evaluation_status not_evaluated_no_eligible_candidates;maximum_absolute_rank_shift null;RAÄsource authority refused.",
-          "matched_denominator": "0 eligible candidates, 0 sensitivity rows, 3 declared profiles;baseline archaeology weight 0.07 has no evaluated candidate denominator."
+          "precise_next_acceptance_route": "Restore authenticated governing lake registry, admit a documented candidate population, then run all three declared profiles on matched candidates while retaining RAÄdisplay-only/refusal.",
+          "negative_or_refused_result": "evaluation_status not_evaluated_no_eligible_candidates; maximum_absolute_rank_shift null; RAÄsource authority refused.",
+          "matched_denominator": "0 eligible candidates, 0 sensitivity rows, 3 declared profiles; baseline archaeology weight 0.07 has no evaluated candidate denominator."
         },
         "evidence_pins": [
           {
@@ -2034,13 +2034,13 @@
       "qualification": {
         "fields": {
           "supported_claim": "This reader correctly reports a blocked lake-ranking surface with zero admitted candidates because the governing normalized SVAR registry is missing.",
-          "unsupported_claim": "A derived review subset is not an authenticated governing lake population and cannot be promoted to ranking,scientific suitability or a sampling recommendation.",
-          "actual_verification_performed": "Read the machine availability/refusal fields and checked candidate_count 0, emptyassessments,derived_subset_admitted false and the named missing governing surface. No ranking or registry capture was run.",
-          "remaining_input_or_review": "The exact governing normalized SVAR registry with source identity,coverage and qualified review is missing; source/temporal context approval remains separate.",
+          "unsupported_claim": "A derived review subset is not an authenticated governing lake population and cannot be promoted to ranking, scientific suitability or a sampling recommendation.",
+          "actual_verification_performed": "Read the machine availability/refusal fields and checked candidate_count 0, emptyassessments, derived_subset_admitted false and the named missing governing surface. No ranking or registry capture was run.",
+          "remaining_input_or_review": "The exact governing normalized SVAR registry with source identity, coverage and qualified review is missing; source/temporal context approval remains separate.",
           "cause_category": "Absent governing lake-registry authority.",
           "consequence": "No admitted lake score or comparative evidence richness exists under the current authority contract; absence of a ranking is preserved.",
-          "precise_next_acceptance_route": "Authenticate data/svar/normalized/sweden_lake_registry.geojson and its complete native population/custody,then rerun candidate derivation without substituting the derived subset.",
-          "negative_or_refused_result": "availability_status blocked;refusal governing_svar_registry_missing;candidate_source svar_registry_authority_unavailable.",
+          "precise_next_acceptance_route": "Authenticate data/svar/normalized/sweden_lake_registry.geojson and its complete native population/custody, then rerun candidate derivation without substituting the derived subset.",
+          "negative_or_refused_result": "availability_status blocked; refusal governing_svar_registry_missing; candidate_source svar_registry_authority_unavailable.",
           "matched_denominator": "0 admitted candidates and 0 assessments across declared 10, 20, 30, 40, 50 km bands; source-context record counts are not candidate or independent measurement counts."
         },
         "evidence_pins": [
@@ -2108,14 +2108,14 @@
       "qualification": {
         "fields": {
           "supported_claim": "This six-target product joins published modeled LandClim windows to spatially nearby numeric-interval SEAD/aDNA context and retains each named lake/wetland decision.",
-          "unsupported_claim": "Modeled percentages are not observed crop acreage; nearby dated context is not proof of cultivation,migration,causation or viable lake coring.",
-          "actual_verification_performed": "Read the machine target decisions and 150 window rows; checked sixcovered targets,zero uncovered, 25 rows per target and separate lake/wetland classes. No country-report producer or ecological validation was rerun.",
-          "remaining_input_or_review": "Independent measured vegetation,qualified SEAD/aDNA chronology and source admission,and physical lake/core suitability are needed for stronger historical or sampling claims.",
+          "unsupported_claim": "Modeled percentages are not observed crop acreage; nearby dated context is not proof of cultivation, migration, causation or viable lake coring.",
+          "actual_verification_performed": "Read the machine target decisions and 150 window rows; checked sixcovered targets, zero uncovered, 25 rows per target and separate lake/wetland classes. No country-report producer or ecological validation was rerun.",
+          "remaining_input_or_review": "Independent measured vegetation, qualified SEAD/aDNA chronology and source admission, and physical lake/core suitability are needed for stronger historical or sampling claims.",
           "cause_category": "Modeled-grid synthesis with descriptive temporal/spatial context.",
           "consequence": "The four modern registered lakes and two archaeological wetlands remain separate target classes; common modeled values are not six independent vegetation measurements.",
-          "precise_next_acceptance_route": "Reproduce the exact source-bound six-target product,retain refused/no-data windows and contextroles,then qualify independent matched measurements before historical accuracy or causal inference.",
-          "negative_or_refused_result": "Gullåkra and Vesums mossar remain excluded from lake ranking while retained as archaeological wetlands;cross-proxy causal inference and crop-acreage interpretation remain refused.",
-          "matched_denominator": "6 targets=4 registered lakes+2 wetland contexts;25 published windows each=150 target-window rows, 6/6 gridcovered, 0 uncovered;20 km context requires numeric interval overlap,not mere proximity."
+          "precise_next_acceptance_route": "Reproduce the exact source-bound six-target product, retain refused/no-data windows and contextroles, then qualify independent matched measurements before historical accuracy or causal inference.",
+          "negative_or_refused_result": "Gullåkra and Vesums mossar remain excluded from lake ranking while retained as archaeological wetlands; cross-proxy causal inference and crop-acreage interpretation remain refused.",
+          "matched_denominator": "6 targets=4 registered lakes+2 wetland contexts; 25 published windows each=150 target-window rows, 6/6 gridcovered, 0 uncovered; 20 km context requires numeric interval overlap, not mere proximity."
         },
         "evidence_pins": [
           {
@@ -2401,7 +2401,7 @@
           "consequence": "The current 137 outputs have exact retained-source numerical authority. They remain local method correspondence evidence and do not become a hosted release or ecological accuracy certificate.",
           "precise_next_acceptance_route": "Use the maintained retained reader for exact saved report bytes and the declared current-source correspondences. Collect a genuine locked same-run/attempt hosted certificate for official release admission. A numerical model or dependency change requires its own qualification; historical execution epochs are not relabelled.",
           "negative_or_refused_result": "The prior changed-source run and original 1661 source four-file gap remain explicit. local_linux_arm_is_not_locked_ubuntu_x86_64_ci and github_run_attempt_and_artifact_absent remain refused; neither 44c nor a862 postrun observation is substituted for execution-time identity.",
-          "matched_denominator": "43 core+23 source-domain cases;2148 executable+3 provisioning files;140 retained execution files and 137 report outputs;127 current source members comprise 120 exact tracked inputs, four fixed reader correspondences, two named literal documentation insertions and one unchanged physical generated 539 resource, plus unchanged Rlock;1227 runtime/2784 library files/38 archives. Zero new hosted runs."
+          "matched_denominator": "43 core+23 source-domain cases; 2148 executable+3 provisioning files; 140 retained execution files and 137 report outputs; 127 current source members comprise 120 exact tracked inputs, four fixed reader correspondences, two named literal documentation insertions and one unchanged physical generated 539 resource, plus unchanged Rlock; 1227 runtime/2784 library files/38 archives. Zero new hosted runs."
         },
         "evidence_pins": [
           {
@@ -2468,7 +2468,7 @@
           "consequence": "The retained parameter table can support a narrow source correspondence claim; it cannot support a reproduced relevant source area, RMSE or empirical Figure 2 validation.",
           "precise_next_acceptance_route": "Acquire the named lawful native eight-pond packet and authenticate units, geometry and historical software, then run its frozen original comparison with all missing and negative cases retained.",
           "negative_or_refused_result": "The retained PDF's BÜK200 description and package documentation's BÜK300 are not silently reconciled; the single packaged regional/local pair is not substituted for eight study ponds.",
-          "matched_denominator": "151 transcribed cells comprise 121 map fractions and 30 fall-speed/PPE/SD values;30 package parameters have zero retained difference, nine of ten taxon labels match literally, and zero complete eight-pond Figure 2 reproductions are supplied."
+          "matched_denominator": "151 transcribed cells comprise 121 map fractions and 30 fall-speed/PPE/SD values; 30 package parameters have zero retained difference, nine of ten taxon labels match literally, and zero complete eight-pond Figure 2 reproductions are supplied."
         },
         "evidence_pins": [
           {
@@ -2572,7 +2572,7 @@
           "consequence": "The 48 evaluated comparisons can be cited within their tolerance and nonfinite contracts; attempted 66 does not mean 66 reproduced historical cases.",
           "precise_next_acceptance_route": "Preserve the original bundle unchanged, replay its retained comparison against exact current dependencies when required, and report later native-R extensions separately before hosted publication admission.",
           "negative_or_refused_result": "18 attempted cases remain refused for absent historical R values; zero failures among 48 evaluated cases does not close those 18 or prove ecological validity.",
-          "matched_denominator": "124 original members/1,536,418 bytes;66 attempted, 48 evaluated and passed, zero failed, 18 refused; evaluated scope is 25 core plus 23 domain cases."
+          "matched_denominator": "124 original members/1,536,418 bytes; 66 attempted, 48 evaluated and passed, zero failed, 18 refused; evaluated scope is 25 core plus 23 domain cases."
         },
         "evidence_pins": [
           {
@@ -2603,7 +2603,7 @@
           "consequence": "The small finite-cell differences support the declared calculation only; matching missing cells and inadmissible estimates remain part of the result.",
           "precise_next_acceptance_route": "Cite the retained paired-draw certification only for its supplied setup, explicit draws, missing mask and rounded regional total; separately admit and independently review any physically justified applied scientific case.",
           "negative_or_refused_result": "Seven of ten cases are invalid. The 280 matched missing cells remain missing; neither the comparison nor renormalization silently converts them into valid predictions.",
-          "matched_denominator": "Ten taxa by ten rings, two explicit repeats, six local PPE/count realizations, three eligible cases;120 finite Mean/Q10/Q90/SD cells agree within 3e-10, maximum 6.927791673660977e-14, with 280 matched missing cells."
+          "matched_denominator": "Ten taxa by ten rings, two explicit repeats, six local PPE/count realizations, three eligible cases; 120 finite Mean/Q10/Q90/SD cells agree within 3e-10, maximum 6.927791673660977e-14, with 280 matched missing cells."
         },
         "evidence_pins": [
           {
@@ -2673,15 +2673,15 @@
       "scope_reason": "Numerical/method correspondence reader: source assumptions and historical/independent accuracy acceptance remain separate.",
       "qualification": {
         "fields": {
-          "supported_claim": "This reader describes the required release admission contract:43 core plus 23 domain R cases and a linked native-parity artifact from the same hosted run, attempt and source revision.",
+          "supported_claim": "This reader describes the required release admission contract: 43 core plus 23 domain R cases and a linked native-parity artifact from the same hosted run, attempt and source revision.",
           "unsupported_claim": "A documented gate or passing synthetic gate tests is not an actual hosted Linux certificate, scientific source endorsement, measured accuracy result or authority to publish.",
           "actual_verification_performed": "Reviewed the authored gate contract and stable correspondence accounts and bound their bytes. This reader qualification executed no hosted job, R process, gate test or publication action.",
           "remaining_input_or_review": "Actual completed same-revision hosted Linux/R certification, native parity, provider identity and all publication-gate inputs remain required at the real release candidate.",
           "cause_category": "Required release evidence contract with absent current hosted admission.",
           "consequence": "Local numerical and contract evidence can prepare admission inputs; official LRA release remains unqualified until the actual artifacts pass the maintained gate.",
           "precise_next_acceptance_route": "Collect the locked Linux source-built R and native-parity artifacts from one actual GitHub run/attempt/source commit, verify provider and source identity, then execute the maintained admission gate before any separately authorized publication.",
-          "negative_or_refused_result": "The historical 25-core certificate remains historical and insufficient for the 43-core gate;56 focused and 90 full synthetic gate tests are not a replacement hosted certificate.",
-          "matched_denominator": "Required artifact scope:43 core R cases, 23 domain cases and matching native-parity identities. Own population: zero new R cases, hosted runs or measured observations."
+          "negative_or_refused_result": "The historical 25-core certificate remains historical and insufficient for the 43-core gate; 56 focused and 90 full synthetic gate tests are not a replacement hosted certificate.",
+          "matched_denominator": "Required artifact scope: 43 core R cases, 23 domain cases and matching native-parity identities. Own population: zero new R cases, hosted runs or measured observations."
         },
         "evidence_pins": [
           {
@@ -3185,8 +3185,8 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "The declared 20 km buffered split supports three fixed observed-pollen baselines on 148 common site-bins and a separate fixed half-count CLR/RBF fit on 140; strict-positive support without replacement is absent. Reported method/metric differences are descriptive on those exact supports.",
-          "matched_denominator": "17 English author site IDs;31 named taxa;2 adjacent one-degree grids 512/562;184 observed of 425 possible site-bins. Baselines 148/184 with 36 missing-training refusals; fitted 140/184 with 36 missing-training plus 8 insufficient-training refusals. Strict CLR diagnostic spans 25 bins per withheld grid.",
-          "negative_or_refused_result": "The fitted common-support MAE 0.040564 is poorer than training mean 0.025298. Strict-positive CLR admits 0 fits in both grids;36 baseline and 44 fitted targets remain unscored. Different supports must not be pooled.",
+          "matched_denominator": "17 English author site IDs; 31 named taxa; 2 adjacent one-degree grids 512/562; 184 observed of 425 possible site-bins. Baselines 148/184 with 36 missing-training refusals; fitted 140/184 with 36 missing-training plus 8 insufficient-training refusals. Strict CLR diagnostic spans 25 bins per withheld grid.",
+          "negative_or_refused_result": "The fitted common-support MAE 0.040564 is poorer than training mean 0.025298. Strict-positive CLR admits 0 fits in both grids; 36 baseline and 44 fitted targets remain unscored. Different supports must not be pooled.",
           "actual_verification_performed": "The original family retains ten historical producer pins and 54 file-index entries; nine numerical producer files and all 51 compared authored/numeric payload identities remain unchanged. An actual bounded no-fit consumer invoked the maintained _compare on those 51 retained source-produced payloads and returned zero differences; 19 source-free guards passed. Exact managed blocks and every pinned public evidence file are authenticated before stripping only the owned terminal block. No raw source preparation, predictions, fitting, scoring or R execution was repeated; current full end-to-end domain replay remains separately unexecuted."
         },
         "evidence_pins": [
@@ -3232,7 +3232,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "Three fixed buffered observed-pollen baselines are compared with equal-site weighting on the same 148 site-bins; all 31 taxon diagnostics and signed site/grid differences are retained.",
-          "matched_denominator": "17 English sites;2 withheld grids;31 taxa;148/184 observed bins common to 3 methods;36 missing-training refusals. Grid 512 contributes 69/97 bins at 9 sites;grid 562 contributes 79/87 at 8 sites. Taxon table displays 10 of 31 taxa; full 31 remain in JSON.",
+          "matched_denominator": "17 English sites; 2 withheld grids; 31 taxa; 148/184 observed bins common to 3 methods; 36 missing-training refusals. Grid 512 contributes 69/97 bins at 9 sites; grid 562 contributes 79/87 at 8 sites. Taxon table displays 10 of 31 taxa; full 31 remain in JSON.",
           "negative_or_refused_result": "Nearest-site has higher site MAE than training mean at 9/17 sites and inverse-distance squared at 5/17; directions and positive grid-specific differences remain. Neither the small aggregate improvements nor post-score taxon ranks select a generalizable model.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3267,7 +3267,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "Four fixed methods are compared only on their shared 140 scored site-bins, retaining method-specific coverage. The half-count CLR/RBF fit is poorer than training mean on this support.",
-          "matched_denominator": "17 common English sites;2 adjacent withheld grids;31 taxa;140/184 observed site-bins shared by 4 methods. Each fixed baseline scores 148 bins; fitted method 140. Fitted refusals are 36 without same-bin training plus 8 requiring two training sites.",
+          "matched_denominator": "17 common English sites; 2 adjacent withheld grids; 31 taxa; 140/184 observed site-bins shared by 4 methods. Each fixed baseline scores 148 bins; fitted method 140. Fitted refusals are 36 without same-bin training plus 8 requiring two training sites.",
           "negative_or_refused_result": "Fitted site-macro MAE 0.040564 exceeds training mean 0.025298 by 0.015266 fraction; nearest site also has positive difference+0.000049. All 44 fitted exclusions remain and are not scored zeros.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3302,7 +3302,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "Retained predictions are rescored with bounded descriptive Hellinger distance on identical 148-bin support and equal-site weighting, retaining both block directions.",
-          "matched_denominator": "17 English sites;2 adjacent withheld grids;31 taxa;148/184 paired observed site-bins for 3 methods;36 refusals. Grid 512 has 69 scored bins/9 sites and grid 562 has 79/8. This is the prepared 31-taxon axis, not an authenticated full raw-core grain denominator.",
+          "matched_denominator": "17 English sites; 2 adjacent withheld grids; 31 taxa; 148/184 paired observed site-bins for 3 methods; 36 refusals. Grid 512 has 69 scored bins/9 sites and grid 562 has 79/8. This is the prepared 31-taxon axis, not an authenticated full raw-core grain denominator.",
           "negative_or_refused_result": "Nearest-site distance 0.362546 is higher than training mean 0.357926 by 0.004620. Inverse-distance squared has lower aggregate distance 0.356682 but is poorer than training mean in grid 562; no method is selected from these exposed outcomes.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3341,7 +3341,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "Under strictly positive training fractions for all 31 taxa and at least 2 eligible training sites, neither withheld grid supports a CLR fit. This is a training-support diagnostic, with no model fitting or zero replacement.",
-          "matched_denominator": "2 withheld English grids;25 candidate bins per grid;31 required positive taxa. Grid 512 has 4 eligible training sites, 11 bins with any training and 10 with at least 2; grid 562 has 6 sites, 18 and 17 bins respectively. Both have 0 strict-positive fit bins.",
+          "matched_denominator": "2 withheld English grids; 25 candidate bins per grid; 31 required positive taxa. Grid 512 has 4 eligible training sites, 11 bins with any training and 10 with at least 2; grid 562 has 6 sites, 18 and 17 bins respectively. Both have 0 strict-positive fit bins.",
           "negative_or_refused_result": "0/25 strict CLR fit bins in each grid; no predictions or accuracy scores are produced. Source zeros are retained rather than replaced.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3376,7 +3376,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "Three fixed buffered observed-pollen baselines are compared with equal-site weighting on the same 148 site-bins; all 31 taxon diagnostics and signed site/grid differences are retained.",
-          "matched_denominator": "17 English sites;2 withheld grids;31 taxa;148/184 observed bins common to 3 methods;36 missing-training refusals. Grid 512 contributes 69/97 bins at 9 sites;grid 562 contributes 79/87 at 8 sites. Taxon table displays 10 of 31 taxa; full 31 remain in JSON.",
+          "matched_denominator": "17 English sites; 2 withheld grids; 31 taxa; 148/184 observed bins common to 3 methods; 36 missing-training refusals. Grid 512 contributes 69/97 bins at 9 sites; grid 562 contributes 79/87 at 8 sites. Taxon table displays 10 of 31 taxa; full 31 remain in JSON.",
           "negative_or_refused_result": "Nearest-site has higher site MAE than training mean at 9/17 sites and inverse-distance squared at 5/17; directions and positive grid-specific differences remain. Neither the small aggregate improvements nor post-score taxon ranks select a generalizable model.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3411,7 +3411,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "The fixed half-count CLR/RBF ridge prediction uses eligible opposite-grid counts under the declared 20 km basin-edge split; held-out target counts are scored afterward. Retained site-macro MAE is 0.040564 fraction on its stated support.",
-          "matched_denominator": "17 English author sites;2 adjacent outer blocks;31-taxon prepared axis;140/184 observed site-bins scored out of 425 possible site-bins. 44 refusals=36 with no same-bin training+8 with fewer than 2 training sites;0 no-positive-distance refusals. The within-grid comparison pairs only the same 140 bins; sites, not all bins pooled, receive equal weight.",
+          "matched_denominator": "17 English author sites; 2 adjacent outer blocks; 31-taxon prepared axis; 140/184 observed site-bins scored out of 425 possible site-bins. 44 refusals=36 with no same-bin training+8 with fewer than 2 training sites; 0 no-positive-distance refusals. The within-grid comparison pairs only the same 140 bins; sites, not all bins pooled, receive equal weight.",
           "negative_or_refused_result": "Buffered MAE 0.040564 is poorer than retained within-grid MAE 0.019955 on matched support. The fixed CLR fit also has lower coverage than all 3 baselines and is poorer than the training baseline on the 140-bin common support.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3450,7 +3450,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "The inverse-distance squared prediction uses eligible opposite-grid counts under the declared 20 km basin-edge split; held-out target counts are scored afterward. Retained site-macro MAE is 0.025217 fraction on its stated support.",
-          "matched_denominator": "17 English author sites;2 adjacent outer blocks;31-taxon prepared axis;148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.",
+          "matched_denominator": "17 English author sites; 2 adjacent outer blocks; 31-taxon prepared axis; 148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.",
           "negative_or_refused_result": "Buffered MAE 0.025217 is poorer than retained within-grid MAE 0.019518 on matched support. 36 unscored targets and differences between within-grid and buffered spatial support remain explicit.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3489,7 +3489,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "The nearest-site prediction uses eligible opposite-grid counts under the declared 20 km basin-edge split; held-out target counts are scored afterward. Retained site-macro MAE is 0.025285 fraction on its stated support.",
-          "matched_denominator": "17 English author sites;2 adjacent outer blocks;31-taxon prepared axis;148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.",
+          "matched_denominator": "17 English author sites; 2 adjacent outer blocks; 31-taxon prepared axis; 148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.",
           "negative_or_refused_result": "Buffered MAE 0.025285 is poorer than retained within-grid MAE 0.019518 on matched support. 36 unscored targets and differences between within-grid and buffered spatial support remain explicit.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3528,7 +3528,7 @@
           "consequence": "Read these observed-pollen outcomes as descriptive development evidence on their stated support. Do not convert their errors or source identity into vegetation, LRA, independent confirmation or general-transfer accuracy.",
           "precise_next_acceptance_route": "For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.",
           "supported_claim": "The equal-site training mean prediction uses eligible opposite-grid counts under the declared 20 km basin-edge split; held-out target counts are scored afterward. Retained site-macro MAE is 0.025303 fraction on its stated support.",
-          "matched_denominator": "17 English author sites;2 adjacent outer blocks;31-taxon prepared axis;148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.",
+          "matched_denominator": "17 English author sites; 2 adjacent outer blocks; 31-taxon prepared axis; 148/184 observed site-bins scored out of 425 possible site-bins. 36 targets lack buffered same-bin training. No absent prediction is scored as zero. The within-grid comparison pairs only the same 148 bins; sites, not all bins pooled, receive equal weight.",
           "negative_or_refused_result": "Buffered MAE 0.025303 is poorer than retained within-grid MAE 0.019518 on matched support. 36 unscored targets and differences between within-grid and buffered spatial support remain explicit.",
           "actual_verification_performed": "This qualification reads the exact retained report JSON, reader text and family source/producer manifest. It does not rerun predictions, fitting, scoring or private source acquisition, and supplies no independent numerical or human review. The retained scores concern author-prepared observed pollen, not measured vegetation."
         },
@@ -3608,7 +3608,7 @@
           "consequence": "Interpret this as the untuned observed-pollen baseline on its own 177-bin support. The later search’s 174 common bins and the buffered study’s 148/140 bins are different evaluation supports, so their aggregate MAEs are not a direct paired improvement claim.",
           "precise_next_acceptance_route": "Compare methods only on explicitly identical scored targets, qualify physical groups/aliases and full source/use scope, and freeze a new evaluation before previously unexposed outcomes. Admit measured vegetation and LRA inputs separately for ecological claims.",
           "negative_or_refused_result": "7 of 184 observed site-bin targets lack another same-bin training site and remain refusals; zero-count bins are unavailable, not scored zeros. Different support prevents direct comparison with the selected development search.",
-          "matched_denominator": "17 English author site IDs in 2 grids;31 prepared taxa;184 observed site-bin targets;177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site."
+          "matched_denominator": "17 English author site IDs in 2 grids; 31 prepared taxa; 184 observed site-bin targets; 177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site."
         },
         "evidence_pins": [
           {
@@ -3647,7 +3647,7 @@
           "consequence": "Interpret this as the untuned observed-pollen baseline on its own 177-bin support. The later search’s 174 common bins and the buffered study’s 148/140 bins are different evaluation supports, so their aggregate MAEs are not a direct paired improvement claim.",
           "precise_next_acceptance_route": "Compare methods only on explicitly identical scored targets, qualify physical groups/aliases and full source/use scope, and freeze a new evaluation before previously unexposed outcomes. Admit measured vegetation and LRA inputs separately for ecological claims.",
           "negative_or_refused_result": "7 of 184 observed site-bin targets lack another same-bin training site and remain refusals; zero-count bins are unavailable, not scored zeros. Different support prevents direct comparison with the selected development search.",
-          "matched_denominator": "17 English author site IDs in 2 grids;31 prepared taxa;184 observed site-bin targets;177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site."
+          "matched_denominator": "17 English author site IDs in 2 grids; 31 prepared taxa; 184 observed site-bin targets; 177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site."
         },
         "evidence_pins": [
           {
@@ -3683,7 +3683,7 @@
           "consequence": "Keep valid constrained results, refused training fits, radius perturbations and shared-PPE moments scoped separately. A constrained local solution or forward pollen score is not measured vegetation accuracy. Completed current arithmetic and failed exact correspondence remain separate outcomes; the original eleven products and their source epoch are not replaced.",
           "precise_next_acceptance_route": "Diagnose the named failed fold on its exact source-bound inputs, qualify transport/geometry/PPE uncertainty for the intended estimand, then freeze an independently admitted cohort and matched vegetation evaluation. Retain all failures and independent review decisions. Resolve the remaining exact source-role obligations or qualify an explicitly distinct scientific successor while preserving the original refusal; do not classify changed Hellinger arithmetic as custody IO.",
           "negative_or_refused_result": "1/15 outer folds is refused after 3 training fits fail. Related analytical 15/15 and differential-evolution 2/2 routes retain their own refusals; none is silently replaced by a scored zero. The later paired and influence comparisons both fail the original zero-tolerance contract. The sensitivity calculation internal 1e-12 guard is not an old/current tolerance.",
-          "matched_denominator": "15 English input sites;20,732 source NISP;159 Filipendula grains excluded from the 30-target closed scoring axis;14 scored outer folds. The separate radius sensitivity fixes 14 reconstructed sites. This citation wrapper contributes 0 additional observations or fits. The later characterization uses 42 pairs across the same 14 sites, three methods and 30 taxa, adding zero observations or fitted predictions."
+          "matched_denominator": "15 English input sites; 20,732 source NISP; 159 Filipendula grains excluded from the 30-target closed scoring axis; 14 scored outer folds. The separate radius sensitivity fixes 14 reconstructed sites. This citation wrapper contributes 0 additional observations or fits. The later characterization uses 42 pairs across the same 14 sites, three methods and 30 taxa, adding zero observations or fitted predictions."
         },
         "evidence_pins": [
           {
@@ -3798,7 +3798,7 @@
           "consequence": "Positive-only CLR cannot evaluate these source-bound zero-containing training sets. Both scales are ineligible; a null choice is not a tuning winner.",
           "precise_next_acceptance_route": "Preserve zeros and review a justified model-domain alternative with train-only selection and complete refusal accounting before making comparative accuracy claims.",
           "negative_or_refused_result": "All 450 calls returned spatial_zero_composition_unsupported. No imputation/clamp/taxon removal; original nominal native 1 remains separate from saved recovery 0, and consumer scientific main return is not captured. Source control-flow zeros are not direct arbitrary numerical instrumentation.",
-          "matched_denominator": "39 exact admitted nominal request vectors;26 contain 80 zeros. 225 nested contexts (15 outer+210 inner) ×2 scales=450 API refusals, 420 inner 30 outer candidates;15 null outer selections and 0 eligible scales."
+          "matched_denominator": "39 exact admitted nominal request vectors; 26 contain 80 zeros. 225 nested contexts (15 outer+210 inner) ×2 scales=450 API refusals, 420 inner 30 outer candidates; 15 null outer selections and 0 eligible scales."
         },
         "evidence_pins": [
           {
@@ -3838,7 +3838,7 @@
           "consequence": "Preserve each numerical refusal, all three baselines, per-fold mismatch and shared-training dependence. Do not treat reuse references as new evidence or combine these scores with the separate uniform-start method.",
           "precise_next_acceptance_route": "Review the homogeneous prior-exposed development evidence, then prospectively freeze an independently admitted cohort and physical-support protocol before untouched accuracy outcomes.",
           "negative_or_refused_result": "Retain all 140 refused unique attempts, 0 refused folds and every measured pollen mismatch; unavailable fold scores remain absent rather than zero.",
-          "matched_denominator": "15 prior-exposed sites;195 fold-specific requests/27 numerical requests;896 new+832 reused=1,728 unique attempts;12,480 logical references;45 prediction/refusal slots across three baselines."
+          "matched_denominator": "15 prior-exposed sites; 195 fold-specific requests/27 numerical requests; 896 new+832 reused=1,728 unique attempts; 12,480 logical references; 45 prediction/refusal slots across three baselines."
         },
         "evidence_pins": [
           {
@@ -4010,7 +4010,7 @@
           "consequence": "Keep the explicit request-level refusal and both nonexecuted ring placeholders. Do not turn zero optimizer calls into fit success or replace the legacy source profile silently.",
           "precise_next_acceptance_route": "Run only the separately declared ring-preserving diagnostic under its frozen source/budget, preserve convergence refusals and qualify any later forward/scoring handoff before comparison.",
           "negative_or_refused_result": "39 of 39 requests refused unsupported_source_ring_dimensions. 78 ring placeholders were never executed. Original nominal native 1/separate recovery 0 remain literal; current scientific main return unobserved. Downstream zero counts are source-qualified, not instrumented.",
-          "matched_denominator": "39 unique paired requests;15 exposed development sites;30 taxa;225 fold contexts;2715 logical references;source-declared 1250–1750 calibrated BP TW5 support with referenceepoch/calibration/age uncertainty unqualified. No independent observation multiplication."
+          "matched_denominator": "39 unique paired requests; 15 exposed development sites; 30 taxa; 225 fold contexts; 2715 logical references; source-declared 1250–1750 calibrated BP TW5 support with referenceepoch/calibration/age uncertainty unqualified. No independent observation multiplication."
         }
       },
       "reader_path": "docs/report/pollen-reconstruction/author-lra-constrained/legacy-wrapper-domain/README.md",
@@ -4028,13 +4028,13 @@
         "fields": {
           "supported_claim": "Exact stored-result support joins and descriptive point-score differences for 14 matched folds across three fixed spatial baselines; all 15 method dispositions and three unpaired BECKHAM scores retained.",
           "unsupported_claim": "A causal starting-point effect, method superiority, independent or untouched ecological accuracy, calibrated uncertainty, optimizer global optimum, original R parity, physical cohort acceptance or release approval.",
-          "actual_verification_performed": "Actual saved-result stage, scientific runner and root-collected process exits 0 on b30acdff340aa36c9ab28974232f73badd53393d; independent output review joins all 210 paired metric cells, 42 pairs, 15 dispositions,three unpaired scores,three summaries, 31 pairs worsening at least one nonbias error metric and both CSV projections. No new fits or pollen rescoring.",
+          "actual_verification_performed": "Actual saved-result stage, scientific runner and root-collected process exits 0 on b30acdff340aa36c9ab28974232f73badd53393d; independent output review joins all 210 paired metric cells, 42 pairs, 15 dispositions, three unpaired scores, three summaries, 31 pairs worsening at least one nonbias error metric and both CSV projections. No new fits or pollen rescoring.",
           "remaining_input_or_review": "All outcomes are previously exposed development evidence. Independent compatible vegetation/support, prospectively untouched outcomes and qualified ecological review remain required for broader accuracy; method/uncertainty/release criteria remain open.",
           "cause_category": "algorithm/numerical | assumption | comparability | qualified review",
           "consequence": "Treat the 32-start grid and unrounded composition adapter as a combined method change; keep tiny positive and negative point differences, dependent equal-fold weighting, every refusal and unmatched outcome.",
           "precise_next_acceptance_route": "Review descriptive paired evidence without selecting or claiming superiority from it; prespecify an independently admitted physical-support and untouched-outcome protocol before confirmatory accuracy claims.",
           "negative_or_refused_result": "Original uniform method refused BECKHAM; no old score is invented. 31 of 42 paired rows worsen at least one nonbias metric; mean TV differences are positive for all three baselines. All 210 actual paired metric comparisons are finite.",
-          "matched_denominator": "14 matched folds per baseline;42 paired rows and 210 metric differences. All 15 original/cohort dispositions and three separate unpaired cohort BECKHAM scores remain visible; no 15-fold paired delta."
+          "matched_denominator": "14 matched folds per baseline; 42 paired rows and 210 metric differences. All 15 original/cohort dispositions and three separate unpaired cohort BECKHAM scores remain visible; no 15-fold paired delta."
         },
         "evidence_pins": [
           {
@@ -4086,8 +4086,8 @@
           "cause_category": "algorithm/numerical | assumption | comparability | qualified review",
           "consequence": "Preserve changed regional numerical values with unchanged three-decimal rounding/raw-fraction handoff rules, equal-scored-fold point summaries, all refusals and separate old nominal failure/new fit successes.",
           "precise_next_acceptance_route": "Review admitted deterministic PPE development evidence within its exact fixed-profile scope; independently admit additional physical-support and untouched-outcome designs before broader ecological or uncertainty acceptance.",
-          "negative_or_refused_result": "Original nominal fit native 1 and unknown final return/full later origin inventory remain unchanged despite separate saved-product admission. Of 4,992 new PPE attempts, 320 were refused;0 of 45 selected outer dispositions were refused. No absent score or nominal refit is invented.",
-          "matched_denominator": "Fifteen outer whole-site folds, fourteen inner sites per outer fold, three PPE candidates and three spatial baselines:1,890 inner plus 135 outer candidate slots, 45 selected slots, 4,992 new plus 2,496 retained nominal attempts and 7,488 unique attempts; repeated references are not independent fits or observations."
+          "negative_or_refused_result": "Original nominal fit native 1 and unknown final return/full later origin inventory remain unchanged despite separate saved-product admission. Of 4,992 new PPE attempts, 320 were refused; 0 of 45 selected outer dispositions were refused. No absent score or nominal refit is invented.",
+          "matched_denominator": "Fifteen outer whole-site folds, fourteen inner sites per outer fold, three PPE candidates and three spatial baselines: 1,890 inner plus 135 outer candidate slots, 45 selected slots, 4,992 new plus 2,496 retained nominal attempts and 7,488 unique attempts; repeated references are not independent fits or observations."
         },
         "evidence_pins": [
           {
@@ -4131,7 +4131,7 @@
           "consequence": "Preserve equal-fold point diagnostics and every scored/refused denominator; the descriptive transport selection does not grant independent sampling or empirical vegetation validation.",
           "precise_next_acceptance_route": "Review the admitted transport-only development evidence with exact fixed-profile and source-convention limits; complete other declared model settings and independently admitted physical-support and outcome protocols before broader scientific claims.",
           "negative_or_refused_result": "All five original fit native exits remain 1 from the post-body origin guard; original final return and later full module-origin admission remain unqualified. Separate new recovery/evaluation statuses do not rewrite these failures. Of 10,752 new starts, 543 were refused; all 45 selected outer slots were scored with no selected refusals.",
-          "matched_denominator": "Fifteen outer sites, fourteen inner sites per outer fold, five transport candidates and three spatial baselines:3,150 inner and 225 outer candidate slots;45 selected outer scores. 10,752 new plus 1,728 reused attempts yield 12,480 unique attempts, not independent observations."
+          "matched_denominator": "Fifteen outer sites, fourteen inner sites per outer fold, five transport candidates and three spatial baselines: 3,150 inner and 225 outer candidate slots; 45 selected outer scores. 10,752 new plus 1,728 reused attempts yield 12,480 unique attempts, not independent observations."
         },
         "evidence_pins": [
           {
@@ -4298,7 +4298,7 @@
           "consequence": "Equality is conditional on a named source zero-shell degeneracy and equal selected covers. Retain failed native outcomes and every saved refusal; repeated value projections are not additional observations or newly executed predictions.",
           "precise_next_acceptance_route": "Review the exact source operator/geometry assumptions and provide independently admitted nondegenerate physical-support evidence before broader ecological interpretation.",
           "negative_or_refused_result": "Original nominal native 1 and separate saved-product recovery 0 remain distinct; first ring consumer native 1 remains immutable, corrected consumer 0 admits only scoped source-derived equality. Original pure-function scientific_acceptance:not_evaluated/native_reuse_admitted:false and unadmitted-by-pure-function authority remain literal. 98 of 1248 original ring-zero attempts were refused.",
-          "matched_denominator": "39 exact requests with 32 saved ring-zero starts each:1248 attempts 1150 accepted 98 refused;39 equal selected covers, 15 site geometries, 675 conditional nominal probability projections 630 inner/45 outer and zero new fits/kernel/forward/score calls."
+          "matched_denominator": "39 exact requests with 32 saved ring-zero starts each: 1248 attempts 1150 accepted 98 refused; 39 equal selected covers, 15 site geometries, 675 conditional nominal probability projections 630 inner/45 outer and zero new fits/kernel/forward/score calls."
         },
         "evidence_pins": [
           {
@@ -4350,15 +4350,15 @@
           }
         ],
         "fields": {
-          "supported_claim": "The declared seeded ring-preserving differential-evolution setting attempted 78 rings in 39 requests and refused every ring at 16000 search evaluations;0 accepted rings supplied no admissible predictions.",
+          "supported_claim": "The declared seeded ring-preserving differential-evolution setting attempted 78 rings in 39 requests and refused every ring at 16000 search evaluations; 0 accepted rings supplied no admissible predictions.",
           "unsupported_claim": "Generic DE impossibility, convergence, ranked winner, independent kernel verification, RcppDE trajectory parity, calibrated uncertainty, independent vegetation or untouched test accuracy.",
           "actual_verification_performed": "Genuine 96f native/stage/collector 0; saved-output observation 0898 with separate execution 0 recomputed 78 recorded-kernel objective certifications using Decimal50, maximum difference 1.7763568394002505e-15. The capture callback checks current compact products and pinned sources without raw payload or model calls.",
           "remaining_input_or_review": "Any comparative forward or scoring handoff requires a separately declared converged scientific candidate on matched support. These budget refusals provide none.",
           "cause_category": "numerical search budget | convergence | source profile",
           "consequence": "Retain all 78 optimizer_not_converged outcomes and their full denominator. A rounded cover or finite objective is not accepted optimizer convergence.",
           "precise_next_acceptance_route": "Use only separately frozen scientific candidates and source-qualified convergence admission before prediction or train-only selection; preserve these recorded failures unchanged.",
-          "negative_or_refused_result": "78 of 78 attempted rings refused after 16000 search evaluations/nit 52 each;1248000 search evaluations plus 78 separate certifications. 0 accepted rings, 0 admissible predictions or scores. Original nominal native 1/recovery 0 and unobserved scientific main return remain literal.",
-          "matched_denominator": "39 request pairs/78 rings;15 previously exposed development sites/30 taxa/225 contexts/2715 logical references on source-declared 1250–1750 calibrated BP TW5 support. Referenceepoch/calibration/age uncertainty unqualified; no observation multiplication."
+          "negative_or_refused_result": "78 of 78 attempted rings refused after 16000 search evaluations/nit 52 each; 1248000 search evaluations plus 78 separate certifications. 0 accepted rings, 0 admissible predictions or scores. Original nominal native 1/recovery 0 and unobserved scientific main return remain literal.",
+          "matched_denominator": "39 request pairs/78 rings; 15 previously exposed development sites/30 taxa/225 contexts/2715 logical references on source-declared 1250–1750 calibrated BP TW5 support. Referenceepoch/calibration/age uncertainty unqualified; no observation multiplication."
         }
       },
       "reader_path": "docs/report/pollen-reconstruction/author-lra-constrained/seeded-search-domain/README.md",
@@ -4393,8 +4393,8 @@
           "actual_verification_performed": "Both original native stages returned zero. Independent full saved-output observation aff389 verified 23/25 unique requests, 143/168 logical joins, all 39/42 slots, request ancestry, refusal causes, freeze/journal binding and Decimal30-taxon metrics; scientific main return remains unobserved.",
           "cause_category": "algorithm/numerical | conditional eligibility | population/comparability | intended-reader review",
           "consequence": "TW4 has undefined score averages; TW6 scores describe only LOBBSBOG NISP 3204. Refused slots stay in the denominator and cannot be treated as zero error.",
-          "matched_denominator": "TW4:13 sites/143 logical/23 unique/39 slots/0 scores. TW6:14 sites/168 logical/25 unique/42 slots/3 scores from one target 3204 counts;27 site-window representations are not 27 independent physical sites.",
-          "negative_or_refused_result": "TW4:20 completed and 3 optimizer-refused requests, 0 predicted/39 refused slots. TW6:21 completed and 4 optimizer-refused requests, 3 predicted/39 refused slots; no refusal is repaired or dropped.",
+          "matched_denominator": "TW4: 13 sites/143 logical/23 unique/39 slots/0 scores. TW6: 14 sites/168 logical/25 unique/42 slots/3 scores from one target 3204 counts; 27 site-window representations are not 27 independent physical sites.",
+          "negative_or_refused_result": "TW4: 20 completed and 3 optimizer-refused requests, 0 predicted/39 refused slots. TW6: 21 completed and 4 optimizer-refused requests, 3 predicted/39 refused slots; no refusal is repaired or dropped.",
           "precise_next_acceptance_route": "Inspect the shared parameter/policy and all refused request causes; freeze any alternative before execution, preserve full failure accounting and collect actual reader feedback separately.",
           "remaining_input_or_review": "Additional independently frozen model development and intended-reader feedback remain; no human comprehension, rights or ecological acceptance has been inferred.",
           "supported_claim": "Actual source-bound deterministic temporal development admits complete request/refusal populations and three point-pollen comparisons at one TW6 target; TW4 has no eligible prediction.",
@@ -4436,9 +4436,9 @@
           "remaining_input_or_review": "Independent physical accuracy and field/age uncertainty require separately admitted empirical assumptions and evaluation evidence. Complete saved within-window development results do not supply those inputs.",
           "cause_category": "optimizer convergence | unrounded diagnostic composition | existing development exposure",
           "consequence": "The 32-start search and explicit unrounded adapter jointly change the method. Keep 13/14 eligible populations and all failed starts as different conditional windows; do not infer causal superiority or additional independent observations.",
-          "precise_next_acceptance_route": "Retain the declared 30 taxon axes,whole-target exclusion,complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.",
+          "precise_next_acceptance_route": "Retain the declared 30 taxon axes, whole-target exclusion, complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.",
           "negative_or_refused_result": "The current 3072 starts retain 480 refusals. Original uniform runs still retain 39 failed slots in each window and only 0/3 scores; those failures are not reclassified. Kernel integration, scientific main return and epoch/age calibration remain separately unqualified.",
-          "matched_denominator": "TW4:13 sites/23 unique/143 logical/1472 starts/39 scores;TW6:14/25/168/1600/42. Thirty taxa with the original 17 site availability and 31 to 30 projection; source-defined temporal supports and raw three-decimal regional values. No cross-window ranking."
+          "matched_denominator": "TW4: 13 sites/23 unique/143 logical/1472 starts/39 scores; TW6: 14/25/168/1600/42. Thirty taxa with the original 17 site availability and 31 to 30 projection; source-defined temporal supports and raw three-decimal regional values. No cross-window ranking."
         }
       },
       "reader_path": "docs/report/pollen-reconstruction/author-lra-constrained/temporal-fixed-start-development/README.md",
@@ -4461,8 +4461,8 @@
           "cause_category": "assumption | algorithm/numerical | comparability | qualified review",
           "consequence": "Preserve the analytical refusal and its offending compositions. Do not score invalid local cover or replace it with constrained results while describing an analytical-LOVE success.",
           "precise_next_acceptance_route": "Use a declared source-compatible method that meets its own composition contract on authenticated fold inputs, retain its failures and compare only matched estimands. Qualify physical geometry and external vegetation accuracy separately.",
-          "negative_or_refused_result": "15/15 analytical folds refuse invalid_composition;54/54 local ring rows contain negative cover and 19 exceed one. The declared analytical route yields no scored prediction.",
-          "matched_denominator": "Underlying analytical account:15 sites, 31 taxa and 20,732 counts;195 training items completed, 168 cache hits and 27 unique products. This citation surface adds 0 observations, fits or independent checks."
+          "negative_or_refused_result": "15/15 analytical folds refuse invalid_composition; 54/54 local ring rows contain negative cover and 19 exceed one. The declared analytical route yields no scored prediction.",
+          "matched_denominator": "Underlying analytical account: 15 sites, 31 taxa and 20,732 counts; 195 training items completed, 168 cache hits and 27 unique products. This citation surface adds 0 observations, fits or independent checks."
         },
         "evidence_pins": [
           {
@@ -4521,7 +4521,7 @@
           "consequence": "Do not read the fifth/ninety-fifth percentiles as calibrated confidence intervals. Identical exposed local prefixes follow this geometry, not independent replicated local evidence.",
           "precise_next_acceptance_route": "Qualify source transport/geometry and empirical joint PPE moments for the intended estimand, then declare additional uncertainty sources and independent reference evaluation before any ecological or coverage claim. Preserve nominal-anchor exclusion from stochastic summaries.",
           "negative_or_refused_result": "The second local ring has zero kernel weight and both local prefixes are identical. No held-out prediction or vegetation score is produced; sampling and major physical/source uncertainties are not propagated.",
-          "matched_denominator": "One regional 699-count/local 553-count training pair;30 taxa after Filipendula exclusion;64 PPE vectors total =1 nominal +63 stochastic. Means, sample SD and fifth/ninety-fifth percentiles use only 63 stochastic rows; the 2 local prefixes are not independent observations."
+          "matched_denominator": "One regional 699-count/local 553-count training pair; 30 taxa after Filipendula exclusion; 64 PPE vectors total =1 nominal +63 stochastic. Means, sample SD and fifth/ninety-fifth percentiles use only 63 stochastic rows; the 2 local prefixes are not independent observations."
         },
         "evidence_pins": [
           {
@@ -4625,7 +4625,7 @@
           "consequence": "Interpret the improved nominal training likelihood as a conditional kernel comparison only. Probability normalization and small numerical residuals do not authenticate historical geometry, empirical transport or ecological accuracy; percentiles remain PPE-only sensitivity summaries.",
           "precise_next_acceptance_route": "Qualify physical/source transport and metre/parameter conventions, independent geometry and empirical PPE covariance for the named estimand. Freeze a new external evaluation with matched vegetation before ecological claims; retain existing independent optimizer failure and all source/rights questions.",
           "negative_or_refused_result": "An independently initialized optimizer first reported success but failed its 1e-6 gradient-gap requirement; the failure remains and a tighter stopping tolerance yields a new 1.4598545251e-7 gap without relaxing acceptance. Guard strip 80–81 m and sources beyond 10,000 m are excluded. No held-out/vegetation score is supplied.",
-          "matched_denominator": "One TW 5 regional/local pair: BECKHAM 699/741 grains and LARKBARR 553/563;30-taxon closure. The distinct 15-site cohort retains 20,573/20,732 after 159 exclusions. Physical capture 20 fall speeds ×3 rings =60 comparisons; one nominal +63 stochastic PPE vectors give 64 fits, with moments excluding the anchor. Regional radius 150 m/cutoff 100,000 m remains a separate hybrid component."
+          "matched_denominator": "One TW 5 regional/local pair: BECKHAM 699/741 grains and LARKBARR 553/563; 30-taxon closure. The distinct 15-site cohort retains 20,573/20,732 after 159 exclusions. Physical capture 20 fall speeds ×3 rings =60 comparisons; one nominal +63 stochastic PPE vectors give 64 fits, with moments excluding the anchor. Regional radius 150 m/cutoff 100,000 m remains a separate hybrid component."
         },
         "evidence_pins": [
           {
@@ -4748,7 +4748,7 @@
           "consequence": "Keep this as a one-family cross-core development comparison. Shared positive PPE cancels from the forward pollen prediction, so its lower error cannot identify PPE or validate reconstructed vegetation.",
           "precise_next_acceptance_route": "For independent-family or ecological claims, qualify additional source families, full/native taxon/count support, age/geometry inputs and matched vegetation reference; declare a new frozen evaluation before unexposed outcomes. Supply an explicit predictive uncertainty model before coverage claims.",
           "negative_or_refused_result": "Two of 20 source windows have no target outcome, preserving 6 unscored method records. Physical error is poorer than the equal-source mean in windows 17, 19, 21; missing observations are not scored zeros. The original report’s pending flag predates the separate later numerical qualification and remains historical.",
-          "matched_denominator": "Mukkavaara 55/56, Rattuvarri 30/32 and Dalmutladdo 72/72 source samples; literal Betula/Poaceae only. 20 training windows ×3 methods =60 frozen vectors;18 target-supported windows ×3 =54 scored records and 6 unscored. Unique paired target panel counts total 17,935. These are one training publication family, not two."
+          "matched_denominator": "Mukkavaara 55/56, Rattuvarri 30/32 and Dalmutladdo 72/72 source samples; literal Betula/Poaceae only. 20 training windows ×3 methods =60 frozen vectors; 18 target-supported windows ×3 =54 scored records and 6 unscored. Unique paired target panel counts total 17,935. These are one training publication family, not two."
         },
         "evidence_pins": [
           {
@@ -4865,7 +4865,7 @@
           "consequence": "Keep scores within the 16-label subcomposition and declared point bins. The six-name public parameter intersection is a separate support diagnostic and cannot authorize LRA or transfer the 31-author-target response denominator. The retained CLR scores use the historical target-distance scale; current training-pair predictions are a distinct prior-exposed result.",
           "precise_next_acceptance_route": "Qualify missing-cell/age/bin and source-group assumptions, freeze a new evaluation on previously unexposed physical groups, and retain all excluded labels. Admit time-matched basin/transport/PPE and measured vegetation separately before LRA or ecological accuracy claims.",
           "negative_or_refused_result": "All 39 targets are scored but inverse-distance and CLR means are poorer than the training mean. The 16-label response retains only about 45–57% of each site’s reported NISP. The 6-name parameter subset retains 50,208/129,750, 12,456/68,668 and 11,102/42,548 grains; missing age bounds and LRA readiness remain unresolved.",
-          "matched_denominator": "3 native physical lakes and 228 source samples;13 shared 500-calibrated-BP bins ×3 sites =39 targets for each of 4 methods;16 exact labels. Scores average within site then give 3 sites equal weight. These are distinct from the later 31-target country response and its all-bin support."
+          "matched_denominator": "3 native physical lakes and 228 source samples; 13 shared 500-calibrated-BP bins ×3 sites =39 targets for each of 4 methods; 16 exact labels. Scores average within site then give 3 sites equal weight. These are distinct from the later 31-target country response and its all-bin support."
         },
         "evidence_pins": [
           {
@@ -4920,7 +4920,7 @@
           "consequence": "Keep large absolute errors and coverage refusal visible alongside modest relative improvements. Repeated profiles/grouping rules do not create independent outcomes, and lower pollen error cannot identify PPE or validate vegetation.",
           "precise_next_acceptance_route": "Qualify additional independent source groups, full taxon/age/geometry support and source-use scope; freeze new profile/model selection before unexposed outcomes. Supply an explicit predictive uncertainty model and independent matched vegetation before coverage or ecological accuracy claims.",
           "negative_or_refused_result": "Across both rules 4,480 support refusals and 60 unavailable target outcomes remain. Every profile is poorer than pooled pollen in 3/21 windows and equal-source pollen in 9/21. Fixed-profile mean per-taxon error remains about 32.0–33.5 percentage points; no profile is selected. Missing-publication/alternate-unit diagnostic cause counts overlap.",
-          "matched_denominator": "4,750 total attempts;270 predictions;210 scored records =21 distinct windows ×5 profiles ×2 grouping rules;60 predicted records lack target panels. Unique paired literal-panel counts 37,300. Each grouping rule has 2,375 attempts, 135 predictions, 105 scores, 30 target absences and 2,240 support refusals; they yield identical captured ledgers on these inputs."
+          "matched_denominator": "4,750 total attempts; 270 predictions; 210 scored records =21 distinct windows ×5 profiles ×2 grouping rules; 60 predicted records lack target panels. Unique paired literal-panel counts 37,300. Each grouping rule has 2,375 attempts, 135 predictions, 105 scores, 30 target absences and 2,240 support refusals; they yield identical captured ledgers on these inputs."
         },
         "evidence_pins": [
           {
@@ -4995,7 +4995,7 @@
           "consequence": "Percentages divide only reported native pollen NISP. Keep source labels/missingness and chronology metadata visible, and do not count LandClim modeled cells as observations or treat name/coordinate matches as independent source evidence.",
           "precise_next_acceptance_route": "Obtain source-specific denominator/depth/age semantics and authentic core/sample linkage before stronger source or LRA claims; admit age-specific basin/parameters and measured vegetation separately. Verify atlas integration as its own consumer rather than infer it from this coordinate overview.",
           "negative_or_refused_result": "Unreported taxa are not filled with zero. 8 metadata leads across the 3 lakes have point gaps below 0.45 m but do not prove identical original cores/samples. No continuous trajectory, predictive accuracy or LRA result is established.",
-          "matched_denominator": "3 native datasets 19913/53995/54001;228 source samples;5,464 reported native NISP pollen rows;46 source chronology controls. ABBO’s separate unit/count comparison covers 107 depths and 5 taxa; those are not additional independent samples."
+          "matched_denominator": "3 native datasets 19913/53995/54001; 228 source samples; 5,464 reported native NISP pollen rows; 46 source chronology controls. ABBO’s separate unit/count comparison covers 107 depths and 5 taxa; those are not additional independent samples."
         },
         "evidence_pins": [
           {
@@ -5062,8 +5062,8 @@
           "cause_category": "data | assumption | comparability | access/rights | qualified review",
           "consequence": "Interpret estimates within each two-taxon panel and conditional fixed assumptions. Keep covariance within a result distinct from a joint time series, and treat published archive differences as model discrepancies rather than independently measured vegetation errors.",
           "precise_next_acceptance_route": "Qualify native taxon/receiver/chronology and historical source/rights decisions for the intended claim. Obtain archive cross-taxon covariance for ratio SE, and independently matched vegetation plus an external uncertainty model/review for ecological accuracy or empirical coverage.",
-          "negative_or_refused_result": "The 75 pooled grid/window slots contain 45 complete, 27 partial and 3 wholly absent combinations;30 domain refusals are retained. Publication endpoints 1438/53969/53970 remain empty. Published-model baseline maximum ratio gaps are 0.353006/0.218681/0.271167 across the 3 grids; no missing window or taxon is filled as measured zero.",
-          "matched_denominator": "30 datasets, 29 collection units, 49 declared cases;4,815 individual plus 225 pooled =5,040 results. Betula/Ulmus uses 7 distinct original units over 3 grids ×25 windows =75 slots, 45 complete. Five finite transport scenarios use 284 distinct tuples/10,600 uses. Current primary citations cover 27/30 dataset designations; all 37 associated publication records remain visible."
+          "negative_or_refused_result": "The 75 pooled grid/window slots contain 45 complete, 27 partial and 3 wholly absent combinations; 30 domain refusals are retained. Publication endpoints 1438/53969/53970 remain empty. Published-model baseline maximum ratio gaps are 0.353006/0.218681/0.271167 across the 3 grids; no missing window or taxon is filled as measured zero.",
+          "matched_denominator": "30 datasets, 29 collection units, 49 declared cases; 4,815 individual plus 225 pooled =5,040 results. Betula/Ulmus uses 7 distinct original units over 3 grids ×25 windows =75 slots, 45 complete. Five finite transport scenarios use 284 distinct tuples/10,600 uses. Current primary citations cover 27/30 dataset designations; all 37 associated publication records remain visible."
         },
         "evidence_pins": [
           {
@@ -5302,7 +5302,7 @@
           "consequence": "Use numerical parity as a control for this prepared source example. Missing site/bins remain unavailable, not observed zero; shared author inputs and code lineage do not become independent ecological evidence.",
           "precise_next_acceptance_route": "Authenticate a named historical grid/window production snapshot and taxon/PFT transformation, then compare that exact source closure. Preserve the existing two-grid tolerance/missing-mask evidence and qualify any new measured-target or release claim separately.",
           "negative_or_refused_result": "Original numerical whole 1 and earlier observer 1 remain literal; later saved-source and saved-ledger observers passed separately. Source-unavailable R zero placeholders and Python missing values are excluded, never observations. No full study, measured vegetation, rights, human or official release acceptance.",
-          "matched_denominator": "17 sites in 2 grids:9+8, 25 bins, 31 taxa;184/425 supported site-bins, 241 missing;43/50 supported regional bins;14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws."
+          "matched_denominator": "17 sites in 2 grids: 9+8, 25 bins, 31 taxa; 184/425 supported site-bins, 241 missing; 43/50 supported regional bins; 14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws."
         },
         "evidence_pins": [
           {
@@ -5342,7 +5342,7 @@
           "consequence": "Use numerical parity as a control for this prepared source example. Missing site/bins remain unavailable, not observed zero; shared author inputs and code lineage do not become independent ecological evidence.",
           "precise_next_acceptance_route": "Authenticate a named historical grid/window production snapshot and taxon/PFT transformation, then compare that exact source closure. Preserve the existing two-grid tolerance/missing-mask evidence and qualify any new measured-target or release claim separately.",
           "negative_or_refused_result": "Original numerical whole 1 and earlier observer 1 remain literal; later saved-source and saved-ledger observers passed separately. Source-unavailable R zero placeholders and Python missing values are excluded, never observations. No full study, measured vegetation, rights, human or official release acceptance.",
-          "matched_denominator": "17 sites in 2 grids:9+8, 25 bins, 31 taxa;184/425 supported site-bins, 241 missing;43/50 supported regional bins;14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws."
+          "matched_denominator": "17 sites in 2 grids: 9+8, 25 bins, 31 taxa; 184/425 supported site-bins, 241 missing; 43/50 supported regional bins; 14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws."
         },
         "evidence_pins": [
           {
@@ -5382,7 +5382,7 @@
           "consequence": "The linked actual calculation is a source-specific computational control. Byte-identical numeric outputs do not identify historical input membership or turn this website alias into another independent execution.",
           "precise_next_acceptance_route": "Follow the canonical reexecution receipt and exact private snapshot for an intentional owner replay; obtain an authenticated production grid/window source closure before extending the historical claim or admitting ecological accuracy.",
           "negative_or_refused_result": "Original numerical whole 1 and earlier observer 1 remain literal; later saved-source and saved-ledger observers passed separately. Source-unavailable R zero placeholders and Python missing values are excluded, never observations. No full study, measured vegetation, rights, human or official release acceptance.",
-          "matched_denominator": "17 sites in 2 grids:9+8, 25 bins, 31 taxa;184/425 supported site-bins, 241 missing;43/50 supported regional bins;14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws."
+          "matched_denominator": "17 sites in 2 grids: 9+8, 25 bins, 31 taxa; 184/425 supported site-bins, 241 missing; 43/50 supported regional bins; 14,074 supported mean/SE pairs, 77 original R CSVs, 1000 exact shared bootstrap draws."
         },
         "evidence_pins": [
           {
@@ -5414,7 +5414,7 @@
           "consequence": "Keep source percent versus native fractions and missing site/bin masks explicit. A source lake input or 1,000-draw bootstrap does not validate real basin geometry or represent all omitted PPE/chronology uncertainty.",
           "precise_next_acceptance_route": "Authenticate the intended core/window source choices and parameter/measurement/rights decisions, then run the named profile on that admitted scope. Preserve the source lake gamma and missing-support differences rather than silently transferring them.",
           "negative_or_refused_result": "All 17 examples have model code 2(lake); no bog profile is validated. Source zero replacement is not observed absence, source multisite bootstrap omits PPE covariance, and the 12/11/13 functional-type disagreement remains unresolved.",
-          "matched_denominator": "Own pointer adds zero fits. Linked profile 193 source members, 17 lake rows (nine+eight),31 PPE/fall-speed/covariance axes, 26 boundaries/25 bins and 1,000 source site-resampling draws; parameter/source identity is separate from empirical suitability."
+          "matched_denominator": "Own pointer adds zero fits. Linked profile 193 source members, 17 lake rows (nine+eight), 31 PPE/fall-speed/covariance axes, 26 boundaries/25 bins and 1,000 source site-resampling draws; parameter/source identity is separate from empirical suitability."
         },
         "evidence_pins": [
           {
@@ -5541,7 +5541,7 @@
           "consequence": "The archive gap is not explained as a Python-only implementation error. Keep modeled-product distances descriptive and avoid turning shared author lineage into independent biological corroboration.",
           "precise_next_acceptance_route": "Obtain authenticated production inputs and transformation for one named archive grid/window; replay exact source membership and units with all residuals preserved. Assess ecological accuracy only against a separately admitted measured reference.",
           "negative_or_refused_result": "AuthorR-to-archive maximum mean gaps 9.19787/10.5527 pp and SE 3.21615/4.25814 pp remain. Grid total variations 0.092406/0.110704 and Hellinger 0.078055/0.101288 describe modeled products; no historical cohort identity or accuracy follows.",
-          "matched_denominator": "One 100–350 BP interval,two grids, 31 taxa,mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison."
+          "matched_denominator": "One 100–350 BP interval, two grids, 31 taxa, mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison."
         },
         "evidence_pins": [
           {
@@ -5573,7 +5573,7 @@
           "consequence": "The archive gap is not explained as a Python-only implementation error. Keep modeled-product distances descriptive and avoid turning shared author lineage into independent biological corroboration.",
           "precise_next_acceptance_route": "Obtain authenticated production inputs and transformation for one named archive grid/window; replay exact source membership and units with all residuals preserved. Assess ecological accuracy only against a separately admitted measured reference.",
           "negative_or_refused_result": "AuthorR-to-archive maximum mean gaps 9.19787/10.5527 pp and SE 3.21615/4.25814 pp remain. Grid total variations 0.092406/0.110704 and Hellinger 0.078055/0.101288 describe modeled products; no historical cohort identity or accuracy follows.",
-          "matched_denominator": "One 100–350 BP interval,two grids, 31 taxa,mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison."
+          "matched_denominator": "One 100–350 BP interval, two grids, 31 taxa, mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison."
         },
         "evidence_pins": [
           {
@@ -5677,7 +5677,7 @@
           "consequence": "Keep every row unresolved until its actual historical source closure is authenticated. Do not subtract the 17 released author examples without a historical identity bridge or reinterpret country strings as scientifically admitted cohorts.",
           "precise_next_acceptance_route": "For a named publication row, obtain authenticated historical count/chronology/transformation and revision/rights decisions, import their evidence and rerun the exact row admission. Extend only verified membership while retaining all other refusal records.",
           "negative_or_refused_result": "Zero historical count identities, chronology selections, revision matches, per-sequence rights decisions and reproduction-ready rows are authenticated. The one-row Amsoldingersee review remains negative and does not close any broader lineage.",
-          "matched_denominator": "1,128 metadata rows/crosswalk entries;4,512 requirement refusals,four per row. Workbook country strings include 84 Sweden/66 Denmark/42 Norway/31 Finland, not admitted independent cohorts; zero reproduction-ready rows."
+          "matched_denominator": "1,128 metadata rows/crosswalk entries; 4,512 requirement refusals, four per row. Workbook country strings include 84 Sweden/66 Denmark/42 Norway/31 Finland, not admitted independent cohorts; zero reproduction-ready rows."
         },
         "evidence_pins": [
           {
@@ -5787,7 +5787,7 @@
           "consequence": "Visible markers identify retained publication records, while Nordic-only overlays are withheld rather than generalized beyond their governed scope.",
           "precise_next_acceptance_route": "Use the source-bound current Europe-plus bundle and exact source/point identities; review any proposed scientific use separately, and measure additional provider/browser/latency behavior only for its declared claim.",
           "negative_or_refused_result": "Approximate locations and comparator/wild-progenitor animals remain cautioned; unsupported species and sampling recommendations remain refused.",
-          "matched_denominator": "Four-country display:1,231 human samples (SE 416/NO 130/FI 32/DK 653), eight animal locality points across three species; these are publication populations, not independent ecological samples."
+          "matched_denominator": "Four-country display: 1,231 human samples (SE 416/NO 130/FI 32/DK 653), eight animal locality points across three species; these are publication populations, not independent ecological samples."
         },
         "evidence_pins": [
           {
@@ -6056,7 +6056,7 @@
           "consequence": "A complete prepared matrix cannot be counted as another fit, score or scientifically admitted cohort.",
           "precise_next_acceptance_route": "Run the qualified author-target preparation against the exact external descriptor, then use separately frozen country-excluded prediction and scoring consumers for any computational reproduction.",
           "negative_or_refused_result": "All current scientific/source-rights refusals remain; preparation admits no target to LRA and evaluates no predictor.",
-          "matched_denominator": "Preparation:31 targets, 81 Nordic sites, 5,432 samples, 1,637 site bins and ten products (nine compressed matrices plus input manifest). These are not ten scientific experiments."
+          "matched_denominator": "Preparation: 31 targets, 81 Nordic sites, 5,432 samples, 1,637 site bins and ten products (nine compressed matrices plus input manifest). These are not ten scientific experiments."
         },
         "evidence_pins": [
           {
@@ -6103,7 +6103,7 @@
           "consequence": "Unmapped and excluded mass stays visible instead of becoming zero vegetation or being reassigned to improve coverage.",
           "precise_next_acceptance_route": "Replay the native observation/lookup accounting with exact source hashes and review each proposed taxon mapping before running a separately admitted physical reconstruction.",
           "negative_or_refused_result": "All 5,432 selected samples retain zero LRA admission; Norway's34,127 unmapped and 233,598 excluded NISP remain distinct.",
-          "matched_denominator": "81 sites/5,432 samples/116,727 selected observations; DK 129,768 native/122,998 assigned, FI 1,260,281/1,229,019, NO 2,286,020/2,018,295 NISP;10,788 lookup rows and 31 targets."
+          "matched_denominator": "81 sites/5,432 samples/116,727 selected observations; DK 129,768 native/122,998 assigned, FI 1,260,281/1,229,019, NO 2,286,020/2,018,295 NISP; 10,788 lookup rows and 31 targets."
         },
         "evidence_pins": [
           {
@@ -6130,8 +6130,8 @@
           "cause_category": "Conditional age-bound sample restriction on exposed development data.",
           "consequence": "Differences from complete parent-bin scores follow excluded samples; the two retained samples do not change bins or imply an improved model.",
           "precise_next_acceptance_route": "Replay freeze then score with the same 16 labels and frozen predictions, retain all 72 sample decisions and compare the same two bins before any broader chronology claim.",
-          "negative_or_refused_result": "69 crossing samples and one missing exact-depth join are refused;20 of 22 parent bins have no supported sample.",
-          "matched_denominator": "One site/dataset 20034;72 parent samples, 71 exact joins,two contained samples,two bins,four fixed methods/eight prediction rows; own response denominator is16-label NISP."
+          "negative_or_refused_result": "69 crossing samples and one missing exact-depth join are refused; 20 of 22 parent bins have no supported sample.",
+          "matched_denominator": "One site/dataset 20034; 72 parent samples, 71 exact joins, two contained samples, two bins, four fixed methods/eight prediction rows; own response denominator is16-label NISP."
         },
         "evidence_pins": [
           {
@@ -6159,7 +6159,7 @@
           "consequence": "Matched-sample nominal and strict scores coincide; changed complete-parent-bin scores reflect sample exclusion rather than age reassignment.",
           "precise_next_acceptance_route": "Replay its 31-target freeze/score consumer and verify all 22 nominal bins against source-assigned/excluded/unmapped mass while retaining the two-bin matched comparison.",
           "negative_or_refused_result": "70 of 72 samples are refused and 20 of 22 bins lack supported samples; no unsupported bin becomes a zero-error observation.",
-          "matched_denominator": "One site, 72 samples, 71 exact-depth joins,two contained samples,two supported bins, 31 targets and three methods/six selected prediction rows."
+          "matched_denominator": "One site, 72 samples, 71 exact-depth joins, two contained samples, two supported bins, 31 targets and three methods/six selected prediction rows."
         },
         "evidence_pins": [
           {
@@ -6190,7 +6190,7 @@
           "consequence": "Site-macro scores weight physical sites equally and cannot supply between-site Danish uncertainty from one site or ecological meaning to outside-axis counts.",
           "precise_next_acceptance_route": "Replay the named prepare/predict/score stages with target-country exclusion and retained refusals, and qualify any new untouched target with its own frozen protocol before examining outcomes.",
           "negative_or_refused_result": "Norway retains 94 unscored candidate bins, including empty outcome or insufficient-support cases; outside-axis labels are not interpreted as absent vegetation.",
-          "matched_denominator": "DK 91 samples/1 site/24 scored bins;FI 1,797/28/435;NO 3,544/52/1,084 scored of 1,178 candidate bins. Four methods share the same selected 16-label response."
+          "matched_denominator": "DK 91 samples/1 site/24 scored bins; FI 1,797/28/435; NO 3,544/52/1,084 scored of 1,178 candidate bins. Four methods share the same selected 16-label response."
         },
         "evidence_pins": [
           {
@@ -6255,13 +6255,13 @@
         "fields": {
           "supported_claim": "This citation pointer identifies the retained country cropland account and governed result; it reports zero new observations, fits or independent scientific checks.",
           "unsupported_claim": "It neither reproduces native grids nor establishes formal CRS/BP timing, redistribution rights or independent vegetation truth.",
-          "actual_verification_performed": "Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer. Separately completed source execution on 97be88f37a117a518c8c4639ccca98927e13cb24 ran the unchanged HYDE country-table producer and an independent original-XML/Decimal arithmetic observer:two native exits 0, with both full public products byte exact. The authored 30 member capsule preserves 3506 original identities; four private country-source files, two private licence/version context files and 3482 runtime payloads remain omitted. Source 84 modeled rows/28 country-years/seven literal CE labels/three scenario names retain their original scope. No source-grid reread/overlay, confidence intervals, independent vegetation, pollen covariates, CE/BP/calendar conversion, release/rights resolution, matched HYDE ablation, human/ecological or LRA acceptance, and no new retention-native outcome. The original HYDE country ownership criterion remains verbatim and unresolved: exact arithmetic and current byte comparisons do not establish the governed release/provider custody and effective permitted-use statement required by that owner. Retained results remain partial source evidence; no numerical result, permission, human decision or LRA admission changes.",
+          "actual_verification_performed": "Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer. Separately completed source execution on 97be88f37a117a518c8c4639ccca98927e13cb24 ran the unchanged HYDE country-table producer and an independent original-XML/Decimal arithmetic observer: two native exits 0, with both full public products byte exact. The authored 30 member capsule preserves 3506 original identities; four private country-source files, two private licence/version context files and 3482 runtime payloads remain omitted. Source 84 modeled rows/28 country-years/seven literal CE labels/three scenario names retain their original scope. No source-grid reread/overlay, confidence intervals, independent vegetation, pollen covariates, CE/BP/calendar conversion, release/rights resolution, matched HYDE ablation, human/ecological or LRA acceptance, and no new retention-native outcome. The original HYDE country ownership criterion remains verbatim and unresolved: exact arithmetic and current byte comparisons do not establish the governed release/provider custody and effective permitted-use statement required by that owner. Retained results remain partial source evidence; no numerical result, permission, human decision or LRA admission changes.",
           "remaining_input_or_review": "The linked HYDE account retains conflicting release licence/version/coverage declarations and requires their source-owner resolution before stronger use.",
           "cause_category": "Citation-only pointer to modeled source totals.",
           "consequence": "Source-modeled cropland remains contextual model output; lower/upper source alternatives are not confidence intervals.",
           "precise_next_acceptance_route": "Inspect the linked primary account and its exact native country/year/scenario table; resolve the named rights/time questions before any admitted downstream comparison.",
           "negative_or_refused_result": "Source rights/version conflicts and missing temporal/CRS qualification remain open despite a complete numeric table.",
-          "matched_denominator": "Own population:zero new model runs or scientific checks. Linked account:four countries×seven CE labels×three scenarios=84 rows/28 country-years."
+          "matched_denominator": "Own population: zero new model runs or scientific checks. Linked account: four countries×seven CE labels×three scenarios=84 rows/28 country-years."
         },
         "evidence_pins": [
           {
@@ -6297,7 +6297,7 @@
           "consequence": "Native zero cells and source country labels are preserved without converting cell counts to land area or treating scenario bounds as probability intervals.",
           "precise_next_acceptance_route": "Reuse the retained seven-year country/grid replay and independent Decimal reconstruction without repeating native arithmetic. Resolve the exact retained-member rights/provider binding and the spatial, temporal and category requirements of a named downstream comparison before stronger use.",
           "negative_or_refused_result": "The 2025 source label and conflicting release prose remain explicit; no missing/negative selected cell is silently filled.",
-          "matched_denominator": "84 country/year/scenario rows; four countries,seven CE labels 500/1000/1500/1700/1900/2000/2025, three scenarios; each grid 2,160×4,320 cells, tolerance 1e-6km²."
+          "matched_denominator": "84 country/year/scenario rows; four countries, seven CE labels 500/1000/1500/1700/1900/2000/2025, three scenarios; each grid 2,160×4,320 cells, tolerance 1e-6km²."
         },
         "evidence_pins": [
           {
@@ -6329,7 +6329,7 @@
           "consequence": "Blank ranges represent no usable modeled cell; no-pollen placeholders cannot become zero cover or support an ecological absence claim.",
           "precise_next_acceptance_route": "Replay the maintained panel consumer against the complete normalized model manifest and source labels, then separately qualify any matched scientific comparison.",
           "negative_or_refused_result": "307 no-pollen cell/window placeholders are excluded from numeric ranges; AL is not summed with its enclosing OL as an independent category.",
-          "matched_denominator": "400 rows=four countries×25 published windows×four labeled metrics;1,875 source cell/window rows, 307 no-pollen placeholders; cellwise estimates remain percent cover."
+          "matched_denominator": "400 rows=four countries×25 published windows×four labeled metrics; 1,875 source cell/window rows, 307 no-pollen placeholders; cellwise estimates remain percent cover."
         },
         "evidence_pins": [
           {
@@ -6357,7 +6357,7 @@
           "consequence": "The fixed primary can perform worse than a baseline without changing the frozen method; site-center proximity cannot transfer another record's basin geometry.",
           "precise_next_acceptance_route": "Replay prepare/predict/score with the retained freeze and source identities, retain every source count/refusal, and qualify a genuinely untouched new target separately.",
           "negative_or_refused_result": "Two negative-bound age samples stay refused. Primary IDW MAE0.017295 exceeds training mean 0.016272, while nearest site has lower Hellinger; no outcome-selected method switch follows.",
-          "matched_denominator": "One core 4071/dataset 4200 at site 3234;86 source samples, 84 age-selected, 23 bins,three methods/69 rows;127,027 native NISP, 55,638 closed-axis, 71,389 outside-axis."
+          "matched_denominator": "One core 4071/dataset 4200 at site 3234; 86 source samples, 84 age-selected, 23 bins, three methods/69 rows; 127,027 native NISP, 55,638 closed-axis, 71,389 outside-axis."
         },
         "evidence_pins": [
           {
@@ -6389,7 +6389,7 @@
           "consequence": "Changed response composition within a bin can change the score even when predictions and bin labels remain fixed.",
           "precise_next_acceptance_route": "Replay the contained-age owner, reproduce original source/count products first, then compare each method on the same 20 bins while retaining unsupported bins 20–22.",
           "negative_or_refused_result": "42 boundary-crossing and two originally age-refused samples remain visible; three unsupported bins retain refusals and null scores.",
-          "matched_denominator": "86 samples=42 contained+42 crossing+two age-refused;20 of 23 supported bins, 60 scored of 69 method/bin rows;28,310 contained closed-axis NISP from 61,647 native; primary paired MAE 0.019316 versus 0.018367."
+          "matched_denominator": "86 samples=42 contained+42 crossing+two age-refused; 20 of 23 supported bins, 60 scored of 69 method/bin rows; 28,310 contained closed-axis NISP from 61,647 native; primary paired MAE 0.019316 versus 0.018367."
         },
         "evidence_pins": [
           {
@@ -6621,7 +6621,7 @@
           "consequence": "A maintained citation does not replicate its linked experiment or enlarge its scientific population.",
           "precise_next_acceptance_route": "Inspect the linked development-search protocol, candidate population and all failed selections before freezing a genuinely untouched study.",
           "negative_or_refused_result": "All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.",
-          "matched_denominator": "Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
+          "matched_denominator": "Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
         },
         "evidence_pins": [
           {
@@ -6652,7 +6652,7 @@
           "consequence": "Corrected annotations and deterministic gzip preserve prediction bytes but cannot erase the prior exposure history or create another observation.",
           "precise_next_acceptance_route": "Replay the separate source-bound preparation/prediction/scoring stages, retain historical prediction identity and compare any age sensitivity on matched bins with no refit.",
           "negative_or_refused_result": "The nearby SAM join is refused and outside-axis pollen is not absent vegetation; zero failed bins does not mean independent scientific acceptance.",
-          "matched_denominator": "One site 3398/core 4262/dataset 4403;111 samples, 22 bins,three methods/66 predictions;393,822 native NISP=224,291 closed 16-label+169,531 outside; primary MAE 0.022991."
+          "matched_denominator": "One site 3398/core 4262/dataset 4403; 111 samples, 22 bins, three methods/66 predictions; 393,822 native NISP=224,291 closed 16-label+169,531 outside; primary MAE 0.022991."
         },
         "evidence_pins": [
           {
@@ -6680,7 +6680,7 @@
           "consequence": "Every nominal bin includes a crossing sample, so point-age membership is conditional even though each point age lies inside its reported interval.",
           "precise_next_acceptance_route": "Replay the age-only owner against exact chronology/source pins, preserve positive-width endpoint rules, then use a separately justified joint-age consumer for any probabilistic score.",
           "negative_or_refused_result": "Nominal bin 1 has no wholly contained sample. Boundary touching alone is not counted as crossing or assigned new probability.",
-          "matched_denominator": "111 samples:58 crossing and 53 contained;22 nominal bins and 21 internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read."
+          "matched_denominator": "111 samples: 58 crossing and 53 contained; 22 nominal bins and 21 internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read."
         },
         "evidence_pins": [
           {
@@ -6708,7 +6708,7 @@
           "consequence": "Withholding crossing samples alters count composition and slightly worsens the fixed primary paired score without implying a model-selection result.",
           "precise_next_acceptance_route": "Obtain source-qualified chronology support and qualified review of the same-bin comparison. If source samples, frozen predictions or producer behavior change, repeat the named contained-age consumer and preserve all refusals before changing the claim.",
           "negative_or_refused_result": "58 crossing samples remain excluded; bin 1 has three refused/null method rows, rather than zero error or omitted failure.",
-          "matched_denominator": "53 of 111 samples in 21 of 22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins."
+          "matched_denominator": "53 of 111 samples in 21 of 22 bins; 63 scored of 66 method/bin rows; 185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins."
         },
         "evidence_pins": [
           {
@@ -6736,7 +6736,7 @@
           "consequence": "A maintained citation does not replicate its linked experiment or enlarge its scientific population.",
           "precise_next_acceptance_route": "Inspect the linked frozen selected-transfer account and country-specific paired scores, then qualify new independent sites under a separate predeclared protocol.",
           "negative_or_refused_result": "All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.",
-          "matched_denominator": "Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
+          "matched_denominator": "Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
         },
         "evidence_pins": [
           {
@@ -6809,7 +6809,7 @@
           "consequence": "A later original-work review may support a citation without rewriting provider flags or treating separate registrations as identical.",
           "precise_next_acceptance_route": "Use the exact retained provider/registry packets to resolve each named core/publication/DOIpair, preserve original strings and obtain claim-scoped source-owner citation decisions.",
           "negative_or_refused_result": "Skogstjern 245 published spectra versus 236 Neotoma samples remains unreconciled; VasikkasuoII 1991 report cannot stand in for coreI's 1990 original source.",
-          "matched_denominator": "85 used datasets;79 single provider primaries and six primary-link cases;16 multi-string DOI cases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not;18 dataset union of review cases."
+          "matched_denominator": "85 used datasets; 79 single provider primaries and six primary-link cases; 16 multi-string DOI cases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not; 18 dataset union of review cases."
         },
         "evidence_pins": [
           {
@@ -6851,8 +6851,8 @@
           "cause_category": "Native dataset membership and prerequisite accounting.",
           "consequence": "Exclusion from one selected study does not prove unusability, while inclusion cannot transfer source authority to unrelated analyses.",
           "precise_next_acceptance_route": "Replay the dataset-entity owner against its six exact sources, retain native row digests and country partitions, then apply named sample-specific scientific admission rules.",
-          "negative_or_refused_result": "All 12,388 samples remain refused for LRA in this screen;124 datasets outside the selected study are not relabeled scientifically unusable.",
-          "matched_denominator": "209 datasets/12,388 samples;85 included datasets (SE 3/DK 2/NO 52/FI 28),124 excluded including seven unassigned;10,637 prerequisite candidates and 1,751 refused samples."
+          "negative_or_refused_result": "All 12,388 samples remain refused for LRA in this screen; 124 datasets outside the selected study are not relabeled scientifically unusable.",
+          "matched_denominator": "209 datasets/12,388 samples; 85 included datasets (SE 3/DK 2/NO 52/FI 28), 124 excluded including seven unassigned; 10,637 prerequisite candidates and 1,751 refused samples."
         },
         "evidence_pins": [
           {
@@ -6886,7 +6886,7 @@
           "consequence": "A site with no numeric chronology stays visible as unresolved; nearby density cannot identify a site or improve its discovery rank.",
           "precise_next_acceptance_route": "Replay the exact SEAD discovery owner and retain original temporal intervals and bibliography links; obtain source-qualified event/activity evidence before making a historical or current-fieldwork claim.",
           "negative_or_refused_result": "1,555 sites lack linked numeric chronology, and present-day activity is not captured by the repository sources.",
-          "matched_denominator": "1,925 sites=370 chronology-resolved+1,555 unresolved;1,074 bibliography-linked;8,799 map features=7,244 numeric temporal+1,555 unresolved, not 8,799 independent sites."
+          "matched_denominator": "1,925 sites=370 chronology-resolved+1,555 unresolved; 1,074 bibliography-linked; 8,799 map features=7,244 numeric temporal+1,555 unresolved, not 8,799 independent sites."
         },
         "evidence_pins": [
           {
@@ -6914,7 +6914,7 @@
           "consequence": "A maintained citation does not replicate its linked experiment or enlarge its scientific population.",
           "precise_next_acceptance_route": "Inspect the linked country-excluded study and its selected/assigned/excluded/unmapped support before any new source-specific or independent scientific claim.",
           "negative_or_refused_result": "All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.",
-          "matched_denominator": "Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
+          "matched_denominator": "Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
         },
         "evidence_pins": [
           {
@@ -6948,7 +6948,7 @@
           "consequence": "Matched scores diagnose sensitivity to the declared training-time rule, while equal-site and sample-weighted summaries remain different estimands.",
           "precise_next_acceptance_route": "Replay prepare/predict/score under the exact older-bin rule and compare only identical target bins; obtain untouched and source-qualified support before a confirmatory claim.",
           "negative_or_refused_result": "Primary IDW equal-site MAE 0.0240227681 is poorer than the matched baseline 0.0236473232; zero refusals is retained support, not scientific validation.",
-          "matched_denominator": "Three physical sites with 21/20/13 target bins=54 bins, 31 taxa,three methods/162 predictions; zero refused or failed bins."
+          "matched_denominator": "Three physical sites with 21/20/13 target bins=54 bins, 31 taxa, three methods/162 predictions; zero refused or failed bins."
         },
         "evidence_pins": [
           {
@@ -6979,7 +6979,7 @@
           "consequence": "Lowest aggregate error in these lakes does not establish uniform site superiority or justify outcome-selected changes to the fixed study.",
           "precise_next_acceptance_route": "Replay source preparation and the current predictor separately, score the exact committed frozen prediction and verify all matched numeric products before making a current-source correspondence claim.",
           "negative_or_refused_result": "Five of 273 source samples remain age-excluded; nearest site beats IDW at Lake Avegöl despite IDW having the lower three-site aggregate.",
-          "matched_denominator": "Three lakes/cores, 268 of 273 samples, 63 bins, 31 targets and 189 score rows;238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343."
+          "matched_denominator": "Three lakes/cores, 268 of 273 samples, 63 bins, 31 targets and 189 score rows; 238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343."
         },
         "evidence_pins": [
           {
@@ -7049,7 +7049,7 @@
           "consequence": "A maintained citation does not replicate its linked experiment or enlarge its scientific population.",
           "precise_next_acceptance_route": "Inspect the linked paired support cases and all missing/refused bins, then justify any physical or chronological interpretation independently.",
           "negative_or_refused_result": "All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.",
-          "matched_denominator": "Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
+          "matched_denominator": "Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
         },
         "evidence_pins": [
           {
@@ -7083,7 +7083,7 @@
           "consequence": "A maintained citation does not replicate its linked experiment or enlarge its scientific population.",
           "precise_next_acceptance_route": "Inspect the linked two-versus 83 training-site folds, 15 Sweden-only refusals and 39 paired bins before any claim about general geographic skill.",
           "negative_or_refused_result": "All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.",
-          "matched_denominator": "Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
+          "matched_denominator": "Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own."
         },
         "evidence_pins": [
           {
@@ -7485,7 +7485,7 @@
         "fields": {
           "supported_claim": "Depth and selected count correspondences witness shared EPD lineage for FLINK and STAV while preserving source age differences.",
           "unsupported_claim": "Shared lineage is not independent chronology validation or authority to correct FLINK, select STAV ages, or admit historical inputs.",
-          "actual_verification_performed": "Read the two-sequence witness JSON, selected explicit/missing-source count states and age sign anomaly; no workbook or count-table rescan. Two unchanged canonical Rootsi source producers and their independent raw-workbook/Neotoma observers returned four native zeros on c292dafa60f9d992f162c92dd327207d9aefd76b; both full typed reports and complete publication bytes match. The source-bound isolated base/pure-xlrd cache is distinct from observed147/SOURCE3331. All 3548 original identities remain explicit in an authored 58 member source capsule; private workbooks/archive/intake and runtime/xlrd payloads remain omitted. FLINK sign discrepancy,HOLK reversals,RANV/STAV absent ages, negative BP and no source age bounds remain literal. Declared 1950-minus-age/0.0500001 are arithmetic diagnostics, not calendar/no-year-zero conversion or age correction. No dated basin, historical-input, independent chronology/ecology, rights/human or LRA admission, and no new retention-native outcome.",
+          "actual_verification_performed": "Read the two-sequence witness JSON, selected explicit/missing-source count states and age sign anomaly; no workbook or count-table rescan. Two unchanged canonical Rootsi source producers and their independent raw-workbook/Neotoma observers returned four native zeros on c292dafa60f9d992f162c92dd327207d9aefd76b; both full typed reports and complete publication bytes match. The source-bound isolated base/pure-xlrd cache is distinct from observed147/SOURCE3331. All 3548 original identities remain explicit in an authored 58 member source capsule; private workbooks/archive/intake and runtime/xlrd payloads remain omitted. FLINK sign discrepancy, HOLK reversals, RANV/STAV absent ages, negative BP and no source age bounds remain literal. Declared 1950-minus-age/0.0500001 are arithmetic diagnostics, not calendar/no-year-zero conversion or age correction. No dated basin, historical-input, independent chronology/ecology, rights/human or LRA admission, and no new retention-native outcome.",
           "remaining_input_or_review": "Source-holder chronology selection/age corrections, uncertainty, basin/count support and workbook analytical rights remain unresolved.",
           "cause_category": "Shared source lineage with absent or inconsistent workbook age evidence.",
           "consequence": "Neither sequence becomes an executable LRA input from numeric similarity.",
@@ -7520,13 +7520,13 @@
         "fields": {
           "supported_claim": "The four-workbook age audit preserves actual age-column presence, reversals and numeric metadata diagnostics.",
           "unsupported_claim": "Sequence coverage and 1950-minus-age arithmetic do not authorize sample-age conversion, row omission, calibration or historical input identity.",
-          "actual_verification_performed": "Read all four retained workbook findings and metadata comparisons; no original workbook, cached grid or model was rerun. Two unchanged canonical Rootsi source producers and their independent raw-workbook/Neotoma observers returned four native zeros on c292dafa60f9d992f162c92dd327207d9aefd76b; both full typed reports and complete publication bytes match. The source-bound isolated base/pure-xlrd cache is distinct from observed147/SOURCE3331. All 3548 original identities remain explicit in an authored 58 member source capsule; private workbooks/archive/intake and runtime/xlrd payloads remain omitted. FLINK sign discrepancy,HOLK reversals,RANV/STAV absent ages, negative BP and no source age bounds remain literal. Declared 1950-minus-age/0.0500001 are arithmetic diagnostics, not calendar/no-year-zero conversion or age correction. No dated basin, historical-input, independent chronology/ecology, rights/human or LRA admission, and no new retention-native outcome.",
+          "actual_verification_performed": "Read all four retained workbook findings and metadata comparisons; no original workbook, cached grid or model was rerun. Two unchanged canonical Rootsi source producers and their independent raw-workbook/Neotoma observers returned four native zeros on c292dafa60f9d992f162c92dd327207d9aefd76b; both full typed reports and complete publication bytes match. The source-bound isolated base/pure-xlrd cache is distinct from observed147/SOURCE3331. All 3548 original identities remain explicit in an authored 58 member source capsule; private workbooks/archive/intake and runtime/xlrd payloads remain omitted. FLINK sign discrepancy, HOLK reversals, RANV/STAV absent ages, negative BP and no source age bounds remain literal. Declared 1950-minus-age/0.0500001 are arithmetic diagnostics, not calendar/no-year-zero conversion or age correction. No dated basin, historical-input, independent chronology/ecology, rights/human or LRA admission, and no new retention-native outcome.",
           "remaining_input_or_review": "FLINK/HOLK source-model/order explanations and RANV/STAV sample ages with model/unit/uncertainty authority remain needed.",
           "cause_category": "Missing age columns and source-native age-order contradictions.",
           "consequence": "No dated event or LRA sample is admitted by this audit.",
           "precise_next_acceptance_route": "Resolve the source-specific age-model and sample-row questions, retaining native cells and both reversal witnesses unchanged.",
           "negative_or_refused_result": "FLINK and HOLK each retain one reversal; HOLK has 0 exact duplicate ages; RANV and STAV have no sample-age column.",
-          "matched_denominator": "4 workbooks:FLINK 109, HOLK 40, RANV 141, STAV 77 sample rows; age comparisons apply only to the 149 FLINK/HOLK age labels."
+          "matched_denominator": "4 workbooks: FLINK 109, HOLK 40, RANV 141, STAV 77 sample rows; age comparisons apply only to the 149 FLINK/HOLK age labels."
         },
         "evidence_pins": [
           {
@@ -8236,7 +8236,7 @@
           "consequence": "Historical reproduction needs the authentic selected inputs; a new declared reconstruction needs its own justified profile.",
           "precise_next_acceptance_route": "Return scoped source/reviewer decisions and freeze an explicit independent reconstruction protocol before building an executable request.",
           "negative_or_refused_result": "accepted_samples=0, executable_request=null, scientific_acceptance=not_evaluated; 194 unassigned samples are not a fifth Nordic country.",
-          "matched_denominator": "10,637 sample rows/163 sites:SE 5,011/77, DK 91/1, NO 3,544/52, FI 1,797/28, unassigned 194/5; 0 accepted."
+          "matched_denominator": "10,637 sample rows/163 sites: SE 5,011/77, DK 91/1, NO 3,544/52, FI 1,797/28, unassigned 194/5; 0 accepted."
         },
         "evidence_pins": [
           {
@@ -8446,7 +8446,7 @@
         "fields": {
           "supported_claim": "This metadata-only search identifies no qualified fresh physical core. GARASEL's hash-bound Rootsi workbook identity has recorded prior numeric processing and is refused as untouched. LEVEANIE has a possible prior-processing link; shared physical-core identity remains unresolved.",
           "unsupported_claim": "Missing a Neotoma handle does not establish independence. This exposure record does not prove fitting/tuning or scientific count admission; repairing GARASEL's ages or rights does not restore untouched status.",
-          "actual_verification_performed": "Read the retained 102-record/99-site query and 66-title screen with all 206 retained handles and source declarations; no target count table or network request. Canonical Swedish source production returned 0 on c292dafa60f9d992f162c92dd327207d9aefd76b; its original observer 1 and whole 1 remain literal. A separately registered corrected nested-source independent observer and complete tracked-byte check returned 0, without producer repetition; the full typed report and publication bytes are unchanged. The authored 78 member capsule preserves 3537 original and 3581 corrected input identities, with 26 private metadata and 3481 runtime payloads omitted. 102 records/99 sites, 206 all-country handles, 66 titles (62 retained/3 unmatched/1 generic),37 events and original cross-archive/UNASSIGNED collisions are retained metadata scope. No new acquisition, count observations, fresh physical cohort, calibrated selected sample ages, country normalization, rights/human/ecology/LRA admission or new retention-native outcome. The original Swedish cohort ownership criterion remains verbatim and unresolved: the retained metadata reconstruction and corrected byte comparison do not establish original private capture/provider custody and permission for all 26 source members. Original producer 0/observer 1/whole 1 and corrected observer 0/whole 0 remain distinct. Results remain partial source evidence, not fresh-cohort acceptance; no numerical result, source chronology, permission, human decision or LRA admission changes. Committed metadata replay ac55a2219cc211cdcb3611c41c02bded82803208 exited zero; 16 controlled checks and configured lint/types passed. Independent metadata comparison confirms other five leads and prior scope/counts unchanged. No target count, workbook, diagram, network or model was opened by this check. Historical source production at c292dafa returned zero, its initial observer/aggregate failed, and a separately corrected observer passed; those historical outcomes are retained without treating them as untouched-cohort evidence.",
+          "actual_verification_performed": "Read the retained 102-record/99-site query and 66-title screen with all 206 retained handles and source declarations; no target count table or network request. Canonical Swedish source production returned 0 on c292dafa60f9d992f162c92dd327207d9aefd76b; its original observer 1 and whole 1 remain literal. A separately registered corrected nested-source independent observer and complete tracked-byte check returned 0, without producer repetition; the full typed report and publication bytes are unchanged. The authored 78 member capsule preserves 3537 original and 3581 corrected input identities, with 26 private metadata and 3481 runtime payloads omitted. 102 records/99 sites, 206 all-country handles, 66 titles (62 retained/3 unmatched/1 generic), 37 events and original cross-archive/UNASSIGNED collisions are retained metadata scope. No new acquisition, count observations, fresh physical cohort, calibrated selected sample ages, country normalization, rights/human/ecology/LRA admission or new retention-native outcome. The original Swedish cohort ownership criterion remains verbatim and unresolved: the retained metadata reconstruction and corrected byte comparison do not establish original private capture/provider custody and permission for all 26 source members. Original producer 0/observer 1/whole 1 and corrected observer 0/whole 0 remain distinct. Results remain partial source evidence, not fresh-cohort acceptance; no numerical result, source chronology, permission, human decision or LRA admission changes. Committed metadata replay ac55a2219cc211cdcb3611c41c02bded82803208 exited zero; 16 controlled checks and configured lint/types passed. Independent metadata comparison confirms other five leads and prior scope/counts unchanged. No target count, workbook, diagram, network or model was opened by this check. Historical source production at c292dafa returned zero, its initial observer/aggregate failed, and a separately corrected observer passed; those historical outcomes are retained without treating them as untouched-cohort evidence.",
           "remaining_input_or_review": "A different genuinely unexposed physical-site/cohort, source-qualified chronology/basin/parameters/use, dependency grouping and frozen predictions remain needed. GARASEL's unresolved source questions concern development/history, not restored untouched eligibility.",
           "cause_category": "Recorded prior numeric processing, cross-archive identity collisions and incomplete source qualifications.",
           "consequence": "GARASEL and the three retained UNASSIGNED cores cannot be represented as untouched new Swedish targets on this evidence.",
@@ -9057,7 +9057,7 @@
           "consequence": "A site with multiple claim groups remains one site; display-eligible claims remain propagation-refused.",
           "precise_next_acceptance_route": "Preserve the source-native claim/review/site joins and all refusal roles; actually replay this producer when a custody parent changes before publishing downstream map correspondence. Stronger chronology or ecological claims require the missing source-specific uncertainty, classification and qualified evidence.",
           "negative_or_refused_result": "All 25,109 propagation claims refused; 1,216 assigned sites lack captured claims; 126 excluded decisions remain outside totals.",
-          "matched_denominator": "2,069 assigned sites/853 claim sites/25,109 claims:SE 22,643, DK 1,939, NO 468, FI 59; 13,170 display eligible/11,939 refused."
+          "matched_denominator": "2,069 assigned sites/853 claim sites/25,109 claims: SE 22,643, DK 1,939, NO 468, FI 59; 13,170 display eligible/11,939 refused."
         },
         "evidence_pins": [
           {
@@ -9335,7 +9335,7 @@
         "fields": {
           "supported_claim": "The recovered SVAR export retains exact normalized bytes and a two-feature provider identity lead while preserving current zero-candidate refusal. A separate maintained streaming census and independent reader measure the retained normalized file's 40,565 features and exact seven-field matches for all 99 subset rows, without ranking admission.",
           "unsupported_claim": "Live endpoint availability or matching count does not prove raw capture parity, supported acquisition rights, full identity equivalence or admitted lake ranking.",
-          "actual_verification_performed": "Read custody receipt, source count comparison and provider/rights review; no WFS recapture or 261 MB geometry parsing. The maintained source-built isolated-standard-library verifier and independent native source observer both returned zero on ada0128d4b96a0c0655e7b8c24ba81329f34a2cb. Complete source/refusal receipt is byte-identical to publication; all 3507 original inputs remain explicit. Exact 261041034 B GeoJSON and two private metadata files were hashed, not geometrically parsed;40565 remains source metadata claim against 40523 review/99 subset/zero ranks. The 42 difference and WFS/export linkage, rights and qualified source review remain unresolved. No new provider capture, ranking or native-retention outcome. Separately, the maintained streaming consumer and independent source reader on source commit `5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87` both returned native zero. They measured 40,565 Feature objects (37,516 Polygon and 3,049 MultiPolygon), no missing geometry, 40,565 distinct nonempty record_id and sjoid values, and 40,564 distinct nonempty sj_uuid and sj_vatten_id values with one unusable value each. All 99 subset rows have exactly one full match and typed agreement for all seven declared fields. The earlier hash-only operation remains distinct; no new WFS, model, ranking or metadata-retention native outcome is claimed.",
+          "actual_verification_performed": "Read custody receipt, source count comparison and provider/rights review; no WFS recapture or 261 MB geometry parsing. The maintained source-built isolated-standard-library verifier and independent native source observer both returned zero on ada0128d4b96a0c0655e7b8c24ba81329f34a2cb. Complete source/refusal receipt is byte-identical to publication; all 3507 original inputs remain explicit. Exact 261041034 B GeoJSON and two private metadata files were hashed, not geometrically parsed; 40565 remains source metadata claim against 40523 review/99 subset/zero ranks. The 42 difference and WFS/export linkage, rights and qualified source review remain unresolved. No new provider capture, ranking or native-retention outcome. Separately, the maintained streaming consumer and independent source reader on source commit `5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87` both returned native zero. They measured 40,565 Feature objects (37,516 Polygon and 3,049 MultiPolygon), no missing geometry, 40,565 distinct nonempty record_id and sjoid values, and 40,564 distinct nonempty sj_uuid and sj_vatten_id values with one unusable value each. All 99 subset rows have exactly one full match and typed agreement for all seven declared fields. The earlier hash-only operation remains distinct; no new WFS, model, ranking or metadata-retention native outcome is claimed.",
           "remaining_input_or_review": "The historical 40,523 review's complete identity set, a versioned official source route, approved access/rights, provider units/CRS and qualified registry review remain required. The current full normalized-file census and 99 typed subset joins do not supply those authorities.",
           "cause_category": "Missing original capture and unresolved geometry rights/version identity.",
           "consequence": "The arithmetic difference of 42 between counts with different predicates cannot be presented as an omitted lake list or a population change, and 99 derived features cannot restore old ranks.",
@@ -9628,7 +9628,7 @@
         "fields": {
           "supported_claim": "The source-bound outcome-free review retains sixteen geographic leads and refuses every lead as a currently admissible observed vegetation pair.",
           "unsupported_claim": "Proximity, plot area and dictionary units do not provide paired vegetation measurements, a regional target, authenticated pollen collection dates or a frozen performance benchmark.",
-          "actual_verification_performed": "Read the retained pair decision and bounded workbook-schema account, including zero decoded tree measurement outcomes; bound their public identities. No private workbook, tree values, spatial screen or reconstruction was opened or rerun for this qualification. Separately retained original official-page/literal-link/PDF acquisition and its independent observer returned native zero and authenticate the unchanged guide bytes. Authored source custody omits HTML/runtime payloads/cookie values. No new source request, workbook projection or documentary licence review is performed; the prior 8be8 review receipt is not currently authenticated. The original SLU guide ownership criterion remains verbatim and unresolved: exact current guide bytes and a genuine current download do not establish the original provider retrieval/copy receipt or the publication/use statement bound to those bytes. Native results remain partial source evidence; no numerical result, permission, human decision or LRA admission changes. The separately retained maintained outcome-blind source replay and independent observer returned native zero and both public products byte-match;16 native joins, 26 source fields, 19 public fields, six metadata columns, 43,892 rows and 6,018 tract/plot keys are checked. No outcome decoder/LRA calls, private payload publication or fresh-compilation equivalence is claimed.",
+          "actual_verification_performed": "Read the retained pair decision and bounded workbook-schema account, including zero decoded tree measurement outcomes; bound their public identities. No private workbook, tree values, spatial screen or reconstruction was opened or rerun for this qualification. Separately retained original official-page/literal-link/PDF acquisition and its independent observer returned native zero and authenticate the unchanged guide bytes. Authored source custody omits HTML/runtime payloads/cookie values. No new source request, workbook projection or documentary licence review is performed; the prior 8be8 review receipt is not currently authenticated. The original SLU guide ownership criterion remains verbatim and unresolved: exact current guide bytes and a genuine current download do not establish the original provider retrieval/copy receipt or the publication/use statement bound to those bytes. Native results remain partial source evidence; no numerical result, permission, human decision or LRA admission changes. The separately retained maintained outcome-blind source replay and independent observer returned native zero and both public products byte-match; 16 native joins, 26 source fields, 19 public fields, six metadata columns, 43,892 rows and 6,018 tract/plot keys are checked. No outcome decoder/LRA calls, private payload publication or fresh-compilation equivalence is claimed.",
           "remaining_input_or_review": "Missing pollen dates, measured tree outcomes, taxon denominator/crosswalk, footprint relation and qualified source/leakage review remain; five leads need extra physical identity review and one collection note needs authentication.",
           "cause_category": "Independent-measurement admission refusal despite geographic proximity.",
           "consequence": "The sixteen rows are missing benchmark support, not sixteen negative measured observations; benchmark policy and evaluation remain false.",

@@ -40,7 +40,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** AuthorR-to-archive maximum mean gaps 9.19787/10.5527 pp and SE 3.21615/4.25814 pp remain. Grid total variations 0.092406/0.110704 and Hellinger 0.078055/0.101288 describe modeled products; no historical cohort identity or accuracy follows.
 
-**Matched denominator.** One 100–350 BP interval,two grids, 31 taxa,mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison.
+**Matched denominator.** One 100–350 BP interval, two grids, 31 taxa, mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-published-window-provenance/report.json](report.json) (SHA-256 `f188d1d0277fbfed1c4c2f8b28ade15c1fcef5c4d6e881af85ea1c8c7d748f6c`).
 

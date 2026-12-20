@@ -28,7 +28,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** 7 of 184 observed site-bin targets lack another same-bin training site and remain refusals; zero-count bins are unavailable, not scored zeros. Different support prevents direct comparison with the selected development search.
 
-**Matched denominator.** 17 English author site IDs in 2 grids;31 prepared taxa;184 observed site-bin targets;177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site.
+**Matched denominator.** 17 English author site IDs in 2 grids; 31 prepared taxa; 184 observed site-bin targets; 177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-example-site-mean-holdout/report.json](report.json) (SHA-256 `a18e74cf74a3891c54b8496918290cb8028968261c55c9a782fe2b9848e3b2ca`).
 

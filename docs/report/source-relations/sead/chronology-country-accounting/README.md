@@ -80,7 +80,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Negative or refused result.** All 25,109 propagation claims refused; 1,216 assigned sites lack captured claims; 126 excluded decisions remain outside totals.
 
-**Matched denominator.** 2,069 assigned sites/853 claim sites/25,109 claims:SE 22,643, DK 1,939, NO 468, FI 59; 13,170 display eligible/11,939 refused.
+**Matched denominator.** 2,069 assigned sites/853 claim sites/25,109 claims: SE 22,643, DK 1,939, NO 468, FI 59; 13,170 display eligible/11,939 refused.
 
 - [Retained qualification evidence: docs/report/source-relations/sead/chronology-country-accounting/report.json](report.json) (SHA-256 `2f3b2bbfc27f8392d92ca00b1d9c9002612b8be2351844365aebb5f3efe4d80e`).
 

@@ -79,7 +79,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Primary IDW equal-site MAE 0.0240227681 is poorer than the matched baseline 0.0236473232; zero refusals is retained support, not scientific validation.
 
-**Matched denominator.** Three physical sites with 21/20/13 target bins=54 bins, 31 taxa,three methods/162 predictions; zero refused or failed bins.
+**Matched denominator.** Three physical sites with 21/20/13 target bins=54 bins, 31 taxa, three methods/162 predictions; zero refused or failed bins.
 
 - [Retained qualification evidence: docs/report/regions/nordic/swedish-chronology-block/report.json](report.json) (SHA-256 `d6ecc8d8805c778efe63b3527ddb6c8406ed43f536dd991fd0f672205e586487`).
 

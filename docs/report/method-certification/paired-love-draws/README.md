@@ -74,7 +74,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Negative or refused result.** Seven of ten cases are invalid. The 280 matched missing cells remain missing; neither the comparison nor renormalization silently converts them into valid predictions.
 
-**Matched denominator.** Ten taxa by ten rings, two explicit repeats, six local PPE/count realizations, three eligible cases;120 finite Mean/Q10/Q90/SD cells agree within 3e-10, maximum 6.927791673660977e-14, with 280 matched missing cells.
+**Matched denominator.** Ten taxa by ten rings, two explicit repeats, six local PPE/count realizations, three eligible cases; 120 finite Mean/Q10/Q90/SD cells agree within 3e-10, maximum 6.927791673660977e-14, with 280 matched missing cells.
 
 - [Retained qualification evidence: docs/report/method-certification/paired-love-draws/report.json](report.json) (SHA-256 `c8600da2a949bac39711ce60d3a89165461683026d9eded39bf48d9f3e8f5c99`).
 

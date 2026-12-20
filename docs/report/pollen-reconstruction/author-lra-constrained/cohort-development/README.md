@@ -106,7 +106,7 @@ Homogeneous retrospective prior-exposed English fixed-start LOVE development coh
 
 **Negative or refused result.** Retain all 140 refused unique attempts, 0 refused folds and every measured pollen mismatch; unavailable fold scores remain absent rather than zero.
 
-**Matched denominator.** 15 prior-exposed sites;195 fold-specific requests/27 numerical requests;896 new+832 reused=1,728 unique attempts;12,480 logical references;45 prediction/refusal slots across three baselines.
+**Matched denominator.** 15 prior-exposed sites; 195 fold-specific requests/27 numerical requests; 896 new+832 reused=1,728 unique attempts; 12,480 logical references; 45 prediction/refusal slots across three baselines.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/cohort-development/outcome-access.jsonl](https://github.com/bijux/bijux-pollenomics/blob/main/docs/report/pollen-reconstruction/author-lra-constrained/cohort-development/outcome-access.jsonl) (SHA-256 `08643e07835ca56f79835d4e3d0e563f6bcca1bc14158d15e4d1d6b936b5bd06`).
 

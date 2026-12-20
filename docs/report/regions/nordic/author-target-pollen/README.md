@@ -51,7 +51,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** All current scientific/source-rights refusals remain; preparation admits no target to LRA and evaluates no predictor.
 
-**Matched denominator.** Preparation:31 targets, 81 Nordic sites, 5,432 samples, 1,637 site bins and ten products (nine compressed matrices plus input manifest). These are not ten scientific experiments.
+**Matched denominator.** Preparation: 31 targets, 81 Nordic sites, 5,432 samples, 1,637 site bins and ten products (nine compressed matrices plus input manifest). These are not ten scientific experiments.
 
 - [Retained qualification evidence: docs/report/regions/nordic/author-target-pollen/report.json](report.json) (SHA-256 `4a5845c1adc4cd510e396c4698963d7f1102db9f170713f7c5007e32dbe77db3`).
 

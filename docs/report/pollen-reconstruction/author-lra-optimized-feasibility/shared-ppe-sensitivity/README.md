@@ -44,7 +44,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** The second local ring has zero kernel weight and both local prefixes are identical. No held-out prediction or vegetation score is produced; sampling and major physical/source uncertainties are not propagated.
 
-**Matched denominator.** One regional 699-count/local 553-count training pair;30 taxa after Filipendula exclusion;64 PPE vectors total =1 nominal +63 stochastic. Means, sample SD and fifth/ninety-fifth percentiles use only 63 stochastic rows; the 2 local prefixes are not independent observations.
+**Matched denominator.** One regional 699-count/local 553-count training pair; 30 taxa after Filipendula exclusion; 64 PPE vectors total =1 nominal +63 stochastic. Means, sample SD and fifth/ninety-fifth percentiles use only 63 stochastic rows; the 2 local prefixes are not independent observations.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-optimized-feasibility/shared-ppe-sensitivity/report.json](report.json) (SHA-256 `d1856f6d040a0f9d2bf11ff976b0948c38a1d6c5755da3247273f415cc10cb74`).
 

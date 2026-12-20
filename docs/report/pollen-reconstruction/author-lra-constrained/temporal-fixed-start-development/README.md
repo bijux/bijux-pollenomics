@@ -48,11 +48,11 @@ Expose the complete separately frozen TW4/TW6 fixed-start development population
 
 **Consequence.** The 32-start search and explicit unrounded adapter jointly change the method. Keep 13/14 eligible populations and all failed starts as different conditional windows; do not infer causal superiority or additional independent observations.
 
-**Precise next acceptance route.** Retain the declared 30 taxon axes,whole-target exclusion,complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.
+**Precise next acceptance route.** Retain the declared 30 taxon axes, whole-target exclusion, complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.
 
 **Negative or refused result.** The current 3072 starts retain 480 refusals. Original uniform runs still retain 39 failed slots in each window and only 0/3 scores; those failures are not reclassified. Kernel integration, scientific main return and epoch/age calibration remain separately unqualified.
 
-**Matched denominator.** TW4:13 sites/23 unique/143 logical/1472 starts/39 scores;TW6:14/25/168/1600/42. Thirty taxa with the original 17 site availability and 31 to 30 projection; source-defined temporal supports and raw three-decimal regional values. No cross-window ranking.
+**Matched denominator.** TW4: 13 sites/23 unique/143 logical/1472 starts/39 scores; TW6: 14/25/168/1600/42. Thirty taxa with the original 17 site availability and 31 to 30 projection; source-defined temporal supports and raw three-decimal regional values. No cross-window ranking.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/temporal-fixed-start-development/report.json](report.json) (SHA-256 `d11d8713f594582a3b93ac11b7043518935489095215f98dce9bc12ca8229eb9`).
 

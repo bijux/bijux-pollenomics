@@ -144,7 +144,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Negative or refused result.** The retained PDF's BÜK200 description and package documentation's BÜK300 are not silently reconciled; the single packaged regional/local pair is not substituted for eight study ponds.
 
-**Matched denominator.** 151 transcribed cells comprise 121 map fractions and 30 fall-speed/PPE/SD values;30 package parameters have zero retained difference, nine of ten taxon labels match literally, and zero complete eight-pond Figure 2 reproductions are supplied.
+**Matched denominator.** 151 transcribed cells comprise 121 map fractions and 30 fall-speed/PPE/SD values; 30 package parameters have zero retained difference, nine of ten taxon labels match literally, and zero complete eight-pond Figure 2 reproductions are supplied.
 
 - [Retained qualification evidence: docs/report/method-certification/love-paper-correspondence/paper-parameter-tables.json](paper-parameter-tables.json) (SHA-256 `7f2f12b62645cf46f077304ca2cec06b3dd4bd361271e4e45237bd7fb74c3409`).
 
