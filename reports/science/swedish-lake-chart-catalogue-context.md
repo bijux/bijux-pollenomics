@@ -253,6 +253,62 @@ printed on the inspected sheets. This factual account redistributes no chart,
 raw raster or geometry and supplies no licence grant, digitized bathymetry,
 current accuracy, selected core location or field decision.
 
+## Chart scope for the pollen-source cases
+
+The same 1987 register also lists **Bökesjön**, lake number `616314 135069`,
+in the Höje Å table on printed page 85 (PDF page 87). Chart `3-1832` has
+drawing year **1983**, scale **1:2000**, area **0.015 km²**, volume **0.045 Mm³**,
+maximum depth **4.8 m** and mean depth **3.0 m**. A separate retrieval of the
+register matched the retained SHA-256 above, and the printed row was checked
+against the page image. This later retrieval does not change the earlier failed
+transport receipt. The register's 1983 is a drawing year, not an established
+survey date. Its outlet-based lake number is not a pollen-core coordinate.
+
+The existing [Bökesjön basin review](../../docs/report/source-relations/neotoma/boke-basin/README.md)
+reports the same area and depths from a separate 1985 sediment report and a
+1984 depth map. The matching name and quantities support a same-lake lead; they
+do not establish that chart `3-1832`, the sediment station and the Neotoma
+`BOKE` pollen composite share a physical location. The source relationship
+between the chart and the 1984 map is also unverified. Neither establishes a
+shoreline at the pollen sample ages or permission to reuse the chart geometry.
+
+| Source or lead | Survey and spatial reference | Pollen-core and geometry disposition |
+| --- | --- | --- |
+| Finjasjön `3-0818`; `3-5807a/b` | The 0818 survey date is unknown; the 5807 form states work in 1986. A named common horizontal or vertical datum is not established. | No source-qualified pollen-core join or age-specific basin is established. |
+| Havgårdssjön `2-0170`; `3-1984` | The 1984 identifier is not a survey date; the latter was drawn in 1983 but its form leaves the survey date and water level blank. A named datum is unresolved. | The two sheets retain distinct values; neither establishes a pollen-core join or age-specific basin. |
+| Östra Ringsjön `3-0833`; `3-2176`; `3-2177` | The first describes 1910–1912 measurements; the latter two describe May–June 1982 work. A common named datum and common extent are unresolved. | The sheets retain distinct basin extents; none establishes a pollen-core join or a sampled-age boundary. |
+| Bökesjön `3-1832` | The register gives a 1983 drawing year, not a survey date; its outlet number supplies no authenticated CRS for a core point. | The same-lake lead is not a core-to-chart crosswalk or a historical basin. |
+| Bussjösjön | A literal-name search of the available register and the separate volume table did not identify a chart; spelling, text extraction and alternative identifiers limit that search. | The [basin review](../../docs/report/source-relations/neotoma/bussjosjon-basin/README.md) retains conflicting source coordinates and historical context; no chart is selected for the `BUS` core. |
+| Bjäresjösjön; Uppåkra/Lund | The exact Bjäresjösjön number was not found in the register text; Uppåkra/Lund has no unique lake number in the retained lead. | No absence, substitute lake, physical core or geometry is inferred. |
+
+The register is © SMHI and the received chart packages do not contain an
+identified reuse licence. These dispositions publish factual source context,
+not scans or digitized geometry; chart-specific rights, spatial references,
+measurement support and the physical-core links remain for the relevant source
+owners to resolve before scientific geometry use. The conditional source cases
+and their separate physical-core questions remain open.
+
+## A separate lead on the Ringsjön volume tokens
+
+A separately hosted [lake-volume table](https://havsnas.se/Sj%C3%B6volym%20svenska%20sj%C3%B6ar.pdf)
+lists the same lake number and chart IDs with tokens **124.7** for `3-2176`
+(PDF page 7) and **13.57** for `3-2177` (PDF page 24). The retrieved
+264-page PDF has SHA-256
+`a54f8ca26e5ea2e724d2fa1f791af2b97310758b3a04eca8942d53199f895ec9`;
+its PDF metadata names Ulf Palmqvist and records a 2011 creation date. Those
+metadata do not establish the dataset's authority, measurement dates or reuse
+terms, and the table's volume unit and relationship to the register remain
+unverified. The original PDF remains in private source evidence and is not
+redistributed here.
+
+Conditionally comparing the printed tokens, `124.7 = 100 × 1.247`.
+If the register's `0.136` was rounded to the nearest 0.001, its possible
+pre-rounding interval scaled by 100 is approximately `13.55–13.65`, which
+contains `13.57`. These observations motivate a provenance and unit check;
+they do not establish that either source is correct, that the assumed rounding
+was used or that any volume should be repaired. The register's two printed
+values remain unchanged and quantitative geometry use remains unqualified.
+
 ## Comparison with retained registry attributes
 
 The [retained 99-feature review registry](../../data/svar/review/sweden_lake_candidate_registry.geojson)
@@ -324,9 +380,13 @@ status; no access, permit, safety or field decision has been supplied.
 
 **Supported claim.** Factual archival catalogue and received Finjasjon, Havgardssjon and Ringsjon chart/survey/registry context, preserving separate chart scopes, source values, blanks, dated captions, scales and conditional volume/area checks without selecting a chart, corrected quantity or coring location. Three exact SJOID matches distinguish inherited review area attributes from supplied panel areas and keep WA SJVattenID and displayed EU-style identifiers separate. The current collector copies AREA rather than independently recomputing polygon area.
 
+The 1987 register also records a Bökesjön chart row, separately from the five original field leads. A second lake-volume table supplies two conditionally comparable Ringsjön tokens, without establishing their source authority or units.
+
 **Unsupported claim.** Current bathymetric accuracy or restrictions, a preferred/averaged depth or corrected water level, repaired Ringsjon volumes, an authenticated backend version or datum from a translated screenshot, inferred EPSG/sampling point, historical pollen-core/basin joins, exhaustive OCR absence, open geometry rights, changed ranks or field permission.
 
 **Actual verification performed.** Original PDF/source-image qualification and failed downloader are preserved. Independent full-sheet/caption/legend comparisons and raw hash/CRC checks qualify eight TIFF members across three received lake ZIPs. Two registry screenshots and one user-pasted Ringsjon register transcription retain distinct provenance. The later Ringsjon captions name M. Enell, May-June 1982 and 54.00 m above sea level; the Satofta sediment panel has its own historical extent. No grid, digitization, source mutation or field decision was created. Independent Decimal JSON reading checked the three exact SJOIDs at feature indices23,34,66 in the unchanged200287-byte review registry; process exit0/.09s/RSS18595840B within5s/64MiB. The two original supplied screenshots were re-read visually, while Ostra remains a user transcription. Current collector/candidate source inspection establishes the implemented attribute path, not the old export producing epoch.
+
+The separately retrieved register matched the existing source hash, and its Bökesjön row was visually checked. The two other volume tokens were read from a separately retrieved PDF; its provenance, unit and rights are unresolved. The reported factor comparison is conditional on the stated rounding assumption.
 
 **Remaining input or review.** Dated chart context is available, including Ringsjon surveys in 1910-1912 and May-June 1982, but chart-specific datum, common quantitative support, current accuracy and intended reuse terms remain incomplete. Ringsjon charts provide no volume/area/mean-depth replacement for two catalogue discrepancies. Havgardssjon displayed V/A differs from displayed mean under the metre assumption; reported water levels remain separate. Resolver: SMHI/chart owner for exact chart identity, datum, reference levels, dates and use terms; field authority for current site, restrictions, access or permit decisions. Reopen when: Bind the intended chart and location to qualified datum/reference water level, measurement support, accuracy and use terms before quantitative or field use; preserve the two charts separately.
 
@@ -339,6 +399,8 @@ status; no access, permit, safety or field decision has been supplied.
 **Negative or refused result.** Original downloader remains exit 1/body_complete=false; ten catalogue blanks, two Ringsjon arithmetic disagreements, limited Bjaresjosjon text nonmatch and unresolved Uppakra identity remain. No supplied Ringsjon scan replaces the printed volume tokens or justifies rescaling by 100. Havgardssjon displayed ratio rounds to 3.3 rather than 3.1 under the metre assumption. No maximum, level correction, common datum, current sediment suitability or field approval is selected. Differing retained/panel area values establish neither a temporal change nor an authenticated WA/EU identifier crosswalk; provider field units/definitions and original export custody remain unqualified.
 
 **Matched denominator.** Five original leads; three exact catalogue lake-number matches/five rows, one OCR-text nonmatch and one unresolved identity; ten blanks and three original conditional arithmetic checks. Three received lake packages contain eight TIFF members (seven chart scans and one survey sheet), two registry screenshots and one register transcription. The three Ringsjon chart extents remain separate; Havgardssjon display arithmetic is an additional conditional diagnostic. Separate keyed comparison: three existing lake IDs out of99review features, with three retained/panel area pairs and three distinct identifier-field pairs; no new census or geometry calculation.
+
+The Bökesjön chart row is one additional named lead, not another member of the original five-lead census. The separate volume-table comparison covers two chart IDs and does not establish either source's measurement authority.
 
 Retained evidence: [reports/science/swedish-lake-chart-catalogue-context/source-records.json](swedish-lake-chart-catalogue-context/source-records.json), [data/svar/review/sweden_lake_candidate_registry.geojson](../../data/svar/review/sweden_lake_candidate_registry.geojson).
 
