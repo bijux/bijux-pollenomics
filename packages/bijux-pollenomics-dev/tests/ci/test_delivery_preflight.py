@@ -1038,3 +1038,32 @@ def test_workflow_routes_positive_panel_law() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+def test_workflow_routes_exact_parameter_margins() -> None:
+    """Route exact margins, source products and the actual publisher controls."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/parameter_correspondence/test_margins.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/parameter_correspondence/margins.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/parameter_correspondence/__main__.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim_parameter_correspondence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma_parameter_mass.py",
+        "docs/report/source-relations/neotoma/author-parameter-binding/report.json",
+        "docs/report/source-relations/neotoma/parameter-candidates/report.json",
+        "docs/report/source-relations/neotoma/parameter-correspondence/report.json",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )

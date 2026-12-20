@@ -18,6 +18,13 @@ on:
       - 'docs/report/regions/nordic/author-target-pollen/input-manifest.json'
       - 'docs/report/regions/nordic/author-target-pollen/inputs/metadata-*.json.gz'
       - 'docs/report/regions/nordic/direct-pollen/manifest.json'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/parameter_correspondence/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim_parameter_correspondence.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma_parameter_mass.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/parameter_correspondence/**'
+      - 'docs/report/source-relations/neotoma/author-parameter-binding/report.json'
+      - 'docs/report/source-relations/neotoma/parameter-candidates/report.json'
+      - 'docs/report/source-relations/neotoma/parameter-correspondence/report.json'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/**'
       - 'docs/report/pollen-reconstruction/swedish-direct-pollen/**'
@@ -132,6 +139,7 @@ jobs:
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/test_count_transfer.py
           packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_shared_donor_withdrawal.py
           packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_positive_panel_law.py
+          packages/bijux-pollenomics-dev/tests/source_completion/parameter_correspondence/test_margins.py
           packages/bijux-pollenomics-dev/tests/test_github_actions_quota_policy.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/depth_order/test_joint_participation.py
           packages/bijux-pollenomics-dev/tests/lra_validation/test_abborrtjarne_participation.py
