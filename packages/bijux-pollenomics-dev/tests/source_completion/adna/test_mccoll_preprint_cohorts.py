@@ -273,7 +273,7 @@ def test_journal_known_specimen_metadata_when_selected() -> None:
         rows = csv.reader(raw.decode("utf-8").splitlines(), delimiter="\t")
         next(rows)
         found = Counter(row[0] for row in rows if row and row[0] in aadr_ids)
-        assert found == Counter({identity: 1 for identity in aadr_ids})
+        assert found == Counter(dict.fromkeys(aadr_ids, 1))
     specs = (
         (
             Path(preprint),
