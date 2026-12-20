@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2093](https://github.com/bijux/bijux-pollenomics/pull/2093) — conditional owner union bounds
+
+- Prove finite owner-incidence and coarsening bounds and check retained-roster witness completions.
+- Complete [#1621](https://github.com/bijux/bijux-pollenomics/issues/1621); retain shared-universe, multiplicity and source-identity qualifications.
+
 ### [#2092](https://github.com/bijux/bijux-pollenomics/pull/2092) — conditional uncertainty screens
 
 - Certify represented variance-floor and adverse-direction screens against the retained Abborrtjärnen moments.
