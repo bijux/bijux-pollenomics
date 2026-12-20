@@ -41,6 +41,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/GroupedSimplexGroupAudit.lean",
+        "Pollenomics.GroupedSimplex.feasible_iff_witness",
+        "grouped-simplex-group-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/GroupedSimplexJointAudit.lean",
+        "Pollenomics.GroupedSimplex.joint_partition_iff",
+        "grouped-simplex-joint-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/GroupedSimplexCheckAudit.lean",
+        "Pollenomics.GroupedSimplex.check_sound",
+        "grouped-simplex-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/TwoTaxonCountBiasPositiveAudit.lean",
         "Pollenomics.TwoTaxonCountBiasWitness.binomial_bias_nonnegative_exists",
         "reveals-count-bias-nonnegative-axioms.txt",
@@ -2216,6 +2231,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_count_score_targets.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_aadr_evidence_witness.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py",
@@ -2506,6 +2522,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "grouped-simplex-checker",
+        "Pollenomics.Commands.Statistics.GroupedSimplex",
+        "BIJUX_LRA_GROUPED_SIMPLEX_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_grouped_simplex",
+                "test_compiled_grouped_witness_binds_exact_cells",
+            ),
+        ),
+    ),
     Checker(
         "finite-median-checker",
         "Pollenomics.Commands.Statistics.FiniteMedian",

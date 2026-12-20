@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2083](https://github.com/bijux/bijux-pollenomics/pull/2083) — grouped cover feasibility
+
+- Prove integer-scaled grouped interval feasibility and check represented joint allocations against a compiled Lean checker.
+- Complete [#1591](https://github.com/bijux/bijux-pollenomics/issues/1591); retain real-valued, classifier-bridge and source qualifications.
+
 ### [#2082](https://github.com/bijux/bijux-pollenomics/pull/2082) — rbacon determination energy
 
 - Qualify the retained determination energy, fixed-variance measurement law and hypothetical surface-anchor normalization.
