@@ -3,6 +3,11 @@ name: delivery preflight tests
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/predictive_uncertainty/**'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty/**'
+      - 'packages/bijux-pollenomics-dev/tests/fixtures/predictive_uncertainty/**'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/observation.py'
+      - 'docs/development/finite-pollen-counting-mixtures.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/grouped_response_bounds.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/grouped_response.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/rounding_correspondence.py'
@@ -166,6 +171,7 @@ jobs:
           -o cache_dir=artifacts/delivery-preflight-pytest-cache
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
+          packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grouped_response_bounds.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_taxon_partition_scores.py
           packages/bijux-pollenomics-dev/tests/essd_reproduction/test_paired_figure_sensitivity.py
