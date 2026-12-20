@@ -568,22 +568,43 @@ re-reads the source-bound host product and checks the existing lake, disk and
 fixed-site cover consumers against the retained
 [results](pollen-reconstruction/abborrtjarnen-kernel-comparison/result.json)
 and [support limits](pollen-reconstruction/abborrtjarnen-kernel-comparison/support-limits.json).
-From a complete checkout with the host and LRA packages installed, run:
+From a complete checkout with the host and LRA packages installed, first
+restore the exact tracked source files into a new directory under `artifacts/`.
+The receipt and other request evidence above must already be present. This
+recipe requires the named Git commits and refuses an existing destination:
 
 ```sh
-python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/replay.py --input-root .
+(
+set -eu
+set -o pipefail
+mkdir artifacts/abb-kernel-frozen
+git archive 597f844e4850d36cc95a1fd2e8ac8613120cea61 \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py \
+  | tar -x -C artifacts/abb-kernel-frozen
+git archive 4e8bcc7d2ecd3e9f15fcb1305bd0d2499993295b \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional_inputs.py \
+  | tar -x -C artifacts/abb-kernel-frozen
+git archive HEAD \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/loess.py \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/rounding.py \
+  reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/reconstruction.csv \
+  reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/request.json \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/protocol.json \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/result.json \
+  | tar -x -C artifacts/abb-kernel-frozen
+python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/replay.py \
+  --input-root . --historical-source-root artifacts/abb-kernel-frozen
+)
 ```
 
-The kernel replay also checks the source files named in its
-[protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/loess-b1-protocol.json).
-If current source bytes differ, supply `--historical-source-root` pointing to
-a separately restored copy of every protocol-pinned file. The reader checks
-their identities; it does not execute those historical files or authenticate
-the historical runtime. For the retained protocol, the original `kernels.py`
-is in Git commit `597f844e4850d36cc95a1fd2e8ac8613120cea61`, and the original
-`regional.py` and `regional_inputs.py` are in
-`4e8bcc7d2ecd3e9f15fcb1305bd0d2499993295b`; the other listed files must also
-match their protocol pins. An incomplete history or differing file is refused.
+The reader checks every restored file against its pinned digest in the
+[protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/loess-b1-protocol.json)
+and refuses missing or changed bytes. It does not execute the historical files
+or authenticate their historical runtime. If the checkout's current versions
+already match every pin, the replay can instead run without
+`--historical-source-root`. An incomplete Git history requires an independently
+retained copy of the same pinned files; it does not justify changing the pins.
 
 This comparison does not authenticate the basin, equate either geometry with
 historical production inputs, or validate modeled cover against vegetation.
