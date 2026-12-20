@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2059](https://github.com/bijux/bijux-pollenomics/pull/2059) — weighted cancellation attribution
+
+- Prove and check the taxon and spatial cancellation decomposition on a keyed, area-weighted LandClim cohort.
+- Complete [#1597](https://github.com/bijux/bijux-pollenomics/issues/1597); preserve unequal-total correction and the limits of represented inputs.
+
 ### [#2058](https://github.com/bijux/bijux-pollenomics/pull/2058) — LandClim PFT replay profile
 
 - Document the authenticated predecessor profile for the four PFT replay consumers and correct the paper inventory command.
