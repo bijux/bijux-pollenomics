@@ -100,6 +100,7 @@ def donor_thickness_inventory(
         "missing_source_thickness": sum(
             r["source_thickness"] is None for r in rows.values()
         ),
+        "missing_source_depth": sum(r["source_depth"] is None for r in rows.values()),
     }
 
 

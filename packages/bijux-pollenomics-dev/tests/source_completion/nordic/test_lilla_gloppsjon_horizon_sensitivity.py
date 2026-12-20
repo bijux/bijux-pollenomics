@@ -61,6 +61,7 @@ def test_donor_tokens_keep_site_and_dataset_ownership(
             "site_id": "neotoma:site:4",
             "dataset_id": "neotoma:dataset:6",
             "source_thickness": None,
+            "source_depth": None,
         },
         {
             "sample_id": "neotoma:sample:2",
@@ -68,6 +69,7 @@ def test_donor_tokens_keep_site_and_dataset_ownership(
             "site_id": "neotoma:site:5",
             "dataset_id": "neotoma:dataset:7",
             "source_thickness": 1,
+            "source_depth": 3,
         },
     ]
     monkeypatch.setattr(module, "_read_rows", lambda path: rows)
@@ -79,6 +81,7 @@ def test_donor_tokens_keep_site_and_dataset_ownership(
         "qualified_sample_tokens": 1,
         "bare_sample_tokens": 1,
         "missing_source_thickness": 1,
+        "missing_source_depth": 1,
     }
     rows[1]["dataset_id"] = "neotoma:dataset:8"
     with pytest.raises(ValueError, match="owner differ"):

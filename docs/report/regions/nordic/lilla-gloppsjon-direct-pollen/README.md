@@ -88,7 +88,9 @@ three unsupported-bin refusals separately from this 23-bin result.
 ## Temporal support and weighting sensitivity
 
 The retained Neotoma sample surface supplies no thickness for any of the 86
-source samples. In the selected 0–500 cal-BP bin, the three point ages are
+source samples. [Neotoma specifies analysis-unit depth and thickness in
+centimetres](https://open.neotomadb.org/system_documentation/database/tables/analysisunits/);
+a missing thickness does not identify slice endpoints. In the selected 0–500 cal-BP bin, the three point ages are
 94, 147 and 200 years BP; these points do not establish continuous coverage of
 the bin or the duration represented by any sample.
 
@@ -112,10 +114,12 @@ The frozen donor profile has 84 profile keys and 5,162 distinct sample tokens
 in the 23 candidate bins. Matching each token to the retained relational
 sample and its declared owner identifies 4,940 qualified sample identifiers
 and 222 bare identifiers under three Swedish dataset keys; 4,317 of the matched
-records have no source thickness. These are eligible profile samples, not a
-claim that every sample contributes to every prediction. A recorded thickness
-alone does not establish the duration, mixing or chronology of a donor slice;
-those source-specific quantities remain unqualified.
+records have no source thickness and 81 have no source depth. The profile
+records per-profile age extrema and bin membership, but these do not provide a
+source-qualified duration for each sample. These are eligible profile samples,
+not a claim that every sample contributes to every prediction. A recorded
+thickness alone does not establish the duration, mixing or chronology of a
+donor slice; those source-specific quantities remain unqualified.
 
 A retrospective sensitivity compares each bin's usual pooled closed-axis
 counts with the mean of the individual sample fractions, on the same frozen
