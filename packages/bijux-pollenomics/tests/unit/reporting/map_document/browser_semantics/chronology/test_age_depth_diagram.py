@@ -209,7 +209,7 @@ def test_real_projection_decoder_and_drawer_retain_all_claims(
     svgs = [ET.fromstring(svg) for svg in re.findall(r"<svg .*?</svg>", html)]
     assert len(svgs) == 3
     assert all(svg.get("viewBox") == "0 0 640 300" for svg in svgs)
-    assert all(svg.get("role") == "img" for svg in svgs)
+    assert all(svg.get("role") == "group" for svg in svgs)
     assert all(
         svg.find("title") is not None and svg.find("desc") is not None for svg in svgs
     )

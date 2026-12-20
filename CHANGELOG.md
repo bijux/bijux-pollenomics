@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2037](https://github.com/bijux/bijux-pollenomics/pull/2037) — observation plot keyboard traversal
+
+- Provide bounded keyboard navigation for individually labelled observation marks while retaining source-table access.
+- Complete [#1509](https://github.com/bijux/bijux-pollenomics/issues/1509); browser checks use synthetic inputs and do not constitute a full screen-reader audit.
+
 ### [#2036](https://github.com/bijux/bijux-pollenomics/pull/2036) — release distribution matrix guidance
 
 - Align the release guide with the configured build, PyPI and GHCR sets and the effective LRA dependency range.
