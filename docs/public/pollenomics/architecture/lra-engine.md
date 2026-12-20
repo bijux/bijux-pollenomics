@@ -1345,6 +1345,20 @@ nonzero covariance that underflows binary64 is also unresolved. A constant
 column or an independently certified exact zero remains zero. These limits
 bound this calculation, not the statistical uncertainty in the underlying model.
 
+These work limits are shared across a result, not reserved independently for
+each ring or taxon. Rings consume the rational and integer budgets in their
+supplied order. If fallback is needed, the exact-zero budget is spent while
+traversing taxon pairs in supplied order. A permutation can therefore change
+which entries are certified before a budget is exhausted, even when the
+represented draws and identities are unchanged. The table labels rings by
+their supplied positions; comparisons across permutations must first map those
+positions back to the same ring identities. An unresolved entry is not a
+numerical zero. With at least two valid draws, constant columns have exactly
+zero covariance with every column; fewer draws cannot establish a sample covariance.
+This is a deterministic, resource-bounded certification policy; it does not
+imply that the uncertified covariance is nonzero or that reordered ecological
+observations have changed.
+
 For exact common-scale integer draws, the finite-covariance proof also relates
 each numerator row sum to the centered totals of the represented draw rows.
 It does not require those totals to be equal: equal totals make the row sum
