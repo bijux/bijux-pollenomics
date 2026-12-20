@@ -58,8 +58,20 @@ this records a source-text association, not an independent verification of the
 provider's intended circumscription or reference semantics. The 2015 comparison
 is external context and does not establish how Neotoma uses that name. Neither
 publication explains the captured flag, its cause or whether it should be
-changed. No fresh provider lookup, taxon reclassification, automatic pollen
+changed. No fresh taxon API lookup, taxon reclassification, automatic pollen
 exclusion, morphology or PPE assignment, or new source-use permission follows.
+
+Neotoma's current [taxa table documentation](https://open.neotomadb.org/system_documentation/database/tables/taxa/)
+describes its `extinct` Boolean as distinguishing extinct from extant taxa.
+The [neotoma2 taxon-search reference](https://open.neotomadb.org/neotoma2/reference/get_taxon.html),
+which displayed version 1.1.1 when read on 20 December 2026, likewise describes
+a taxonomic extinction-status search argument. These public descriptions do
+not identify the database revision behind the 17 November response, establish
+how that response's `status` was generated, or explain the flag for this concept.
+Resolving the record requires provider-qualified documentation or an
+epoch-specific record identifying the intended taxon concept, the role of
+publication 3711 and the status field's assignment and history. No provider
+or taxonomic reviewer has confirmed that interpretation here.
 
 ## Captured classification references
 
