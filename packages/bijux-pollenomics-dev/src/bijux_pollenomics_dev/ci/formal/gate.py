@@ -41,6 +41,36 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/SwedishFigureWeightedGainAudit.lean",
+        "Pollenomics.SwedishFigureBounds.weighted_gain_bound",
+        "swedish-figure-weighted-gain-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SwedishFigureSkaneAudit.lean",
+        "Pollenomics.SwedishFigureBounds.skane_full",
+        "swedish-figure-skane-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SwedishFigureSmalandAudit.lean",
+        "Pollenomics.SwedishFigureBounds.smaland_full",
+        "swedish-figure-smaland-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SwedishFigurePerturbationAudit.lean",
+        "Pollenomics.SwedishFigureBounds.row_perturbation",
+        "swedish-figure-perturbation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SwedishFigureWeightAudit.lean",
+        "Pollenomics.SwedishFigureBounds.weight_check_floor",
+        "swedish-figure-weight-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SwedishFigureSourceAudit.lean",
+        "Pollenomics.SwedishFigureBounds.source_check_sound",
+        "swedish-figure-source-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/SwedishPollenPhaseCutAudit.lean",
         "Pollenomics.SwedishPollenPhase.checked_phase_cut",
         "swedish-pollen-phase-cut-axioms.txt",
@@ -2391,6 +2421,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_bussjosjon_binomial.py",
@@ -2691,6 +2722,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "swedish-figure-bounds-checker",
+        "Pollenomics.Commands.Statistics.SwedishFigureBounds",
+        "BIJUX_LRA_SWEDISH_FIGURE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_swedish_axis_bounds",
+                "test_source_constants_and_weight_bound_with_compiled_checker",
+            ),
+        ),
+    ),
     Checker(
         "swedish-pollen-phase-checker",
         "Pollenomics.Commands.Data.SwedishPollenPhase",

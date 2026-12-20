@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2096](https://github.com/bijux/bijux-pollenomics/pull/2096) — Swedish figure composition bounds
+
+- Certify conditional omitted-taxon and shared-weight bounds with typed axis and source checks.
+- Complete [#1251](https://github.com/bijux/bijux-pollenomics/issues/1251); retain the refusal for an unverified historical 26-taxon mapping.
+
 ### [#2095](https://github.com/bijux/bijux-pollenomics/pull/2095) — Swedish pollen window shifts
 
 - Certify common bin-origin partitions and represented two-lake denominator decisions across the declared shift domain.
