@@ -2284,3 +2284,15 @@ multiplicities and proves the signed closure contrast after deleting one
 occurrence or an entire owner. The host and the separate equal-owner and
 corrected-mass weighting assumptions are described in
 `docs/development/bokesjon-owner-deletion.md`.
+
+### Shared productivity and synthetic transport
+
+`Pollenomics.SharedProductivity.check_sound` proves that each represented row
+fits a checked positive rational upper multiplier and that every positive
+rational multiplier is excluded at the checked lower tolerance; the latter may
+use crossing constraints, endpoint shares or an open-domain endpoint.
+`checked_upper_denominator` proves positivity of each upper normalization.
+`Pollenomics.TransportObstruction` proves the finite shared-response cross
+identity and its strict two-landscape error obstruction. Source identities,
+Python conversion and the extension to real parameters remain host arguments;
+these theorems do not establish native floating-point error or ecological truth.

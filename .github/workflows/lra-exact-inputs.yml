@@ -3,6 +3,17 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/shared_productivity/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/source_observed_panels/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/known_landscape.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/reconstruction_challenge.py'
+      - 'docs/report/pollen-reconstruction/swedish-observed-common-panel/**'
+      - 'docs/report/pollen-reconstruction/swedish-observed-lake-panels/**'
+      - 'docs/report/synthetic-validation/reconstruction/report.json'
+      - 'configs/ci/qualified-report-sources/swedish-observed-common-panel.json'
+      - 'configs/ci/qualified-report-sources/swedish-observed-lake-panels.json'
+      - 'docs/development/shared-productivity-reconciliation.md'
       - 'docs/development/love-paired-radius-covariance.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_pollen_phase.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py'

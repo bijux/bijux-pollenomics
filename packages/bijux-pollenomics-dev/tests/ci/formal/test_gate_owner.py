@@ -3838,3 +3838,49 @@ def test_paired_love_radius_sources_and_checker_are_routed() -> None:
         "packages.bijux-pollenomics-lra.tests.unit.reconstruction.test_paired_radius",
         "test_actual_shared_love_result_and_real_gram_checker",
     ) in checker.tests
+
+
+def test_shared_productivity_sources_and_checkers_are_routed() -> None:
+    """Route the panel source, synthetic transport and their two checkers."""
+    paths = _workflow_paths()
+    directory = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity"
+    for changed in (
+        f"{directory}/test_certificate.py",
+        f"{directory}/test_transport.py",
+        f"{directory}/test_qualified_source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/shared_productivity/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/source_observed_panels/account.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/reconstruction_challenge.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py",
+        "data/landclim/raw/landclim_ii_reveals_results.zip",
+        "docs/report/pollen-reconstruction/swedish-observed-common-panel/report.json",
+        "docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json",
+        "docs/report/synthetic-validation/reconstruction/report.json",
+        "configs/ci/qualified-report-sources/swedish-observed-common-panel.json",
+        "configs/ci/qualified-report-sources/swedish-observed-lake-panels.json",
+        "docs/development/shared-productivity-reconciliation.md",
+        "formal/Pollenomics/Statistics/SharedProductivity.lean",
+        "formal/Pollenomics/Statistics/SharedTransport.lean",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    for name, filename, test in (
+        (
+            "shared-productivity-checker",
+            "test_certificate",
+            "test_retained_source_rosters_and_compiled_certificates",
+        ),
+        (
+            "shared-transport-checker",
+            "test_transport",
+            "test_synthetic_transport_source_and_compiled_obstruction",
+        ),
+    ):
+        selected = f"{directory}/{filename}.py"
+        assert selected in gate.CONSUMER_ARGS
+        checker = next(item for item in gate.CHECKERS if item.binary == name)
+        assert (
+            f"packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.shared_productivity.{filename}",
+            test,
+        ) in checker.tests
