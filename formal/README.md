@@ -2285,6 +2285,13 @@ occurrence or an entire owner. The host and the separate equal-owner and
 corrected-mass weighting assumptions are described in
 `docs/development/bokesjon-owner-deletion.md`.
 
+The spatial-separation checker verifies represented cross-fold edge bounds and
+an attained upper edge. Its optimality theorem is conditional on the host's
+source graph and the quota-forced distinctness of the upper pair; it does not
+verify source identity, distance computation or scientific generalization.
+The source-bound experiment and exact limits are described in
+[`nordic-spatial-separation.md`](../docs/development/nordic-spatial-separation.md).
+
 ### Shared productivity and synthetic transport
 
 `Pollenomics.SharedProductivity.check_sound` proves that each represented row

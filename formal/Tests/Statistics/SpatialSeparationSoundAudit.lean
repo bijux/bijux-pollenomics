@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.SpatialSeparation
+#print axioms Pollenomics.SpatialSeparation.check_sound

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2105](https://github.com/bijux/bijux-pollenomics/pull/2105) — Nordic spatial selection separation
+
+- Certify the represented quota-constrained separation and replay keyed trial predictions under both fold designs.
+- Complete [#1347](https://github.com/bijux/bijux-pollenomics/issues/1347); retain physical-identity, distance and retrospective-validation qualifications.
+
 ### [#2104](https://github.com/bijux/bijux-pollenomics/pull/2104) — LandClim directional area prevalence
 
 - Report eligible-area fractions for increasing, decreasing and unchanged represented cells alongside directional change magnitudes.

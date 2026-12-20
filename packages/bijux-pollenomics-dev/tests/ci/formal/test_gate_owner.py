@@ -3884,3 +3884,31 @@ def test_shared_productivity_sources_and_checkers_are_routed() -> None:
             f"packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.shared_productivity.{filename}",
             test,
         ) in checker.tests
+
+
+def test_nordic_spatial_separation_routes_source_and_checker() -> None:
+    """Keep the source roster and both represented fold designs in the gate."""
+    from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
+        PINS,
+    )
+
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/nordic_spatial_separation/test_certificate.py"
+    paths = _workflow_paths()
+    for path in (
+        *PINS,
+        selected,
+        "formal/Pollenomics/Statistics/SpatialSeparation.lean",
+        "formal/Pollenomics/Commands/Statistics/SpatialSeparation.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/spatial_separation.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/spatial_selection_account.py",
+        "docs/development/nordic-spatial-separation.md",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert selected in gate.CONSUMER_ARGS
+    checker = next(
+        item for item in gate.CHECKERS if item.binary == "spatial-separation-checker"
+    )
+    assert (
+        "packages.bijux-pollenomics-dev.tests.source_completion.nordic_spatial_separation.test_certificate",
+        "test_retained_source_with_compiled_checker",
+    ) in checker.tests
