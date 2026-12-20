@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
+from bijux_pollenomics_dev.ci.report_rebuild.retained_source import SourceCapsule
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.lake_registry.neotoma_lake import (
     members as subject,
 )
@@ -100,7 +101,7 @@ def invoke(
 ) -> None:
     """Exercise only the role seam; complete transport authentication stays separate."""
     members: dict[str, Any] = {name: {"sha256": "a" * 64, "bytes": 0} for name in ROLES}
-    result = SimpleNamespace(detached=selected)
+    result = cast(SourceCapsule, SimpleNamespace(detached=selected))
 
     def descriptor(root: Path, prefix: str, entries: dict[str, Any]) -> Any:
         assert root == repository and prefix == PREFIX and entries is members
