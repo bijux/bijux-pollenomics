@@ -3782,3 +3782,32 @@ def test_swedish_figure_sources_and_checker_are_routed() -> None:
         "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_swedish_axis_bounds",
         "test_source_constants_and_weight_bound_with_compiled_checker",
     ) in checker.tests
+
+
+def test_cereal_screen_routes_modeled_sources_and_checker() -> None:
+    """Select the modeled map, native controls and checker in formal CI."""
+    paths = _workflow_paths()
+    inputs = (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim_cereal_screen/source.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/landclim_cereal_screen/test_source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim_modeled_panels.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/context/polygons/external.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/publication_projection.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+        "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
+        "data/landclim/raw/landclim_ii_reveals_results.zip",
+        "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
+        "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
+        "formal/Pollenomics/Data/CerealScreen.lean",
+    )
+    for path in inputs:
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert inputs[1] in gate.CONSUMER_ARGS
+    checker = next(
+        item for item in gate.CHECKERS if item.binary == "cereal-screen-checker"
+    )
+    assert checker.env == "BIJUX_LRA_CEREAL_SCREEN_CHECKER"
+    assert (
+        "packages.bijux-pollenomics-dev.tests.source_completion.landclim_cereal_screen.test_source",
+        "test_native_map_and_archive_with_compiled_cereal_checker",
+    ) in checker.tests

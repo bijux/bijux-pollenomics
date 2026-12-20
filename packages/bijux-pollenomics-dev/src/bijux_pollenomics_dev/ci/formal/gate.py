@@ -41,6 +41,41 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/CerealScreenCensusAudit.lean",
+        "Pollenomics.CerealScreen.checked_census",
+        "cereal-screen-census-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CerealScreenIntegerCovarianceAudit.lean",
+        "Pollenomics.CerealScreen.checked_integer_covariances",
+        "cereal-screen-integer-covariance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CerealScreenRepresentedCovarianceAudit.lean",
+        "Pollenomics.CerealScreen.represented_covariance_bounds",
+        "cereal-screen-represented-covariance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CerealScreenStabilityAudit.lean",
+        "Pollenomics.CerealScreen.checked_stability",
+        "cereal-screen-checked-stability-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CerealScreenMasksAudit.lean",
+        "Pollenomics.CerealScreen.checked_masks",
+        "cereal-screen-checked-masks-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CerealScreenCovarianceBoundsAudit.lean",
+        "Pollenomics.CerealScreen.covariance_bounds",
+        "cereal-screen-covariance-bounds-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/CerealScreenCovarianceEndpointsAudit.lean",
+        "Pollenomics.CerealScreen.covariance_endpoints",
+        "cereal-screen-covariance-endpoints-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SwedishFigureWeightedGainAudit.lean",
         "Pollenomics.SwedishFigureBounds.weighted_gain_bound",
         "swedish-figure-weighted-gain-axioms.txt",
@@ -2421,6 +2456,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/landclim_cereal_screen/test_source.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py",
@@ -2722,6 +2758,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "cereal-screen-checker",
+        "Pollenomics.Commands.Data.CerealScreen",
+        "BIJUX_LRA_CEREAL_SCREEN_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.landclim_cereal_screen.test_source",
+                "test_native_map_and_archive_with_compiled_cereal_checker",
+            ),
+        ),
+    ),
     Checker(
         "swedish-figure-bounds-checker",
         "Pollenomics.Commands.Statistics.SwedishFigureBounds",
