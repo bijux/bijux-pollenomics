@@ -180,6 +180,7 @@ def run(repository: Path, source_root: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Print the source-qualified Sämbosjön age correspondence."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--source-root", type=Path, required=True)
