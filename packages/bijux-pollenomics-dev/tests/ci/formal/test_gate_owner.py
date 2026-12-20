@@ -427,6 +427,10 @@ def test_gate_refuses_a_missing_build_proof(tmp_path: Path) -> None:
 
 def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert (
+        "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py"
+        in gate.CONSUMER_ARGS
+    )
+    assert (
         "packages/bijux-pollenomics-dev/tests/ci/formal/test_runtime_transfer.py"
         in gate.CONSUMER_ARGS
     )
@@ -441,6 +445,9 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         assert path in gate.CONSUMER_ARGS
     workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
     for route in (
+        "docs/development/laminar-covariance-feasibility.md",
+        "reports/science/publication-correspondence/pft-crosswalk/joint-covariance/refusals.csv",
+        "reports/source-lock.json",
         "formal/**",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/count_bias.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/conditional_adequacy.py",
