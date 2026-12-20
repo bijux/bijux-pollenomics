@@ -59,6 +59,31 @@ When a derived value disagrees with its governing surface, correct the owner
 and regenerate descendants. Editing an atlas candidate cannot resolve a
 project sample, locality, or chronology defect.
 
+### Animal atlas candidate exports
+
+The [`animal_atlas_point_candidates.csv`](final/atlas/animal_atlas_point_candidates.csv)
+file is a display table. Its list values are joined with semicolons, which can
+also occur inside a value; its nested values are rendered as text. Neither can
+be decoded reliably from the CSV. Use the companion
+[`animal_atlas_point_candidates.json`](final/atlas/animal_atlas_point_candidates.json)
+for structured data. Its `animal-atlas-point-candidates.v1` envelope contains
+`row_count` and a `rows` array, with lists and nested chronology objects intact.
+Within a materialization both exports are produced from the same ordered
+evidence rows. Their separate writes do not establish an atomic pair. Before
+joining, compare the CSV with `render_csv_rows` applied to the JSON rows;
+matching IDs alone do not establish matching contents. Join a row by its
+`evidence_row_id`, rather than assuming a physical site or map feature has only
+one evidence row. These records describe admitted candidate evidence; their
+presence does not establish scientific validity or reuse rights.
+
+For the CSV renderer, zero rows produce an empty file without a header. For
+nonempty output, the first row supplies the ordered columns; a later row with
+extra columns is refused and a missing column is written empty. An empty list
+and an empty scalar therefore cannot be distinguished in the CSV. The JSON
+envelope keeps an empty population as `row_count: 0` and `rows: []`; each JSON
+row retains its own fields. Consumers requiring a homogeneous schema must
+validate it rather than infer it from a CSV header.
+
 ## Database States
 
 Animal evidence remains queryable when it is incomplete or unsuitable for one
