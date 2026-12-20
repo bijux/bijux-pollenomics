@@ -117,7 +117,7 @@ missing vegetation data added; this does not establish that all other values
 are unchanged. The separate tall-shrub/tree record was not accessible in this
 screen, so its observation access and terms remain unverified.
 
-The [associated article](https://doi.org/10.1016/j.revpalbo.2026.105682),
+The [associated article by Lehmann et al. (2026)](https://doi.org/10.1016/j.revpalbo.2026.105682),
 section 2.2.1, reports collecting 71 samples: 32 in 2022, 24 in 2023 and 15
 in 2024. It describes visually selecting ten per year to span the first two
 axes of a vegetation-cover PCA for that year. The pollen deposit instead
