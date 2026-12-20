@@ -106,6 +106,32 @@ def test_reviewed_compounds_keep_source_and_platform_identifiers_intact() -> Non
     assert not any(token in valid for token in fused)
 
 
+def test_scientific_counts_are_separate_from_source_ids_and_next_clause() -> None:
+    routes = load_routes()
+    epd = routes[
+        "docs/report/countries/denmark/solsoe-source-lineage/pangaea-epd-age-join/README.md"
+    ].qualification
+    temporal = routes[
+        "docs/report/pollen-reconstruction/author-lra-constrained/temporal-development/README.md"
+    ].qualification
+    assert epd is not None and temporal is not None
+    assert (
+        "26 SOLSOE83, 92 distinct depth matches"
+        in dict(epd.fields)["Matched denominator"]
+    )
+    assert "LOBBSBOG NISP 3204" in dict(temporal.fields)["Consequence"]
+
+
+def test_comma_boundary_screen_keeps_thousands_and_accessions() -> None:
+    pattern = re.compile(
+        r"(?<=[A-Za-z]),(?=\d)|(?<=\d),(?=[A-Za-z])|(?<=\d),(?=\d{1,2}(?!\d))"
+    )
+    assert pattern.search("SOLSOE83,92 distinct matches")
+    assert pattern.search("K-3970,K-4012")
+    assert not pattern.search("SOLSOE83, 92 distinct matches; 1,234 rows")
+    assert not pattern.search("K-3970, K-4012")
+
+
 def test_reviewed_qualification_quantity_screen() -> None:
     for route in load_routes().values():
         if route.qualification is None:

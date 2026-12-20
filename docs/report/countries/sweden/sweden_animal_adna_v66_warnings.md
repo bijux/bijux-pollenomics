@@ -30,7 +30,7 @@ Country animal sample/context wrapper; broader entity ledger is not an ecologica
 
 **Negative or refused result.** Four warnings retain wild scope, two-sample cattle support, approximate cattle placement and two-species scope. Global animal country_assignment_admitted and scientifically_admitted remain false; country export identity does not change those decisions.
 
-**Matched denominator.** This Sweden appendix covers 5 sample rows,3 localities,2 tracked species and 2 projects. 4 warning entries are cautions, not extra observations. Two Bos primigenius source samples remain wild/progenitor context and three sheep samples remain a separate domesticated-core population. All five coordinates are approximate.
+**Matched denominator.** This Sweden appendix covers 5 sample rows, 3 localities, 2 tracked species and 2 projects. 4 warning entries are cautions, not extra observations. Two Bos primigenius source samples remain wild/progenitor context and three sheep samples remain a separate domesticated-core population. All five coordinates are approximate.
 
 - [Retained qualification evidence: docs/report/countries/sweden/sweden_animal_adna_v66_summary.json](sweden_animal_adna_v66_summary.json) (SHA-256 `3037bcd0946008af5f8b9d651319a1a80995f2325099527ec6982c1aea201315`).
 

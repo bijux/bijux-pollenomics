@@ -152,11 +152,11 @@ This temporal physical-development account retains its own conditional predictio
 
 **Cause category.** algorithm/numerical | conditional eligibility | population/comparability | intended-reader review
 
-**Consequence.** TW4 has undefined score averages; TW6 scores describe only LOBBSBOG NISP3204. Refused slots stay in the denominator and cannot be treated as zero error.
+**Consequence.** TW4 has undefined score averages; TW6 scores describe only LOBBSBOG NISP 3204. Refused slots stay in the denominator and cannot be treated as zero error.
 
 **Precise next acceptance route.** Inspect the shared parameter/policy and all refused request causes; freeze any alternative before execution, preserve full failure accounting and collect actual reader feedback separately.
 
-**Negative or refused result.** TW4:20 completed and 3 optimizer-refused requests,0 predicted/39 refused slots. TW6:21 completed and 4 optimizer-refused requests,3 predicted/39 refused slots; no refusal is repaired or dropped.
+**Negative or refused result.** TW4:20 completed and 3 optimizer-refused requests, 0 predicted/39 refused slots. TW6:21 completed and 4 optimizer-refused requests, 3 predicted/39 refused slots; no refusal is repaired or dropped.
 
 **Matched denominator.** TW4:13 sites/143 logical/23 unique/39 slots/0 scores. TW6:14 sites/168 logical/25 unique/42 slots/3 scores from one target 3204 counts;27 site-window representations are not 27 independent physical sites.
 

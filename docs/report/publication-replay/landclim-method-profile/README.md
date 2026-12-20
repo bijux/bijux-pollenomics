@@ -29,7 +29,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** All 17 examples have model code 2(lake); no bog profile is validated. Source zero replacement is not observed absence, source multisite bootstrap omits PPE covariance, and the 12/11/13 functional-type disagreement remains unresolved.
 
-**Matched denominator.** Own pointer adds zero fits. Linked profile 193 source members,17 lake rows (nine+eight),31 PPE/fall-speed/covariance axes,26 boundaries/25 bins and 1,000 source site-resampling draws; parameter/source identity is separate from empirical suitability.
+**Matched denominator.** Own pointer adds zero fits. Linked profile 193 source members, 17 lake rows (nine+eight),31 PPE/fall-speed/covariance axes, 26 boundaries/25 bins and 1,000 source site-resampling draws; parameter/source identity is separate from empirical suitability.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-method-profile/report.json](report.json) (SHA-256 `28fa10bc766ef2b16a214cc91f9d48e267b95ce906b4e0935838857ee427f8f3`).
 

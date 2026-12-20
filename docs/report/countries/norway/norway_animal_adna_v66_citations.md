@@ -29,7 +29,7 @@ Country animal sample/context wrapper; broader entity ledger is not an ecologica
 
 **Negative or refused result.** The sole warning records no_country_resolved_animal_rows; zero is publication availability rather than historical absence. Global animal country_assignment_admitted and scientifically_admitted remain false; country export identity does not change those decisions.
 
-**Matched denominator.** This Norway appendix covers 0 sample rows,0 localities,0 tracked species and 0 projects. 1 warning entry are cautions, not extra observations. There are no country-resolved tracked animal samples, sites, projects or papers in this product; empty outputs preserve that refusal.
+**Matched denominator.** This Norway appendix covers 0 sample rows, 0 localities, 0 tracked species and 0 projects. 1 warning entry are cautions, not extra observations. There are no country-resolved tracked animal samples, sites, projects or papers in this product; empty outputs preserve that refusal.
 
 - [Retained qualification evidence: docs/report/countries/norway/norway_animal_adna_v66_summary.json](norway_animal_adna_v66_summary.json) (SHA-256 `a7144d675ccc451d6446413de3e21b6a70df4c079c91238e25f0e0a78f1ef270`).
 

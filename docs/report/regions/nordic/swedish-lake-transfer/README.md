@@ -82,7 +82,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Five of 273 source samples remain age-excluded; nearest site beatsIDWatLakeAvegöl despite IDW having the lower three-site aggregate.
 
-**Matched denominator.** Three lakes/cores,268of273 samples,63 bins,31 targets and 189 score rows;238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343.
+**Matched denominator.** Three lakes/cores, 268of273 samples, 63 bins, 31 targets and 189 score rows;238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343.
 
 - [Retained qualification evidence: docs/report/regions/nordic/swedish-lake-transfer/report.json](report.json) (SHA-256 `9e70b542d843466cbb2933a6d0c9cbb7c5c4ae6ddfc9fd4e8f8a73ab42d4789c`).
 

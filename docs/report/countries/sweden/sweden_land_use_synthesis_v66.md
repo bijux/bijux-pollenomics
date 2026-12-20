@@ -57,7 +57,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Unsupported claim.** Modeled percentages are not observed crop acreage; nearby dated context is not proof of cultivation,migration,causation or viable lake coring.
 
-**Actual verification performed.** Read the machine target decisions and 150 window rows; checked sixcovered targets,zero uncovered,25 rows per target and separate lake/wetland classes. No country-report producer or ecological validation was rerun.
+**Actual verification performed.** Read the machine target decisions and 150 window rows; checked sixcovered targets,zero uncovered, 25 rows per target and separate lake/wetland classes. No country-report producer or ecological validation was rerun.
 
 **Remaining input or review.** Independent measured vegetation,qualified SEAD/aDNA chronology and source admission,and physical lake/core suitability are needed for stronger historical or sampling claims.
 
@@ -69,7 +69,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Negative or refused result.** Gullåkra and Vesums mossar remain excluded from lake ranking while retained as archaeological wetlands;cross-proxy causal inference and crop-acreage interpretation remain refused.
 
-**Matched denominator.** 6 targets=4 registered lakes+2 wetland contexts;25 published windows each=150 target-window rows,6/6 gridcovered,0 uncovered;20 km context requires numeric interval overlap,not mere proximity.
+**Matched denominator.** 6 targets=4 registered lakes+2 wetland contexts;25 published windows each=150 target-window rows, 6/6 gridcovered, 0 uncovered;20 km context requires numeric interval overlap,not mere proximity.
 
 - [Retained qualification evidence: docs/report/countries/sweden/sweden_land_use_synthesis_v66.json](sweden_land_use_synthesis_v66.json) (SHA-256 `c9aa7a1a57aabd0673c4411677da29b8add4a8d604c5db30aab6003a2a4d0380`).
 

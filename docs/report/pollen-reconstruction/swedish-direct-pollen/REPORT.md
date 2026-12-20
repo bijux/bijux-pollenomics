@@ -72,7 +72,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Precise next acceptance route.** Qualify missing-cell/age/bin and source-group assumptions, freeze a new evaluation on previously unexposed physical groups, and retain all excluded labels. Admit time-matched basin/transport/PPE and measured vegetation separately before LRA or ecological accuracy claims.
 
-**Negative or refused result.** All 39 targets are scored but inverse-distance and CLR means are poorer than the training mean. The 16-label response retains only about 45–57% of each site’s reported NISP. The 6-name parameter subset retains 50,208/129,750,12,456/68,668 and 11,102/42,548 grains; missing age bounds and LRA readiness remain unresolved.
+**Negative or refused result.** All 39 targets are scored but inverse-distance and CLR means are poorer than the training mean. The 16-label response retains only about 45–57% of each site’s reported NISP. The 6-name parameter subset retains 50,208/129,750, 12,456/68,668 and 11,102/42,548 grains; missing age bounds and LRA readiness remain unresolved.
 
 **Matched denominator.** 3 native physical lakes and 228 source samples;13 shared 500-calibrated-BP bins ×3 sites =39 targets for each of 4 methods;16 exact labels. Scores average within site then give 3 sites equal weight. These are distinct from the later 31-target country response and its all-bin support.
 

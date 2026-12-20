@@ -159,7 +159,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Negative or refused result.** Unresolved taxon measurement, invalid parameters and unsupported count-domain inputs remain refusals; a zero observed count is not proof of absence or calibrated zero uncertainty.
 
-**Matched denominator.** Two synthetic basins (75 m peat and 300 m lake), three taxa, count rows[30,20,50] and[20,65,15]; cover approximately 0.187169,0.098380,0.714451 with SE 0.055315,0.029472,0.067454.
+**Matched denominator.** Two synthetic basins (75 m peat and 300 m lake), three taxa, count rows[30, 20, 50] and[20, 65, 15]; cover approximately 0.187169, 0.098380, 0.714451 with SE 0.055315, 0.029472, 0.067454.
 
 - [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `bc4de9b4d9287128457598a611dccafa4eba4af4bb9e201488af130a16d4f38f`).
 

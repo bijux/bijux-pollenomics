@@ -19,7 +19,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Unsupported claim.** A derived review subset is not an authenticated governing lake population and cannot be promoted to ranking,scientific suitability or a sampling recommendation.
 
-**Actual verification performed.** Read the machine availability/refusal fields and checked candidate_count 0,emptyassessments,derived_subset_admitted false and the named missing governing surface. No ranking or registry capture was run.
+**Actual verification performed.** Read the machine availability/refusal fields and checked candidate_count 0, emptyassessments,derived_subset_admitted false and the named missing governing surface. No ranking or registry capture was run.
 
 **Remaining input or review.** The exact governing normalized SVAR registry with source identity,coverage and qualified review is missing; source/temporal context approval remains separate.
 
@@ -31,7 +31,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Negative or refused result.** availability_status blocked;refusal governing_svar_registry_missing;candidate_source svar_registry_authority_unavailable.
 
-**Matched denominator.** 0 admitted candidates and 0 assessments across declared 10,20,30,40,50 km bands; source-context record counts are not candidate or independent measurement counts.
+**Matched denominator.** 0 admitted candidates and 0 assessments across declared 10, 20, 30, 40, 50 km bands; source-context record counts are not candidate or independent measurement counts.
 
 - [Retained qualification evidence: docs/report/countries/sweden/sweden_lake_evidence_richness_v66.json](sweden_lake_evidence_richness_v66.json) (SHA-256 `52d63f4a264017606928d88b01b58ae00149bc64eaa070ec63a983133e59c596`).
 

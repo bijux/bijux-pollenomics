@@ -28,7 +28,7 @@ Bjäresjösjön identity and SEAD context screen; proximity is not a validated p
 
 **Negative or refused result.** radius_transfer refused; core_identity not_established; SEAD source_release refused and ecological_or_event_join refused.
 
-**Matched denominator.** Own new experiment population 0; linked modern lake 1,nearby sites 13/intervalfeatures 371 within 20 km and 25 displaywindows; neither 371 nor 25 denotes independent ecological events.
+**Matched denominator.** Own new experiment population 0; linked modern lake 1, nearby sites 13/intervalfeatures 371 within 20 km and 25 displaywindows; neither 371 nor 25 denotes independent ecological events.
 
 - [Retained qualification evidence: reports/science/bjaresjo-context/report.json](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/bjaresjo-context/report.json) (SHA-256 `e9cc1a5145b65a73f13792acb00c6d1aedafdabe019ab9073b3159b4559b5822`).
 

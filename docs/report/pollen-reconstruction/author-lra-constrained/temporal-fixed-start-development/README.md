@@ -36,7 +36,7 @@ Both registered native stages and the independent saved-output execution complet
 
 Expose the complete separately frozen TW4/TW6 fixed-start development populations and original uniform failures without selecting a cross-window winner.
 
-**Supported claim.** Both within-window fixed 32-start populations completed all 3072 local attempts, retaining 480 refused starts, and all 81 prediction/score slots. The compact account preserves 48 requests,96 ring minima and every original labelled point-pollen score/error row.
+**Supported claim.** Both within-window fixed 32-start populations completed all 3072 local attempts, retaining 480 refused starts, and all 81 prediction/score slots. The compact account preserves 48 requests, 96 ring minima and every original labelled point-pollen score/error row.
 
 **Unsupported claim.** An isolated causal starting-point effect, a cross-window winner, untouched or independent vegetation accuracy, empirical ecological support, age calibration or calibrated field uncertainty.
 

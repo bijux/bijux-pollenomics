@@ -29,7 +29,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** Maximum mean gaps 9.19787/10.55270 pp and SE gaps 3.21615/4.25814 pp remain. Twenty-four nonmatching intervals and unresolved PFT columns are excluded rather than silently matched; no pass tolerance is assigned to archive correspondence.
 
-**Matched denominator.** TW2=[100,350)BP, two grids ×31 taxa =62 keys,62 mean+62 SE =124 values. Six author sites contribute in grid 512 and five in 562. This is one exact interval of 25, not the full 1,128-record study.
+**Matched denominator.** TW2=[100,350)BP, two grids ×31 taxa =62 keys, 62 mean+62 SE =124 values. Six author sites contribute in grid 512 and five in 562. This is one exact interval of 25, not the full 1,128-record study.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-published-window-correspondence/report.json](report.json) (SHA-256 `0a22e51a8e109dbadbd713f27b84826421a0e156bdd9d97856a053a4eb0cee32`).
 

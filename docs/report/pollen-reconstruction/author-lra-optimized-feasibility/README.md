@@ -106,7 +106,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** The first request’s 4 runs and second request’s 2 runs all refuse convergence. Separate finite-candidate local-ring fits hit 20,000 evaluations without convergence, with forward MAEs 4.3355/4.4585 percentage points and maximum taxon error exceeding 62 points in each ring; no product or held-out score is accepted.
 
-**Matched denominator.** One selected regional/local pair,30 retained taxa and 2 local rings. The wider 15-site source loses 159/20,732 grains to the explicit Filipendula exclusion; selected regional/local rows lose 42 and 10 grains. Budgets 40 iterations/1,000 evaluations versus 120/20,000 are caps, not claimed consumption.
+**Matched denominator.** One selected regional/local pair, 30 retained taxa and 2 local rings. The wider 15-site source loses 159/20,732 grains to the explicit Filipendula exclusion; selected regional/local rows lose 42 and 10 grains. Budgets 40 iterations/1,000 evaluations versus 120/20,000 are caps, not claimed consumption.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-optimized-feasibility/report.json](report.json) (SHA-256 `2d2202914ec86f70aad49d63782066c10a198997ef628f65d4e9134f2aefb869`).
 

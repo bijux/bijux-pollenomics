@@ -94,7 +94,7 @@ Homogeneous retrospective prior-exposed English fixed-start LOVE development coh
 
 **Unsupported claim.** Independent vegetation accuracy, untouched confirmation, calibrated uncertainty, optimizer global optimum, R parity, installed distribution qualification, source rights or release approval.
 
-**Actual verification performed.** Actual native/common/outer exits zero on 5998a3c616e02c9e702fae8048ffbff6f40435d2; saved-output review authenticated 1,728 unique attempts,896 new/832 reused,195 logical requests/27 unique numerical requests,12,480 references,45 frozen slots and independently recomputed retained pollen scores. Actual acceptance/refusal counts: 1588/140; predicted/refused folds: 15/0.
+**Actual verification performed.** Actual native/common/outer exits zero on 5998a3c616e02c9e702fae8048ffbff6f40435d2; saved-output review authenticated 1,728 unique attempts, 896 new/832 reused, 195 logical requests/27 unique numerical requests, 12,480 references, 45 frozen slots and independently recomputed retained pollen scores. Actual acceptance/refusal counts: 1588/140; predicted/refused folds: 15/0.
 
 **Remaining input or review.** Qualified ecological review, independent compatible measured vegetation/support and genuinely untouched outcomes remain required for broader accuracy; uncertainty calibration remains separate.
 

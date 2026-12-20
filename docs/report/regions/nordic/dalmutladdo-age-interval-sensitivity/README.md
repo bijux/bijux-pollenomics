@@ -91,7 +91,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** 69 crossing samples and one missing exact-depth join are refused;20 of 22 parent bins have no supported sample.
 
-**Matched denominator.** One site/dataset 20034;72 parent samples,71 exact joins,two contained samples,two bins,four fixed methods/eight prediction rows; own response denominator is16-label NISP.
+**Matched denominator.** One site/dataset 20034;72 parent samples, 71 exact joins,two contained samples,two bins,four fixed methods/eight prediction rows; own response denominator is16-label NISP.
 
 - [Retained qualification evidence: docs/report/regions/nordic/dalmutladdo-age-interval-sensitivity/report.json](report.json) (SHA-256 `80fcb5907888ba9983dbc32c6e19a4298947756a56fa8210fef6769e2a1ea33a`).
 

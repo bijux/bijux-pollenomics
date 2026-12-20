@@ -29,7 +29,7 @@ Country animal sample/context wrapper; broader entity ledger is not an ecologica
 
 **Negative or refused result.** Two warnings retain the two-sample sheep support and one-species scope. Global animal country_assignment_admitted and scientifically_admitted remain false; country export identity does not change those decisions.
 
-**Matched denominator.** This Finland appendix covers 2 sample rows,1 locality,1 tracked species and 1 project. 2 warning entries are cautions, not extra observations. Both sheep samples share Kastelholm and source coordinates reported to two decimal degrees; two specimens do not create two independent sites.
+**Matched denominator.** This Finland appendix covers 2 sample rows, 1 locality, 1 tracked species and 1 project. 2 warning entries are cautions, not extra observations. Both sheep samples share Kastelholm and source coordinates reported to two decimal degrees; two specimens do not create two independent sites.
 
 - [Retained qualification evidence: docs/report/countries/finland/finland_animal_adna_v66_summary.json](finland_animal_adna_v66_summary.json) (SHA-256 `fb822baee3de235d9a3ec75ed360db69fe78b66e7841d6852be65a25ff8e933d`).
 

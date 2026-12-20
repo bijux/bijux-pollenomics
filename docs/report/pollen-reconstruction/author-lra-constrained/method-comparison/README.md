@@ -177,7 +177,7 @@ Retrospective saved-score comparison of combined fixed-start/unrounded and unifo
 
 **Unsupported claim.** A causal starting-point effect, method superiority, independent or untouched ecological accuracy, calibrated uncertainty, optimizer global optimum, original R parity, physical cohort acceptance or release approval.
 
-**Actual verification performed.** Actual saved-result stage, scientific runner and root-collected process exits 0 on b30acdff340aa36c9ab28974232f73badd53393d; independent output review joins all 210 paired metric cells,42 pairs,15 dispositions,three unpaired scores,three summaries,31 pairs worsening at least one nonbias error metric and both CSV projections. No new fits or pollen rescoring.
+**Actual verification performed.** Actual saved-result stage, scientific runner and root-collected process exits 0 on b30acdff340aa36c9ab28974232f73badd53393d; independent output review joins all 210 paired metric cells, 42 pairs, 15 dispositions,three unpaired scores,three summaries, 31 pairs worsening at least one nonbias error metric and both CSV projections. No new fits or pollen rescoring.
 
 **Remaining input or review.** All outcomes are previously exposed development evidence. Independent compatible vegetation/support, prospectively untouched outcomes and qualified ecological review remain required for broader accuracy; method/uncertainty/release criteria remain open.
 

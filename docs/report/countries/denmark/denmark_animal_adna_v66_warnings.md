@@ -31,7 +31,7 @@ Country animal sample/context wrapper; broader entity ledger is not an ecologica
 
 **Negative or refused result.** Five warnings retain wild scope, both coordinate caveats, two-sample pig support and only two species. Global animal country_assignment_admitted and scientifically_admitted remain false; country export identity does not change those decisions.
 
-**Matched denominator.** This Denmark appendix covers 5 sample rows,4 localities,2 tracked species and 2 projects. 5 warning entries are cautions, not extra observations. Three Bos primigenius source samples remain wild/progenitor context under the tracked cattle project; two pig samples supply the domesticated-core context. All five have approximate coordinates.
+**Matched denominator.** This Denmark appendix covers 5 sample rows, 4 localities, 2 tracked species and 2 projects. 5 warning entries are cautions, not extra observations. Three Bos primigenius source samples remain wild/progenitor context under the tracked cattle project; two pig samples supply the domesticated-core context. All five have approximate coordinates.
 
 - [Retained qualification evidence: docs/report/countries/denmark/denmark_animal_adna_v66_summary.json](denmark_animal_adna_v66_summary.json) (SHA-256 `b5e7d9208f8717c6758a317da82a9e8142d98ba16fe3f609c4c0350d7998333b`).
 

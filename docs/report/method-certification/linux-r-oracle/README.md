@@ -43,7 +43,7 @@ This result is **local Linux ARM64 numerical evidence**. The locked release job 
 
 Numerical/method correspondence reader: source assumptions and historical/independent accuracy acceptance remain separate.
 
-**Supported claim.** Actual source-closed local Linux ARM64 R4.6/DISQOVER execution passed 43 core and 23 source-domain cases with complete 2148 executable source files,3 source provisioning files and independent Decimal50 original-tolerance comparison. The exact 137 current report outputs are transported by an authenticated retained-source capture.
+**Supported claim.** Actual source-closed local Linux ARM64 R4.6/DISQOVER execution passed 43 core and 23 source-domain cases with complete 2148 executable source files, 3 source provisioning files and independent Decimal50 original-tolerance comparison. The exact 137 current report outputs are transported by an authenticated retained-source capture.
 
 **Unsupported claim.** No locked Ubuntu 24.04 x86_64 hosted run/attempt/artifact, in-container Git HEAD observation, stochastic optimizer trajectory, independent vegetation/ecological accuracy, rights or qualified human release acceptance is supplied.
 

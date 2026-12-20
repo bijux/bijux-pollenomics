@@ -253,7 +253,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Farming-arrival interpretation remains exploratory; mapped animals and overlapping intervals do not remove species/precision asymmetry.
 
-**Matched denominator.** 64 country/species coverage rows,21 period rows,48 overlap rows,46 uncertainty entries and four scenarios in the Europe-plus retained review; these are review/accounting units, not accepted hypotheses.
+**Matched denominator.** 64 country/species coverage rows, 21 period rows, 48 overlap rows, 46 uncertainty entries and four scenarios in the Europe-plus retained review; these are review/accounting units, not accepted hypotheses.
 
 - [Retained qualification evidence: docs/report/regions/europe-plus/europe-plus_scientific_review.json](europe-plus_scientific_review.json) (SHA-256 `596820d4324c9a11d5795e5d470660954609c3ba1ce924bcf6ed4fff63550c22`).
 

@@ -77,7 +77,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** 70of72 samples are refused and 20 of 22 bins lack supported samples; no unsupported bin becomes a zero-error observation.
 
-**Matched denominator.** One site,72 samples,71 exact-depth joins,two contained samples,two supported bins,31 targets and three methods/six selected prediction rows.
+**Matched denominator.** One site, 72 samples, 71 exact-depth joins,two contained samples,two supported bins, 31 targets and three methods/six selected prediction rows.
 
 - [Retained qualification evidence: docs/report/regions/nordic/dalmutladdo-author-target-age-interval/report.json](report.json) (SHA-256 `c5081314e606bc40adce4b1ce8adff73f2868f847e6a18a508f2cd55368694a9`).
 

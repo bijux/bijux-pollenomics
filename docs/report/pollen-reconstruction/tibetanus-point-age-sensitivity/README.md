@@ -49,7 +49,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** 12/45 points migrate windows and 16/23 occupied windows change pooled counts. All 45 samples remain. Largest literal-map Pinus decrease is 22.768 percentage points; shared-birch and large-grass Tibetanus mappings are identical. Two earlier source-comparison failures were capture-control failures, not failed reconstruction cases.
 
-**Matched denominator.** 45 samples,4 parameter maps ×2 age scenarios =8 cases,23 occupied windows each and 184 results; all 43,851 reported grains accounted for. Native baseline 92 windows are matched exactly. Literal/major/shared-birch/large-grass mapped totals are 12,259/38,384/42,275/42,275 of 43,851; occupied-window union is not all 25 possible windows.
+**Matched denominator.** 45 samples, 4 parameter maps ×2 age scenarios =8 cases, 23 occupied windows each and 184 results; all 43,851 reported grains accounted for. Native baseline 92 windows are matched exactly. Literal/major/shared-birch/large-grass mapped totals are 12,259/38,384/42,275/42,275 of 43,851; occupied-window union is not all 25 possible windows.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/tibetanus-point-age-sensitivity/report.json](report.json) (SHA-256 `5abb9af22673ec7e93fb38642b2d5f7958bd002218a5edd4514e11ffa093e5fe`).
 

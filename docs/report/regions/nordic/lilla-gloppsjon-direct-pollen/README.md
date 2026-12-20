@@ -153,7 +153,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Two negative-bound age samples stay refused. Primary IDW MAE0.017295 exceeds training mean 0.016272, while nearest site has lower Hellinger; no outcome-selected method switch follows.
 
-**Matched denominator.** One core 4071/dataset 4200 at site 3234;86 source samples,84 age-selected,23 bins,three methods/69 rows;127,027 native NISP,55,638 closed-axis,71,389 outside-axis.
+**Matched denominator.** One core 4071/dataset 4200 at site 3234;86 source samples, 84 age-selected, 23 bins,three methods/69 rows;127,027 native NISP, 55,638 closed-axis, 71,389 outside-axis.
 
 - [Retained qualification evidence: docs/report/regions/nordic/lilla-gloppsjon-direct-pollen/scored/report.json](scored/report.json) (SHA-256 `7bea12c4d1e3e7d4b7e8cb34331934d43f8b9071da9d488a6ae7e55a17389cea`).
 

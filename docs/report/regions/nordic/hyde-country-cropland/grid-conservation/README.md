@@ -63,7 +63,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** The 2025 source label and conflicting release prose remain explicit; no missing/negative selected cell is silently filled.
 
-**Matched denominator.** 84 country/year/scenario rows; four countries,seven CE labels 500/1000/1500/1700/1900/2000/2025,three scenarios; each grid 2,160×4,320 cells, tolerance 1e-6km².
+**Matched denominator.** 84 country/year/scenario rows; four countries,seven CE labels 500/1000/1500/1700/1900/2000/2025, three scenarios; each grid 2,160×4,320 cells, tolerance 1e-6km².
 
 - [Retained qualification evidence: docs/report/regions/nordic/hyde-country-cropland/grid-conservation/report.json](report.json) (SHA-256 `adee39b87859b3adac60c4f9c8a33d987c446950572f058b545ed1010c098628`).
 

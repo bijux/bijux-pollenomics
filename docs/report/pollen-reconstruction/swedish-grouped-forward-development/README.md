@@ -78,7 +78,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Across both rules 4,480 support refusals and 60 unavailable target outcomes remain. Every profile is poorer than pooled pollen in 3/21 windows and equal-source pollen in 9/21. Fixed-profile mean per-taxon error remains about 32.0–33.5 percentage points; no profile is selected. Missing-publication/alternate-unit diagnostic cause counts overlap.
 
-**Matched denominator.** 4,750 total attempts;270 predictions;210 scored records =21 distinct windows ×5 profiles ×2 grouping rules;60 predicted records lack target panels. Unique paired literal-panel counts 37,300. Each grouping rule has 2,375 attempts,135 predictions,105 scores,30 target absences and 2,240 support refusals; they yield identical captured ledgers on these inputs.
+**Matched denominator.** 4,750 total attempts;270 predictions;210 scored records =21 distinct windows ×5 profiles ×2 grouping rules;60 predicted records lack target panels. Unique paired literal-panel counts 37,300. Each grouping rule has 2,375 attempts, 135 predictions, 105 scores, 30 target absences and 2,240 support refusals; they yield identical captured ledgers on these inputs.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-grouped-forward-development/report.json](report.json) (SHA-256 `a87afba1ba06736efdc8d7f1d9b8212acf6aaaa634c9a56435f2889e081c6439`).
 

@@ -51,7 +51,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Negative or refused result.** Sample 352996 retains−0.04091 ka younger bound/negative_bp refusal; five handles at four other Danish sites are absent from this table; LRA-admitted 0.
 
-**Matched denominator.** 92 published Solsø rows=66 SOLSOE81 + 26 SOLSOE83,92 distinct depth matches; age/younger/older residual≤0.5 BP; one negative-bound sample; zero LRA samples.
+**Matched denominator.** 92 published Solsø rows=66 SOLSOE81 + 26 SOLSOE83, 92 distinct depth matches; age/younger/older residual≤0.5 BP; one negative-bound sample; zero LRA samples.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/pangaea-epd-age-join/report.json](report.json) (SHA-256 `5039c9ff04263799f5b1e95c2027cdba710203c561220d9bfbea884bf6d52f49`).
 

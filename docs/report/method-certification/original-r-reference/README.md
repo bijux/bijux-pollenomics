@@ -54,7 +54,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Negative or refused result.** 18 attempted cases remain refused for absent historical R values; zero failures among 48 evaluated cases does not close those 18 or prove ecological validity.
 
-**Matched denominator.** 124 original members/1,536,418 bytes;66 attempted,48 evaluated and passed, zero failed,18 refused; evaluated scope is 25 core plus 23 domain cases.
+**Matched denominator.** 124 original members/1,536,418 bytes;66 attempted, 48 evaluated and passed, zero failed, 18 refused; evaluated scope is 25 core plus 23 domain cases.
 
 - [Retained qualification evidence: docs/report/method-certification/original-r-reference/report.json](report.json) (SHA-256 `329c9281ca334a82091120f9872b314d4a31b6b46867b65f569bbaf5e9f0c9f9`).
 

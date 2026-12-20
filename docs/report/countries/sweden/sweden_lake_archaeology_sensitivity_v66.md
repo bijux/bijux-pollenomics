@@ -38,7 +38,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Unsupported claim.** Weight 0.07 is a design choice,not an empirically validated optimum; unavailableRAÄcannot be scored as zero or promote a lake.
 
-**Actual verification performed.** Read the report and machine profile declarations; checked candidate_count 0,emptyrows and null maximum rank shift. No ranking or sensitivity run was performed.
+**Actual verification performed.** Read the report and machine profile declarations; checked candidate_count 0, emptyrows and null maximum rank shift. No ranking or sensitivity run was performed.
 
 **Remaining input or review.** The governing SVAR registry must be authenticated before candidate admission; archaeology source authority and temporal compatibility need separate review before weighting.
 
@@ -50,7 +50,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Negative or refused result.** evaluation_status not_evaluated_no_eligible_candidates;maximum_absolute_rank_shift null;RAÄsource authority refused.
 
-**Matched denominator.** 0 eligible candidates,0 sensitivity rows,3 declared profiles;baseline archaeology weight 0.07 has no evaluated candidate denominator.
+**Matched denominator.** 0 eligible candidates, 0 sensitivity rows, 3 declared profiles;baseline archaeology weight 0.07 has no evaluated candidate denominator.
 
 - [Retained qualification evidence: docs/report/countries/sweden/sweden_lake_archaeology_sensitivity_v66.json](sweden_lake_archaeology_sensitivity_v66.json) (SHA-256 `fcdd4494b054d3a97289026a15ffca7e0a981c79b5042a05b71a93315dd2639f`).
 

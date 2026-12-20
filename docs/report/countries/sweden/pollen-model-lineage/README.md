@@ -27,7 +27,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Negative or refused result.** The report answers no independent validation established; source-site matching does not prove exact sample reuse or quantify model influence.
 
-**Matched denominator.** Own experiment population 0;linked 3 matched source sites,6 targets,5 targets sharing BUS/BOKE grid; no independent measured-reference sample population.
+**Matched denominator.** Own experiment population 0;linked 3 matched source sites, 6 targets, 5 targets sharing BUS/BOKE grid; no independent measured-reference sample population.
 
 - [Retained qualification evidence: docs/report/countries/sweden/pollen-model-lineage/report.json](report.json) (SHA-256 `59060984df4a798cdadeeb74ceeb8da7e807118175d547c52a4e18ee43a1edd0`).
 

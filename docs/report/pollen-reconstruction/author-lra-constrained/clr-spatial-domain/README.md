@@ -20,7 +20,7 @@ Dataset-specific applicability limit of the maintained positive-only CLR source 
 
 **Unsupported claim.** General CLR failure, physical model superiority, a tuned winner, empirical vegetation/untouched accuracy, physical source/RSAP truth, rights/human/release or whole model-development acceptance.
 
-**Actual verification performed.** Actual registered native/stage/collector zero at 23ea; independent saved-output review authenticates all 225 contexts/2715 ancestry/39 nominal vectors,26 zero-containing vectors 80 zero cells,450 typed refusals 420 inner 30 outer and 15 null choices. No model rerun.
+**Actual verification performed.** Actual registered native/stage/collector zero at 23ea; independent saved-output review authenticates all 225 contexts/2715 ancestry/39 nominal vectors, 26 zero-containing vectors 80 zero cells, 450 typed refusals 420 inner 30 outer and 15 null choices. No model rerun.
 
 **Remaining input or review.** Any alternative zero treatment or compositional/spatial model needs an explicitly declared independent development protocol and applicability evidence; broader physical/empirical/source/qualified review remains separate.
 
@@ -32,7 +32,7 @@ Dataset-specific applicability limit of the maintained positive-only CLR source 
 
 **Negative or refused result.** All 450 calls returned spatial_zero_composition_unsupported. No imputation/clamp/taxon removal; original nominal native 1 remains separate from saved recovery 0, and consumer scientific main return is not captured. Source control-flow zeros are not direct arbitrary numerical instrumentation.
 
-**Matched denominator.** 39 exact admitted nominal request vectors;26 contain 80 zeros.225 nested contexts (15 outer+210 inner) ×2 scales=450 API refusals,420 inner 30 outer candidates;15 null outer selections and 0 eligible scales.
+**Matched denominator.** 39 exact admitted nominal request vectors;26 contain 80 zeros.225 nested contexts (15 outer+210 inner) ×2 scales=450 API refusals, 420 inner 30 outer candidates;15 null outer selections and 0 eligible scales.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/clr-spatial-domain/report.json](report.json) (SHA-256 `e77231ca38ac41d2ed45550e669b246d2f624fb56d93dee384df678f890eb49d`).
 
