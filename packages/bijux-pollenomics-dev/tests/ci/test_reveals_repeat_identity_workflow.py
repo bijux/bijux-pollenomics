@@ -10,6 +10,7 @@ WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
 TESTS = (
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_ppe_normal_rejection_law.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_maher_score_law.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_pollen_percentage_contract.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_pollen_contracts.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_supplied_pollen_contract.py",
@@ -33,6 +34,7 @@ def test_repeat_identity_route_and_consumers() -> None:
         "docs/development/ppe-normal-rejection-law.md",
         "reports/science/english-lra-pollen-prediction.md",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_shared_ppe.py",
+        "docs/development/maher-pollen-score-law.md",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/regional.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/typed_identity.py",

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2070](https://github.com/bijux/bijux-pollenomics/pull/2070) — Maher pollen score law
+
+- Derive the stabilized score branches, boundary atoms and closure effects with source-connected Maher and REVEALS controls.
+- Complete [#1609](https://github.com/bijux/bijux-pollenomics/issues/1609); qualify the model-dependent coverage comparison and numerical limits.
+
 ### [#2069](https://github.com/bijux/bijux-pollenomics/pull/2069) — normal PPE proposal rejection
 
 - Derive whole-vector acceptance and finite-budget failure under explicit proposal assumptions, with source-connected sampler and LOVE controls.
