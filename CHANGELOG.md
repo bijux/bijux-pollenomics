@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2087](https://github.com/bijux/bijux-pollenomics/pull/2087) — laminar covariance feasibility
+
+- Prove conditional real-vector forest feasibility and exercise constructive, retained-row and finite-draw controls.
+- Complete [#1586](https://github.com/bijux/bijux-pollenomics/issues/1586); retain source, bounded-composition and formalization qualifications.
+
 ### [#2086](https://github.com/bijux/bijux-pollenomics/pull/2086) — synthetic onset lag support
 
 - Prove and check represented synthetic onset brackets, attainable lag support and reversal or guarantee witnesses.
