@@ -1,0 +1,3 @@
+import Pollenomics.Methods.REVEALS.TwoTaxonCountBiasWitness
+
+#print axioms Pollenomics.TwoTaxonCountBiasWitness.binomial_bias_nonnegative_exists

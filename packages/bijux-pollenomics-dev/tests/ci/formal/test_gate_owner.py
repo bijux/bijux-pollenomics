@@ -442,6 +442,11 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     workflow = (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text()
     for route in (
         "formal/**",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/count_bias.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/conditional_adequacy.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/cohort.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/count_admission.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_static_basin/sources.py",
         "makes/root.mk",
         "configs/pytest.ini",
         "pyproject.toml",
