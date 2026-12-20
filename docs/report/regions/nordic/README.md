@@ -197,7 +197,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Unresolved animal chronology and approximate locality warnings remain visible. Missing external basemap tiles offline are not an empty scientific layer.
 
-**Matched denominator.** Four-country human display totals 1,231 samples (SE416/NO 130/FI32/DK653); eight animal locality points and one documented fieldwork location are separate evidence populations.
+**Matched denominator.** Four-country human display totals 1,231 samples (SE 416/NO 130/FI 32/DK 653); eight animal locality points and one documented fieldwork location are separate evidence populations.
 
 - [Retained qualification evidence: docs/report/regions/nordic/nordic_summary.json](nordic_summary.json) (SHA-256 `ff7366dd66f25f04351910939d98df024c13f6cbc2e9466bfa44f5868ad23034`).
 

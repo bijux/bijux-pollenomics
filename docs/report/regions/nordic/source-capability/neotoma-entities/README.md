@@ -58,7 +58,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** All 12,388 samples remain refused for LRA in this screen;124 datasets outside the selected study are not relabeled scientifically unusable.
 
-**Matched denominator.** 209 datasets/12,388 samples;85 included datasets (SE3/DK2/NO 52/FI28),124 excluded including seven unassigned;10,637 prerequisite candidates and 1,751 refused samples.
+**Matched denominator.** 209 datasets/12,388 samples;85 included datasets (SE 3/DK 2/NO 52/FI 28),124 excluded including seven unassigned;10,637 prerequisite candidates and 1,751 refused samples.
 
 - [Retained qualification evidence: docs/report/regions/nordic/source-capability/neotoma-entities/report.json](report.json) (SHA-256 `d67c1486c86206c8e4f962450987dada5490dd7b6b8db9f72ea4c47927436474`).
 
