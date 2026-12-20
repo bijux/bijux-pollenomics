@@ -6672,20 +6672,28 @@
       "scope_reason": "Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.",
       "qualification": {
         "fields": {
-          "supported_claim": "The retained age-only diagnostic compares 111 selected calibrated point ages with their own marginal younger/older bounds and fixed 500-cal-BP bins without opening pollen observations or changing scores.",
-          "unsupported_claim": "Interval overlap is not a joint age posterior, simultaneous sample reallocation, a probability of bin membership or an uncertainty-adjusted pollen score.",
-          "actual_verification_performed": "Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer.",
-          "remaining_input_or_review": "The source gives no bound confidence level or joint chronology; actual source-qualified age distributions are required for probabilistic propagation.",
-          "cause_category": "Marginal source-age support diagnostic.",
-          "consequence": "Every nominal bin includes a crossing sample, so point-age membership is conditional even though each point age lies inside its reported interval.",
-          "precise_next_acceptance_route": "Replay the age-only owner against exact chronology/source pins, preserve positive-width endpoint rules, then use a separately justified joint-age consumer for any probabilistic score.",
-          "negative_or_refused_result": "Nominal bin 1 has no wholly contained sample. Boundary touching alone is not counted as crossing or assigned new probability.",
-          "matched_denominator": "111 samples: 58 crossing and 53 contained; 22 nominal bins and 21 internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read."
+          "supported_claim": "All 111 selected depths match the named published event and ID after unit conversion, and each age value differs by at most 0.5 year; the retained fixed-prediction comparison covers 21 supported bins.",
+          "unsupported_claim": "The correspondence does not prove physical-core identity, a rounding rule, Neotoma confidence semantics, joint age probabilities or measured vegetation accuracy.",
+          "actual_verification_performed": "Compared pinned selected ages against the declared published-table bytes with exact rational arithmetic; the historical retained support verifier accepts its report. Current local strict fixed-score replay refused binary64 differences and did not produce new scores.",
+          "remaining_input_or_review": "Published CLAM 95% intervals cannot be transferred to the selected MADCAP claims from numerical correspondence alone. The inspected PANGAEA series and four dataset metadata pages do not identify a usable joint law; dataset contents and qualified chronology review remain.",
+          "cause_category": "Marginal chronology correspondence and conditional fixed-support comparison.",
+          "consequence": "Crossing samples alter the conditional observed-pollen composition; the retained comparison is descriptive and does not propagate a joint age posterior.",
+          "precise_next_acceptance_route": "Resolve the strict replay discrepancy using an authorized reproducible runtime and obtain a source-qualified joint chronology before any probabilistic skill analysis.",
+          "negative_or_refused_result": "The current strict replay refused frozen parent-score differences; nominal bin 1 has three refused method rows and receives no zero-error score.",
+          "matched_denominator": "111 numerically matched selected samples; 53 contained and 58 crossing; 21 of 22 supported bins; 63 scored and three refused fixed-prediction rows."
         },
         "evidence_pins": [
           {
             "path": "docs/report/regions/nordic/sambosjon-direct-pollen/age-bounds/report.json",
             "sha256": "6635c81d545db1114736814e1efcadc8f62c1ce0d6400f1d7f92de685b9a6223"
+          },
+          {
+            "path": "reports/science/publication-correspondence/sambosjon-source-ages/report.json",
+            "sha256": "2eb23a963ff0b1f8de4b447a152a9544b60320f08f9249380a844348cbda10cd"
+          },
+          {
+            "path": "docs/report/regions/nordic/sambosjon-direct-pollen/interval-support/report.json",
+            "sha256": "89d33e6a2a0f5a352764093972c02e29f4c7d9eef1988fbff3fb3029a71326dc"
           }
         ]
       }
