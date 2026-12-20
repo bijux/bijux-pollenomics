@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import replace
+from pathlib import Path
 
 from bijux_pollenomics.adna.domain.models import (
     AdnaCoordinate,
@@ -82,8 +83,10 @@ def build_species_project_locality_records(
     project_summaries: tuple[AdnaProjectSummary, ...],
     *,
     sample_records: tuple[AdnaSampleRecord, ...] | None = None,
+    output_root: Path | None = None,
 ) -> tuple[tuple[AdnaLocalitySummary, ...], tuple[AdnaNormalizationRefusal, ...]]:
     """Build curated non-human project locality rows and explicit locality refusals."""
+    data_root = _default_data_root() if output_root is None else Path(output_root)
     species = resolve_species_definition(species_name)
     project_index = {
         summary.project_accession: summary for summary in project_summaries
@@ -92,7 +95,9 @@ def build_species_project_locality_records(
         project.project_accession: project
         for project in build_species_archive_projects(species_name)
     }
-    all_curated_sample_rows = build_species_curated_sample_rows(species_name)
+    all_curated_sample_rows = build_species_curated_sample_rows(
+        species_name, output_root=data_root
+    )
     curated_sample_rows = tuple(
         row for row in all_curated_sample_rows if _sample_record_is_admissible(row)
     )
@@ -109,19 +114,23 @@ def build_species_project_locality_records(
         project_accession: {
             chronology_row.repo_stable_sample_id: chronology_row
             for chronology_row in build_project_sample_chronology_rows(
-                _default_data_root(),
+                data_root,
                 project_accession,
             )
         }
         for project_accession in project_index
     }
     if sample_records is None:
-        sample_records, _ = _build_sample_records(species_name, project_summaries)
+        sample_records, _ = _build_sample_records(
+            species_name, project_summaries, output_root=data_root
+        )
     sample_index = {sample.master_id: sample for sample in sample_records}
     locality_records: list[AdnaLocalitySummary] = []
     refusals: list[AdnaNormalizationRefusal] = []
 
-    leads = build_species_project_locality_leads(tuple(project_index))
+    leads = build_species_project_locality_leads(
+        tuple(project_index), output_root=data_root
+    )
     covered_accessions = {lead.project_accession for lead in leads}
 
     for lead in leads:

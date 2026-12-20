@@ -149,7 +149,9 @@ def build_species_curated_sample_rows(
     rows: list[AdnaCuratedSampleRow] = []
     for project in build_species_archive_projects(species_name):
         linkage = project.paper_linkage
-        leads = resolve_project_locality_leads(project.project_accession)
+        leads = resolve_project_locality_leads(
+            project.project_accession, output_root=data_root
+        )
         project_context = resolve_project_context(project)
         paper_doi = "" if linkage is None or linkage.doi is None else linkage.doi
         paper_url = f"https://doi.org/{paper_doi}" if paper_doi else ""

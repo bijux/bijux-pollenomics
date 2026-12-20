@@ -39,8 +39,12 @@ def build_project_sample_site_rows(
 ) -> tuple[AdnaProjectSampleSiteRow, ...]:
     output_root = Path(output_root)
     master_rows = build_project_sample_master_rows(output_root, project_accession)
-    site_rows = resolve_project_site_evidence(project_accession)
-    provenance_rows = resolve_project_coordinate_provenance(project_accession)
+    site_rows = resolve_project_site_evidence(
+        project_accession, output_root=output_root
+    )
+    provenance_rows = resolve_project_coordinate_provenance(
+        project_accession, output_root=output_root
+    )
     site_rows_by_locality = _LocalityRowIndex(site_rows)
     provenance_rows_by_locality = _LocalityRowIndex(provenance_rows)
     hierarchy_profiles = _project_hierarchy_profiles(output_root, project_accession)

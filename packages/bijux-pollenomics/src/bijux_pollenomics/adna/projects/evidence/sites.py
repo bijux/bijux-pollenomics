@@ -60,9 +60,13 @@ def _aurochs_workbook_excerpts(rows: list[AdnaProjectSampleMasterRow]) -> str:
 
 def resolve_project_site_evidence(
     project_accession: str,
+    *,
+    output_root: Path | None = None,
 ) -> tuple[AdnaSiteEvidenceRecord, ...]:
     """Return the curated site-evidence rows for one project accession."""
-    if direct_rows := _direct_sample_site_rows(project_accession):
+    if direct_rows := _direct_sample_site_rows(
+        project_accession, output_root=output_root
+    ):
         if project_accession == "PRJEB30282":
             return (*_PROJECT_SITE_EVIDENCE[project_accession], *direct_rows)
         return direct_rows
@@ -78,11 +82,13 @@ def resolve_project_context_site_evidence(
 
 def build_species_site_evidence_rows(
     project_accessions: tuple[str, ...],
+    *,
+    output_root: Path | None = None,
 ) -> tuple[AdnaSiteEvidenceRecord, ...]:
     """Collect all curated site-evidence rows for one species in stable accession order."""
     rows: list[AdnaSiteEvidenceRecord] = []
     for accession in project_accessions:
-        rows.extend(resolve_project_site_evidence(accession))
+        rows.extend(resolve_project_site_evidence(accession, output_root=output_root))
     return tuple(rows)
 
 
@@ -92,10 +98,14 @@ def _default_data_root() -> Path:
 
 def _project_evidence_context(
     project_accession: str,
+    *,
+    output_root: Path | None = None,
 ) -> tuple[str, str, str, bool]:
     project_registry = {
         row.project_accession: row
-        for row in build_project_registry(_default_data_root())
+        for row in build_project_registry(
+            _default_data_root() if output_root is None else output_root
+        )
     }
     project_row = project_registry.get(project_accession)
     if project_row is None:
@@ -122,12 +132,13 @@ def _project_evidence_context(
 
 def _direct_sample_site_rows(
     project_accession: str,
+    *,
+    output_root: Path | None = None,
 ) -> tuple[AdnaSiteEvidenceRecord, ...]:
+    data_root = _default_data_root() if output_root is None else Path(output_root)
     grouped: dict[tuple[str, str], list[AdnaProjectSampleMasterRow]] = {}
     try:
-        sample_rows = build_project_sample_master_rows(
-            _default_data_root(), project_accession
-        )
+        sample_rows = build_project_sample_master_rows(data_root, project_accession)
     except KeyError:
         return ()
     for row in sample_rows:
@@ -138,20 +149,20 @@ def _direct_sample_site_rows(
     if not grouped:
         return ()
     paper_doi, paper_url, project_scope, comparator_context = _project_evidence_context(
-        project_accession
+        project_accession, output_root=data_root
     )
     pig_evidence = (
         {
             _normalized_group_key(row.locality_text, row.political_entity): row
-            for row in load_pig_site_coordinate_evidence(_default_data_root())
+            for row in load_pig_site_coordinate_evidence(data_root)
         }
         if project_accession == "PRJEB30282"
         else {}
     )
     baltic_sheep_evidence = (
-        load_baltic_sheep_official_evidence(_default_data_root()).by_accession()
+        load_baltic_sheep_official_evidence(data_root).by_accession()
         if project_accession == "PRJEB59481"
-        and baltic_sheep_official_evidence_available(_default_data_root())
+        and baltic_sheep_official_evidence_available(data_root)
         else {}
     )
     rows: list[AdnaSiteEvidenceRecord] = []

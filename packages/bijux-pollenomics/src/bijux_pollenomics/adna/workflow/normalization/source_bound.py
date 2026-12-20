@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
 
 from .localities import build_species_project_locality_records
@@ -10,7 +12,10 @@ from .samples import _build_sample_records
 
 
 def build_source_bound_locality_view(
-    species_name: str, project_summaries: tuple[AdnaProjectSummary, ...]
+    species_name: str,
+    project_summaries: tuple[AdnaProjectSummary, ...],
+    *,
+    output_root: Path | None = None,
 ) -> dict[str, object]:
     """Build localities and their sample support together under the v2 policy.
 
@@ -20,10 +25,13 @@ def build_source_bound_locality_view(
     """
     with source_bound_chronology_epoch():
         samples, sample_refusals = _build_sample_records(
-            species_name, project_summaries
+            species_name, project_summaries, output_root=output_root
         )
         localities, locality_refusals = build_species_project_locality_records(
-            species_name, project_summaries, sample_records=samples
+            species_name,
+            project_summaries,
+            sample_records=samples,
+            output_root=output_root,
         )
         locality_rows = [row.as_dict() for row in localities]
         sample_refusal_rows = [row.as_dict() for row in sample_refusals]

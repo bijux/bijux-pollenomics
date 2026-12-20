@@ -48,7 +48,7 @@ def test_actual_locality_consumer_keeps_sample_policy_and_restores_legacy(
     project = localities.build_species_archive_projects("Ovis aries")[0]
     observed: list[tuple[str, bool]] = []
 
-    def sample_records(*_args: object) -> tuple[Any, tuple[()]]:
+    def sample_records(*_args: object, **_kwargs: object) -> tuple[Any, tuple[()]]:
         observed.append(("samples", source_bound_chronology()))
         return current_samples, ()
 
@@ -104,7 +104,7 @@ def test_actual_locality_consumer_keeps_sample_policy_and_restores_legacy(
 def test_view_restores_outer_policy_after_failure(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def fail(*_args: object) -> None:
+    def fail(*_args: object, **_kwargs: object) -> None:
         assert source_bound_chronology()
         raise ValueError("source unavailable")
 
@@ -128,7 +128,9 @@ def test_view_retains_sample_and_locality_refusals(
     sample_refusal = SimpleNamespace(as_dict=lambda: {"reason": "sample_missing"})
     locality_refusal = SimpleNamespace(as_dict=lambda: {"reason": "locality_missing"})
 
-    def samples(*_args: object) -> tuple[tuple[()], tuple[SimpleNamespace, ...]]:
+    def samples(
+        *_args: object, **_kwargs: object
+    ) -> tuple[tuple[()], tuple[SimpleNamespace, ...]]:
         assert source_bound_chronology()
         return (), (sample_refusal,)
 
@@ -190,7 +192,7 @@ def test_real_sample_builder_and_locality_consumer_share_source_policy(
         )
         source_rows.append(AdnaCuratedSampleRow(**values))
 
-    def curated(*_args: object) -> tuple[AdnaCuratedSampleRow, ...]:
+    def curated(*_args: object, **_kwargs: object) -> tuple[AdnaCuratedSampleRow, ...]:
         return tuple(source_rows)
 
     def chronology(*_args: object) -> tuple[SimpleNamespace, ...]:

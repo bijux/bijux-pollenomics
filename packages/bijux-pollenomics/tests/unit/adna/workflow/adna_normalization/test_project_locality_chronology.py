@@ -147,13 +147,13 @@ def _construct(
         localities, "build_species_archive_projects", lambda *_: (project,)
     )
     monkeypatch.setattr(
-        localities, "build_species_curated_sample_rows", lambda *_: curated
+        localities, "build_species_curated_sample_rows", lambda *_, **__: curated
     )
     monkeypatch.setattr(
         localities, "build_project_sample_chronology_rows", lambda *_: claims
     )
     monkeypatch.setattr(
-        localities, "build_species_project_locality_leads", lambda *_: (lead,)
+        localities, "build_species_project_locality_leads", lambda *_, **__: (lead,)
     )
     monkeypatch.setattr(
         localities,

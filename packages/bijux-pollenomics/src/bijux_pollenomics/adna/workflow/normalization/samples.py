@@ -39,7 +39,10 @@ from .primitives import normalize_coordinate_resolution
 def _build_sample_records(
     species_name: str,
     project_summaries: tuple[AdnaProjectSummary, ...],
+    *,
+    output_root: Path | None = None,
 ) -> tuple[tuple[AdnaSampleRecord, ...], tuple[AdnaNormalizationRefusal, ...]]:
+    data_root = _default_data_root() if output_root is None else Path(output_root)
     species = resolve_species_definition(species_name)
     project_index = {
         project.project_accession: project for project in project_summaries
@@ -48,7 +51,7 @@ def _build_sample_records(
         project_accession: {
             chronology_row.repo_stable_sample_id: chronology_row
             for chronology_row in build_project_sample_chronology_rows(
-                _default_data_root(),
+                data_root,
                 project_accession,
             )
         }
@@ -57,7 +60,7 @@ def _build_sample_records(
     sample_records: list[AdnaSampleRecord] = []
     refusals: list[AdnaNormalizationRefusal] = []
 
-    for row in build_species_curated_sample_rows(species_name):
+    for row in build_species_curated_sample_rows(species_name, output_root=data_root):
         if not _sample_record_is_admissible(row):
             experiment_only = row.sample_evidence_status == "experiment_level_only"
             refusals.append(

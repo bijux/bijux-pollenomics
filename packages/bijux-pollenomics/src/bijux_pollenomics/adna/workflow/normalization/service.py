@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from bijux_pollenomics.adna.governance.curation import build_species_curation_manifest
 from bijux_pollenomics.adna.workflow.manifests import (
     build_species_manifest,
@@ -21,6 +23,8 @@ from .samples import _build_sample_records
 
 def build_species_normalization_bundle(
     species_name: str,
+    *,
+    output_root: Path | None = None,
 ) -> AdnaSpeciesNormalizationBundle:
     """Build the deterministic non-human normalization bundle for one species."""
     species_manifest = build_species_manifest(species_name)
@@ -34,18 +38,21 @@ def build_species_normalization_bundle(
         curation_manifest.curation_class,
     )
     sample_records, sample_refusals = _build_sample_records(
-        species_name, project_summaries
+        species_name, project_summaries, output_root=output_root
     )
     coordinate_provenance_records = build_species_coordinate_provenance_rows(
-        tuple(project.project_accession for project in project_summaries)
+        tuple(project.project_accession for project in project_summaries),
+        output_root=output_root,
     )
     site_evidence_records = build_species_site_evidence_rows(
-        tuple(project.project_accession for project in project_summaries)
+        tuple(project.project_accession for project in project_summaries),
+        output_root=output_root,
     )
     locality_records, locality_refusals = build_species_project_locality_records(
         species_name,
         project_summaries,
         sample_records=sample_records,
+        output_root=output_root,
     )
     study_summaries = _build_study_summaries(project_summaries)
     lineage_records = _build_lineage_records(

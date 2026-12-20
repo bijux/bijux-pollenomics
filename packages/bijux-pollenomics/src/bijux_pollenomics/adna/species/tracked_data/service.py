@@ -57,12 +57,18 @@ def materialize_tracked_species_adna(
     species_names: tuple[str, ...] = TRACKED_ADNA_SPECIES,
 ) -> None:
     """Write the tracked species-owned animal aDNA files under one data root."""
+    from ...projects.evidence.localities.cache_control import (
+        clear_locality_evidence_caches,
+    )
+
+    clear_locality_evidence_caches()
     for species_name in species_names:
         materialize_tracked_species_root(output_root, species_name)
     # Recovery audits need the completed species rows. The second materialization
     # incorporates the sample-master evidence produced by the first one.
     materialize_source_library(Path(output_root))
     materialize_source_library(Path(output_root))
+    clear_locality_evidence_caches()
     _materialize_cross_species_adna_artifacts(Path(output_root))
 
 
@@ -91,7 +97,9 @@ def materialize_tracked_species_root(output_root: Path, species_name: str) -> No
     curation_manifest = build_species_curation_manifest(species_name)
     project_manifest = build_species_project_manifest(species_name)
     runtime_manifest = build_species_runtime_manifest(species_name)
-    normalization_bundle = build_species_normalization_bundle(species_name)
+    normalization_bundle = build_species_normalization_bundle(
+        species_name, output_root=output_root
+    )
     _validate_tracked_sample_admission(normalization_bundle)
     review_dossier = build_species_review_dossier(species_name)
     integrity_report = build_archive_integrity_report(species_name=species_name)
@@ -99,7 +107,9 @@ def materialize_tracked_species_root(output_root: Path, species_name: str) -> No
 
     write_text(
         species_root / "README.md",
-        _render_species_root_readme(output_root, species_name),
+        _render_species_root_readme(
+            output_root, species_name, normalization_bundle=normalization_bundle
+        ),
     )
     write_json(
         raw_root / "archive_inventory.json",
