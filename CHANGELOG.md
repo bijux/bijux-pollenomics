@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2076](https://github.com/bijux/bijux-pollenomics/pull/2076) — finite spatial counting mixtures
+
+- Compose identified spatial atoms with conditional counting laws and preserve refused probability mass.
+- Complete [#1615](https://github.com/bijux/bijux-pollenomics/issues/1615); retain sampling, source, rational reclosure and coverage qualifications.
+
 ### [#2075](https://github.com/bijux/bijux-pollenomics/pull/2075) — taxon partition score comparisons
 
 - Derive score coarsening identities and equality conditions with source-connected pollen scorer controls.
