@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2062](https://github.com/bijux/bijux-pollenomics/pull/2062) — Abborrtjärnen membership recovery
+
+- Restore a separately retained membership receipt through an exact-identity, no-overwrite helper and document the frozen kernel source recipe.
+- Complete [#1707](https://github.com/bijux/bijux-pollenomics/issues/1707); retain source-use, historical-production and scientific-validity limits.
+
 ### [#2061](https://github.com/bijux/bijux-pollenomics/pull/2061) — Swedish lake chart qualification
 
 - Record the Bökesjön chart lead and per-case limits on physical-core, geometry and rights evidence.

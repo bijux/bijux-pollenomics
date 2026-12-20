@@ -278,6 +278,27 @@ criteria. The first-order delta variance differs from the nonlinear variance
 by approximately **−1.33 × 10⁻⁹**. A small exact two-grain control has mean
 `7/12`, while substituting a one-grain effort gives `1/2`.
 
+The four counting, panel, kernel and physical replays require the same
+conditional membership receipt. It is a generated artifact, not a bundled
+source file. With a separately retained copy whose use is permitted, restore
+it into a complete checkout before running the replays:
+
+```sh
+python -B reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/recover_membership.py \
+  --input-root . --receipt /path/to/retained-membership.json
+```
+
+The command checks the copy against the retained membership digest and requires
+both request entries to name that same identity. It refuses a different
+existing destination. The receipt identifies Neotoma dataset 19913,
+chronology 11516, samples 173174 and 173175, and the half-open 0–100 BP
+conditional point-age window. A matching digest establishes byte identity, not
+source truth, permission to redistribute, uncertainty bounds or historical
+production membership. If the retained copy or permission is unavailable, the
+replays remain unavailable; a digest cannot recover its bytes. The other
+request evidence must also be present with its recorded identity. Counting
+requires the recorded SciPy version (1.18.1 for the retained observations).
+
 The [replay](pollen-reconstruction/abborrtjarnen-counting-sensitivity/replay.py)
 checks the source-bound product, observation-draw reader, fixed-total law,
 seeded replay and exact enumeration against the retained
@@ -547,11 +568,43 @@ re-reads the source-bound host product and checks the existing lake, disk and
 fixed-site cover consumers against the retained
 [results](pollen-reconstruction/abborrtjarnen-kernel-comparison/result.json)
 and [support limits](pollen-reconstruction/abborrtjarnen-kernel-comparison/support-limits.json).
-From a complete checkout with the host and LRA packages installed, run:
+From a complete checkout with the host and LRA packages installed, first
+restore the exact tracked source files into a new directory under `artifacts/`.
+The receipt and other request evidence above must already be present. This
+Bash recipe requires the named Git commits and refuses an existing destination:
 
-```sh
-python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/replay.py --input-root .
+```bash
+(
+set -eu
+set -o pipefail
+mkdir artifacts/abb-kernel-frozen
+git archive 597f844e4850d36cc95a1fd2e8ac8613120cea61 \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py \
+  | tar -x -C artifacts/abb-kernel-frozen
+git archive 4e8bcc7d2ecd3e9f15fcb1305bd0d2499993295b \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional_inputs.py \
+  | tar -x -C artifacts/abb-kernel-frozen
+git archive HEAD \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/loess.py \
+  packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/rounding.py \
+  reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/numerical/reconstruction.csv \
+  reports/science/pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/request.json \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/protocol.json \
+  reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/result.json \
+  | tar -x -C artifacts/abb-kernel-frozen
+python -B reports/science/pollen-reconstruction/abborrtjarnen-kernel-comparison/replay.py \
+  --input-root . --historical-source-root artifacts/abb-kernel-frozen
+)
 ```
+
+The reader checks every restored file against its pinned digest in the
+[protocol](pollen-reconstruction/abborrtjarnen-kernel-comparison/loess-b1-protocol.json)
+and refuses missing or changed bytes. It does not execute the historical files
+or authenticate their historical runtime. If the checkout's current versions
+already match every pin, the replay can instead run without
+`--historical-source-root`. An incomplete Git history requires an independently
+retained copy of the same pinned files; it does not justify changing the pins.
 
 This comparison does not authenticate the basin, equate either geometry with
 historical production inputs, or validate modeled cover against vegetation.
