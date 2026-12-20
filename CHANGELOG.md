@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2046](https://github.com/bijux/bijux-pollenomics/pull/2046) — Neotoma taxon status evidence
+
+- Qualify the captured Garryidae status against dated current provider documentation while preserving the historical source record.
+- Complete [#1714](https://github.com/bijux/bijux-pollenomics/issues/1714) with the historical concept, mapping and flag assignment explicitly unresolved.
+
 ### [#2045](https://github.com/bijux/bijux-pollenomics/pull/2045) — covariance certification budget ordering
 
 - Document and test ring and taxon traversal under shared covariance certification budgets while preserving numerical policy and limits.
