@@ -74,15 +74,59 @@ def test_local_sample_accepts_large_finite_total() -> None:
     assert counts.tolist() == [8e307, 8e307]
 
 
-def test_true_zero_and_tiny_coordinate_remain_admissible() -> None:
+def test_true_zero_and_representable_tiny_values_remain_admissible() -> None:
     counts, _, age = sample_counts([0, Decimal("0"), 1])
     assert counts.tolist() == [0, 1]
     assert age == 0
     counts, _, _ = sample_counts([0, 5e-324, 1])
     assert counts[0] == 5e-324
-    counts, _, age = sample_counts(["1e-400", 0, 1])
-    assert counts.tolist() == [0, 1]
-    assert age == 0
+    for sample in ([0, -0.0, 1], pd.DataFrame({"age": [0], "a": [-0.0], "b": [1]})):
+        counts, _, _ = sample_counts(sample)
+        assert counts[0] == 0 and np.signbit(counts[0])
+
+
+@pytest.mark.parametrize(
+    "coordinate", ["1e-400", Decimal("-1e-400"), Fraction(1, 10**400)]
+)
+@pytest.mark.parametrize("frame", [False, True])
+def test_local_sample_refuses_coordinate_lost_to_zero(
+    coordinate: object, frame: bool
+) -> None:
+    sample = (
+        pd.DataFrame({"age": [coordinate], "a": [0], "b": [1]})
+        if frame
+        else [coordinate, 0, 1]
+    )
+    with pytest.raises(ValidationError, match="coordinate.*rounded to zero"):
+        sample_counts(sample)
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        "123",
+        b"123",
+        bytearray(b"123"),
+        memoryview(b"123"),
+        {1: 10, 2: 20, 3: 30},
+        {1, 2, 3},
+    ],
+)
+def test_sample_refuses_text_and_mapping_containers(sample: object) -> None:
+    with pytest.raises(ValidationError, match="ordered sample"):
+        sample_counts(sample)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("frame", [False, True])
+@pytest.mark.parametrize("value", [np.array(True), np.array(False)])
+def test_sample_refuses_boolean_scalar_arrays(value: object, frame: bool) -> None:
+    sample = (
+        pd.DataFrame({"age": [0], "a": pd.Series([value], dtype=object), "b": [1]})
+        if frame
+        else [0, value, 1]
+    )
+    with pytest.raises(ValidationError, match="booleans"):
+        sample_counts(sample)
 
 
 @pytest.mark.parametrize("value", [2**53 + 1, np.uint64(2**53 + 1)])

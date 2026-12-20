@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence, Set
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import Any, cast
@@ -583,6 +583,9 @@ def sample_counts(
 ) -> tuple[np.ndarray, list[str], float]:
     """Extract one age/depth-prefixed pollen sample.
 
+    Data frames preserve taxon column labels; series and other ordered
+    iterables use positional taxon identities. Text and mappings are not
+    sample containers, even when their characters or keys are numeric.
     Returns ``(counts, taxa, sample_coordinate)``.
     """
     if isinstance(frame_or_vector, pd.DataFrame):
@@ -603,6 +606,12 @@ def sample_counts(
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_counts, name)
     else:
+        if isinstance(
+            frame_or_vector, (str, bytes, bytearray, memoryview, Mapping, Set)
+        ):
+            raise ValidationError(
+                f"{name} must be an ordered sample, not text, bytes, a mapping or a set"
+            )
         source_vector: Any
         if isinstance(frame_or_vector, np.ndarray):
             source_vector = frame_or_vector.copy()
@@ -626,6 +635,8 @@ def sample_counts(
                 f"{name} must contain a coordinate and at least one taxon"
             )
         coordinate = finite_number(values[0], f"{name} coordinate")
+        if coordinate == 0:
+            _refuse_lost_pollen_support(source_vector[:1], f"{name} coordinate")
         counts = vector(values[1:], name, nonnegative=True)
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_vector[1:], name)
