@@ -3,6 +3,13 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/common_support.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/atlas_evidence_rows/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/governance/atlas_candidates/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/definitions.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/paths.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/adna/common_chronology_support.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py'
       - 'reports/science/pollen-reconstruction/spatial-field-forward/continuous-receiver/receiver-angle-moments-result.json'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/spatial_field_forward/anchor_share_certificate.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_anchor_share.py'
