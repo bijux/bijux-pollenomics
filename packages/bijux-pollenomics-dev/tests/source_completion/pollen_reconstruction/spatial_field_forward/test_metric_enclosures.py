@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     scoring,
+    sources,
 )
 
 
@@ -180,3 +181,39 @@ def test_non_binary64_profile_is_refused(monkeypatch: pytest.MonkeyPatch) -> Non
     )
     with pytest.raises(ValueError, match="binary64 with round-to-nearest"):
         scoring.metric_ranges([[0.5, 0.5], [0.5, 0.5]], [0.5, 0.5])
+
+
+def test_widened_zero_containing_comparison_cannot_claim_separation() -> None:
+    """An enclosing range that crosses zero removes a strict resolution."""
+    from copy import deepcopy
+
+    scores = []
+    for index, family in enumerate(sources.FAMILIES):
+        value = 0.2 + index * 0.1
+        for core in ("BOKE", "BUS", "SOLSOE83"):
+            for _ in range(6):
+                scores.append(
+                    {
+                        "family": family,
+                        "core": core,
+                        "status": "scored",
+                        **{metric: value for metric in scoring.METRICS},
+                        "numerical_ranges": {
+                            metric: [value, value] for metric in scoring.METRICS
+                        },
+                    }
+                )
+    narrow = scoring.summarize(scores, ["BOKE", "BUS", "SOLSOE83"])
+    assert all(
+        detail["resolution"] == "separated_conditional_numerical_ranges"
+        for detail in narrow["pairwise"][0]["metrics"].values()
+    )
+    wide = deepcopy(scores)
+    for row in wide:
+        if row["family"] == sources.FAMILIES[0]:
+            row["numerical_ranges"] = {metric: [0.0, 0.4] for metric in scoring.METRICS}
+    widened = scoring.summarize(wide, ["BOKE", "BUS", "SOLSOE83"])
+    for detail in widened["pairwise"][0]["metrics"].values():
+        lower, upper = detail["numerical_difference_range"]
+        assert lower <= 0 <= upper
+        assert detail["resolution"] == "numerically_unresolved"
