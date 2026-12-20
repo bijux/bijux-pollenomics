@@ -47,6 +47,63 @@ The host checks byte identities and rereads source and owner files after the
 analysis, which is not an atomic snapshot or a change-and-restore guarantee.
 An unchanged report is not evidence that a different source cohort is covered.
 
+## Finite cereal-category owner overlap
+
+`bokesjon_pilot.owner_union_incidence.inspect_krag` calls the retained KRAG
+reader and binds the sample roster and two category IDs to a caller-declared
+finite universe and maximum number of owners per element. `construct_witness`
+also accepts an explicit represented roster. It keeps a missing count distinct
+from zero, constructs one incidence and category witness and sends it to the
+`conditional-owner-incidence-checker`. The checker path is resolved and its
+bytes are hashed before and after launch. Source and the two reader-file
+identities are also rechecked after the call; these are not atomic snapshots
+and cannot detect a change followed by restoration. Both functions accept
+the compiled checker path. The host admits at most 64 owner rows, 256 universe
+elements and a maximum-owner parameter of 256; larger inputs are refused. The
+checker also limits rows and universe elements, but its JSON parser does not
+limit integer-token size and is intended for trusted local inputs. No published source
+account is replaced.
+
+For owner lower counts l_i, any represented universe of n distinct elements,
+with no element in more than k owners, satisfies n >= max_i(l_i) and
+k*n >= sum_i(l_i). Lean proves these general bounds by double-counting the
+finite owner incidences. The checker verifies unique owners, nonempty incidence
+columns, the declared cap, exact known category counts, and each owner's category
+union against its incidence columns. It also checks a complete partition of
+fully reported owners into caller-selected groups. For each group Lean proves
+that the sum of owner lower bounds equals the pooled-category lower bound plus
+the smaller total of positive and negative owner imbalances. Equality holds
+exactly when one imbalance total is zero. Missing-category owners are excluded
+from this pooled-count comparison rather than silently assigned zero.
+
+The following mathematical construction gives sharp attainable sizes under
+this finite model. For a proposed n > 0, each owner has lower l_i and upper
+u_i = min(n, a_i+b_i) when both counts are known, or n if either is missing.
+Feasibility requires every l_i <= u_i, sum(l_i) <= k*n, and n <= sum(u_i).
+These conditions are sufficient: choose integer owner union sizes in [l_i,u_i]
+with total q = max(n, sum(l_i)); concatenate their segments on a circle of n
+positions. Each segment visits distinct positions, every position is visited,
+and each is visited at most ceil(q/n) <= k times. Within each owner, choose
+category sets with the known counts and the selected union size; an omitted
+category is free in this hypothetical completion. For n = 0, all represented
+category counts and owner unions must be zero. Thus the minimum is
+max(max_i(l_i), ceil(sum_i(l_i)/k)), with zero for an empty roster. The host
+constructs an explicit witness and the executable checks that witness; the
+cyclic existence argument itself is not a Lean theorem.
+
+For the retained four KRAG owners, the reported-cell lower bounds are
+6, 6, 4 and 11. Their sum is 27 under disjoint ownership; hypothetical
+multiplicity limits of two and four instead have attainable conditional minima
+14 and 11. These witness completions choose values for omitted categories;
+they do not establish those values in the source.
+
+These are conditional represented-count models. The source does not establish
+that owners share grain identities, that a chosen k is empirically correct, or
+that any witness is a historical arrangement. Source-file and owner mapping,
+Python's witness construction and JSON transport are outside the Lean proof.
+No distinct-grain, biological, pollen-sum or chronology claim follows from a
+reported observation or sample total.
+
 ## Conditional bounded population moments
 
 A finite nonnegative weighted law with positive total weight and represented

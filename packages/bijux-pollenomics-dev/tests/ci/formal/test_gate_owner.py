@@ -3686,3 +3686,21 @@ def test_conditional_moment_inputs_and_checker_are_routed() -> None:
         "test_checked_retained_screens_and_adversarial_flags",
         "test_inclusive_tail_witness_and_strict_floor_checker",
     }
+
+
+def test_owner_incidence_routes_retained_source_and_checker() -> None:
+    """Keep the conditional owner-union witness bound to its retained inputs."""
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py"
+    paths = _workflow_paths()
+    for path in (
+        selected,
+        "formal/Pollenomics/Data/ConditionalOwnerIncidence.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/owner_union_incidence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/sample_contributions.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/taxa/native.py",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json",
+        "data/neotoma/raw/bokesjon-core-sources/taxon-definitions/taxon-33953.json",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/protocol.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert selected in gate.CONSUMER_ARGS
