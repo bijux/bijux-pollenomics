@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2043](https://github.com/bijux/bijux-pollenomics/pull/2043) — atlas transport version compatibility
+
+- Document and exercise the supported logical index, bootstrap and resource version combinations across producers and readers.
+- Complete [#1928](https://github.com/bijux/bijux-pollenomics/issues/1928); historical atlas declarations were inventoried rather than replayed in a browser.
+
 ### [#2042](https://github.com/bijux/bijux-pollenomics/pull/2042) — LRA temporal boundary semantics
 
 - Document legacy stationarity, point allocation and authenticated regional-draw endpoint semantics without changing the v1 request contract.
