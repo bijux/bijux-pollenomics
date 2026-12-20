@@ -6,7 +6,9 @@ import hashlib
 import itertools
 import json
 import math
+from fractions import Fraction
 from pathlib import Path
+from sys import float_info
 from typing import Any, cast
 
 from bijux_pollenomics.analysis.lra_validation.metrics import hellinger_distance
@@ -30,27 +32,149 @@ def metrics(predicted: list[float], observed: list[float]) -> dict[str, float]:
     }
 
 
+def _require_binary64() -> None:
+    """Refuse runtimes outside the declared binary64 rounding profile."""
+    require(
+        float_info.radix == 2 and float_info.mant_dig == 53 and float_info.rounds == 1,
+        "Score enclosures require binary64 with round-to-nearest",
+    )
+
+
+def _fraction(value: float) -> Fraction:
+    """Represent a finite binary64 input without another rounding."""
+    return Fraction.from_float(value)
+
+
+def _directed(value: Fraction, *, upper: bool) -> float:
+    """Enclose an exact rational at the adjacent binary64 value."""
+    rounded = float(value)
+    represented = _fraction(rounded)
+    if (upper and represented < value) or (not upper and represented > value):
+        rounded = math.nextafter(rounded, math.inf if upper else -math.inf)
+    return rounded
+
+
+def _sqrt_bounds(value: float) -> tuple[float, float]:
+    """Enclose the exact square root and the host square-root result."""
+    root = math.sqrt(value)
+    root_squared = _fraction(root) ** 2
+    argument = _fraction(value)
+    lower = math.nextafter(root, -math.inf) if root_squared > argument else root
+    upper = math.nextafter(root, math.inf) if root_squared < argument else root
+    require(
+        _fraction(lower) ** 2 <= argument <= _fraction(upper) ** 2,
+        "Square-root result exceeds the supported rounding envelope",
+    )
+    return lower, upper
+
+
+def _bounded_mean(values: list[float], *, upper: bool) -> float:
+    """Enclose exact averaging and the host fsum/division sequence.
+
+    The extra representable step covers the documented possible double rounding
+    of ``math.fsum`` before its separately rounded division.
+    """
+    total = sum((_fraction(value) for value in values), Fraction())
+    rounded_sum = _directed(total, upper=upper)
+    rounded_sum = math.nextafter(rounded_sum, math.inf if upper else -math.inf)
+    return _directed(_fraction(rounded_sum) / len(values), upper=upper)
+
+
 def metric_ranges(
     bounds: list[list[float]], observed: list[float]
 ) -> dict[str, list[float]]:
-    """Two-axis score minima occur nearest the observation; maxima at an end."""
-    lo, hi = bounds[0]
-    require(0 <= lo <= hi <= 1, "Invalid frozen prediction range")
-    nearest = min(hi, max(lo, observed[0]))
-    minimum = metrics([nearest, 1 - nearest], observed)
-    endpoints = [metrics([p, 1 - p], observed) for p in (lo, hi)]
-    return {key: [minimum[key], max(row[key] for row in endpoints)] for key in METRICS}
+    """Enclose both supplied axes and the maintained binary64 score operations.
+
+    Each axis varies independently, a conservative superset of the closed
+    predictions. Arithmetic uses exact binary64 fractions and directed bounds;
+    the norm includes the documented one-ulp ``math.hypot`` error. This does
+    not certify the physical model or assert every pair is an admissible draw.
+    """
+    _require_binary64()
+    require(
+        len(bounds) == len(observed) == len(AXIS)
+        and all(
+            len(interval) == 2
+            and all(math.isfinite(value) for value in interval)
+            and 0 <= interval[0] <= interval[1] <= 1
+            for interval in bounds
+        )
+        and all(math.isfinite(value) and 0 <= value <= 1 for value in observed),
+        "Invalid frozen prediction range",
+    )
+    differences: list[tuple[float, float]] = []
+    roots: list[tuple[float, float]] = []
+    for (low, high), observation in zip(bounds, observed, strict=True):
+        low_difference = abs(_fraction(low) - _fraction(observation))
+        high_difference = abs(_fraction(high) - _fraction(observation))
+        lower = (
+            0.0
+            if low <= observation <= high
+            else _directed(min(low_difference, high_difference), upper=False)
+        )
+        upper = _directed(max(low_difference, high_difference), upper=True)
+        differences.append((lower, upper))
+        low_root = _sqrt_bounds(low)
+        high_root = _sqrt_bounds(high)
+        observation_root = _sqrt_bounds(observation)
+        denominator_low = _directed(
+            _fraction(low_root[0]) + _fraction(observation_root[0]), upper=False
+        )
+        denominator_high = _directed(
+            _fraction(high_root[1]) + _fraction(observation_root[1]), upper=True
+        )
+        if denominator_high == 0:
+            roots.append((0.0, 0.0))
+        elif denominator_low == 0:
+            # For unit inputs the quotient is bounded by two, including at
+            # subnormal values; the zero denominator itself contributes zero.
+            roots.append((0.0, 2.0))
+        else:
+            roots.append(
+                (
+                    _directed(
+                        _fraction(lower) / _fraction(denominator_high), upper=False
+                    ),
+                    _directed(
+                        _fraction(upper) / _fraction(denominator_low), upper=True
+                    ),
+                )
+            )
+    absolute = [
+        max(0.0, _bounded_mean([item[end] for item in differences], upper=bool(end)))
+        for end in range(2)
+    ]
+    sqrt_two = _sqrt_bounds(2.0)
+    hellinger = []
+    for end in range(2):
+        direction = math.inf if end else -math.inf
+        norm = math.hypot(*(item[end] for item in roots))
+        # The host hypot result and the exact norm each differ by at most
+        # one ulp; two steps bound both at an interval endpoint.
+        norm = max(0.0, math.nextafter(math.nextafter(norm, direction), direction))
+        divisor = sqrt_two[0] if end else sqrt_two[1]
+        hellinger.append(
+            _directed(_fraction(norm) / _fraction(divisor), upper=bool(end))
+        )
+    return {METRICS[0]: absolute, METRICS[1]: absolute.copy(), METRICS[2]: hellinger}
 
 
 def averages(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Average all predeclared rows; the caller enforces the denominator."""
+    """Average the declared rows with directed score-range arithmetic."""
+    _require_binary64()
     return {
         "metrics": {
             key: math.fsum(row[key] for row in rows) / len(rows) for key in METRICS
         },
         "numerical_ranges": {
             key: [
-                math.fsum(row["numerical_ranges"][key][end] for row in rows) / len(rows)
+                max(
+                    0.0,
+                    _bounded_mean(
+                        [row["numerical_ranges"][key][end] for row in rows],
+                        upper=bool(end),
+                    ),
+                )
                 for end in range(2)
             ]
             for key in METRICS
@@ -104,8 +228,12 @@ def summarize(scores: list[dict[str, Any]], core_ids: list[str]) -> dict[str, An
         differences = {}
         for key in METRICS:
             a, b = first["equal_place"], second["equal_place"]
-            lower = a["numerical_ranges"][key][0] - b["numerical_ranges"][key][1]
-            upper = a["numerical_ranges"][key][1] - b["numerical_ranges"][key][0]
+            lower = math.nextafter(
+                a["numerical_ranges"][key][0] - b["numerical_ranges"][key][1], -math.inf
+            )
+            upper = math.nextafter(
+                a["numerical_ranges"][key][1] - b["numerical_ranges"][key][0], math.inf
+            )
             differences[key] = {
                 "point_difference": a["metrics"][key] - b["metrics"][key],
                 "numerical_difference_range": [lower, upper],
@@ -228,6 +356,16 @@ def score_frozen(
                 scores.append(refusal)
                 continue
             predicted = prediction["pollen_fraction"]
+            require(
+                len(predicted) == len(prediction["prediction_bounds"]) == len(AXIS)
+                and all(
+                    low <= value <= high
+                    for value, (low, high) in zip(
+                        predicted, prediction["prediction_bounds"], strict=True
+                    )
+                ),
+                "Frozen prediction lies outside its supplied bounds",
+            )
             scores.append(
                 {
                     **row,
