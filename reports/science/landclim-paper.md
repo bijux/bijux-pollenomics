@@ -143,6 +143,7 @@ From the repository root, a reader can inspect the [paper-result matrix](../../d
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   reports/science/publication-correspondence/published-inventory/replay.py \
+  --predecessor-receipt data/landclim/provenance/landclim-raw-predecessor.json \
   --output artifacts/jobs/landclim-published-inventory/replay.json
 cmp artifacts/jobs/landclim-published-inventory/replay.json \
   reports/science/publication-correspondence/published-inventory/report.json
