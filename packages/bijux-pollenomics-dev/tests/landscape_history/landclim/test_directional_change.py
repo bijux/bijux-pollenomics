@@ -47,6 +47,72 @@ def test_equal_opposite_changes_are_visible_and_reverse() -> None:
         assert forward[group]["positive_pp"] == reverse[group]["negative_pp"]
 
 
+def test_directional_prevalence_is_distinct_from_change_magnitude() -> None:
+    cells = tuple(
+        cell(grid, 59.5, window, *(old if window != WINDOWS[0] else new))
+        for grid, old, new in [
+            ("a", (50, 50), (51, 49)),
+            ("b", (50, 50), (46, 54)),
+            ("c", (50, 50), (50, 50)),
+        ]
+        for window in WINDOWS[:8]
+    )
+    forward = summarize_directions(cells, WINDOWS[1], WINDOWS[0])[1]["groups"][
+        "conifers"
+    ]
+    reverse = summarize_directions(cells, WINDOWS[0], WINDOWS[1])[1]["groups"][
+        "conifers"
+    ]
+    prevalence = forward["area_prevalence"]
+    assert prevalence["increase"]["grid_ids"] == ["a"]
+    assert prevalence["decrease"]["grid_ids"] == ["b"]
+    assert prevalence["unchanged"]["grid_ids"] == ["c"]
+    assert all(
+        Fraction(prevalence[key]["fraction_exact"]) == Fraction(1, 3)
+        for key in ("increase", "decrease", "unchanged")
+    )
+    assert forward["positive_pp"] == pytest.approx(1 / 3)
+    assert forward["negative_pp"] == pytest.approx(4 / 3)
+    assert reverse["area_prevalence"]["increase"] == prevalence["decrease"]
+    assert reverse["area_prevalence"]["decrease"] == prevalence["increase"]
+    assert reverse["area_prevalence"]["unchanged"] == prevalence["unchanged"]
+
+
+def test_directional_prevalence_uses_area_not_cell_count() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.aggregation import (
+        cell_area_km2,
+    )
+
+    cells = tuple(
+        cell(grid, lat, window, *(old if window != WINDOWS[0] else new))
+        for grid, lat, old, new in [
+            ("a", 58.5, (50, 50), (51, 49)),
+            ("b", 60.5, (50, 50), (49, 51)),
+        ]
+        for window in WINDOWS[:8]
+    )
+    area = summarize_directions(cells, WINDOWS[1], WINDOWS[0])[1]["groups"]["conifers"][
+        "area_prevalence"
+    ]
+    a, b = Fraction(cell_area_km2(58.5)), Fraction(cell_area_km2(60.5))
+    assert Fraction(area["increase"]["fraction_exact"]) == a / (a + b)
+    assert Fraction(area["decrease"]["fraction_exact"]) == b / (a + b)
+    assert area["increase"]["fraction"] != 0.5
+    assert Fraction(area["unchanged"]["fraction_exact"]) == 0
+
+
+@pytest.mark.parametrize("bad", [0.0, -1.0, float("nan"), float("inf")])
+def test_directional_prevalence_refuses_invalid_area_weights(
+    monkeypatch: pytest.MonkeyPatch, bad: float
+) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim import directional_change
+
+    cells = tuple(cell("a", 59.5, window, 50, 50) for window in WINDOWS[:8])
+    monkeypatch.setattr(directional_change, "cell_area_km2", lambda _: bad)
+    with pytest.raises(ValueError, match="finite and positive"):
+        summarize_directions(cells, WINDOWS[1], WINDOWS[0])
+
+
 def test_signed_residual_survives_rounded_directional_cancellation() -> None:
     cells = tuple(
         cell(grid, 59.5, window, *(old if window != WINDOWS[0] else new))
@@ -128,6 +194,37 @@ def test_seven_transitions_match_raw_source_and_turnover() -> None:
                     w * max(-d, 0) for w, d in zip(weights, changes, strict=True)
                 ) / sum(weights)
                 result = row["groups"][name]
+                before = [
+                    math.fsum(float(tables[younger + 1][g][t]) for t in taxa)
+                    for g in ids
+                ]
+                after = [
+                    math.fsum(float(tables[younger][g][t]) for t in taxa) for g in ids
+                ]
+                exact_changes = [
+                    Fraction(a) - Fraction(b)
+                    for a, b in zip(after, before, strict=True)
+                ]
+                fractions = []
+                directions = [
+                    "increase" if d > 0 else "decrease" if d < 0 else "unchanged"
+                    for d in exact_changes
+                ]
+                for label in ("increase", "decrease", "unchanged"):
+                    actual = result["area_prevalence"][label]
+                    assert actual["grid_ids"] == [
+                        g
+                        for g, direction in zip(ids, directions, strict=True)
+                        if direction == label
+                    ]
+                    expected = math.fsum(
+                        w
+                        for w, direction in zip(weights, directions, strict=True)
+                        if direction == label
+                    ) / math.fsum(weights)
+                    assert actual["fraction"] == pytest.approx(expected, abs=1e-14)
+                    fractions.append(Fraction(actual["fraction_exact"]))
+                assert sum(fractions) == 1
                 assert result["positive_pp"] == pytest.approx(positive, abs=1e-10)
                 assert result["negative_pp"] == pytest.approx(negative, abs=1e-10)
                 assert result["signed_pp"] == pytest.approx(
