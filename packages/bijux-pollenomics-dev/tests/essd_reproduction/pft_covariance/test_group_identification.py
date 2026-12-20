@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import replace
 import csv
+from dataclasses import replace
 from decimal import Decimal, localcontext
 from fractions import Fraction
 import hashlib
