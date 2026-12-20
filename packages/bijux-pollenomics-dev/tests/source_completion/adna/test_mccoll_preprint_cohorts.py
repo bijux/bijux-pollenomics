@@ -120,3 +120,104 @@ def test_retained_preprint_tables_when_selected() -> None:
         )
     for path, _, expected in sources:
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+
+
+def test_journal_and_preprint_metadata_when_selected() -> None:
+    names = (
+        "BIJUX_MCCOLL_GERMANIC_V2",
+        "BIJUX_MCCOLL_GERMANIC_FINAL",
+        "BIJUX_MCCOLL_CELTIC_V3",
+        "BIJUX_MCCOLL_CELTIC_FINAL",
+    )
+    selected = [os.environ.get(name) for name in names]
+    if selected[1] is None and selected[3] is None:
+        pytest.skip("Journal metadata workbooks not selected")
+    if any(value is None for value in selected):
+        raise ValueError("Select all four journal and preprint workbooks")
+    try:
+        openpyxl = importlib.import_module("openpyxl")
+    except ImportError:
+        pytest.fail("Selected workbook replay requires openpyxl 3.1.5")
+    specs = (
+        (
+            "S5.1. Clustered Ancient Samples",
+            "b94c214e2b018c0446d718bab910505df3b4fb7ce4cd128c7f021edea2e75bf3",
+        ),
+        (
+            "S5.1. Clustered Ancient Samples",
+            "bdf377f064e7775a01b6fbd52a2a0ae893291b3e9f8e7a1514d8cbac8b24937f",
+        ),
+        (
+            "S1.1. Sample metadata",
+            "ea882decc159f2d6d268548f2b1f94a3b08411b145293c7c20e73b302965140b",
+        ),
+        (
+            "S1.1 Sample metadata",
+            "f72f602f15e9f74e95211314907318d1d0c48bbf5a39c472a26e2a06ee8d284d",
+        ),
+    )
+    tables = []
+    for name, (sheet, expected) in zip(selected, specs, strict=True):
+        assert name is not None
+        raw = Path(name).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == expected
+        workbook = openpyxl.load_workbook(BytesIO(raw), read_only=True, data_only=True)
+        try:
+            tables.append(_rows(workbook[sheet]))
+        finally:
+            workbook.close()
+
+    for (
+        index,
+        expected_fields,
+        expected_changed_ids,
+        expected_differences,
+        expected_types,
+    ) in (
+        (
+            0,
+            (set[str](), set[str]()),
+            574,
+            {"hgYMajor": 62, "ISOGG_minimum": 505, "hgYMinor": 568},
+            {"hgYMajor": 4, "ISOGG_minimum": 229, "hgYMinor": 229},
+        ),
+        (
+            2,
+            (set[str](), {"archaeological assignment"}),
+            26,
+            {
+                "age14C": 7,
+                "ageAverage": 17,
+                "ageHigh": 23,
+                "ageLow": 23,
+                "ageRaw": 17,
+                "datingSource": 26,
+            },
+            {"ageHigh": 23, "ageLow": 23},
+        ),
+    ):
+        left_fields, left = tables[index]
+        right_fields, right = tables[index + 1]
+        assert len(left) == len(right) == 4587
+        assert left.keys() == right.keys()
+        assert (
+            left_fields - right_fields,
+            right_fields - left_fields,
+        ) == expected_fields
+        changed: Counter[str] = Counter()
+        changed_types: Counter[str] = Counter()
+        changed_ids = set()
+        for identity in left:
+            for field in left_fields & right_fields:
+                a, b = left[identity][field], right[identity][field]
+                if type(a) is not type(b):
+                    changed_types[field] += 1
+                if type(a) is not type(b) or a != b:
+                    changed[field] += 1
+                    changed_ids.add(identity)
+        assert len(changed_ids) == expected_changed_ids
+        assert dict(changed) == expected_differences
+        assert dict(changed_types) == expected_types
+    for name, (_, expected) in zip(selected, specs, strict=True):
+        assert name is not None
+        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected

@@ -53,6 +53,41 @@ for this comparison. This does not identify the AADR preprint version or change
 the Fauskland merger/date conflict, Aunvollen identity limits, source rights,
 geographic admission or scientific acceptance documented below.
 
+### Preprint and journal metadata editions
+
+On 20 December 2026, a separate comparison read the final supplementary-table
+workbooks linked by the [Germanic journal article](https://doi.org/10.1038/s41586-025-09064-1)
+and the [Celtic journal article](https://doi.org/10.1038/s41586-026-11198-9).
+The Germanic file `41586_2025_9064_MOESM3_ESM.xlsx` has SHA-256
+`bdf377f064e7775a01b6fbd52a2a0ae893291b3e9f8e7a1514d8cbac8b24937f`;
+the Celtic file `41586_2026_11198_MOESM5_ESM.xlsx` has SHA-256
+`f72f602f15e9f74e95211314907318d1d0c48bbf5a39c472a26e2a06ee8d284d`.
+Each was compared with its respective pinned preprint workbook above, using
+literal unique `sampleId` values and cached values on the named metadata sheets.
+All four workbook hashes matched before and after reading; this is not an
+atomic snapshot.
+
+Each preprint/journal pair has **4,587 shared IDs**, with no unmatched ID in
+either direction. Germanic v2 and its journal `S5.1. Clustered Ancient
+Samples` differ for **574 IDs** only in `hgYMajor` (62), `ISOGG_minimum`
+(505), or `hgYMinor` (568). Celtic v3 `S1.1. Sample metadata` and the journal
+`S1.1 Sample metadata` differ for **26 IDs** in at least one of `age14C` (7),
+`ageAverage` (17), `ageHigh` (23), `ageLow` (23), `ageRaw` (17), and
+`datingSource` (26). These are value-or-type differences; the latter two
+bound columns each include 23 type differences. The journal sheet also adds
+`archaeological assignment`. The [opt-in comparison test](../../../../packages/bijux-pollenomics-dev/tests/source_completion/adna/test_mccoll_preprint_cohorts.py)
+checks the four identities, row sets, fields and aggregate differences without
+publishing individual rows. It requires `BIJUX_MCCOLL_GERMANIC_V2`,
+`BIJUX_MCCOLL_GERMANIC_FINAL`, `BIJUX_MCCOLL_CELTIC_V3` and
+`BIJUX_MCCOLL_CELTIC_FINAL` to name the four local files.
+
+The journal articles identify themselves as CC BY 4.0; that does not settle the
+rights or conditions for all contributing source material. No source workbook,
+genomic data or individual workbook row is redistributed by this comparison.
+Shared labels and metadata do not prove identical genomes or independent
+cohorts. The historical AADR annotation and its version-specific source remain
+unverified, and no date, coordinate or specimen identity is corrected here.
+
 ## Cited study and supplied companion
 
 The retained AADR annotation cites the **unversioned Celtic study**,
